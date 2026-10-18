@@ -78,6 +78,24 @@
 
 В шаблоне компонента `script.js`, `style.css` и языковые файлы подключаются ядром сами. Повторно их не подключай.
 
+## Фразы
+
+Строка, которую видит человек, живёт в `lang/ru`: текст, `alt`, `placeholder`, `aria-label`. В PHP её нет.
+
+Читай фразу через `\Bitrix\Main\Localization\Loc::getMessage`. Ключ — `BELVEB_<ОБЛАСТЬ>_<ИМЯ>` в `UPPER_SNAKE`. Сейчас язык один: `ru`.
+
+| Место | Файл фраз | Как подключается |
+|--------|-----------|------------------|
+| Шаблон сайта | `local/templates/belvebcorp/lang/ru/`, путь повторяет php-файл | `Loc::loadMessages(__FILE__)` в `header.php`, `footer.php` и подключаемой странице шаблона |
+| `description.php` шаблона | `lang/ru/description.php` рядом с каталогом шаблона | ядро вызывает `Loc::loadLanguageFile` до `include`, повторно не вызывай |
+| Шаблон компонента | `lang/ru/<имя файла>` рядом с шаблоном | ядро в `IncludeTemplate`, повторно не вызывай |
+
+`Loc` ищет ближайший каталог `lang` и дописывает хвост пути. Для `pages/home.php` это `lang/ru/pages/home.php`.
+
+`bitrix:breadcrumb` — исключение. `GetNavChain` подключает `template.php` через `include`, минуя `IncludeTemplate`, поэтому в этом шаблоне `Loc::loadMessages(__FILE__)` нужен.
+
+Компоненты, модули и остальные страницы переводятся по этому правилу, когда до них доходит отдельная задача.
+
 ## Константы
 
 Константы проекта определяются в `local/php_interface/include/constants.php`. Значение константы берётся из переменной файла `.env` в корне сайта. В `constants.php` одна функция читает переменную `.env` по имени; `define()` вызывает эту функцию.
