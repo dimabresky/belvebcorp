@@ -1,53 +1,41 @@
 <?php
 
+use Bitrix\Main\Localization\Loc;
+
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-$heroSlides = [
-    [
-        'image' => 'hero-bg.png',
-        'title' => "Рады видеть Вас\nна внутреннем портале!",
-        'day' => 'Сегодня',
-        'date' => '29 августа 2026 г.',
-        'time' => '11:36',
-        'meetings' => 'Запланировано 3 встречи',
-    ],
-    [
-        'image' => 'hero-bg.png',
-        'title' => "Рады видеть Вас\nна внутреннем портале!",
-        'day' => 'Сегодня',
-        'date' => '29 августа 2026 г.',
-        'time' => '11:36',
-        'meetings' => 'Запланировано 3 встречи',
-    ],
-    [
-        'image' => 'hero-bg.png',
-        'title' => "Рады видеть Вас\nна внутреннем портале!",
-        'day' => 'Сегодня',
-        'date' => '29 августа 2026 г.',
-        'time' => '11:36',
-        'meetings' => 'Запланировано 3 встречи',
-    ],
-    [
-        'image' => 'hero-bg.png',
-        'title' => "Рады видеть Вас\nна внутреннем портале!",
-        'day' => 'Сегодня',
-        'date' => '29 августа 2026 г.',
-        'time' => '11:36',
-        'meetings' => 'Запланировано 3 встречи',
-    ],
-];
+Loc::loadMessages(__FILE__);
 
-$newsCategories = ['Все новости', 'Безопасность', 'Маркетинг', 'Финансы'];
+$m = static function (string $code): string {
+    return (string) Loc::getMessage($code);
+};
+
+$heroSlide = [
+    'image' => 'hero-bg.png',
+    'title' => $m('BELVEB_HOME_HERO_TITLE'),
+    'day' => $m('BELVEB_HOME_HERO_DAY'),
+    'date' => $m('BELVEB_HOME_HERO_DATE'),
+    'time' => $m('BELVEB_HOME_HERO_TIME'),
+    'meetings' => $m('BELVEB_HOME_HERO_MEETINGS'),
+];
+$heroSlides = [$heroSlide, $heroSlide, $heroSlide, $heroSlide];
+
+$newsCategories = [
+    $m('BELVEB_HOME_NEWS_ALL'),
+    $m('BELVEB_HOME_SECURITY'),
+    $m('BELVEB_HOME_MARKETING'),
+    $m('BELVEB_HOME_FINANCE'),
+];
 
 $newsCards = [
     [
         'image' => 'news-security.png',
-        'tag' => 'Безопасность',
-        'date' => '21.08.2026 г.',
-        'title' => 'Обновление корпоративного портала: что нового?',
-        'author' => 'Елена Коваль',
+        'tag' => $m('BELVEB_HOME_SECURITY'),
+        'date' => $m('BELVEB_HOME_NEWS_1_DATE'),
+        'title' => $m('BELVEB_HOME_NEWS_1_TITLE'),
+        'author' => $m('BELVEB_HOME_NEWS_1_AUTHOR'),
         'avatar' => 'avatar-elena.png',
         'likes' => '84',
         'comments' => '4',
@@ -55,10 +43,10 @@ $newsCards = [
     ],
     [
         'image' => 'news-marketing.png',
-        'tag' => 'Маркетинг',
-        'date' => '05.07.2026 г.',
-        'title' => 'Итоги стратегической сессии по развитию бренда',
-        'author' => 'Андрей Круглый',
+        'tag' => $m('BELVEB_HOME_MARKETING'),
+        'date' => $m('BELVEB_HOME_NEWS_2_DATE'),
+        'title' => $m('BELVEB_HOME_NEWS_2_TITLE'),
+        'author' => $m('BELVEB_HOME_NEWS_2_AUTHOR'),
         'avatar' => 'avatar-andrey.png',
         'likes' => '84',
         'comments' => '4',
@@ -67,80 +55,90 @@ $newsCards = [
 ];
 
 $popularNews = [
-    ['title' => 'Изменения в политике удаленной работы', 'date' => '25.07.2026 г.'],
-    ['title' => 'Поздравляем победителей корпоративного марафона', 'date' => '20.07.2026 г.'],
-    ['title' => 'Поздравляем победителей корпоративного марафона', 'date' => '20.07.2026 г.'],
+    ['title' => $m('BELVEB_HOME_POPULAR_1_TITLE'), 'date' => $m('BELVEB_HOME_POPULAR_1_DATE')],
+    ['title' => $m('BELVEB_HOME_POPULAR_2_TITLE'), 'date' => $m('BELVEB_HOME_POPULAR_2_DATE')],
+    ['title' => $m('BELVEB_HOME_POPULAR_2_TITLE'), 'date' => $m('BELVEB_HOME_POPULAR_2_DATE')],
 ];
 
 $departments = [
-    ['icon' => 'icon-dept-hr.svg', 'width' => '32', 'height' => '30', 'name' => 'HR', 'count' => '30 сотрудников'],
-    ['icon' => 'icon-dept-it.svg', 'width' => '30', 'height' => '30', 'name' => 'IT', 'count' => '64 сотрудников'],
-    ['icon' => 'icon-dept-retail.svg', 'width' => '34', 'height' => '34', 'name' => 'Розница', 'count' => '114 сотрудников'],
-    ['icon' => 'icon-dept-security.svg', 'width' => '30', 'height' => '30', 'name' => 'Безопасность', 'count' => '28 сотрудников'],
-    ['icon' => 'icon-dept-legal.svg', 'width' => '32', 'height' => '32', 'name' => 'Юридический', 'count' => '31 сотрудник'],
-    ['icon' => 'icon-dept-support.svg', 'width' => '30', 'height' => '30', 'name' => 'Контакт-центр', 'count' => '131 сотрудник'],
-    ['icon' => 'icon-dept-accounting.svg', 'width' => '29', 'height' => '29', 'name' => 'Бухгалтерия', 'count' => '26 сотрудников'],
-    ['icon' => 'icon-dept-marketing.svg', 'width' => '30', 'height' => '30', 'name' => 'Маркетинг', 'count' => '18 сотрудников'],
+    ['icon' => 'icon-dept-hr.svg', 'width' => '32', 'height' => '30', 'name' => $m('BELVEB_HOME_DEPT_HR'), 'count' => $m('BELVEB_HOME_DEPT_HR_COUNT')],
+    ['icon' => 'icon-dept-it.svg', 'width' => '30', 'height' => '30', 'name' => $m('BELVEB_HOME_DEPT_IT'), 'count' => $m('BELVEB_HOME_DEPT_IT_COUNT')],
+    ['icon' => 'icon-dept-retail.svg', 'width' => '34', 'height' => '34', 'name' => $m('BELVEB_HOME_DEPT_RETAIL'), 'count' => $m('BELVEB_HOME_DEPT_RETAIL_COUNT')],
+    ['icon' => 'icon-dept-security.svg', 'width' => '30', 'height' => '30', 'name' => $m('BELVEB_HOME_SECURITY'), 'count' => $m('BELVEB_HOME_DEPT_SECURITY_COUNT')],
+    ['icon' => 'icon-dept-legal.svg', 'width' => '32', 'height' => '32', 'name' => $m('BELVEB_HOME_DEPT_LEGAL'), 'count' => $m('BELVEB_HOME_DEPT_LEGAL_COUNT')],
+    ['icon' => 'icon-dept-support.svg', 'width' => '30', 'height' => '30', 'name' => $m('BELVEB_HOME_DEPT_SUPPORT'), 'count' => $m('BELVEB_HOME_DEPT_SUPPORT_COUNT')],
+    ['icon' => 'icon-dept-accounting.svg', 'width' => '29', 'height' => '29', 'name' => $m('BELVEB_HOME_DEPT_ACCOUNTING'), 'count' => $m('BELVEB_HOME_DEPT_ACCOUNTING_COUNT')],
+    ['icon' => 'icon-dept-marketing.svg', 'width' => '30', 'height' => '30', 'name' => $m('BELVEB_HOME_MARKETING'), 'count' => $m('BELVEB_HOME_DEPT_MARKETING_COUNT')],
 ];
 
 $employees = [
-    ['photo' => 'employee-sofia.png', 'name' => 'София Милославская', 'role' => 'Главный юрисконсульт', 'unit' => 'Юридический департамент'],
-    ['photo' => 'employee-ksenia.png', 'name' => 'Ксения Шуманская', 'role' => 'Помощник юрисконсульт', 'unit' => 'Юридический департамент'],
-    ['photo' => 'employee-dmitry.png', 'name' => 'Дмитрий Гулкевич', 'role' => 'Экономист розничного бизнеса', 'unit' => 'Розничный бизнес'],
-    ['photo' => 'employee-alexey.png', 'name' => 'Алексей Сидоров', 'role' => 'Системный администратор Cisco', 'unit' => 'Департамент разработки'],
+    ['photo' => 'employee-sofia.png', 'name' => $m('BELVEB_HOME_EMPLOYEE_1_NAME'), 'role' => $m('BELVEB_HOME_EMPLOYEE_1_ROLE'), 'unit' => $m('BELVEB_HOME_EMPLOYEE_1_UNIT')],
+    ['photo' => 'employee-ksenia.png', 'name' => $m('BELVEB_HOME_EMPLOYEE_2_NAME'), 'role' => $m('BELVEB_HOME_EMPLOYEE_2_ROLE'), 'unit' => $m('BELVEB_HOME_EMPLOYEE_1_UNIT')],
+    ['photo' => 'employee-dmitry.png', 'name' => $m('BELVEB_HOME_EMPLOYEE_3_NAME'), 'role' => $m('BELVEB_HOME_EMPLOYEE_3_ROLE'), 'unit' => $m('BELVEB_HOME_EMPLOYEE_3_UNIT')],
+    ['photo' => 'employee-alexey.png', 'name' => $m('BELVEB_HOME_EMPLOYEE_4_NAME'), 'role' => $m('BELVEB_HOME_EMPLOYEE_4_ROLE'), 'unit' => $m('BELVEB_HOME_EMPLOYEE_4_UNIT')],
 ];
 
 $events = [
-    ['icon' => 'icon-birthday.svg', 'width' => '19', 'height' => '19', 'title' => 'Дни рождения', 'meta' => '+ 18 сегодня'],
-    ['icon' => 'icon-person.svg', 'width' => '19', 'height' => '19', 'title' => 'Новые сотрудники', 'meta' => '+ 3 в этом месяце'],
-    ['icon' => 'icon-palm.svg', 'width' => '20', 'height' => '20', 'title' => 'В отпуске', 'meta' => '23 сотрудника'],
+    ['icon' => 'icon-birthday.svg', 'width' => '19', 'height' => '19', 'title' => $m('BELVEB_HOME_EVENT_BIRTHDAY'), 'meta' => $m('BELVEB_HOME_EVENT_BIRTHDAY_META')],
+    ['icon' => 'icon-person.svg', 'width' => '19', 'height' => '19', 'title' => $m('BELVEB_HOME_EVENT_NEW'), 'meta' => $m('BELVEB_HOME_EVENT_NEW_META')],
+    ['icon' => 'icon-palm.svg', 'width' => '20', 'height' => '20', 'title' => $m('BELVEB_HOME_EVENT_VACATION'), 'meta' => $m('BELVEB_HOME_EVENT_VACATION_META')],
 ];
 
 $unions = [
-    ['logo' => '', 'icon' => 'icon-heart-hands.svg', 'name' => 'Профсоюз', 'text' => 'Первичная профсоюзная организация ОАО «Банк БелВЭБ»'],
-    ['logo' => 'union-brsm.png', 'icon' => '', 'name' => 'БРСМ', 'text' => 'Первичная организация ОО «БРСМ» ОАО «Банк БелВЭБ»'],
-    ['logo' => 'union-belaya-rus.png', 'icon' => '', 'name' => '«Белая Русь»', 'text' => 'Республиканское общественное объединение «Белая Русь»'],
-    ['logo' => 'union-bszh.png', 'icon' => '', 'name' => 'БСЖ', 'text' => 'Общественное объединение «Белорусский союз женщин»'],
-    ['logo' => 'union-boov.png', 'icon' => '', 'name' => 'БООВ', 'text' => 'Белорусское общественное объединение ветеранов'],
+    ['logo' => '', 'icon' => 'icon-heart-hands.svg', 'name' => $m('BELVEB_HOME_UNION_1_NAME'), 'text' => $m('BELVEB_HOME_UNION_1_TEXT')],
+    ['logo' => 'union-brsm.png', 'icon' => '', 'name' => $m('BELVEB_HOME_UNION_2_NAME'), 'text' => $m('BELVEB_HOME_UNION_2_TEXT')],
+    ['logo' => 'union-belaya-rus.png', 'icon' => '', 'name' => $m('BELVEB_HOME_UNION_3_NAME'), 'text' => $m('BELVEB_HOME_UNION_3_TEXT')],
+    ['logo' => 'union-bszh.png', 'icon' => '', 'name' => $m('BELVEB_HOME_UNION_4_NAME'), 'text' => $m('BELVEB_HOME_UNION_4_TEXT')],
+    ['logo' => 'union-boov.png', 'icon' => '', 'name' => $m('BELVEB_HOME_UNION_5_NAME'), 'text' => $m('BELVEB_HOME_UNION_5_TEXT')],
 ];
 
 $leisure = [
-    ['image' => 'leisure-play.png', 'tag' => 'Спектакль', 'title' => '«Дом Бернарды Альбы»', 'date' => '31 сентября, 11:00', 'place' => 'Новый театр, ул. Л. Чайкиной, 16'],
-    ['image' => 'leisure-tour.png', 'tag' => 'Экскурсия', 'title' => 'Экскурсия на фабрику «Слодыч»', 'date' => '31 сентября, 11:00', 'place' => 'ул. Радиальная, 54'],
-    ['image' => 'leisure-sport.png', 'tag' => 'Спорт', 'title' => 'Динамо-Минск vs Торпедо', 'date' => '31 сентября, 11:00', 'place' => 'Минск-Арена, пр-т Победителей, 111'],
-    ['image' => 'leisure-love.png', 'tag' => 'Спектакль', 'title' => '«Оживляя любовь»', 'date' => '31 сентября, 11:00', 'place' => 'индустриальный парк Великий Камень, Пекинский пр-т, 29'],
+    ['image' => 'leisure-play.png', 'tag' => $m('BELVEB_HOME_PLAY'), 'title' => $m('BELVEB_HOME_LEISURE_1_TITLE'), 'date' => $m('BELVEB_HOME_LEISURE_DATE'), 'place' => $m('BELVEB_HOME_LEISURE_1_PLACE')],
+    ['image' => 'leisure-tour.png', 'tag' => $m('BELVEB_HOME_TOUR'), 'title' => $m('BELVEB_HOME_LEISURE_2_TITLE'), 'date' => $m('BELVEB_HOME_LEISURE_DATE'), 'place' => $m('BELVEB_HOME_LEISURE_2_PLACE')],
+    ['image' => 'leisure-sport.png', 'tag' => $m('BELVEB_HOME_SPORT'), 'title' => $m('BELVEB_HOME_LEISURE_3_TITLE'), 'date' => $m('BELVEB_HOME_LEISURE_DATE'), 'place' => $m('BELVEB_HOME_LEISURE_3_PLACE')],
+    ['image' => 'leisure-love.png', 'tag' => $m('BELVEB_HOME_PLAY'), 'title' => $m('BELVEB_HOME_LEISURE_4_TITLE'), 'date' => $m('BELVEB_HOME_LEISURE_DATE'), 'place' => $m('BELVEB_HOME_LEISURE_4_PLACE')],
 ];
 
 $photos = [
-    ['image' => 'photo-training.png', 'tag' => 'Обучение', 'title' => 'Обучение для сотрудников', 'date' => '01 сентября 2026', 'place' => 'Минск, пр-т Газеты Правда, 11'],
-    ['image' => 'photo-team.png', 'tag' => 'Тимбилдинг', 'title' => 'Тимбилдинг команды', 'date' => '31 августа 2026', 'place' => 'Минское море'],
-    ['image' => 'photo-expo.png', 'tag' => 'Выставка', 'title' => 'Участие в выставке', 'date' => '02 сентября 2026', 'place' => 'ул. Павлины Меделки, 24'],
-    ['image' => 'photo-party.png', 'tag' => 'Корпоратив', 'title' => 'Корпоративное мероприятие', 'date' => '20 сентября 2026', 'place' => 'Конгресс Холл'],
+    ['image' => 'photo-training.png', 'tag' => $m('BELVEB_HOME_PHOTO_TRAINING'), 'title' => $m('BELVEB_HOME_PHOTO_1_TITLE'), 'date' => $m('BELVEB_HOME_PHOTO_1_DATE'), 'place' => $m('BELVEB_HOME_PHOTO_1_PLACE')],
+    ['image' => 'photo-team.png', 'tag' => $m('BELVEB_HOME_PHOTO_TEAM'), 'title' => $m('BELVEB_HOME_PHOTO_2_TITLE'), 'date' => $m('BELVEB_HOME_PHOTO_2_DATE'), 'place' => $m('BELVEB_HOME_PHOTO_2_PLACE')],
+    ['image' => 'photo-expo.png', 'tag' => $m('BELVEB_HOME_PHOTO_EXPO'), 'title' => $m('BELVEB_HOME_PHOTO_3_TITLE'), 'date' => $m('BELVEB_HOME_PHOTO_3_DATE'), 'place' => $m('BELVEB_HOME_PHOTO_3_PLACE')],
+    ['image' => 'photo-party.png', 'tag' => $m('BELVEB_HOME_PHOTO_PARTY'), 'title' => $m('BELVEB_HOME_PHOTO_4_TITLE'), 'date' => $m('BELVEB_HOME_PHOTO_4_DATE'), 'place' => $m('BELVEB_HOME_PHOTO_4_PLACE')],
 ];
 
-$discountCategories = ['Все скидки', 'Еда', 'Спорт', 'Развлечения'];
+$discountCategories = [
+    $m('BELVEB_HOME_DISCOUNTS_ALL'),
+    $m('BELVEB_HOME_FOOD'),
+    $m('BELVEB_HOME_SPORT'),
+    $m('BELVEB_HOME_ENTERTAINMENT'),
+];
 
 $discounts = [
-    ['image' => 'discount-burger.png', 'name' => 'Burger King', 'offer' => 'до 20%', 'until' => 'до 31 августа'],
-    ['image' => 'discount-ozon.png', 'name' => 'Ozon', 'offer' => 'до 10%', 'until' => 'до 31 августа'],
-    ['image' => 'discount-sport.png', 'name' => 'Спортмастер', 'offer' => 'до 15%', 'until' => 'до 115 августа'],
-    ['image' => 'discount-gym.png', 'name' => 'GYM24', 'offer' => 'до 10%', 'until' => 'до 21 августа'],
+    ['image' => 'discount-burger.png', 'name' => $m('BELVEB_HOME_DISCOUNT_1_NAME'), 'offer' => $m('BELVEB_HOME_DISCOUNT_1_OFFER'), 'until' => $m('BELVEB_HOME_DISCOUNT_UNTIL_AUG_31')],
+    ['image' => 'discount-ozon.png', 'name' => $m('BELVEB_HOME_DISCOUNT_2_NAME'), 'offer' => $m('BELVEB_HOME_DISCOUNT_2_OFFER'), 'until' => $m('BELVEB_HOME_DISCOUNT_UNTIL_AUG_31')],
+    ['image' => 'discount-sport.png', 'name' => $m('BELVEB_HOME_DISCOUNT_3_NAME'), 'offer' => $m('BELVEB_HOME_DISCOUNT_3_OFFER'), 'until' => $m('BELVEB_HOME_DISCOUNT_3_UNTIL')],
+    ['image' => 'discount-gym.png', 'name' => $m('BELVEB_HOME_DISCOUNT_4_NAME'), 'offer' => $m('BELVEB_HOME_DISCOUNT_2_OFFER'), 'until' => $m('BELVEB_HOME_DISCOUNT_4_UNTIL')],
 ];
 
-$shopCategories = ['Все товары', 'Канцелярия', 'Техника', 'Сувениры'];
+$shopCategories = [
+    $m('BELVEB_HOME_SHOP_ALL'),
+    $m('BELVEB_HOME_SHOP_STATIONERY'),
+    $m('BELVEB_HOME_SHOP_TECH'),
+    $m('BELVEB_HOME_SHOP_SOUVENIRS'),
+];
 
 $products = [
-    ['image' => 'shop-hoodie.png', 'name' => 'Худи с логотипом', 'price' => '350 баллов'],
-    ['image' => 'shop-mug.png', 'name' => 'Термокружка', 'price' => '150 баллов'],
-    ['image' => 'shop-powerbank.png', 'name' => 'Повербанк 10000 mAh', 'price' => '250 баллов'],
-    ['image' => 'shop-notebook.png', 'name' => 'Ежедневник', 'price' => '50 баллов'],
+    ['image' => 'shop-hoodie.png', 'name' => $m('BELVEB_HOME_PRODUCT_1_NAME'), 'price' => $m('BELVEB_HOME_PRODUCT_1_PRICE')],
+    ['image' => 'shop-mug.png', 'name' => $m('BELVEB_HOME_PRODUCT_2_NAME'), 'price' => $m('BELVEB_HOME_PRODUCT_2_PRICE')],
+    ['image' => 'shop-powerbank.png', 'name' => $m('BELVEB_HOME_PRODUCT_3_NAME'), 'price' => $m('BELVEB_HOME_PRODUCT_3_PRICE')],
+    ['image' => 'shop-notebook.png', 'name' => $m('BELVEB_HOME_PRODUCT_4_NAME'), 'price' => $m('BELVEB_HOME_PRODUCT_4_PRICE')],
 ];
 
 $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-medium tracking-[-0.8px] text-[var(--color-heading)]';
 ?>
 <link rel="stylesheet" href="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH) ?>/js/swiper/swiper-bundle.min.css">
 <div class="home">
-    <section class="swiper hero-swiper" aria-label="Приветствие">
+    <section class="swiper hero-swiper" aria-label="<?= htmlspecialcharsbx($m('BELVEB_HOME_HERO_LABEL')) ?>">
         <div class="swiper-wrapper">
             <?php foreach ($heroSlides as $slide) { ?>
                 <div class="swiper-slide">
@@ -171,7 +169,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
     <section class="card flex gap-[25px] px-[27px] pt-5 pb-[18px]" aria-labelledby="news-title">
         <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-5">
-                <h2 id="news-title" class="section-title">Новости компании</h2>
+                <h2 id="news-title" class="section-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_NEWS_TITLE')) ?></h2>
                 <div class="flex items-center gap-[10px]">
                     <?php foreach ($newsCategories as $index => $category) { ?>
                         <a class="chip<?= $index === 0 ? ' chip-active' : '' ?>" href="#"><?= htmlspecialcharsbx($category) ?></a>
@@ -206,7 +204,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
             </div>
         </div>
         <div class="flex w-[260px] shrink-0 flex-col border-l border-[var(--color-border)] pl-[25px]">
-            <h2 class="text-[25px] font-medium leading-5 tracking-[-0.8px] text-[var(--color-heading)]">Популярные новости</h2>
+            <h2 class="text-[25px] font-medium leading-5 tracking-[-0.8px] text-[var(--color-heading)]"><?= htmlspecialcharsbx($m('BELVEB_HOME_NEWS_POPULAR')) ?></h2>
             <div class="mt-[15px] flex flex-col gap-[15px]">
                 <?php foreach ($popularNews as $item) { ?>
                     <a href="#">
@@ -215,7 +213,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                     </a>
                 <?php } ?>
             </div>
-            <a class="<?= $outlineButton ?> mt-4 w-[222px]" href="#">Все новости</a>
+            <a class="<?= $outlineButton ?> mt-4 w-[222px]" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_NEWS_ALL')) ?></a>
         </div>
     </section>
 
@@ -224,16 +222,16 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
             <div class="flex items-center gap-[35px]">
                 <div class="flex items-center gap-[25px]">
                     <span class="section-icon"><img src="<?= belvebTemplateImage('icon-users.svg') ?>" width="24" height="24" alt=""></span>
-                    <h2 id="departments-title" class="section-title">Подразделения</h2>
+                    <h2 id="departments-title" class="section-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_DEPARTMENTS')) ?></h2>
                 </div>
                 <form class="relative h-10 w-[289px]" action="#" method="get">
-                    <input class="h-[39px] w-full rounded-md border border-[var(--color-border-soft)] bg-white pr-14 pl-[15px] text-[15px] text-[rgba(0,0,0,0.57)]" type="search" name="q" placeholder="Поиск подразделения..." aria-label="Поиск подразделения">
-                    <button class="absolute top-1 right-2 inline-flex h-[30px] w-10 items-center justify-center rounded-md bg-[#4470e2]" type="submit" aria-label="Найти">
+                    <input class="h-[39px] w-full rounded-md border border-[var(--color-border-soft)] bg-white pr-14 pl-[15px] text-[15px] text-[rgba(0,0,0,0.57)]" type="search" name="q" placeholder="<?= htmlspecialcharsbx($m('BELVEB_HOME_DEPT_SEARCH_PLACEHOLDER')) ?>" aria-label="<?= htmlspecialcharsbx($m('BELVEB_HOME_DEPT_SEARCH_LABEL')) ?>">
+                    <button class="absolute top-1 right-2 inline-flex h-[30px] w-10 items-center justify-center rounded-md bg-[#4470e2]" type="submit" aria-label="<?= htmlspecialcharsbx($m('BELVEB_HOME_DEPT_SEARCH_SUBMIT')) ?>">
                         <img src="<?= belvebTemplateImage('icon-search-dept.svg') ?>" width="17" height="17" alt="">
                     </button>
                 </form>
             </div>
-            <a class="<?= $outlineButton ?> w-[230px]" href="#">Все подразделения</a>
+            <a class="<?= $outlineButton ?> w-[230px]" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_DEPARTMENTS_ALL')) ?></a>
         </div>
         <div class="mt-[17px] grid grid-cols-4 gap-x-[35px] gap-y-[18px]">
             <?php foreach ($departments as $department) { ?>
@@ -252,9 +250,9 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
         <section class="card min-w-0 flex-1 px-8 pt-[14px] pb-[27px]" aria-labelledby="employees-title">
             <div class="flex items-center gap-5">
                 <span class="section-icon"><img src="<?= belvebTemplateImage('icon-user.svg') ?>" width="22" height="22" alt=""></span>
-                <h2 id="employees-title" class="section-title">Сотрудники</h2>
+                <h2 id="employees-title" class="section-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_EMPLOYEES')) ?></h2>
             </div>
-            <p class="mt-[6px] text-[15px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]">Поздравьте коллег С Днем Рождения!</p>
+            <p class="mt-[6px] text-[15px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]"><?= htmlspecialcharsbx($m('BELVEB_HOME_EMPLOYEES_NOTE')) ?></p>
             <div class="mt-[15px] grid grid-cols-2 gap-x-[30px] gap-y-[26px]">
                 <?php foreach ($employees as $employee) { ?>
                     <article class="flex items-center gap-[21px]">
@@ -265,11 +263,11 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                             <p class="mt-[10px] text-[18px] leading-3 tracking-[-0.18px] text-[var(--color-muted)]"><?= htmlspecialcharsbx($employee['unit']) ?></p>
                             <div class="mt-5 flex items-center gap-[22px]">
                                 <span class="flex items-center gap-[9px]">
-                                    <a href="#" aria-label="Почта"><img src="<?= belvebTemplateImage('icon-mail.svg') ?>" width="23" height="23" alt=""></a>
-                                    <a href="#" aria-label="Чат"><img src="<?= belvebTemplateImage('icon-chat.svg') ?>" width="23" height="23" alt=""></a>
-                                    <a href="#" aria-label="Телефон"><img src="<?= belvebTemplateImage('icon-phone-outline.svg') ?>" width="23" height="23" alt=""></a>
+                                    <a href="#" aria-label="<?= htmlspecialcharsbx($m('BELVEB_HOME_MAIL')) ?>"><img src="<?= belvebTemplateImage('icon-mail.svg') ?>" width="23" height="23" alt=""></a>
+                                    <a href="#" aria-label="<?= htmlspecialcharsbx($m('BELVEB_HOME_CHAT')) ?>"><img src="<?= belvebTemplateImage('icon-chat.svg') ?>" width="23" height="23" alt=""></a>
+                                    <a href="#" aria-label="<?= htmlspecialcharsbx($m('BELVEB_HOME_PHONE')) ?>"><img src="<?= belvebTemplateImage('icon-phone-outline.svg') ?>" width="23" height="23" alt=""></a>
                                 </span>
-                                <a class="btn btn-primary-sm w-[105px]" href="#">Поздравить</a>
+                                <a class="btn btn-primary-sm w-[105px]" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_CONGRATULATE')) ?></a>
                             </div>
                         </div>
                     </article>
@@ -278,8 +276,8 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
         </section>
         <section class="card flex h-[382px] w-[310px] flex-col px-[17px] pt-[26px] pb-5" aria-labelledby="events-title">
             <div class="flex gap-[65px] text-[20px] font-medium leading-5 tracking-[-0.8px] text-[var(--color-heading)]">
-                <h2 id="events-title">События</h2>
-                <a href="#">Календарь</a>
+                <h2 id="events-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_EVENTS')) ?></h2>
+                <a href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_CALENDAR')) ?></a>
             </div>
             <div class="mt-[9px] h-px bg-[var(--color-border)]">
                 <span class="block h-0.5 w-[118px] bg-[var(--color-accent)]"></span>
@@ -295,7 +293,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                     </li>
                 <?php } ?>
             </ul>
-            <a class="<?= $outlineButton ?> mt-auto w-full" href="#">Все события</a>
+            <a class="<?= $outlineButton ?> mt-auto w-full" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_EVENTS_ALL')) ?></a>
         </section>
     </div>
 
@@ -303,11 +301,11 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
         <div class="flex items-center justify-between gap-5">
             <div class="flex items-center gap-5">
                 <span class="section-icon"><img src="<?= belvebTemplateImage('icon-union.svg') ?>" width="21" height="21" alt=""></span>
-                <h2 id="unions-title" class="text-[25px] font-medium leading-6 text-[var(--color-heading)]">Общественные объединения</h2>
+                <h2 id="unions-title" class="text-[25px] font-medium leading-6 text-[var(--color-heading)]"><?= htmlspecialcharsbx($m('BELVEB_HOME_UNIONS')) ?></h2>
             </div>
             <a class="btn h-[45px] gap-[6px] rounded-md border border-[#e2e8f0] px-3 text-[14px] font-medium leading-5 text-[#6366f1]" href="#">
                 <img src="<?= belvebTemplateImage('icon-help-circle.svg') ?>" width="15" height="15" alt="">
-                Как вступить?
+                <?= htmlspecialcharsbx($m('BELVEB_HOME_HOW_TO_JOIN')) ?>
             </a>
         </div>
         <div class="mt-[25px] flex gap-[15px]">
@@ -323,7 +321,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                     <span class="mt-3 text-[14px] font-medium leading-5 text-[var(--color-foreground)]"><?= htmlspecialcharsbx($union['name']) ?></span>
                     <span class="mt-1 line-clamp-3 text-[12px] leading-[16.5px] text-[var(--color-muted)]"><?= htmlspecialcharsbx($union['text']) ?></span>
                     <span class="mt-auto flex items-center gap-0.5 text-[12px] font-medium leading-4 text-[#6366f1] opacity-70">
-                        Подробнее
+                        <?= htmlspecialcharsbx($m('BELVEB_HOME_DETAILS')) ?>
                         <img src="<?= belvebTemplateImage('icon-chevron-right.svg') ?>" width="13" height="13" alt="">
                     </span>
                 </a>
@@ -334,7 +332,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
     <section class="card px-[35px] pt-[23px] pb-[35px]" aria-labelledby="leisure-title">
         <div class="flex items-center gap-[25px]">
             <span class="section-icon"><img src="<?= belvebTemplateImage('icon-mask.svg') ?>" width="24" height="24" alt=""></span>
-            <h2 id="leisure-title" class="section-title">Досуг</h2>
+            <h2 id="leisure-title" class="section-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_LEISURE')) ?></h2>
         </div>
         <div class="mt-[15px] flex gap-5">
             <?php foreach ($leisure as $item) { ?>
@@ -353,7 +351,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                             <img class="mt-px shrink-0" src="<?= belvebTemplateImage('icon-pin.svg') ?>" width="16" height="13" alt="">
                             <?= htmlspecialcharsbx($item['place']) ?>
                         </p>
-                        <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium tracking-[-0.8px] text-white" href="#">Подробнее</a>
+                        <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium tracking-[-0.8px] text-white" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_DETAILS')) ?></a>
                     </div>
                 </article>
             <?php } ?>
@@ -363,24 +361,24 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
     <section class="card py-[23px] pl-[31px] pr-[31px]" aria-labelledby="photos-title">
         <div class="flex items-center gap-[25px]">
             <span class="section-icon"><img src="<?= belvebTemplateImage('icon-gallery.svg') ?>" width="25" height="25" alt=""></span>
-            <h2 id="photos-title" class="section-title">Фото компании</h2>
+            <h2 id="photos-title" class="section-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS')) ?></h2>
         </div>
         <form class="mt-[10px] flex items-end gap-[19px]" action="#" method="get">
             <label class="block">
-                <span class="text-[15px] font-medium text-[var(--color-heading)]">Дата проведения</span>
+                <span class="text-[15px] font-medium text-[var(--color-heading)]"><?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS_DATE')) ?></span>
                 <span class="mt-1 flex h-[45px] w-[230px] items-center justify-between rounded-md border border-[var(--color-border)] px-3 text-[13px] tracking-[-0.1px] text-[var(--color-muted)]">
-                    Выбрать дату
+                    <?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS_PICK_DATE')) ?>
                     <img src="<?= belvebTemplateImage('icon-calendar-input.svg') ?>" width="20" height="20" alt="">
                 </span>
             </label>
-            <button class="btn h-[45px] w-[111px] rounded-md border border-[var(--color-primary)] text-[15px] font-medium text-[var(--color-primary)]" type="button">Применить</button>
+            <button class="btn h-[45px] w-[111px] rounded-md border border-[var(--color-primary)] text-[15px] font-medium text-[var(--color-primary)]" type="button"><?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS_APPLY')) ?></button>
         </form>
         <p class="mt-[10px] flex items-center gap-[13px] text-[15px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]">
             <span class="inline-flex h-[30px] items-center gap-[5px] rounded-md bg-[var(--color-border)] px-[7px] text-[13px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]">
-                Прошлая неделя
+                <?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS_LAST_WEEK')) ?>
                 <img src="<?= belvebTemplateImage('icon-cross.svg') ?>" width="13" height="13" alt="">
             </span>
-            Найдено: <span class="font-medium">2</span> события
+            <?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS_FOUND')) ?> <span class="font-medium">2</span> <?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS_FOUND_EVENTS')) ?>
         </p>
         <div class="mt-4 flex gap-5">
             <?php foreach ($photos as $item) { ?>
@@ -399,7 +397,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                             <img class="mt-px shrink-0" src="<?= belvebTemplateImage('icon-pin.svg') ?>" width="16" height="13" alt="">
                             <?= htmlspecialcharsbx($item['place']) ?>
                         </p>
-                        <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium tracking-[-0.8px] text-white" href="#">Перейти в галерею</a>
+                        <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium tracking-[-0.8px] text-white" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_PHOTOS_GALLERY')) ?></a>
                     </div>
                 </article>
             <?php } ?>
@@ -411,7 +409,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
             <div class="flex items-center gap-[22px]">
                 <div class="flex items-center gap-[25px]">
                     <span class="section-icon"><img src="<?= belvebTemplateImage('icon-sale.svg') ?>" width="24" height="24" alt=""></span>
-                    <h2 id="discounts-title" class="section-title">Скидки банка</h2>
+                    <h2 id="discounts-title" class="section-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_DISCOUNTS')) ?></h2>
                 </div>
                 <div class="flex items-center gap-[10px]">
                     <?php foreach ($discountCategories as $index => $category) { ?>
@@ -419,7 +417,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                     <?php } ?>
                 </div>
             </div>
-            <a class="<?= $outlineButton ?> w-[190px]" href="#">Все скидки банка</a>
+            <a class="<?= $outlineButton ?> w-[190px]" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_DISCOUNTS_ALL_LINK')) ?></a>
         </div>
         <div class="mt-[25px] flex gap-[15px]">
             <?php foreach ($discounts as $discount) { ?>
@@ -440,7 +438,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
             <div class="flex items-center gap-[25px]">
                 <div class="flex items-center gap-[25px]">
                     <span class="section-icon"><img src="<?= belvebTemplateImage('icon-bag.svg') ?>" width="24" height="24" alt=""></span>
-                    <h2 id="shop-title" class="section-title">Магазин</h2>
+                    <h2 id="shop-title" class="section-title"><?= htmlspecialcharsbx($m('BELVEB_HOME_SHOP')) ?></h2>
                 </div>
                 <div class="flex items-center gap-[10px]">
                     <?php foreach ($shopCategories as $index => $category) { ?>
@@ -448,7 +446,7 @@ $outlineButton = 'btn h-10 rounded-md border border-accent/60 text-[20px] font-m
                     <?php } ?>
                 </div>
             </div>
-            <a class="<?= $outlineButton ?> w-[210px]" href="#">Перейти в магазин</a>
+            <a class="<?= $outlineButton ?> w-[210px]" href="#"><?= htmlspecialcharsbx($m('BELVEB_HOME_SHOP_LINK')) ?></a>
         </div>
         <div class="mt-[25px] flex gap-[14px]">
             <?php foreach ($products as $product) { ?>
