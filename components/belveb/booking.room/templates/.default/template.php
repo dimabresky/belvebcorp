@@ -15,7 +15,7 @@ if (empty($arResult['found'])) {
     return;
 }
 
-Extension::load(['ui.vue3', 'belveb.booking']);
+Extension::load('belveb.booking');
 include $_SERVER['DOCUMENT_ROOT'] . '/local/modules/belveb.booking/ui/shared.php';
 include __DIR__ . '/ui/room-detail.php';
 ?>
