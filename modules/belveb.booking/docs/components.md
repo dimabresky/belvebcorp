@@ -56,7 +56,7 @@
 
 ### `belveb:booking.my` — мои бронирования
 
-`arResult`: `ACTIVE` (брони со статусом `booked`, где пользователь организатор или участник, от текущего момента), `PREVIOUS` (первая страница `completed` / `cancelled`), `NAV` (пагинация), `REPORT_URL`. Требует авторизации: неавторизованному показывается `system.auth.form` шаблона.
+`arResult`: `ACTIVE` (брони со статусом `booked`, где пользователь организатор или участник, от текущего момента), `PREVIOUS` (первая страница `completed` / `cancelled`), `NAV` (пагинация), `REPORT_URL`.
 
 ### `belveb:booking.room` — детальная переговорной
 

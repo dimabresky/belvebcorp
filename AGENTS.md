@@ -128,7 +128,7 @@ local/modules/<vendor>.<name>/
 - Класс установки наследует `CModule`. `installDB`, `unInstallDB`, `installFiles`, `unInstallFiles` объявляй `public`, как в родителе.
 - `DoInstall` / `DoUninstall` ставят и снимают модуль целиком: файлы, таблицы, события, опции, агенты.
 - `unInstallDB` удаляет таблицы и опции, которые создал модуль.
-- Классы лежат в `lib/`. У модуля с точкой в имени (`belveb.booking`) ядро при `Loader::includeModule` само регистрирует PSR-4: `Belveb\Booking` → `lib/`. Карту классов в `include.php` для такого модуля не дублируй.
+- Классы лежат в `lib/`. `belveb.booking` перечисляет их в `include.php` через `Loader::registerAutoLoadClasses` и снимает автоматический PSR-4 модуля. Новый класс добавляй в эту карту.
 - Страница модуля — компонент Bitrix. `class.php` подключает модуль через `Loader::includeModule`, собирает `arResult` сервисом модуля и вызывает `includeComponentTemplate()`. Шаблон только выводит данные. Компонент не подключает классы через `require`.
 - Действия интерфейса — `\Bitrix\Main\Engine\Controller` в `lib/Controller/`, регистрация в `.settings.php`. Клиент вызывает `BX.ajax.runAction`. Правила остаются в `lib/Domain/`; контроллер и шаблон их не копируют.
 - Интерактив компонентов — по разделу «Компоненты и Vue». Отдельная сборка Vue не используется.
