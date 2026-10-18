@@ -141,7 +141,8 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         },
         details: function (id) {
             var booking = this.find(id);
-            if (!booking || !booking.canCancel(this.model.user, this.model.clock)) {
+            var user = this.model.user;
+            if (!booking || !(user.canManage || booking.organizer().same(user))) {
                 this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_EDIT_DENIED')};
                 return;
             }
