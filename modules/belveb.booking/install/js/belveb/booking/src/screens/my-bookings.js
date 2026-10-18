@@ -79,8 +79,8 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         },
         details: function (id) {
             var booking = this.find(id);
-            if (!booking || !booking.canCancel(this.model.user)) {
-                this.toast = {kind: 'error', text: 'Изменить эту встречу нельзя'};
+            if (!booking || !booking.canCancel(this.model.user, this.model.clock)) {
+                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_EDIT_DENIED')};
                 return;
             }
             var timeline = this.model.timelineFor(booking.room(), booking.date(), booking.id());
@@ -96,7 +96,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             var timeline = this.model.timelineFor(booking.room(), day, 0);
             this.modal = {
                 mode: 'rebook',
-                notice: 'Данные перенесены из встречи ' + booking.date().text(),
+                notice: BX.message('BELVEB_BOOKING_REBOOK_NOTICE').replace('#DATE#', booking.date().text()),
                 draft: new BX.Belveb.Booking.Domain.BookingDraft(
                     booking.room(),
                     this.model.user,
@@ -129,19 +129,19 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         },
         cancel: function (id) {
             var booking = this.find(id);
-            if (!booking.canCancel(this.model.user) || booking.isPast(this.model.clock)) {
-                this.toast = {kind: 'error', text: 'Отменить эту встречу нельзя'};
+            if (!booking.canCancel(this.model.user, this.model.clock)) {
+                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_CANCEL_DENIED')};
                 return;
             }
             if (!BX.Belveb.Booking.isStored(this.payload, id)) {
                 this.hidden[id] = true;
-                this.toast = {kind: 'success', text: 'Встреча отменена'};
+                this.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
                 return;
             }
             var self = this;
             BX.Belveb.Booking.action('booking.cancel', {id: id}).then(function () {
                 self.hidden[id] = true;
-                self.toast = {kind: 'success', text: 'Встреча отменена'};
+                self.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
                 BX.Belveb.Booking.action('booking.my');
             }, function (response) {
                 self.toast = {kind: 'error', text: BX.Belveb.Booking.actionError(response)};
@@ -199,7 +199,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         },
         onRepeat: function (rule) {
             var Domain = BX.Belveb.Booking.Domain;
-            this.patch(this.modal.draft.withSeries(new Domain.SeriesRule(rule, this.modal.draft.draftDate, 90)));
+            this.patch(this.modal.draft.withSeries(new Domain.SeriesRule(rule, this.modal.draft.draftDate, Domain.rules.horizonDays)));
         },
         onAdd: function (id) {
             var person = this.model.people.find(function (item) {
@@ -284,7 +284,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             }).join(', ');
         },
         download: function () {
-            var lines = ['Комната,Дата,Время,Тема,Организатор,Участники,Статус'];
+            var lines = [BX.message('BELVEB_BOOKING_CSV_HEADER')];
             this.previous.concat(this.active).forEach(function (row) {
                 lines.push([
                     row.room.title,
@@ -314,8 +314,8 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
                 </li>
             </ul>
             <div class="mt-12 flex items-center justify-between">
-                <h2 class="text-[30px] font-bold leading-[43px] text-foreground">Предыдущие бронирования</h2>
-                <button type="button" class="btn btn-ghost" @click="download">Скачать отчет</button>
+                <h2 class="text-[30px] font-bold leading-[43px] text-foreground">${BX.message('BELVEB_BOOKING_PREVIOUS')}</h2>
+                <button type="button" class="btn btn-ghost" @click="download">${BX.message('BELVEB_BOOKING_DOWNLOAD')}</button>
             </div>
             <ul class="mt-6 flex flex-col gap-3">
                 <li v-for="row in pageRows" :key="row.id" class="card border-border px-5 py-4">
@@ -326,9 +326,9 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
                     <div v-if="openId === row.id" class="mt-4 flex flex-col gap-3 text-[15px] text-foreground">
                         <p>{{ row.dateLabel }}, {{ row.timeLabel }}</p>
                         <p v-if="row.description">{{ row.description }}</p>
-                        <p>Повтор: {{ row.repeatLabel }}</p>
-                        <p>Участники: {{ names(row) }}</p>
-                        <button type="button" class="btn btn-primary w-fit" @click="rebook(row.id)">Забронировать снова</button>
+                        <p>${BX.message('BELVEB_BOOKING_REPEAT_LINE').replace('#LABEL#', '')}{{ row.repeatLabel }}</p>
+                        <p>${BX.message('BELVEB_BOOKING_PARTICIPANTS_LINE').replace('#NAMES#', '')}{{ names(row) }}</p>
+                        <button type="button" class="btn btn-primary w-fit" @click="rebook(row.id)">${BX.message('BELVEB_BOOKING_BOOK_AGAIN')}</button>
                     </div>
                 </li>
             </ul>

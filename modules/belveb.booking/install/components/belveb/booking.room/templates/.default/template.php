@@ -10,7 +10,7 @@ use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
 if (empty($arResult['found'])) {
-    echo '<p class="text-[15px] text-muted">Переговорная не найдена</p>';
+    echo '<p class="text-[15px] text-muted">' . GetMessage('BELVEB_BOOKING_ROOM_NOT_FOUND') . '</p>';
 
     return;
 }

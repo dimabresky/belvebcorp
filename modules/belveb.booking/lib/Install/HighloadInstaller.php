@@ -4,6 +4,7 @@ namespace Belveb\Booking\Install;
 
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Main\Loader;
+use Bitrix\Main\Localization\Loc;
 use RuntimeException;
 
 /**
@@ -13,32 +14,33 @@ final class HighloadInstaller
 {
     public function install(): void
     {
+        Loc::loadMessages(__FILE__);
         if (!Loader::includeModule('highloadblock')) {
             throw new RuntimeException('Module highloadblock is required');
         }
 
         $types = $this->block('BelvebBookingRoomType', 'belveb_booking_room_type', [
-            $this->stringField('UF_NAME', 'Название', true),
-            $this->stringField('UF_XML_ID', 'Внешний код', true),
-            $this->integerField('UF_SORT', 'Сортировка', 500),
+            $this->stringField('UF_NAME', $this->phrase('BELVEB_BOOKING_UF_NAME'), true),
+            $this->stringField('UF_XML_ID', $this->phrase('BELVEB_BOOKING_UF_XML_ID'), true),
+            $this->integerField('UF_SORT', $this->phrase('BELVEB_BOOKING_UF_SORT'), 500),
         ]);
         $this->records($types, [
-            ['UF_NAME' => 'Зал Правления', 'UF_XML_ID' => 'board', 'UF_SORT' => 100],
-            ['UF_NAME' => 'Переговорная', 'UF_XML_ID' => 'meeting', 'UF_SORT' => 200],
+            ['UF_NAME' => $this->phrase('BELVEB_BOOKING_TYPE_BOARD'), 'UF_XML_ID' => 'board', 'UF_SORT' => 100],
+            ['UF_NAME' => $this->phrase('BELVEB_BOOKING_TYPE_MEETING'), 'UF_XML_ID' => 'meeting', 'UF_SORT' => 200],
         ]);
 
         $amenities = $this->block('BelvebBookingAmenity', 'belveb_booking_amenity', [
-            $this->stringField('UF_NAME', 'Название', true),
-            $this->stringField('UF_XML_ID', 'Внешний код', true),
-            $this->fileField('UF_ICON', 'Иконка'),
-            $this->integerField('UF_SORT', 'Сортировка', 500),
+            $this->stringField('UF_NAME', $this->phrase('BELVEB_BOOKING_UF_NAME'), true),
+            $this->stringField('UF_XML_ID', $this->phrase('BELVEB_BOOKING_UF_XML_ID'), true),
+            $this->fileField('UF_ICON', $this->phrase('BELVEB_BOOKING_UF_ICON')),
+            $this->integerField('UF_SORT', $this->phrase('BELVEB_BOOKING_UF_SORT'), 500),
         ]);
         $this->records($amenities, [
-            ['UF_NAME' => 'Wifi', 'UF_XML_ID' => 'wifi', 'UF_SORT' => 100],
-            ['UF_NAME' => 'Система видеоконференцсвязи', 'UF_XML_ID' => 'vcs', 'UF_SORT' => 200],
-            ['UF_NAME' => 'Проектор', 'UF_XML_ID' => 'projector', 'UF_SORT' => 300],
-            ['UF_NAME' => 'Экран', 'UF_XML_ID' => 'screen', 'UF_SORT' => 400],
-            ['UF_NAME' => 'USB-C', 'UF_XML_ID' => 'usb_c', 'UF_SORT' => 500],
+            ['UF_NAME' => $this->phrase('BELVEB_BOOKING_AMENITY_WIFI'), 'UF_XML_ID' => 'wifi', 'UF_SORT' => 100],
+            ['UF_NAME' => $this->phrase('BELVEB_BOOKING_AMENITY_VCS'), 'UF_XML_ID' => 'vcs', 'UF_SORT' => 200],
+            ['UF_NAME' => $this->phrase('BELVEB_BOOKING_AMENITY_PROJECTOR'), 'UF_XML_ID' => 'projector', 'UF_SORT' => 300],
+            ['UF_NAME' => $this->phrase('BELVEB_BOOKING_AMENITY_SCREEN'), 'UF_XML_ID' => 'screen', 'UF_SORT' => 400],
+            ['UF_NAME' => $this->phrase('BELVEB_BOOKING_AMENITY_USB'), 'UF_XML_ID' => 'usb_c', 'UF_SORT' => 500],
         ]);
     }
 
@@ -153,6 +155,11 @@ final class HighloadInstaller
     /**
      * @return array<string, mixed>
      */
+    private function phrase(string $code): string
+    {
+        return (string) Loc::getMessage($code);
+    }
+
     private function stringField(string $name, string $label, bool $required): array
     {
         return $this->field($name, $label, 'string', $required, [

@@ -1,0 +1,13 @@
+<?php
+
+$MESS['BELVEB_BOOKING_UF_NAME'] = 'Название';
+$MESS['BELVEB_BOOKING_UF_XML_ID'] = 'Внешний код';
+$MESS['BELVEB_BOOKING_UF_SORT'] = 'Сортировка';
+$MESS['BELVEB_BOOKING_UF_ICON'] = 'Иконка';
+$MESS['BELVEB_BOOKING_TYPE_BOARD'] = 'Зал Правления';
+$MESS['BELVEB_BOOKING_TYPE_MEETING'] = 'Переговорная';
+$MESS['BELVEB_BOOKING_AMENITY_WIFI'] = 'Wifi';
+$MESS['BELVEB_BOOKING_AMENITY_VCS'] = 'Система видеоконференцсвязи';
+$MESS['BELVEB_BOOKING_AMENITY_PROJECTOR'] = 'Проектор';
+$MESS['BELVEB_BOOKING_AMENITY_SCREEN'] = 'Экран';
+$MESS['BELVEB_BOOKING_AMENITY_USB'] = 'USB-C';

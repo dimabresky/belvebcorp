@@ -2,6 +2,8 @@
 
 namespace Belveb\Booking\Domain;
 
+use Bitrix\Main\Localization\Loc;
+
 final class Room
 {
     /**
@@ -69,15 +71,17 @@ final class Room
             $amenities[] = $amenity->view();
         }
 
+        Loc::loadMessages(__FILE__);
+
         return [
             'code' => $this->code,
             'label' => $this->label,
             'title' => $this->title,
             'image' => $this->image,
             'capacity' => $this->capacity,
-            'capacityLabel' => 'до ' . $this->capacity . ' человек',
+            'capacityLabel' => (string) Loc::getMessage('BELVEB_BOOKING_CAPACITY', ['#COUNT#' => (string) $this->capacity]),
             'floor' => $this->floor,
-            'floorLabel' => $this->floor . ' этаж',
+            'floorLabel' => (string) Loc::getMessage('BELVEB_BOOKING_FLOOR_LABEL', ['#FLOOR#' => (string) $this->floor]),
             'type' => $this->type,
             'amenities' => $amenities,
             'detailUrl' => $this->detailUrl,

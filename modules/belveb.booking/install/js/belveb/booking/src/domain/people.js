@@ -60,7 +60,17 @@ BX.namespace('Belveb.Booking.Domain');
     };
 
     Domain.ParticipantList.prototype.countLabel = function () {
-        return this.count() + ' человек';
+        var count = this.count();
+        var mod10 = count % 10;
+        var mod100 = count % 100;
+        var word = BX.message('BELVEB_BOOKING_PEOPLE_MANY');
+        if (mod10 === 1 && mod100 !== 11) {
+            word = BX.message('BELVEB_BOOKING_PEOPLE_ONE');
+        } else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+            word = BX.message('BELVEB_BOOKING_PEOPLE_FEW');
+        }
+
+        return count + ' ' + word;
     };
 
     Domain.ParticipantList.prototype.has = function (person) {
@@ -120,16 +130,17 @@ BX.namespace('Belveb.Booking.Domain');
     };
 
     Domain.SeriesRule.prototype.label = function () {
+        var date = this.ruleFrom.text();
         if (this.ruleName === 'daily') {
-            return 'Ежедневно, от ' + this.ruleFrom.text();
+            return BX.message('BELVEB_BOOKING_REPEAT_DAILY_FROM').replace('#DATE#', date);
         }
         if (this.ruleName === 'weekly') {
-            return 'Еженедельно, от ' + this.ruleFrom.text();
+            return BX.message('BELVEB_BOOKING_REPEAT_WEEKLY_FROM').replace('#DATE#', date);
         }
         if (this.ruleName === 'monthly') {
-            return 'Ежемесячно, от ' + this.ruleFrom.text();
+            return BX.message('BELVEB_BOOKING_REPEAT_MONTHLY_FROM').replace('#DATE#', date);
         }
-        return 'Без повтора';
+        return BX.message('BELVEB_BOOKING_REPEAT_NONE');
     };
 
     Domain.SeriesRule.prototype.same = function (other) {

@@ -2,7 +2,7 @@
 
 namespace Belveb\Booking\View;
 
-use Belveb\Booking\Fixture\FixtureCatalog;
+use Belveb\Booking\IblockCatalog;
 
 final class ScreenData
 {
@@ -22,8 +22,8 @@ final class ScreenData
         return new PageState($this->catalog());
     }
 
-    public function catalog(): FixtureCatalog
+    public function catalog(): IblockCatalog
     {
-        return new FixtureCatalog($this->imageBase);
+        return new IblockCatalog($this->imageBase);
     }
 }

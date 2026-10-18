@@ -7,6 +7,7 @@ use Belveb\Booking\Domain\RejectedDraft;
 use Belveb\Booking\Service\BookingDesk;
 use Bitrix\Main\Engine\Controller;
 use Bitrix\Main\Error;
+use Bitrix\Main\Localization\Loc;
 use InvalidArgumentException;
 
 /**
@@ -49,7 +50,7 @@ class Booking extends Controller
         string $repeat = 'none',
     ): ?array {
         if (BookingDesk::open()->booking($originId) === null) {
-            $this->addError(new Error('Бронь не найдена', 'ACCESS_DENIED'));
+            $this->addError(new Error($this->text('BELVEB_BOOKING_NOT_FOUND'), 'ACCESS_DENIED'));
 
             return null;
         }
@@ -64,9 +65,16 @@ class Booking extends Controller
     {
         $desk = BookingDesk::open();
         $booking = $desk->booking($id);
-        $viewer = $desk->catalog()->viewer();
-        if ($booking === null || !$booking->canCancel($viewer) || $booking->isPast($desk->catalog()->clock())) {
-            $this->addError(new Error('Отменить эту встречу нельзя', 'ACCESS_DENIED'));
+        if ($booking === null || !$desk->mayCancel($booking)) {
+            $this->addError(new Error($this->text('BELVEB_BOOKING_CANCEL_DENIED'), 'ACCESS_DENIED'));
+
+            return null;
+        }
+
+        try {
+            $desk->cancel($booking);
+        } catch (\RuntimeException) {
+            $this->addError(new Error($this->text('BELVEB_BOOKING_SAVE_FAILED'), 'ACCESS_DENIED'));
 
             return null;
         }
@@ -108,14 +116,14 @@ class Booking extends Controller
     {
         try {
             $offer = BookingDesk::open()->nearestFree($code, $date, $duration, $ignoreId);
-        } catch (InvalidArgumentException $exception) {
-            $this->addError(new Error($exception->getMessage(), 'ACCESS_DENIED'));
+        } catch (InvalidArgumentException) {
+            $this->addError(new Error($this->text('BELVEB_BOOKING_INVALID_VALUE'), 'ACCESS_DENIED'));
 
             return null;
         }
 
         if ($offer === null) {
-            $this->addError(new Error('Переговорная не найдена', 'ACCESS_DENIED'));
+            $this->addError(new Error($this->text('BELVEB_BOOKING_ROOM_NOT_FOUND'), 'ACCESS_DENIED'));
 
             return null;
         }
@@ -150,8 +158,8 @@ class Booking extends Controller
                 $repeat,
                 $originId,
             );
-        } catch (InvalidArgumentException $exception) {
-            $this->addError(new Error($exception->getMessage(), 'ACCESS_DENIED'));
+        } catch (InvalidArgumentException) {
+            $this->addError(new Error($this->text('BELVEB_BOOKING_INVALID_VALUE'), 'ACCESS_DENIED'));
 
             return null;
         }
@@ -163,7 +171,7 @@ class Booking extends Controller
         }
 
         if (!$result instanceof AcceptedDraft) {
-            $this->addError(new Error('Не удалось сохранить бронь', 'ACCESS_DENIED'));
+            $this->addError(new Error($this->text('BELVEB_BOOKING_SAVE_FAILED'), 'ACCESS_DENIED'));
 
             return null;
         }
@@ -173,8 +181,15 @@ class Booking extends Controller
 
         return [
             'message' => $result->view()['message'],
-            'booking' => $booking->view($desk->catalog()->viewer(), $desk->catalog()->clock()),
+            'booking' => $desk->catalog()->present($booking),
             'timeline' => $desk->timeline($booking->room()->code(), $booking->date()->text(), 0),
         ];
+    }
+
+    private function text(string $code): string
+    {
+        Loc::loadMessages(__FILE__);
+
+        return (string) Loc::getMessage($code);
     }
 }

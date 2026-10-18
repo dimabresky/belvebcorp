@@ -99,11 +99,11 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-timeline', {
                 <span>{{ grid.workTo }}</span>
             </div>
             <ul v-if="legend" class="mt-4 flex flex-wrap gap-4 text-[13px] text-foreground">
-                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-canvas border border-border"></span>Свободно</li>
-                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-[#e7e7f0]"></span>Занято</li>
-                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-tint"></span>Ваша бронь</li>
-                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-primary/30"></span>Выбрано</li>
-                <li class="inline-flex items-center gap-2"><span class="h-3 w-0.5 bg-primary"></span>Сейчас</li>
+                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-canvas border border-border"></span>${BX.message('BELVEB_BOOKING_FREE')}</li>
+                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-[#e7e7f0]"></span>${BX.message('BELVEB_BOOKING_BUSY')}</li>
+                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-tint"></span>${BX.message('BELVEB_BOOKING_MINE')}</li>
+                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-primary/30"></span>${BX.message('BELVEB_BOOKING_SELECTED')}</li>
+                <li class="inline-flex items-center gap-2"><span class="h-3 w-0.5 bg-primary"></span>${BX.message('BELVEB_BOOKING_NOW')}</li>
             </ul>
         </div>
     `,
@@ -117,6 +117,23 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-range', {
         disabled: {type: Boolean, default: false},
         nearestFound: {type: Boolean, default: true},
     },
+    methods: {
+        durationLabel: function (duration) {
+            if (duration === 30) {
+                return BX.message('BELVEB_BOOKING_DURATION_30');
+            }
+            if (duration === 60) {
+                return BX.message('BELVEB_BOOKING_DURATION_60');
+            }
+            if (duration === 90) {
+                return BX.message('BELVEB_BOOKING_DURATION_90');
+            }
+            return BX.message('BELVEB_BOOKING_DURATION_120');
+        },
+        bookLabel: function () {
+            return BX.message('BELVEB_BOOKING_BOOK_AT').replace('#TIME#', this.rangeLabel);
+        },
+    },
     template: `
         <div class="mt-6 flex flex-col gap-4">
             <div class="flex flex-wrap items-center gap-3">
@@ -127,10 +144,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-range', {
                     class="rounded-[15px] border px-4 py-2 text-[15px] font-medium"
                     :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
                     @click="$emit('duration', duration)"
-                >{{ duration === 30 ? '30 мин' : duration === 60 ? '1 ч' : duration === 90 ? '1,5 ч' : '2 ч' }}</button>
-                <button type="button" class="text-[15px] font-medium text-primary disabled:text-muted" :disabled="!nearestFound" @click="$emit('nearest')">Ближайшее свободное</button>
+                >{{ durationLabel(duration) }}</button>
+                <button type="button" class="text-[15px] font-medium text-primary disabled:text-muted" :disabled="!nearestFound" @click="$emit('nearest')">${BX.message('BELVEB_BOOKING_NEAREST')}</button>
             </div>
-            <button type="button" class="btn btn-primary w-fit px-6 disabled:opacity-40" :disabled="disabled" @click="$emit('submit')">Забронировать {{ rangeLabel }}</button>
+            <button type="button" class="btn btn-primary w-fit px-6 disabled:opacity-40" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
         </div>
     `,
 });
@@ -140,15 +157,20 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-day-table', {
         rows: {type: Array, required: true},
         dateLabel: {type: String, required: true},
     },
+    computed: {
+        dayTitle: function () {
+            return BX.message('BELVEB_BOOKING_DAY_TITLE').replace('#DATE#', this.dateLabel);
+        },
+    },
     template: `
         <section class="mt-12">
-            <h2 class="text-[30px] font-bold leading-[43px] text-foreground">Бронирования на {{ dateLabel }}</h2>
+            <h2 class="text-[30px] font-bold leading-[43px] text-foreground">{{ dayTitle }}</h2>
             <table class="mt-6 w-full text-left text-[15px]">
                 <thead class="text-muted">
                     <tr>
-                        <th class="py-3 font-medium">Время</th>
-                        <th class="py-3 font-medium">Тема</th>
-                        <th class="py-3 font-medium">Организатор</th>
+                        <th class="py-3 font-medium">${BX.message('BELVEB_BOOKING_TIME')}</th>
+                        <th class="py-3 font-medium">${BX.message('BELVEB_BOOKING_SUBJECT_COLUMN')}</th>
+                        <th class="py-3 font-medium">${BX.message('BELVEB_BOOKING_ORGANIZER')}</th>
                         <th class="py-3 font-medium"></th>
                     </tr>
                 </thead>
@@ -158,11 +180,11 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-day-table', {
                         <td class="py-4">{{ row.title }}</td>
                         <td class="py-4">{{ row.organizer.name }}</td>
                         <td class="py-4 text-right">
-                            <button v-if="row.canCancel" type="button" class="text-primary" @click="$emit('cancel', row.id)">Отменить</button>
+                            <button v-if="row.canCancel" type="button" class="text-primary" @click="$emit('cancel', row.id)">${BX.message('BELVEB_BOOKING_CANCEL')}</button>
                         </td>
                     </tr>
                     <tr v-if="rows.length === 0">
-                        <td colspan="4" class="py-4 text-muted">На этот день броней нет</td>
+                        <td colspan="4" class="py-4 text-muted">${BX.message('BELVEB_BOOKING_DAY_EMPTY')}</td>
                     </tr>
                 </tbody>
             </table>

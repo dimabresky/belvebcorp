@@ -172,8 +172,29 @@ BX.namespace('Belveb.Booking.Domain');
         return this.bookingStatus === 'booked';
     };
 
-    Domain.Booking.prototype.canCancel = function (person) {
-        return this.bookingStatus === 'booked' && this.bookingOrganizer.same(person);
+    Domain.Booking.prototype.canCancel = function (person, clock) {
+        if (this.bookingStatus !== 'booked') {
+            return false;
+        }
+        if (!(person && (person.canManage || this.bookingOrganizer.same(person)))) {
+            return false;
+        }
+        if (!clock) {
+            return true;
+        }
+
+        return !this.isPast(clock) && !this.withinCancelLock(clock);
+    };
+
+    Domain.Booking.prototype.withinCancelLock = function (clock) {
+        var minutes = Domain.rules && Domain.rules.cancelBefore ? Domain.rules.cancelBefore : 0;
+        if (minutes < 1) {
+            return false;
+        }
+        var start = Date.parse(this.bookingDate.iso() + 'T' + this.bookingRange.start().text() + ':00');
+        var now = Date.parse(clock.date().iso() + 'T' + clock.time().text() + ':00');
+
+        return Math.round((start - now) / 60000) < minutes;
     };
 
     Domain.Booking.prototype.isPast = function (clock) {
@@ -204,7 +225,7 @@ BX.namespace('Belveb.Booking.Domain');
             repeatLabel: this.bookingSeries.label(),
             repeat: this.bookingSeries.view(),
             participants: this.bookingParticipants.view(),
-            canCancel: this.canCancel(viewer) && !this.isPast(clock),
+            canCancel: this.canCancel(viewer, clock),
             sourceId: this.bookingSourceId,
         };
     };
@@ -306,16 +327,16 @@ BX.namespace('Belveb.Booking.Domain');
 
     Domain.Timeline.prototype.conflict = function (range) {
         if (this.isPast(range)) {
-            return new Domain.RejectedDraft('PAST_TIME', 'Нельзя бронировать прошедшее время');
+            return new Domain.RejectedDraft('PAST_TIME', BX.message('BELVEB_BOOKING_PAST_TIME'));
         }
         if (!this.lineGrid.contains(range)) {
-            return new Domain.RejectedDraft('TIME_BUSY', 'Время занято. Выберите другой слот');
+            return new Domain.RejectedDraft('TIME_BUSY', BX.message('BELVEB_BOOKING_TIME_BUSY'));
         }
         var clash = this.active().some(function (booking) {
             return booking.range().overlaps(range);
         });
         if (clash) {
-            return new Domain.RejectedDraft('TIME_BUSY', 'Время занято. Выберите другой слот');
+            return new Domain.RejectedDraft('TIME_BUSY', BX.message('BELVEB_BOOKING_TIME_BUSY'));
         }
         return new Domain.ClearRange();
     };
@@ -403,7 +424,7 @@ BX.namespace('Belveb.Booking.Domain');
         return this.acceptedBooking;
     };
     Domain.AcceptedDraft.prototype.view = function () {
-        return {accepted: true, message: 'Встреча забронирована'};
+        return {accepted: true, message: BX.message('BELVEB_BOOKING_BOOKED')};
     };
 
     Domain.BookingDraft = function (room, organizer, date, range, title, description, participants, series, timeline, clock, origin) {
@@ -473,10 +494,10 @@ BX.namespace('Belveb.Booking.Domain');
     Domain.BookingDraft.prototype.confirm = function () {
         var title = (this.draftTitle || '').trim();
         if (title === '') {
-            return new Domain.RejectedDraft('TITLE_REQUIRED', 'Укажите тему встречи');
+            return new Domain.RejectedDraft('TITLE_REQUIRED', BX.message('BELVEB_BOOKING_TITLE_REQUIRED'));
         }
         if (!this.draftParticipants.fitsIn(this.draftRoom)) {
-            return new Domain.RejectedDraft('CAPACITY_EXCEEDED', 'Слишком много участников для этой переговорной');
+            return new Domain.RejectedDraft('CAPACITY_EXCEEDED', BX.message('BELVEB_BOOKING_CAPACITY_EXCEEDED'));
         }
         var conflict = this.draftTimeline.conflict(this.draftRange);
         if (conflict instanceof Domain.RejectedDraft) {

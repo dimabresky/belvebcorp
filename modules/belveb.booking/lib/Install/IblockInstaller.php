@@ -3,6 +3,7 @@
 namespace Belveb\Booking\Install;
 
 use Bitrix\Main\Loader;
+use Bitrix\Main\Localization\Loc;
 use RuntimeException;
 
 /**
@@ -14,6 +15,7 @@ final class IblockInstaller
 
     public function install(): void
     {
+        Loc::loadMessages(__FILE__);
         if (!Loader::includeModule('iblock')) {
             throw new RuntimeException('Module iblock is required');
         }
@@ -49,9 +51,9 @@ final class IblockInstaller
             'SORT' => 500,
             'LANG' => [
                 'ru' => [
-                    'NAME' => 'Бронирование',
-                    'SECTION_NAME' => 'Разделы',
-                    'ELEMENT_NAME' => 'Элемент',
+                    'NAME' => $this->phrase('BELVEB_BOOKING_IBLOCK_TYPE_NAME'),
+                    'SECTION_NAME' => $this->phrase('BELVEB_BOOKING_IBLOCK_TYPE_SECTION'),
+                    'ELEMENT_NAME' => $this->phrase('BELVEB_BOOKING_IBLOCK_TYPE_ELEMENT'),
                 ],
                 'en' => [
                     'NAME' => 'Booking',
@@ -72,16 +74,16 @@ final class IblockInstaller
         $id = $this->iblock(
             'belveb_booking_rooms',
             'bookingRooms',
-            'Переговорные',
+            $this->phrase('BELVEB_BOOKING_IBLOCK_ROOMS'),
             '#SITE_DIR#booking/#CODE#/',
             100
         );
-        $this->ensureProperty($id, $this->stringProperty('LABEL', 'Подпись', true, 100));
-        $this->ensureProperty($id, $this->numberProperty('FLOOR', 'Этаж', true, 200));
-        $this->ensureProperty($id, $this->numberProperty('CAPACITY', 'Вместимость', true, 300));
+        $this->ensureProperty($id, $this->stringProperty('LABEL', $this->phrase('BELVEB_BOOKING_PROP_LABEL'), true, 100));
+        $this->ensureProperty($id, $this->numberProperty('FLOOR', $this->phrase('BELVEB_BOOKING_PROP_FLOOR'), true, 200));
+        $this->ensureProperty($id, $this->numberProperty('CAPACITY', $this->phrase('BELVEB_BOOKING_PROP_CAPACITY'), true, 300));
         $this->ensureProperty($id, $this->directoryProperty(
             'TYPE',
-            'Тип переговорной',
+            $this->phrase('BELVEB_BOOKING_PROP_TYPE'),
             'belveb_booking_room_type',
             true,
             false,
@@ -89,44 +91,44 @@ final class IblockInstaller
         ));
         $this->ensureProperty($id, $this->directoryProperty(
             'AMENITIES',
-            'Оборудование',
+            $this->phrase('BELVEB_BOOKING_PROP_AMENITIES'),
             'belveb_booking_amenity',
             false,
             true,
             500
         ));
-        $this->ensureProperty($id, $this->stringProperty('WORK_FROM', 'Начало рабочего дня', false, 600));
-        $this->ensureProperty($id, $this->stringProperty('WORK_TO', 'Конец рабочего дня', false, 700));
-        $this->ensureProperty($id, $this->numberProperty('SLOT_STEP', 'Шаг сетки, минут', false, 800));
+        $this->ensureProperty($id, $this->stringProperty('WORK_FROM', $this->phrase('BELVEB_BOOKING_PROP_WORK_FROM'), false, 600));
+        $this->ensureProperty($id, $this->stringProperty('WORK_TO', $this->phrase('BELVEB_BOOKING_PROP_WORK_TO'), false, 700));
+        $this->ensureProperty($id, $this->numberProperty('SLOT_STEP', $this->phrase('BELVEB_BOOKING_PROP_SLOT_STEP'), false, 800));
 
         return $id;
     }
 
     private function installBookings(int $roomsId): void
     {
-        $id = $this->iblock('belveb_bookings', 'bookings', 'Бронирования', '', 200);
-        $this->ensureProperty($id, $this->elementProperty('ROOM', 'Комната', $roomsId, true, false, 100));
-        $this->ensureProperty($id, $this->userProperty('ORGANIZER', 'Организатор', true, false, 200));
-        $this->ensureProperty($id, $this->userProperty('PARTICIPANTS', 'Участники', false, true, 300));
-        $this->ensureProperty($id, $this->dateTimeProperty('DATE_FROM', 'Начало', true, 400));
-        $this->ensureProperty($id, $this->dateTimeProperty('DATE_TO', 'Окончание', true, 500));
-        $this->ensureProperty($id, $this->listProperty('STATUS', 'Статус', true, 600, [
-            ['XML_ID' => 'booked', 'VALUE' => 'Забронировано', 'DEF' => 'Y', 'SORT' => 100],
-            ['XML_ID' => 'completed', 'VALUE' => 'Завершена', 'DEF' => 'N', 'SORT' => 200],
-            ['XML_ID' => 'cancelled', 'VALUE' => 'Отменена', 'DEF' => 'N', 'SORT' => 300],
+        $id = $this->iblock('belveb_bookings', 'bookings', $this->phrase('BELVEB_BOOKING_IBLOCK_BOOKINGS'), '', 200);
+        $this->ensureProperty($id, $this->elementProperty('ROOM', $this->phrase('BELVEB_BOOKING_PROP_ROOM'), $roomsId, true, false, 100));
+        $this->ensureProperty($id, $this->userProperty('ORGANIZER', $this->phrase('BELVEB_BOOKING_PROP_ORGANIZER'), true, false, 200));
+        $this->ensureProperty($id, $this->userProperty('PARTICIPANTS', $this->phrase('BELVEB_BOOKING_PROP_PARTICIPANTS'), false, true, 300));
+        $this->ensureProperty($id, $this->dateTimeProperty('DATE_FROM', $this->phrase('BELVEB_BOOKING_PROP_DATE_FROM'), true, 400));
+        $this->ensureProperty($id, $this->dateTimeProperty('DATE_TO', $this->phrase('BELVEB_BOOKING_PROP_DATE_TO'), true, 500));
+        $this->ensureProperty($id, $this->listProperty('STATUS', $this->phrase('BELVEB_BOOKING_PROP_STATUS'), true, 600, [
+            ['XML_ID' => 'booked', 'VALUE' => $this->phrase('BELVEB_BOOKING_STATUS_BOOKED'), 'DEF' => 'Y', 'SORT' => 100],
+            ['XML_ID' => 'completed', 'VALUE' => $this->phrase('BELVEB_BOOKING_STATUS_COMPLETED'), 'DEF' => 'N', 'SORT' => 200],
+            ['XML_ID' => 'cancelled', 'VALUE' => $this->phrase('BELVEB_BOOKING_STATUS_CANCELLED'), 'DEF' => 'N', 'SORT' => 300],
         ]));
-        $this->ensureProperty($id, $this->listProperty('REPEAT', 'Повтор', false, 700, [
-            ['XML_ID' => 'none', 'VALUE' => 'Без повтора', 'DEF' => 'Y', 'SORT' => 100],
-            ['XML_ID' => 'daily', 'VALUE' => 'Ежедневно', 'DEF' => 'N', 'SORT' => 200],
-            ['XML_ID' => 'weekly', 'VALUE' => 'Еженедельно', 'DEF' => 'N', 'SORT' => 300],
-            ['XML_ID' => 'monthly', 'VALUE' => 'Ежемесячно', 'DEF' => 'N', 'SORT' => 400],
+        $this->ensureProperty($id, $this->listProperty('REPEAT', $this->phrase('BELVEB_BOOKING_PROP_REPEAT'), false, 700, [
+            ['XML_ID' => 'none', 'VALUE' => $this->phrase('BELVEB_BOOKING_REPEAT_NONE'), 'DEF' => 'Y', 'SORT' => 100],
+            ['XML_ID' => 'daily', 'VALUE' => $this->phrase('BELVEB_BOOKING_REPEAT_DAILY'), 'DEF' => 'N', 'SORT' => 200],
+            ['XML_ID' => 'weekly', 'VALUE' => $this->phrase('BELVEB_BOOKING_REPEAT_WEEKLY'), 'DEF' => 'N', 'SORT' => 300],
+            ['XML_ID' => 'monthly', 'VALUE' => $this->phrase('BELVEB_BOOKING_REPEAT_MONTHLY'), 'DEF' => 'N', 'SORT' => 400],
         ]));
-        $this->ensureProperty($id, $this->dateProperty('REPEAT_FROM', 'Повтор с', 800));
-        $this->ensureProperty($id, $this->dateProperty('REPEAT_UNTIL', 'Повтор до', 900));
-        $this->ensureProperty($id, $this->elementProperty('SERIES', 'Серия', $id, false, false, 1000));
-        $this->ensureProperty($id, $this->elementProperty('SOURCE', 'Источник', $id, false, false, 1100));
-        $this->ensureProperty($id, $this->dateTimeProperty('CANCELLED_AT', 'Отменена', false, 1200));
-        $this->ensureProperty($id, $this->userProperty('CANCELLED_BY', 'Отменил', false, false, 1300));
+        $this->ensureProperty($id, $this->dateProperty('REPEAT_FROM', $this->phrase('BELVEB_BOOKING_PROP_REPEAT_FROM'), 800));
+        $this->ensureProperty($id, $this->dateProperty('REPEAT_UNTIL', $this->phrase('BELVEB_BOOKING_PROP_REPEAT_UNTIL'), 900));
+        $this->ensureProperty($id, $this->elementProperty('SERIES', $this->phrase('BELVEB_BOOKING_PROP_SERIES'), $id, false, false, 1000));
+        $this->ensureProperty($id, $this->elementProperty('SOURCE', $this->phrase('BELVEB_BOOKING_PROP_SOURCE'), $id, false, false, 1100));
+        $this->ensureProperty($id, $this->dateTimeProperty('CANCELLED_AT', $this->phrase('BELVEB_BOOKING_PROP_CANCELLED_AT'), false, 1200));
+        $this->ensureProperty($id, $this->userProperty('CANCELLED_BY', $this->phrase('BELVEB_BOOKING_PROP_CANCELLED_BY'), false, false, 1300));
     }
 
     private function iblock(string $code, string $apiCode, string $name, string $detailUrl, int $sort): int
@@ -250,6 +252,11 @@ final class IblockInstaller
         ) {
             \Bitrix\Iblock\IblockTypeTable::cleanCache();
         }
+    }
+
+    private function phrase(string $code): string
+    {
+        return (string) Loc::getMessage($code);
     }
 
     private function lastError(string $error): string

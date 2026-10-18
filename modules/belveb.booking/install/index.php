@@ -2,6 +2,7 @@
 
 use Belveb\Booking\Install\HighloadInstaller;
 use Belveb\Booking\Install\IblockInstaller;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\ModuleManager;
 
@@ -118,6 +119,8 @@ class belveb_booking extends CModule
             return false;
         }
 
+        Option::delete($this->MODULE_ID);
+
         return true;
     }
 
@@ -167,7 +170,7 @@ class belveb_booking extends CModule
         DeleteDirFilesEx('/local/components/belveb/booking.rooms');
         DeleteDirFilesEx('/local/components/belveb/booking.my');
         DeleteDirFilesEx('/local/components/belveb/booking.room');
-        DeleteDirFilesEx('/local/js/belveb');
+        DeleteDirFilesEx('/local/js/belveb/booking');
         if (class_exists(\Bitrix\Main\UrlRewriter::class)) {
             \Bitrix\Main\UrlRewriter::delete(SITE_ID, ['ID' => 'belveb:booking']);
         }

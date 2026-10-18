@@ -4,13 +4,14 @@ namespace Belveb\Booking\View;
 
 use Belveb\Booking\Domain\Booking;
 use Belveb\Booking\Domain\CalendarDate;
-use Belveb\Booking\Fixture\FixtureCatalog;
+use Belveb\Booking\IblockCatalog;
+use Bitrix\Main\Localization\Loc;
 
 final class PageState
 {
     private const PAGE_SIZE = 3;
 
-    public function __construct(private FixtureCatalog $catalog)
+    public function __construct(private IblockCatalog $catalog)
     {
     }
 
@@ -34,7 +35,7 @@ final class PageState
             if (!$this->involves($booking)) {
                 continue;
             }
-            $row = $booking->view($this->catalog->viewer(), $this->catalog->clock());
+            $row = $this->catalog->present($booking);
             if ($booking->status() === 'booked' && !$booking->isPast($this->catalog->clock())) {
                 $active[] = $row;
                 continue;
@@ -93,7 +94,7 @@ final class PageState
         }
         $bookings = [];
         foreach ($this->catalog->bookings() as $booking) {
-            $bookings[] = $booking->view($this->catalog->viewer(), $this->catalog->clock());
+            $bookings[] = $this->catalog->present($booking);
         }
         $people = [];
         foreach ($this->catalog->people() as $person) {
@@ -118,11 +119,8 @@ final class PageState
             ],
             'filter' => $this->catalog->defaultFilter()->view(),
             'filterOptions' => [
-                'floors' => [5, 6],
-                'types' => [
-                    ['xmlId' => 'board', 'name' => 'Зал Правления'],
-                    ['xmlId' => 'meeting', 'name' => 'Переговорная'],
-                ],
+                'floors' => $this->catalog->floors(),
+                'types' => $this->catalog->typeOptions(),
                 'dates' => $this->dateChoices(),
                 'participants' => [1, 2, 4, 6, 8, 10],
                 'durations' => [30, 60, 90, 120],
@@ -130,7 +128,8 @@ final class PageState
             'rooms' => $rooms,
             'bookings' => $bookings,
             'people' => $people,
-            'user' => $this->catalog->viewer()->view(),
+            'user' => $this->catalog->viewerCard(),
+            'rules' => $this->catalog->rules(),
             'clock' => [
                 'date' => $this->catalog->clock()->date()->text(),
                 'time' => $this->catalog->clock()->time()->text(),
@@ -143,7 +142,7 @@ final class PageState
             'room' => null,
             'day' => $this->catalog->clock()->date()->text(),
             'days' => [],
-            'grid' => ['workFrom' => '08:00', 'workTo' => '20:00', 'stepMinutes' => 10],
+            'grid' => $this->catalog->defaultGrid(),
             'timeline' => ['updatedAt' => '', 'now' => '', 'slots' => []],
             'dayBookings' => [],
         ];
@@ -167,7 +166,7 @@ final class PageState
     {
         $rows = [];
         foreach ($bookings as $booking) {
-            $rows[] = $booking->view($this->catalog->viewer(), $this->catalog->clock());
+            $rows[] = $this->catalog->present($booking);
         }
 
         return $rows;
@@ -178,14 +177,17 @@ final class PageState
      */
     private function days(CalendarDate $selected): array
     {
-        $names = [1 => 'Пн', 2 => 'Вт', 3 => 'Ср', 4 => 'Чт', 5 => 'Пт', 6 => 'Сб', 7 => 'Вс'];
+        Loc::loadMessages(__FILE__);
         $days = [];
         $start = $this->catalog->clock()->date();
         for ($offset = 0; $offset < 7; $offset++) {
             $date = $start->plusDays($offset);
+            $weekday = (string) Loc::getMessage('BELVEB_BOOKING_WEEKDAY_' . $date->weekday());
             $days[] = [
                 'date' => $date->text(),
-                'label' => $offset === 0 ? 'Сегодня' : $names[$date->weekday()] . ' ' . substr($date->text(), 0, 5),
+                'label' => $offset === 0
+                    ? (string) Loc::getMessage('BELVEB_BOOKING_TODAY')
+                    : $weekday . ' ' . substr($date->text(), 0, 5),
                 'isToday' => $offset === 0,
                 'selected' => $date->compare($selected) === 0,
             ];
@@ -210,9 +212,6 @@ final class PageState
 
     private function asset(string $file): string
     {
-        $room = $this->catalog->rooms()[0];
-        $base = dirname($room->view()['image']);
-
-        return $base . '/' . $file;
+        return $this->catalog->imageBase() . '/' . $file;
     }
 }

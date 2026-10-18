@@ -10,10 +10,15 @@ BX.Belveb.Booking.actionError = function (response) {
         return errors[0].message;
     }
 
-    return 'Не удалось выполнить действие';
+    return BX.message('BELVEB_BOOKING_ACTION_FAILED');
 };
 
 BX.Belveb.Booking.mount = function (payload) {
+    var rules = payload.rules || {};
+    BX.Belveb.Booking.Domain.rules = {
+        horizonDays: rules.horizonDays || 90,
+        cancelBefore: rules.cancelBefore || 0,
+    };
     var tags = {
         rooms: 'belveb-booking-rooms-list',
         my: 'belveb-booking-my-bookings',
