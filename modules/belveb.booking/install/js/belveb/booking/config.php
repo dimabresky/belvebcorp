@@ -10,6 +10,9 @@ return [
         './src/domain/people.js',
         './src/domain/schedule.js',
         './src/domain/view-mapper.js',
+        './src/composables/use-rooms.js',
+        './src/composables/use-my-bookings.js',
+        './src/composables/use-room.js',
         './src/app.js',
     ],
     'rel' => [
