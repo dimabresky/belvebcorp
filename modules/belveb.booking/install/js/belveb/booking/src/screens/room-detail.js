@@ -151,8 +151,13 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             var booking = result.booking();
             var self = this;
             BX.Belveb.Booking.action('booking.add', BX.Belveb.Booking.bookingFields(booking)).then(function (response) {
+                var savedId = BX.Belveb.Booking.savedId(response);
+                if (!savedId) {
+                    self.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_ACTION_FAILED')};
+                    return;
+                }
                 self.model.bookings.push(new Domain.Booking(
-                    self.nextId(),
+                    savedId,
                     booking.room(),
                     booking.organizer(),
                     booking.date(),
@@ -174,21 +179,11 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
                 self.toast = {kind: 'error', text: BX.Belveb.Booking.actionError(response)};
             });
         },
-        nextId: function () {
-            return this.model.bookings.reduce(function (max, item) {
-                return Math.max(max, item.id());
-            }, 0) + 1;
-        },
         cancel: function (id) {
             var booking = this.model.bookings.find(function (item) {
                 return item.id() === id;
             });
             if (!booking || !booking.canCancel(this.model.user, this.model.clock)) {
-                return;
-            }
-            if (!BX.Belveb.Booking.isStored(this.payload, id)) {
-                this.hidden[id] = true;
-                this.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
                 return;
             }
             var self = this;

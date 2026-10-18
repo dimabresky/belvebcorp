@@ -152,6 +152,12 @@ final class BookingDesk
 
         $room = $this->catalog->room($roomCode);
         $day = new CalendarDate($date);
+        $lastDay = $this->catalog->clock()->date()->plusDays($this->catalog->horizonDays());
+        if ($day->compare($lastDay) > 0) {
+            return new RejectedDraft('HORIZON', $this->text('BELVEB_BOOKING_HORIZON', [
+                '#DAYS#' => (string) $this->catalog->horizonDays(),
+            ]));
+        }
         $range = new TimeRange(new MinuteOfDay($timeFrom), new MinuteOfDay($timeTo));
         $length = $range->durationMinutes();
         if ($length < $this->catalog->minDuration()) {
@@ -166,6 +172,12 @@ final class BookingDesk
         }
 
         $origin = $this->booking($originId);
+        if ($originId > 0 && !$origin instanceof Booking) {
+            return new RejectedDraft('ACCESS_DENIED', $this->text('BELVEB_BOOKING_NOT_FOUND'));
+        }
+        if ($origin instanceof Booking && !$this->mayEdit($origin)) {
+            return new RejectedDraft('ACCESS_DENIED', $this->text('BELVEB_BOOKING_EDIT_DENIED'));
+        }
         $ignoreId = $origin instanceof Booking ? $origin->id() : 0;
         $people = [];
         foreach ($participantIds as $participantId) {
@@ -179,9 +191,10 @@ final class BookingDesk
             $people[] = $this->catalog->viewer();
         }
 
+        $organizer = $origin instanceof Booking ? $origin->organizer() : $this->catalog->viewer();
         $draft = new BookingDraft(
             $room,
-            $this->catalog->viewer(),
+            $organizer,
             $day,
             $range,
             $title,
@@ -207,6 +220,13 @@ final class BookingDesk
         }
 
         return new AcceptedDraft($saved);
+    }
+
+    public function mayEdit(Booking $booking): bool
+    {
+        $viewer = $this->catalog->viewer();
+
+        return $this->catalog->canManage() || $booking->organizer()->same($viewer);
     }
 
     public function mayCancel(Booking $booking): bool

@@ -38,10 +38,10 @@ BX.Belveb.Booking.mount = function (payload) {
     app.mount('#belveb-booking-app');
 };
 
-BX.Belveb.Booking.isStored = function (payload, id) {
-    return (payload.bookings || []).some(function (row) {
-        return row.id === id;
-    });
+BX.Belveb.Booking.savedId = function (response) {
+    var booking = response && response.data && response.data.booking;
+
+    return booking && booking.id ? booking.id : 0;
 };
 
 BX.Belveb.Booking.bookingFields = function (booking) {
