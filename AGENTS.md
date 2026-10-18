@@ -169,7 +169,7 @@ local/modules/<vendor>.<name>/
 - `<script>` — `BX.Vue3.BitrixVue.mutableComponent` и `template: '#id'`.
 - `<style>` — только свои правила, если утилиты Tailwind не закрывают задачу.
 
-Состояние экрана — локальный composable в `<script>` компонента (`setup`, без `data` / `methods`). Доменные объекты и ajax остаются в JS-расширении: это не Vue-компонент.
+Состояние экрана — composable в JS-расширении (`src/composables/`). Шаблон в `setup` вызывает его и не держит `data` / `methods`. Доменные объекты и ajax остаются в расширении: это не Vue-компонент.
 
 ## Git и доставка
 
