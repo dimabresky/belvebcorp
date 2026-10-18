@@ -9,7 +9,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
-Extension::load(['ui.vue3', 'belveb.booking']);
+Extension::load('belveb.booking');
 include $_SERVER['DOCUMENT_ROOT'] . '/local/modules/belveb.booking/ui/shared.php';
 include __DIR__ . '/ui/rooms-list.php';
 ?>

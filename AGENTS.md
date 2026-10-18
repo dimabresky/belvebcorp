@@ -151,7 +151,7 @@ local/modules/<vendor>.<name>/
 
 ### Подключение
 
-- Vue 3 подключай в шаблоне компонента: `Extension::load('ui.vue3')`. В `class.php` расширение не грузи.
+- Vue 3 приходит из `rel` расширения модуля в `config.php`. Шаблон подключает расширение модуля и не вызывает `Extension::load('ui.vue3')` ещё раз. В `class.php` расширение не грузи.
 - `script.js`, `script.min.js`, `style.css` и `style.min.css` в каталоге шаблона ядро подключает само. Повторно их не подключай.
 - Чужой css и js подключай в шаблоне через `$this->addExternalCss` и `$this->addExternalJs`. `$this` в шаблоне — объект шаблона компонента.
 
