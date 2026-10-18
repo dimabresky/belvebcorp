@@ -17,14 +17,6 @@ class BelvebBookingMy extends CBitrixComponent
             return;
         }
 
-        global $USER;
-
-        if (!is_object($USER) || !$USER->IsAuthorized()) {
-            $this->includeComponentTemplate('auth');
-
-            return;
-        }
-
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $state = ScreenData::open()->pages()->my($page);
         $this->arResult = $state;
