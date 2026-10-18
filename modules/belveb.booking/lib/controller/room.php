@@ -5,6 +5,7 @@ namespace Belveb\Booking\Controller;
 use Belveb\Booking\Service\BookingDesk;
 use Bitrix\Main\Engine\Controller;
 use Bitrix\Main\Error;
+use Bitrix\Main\Localization\Loc;
 use InvalidArgumentException;
 
 /**
@@ -29,8 +30,8 @@ class Room extends Controller
     ): ?array {
         try {
             $filter = BookingDesk::open()->filter($date, $timeFrom, $timeTo, $participants, $floor, $type);
-        } catch (InvalidArgumentException $exception) {
-            $this->addError(new Error($exception->getMessage(), 'ACCESS_DENIED'));
+        } catch (InvalidArgumentException) {
+            $this->addError(new Error($this->text('BELVEB_BOOKING_INVALID_VALUE'), 'ACCESS_DENIED'));
 
             return null;
         }
@@ -47,7 +48,7 @@ class Room extends Controller
     {
         $room = BookingDesk::open()->room($code);
         if ($room === null) {
-            $this->addError(new Error('Переговорная не найдена', 'ACCESS_DENIED'));
+            $this->addError(new Error($this->text('BELVEB_BOOKING_ROOM_NOT_FOUND'), 'ACCESS_DENIED'));
 
             return null;
         }
@@ -64,18 +65,25 @@ class Room extends Controller
     {
         try {
             $timeline = BookingDesk::open()->timeline($code, $date, $ignoreId);
-        } catch (InvalidArgumentException $exception) {
-            $this->addError(new Error($exception->getMessage(), 'ACCESS_DENIED'));
+        } catch (InvalidArgumentException) {
+            $this->addError(new Error($this->text('BELVEB_BOOKING_INVALID_VALUE'), 'ACCESS_DENIED'));
 
             return null;
         }
 
         if ($timeline === null) {
-            $this->addError(new Error('Переговорная не найдена', 'ACCESS_DENIED'));
+            $this->addError(new Error($this->text('BELVEB_BOOKING_ROOM_NOT_FOUND'), 'ACCESS_DENIED'));
 
             return null;
         }
 
         return $timeline;
+    }
+
+    private function text(string $code): string
+    {
+        Loc::loadMessages(__FILE__);
+
+        return (string) Loc::getMessage($code);
     }
 }

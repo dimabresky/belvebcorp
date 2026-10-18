@@ -2,6 +2,8 @@
 
 namespace Belveb\Booking\Domain;
 
+use Bitrix\Main\Localization\Loc;
+
 final class BookingDraft
 {
     public function __construct(
@@ -81,12 +83,13 @@ final class BookingDraft
 
     public function confirm(): AcceptedDraft|RejectedDraft
     {
+        Loc::loadMessages(__FILE__);
         $title = trim($this->title);
         if ($title === '') {
-            return new RejectedDraft('TITLE_REQUIRED', 'Укажите тему встречи');
+            return new RejectedDraft('TITLE_REQUIRED', (string) Loc::getMessage('BELVEB_BOOKING_TITLE_REQUIRED'));
         }
         if (!$this->participants->fitsIn($this->room)) {
-            return new RejectedDraft('CAPACITY_EXCEEDED', 'Слишком много участников для этой переговорной');
+            return new RejectedDraft('CAPACITY_EXCEEDED', (string) Loc::getMessage('BELVEB_BOOKING_CAPACITY_EXCEEDED'));
         }
 
         $conflict = $this->timeline->conflict($this->range);

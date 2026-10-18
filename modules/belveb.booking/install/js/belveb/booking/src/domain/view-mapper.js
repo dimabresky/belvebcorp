@@ -14,7 +14,15 @@ BX.namespace('Belveb.Booking.Domain');
         var people = payload.people.map(function (row) {
             return row.id ? new Domain.Person(row.id, row.name) : new Domain.Nobody();
         });
-        var user = new Domain.Person(payload.user.id, payload.user.name);
+        var user = payload.user.id
+            ? new Domain.Person(payload.user.id, payload.user.name)
+            : new Domain.Nobody();
+        user.canManage = !!payload.user.canManage;
+        var rules = payload.rules || {};
+        Domain.rules = {
+            horizonDays: rules.horizonDays || 90,
+            cancelBefore: rules.cancelBefore || 0,
+        };
         var bookings = payload.bookings.map(function (row) {
             return this.booking(row, rooms, people);
         }, this);
@@ -65,7 +73,7 @@ BX.namespace('Belveb.Booking.Domain');
             });
             return known || new Domain.Person(item.id, item.name);
         }));
-        var series = new Domain.SeriesRule(row.repeat.rule, new Domain.CalendarDate(row.repeat.from), 90);
+        var series = new Domain.SeriesRule(row.repeat.rule, new Domain.CalendarDate(row.repeat.from), Domain.rules.horizonDays);
 
         return new Domain.Booking(
             row.id,
@@ -83,6 +91,6 @@ BX.namespace('Belveb.Booking.Domain');
     };
 
     Domain.ViewMapper.prototype.series = function (rule, from) {
-        return new Domain.SeriesRule(rule, new Domain.CalendarDate(from), 90);
+        return new Domain.SeriesRule(rule, new Domain.CalendarDate(from), Domain.rules.horizonDays);
     };
 })(BX.Belveb.Booking.Domain);

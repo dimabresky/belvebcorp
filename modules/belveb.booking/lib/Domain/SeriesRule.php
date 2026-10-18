@@ -2,6 +2,8 @@
 
 namespace Belveb\Booking\Domain;
 
+use Bitrix\Main\Localization\Loc;
+
 final class SeriesRule
 {
     private const RULES = ['none', 'daily', 'weekly', 'monthly'];
@@ -31,11 +33,14 @@ final class SeriesRule
 
     public function label(): string
     {
+        Loc::loadMessages(__FILE__);
+        $date = $this->from->text();
+
         return match ($this->rule) {
-            'daily' => 'Ежедневно, от ' . $this->from->text(),
-            'weekly' => 'Еженедельно, от ' . $this->from->text(),
-            'monthly' => 'Ежемесячно, от ' . $this->from->text(),
-            default => 'Без повтора',
+            'daily' => (string) Loc::getMessage('BELVEB_BOOKING_REPEAT_DAILY_FROM', ['#DATE#' => $date]),
+            'weekly' => (string) Loc::getMessage('BELVEB_BOOKING_REPEAT_WEEKLY_FROM', ['#DATE#' => $date]),
+            'monthly' => (string) Loc::getMessage('BELVEB_BOOKING_REPEAT_MONTHLY_FROM', ['#DATE#' => $date]),
+            default => (string) Loc::getMessage('BELVEB_BOOKING_REPEAT_NONE'),
         };
     }
 

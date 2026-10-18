@@ -5,13 +5,13 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-status-badge', {
     computed: {
         label: function () {
             var labels = {
-                booked: 'Забронировано',
-                available: 'Доступно',
-                busy: 'Занято',
-                completed: 'Завершена',
-                cancelled: 'Отменена',
-                editing: 'Редактирование брони',
-                rebook: 'Повторное бронирование',
+                booked: BX.message('BELVEB_BOOKING_STATUS_BOOKED'),
+                available: BX.message('BELVEB_BOOKING_STATUS_AVAILABLE'),
+                busy: BX.message('BELVEB_BOOKING_STATUS_BUSY'),
+                completed: BX.message('BELVEB_BOOKING_STATUS_COMPLETED'),
+                cancelled: BX.message('BELVEB_BOOKING_STATUS_CANCELLED'),
+                editing: BX.message('BELVEB_BOOKING_EDIT_TITLE'),
+                rebook: BX.message('BELVEB_BOOKING_REBOOK_TITLE'),
             };
             return labels[this.status] || this.status;
         },
@@ -73,14 +73,14 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-tabs', {
                 :href="urls.rooms"
                 role="tab"
                 :aria-selected="page === 'rooms' ? 'true' : 'false'"
-            >Переговорные</a>
+            >${BX.message('BELVEB_BOOKING_TAB_ROOMS')}</a>
             <a
                 class="text-[30px] font-bold leading-[43px]"
                 :class="page === 'my' ? '-mb-px border-b-[3px] border-primary text-foreground' : 'pb-[3px] text-muted'"
                 :href="urls.my"
                 role="tab"
                 :aria-selected="page === 'my' ? 'true' : 'false'"
-            >Мои бронирования</a>
+            >${BX.message('BELVEB_BOOKING_TAB_MINE')}</a>
         </div>
     `,
 });
@@ -110,7 +110,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-pagination', {
         },
     },
     template: `
-        <nav class="mt-6 flex items-center justify-center gap-2" aria-label="Страницы">
+        <nav class="mt-6 flex items-center justify-center gap-2" aria-label="${BX.message('BELVEB_BOOKING_PAGES')}">
             <button type="button" class="btn h-10 w-10 border border-border text-foreground" :disabled="page <= 1" @click="$emit('change', page - 1)">‹</button>
             <button
                 v-for="item in items"

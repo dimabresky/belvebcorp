@@ -98,8 +98,8 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-rooms-list', {
                 @type="onType"
                 @reset="onReset"
             ></belveb-booking-filter-chips>
-            <h2 class="mt-12 text-[30px] font-bold leading-[43px] text-foreground">Доступные переговорные</h2>
-            <p v-if="rooms.length === 0" class="mt-8 text-[15px] text-muted">Нет переговорных на выбранные параметры</p>
+            <h2 class="mt-12 text-[30px] font-bold leading-[43px] text-foreground">${BX.message('BELVEB_BOOKING_AVAILABLE_ROOMS')}</h2>
+            <p v-if="rooms.length === 0" class="mt-8 text-[15px] text-muted">${BX.message('BELVEB_BOOKING_NO_ROOMS')}</p>
             <ul class="mt-[31px] flex flex-col gap-[25px]">
                 <li v-for="room in rooms" :key="room.code">
                     <belveb-booking-room-card :room="room" variant="list" :assets="payload.assets"></belveb-booking-room-card>

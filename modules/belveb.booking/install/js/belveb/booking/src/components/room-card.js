@@ -46,11 +46,11 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-card', {
                     <div class="flex items-center justify-between gap-4">
                         <belveb-booking-meta-item v-if="variant !== 'booked'" :icon="assets.person" :text="room.capacityLabel" width="20" height="22"></belveb-booking-meta-item>
                         <belveb-booking-meta-item v-if="variant !== 'booked'" :icon="assets.building" :text="room.floorLabel" width="25" height="25"></belveb-booking-meta-item>
-                        <a v-if="variant === 'list'" class="btn btn-primary w-[212px]" :href="room.detailUrl">Забронировать</a>
-                        <button v-if="variant === 'detail'" type="button" class="btn btn-primary w-[212px]" @click="$emit('book')">Забронировать</button>
+                        <a v-if="variant === 'list'" class="btn btn-primary w-[212px]" :href="room.detailUrl">${BX.message('BELVEB_BOOKING_BOOK')}</a>
+                        <button v-if="variant === 'detail'" type="button" class="btn btn-primary w-[212px]" @click="$emit('book')">${BX.message('BELVEB_BOOKING_BOOK')}</button>
                         <div v-if="variant === 'booked'" class="ml-auto flex gap-3">
-                            <button type="button" class="btn btn-ghost" @click="$emit('details')">Смотреть детали</button>
-                            <button v-if="booking && booking.canCancel" type="button" class="btn btn-ghost" @click="$emit('cancel')">Отменить встречу</button>
+                            <button type="button" class="btn btn-ghost" @click="$emit('details')">${BX.message('BELVEB_BOOKING_DETAILS')}</button>
+                            <button v-if="booking && booking.canCancel" type="button" class="btn btn-ghost" @click="$emit('cancel')">${BX.message('BELVEB_BOOKING_CANCEL_MEETING')}</button>
                         </div>
                     </div>
                 </div>

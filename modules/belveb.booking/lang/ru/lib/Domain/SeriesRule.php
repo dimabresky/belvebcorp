@@ -1,0 +1,6 @@
+<?php
+
+$MESS['BELVEB_BOOKING_REPEAT_NONE'] = 'Без повтора';
+$MESS['BELVEB_BOOKING_REPEAT_DAILY_FROM'] = 'Ежедневно, от #DATE#';
+$MESS['BELVEB_BOOKING_REPEAT_WEEKLY_FROM'] = 'Еженедельно, от #DATE#';
+$MESS['BELVEB_BOOKING_REPEAT_MONTHLY_FROM'] = 'Ежемесячно, от #DATE#';

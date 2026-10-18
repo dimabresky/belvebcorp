@@ -4,13 +4,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Bitrix\Main\Localization\Loc;
+
 class BelvebBooking extends CBitrixComponent
 {
     public function executeComponent(): void
     {
         global $APPLICATION;
 
-        $APPLICATION->AddChainItem('Бронирование', '/booking/');
+        Loc::loadMessages(__FILE__);
+        $APPLICATION->AddChainItem((string) Loc::getMessage('BELVEB_BOOKING_CHAIN'), '/booking/');
 
         $page = $this->page();
         $this->arResult['PAGE'] = $page['name'];

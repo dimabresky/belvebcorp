@@ -18,7 +18,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-participants', {
     template: `
         <div>
             <div class="flex items-center justify-between">
-                <span class="text-[13px] font-medium text-muted">Участники</span>
+                <span class="text-[13px] font-medium text-muted">${BX.message('BELVEB_BOOKING_PARTICIPANTS')}</span>
                 <span class="text-[13px] font-medium" :class="fits ? 'text-muted' : 'text-[#e25b5b]'">{{ ratio }}</span>
             </div>
             <ul class="mt-2 flex flex-col gap-2">
@@ -27,7 +27,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-participants', {
                     <button type="button" class="text-muted" @click="$emit('remove', person.id)">×</button>
                 </li>
             </ul>
-            <button type="button" class="mt-2 text-[15px] font-medium text-primary" @click="open = !open">+ Добавить</button>
+            <button type="button" class="mt-2 text-[15px] font-medium text-primary" @click="open = !open">${BX.message('BELVEB_BOOKING_ADD')}</button>
             <ul v-if="open" class="mt-2 rounded-[12px] border border-border p-2">
                 <li v-for="person in people" :key="person.id">
                     <button type="button" class="w-full px-2 py-1 text-left text-[15px]" :disabled="picked(person.id)" @click="$emit('add', person.id); open = false">{{ person.name }}</button>
@@ -43,12 +43,12 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
     },
     template: `
         <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">
-            Повтор
+            ${BX.message('BELVEB_BOOKING_REPEAT')}
             <select class="h-12 rounded-[15px] border border-border bg-white px-3 text-[15px] text-foreground" :value="rule" @change="$emit('change', $event.target.value)">
-                <option value="none">Без повтора</option>
-                <option value="daily">Ежедневно</option>
-                <option value="weekly">Еженедельно</option>
-                <option value="monthly">Ежемесячно</option>
+                <option value="none">${BX.message('BELVEB_BOOKING_REPEAT_NONE')}</option>
+                <option value="daily">${BX.message('BELVEB_BOOKING_REPEAT_DAILY')}</option>
+                <option value="weekly">${BX.message('BELVEB_BOOKING_REPEAT_WEEKLY')}</option>
+                <option value="monthly">${BX.message('BELVEB_BOOKING_REPEAT_MONTHLY')}</option>
             </select>
         </label>
     `,
@@ -76,18 +76,18 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-modal', {
         },
         title: function () {
             if (this.mode === 'edit') {
-                return 'Редактирование брони';
+                return BX.message('BELVEB_BOOKING_EDIT_TITLE');
             }
             if (this.mode === 'rebook') {
-                return 'Повторное бронирование';
+                return BX.message('BELVEB_BOOKING_REBOOK_TITLE');
             }
-            return 'Подтверждение брони';
+            return BX.message('BELVEB_BOOKING_CONFIRM_TITLE');
         },
         submitLabel: function () {
             if (this.mode === 'edit') {
-                return this.draft.unchanged ? 'Изменений нет' : 'Сохранить';
+                return this.draft.unchanged ? BX.message('BELVEB_BOOKING_NO_CHANGES') : BX.message('BELVEB_BOOKING_SAVE');
             }
-            return 'Забронировать ' + this.draft.timeLabel;
+            return BX.message('BELVEB_BOOKING_BOOK_AT').replace('#TIME#', this.draft.timeLabel);
         },
     },
     template: `
@@ -100,38 +100,38 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-modal', {
                         <h3 class="text-[24px] font-bold text-foreground">{{ draft.room.title }}</h3>
                         <belveb-booking-status-badge :status="badge"></belveb-booking-status-badge>
                     </div>
-                    <button type="button" class="text-[24px] text-muted" @click="$emit('close')" aria-label="Закрыть">×</button>
+                    <button type="button" class="text-[24px] text-muted" @click="$emit('close')" aria-label="${BX.message('BELVEB_BOOKING_CLOSE')}">×</button>
                 </div>
                 <h2 class="mt-6 text-[30px] font-bold text-foreground">{{ title }}</h2>
                 <div class="mt-4 flex flex-col gap-4">
                     <belveb-booking-info-banner v-if="notice" :text="notice"></belveb-booking-info-banner>
                     <label v-if="mode === 'rebook'" class="flex flex-col gap-2 text-[13px] font-medium text-muted">
-                        Переговорная
+                        ${BX.message('BELVEB_BOOKING_ROOM')}
                         <select class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.room.code" @change="$emit('room', $event.target.value)">
                             <option v-for="room in rooms" :key="room.code" :value="room.code">{{ room.title }}</option>
                         </select>
                     </label>
                     <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">
-                        Тема
+                        ${BX.message('BELVEB_BOOKING_SUBJECT')}
                         <input class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.title" @input="$emit('title', $event.target.value)">
                     </label>
                     <div class="grid grid-cols-3 gap-3">
-                        <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">Дата
+                        <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">${BX.message('BELVEB_BOOKING_DATE')}
                             <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.date" @change="$emit('date', $event.target.value)">
                         </label>
-                        <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">Начало
+                        <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">${BX.message('BELVEB_BOOKING_START')}
                             <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeFrom" @change="$emit('from', $event.target.value)">
                         </label>
-                        <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">Окончание
+                        <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">${BX.message('BELVEB_BOOKING_END')}
                             <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeTo" @change="$emit('to', $event.target.value)">
                         </label>
                     </div>
                     <belveb-booking-timeline v-if="mode !== 'confirm'" :slots="slots" now="" :grid="grid" :legend="mode === 'rebook'" @select="(from, to) => $emit('span', from, to)"></belveb-booking-timeline>
-                    <p v-if="mode === 'rebook'" class="text-[13px] text-[#e25b5b]">Пересечение подсвечивается занятыми слотами</p>
+                    <p v-if="mode === 'rebook'" class="text-[13px] text-[#e25b5b]">${BX.message('BELVEB_BOOKING_OVERLAP')}</p>
                     <belveb-booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></belveb-booking-participants>
                     <belveb-booking-repeat :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></belveb-booking-repeat>
                     <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">
-                        Описание
+                        ${BX.message('BELVEB_BOOKING_DESCRIPTION')}
                         <textarea class="min-h-[96px] rounded-[15px] border border-border px-3 py-2 text-[15px] text-foreground" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
                     </label>
                 </div>

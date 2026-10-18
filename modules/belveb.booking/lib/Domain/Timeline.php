@@ -2,6 +2,8 @@
 
 namespace Belveb\Booking\Domain;
 
+use Bitrix\Main\Localization\Loc;
+
 final class Timeline
 {
     /**
@@ -67,14 +69,14 @@ final class Timeline
     public function conflict(TimeRange $range): RejectedDraft|ClearRange
     {
         if ($this->isPast($range)) {
-            return new RejectedDraft('PAST_TIME', 'Нельзя бронировать прошедшее время');
+            return new RejectedDraft('PAST_TIME', $this->text('BELVEB_BOOKING_PAST_TIME'));
         }
         if (!$this->grid->contains($range)) {
-            return new RejectedDraft('TIME_BUSY', 'Время занято. Выберите другой слот');
+            return new RejectedDraft('TIME_BUSY', $this->text('BELVEB_BOOKING_TIME_BUSY'));
         }
         foreach ($this->active() as $booking) {
             if ($booking->range()->overlaps($range)) {
-                return new RejectedDraft('TIME_BUSY', 'Время занято. Выберите другой слот');
+                return new RejectedDraft('TIME_BUSY', $this->text('BELVEB_BOOKING_TIME_BUSY'));
             }
         }
 
@@ -197,5 +199,12 @@ final class Timeline
         }
 
         return $now;
+    }
+
+    private function text(string $code): string
+    {
+        Loc::loadMessages(__FILE__);
+
+        return (string) Loc::getMessage($code);
     }
 }

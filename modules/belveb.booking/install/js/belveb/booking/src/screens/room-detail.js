@@ -89,14 +89,14 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             try {
                 this.range = this.range.withDuration(minutes);
             } catch (error) {
-                this.toast = {kind: 'error', text: 'Время занято. Выберите другой слот'};
+                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
             }
         },
         onNearest: function () {
             var self = this;
             var offer = this.timeline.nearestFree(this.duration);
             if (!offer.found()) {
-                this.toast = {kind: 'error', text: 'Время занято. Выберите другой слот'};
+                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
                 return;
             }
             this.range = offer.range();
@@ -107,7 +107,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             }).then(function (response) {
                 var data = response.data || {};
                 if (!data.found) {
-                    self.toast = {kind: 'error', text: 'Время занято. Выберите другой слот'};
+                    self.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
                     return;
                 }
                 self.range = new BX.Belveb.Booking.Domain.TimeRange(
@@ -129,7 +129,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
                 '',
                 '',
                 new Domain.ParticipantList([this.model.user]),
-                new Domain.SeriesRule('none', this.day, 90),
+                new Domain.SeriesRule('none', this.day, Domain.rules.horizonDays),
                 this.timeline,
                 this.model.clock,
                 new Domain.NoBooking()
@@ -151,8 +151,13 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             var booking = result.booking();
             var self = this;
             BX.Belveb.Booking.action('booking.add', BX.Belveb.Booking.bookingFields(booking)).then(function (response) {
+                var savedId = BX.Belveb.Booking.savedId(response);
+                if (!savedId) {
+                    self.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_ACTION_FAILED')};
+                    return;
+                }
                 self.model.bookings.push(new Domain.Booking(
-                    self.nextId(),
+                    savedId,
                     booking.room(),
                     booking.organizer(),
                     booking.date(),
@@ -164,7 +169,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
                     booking.series(),
                     booking.sourceId()
                 ));
-                self.toast = {kind: 'success', text: (response.data && response.data.message) || 'Встреча забронирована'};
+                self.toast = {kind: 'success', text: (response.data && response.data.message) || BX.message('BELVEB_BOOKING_BOOKED')};
                 self.modal = null;
                 BX.Belveb.Booking.action('room.timeline', {
                     code: self.room.code(),
@@ -174,27 +179,17 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
                 self.toast = {kind: 'error', text: BX.Belveb.Booking.actionError(response)};
             });
         },
-        nextId: function () {
-            return this.model.bookings.reduce(function (max, item) {
-                return Math.max(max, item.id());
-            }, 0) + 1;
-        },
         cancel: function (id) {
             var booking = this.model.bookings.find(function (item) {
                 return item.id() === id;
             });
-            if (!booking || !booking.canCancel(this.model.user)) {
-                return;
-            }
-            if (!BX.Belveb.Booking.isStored(this.payload, id)) {
-                this.hidden[id] = true;
-                this.toast = {kind: 'success', text: 'Встреча отменена'};
+            if (!booking || !booking.canCancel(this.model.user, this.model.clock)) {
                 return;
             }
             var self = this;
             BX.Belveb.Booking.action('booking.cancel', {id: id}).then(function () {
                 self.hidden[id] = true;
-                self.toast = {kind: 'success', text: 'Встреча отменена'};
+                self.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
                 BX.Belveb.Booking.action('room.timeline', {
                     code: self.room.code(),
                     date: self.day.text(),
@@ -210,7 +205,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             this.modal = this.modal.withDescription(description);
         },
         onRepeat: function (rule) {
-            this.modal = this.modal.withSeries(new BX.Belveb.Booking.Domain.SeriesRule(rule, this.day, 90));
+            this.modal = this.modal.withSeries(new BX.Belveb.Booking.Domain.SeriesRule(rule, this.day, BX.Belveb.Booking.Domain.rules.horizonDays));
         },
         onAdd: function (id) {
             var person = this.model.people.find(function (item) {
@@ -264,12 +259,12 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
         <div v-if="payload.found" class="flex w-full flex-col">
             <belveb-booking-room-card :room="room.view()" variant="detail" :assets="payload.assets" :available="available" @book="scrollToTime"></belveb-booking-room-card>
             <section ref="time" class="mt-12">
-                <h2 class="text-[30px] font-bold leading-[43px] text-foreground">Выберите время</h2>
+                <h2 class="text-[30px] font-bold leading-[43px] text-foreground">${BX.message('BELVEB_BOOKING_PICK_TIME')}</h2>
                 <div class="mt-6">
                     <belveb-booking-day-picker :days="days" @change="onDay"></belveb-booking-day-picker>
                 </div>
                 <belveb-booking-timeline :slots="slots" :now="timeline.view().now" :grid="room.grid().view()" @select="onSelect"></belveb-booking-timeline>
-                <p class="mt-3 text-[13px] text-muted">Обновлено в {{ timeline.view().updatedAt }}</p>
+                <p class="mt-3 text-[13px] text-muted">${BX.message('BELVEB_BOOKING_UPDATED_AT')} {{ timeline.view().updatedAt }}</p>
                 <belveb-booking-time-range
                     :range-label="range.label()"
                     :durations="payload.filterOptions.durations"

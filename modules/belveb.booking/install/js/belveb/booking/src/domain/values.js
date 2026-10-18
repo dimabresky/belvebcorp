@@ -70,6 +70,10 @@ BX.namespace('Belveb.Booking.Domain');
         return this.textValue;
     };
 
+    Domain.CalendarDate.prototype.iso = function () {
+        return this.isoValue;
+    };
+
     Domain.CalendarDate.prototype.compare = function (other) {
         return this.isoValue < other.isoValue ? -1 : (this.isoValue > other.isoValue ? 1 : 0);
     };
@@ -195,6 +199,8 @@ BX.namespace('Belveb.Booking.Domain');
     Domain.FixedClock.prototype.time = function () {
         return this.clockTime;
     };
+
+    Domain.rules = {horizonDays: 90, cancelBefore: 0};
 
     function formatMinutes(total) {
         var hour = Math.floor(total / 60);

@@ -86,9 +86,28 @@ final class Booking
         return $this->status === 'booked';
     }
 
-    public function canCancel(Person $person): bool
+    public function canCancel(Person $person, bool $asManager = false, ?Clock $clock = null, int $cancelBefore = 0): bool
     {
-        return $this->status === 'booked' && $this->organizer->same($person);
+        if ($this->status !== 'booked') {
+            return false;
+        }
+        if (!$asManager && !$this->organizer->same($person)) {
+            return false;
+        }
+        if (!$clock instanceof Clock) {
+            return true;
+        }
+
+        return !$this->isPast($clock) && !$this->withinCancelLock($clock, $cancelBefore);
+    }
+
+    public function withinCancelLock(Clock $clock, int $minutes): bool
+    {
+        if ($minutes < 1) {
+            return false;
+        }
+
+        return $this->minutesUntilStart($clock) < $minutes;
     }
 
     public function isPast(Clock $clock): bool
@@ -111,7 +130,7 @@ final class Booking
     /**
      * @return array<string, mixed>
      */
-    public function view(Person $viewer, Clock $clock): array
+    public function view(Person $viewer, Clock $clock, bool $asManager = false, int $cancelBefore = 0): array
     {
         return [
             'id' => $this->id,
@@ -130,8 +149,16 @@ final class Booking
             'repeatLabel' => $this->series->label(),
             'repeat' => $this->series->view(),
             'participants' => $this->participants->view(),
-            'canCancel' => $this->canCancel($viewer) && !$this->isPast($clock),
+            'canCancel' => $this->canCancel($viewer, $asManager, $clock, $cancelBefore),
             'sourceId' => $this->sourceId,
         ];
+    }
+
+    private function minutesUntilStart(Clock $clock): int
+    {
+        $start = new \DateTimeImmutable($this->date->iso() . ' ' . $this->range->start()->text());
+        $now = new \DateTimeImmutable($clock->date()->iso() . ' ' . $clock->time()->text());
+
+        return (int) (($start->getTimestamp() - $now->getTimestamp()) / 60);
     }
 }

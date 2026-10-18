@@ -2,6 +2,8 @@
 
 namespace Belveb\Booking\Domain;
 
+use Bitrix\Main\Localization\Loc;
+
 final class ParticipantList
 {
     /**
@@ -23,15 +25,16 @@ final class ParticipantList
 
     public function countLabel(): string
     {
+        Loc::loadMessages(__FILE__);
         $count = $this->count();
         $mod10 = $count % 10;
         $mod100 = $count % 100;
         if ($mod10 === 1 && $mod100 !== 11) {
-            $word = 'человек';
+            $word = (string) Loc::getMessage('BELVEB_BOOKING_PEOPLE_ONE');
         } elseif ($mod10 >= 2 && $mod10 <= 4 && ($mod100 < 12 || $mod100 > 14)) {
-            $word = 'человека';
+            $word = (string) Loc::getMessage('BELVEB_BOOKING_PEOPLE_FEW');
         } else {
-            $word = 'человек';
+            $word = (string) Loc::getMessage('BELVEB_BOOKING_PEOPLE_MANY');
         }
 
         return $count . ' ' . $word;
