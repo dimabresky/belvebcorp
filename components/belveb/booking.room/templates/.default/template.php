@@ -15,11 +15,16 @@ if (empty($arResult['found'])) {
     return;
 }
 
-Extension::load('belveb.booking');
+Extension::load(['ui.vue3', 'belveb.booking']);
+include $_SERVER['DOCUMENT_ROOT'] . '/local/modules/belveb.booking/ui/shared.php';
+include __DIR__ . '/ui/room-detail.php';
 ?>
+<template id="belveb-booking-room-root">
+    <belveb-booking-room-detail :payload="payload"></belveb-booking-room-detail>
+</template>
 <div id="belveb-booking-app"></div>
 <script>
 BX.ready(function () {
-    BX.Belveb.Booking.mount(<?= Json::encode($arResult) ?>);
+    BX.Belveb.Booking.mount(<?= Json::encode($arResult) ?>, '#belveb-booking-room-root');
 });
 </script>
