@@ -6,10 +6,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @global CMain $APPLICATION */
 
-$img = static function (string $file): string {
-    return htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/' . $file);
-};
-
 $logoutUrl = htmlspecialcharsbx($APPLICATION->GetCurPageParam(
     'logout=yes&' . bitrix_sessid_get(),
     ['logout', 'sessid']
@@ -72,18 +68,18 @@ $dishes = [
 <div class="site-canvas">
 <header class="site-header">
     <a class="logo-frame h-[55px] w-[81px]" href="/">
-        <img src="<?= $img('logo.png') ?>" alt="БелВЭБ">
+        <img src="<?= belvebTemplateImage('logo.png') ?>" alt="БелВЭБ">
     </a>
     <nav class="ml-[120px] flex shrink-0 items-center gap-[30px]" aria-label="Основное меню">
         <a class="text-nav whitespace-nowrap text-white" href="#">О Банке</a>
         <a class="text-nav whitespace-nowrap text-white" href="#">Новости</a>
         <a class="text-nav inline-flex items-center gap-[5px] whitespace-nowrap text-white" href="#">
             Подразделения
-            <img src="<?= $img('icon-chevron.svg') ?>" width="20" height="20" alt="">
+            <img src="<?= belvebTemplateImage('icon-chevron.svg') ?>" width="20" height="20" alt="">
         </a>
         <a class="text-nav inline-flex items-center gap-[5px] whitespace-nowrap text-white" href="#">
             Сотрудники
-            <img src="<?= $img('icon-chevron.svg') ?>" width="20" height="20" alt="">
+            <img src="<?= belvebTemplateImage('icon-chevron.svg') ?>" width="20" height="20" alt="">
         </a>
         <a class="text-nav whitespace-nowrap text-white" href="#">Ресурсы</a>
     </nav>
@@ -91,7 +87,7 @@ $dishes = [
         <form class="relative w-[233px]" action="#" method="get" role="search">
             <img
                 class="pointer-events-none absolute top-1/2 left-[15px] -translate-y-1/2"
-                src="<?= $img('icon-search.svg') ?>"
+                src="<?= belvebTemplateImage('icon-search.svg') ?>"
                 width="20.0337"
                 height="20"
                 alt=""
@@ -105,15 +101,15 @@ $dishes = [
             >
         </form>
         <button type="button" class="icon-button relative shrink-0" aria-label="Уведомления">
-            <img src="<?= $img('icon-bell.svg') ?>" width="13.4998" height="14.8333" alt="">
+            <img src="<?= belvebTemplateImage('icon-bell.svg') ?>" width="13.4998" height="14.8333" alt="">
             <span class="badge absolute top-[-1.5px] left-[26px]">4</span>
         </button>
         <a class="relative inline-block shrink-0" href="#" aria-label="Профиль">
             <span class="avatar-md relative block">
-                <img class="avatar-md" src="<?= $img('avatar.png') ?>" width="40" height="40" alt="">
+                <img class="avatar-md" src="<?= belvebTemplateImage('avatar.png') ?>" width="40" height="40" alt="">
                 <img
                     class="absolute top-[-0.5px] left-[-15px] h-[69px] w-[69px] max-w-none object-cover"
-                    src="<?= $img('avatar-photo.png') ?>"
+                    src="<?= belvebTemplateImage('avatar-photo.png') ?>"
                     width="69"
                     height="69"
                     alt=""
@@ -135,7 +131,7 @@ $dishes = [
                         <li>
                             <a class="flex items-center gap-[15px]" href="#">
                                 <span class="icon-tile">
-                                    <img src="<?= $img('icon-link.svg') ?>" width="21.5018" height="21.501" alt="">
+                                    <img src="<?= belvebTemplateImage('icon-link.svg') ?>" width="21.5018" height="21.501" alt="">
                                 </span>
                                 <span class="text-[15px] font-medium leading-7 tracking-[-0.8px] whitespace-nowrap text-[var(--color-heading)]"><?= htmlspecialcharsbx($resourceName) ?></span>
                             </a>
@@ -156,7 +152,7 @@ $dishes = [
                         <a class="flex items-center gap-[15px]" href="<?= htmlspecialcharsbx($action['href'] ?? '#') ?>">
                             <span class="icon-tile">
                                 <img
-                                    src="<?= $img($action['icon']) ?>"
+                                    src="<?= belvebTemplateImage($action['icon']) ?>"
                                     width="<?= htmlspecialcharsbx($action['width']) ?>"
                                     height="<?= htmlspecialcharsbx($action['height']) ?>"
                                     alt=""
@@ -173,7 +169,7 @@ $dishes = [
                 <div class="flex flex-col gap-[13px]">
                     <div class="flex items-center justify-between">
                         <h2 class="text-heading">Меню столовой</h2>
-                        <img class="rotate-180" src="<?= $img('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
+                        <img class="rotate-180" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
                     </div>
                     <div class="flex h-[52px] w-full">
                         <button type="button" class="flex h-[52px] w-[99px] flex-col justify-center gap-[5px] rounded-sm bg-accent pl-3 text-white shadow-[0_0_6.95px_rgba(0,0,0,0.25)]">
@@ -185,7 +181,7 @@ $dishes = [
                             <span class="text-[10px] leading-[15px] tracking-[-0.8px]">23 июля</span>
                         </button>
                         <button type="button" class="flex h-[52px] w-[60px] items-center justify-center rounded-sm border border-border-soft bg-white" aria-label="Календарь">
-                            <img src="<?= $img('icon-calendar.svg') ?>" width="25" height="25" alt="">
+                            <img src="<?= belvebTemplateImage('icon-calendar.svg') ?>" width="25" height="25" alt="">
                         </button>
                     </div>
                 </div>
@@ -227,8 +223,20 @@ $dishes = [
     <main class="page-main">
         <?php
         $hidePageHead = $APPLICATION->GetPageProperty('hide_page_head') === 'Y'
-            || $APPLICATION->GetCurPage(false) === '/';
+            || \CSite::InDir('/index.php');
         if (!$hidePageHead) {
-            $APPLICATION->ShowViewContent('belveb_page_head');
+            ?>
+            <h1 class="text-[40px] font-bold leading-[43px] text-foreground"><?php $APPLICATION->ShowTitle(false); ?></h1>
+            <?php
+            $APPLICATION->IncludeComponent(
+                'bitrix:breadcrumb',
+                '',
+                [
+                    'START_FROM' => '0',
+                    'PATH' => '',
+                    'SITE_ID' => SITE_ID,
+                ],
+                false
+            );
         }
         ?>
