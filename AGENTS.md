@@ -80,19 +80,17 @@
 
 ## Фразы
 
-Строка, которую видит человек, живёт в `lang/ru`: текст, `alt`, `placeholder`, `aria-label`. В PHP её нет.
+Строка, которую видит человек, живёт в `lang/ru`: текст, `alt`, `placeholder`, `aria-label`. В PHP её нет. Ключ — `BELVEB_<ОБЛАСТЬ>_<ИМЯ>` в `UPPER_SNAKE`. Сейчас язык один: `ru`.
 
-Читай фразу через `\Bitrix\Main\Localization\Loc::getMessage`. Ключ — `BELVEB_<ОБЛАСТЬ>_<ИМЯ>` в `UPPER_SNAKE`. Сейчас язык один: `ru`.
+Если файл фраз лежит по пути Битрикса, в шаблоне пиши только `GetMessage('КОД')`. Своё подключение языкового файла, обёртка вокруг `GetMessage` и `htmlspecialcharsbx` вокруг фразы не нужны. Ядро само находит файл при первом `GetMessage` из этого php: ближайший каталог `lang`, затем `lang/<язык>/<хвост пути>`.
 
-| Место | Файл фраз | Как подключается |
-|--------|-----------|------------------|
-| Шаблон сайта | `local/templates/belvebcorp/lang/ru/`, путь повторяет php-файл | `Loc::loadMessages(__FILE__)` в `header.php`, `footer.php` и подключаемой странице шаблона |
-| `description.php` шаблона | `lang/ru/description.php` рядом с каталогом шаблона | ядро вызывает `Loc::loadLanguageFile` до `include`, повторно не вызывай |
-| Шаблон компонента | `lang/ru/<имя файла>` рядом с шаблоном | ядро в `IncludeTemplate`, повторно не вызывай |
+| Место | Файл фраз |
+|--------|-----------|
+| Шаблон сайта | `local/templates/belvebcorp/lang/ru/`, путь повторяет php-файл. Для `pages/home.php` это `lang/ru/pages/home.php` |
+| `description.php` шаблона | `lang/ru/description.php` рядом с каталогом шаблона. Ядро ещё вызывает `Loc::loadLanguageFile` до `include` |
+| Шаблон компонента | `lang/ru/<имя файла>` рядом с шаблоном |
 
-`Loc` ищет ближайший каталог `lang` и дописывает хвост пути. Для `pages/home.php` это `lang/ru/pages/home.php`.
-
-`bitrix:breadcrumb` — исключение. `GetNavChain` подключает `template.php` через `include`, минуя `IncludeTemplate`, поэтому в этом шаблоне `Loc::loadMessages(__FILE__)` нужен.
+`Loc::loadMessages($file)` и `Loc::getMessage` — только когда фразу надо взять из файла, который от текущего php не находится. В шаблонах сайта такого места сейчас нет. Своя функция вокруг языкового метода не нужна: поиск файла идёт по файлу в стеке вызова.
 
 Компоненты, модули и остальные страницы переводятся по этому правилу, когда до них доходит отдельная задача.
 

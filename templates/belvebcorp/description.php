@@ -1,8 +1,8 @@
 <?php
 
 $arTemplate = [
-    'NAME' => \Bitrix\Main\Localization\Loc::getMessage('BELVEB_TEMPLATE_NAME'),
-    'DESCRIPTION' => \Bitrix\Main\Localization\Loc::getMessage('BELVEB_TEMPLATE_DESCRIPTION'),
+    'NAME' => GetMessage('BELVEB_TEMPLATE_NAME'),
+    'DESCRIPTION' => GetMessage('BELVEB_TEMPLATE_DESCRIPTION'),
     'SORT' => '',
     'TYPE' => '',
 ];
