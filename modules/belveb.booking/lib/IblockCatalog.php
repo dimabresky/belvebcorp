@@ -20,6 +20,7 @@ use Belveb\Booking\Domain\TimeRange;
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Iblock\Iblock;
 use Bitrix\Iblock\IblockTable;
+use Bitrix\Iblock\ORM\ValueStorage;
 use Bitrix\Iblock\PropertyEnumerationTable;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Engine\CurrentUser;
@@ -840,18 +841,30 @@ final class IblockCatalog
 
     private function scalar(object $element, string $field): string
     {
-        $value = $element->get($field);
-        if (is_object($value) && method_exists($value, 'getValue')) {
-            $value = $value->getValue();
-        }
+        $value = $this->plain($element->get($field));
         if ($value instanceof \DateTimeInterface) {
             return $value->format('d.m.Y H:i');
         }
         if ($value instanceof DateTime || $value instanceof Date) {
             return $value->format('d.m.Y H:i');
         }
+        if ($value === null) {
+            return '';
+        }
 
         return trim((string) $value);
+    }
+
+    /**
+     * Property rows are ValueStorage objects. getValue() lives on EntityObject::__call, so method_exists misses it.
+     */
+    private function plain(mixed $value): mixed
+    {
+        if ($value instanceof ValueStorage || (is_object($value) && method_exists($value, 'getValue'))) {
+            return $value->getValue();
+        }
+
+        return $value;
     }
 
     /**
@@ -866,7 +879,10 @@ final class IblockCatalog
         if (is_iterable($value)) {
             $rows = [];
             foreach ($value as $item) {
-                $inner = is_object($item) && method_exists($item, 'getValue') ? $item->getValue() : $item;
+                $inner = $this->plain($item);
+                if ($inner === null) {
+                    continue;
+                }
                 $text = trim((string) $inner);
                 if ($text !== '') {
                     $rows[] = $text;
