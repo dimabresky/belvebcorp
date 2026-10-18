@@ -56,6 +56,7 @@
 | Шаблон сайта | `local/templates/belvebcorp/` |
 | События, сервисы, агенты сайта | `local/php_interface/` |
 | Общие хелперы | `local/php_interface/include/classes/Utils.php` |
+| Глобальные функции | `local/php_interface/include/functions.php` |
 | Автозагрузка своих классов | `local/php_interface/include/include.php` |
 | Константы проекта | `local/php_interface/include/constants.php` |
 | Значения окружения | `.env` в корне сайта |
@@ -67,7 +68,7 @@
 
 Класс вне модуля регистрируй в `Loader::registerAutoLoadClasses` внутри `include.php`. Каталог `php_interface` не является PSR-4-автозагрузкой.
 
-`init.php` только подключает `include/include.php`. Автозагрузка живёт там. `include.php` подключает `constants.php` до регистрации классов и событий. Регистрация событий — в `include/events.php`. Реализация обработчиков — в классах `*Events`. Обработчики модуля остаются внутри модуля.
+`init.php` только подключает `include/include.php`. Автозагрузка живёт там. `include.php` подключает `functions.php` и, если файл есть, `constants.php` до регистрации классов и событий. Глобальные функции сайта живут в `functions.php`. Классовые хелперы остаются в `Utils.php`. Регистрация событий — в `include/events.php`. Реализация обработчиков — в классах `*Events`. Обработчики модуля остаются внутри модуля.
 
 Модуль заводи, когда нужны установка и удаление, своя схема данных или отдельная версия. Код сайта без этого остаётся в `php_interface`.
 
