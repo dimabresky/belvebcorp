@@ -1,3 +1,65 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+?>
+<template id="belveb-booking-my-bookings">
+<div class="flex w-full flex-col">
+    <belveb-booking-tabs :page="payload.page" :urls="payload.urls"></belveb-booking-tabs>
+    <belveb-booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @date="(date) => replaceFilter(filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)))" @duration="(minutes) => replaceFilter(filter.withRange(filter.range().withDuration(minutes)))" @participants="(count) => replaceFilter(filter.withParticipants(count))"></belveb-booking-search-bar>
+    <belveb-booking-filter-chips :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @floor="(floor) => replaceFilter(filter.withFloor(floor))" @type="(type) => replaceFilter(filter.withType(type))" @reset="filter = model.filter"></belveb-booking-filter-chips>
+    <ul class="mt-12 flex flex-col gap-[25px]">
+        <li v-for="row in active" :key="row.id">
+            <belveb-booking-room-card :room="row.room" :booking="row" variant="booked" :assets="payload.assets" @details="details(row.id)" @cancel="cancel(row.id)"></belveb-booking-room-card>
+        </li>
+    </ul>
+    <div class="mt-12 flex items-center justify-between">
+        <h2 class="text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_PREVIOUS') ?></h2>
+        <button type="button" class="btn btn-ghost" @click="download"><?= GetMessage('BELVEB_BOOKING_DOWNLOAD') ?></button>
+    </div>
+    <ul class="mt-6 flex flex-col gap-3">
+        <li v-for="row in pageRows" :key="row.id" class="card border-border px-5 py-4">
+            <button type="button" class="flex w-full items-center justify-between text-left" @click="openId = openId === row.id ? 0 : row.id">
+                <span class="text-[18px] font-bold text-foreground">{{ row.title }}</span>
+                <belveb-booking-status-badge :status="row.status"></belveb-booking-status-badge>
+            </button>
+            <div v-if="openId === row.id" class="mt-4 flex flex-col gap-3 text-[15px] text-foreground">
+                <p>{{ row.dateLabel }}, {{ row.timeLabel }}</p>
+                <p v-if="row.description">{{ row.description }}</p>
+                <p><?= GetMessage('BELVEB_BOOKING_REPEAT_LINE', ['#LABEL#' => '']) ?>{{ row.repeatLabel }}</p>
+                <p><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS_LINE', ['#NAMES#' => '']) ?>{{ names(row) }}</p>
+                <button type="button" class="btn btn-primary w-fit" @click="rebook(row.id)"><?= GetMessage('BELVEB_BOOKING_BOOK_AGAIN') ?></button>
+            </div>
+        </li>
+    </ul>
+    <belveb-booking-pagination :page="page" :pages="pages" @change="(next) => page = next"></belveb-booking-pagination>
+    <belveb-booking-modal
+        v-if="modalView"
+        :mode="modalView.mode"
+        :draft="modalView.draft"
+        :rooms="payload.rooms"
+        :people="payload.people"
+        :slots="modalView.slots"
+        :grid="payload.grid"
+        :notice="modalView.notice"
+        @close="modal = null"
+        @title="onTitle"
+        @description="onDescription"
+        @span="onSpan"
+        @date="onDate"
+        @from="onFrom"
+        @to="onTo"
+        @repeat="onRepeat"
+        @add="onAdd"
+        @remove="onRemove"
+        @room="onRoom"
+        @submit="submit"
+    ></belveb-booking-modal>
+    <belveb-booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></belveb-booking-toast>
+</div>
+</template>
+<script>
 BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
     props: {
         payload: {type: Object, required: true},
@@ -79,8 +141,9 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         },
         details: function (id) {
             var booking = this.find(id);
-            if (!booking || !booking.canCancel(this.model.user)) {
-                this.toast = {kind: 'error', text: 'Изменить эту встречу нельзя'};
+            var user = this.model.user;
+            if (!booking || !(user.canManage || booking.organizer().same(user))) {
+                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_EDIT_DENIED')};
                 return;
             }
             var timeline = this.model.timelineFor(booking.room(), booking.date(), booking.id());
@@ -96,7 +159,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             var timeline = this.model.timelineFor(booking.room(), day, 0);
             this.modal = {
                 mode: 'rebook',
-                notice: 'Данные перенесены из встречи ' + booking.date().text(),
+                notice: BX.message('BELVEB_BOOKING_REBOOK_NOTICE').replace('#DATE#', booking.date().text()),
                 draft: new BX.Belveb.Booking.Domain.BookingDraft(
                     booking.room(),
                     this.model.user,
@@ -129,19 +192,14 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         },
         cancel: function (id) {
             var booking = this.find(id);
-            if (!booking.canCancel(this.model.user) || booking.isPast(this.model.clock)) {
-                this.toast = {kind: 'error', text: 'Отменить эту встречу нельзя'};
-                return;
-            }
-            if (!BX.Belveb.Booking.isStored(this.payload, id)) {
-                this.hidden[id] = true;
-                this.toast = {kind: 'success', text: 'Встреча отменена'};
+            if (!booking.canCancel(this.model.user, this.model.clock)) {
+                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_CANCEL_DENIED')};
                 return;
             }
             var self = this;
             BX.Belveb.Booking.action('booking.cancel', {id: id}).then(function () {
                 self.hidden[id] = true;
-                self.toast = {kind: 'success', text: 'Встреча отменена'};
+                self.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
                 BX.Belveb.Booking.action('booking.my');
             }, function (response) {
                 self.toast = {kind: 'error', text: BX.Belveb.Booking.actionError(response)};
@@ -199,7 +257,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         },
         onRepeat: function (rule) {
             var Domain = BX.Belveb.Booking.Domain;
-            this.patch(this.modal.draft.withSeries(new Domain.SeriesRule(rule, this.modal.draft.draftDate, 90)));
+            this.patch(this.modal.draft.withSeries(new Domain.SeriesRule(rule, this.modal.draft.draftDate, Domain.rules.horizonDays)));
         },
         onAdd: function (id) {
             var person = this.model.people.find(function (item) {
@@ -228,19 +286,18 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             var fields = BX.Belveb.Booking.bookingFields(booking);
             var editing = this.modal.mode === 'edit';
             var originId = editing ? this.modal.draft.view().originId : 0;
-            if (editing && !BX.Belveb.Booking.isStored(this.payload, originId)) {
-                this.remember(booking);
-                this.toast = {kind: 'success', text: result.view().message};
-                this.modal = null;
-                return;
-            }
             if (editing) {
                 fields.originId = originId;
             }
             var action = editing ? 'booking.update' : 'booking.add';
             var self = this;
             BX.Belveb.Booking.action(action, fields).then(function (response) {
-                self.remember(booking);
+                var savedId = BX.Belveb.Booking.savedId(response);
+                if (!savedId) {
+                    self.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_ACTION_FAILED')};
+                    return;
+                }
+                self.remember(booking, savedId);
                 self.toast = {kind: 'success', text: (response.data && response.data.message) || result.view().message};
                 self.modal = null;
                 BX.Belveb.Booking.action('booking.my');
@@ -248,11 +305,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
                 self.toast = {kind: 'error', text: BX.Belveb.Booking.actionError(response)};
             });
         },
-        remember: function (booking) {
+        remember: function (booking, savedId) {
             var Domain = BX.Belveb.Booking.Domain;
-            var editing = this.modal.mode === 'edit';
-            var stored = editing ? booking : new Domain.Booking(
-                this.nextId(),
+            var stored = new Domain.Booking(
+                savedId,
                 booking.room(),
                 booking.organizer(),
                 booking.date(),
@@ -273,18 +329,13 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             }
             this.model.bookings.push(stored);
         },
-        nextId: function () {
-            return this.model.bookings.reduce(function (max, item) {
-                return Math.max(max, item.id());
-            }, 0) + 1;
-        },
         names: function (row) {
             return row.participants.map(function (person) {
                 return person.name;
             }).join(', ');
         },
         download: function () {
-            var lines = ['Комната,Дата,Время,Тема,Организатор,Участники,Статус'];
+            var lines = [BX.message('BELVEB_BOOKING_CSV_HEADER')];
             this.previous.concat(this.active).forEach(function (row) {
                 lines.push([
                     row.room.title,
@@ -303,63 +354,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             link.click();
         },
     },
-    template: `
-        <div class="flex w-full flex-col">
-            <belveb-booking-tabs :page="payload.page" :urls="payload.urls"></belveb-booking-tabs>
-            <belveb-booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @date="(date) => replaceFilter(filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)))" @duration="(minutes) => replaceFilter(filter.withRange(filter.range().withDuration(minutes)))" @participants="(count) => replaceFilter(filter.withParticipants(count))"></belveb-booking-search-bar>
-            <belveb-booking-filter-chips :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @floor="(floor) => replaceFilter(filter.withFloor(floor))" @type="(type) => replaceFilter(filter.withType(type))" @reset="filter = model.filter"></belveb-booking-filter-chips>
-            <ul class="mt-12 flex flex-col gap-[25px]">
-                <li v-for="row in active" :key="row.id">
-                    <belveb-booking-room-card :room="row.room" :booking="row" variant="booked" :assets="payload.assets" @details="details(row.id)" @cancel="cancel(row.id)"></belveb-booking-room-card>
-                </li>
-            </ul>
-            <div class="mt-12 flex items-center justify-between">
-                <h2 class="text-[30px] font-bold leading-[43px] text-foreground">Предыдущие бронирования</h2>
-                <button type="button" class="btn btn-ghost" @click="download">Скачать отчет</button>
-            </div>
-            <ul class="mt-6 flex flex-col gap-3">
-                <li v-for="row in pageRows" :key="row.id" class="card border-border px-5 py-4">
-                    <button type="button" class="flex w-full items-center justify-between text-left" @click="openId = openId === row.id ? 0 : row.id">
-                        <span class="text-[18px] font-bold text-foreground">{{ row.title }}</span>
-                        <belveb-booking-status-badge :status="row.status"></belveb-booking-status-badge>
-                    </button>
-                    <div v-if="openId === row.id" class="mt-4 flex flex-col gap-3 text-[15px] text-foreground">
-                        <p>{{ row.dateLabel }}, {{ row.timeLabel }}</p>
-                        <p v-if="row.description">{{ row.description }}</p>
-                        <p>Повтор: {{ row.repeatLabel }}</p>
-                        <p>Участники: {{ names(row) }}</p>
-                        <button type="button" class="btn btn-primary w-fit" @click="rebook(row.id)">Забронировать снова</button>
-                    </div>
-                </li>
-            </ul>
-            <belveb-booking-pagination :page="page" :pages="pages" @change="(next) => page = next"></belveb-booking-pagination>
-            <belveb-booking-modal
-                v-if="modalView"
-                :mode="modalView.mode"
-                :draft="modalView.draft"
-                :rooms="payload.rooms"
-                :people="payload.people"
-                :slots="modalView.slots"
-                :grid="payload.grid"
-                :notice="modalView.notice"
-                @close="modal = null"
-                @title="onTitle"
-                @description="onDescription"
-                @span="onSpan"
-                @date="onDate"
-                @from="onFrom"
-                @to="onTo"
-                @repeat="onRepeat"
-                @add="onAdd"
-                @remove="onRemove"
-                @room="onRoom"
-                @submit="submit"
-            ></belveb-booking-modal>
-            <belveb-booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></belveb-booking-toast>
-        </div>
-    `,
+    template: '#belveb-booking-my-bookings',
 });
 
 function payloadPage(payload) {
     return payload.nav && payload.nav.page ? payload.nav.page : 1;
 }
+</script>

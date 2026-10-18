@@ -10,22 +10,21 @@ BX.Belveb.Booking.actionError = function (response) {
         return errors[0].message;
     }
 
-    return 'Не удалось выполнить действие';
+    return BX.message('BELVEB_BOOKING_ACTION_FAILED');
 };
 
-BX.Belveb.Booking.mount = function (payload) {
-    var tags = {
-        rooms: 'belveb-booking-rooms-list',
-        my: 'belveb-booking-my-bookings',
-        room: 'belveb-booking-room-detail',
+BX.Belveb.Booking.mount = function (payload, root) {
+    var rules = payload.rules || {};
+    BX.Belveb.Booking.Domain.rules = {
+        horizonDays: rules.horizonDays || 90,
+        cancelBefore: rules.cancelBefore || 0,
     };
-    var tag = tags[payload.page] || tags.rooms;
     var bitrixVue = BX.Vue3.BitrixVue;
     var app = bitrixVue.createApp({
         data: function () {
             return {payload: payload};
         },
-        template: '<' + tag + ' :payload="payload"></' + tag + '>',
+        template: root,
     });
     Object.keys(bitrixVue.components).forEach(function (name) {
         app.component(name, bitrixVue.getMutableComponent(name));
@@ -33,10 +32,10 @@ BX.Belveb.Booking.mount = function (payload) {
     app.mount('#belveb-booking-app');
 };
 
-BX.Belveb.Booking.isStored = function (payload, id) {
-    return (payload.bookings || []).some(function (row) {
-        return row.id === id;
-    });
+BX.Belveb.Booking.savedId = function (response) {
+    var booking = response && response.data && response.data.booking;
+
+    return booking && booking.id ? booking.id : 0;
 };
 
 BX.Belveb.Booking.bookingFields = function (booking) {
