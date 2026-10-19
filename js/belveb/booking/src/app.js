@@ -38,6 +38,22 @@ BX.Belveb.Booking.savedId = function (response) {
     return booking && booking.id ? booking.id : 0;
 };
 
+BX.Belveb.Booking.shiftStart = function (range, hhmm, workTo) {
+    var Domain = BX.Belveb.Booking.Domain;
+    var start = new Domain.MinuteOfDay(hhmm);
+    var endTotal = Math.min(start.total() + range.durationMinutes(), new Domain.MinuteOfDay(workTo).total());
+    if (endTotal <= start.total()) {
+        return range;
+    }
+    var hour = Math.floor(endTotal / 60);
+    var minute = endTotal % 60;
+
+    return new Domain.TimeRange(
+        start,
+        new Domain.MinuteOfDay(String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0'))
+    );
+};
+
 BX.Belveb.Booking.bookingFields = function (booking) {
     return {
         room: booking.room().code(),
