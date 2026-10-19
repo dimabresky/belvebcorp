@@ -8,22 +8,24 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <div v-if="payload.found" class="flex w-full flex-col">
     <belveb-booking-room-card :room="room.view()" variant="detail" :assets="payload.assets" :available="available" @book="scrollToTime"></belveb-booking-room-card>
     <section ref="time" class="mt-12">
-        <h2 class="text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_PICK_TIME') ?></h2>
-        <div class="mt-6">
-            <belveb-booking-day-picker :days="days" @change="onDay"></belveb-booking-day-picker>
-        </div>
-        <belveb-booking-timeline :slots="slots" :now="timeline.view().now" :grid="room.grid().view()" @select="onSelect"></belveb-booking-timeline>
-        <p class="mt-3 text-[13px] text-muted"><?= GetMessage('BELVEB_BOOKING_UPDATED_AT') ?> {{ timeline.view().updatedAt }}</p>
-        <belveb-booking-time-range
-            :range-label="range.label()"
+        <belveb-booking-time-picker
+            :clock="payload.clock"
+            :selected="day.text()"
+            :horizon-days="payload.rules.horizonDays"
+            :assets="payload.assets"
+            :slots="slots"
+            :now="timeline.view().now"
+            :grid="room.grid().view()"
+            :updated-at="timeline.view().updatedAt"
+            :time-from="range.start().text()"
+            :time-to="range.end().text()"
             :durations="payload.filterOptions.durations"
-            :active-duration="duration"
             :disabled="!available"
-            :nearest-found="nearestFound"
+            @day="onDay"
+            @select="onSelect"
             @duration="onDuration"
-            @nearest="onNearest"
             @submit="openConfirm"
-        ></belveb-booking-time-range>
+        ></belveb-booking-time-picker>
     </section>
     <belveb-booking-day-table :rows="rows" :date-label="day.text()" @cancel="cancel"></belveb-booking-day-table>
     <belveb-booking-modal
@@ -80,17 +82,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
         available: function () {
             return this.timeline.accepts(this.range);
         },
-        days: function () {
-            var selected = this.day.text();
-            return this.payload.days.map(function (day) {
-                return {
-                    date: day.date,
-                    label: day.label,
-                    isToday: day.isToday,
-                    selected: day.date === selected,
-                };
-            });
-        },
         rows: function () {
             var self = this;
             return this.model.bookings.filter(function (booking) {
@@ -100,12 +91,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             }).map(function (booking) {
                 return booking.view(self.model.user, self.model.clock);
             });
-        },
-        duration: function () {
-            return this.range.durationMinutes();
-        },
-        nearestFound: function () {
-            return this.timeline.nearestFree(this.duration).found();
         },
         modalView: function () {
             if (!this.modal) {
@@ -141,30 +126,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             } catch (error) {
                 this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
             }
-        },
-        onNearest: function () {
-            var self = this;
-            var offer = this.timeline.nearestFree(this.duration);
-            if (!offer.found()) {
-                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
-                return;
-            }
-            this.range = offer.range();
-            BX.Belveb.Booking.action('booking.nearestFree', {
-                code: this.room.code(),
-                date: this.day.text(),
-                duration: this.duration,
-            }).then(function (response) {
-                var data = response.data || {};
-                if (!data.found) {
-                    self.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
-                    return;
-                }
-                self.range = new BX.Belveb.Booking.Domain.TimeRange(
-                    new BX.Belveb.Booking.Domain.MinuteOfDay(data.timeFrom),
-                    new BX.Belveb.Booking.Domain.MinuteOfDay(data.timeTo)
-                );
-            });
         },
         scrollToTime: function () {
             this.$refs.time.scrollIntoView({behavior: 'smooth', block: 'start'});

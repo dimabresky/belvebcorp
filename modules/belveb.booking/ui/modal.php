@@ -89,7 +89,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
                 <?= GetMessage('BELVEB_BOOKING_SUBJECT') ?>
                 <input class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.title" @input="$emit('title', $event.target.value)">
             </label>
-            <div class="grid grid-cols-3 gap-3">
+            <div v-if="mode === 'confirm'" class="grid grid-cols-3 gap-3">
                 <label class="flex flex-col gap-2 text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?>
                     <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.date" @change="$emit('date', $event.target.value)">
                 </label>
@@ -100,7 +100,23 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
                     <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeTo" @change="$emit('to', $event.target.value)">
                 </label>
             </div>
-            <belveb-booking-timeline v-if="mode !== 'confirm'" :slots="slots" now="" :grid="grid" :legend="mode === 'rebook'" @select="(from, to) => $emit('span', from, to)"></belveb-booking-timeline>
+            <belveb-booking-time-picker
+                v-else
+                :clock="clock"
+                :selected="draft.date"
+                :horizon-days="horizonDays"
+                :assets="assets"
+                :slots="slots"
+                :grid="grid"
+                :updated-at="clock.time"
+                :time-from="draft.timeFrom"
+                :time-to="draft.timeTo"
+                :durations="durations"
+                :show-submit="false"
+                @day="(date) => $emit('date', date)"
+                @select="(from, to) => $emit('span', from, to)"
+                @duration="(minutes) => $emit('duration', minutes)"
+            ></belveb-booking-time-picker>
             <p v-if="mode === 'rebook'" class="text-[13px] text-[#e25b5b]"><?= GetMessage('BELVEB_BOOKING_OVERLAP') ?></p>
             <belveb-booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></belveb-booking-participants>
             <belveb-booking-repeat :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></belveb-booking-repeat>
@@ -126,6 +142,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-modal', {
         slots: {type: Array, default: function () { return []; }},
         grid: {type: Object, required: true},
         notice: {type: String, default: ''},
+        clock: {type: Object, default: function () { return {date: '', time: ''}; }},
+        assets: {type: Object, default: function () { return {}; }},
+        durations: {type: Array, default: function () { return []; }},
+        horizonDays: {type: Number, default: 90},
     },
     computed: {
         badge: function () {
