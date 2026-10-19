@@ -110,11 +110,14 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
             return this.total(this.filter.timeTo) - this.total(this.filter.timeFrom);
         },
         startSlots: function () {
-            return this.times(this.total(this.grid.workFrom), false);
+            var shortest = this.shortest();
+            var last = this.total(this.grid.workTo) - shortest;
+            return this.times(this.total(this.grid.workFrom), false).filter(function (time) {
+                return this.total(time) <= last;
+            }, this);
         },
         endSlots: function () {
-            var step = this.grid.stepMinutes || 10;
-            return this.times(this.total(this.filter.timeFrom) + step, true);
+            return this.times(this.total(this.filter.timeFrom) + this.shortest(), true);
         },
     },
     watch: {
@@ -199,6 +202,9 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
                 cursor += step;
             }
             return list;
+        },
+        shortest: function () {
+            return Math.min.apply(null, this.options.durations);
         },
         durationLabel: function (duration) {
             if (duration === 30) {
