@@ -238,7 +238,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-picker', {
             return slot.from.slice(3) === '00' ? slot.from : '';
         },
         columnClass: function (slot) {
-            var past = this.mark && slot.to <= this.mark;
+            var past = this.mark && slot.from < this.mark;
             return past ? 'border-[#f1f5f9] bg-[#f1f5f9]' : 'border-border bg-white';
         },
         cardClass: function (card) {
