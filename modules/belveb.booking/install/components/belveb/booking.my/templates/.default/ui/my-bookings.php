@@ -43,10 +43,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :slots="modalView.slots"
         :grid="payload.grid"
         :notice="modalView.notice"
+        :clock="payload.clock"
+        :assets="payload.assets"
+        :durations="payload.filterOptions.durations"
+        :horizon-days="payload.rules.horizonDays"
         @close="modal = null"
         @title="onTitle"
         @description="onDescription"
         @span="onSpan"
+        @duration="onDuration"
         @date="onDate"
         @from="onFrom"
         @to="onTo"
@@ -226,6 +231,13 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
                 return;
             }
             this.patch(this.modal.draft.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(start), new Domain.MinuteOfDay(end))));
+        },
+        onDuration: function (minutes) {
+            try {
+                this.patch(this.modal.draft.withRange(this.modal.draft.range().withDuration(minutes)));
+            } catch (error) {
+                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
+            }
         },
         onDate: function (text) {
             var Domain = BX.Belveb.Booking.Domain;
