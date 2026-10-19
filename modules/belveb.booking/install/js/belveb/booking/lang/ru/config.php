@@ -38,6 +38,7 @@ $MESS['BELVEB_BOOKING_PARTICIPANTS'] = 'Участники';
 $MESS['BELVEB_BOOKING_ADD'] = '+ Добавить';
 $MESS['BELVEB_BOOKING_REPEAT'] = 'Повтор';
 $MESS['BELVEB_BOOKING_TIME_LABEL'] = 'Время встречи';
+$MESS['BELVEB_BOOKING_DURATION'] = 'Длительность';
 $MESS['BELVEB_BOOKING_MINUTES'] = '#COUNT# мин';
 $MESS['BELVEB_BOOKING_SEARCH'] = 'Найти переговорные';
 $MESS['BELVEB_BOOKING_FLOOR'] = 'Этаж';

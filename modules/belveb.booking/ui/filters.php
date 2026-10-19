@@ -29,17 +29,44 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
             </button>
-            <div v-if="open === 'time'" class="absolute top-[70px] z-10 flex w-[260px] overflow-hidden rounded-[15px] border border-border bg-white shadow">
-                <ul class="max-h-[240px] flex-1 overflow-y-auto border-r border-border py-2">
-                    <li v-for="hour in hours" :key="hour">
-                        <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="hour === startHour ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickHour(hour)">{{ hour }}</button>
-                    </li>
-                </ul>
-                <ul class="max-h-[240px] flex-1 overflow-y-auto py-2">
-                    <li v-for="minute in minutes" :key="minute">
-                        <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="minute === startMinute ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickMinute(minute)">{{ minute }}</button>
-                    </li>
-                </ul>
+            <div v-if="open === 'time'" class="absolute top-[70px] z-10 flex w-[260px] flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
+                <div class="relative">
+                    <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?></span>
+                    <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('from')">
+                        <span>{{ filter.timeFrom }}</span>
+                        <img :src="assets.chevronSm" width="20" height="20" alt="">
+                    </button>
+                    <ul v-if="slot === 'from'" class="absolute z-10 mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
+                        <li v-for="time in startSlots" :key="time">
+                            <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeFrom ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickStart(time)">{{ time }}</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="relative">
+                    <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_END') ?></span>
+                    <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('to')">
+                        <span>{{ filter.timeTo }}</span>
+                        <img :src="assets.chevronSm" width="20" height="20" alt="">
+                    </button>
+                    <ul v-if="slot === 'to'" class="absolute z-10 mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
+                        <li v-for="time in endSlots" :key="time">
+                            <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeTo ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickEnd(time)">{{ time }}</button>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <button
+                            v-for="duration in options.durations"
+                            :key="duration"
+                            type="button"
+                            class="rounded-[15px] border px-3 py-2 text-[15px] font-medium"
+                            :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
+                            @click="pickDuration(duration)"
+                        >{{ durationLabel(duration) }}</button>
+                    </div>
+                </div>
             </div>
         </div>
         <span class="h-[34px] w-0.5 rounded-[2px] bg-[#d2d2d2]" aria-hidden="true"></span>
@@ -76,28 +103,21 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
         clock: {type: Object, required: true},
     },
     data: function () {
-        return {open: ''};
+        return {open: '', slot: ''};
     },
     computed: {
-        startHour: function () {
-            return this.filter.timeFrom.slice(0, 2);
+        activeDuration: function () {
+            return this.total(this.filter.timeTo) - this.total(this.filter.timeFrom);
         },
-        startMinute: function () {
-            return this.filter.timeFrom.slice(3, 5);
+        startSlots: function () {
+            var shortest = this.shortest();
+            var last = this.total(this.grid.workTo) - shortest;
+            return this.times(this.total(this.grid.workFrom), false).filter(function (time) {
+                return this.total(time) <= last;
+            }, this);
         },
-        hours: function () {
-            var from = this.parts(this.grid.workFrom);
-            var to = this.parts(this.grid.workTo);
-            var last = to.minute === 0 ? to.hour - 1 : to.hour;
-            var list = [];
-            var hour;
-            for (hour = from.hour; hour <= last && hour < 24; hour += 1) {
-                list.push(this.pad(hour));
-            }
-            return list;
-        },
-        minutes: function () {
-            return this.minutesFor(this.startHour);
+        endSlots: function () {
+            return this.times(this.total(this.filter.timeFrom) + this.shortest(), true);
         },
     },
     watch: {
@@ -162,25 +182,47 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
             var bits = hhmm.split(':');
             return {hour: Number(bits[0]), minute: Number(bits[1])};
         },
-        minutesFor: function (hourText) {
+        total: function (hhmm) {
+            var bits = this.parts(hhmm);
+            return bits.hour * 60 + bits.minute;
+        },
+        hhmm: function (total) {
+            return this.pad(Math.floor(total / 60)) + ':' + this.pad(total % 60);
+        },
+        times: function (fromTotal, includeEnd) {
             var step = this.grid.stepMinutes || 10;
-            var from = this.parts(this.grid.workFrom);
-            var to = this.parts(this.grid.workTo);
-            var hour = Number(hourText);
-            var fromTotal = from.hour * 60 + from.minute;
-            var toTotal = to.hour * 60 + to.minute;
+            var limit = this.total(this.grid.workTo);
             var list = [];
-            var minute;
-            for (minute = 0; minute < 60; minute += step) {
-                var total = hour * 60 + minute;
-                if (total >= fromTotal && total < toTotal) {
-                    list.push(this.pad(minute));
+            var cursor = Math.max(fromTotal, this.total(this.grid.workFrom));
+            while (cursor < limit || (includeEnd && cursor === limit)) {
+                list.push(this.hhmm(cursor));
+                if (cursor === limit) {
+                    break;
                 }
+                cursor += step;
             }
             return list;
         },
+        shortest: function () {
+            return Math.min.apply(null, this.options.durations);
+        },
+        durationLabel: function (duration) {
+            if (duration === 30) {
+                return BX.message('BELVEB_BOOKING_DURATION_30');
+            }
+            if (duration === 60) {
+                return BX.message('BELVEB_BOOKING_DURATION_60');
+            }
+            if (duration === 90) {
+                return BX.message('BELVEB_BOOKING_DURATION_90');
+            }
+            return BX.message('BELVEB_BOOKING_DURATION_120');
+        },
         toggle: function (name) {
             var next = this.open === name ? '' : name;
+            if (next !== 'time') {
+                this.slot = '';
+            }
             if (this.picker && next !== 'date') {
                 this.picker.hide();
             }
@@ -189,17 +231,27 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
                 this.picker.show();
             }
         },
-        pickHour: function (hour) {
-            var minutes = this.minutesFor(hour);
-            var minute = minutes.indexOf(this.startMinute) >= 0 ? this.startMinute : minutes[0];
-            if (!minute) {
+        toggleSlot: function (name) {
+            this.slot = this.slot === name ? '' : name;
+        },
+        emitFit: function (from, to) {
+            var range = BX.Belveb.Booking.fitRange(from, to, this.grid.workTo);
+            if (!range) {
                 return;
             }
-            this.$emit('time', hour + ':' + minute);
+            this.$emit('range', range.start().text(), range.end().text());
         },
-        pickMinute: function (minute) {
-            this.$emit('time', this.startHour + ':' + minute);
-            this.open = '';
+        pickStart: function (hhmm) {
+            var duration = this.total(this.filter.timeTo) - this.total(this.filter.timeFrom);
+            this.emitFit(hhmm, this.hhmm(this.total(hhmm) + duration));
+            this.slot = '';
+        },
+        pickEnd: function (hhmm) {
+            this.emitFit(this.filter.timeFrom, hhmm);
+            this.slot = '';
+        },
+        pickDuration: function (minutes) {
+            this.emitFit(this.filter.timeFrom, this.hhmm(this.total(this.filter.timeFrom) + minutes));
         },
     },
     template: '#belveb-booking-search-bar',
