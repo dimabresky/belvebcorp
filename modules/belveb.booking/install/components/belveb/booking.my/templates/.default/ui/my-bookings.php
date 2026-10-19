@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="belveb-booking-my-bookings">
 <div class="flex w-full flex-col">
     <belveb-booking-tabs :page="payload.page" :urls="payload.urls"></belveb-booking-tabs>
-    <belveb-booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" :grid="payload.grid" :clock="payload.clock" @date="(date) => replaceFilter(filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)))" @time="onTime" @participants="(count) => replaceFilter(filter.withParticipants(count))"></belveb-booking-search-bar>
+    <belveb-booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" :grid="payload.grid" :clock="payload.clock" @date="(date) => replaceFilter(filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)))" @range="onRange" @participants="(count) => replaceFilter(filter.withParticipants(count))"></belveb-booking-search-bar>
     <belveb-booking-filter-chips :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @floor="(floor) => replaceFilter(filter.withFloor(floor))" @type="(type) => replaceFilter(filter.withType(type))" @reset="filter = model.filter"></belveb-booking-filter-chips>
     <ul class="mt-12 flex flex-col gap-[25px]">
         <li v-for="row in active" :key="row.id">
@@ -139,9 +139,9 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
         replaceFilter: function (next) {
             this.filter = next;
         },
-        onTime: function (hhmm) {
-            var range = BX.Belveb.Booking.shiftStart(this.filter.range(), hhmm, this.payload.grid.workTo);
-            this.replaceFilter(this.filter.withRange(range));
+        onRange: function (from, to) {
+            var Domain = BX.Belveb.Booking.Domain;
+            this.replaceFilter(this.filter.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(from), new Domain.MinuteOfDay(to))));
         },
         details: function (id) {
             var booking = this.find(id);

@@ -14,7 +14,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :grid="payload.grid"
         :clock="payload.clock"
         @date="onDate"
-        @time="onTime"
+        @range="onRange"
         @participants="onParticipants"
         @search="onSearch"
     ></belveb-booking-search-bar>
@@ -78,9 +78,9 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-rooms-list', {
         onDate: function (date) {
             this.replace(this.filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)));
         },
-        onTime: function (hhmm) {
-            var range = BX.Belveb.Booking.shiftStart(this.filter.range(), hhmm, this.payload.grid.workTo);
-            this.replace(this.filter.withRange(range));
+        onRange: function (from, to) {
+            var Domain = BX.Belveb.Booking.Domain;
+            this.replace(this.filter.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(from), new Domain.MinuteOfDay(to))));
         },
         onParticipants: function (count) {
             this.replace(this.filter.withParticipants(count));
