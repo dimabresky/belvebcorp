@@ -392,8 +392,8 @@
   }
 
   .page-shell {
-    --shell-pad-left: calc(201 / 1920 * 100cqw / 2);
-    --shell-pad-right: calc(198 / 1920 * 100cqw / 2);
+    --shell-pad-left: calc(var(--layout-inset) / var(--layout-page) * 100cqw);
+    --shell-pad-right: calc(var(--layout-inset) / var(--layout-page) * 100cqw);
     --main-visual: calc(var(--layout-content) * 100cqw / var(--layout-page));
     --content-box: calc(100cqw - var(--shell-pad-left) - var(--shell-pad-right));
     --column-gap: calc((var(--content-box) - var(--layout-sidebar) - var(--main-visual)) / 2);
