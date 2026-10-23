@@ -52,6 +52,7 @@ foreach ($sections as $section) {
             <img src="<?= $searchIcon ?>" width="20" height="20" alt="">
         </button>
     </form>
+    <p class="mb-4 hidden text-[15px] text-muted" data-resource-search-error><?= GetMessage('BELVEB_RESOURCES_SEARCH_ERROR') ?></p>
     <div class="mb-[45px] flex max-w-[800px] flex-wrap gap-x-3 gap-y-[15px]" data-resource-tabs>
         <button class="inline-flex h-10 cursor-pointer items-center gap-[5px] rounded-[15px] bg-primary px-[13px] text-[15px] leading-[15px] font-medium text-white" type="button" data-section="0" aria-pressed="true">
             <span><?= GetMessage('BELVEB_RESOURCES_ALL') ?></span>
@@ -105,7 +106,11 @@ foreach ($sections as $section) {
                             $link = '#';
                         }
                         $href = $link === '' ? '#' : $link;
-                        $auth = (string) ($item['PROPERTIES']['AUTH_REQUIRED']['VALUE_XML_ID'] ?? '');
+                        $authProperty = $item['PROPERTIES']['AUTH_REQUIRED'] ?? [];
+                        $auth = (string) ($authProperty['VALUE_XML_ID'] ?? '');
+                        if ($auth === '' && (string) ($authProperty['VALUE'] ?? '') !== '') {
+                            $auth = 'Y';
+                        }
                         if ($auth === 'Y') {
                             $kind = GetMessage('BELVEB_RESOURCES_AUTH');
                             $kindClass = 'bg-[#FFFBEB] text-[#B45309]';

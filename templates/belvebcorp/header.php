@@ -223,7 +223,8 @@ $dishes = [
     <main class="page-main">
         <?php
         $hidePageHead = $APPLICATION->GetPageProperty('hide_page_head') === 'Y'
-            || \CSite::InDir('/index.php');
+            || \CSite::InDir('/index.php')
+            || \CSite::InDir('/resources/');
         if (!$hidePageHead) {
             ?>
             <h1 class="text-[40px] font-bold leading-[43px] text-foreground"><?php $APPLICATION->ShowTitle(false); ?></h1>

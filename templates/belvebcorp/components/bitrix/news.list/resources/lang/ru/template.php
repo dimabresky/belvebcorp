@@ -5,6 +5,7 @@ $MESS['BELVEB_RESOURCES_SEARCH_PLACEHOLDER'] = 'Поиск по наименов
 $MESS['BELVEB_RESOURCES_SEARCH_LABEL'] = 'Поиск по наименованию ресурса';
 $MESS['BELVEB_RESOURCES_ALL'] = 'Все ресурсы';
 $MESS['BELVEB_RESOURCES_EMPTY'] = 'Ничего не найдено';
+$MESS['BELVEB_RESOURCES_SEARCH_ERROR'] = 'Не удалось выполнить поиск. Показан весь каталог.';
 $MESS['BELVEB_RESOURCES_FAVORITE'] = 'В избранное';
 $MESS['BELVEB_RESOURCES_EXTERNAL'] = 'Внешняя система';
 $MESS['BELVEB_RESOURCES_PORTAL'] = 'Страница портала';

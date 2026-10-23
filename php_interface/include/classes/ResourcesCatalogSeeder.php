@@ -116,7 +116,40 @@ final class ResourcesCatalogSeeder
             $sections[(string) $row['NAME']] = (int) $row['ID'];
         }
 
+        $sort = 0;
+        foreach ($this->sectionNames() as $name) {
+            $sort += 10;
+            if (isset($sections[$name])) {
+                continue;
+            }
+
+            $section = new \CIBlockSection();
+            $id = $section->Add([
+                'IBLOCK_ID' => $iblockId,
+                'NAME' => $name,
+                'ACTIVE' => 'Y',
+                'SORT' => $sort,
+            ]);
+            if (!$id) {
+                throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_SECTION_NOT_ADDED') . ': ' . $name . '. ' . $section->LAST_ERROR);
+            }
+            $sections[$name] = (int) $id;
+        }
+
         return $sections;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sectionNames(): array
+    {
+        $names = [];
+        foreach ($this->cards() as $card) {
+            $names[$card['section']] = true;
+        }
+
+        return array_keys($names);
     }
 
     private function authValue(int $iblockId): int

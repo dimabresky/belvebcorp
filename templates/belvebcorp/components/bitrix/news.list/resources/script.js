@@ -7,6 +7,7 @@ BX.ready(function () {
     var tabs = board.querySelectorAll('[data-section]');
     var sections = board.querySelectorAll('[data-section-id]');
     var empty = board.querySelector('[data-resource-empty]');
+    var searchError = board.querySelector('[data-resource-search-error]');
     var form = board.querySelector('[data-resource-search]');
     var input = form ? form.querySelector('input[name="q"]') : null;
     var sessidNode = document.querySelector('[data-resource-sessid]');
@@ -89,9 +90,19 @@ BX.ready(function () {
         var current = requestId;
         if (query === '') {
             matched = null;
+            if (searchError) {
+                searchError.classList.add('hidden');
+            }
             render();
             return;
         }
+        var showSearchError = function () {
+            matched = null;
+            if (searchError) {
+                searchError.classList.remove('hidden');
+            }
+            render();
+        };
         BX.ajax({
             url: form.getAttribute('action'),
             method: 'POST',
@@ -101,13 +112,26 @@ BX.ready(function () {
                 sessid: sessidNode ? sessidNode.getAttribute('data-resource-sessid') : ''
             },
             onsuccess: function (data) {
-                if (current !== requestId || !data || !Array.isArray(data.ids)) {
+                if (current !== requestId) {
+                    return;
+                }
+                if (!data || !Array.isArray(data.ids)) {
+                    showSearchError();
                     return;
                 }
                 matched = new Set(data.ids.map(function (id) {
                     return String(id);
                 }));
+                if (searchError) {
+                    searchError.classList.add('hidden');
+                }
                 render();
+            },
+            onfailure: function () {
+                if (current !== requestId) {
+                    return;
+                }
+                showSearchError();
             }
         });
     };
