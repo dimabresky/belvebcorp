@@ -25,9 +25,11 @@ define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 require dirname(__DIR__) . '/php_interface/include/classes/ResourcesIblockInstaller.php';
+require dirname(__DIR__) . '/php_interface/include/classes/ResourcesCatalogSeeder.php';
 
 try {
     $result = (new Belveb\ResourcesIblockInstaller())->install();
+    $seed = (new Belveb\ResourcesCatalogSeeder())->seed();
 } catch (RuntimeException $exception) {
     fwrite(STDERR, $exception->getMessage() . PHP_EOL);
     exit(1);
@@ -36,3 +38,6 @@ try {
 fwrite(STDOUT, $result['message'] . PHP_EOL);
 fwrite(STDOUT, 'CODE=belveb_resources' . PHP_EOL);
 fwrite(STDOUT, 'ID=' . $result['id'] . PHP_EOL);
+fwrite(STDOUT, $seed['message'] . PHP_EOL);
+fwrite(STDOUT, 'CREATED=' . $seed['created'] . PHP_EOL);
+fwrite(STDOUT, 'SKIPPED=' . $seed['skipped'] . PHP_EOL);

@@ -24,9 +24,11 @@ define('NO_AGENT_CHECK', true);
 define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
+require dirname(__DIR__) . '/php_interface/include/classes/ResourcesIblockInstaller.php';
 require dirname(__DIR__) . '/php_interface/include/classes/ResourcesCatalogSeeder.php';
 
 try {
+    (new Belveb\ResourcesIblockInstaller())->install();
     $result = (new Belveb\ResourcesCatalogSeeder())->seed();
 } catch (RuntimeException $exception) {
     fwrite(STDERR, $exception->getMessage() . PHP_EOL);

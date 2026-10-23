@@ -108,48 +108,104 @@ final class ResourcesCatalogSeeder
     private function sections(int $iblockId): array
     {
         $sections = [];
+        $pictures = [];
         $result = \CIBlockSection::GetList([], [
             'IBLOCK_ID' => $iblockId,
             'CHECK_PERMISSIONS' => 'N',
-        ], false, ['ID', 'NAME']);
+        ], false, ['ID', 'NAME', 'PICTURE']);
         while ($row = $result->Fetch()) {
-            $sections[(string) $row['NAME']] = (int) $row['ID'];
+            $name = (string) $row['NAME'];
+            $sections[$name] = (int) $row['ID'];
+            $pictures[$name] = (int) $row['PICTURE'];
         }
 
-        $sort = 0;
-        foreach ($this->sectionNames() as $name) {
-            $sort += 10;
-            if (isset($sections[$name])) {
+        foreach ($this->sectionPlan() as $plan) {
+            $name = $plan['name'];
+            if (!isset($sections[$name])) {
+                $section = new \CIBlockSection();
+                $id = $section->Add([
+                    'IBLOCK_ID' => $iblockId,
+                    'NAME' => $name,
+                    'ACTIVE' => 'Y',
+                    'SORT' => $plan['sort'],
+                    'PICTURE' => $this->iconFile($plan['icon']),
+                ]);
+                if (!$id) {
+                    throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_SECTION_NOT_ADDED') . ': ' . $name . '. ' . $section->LAST_ERROR);
+                }
+                $sections[$name] = (int) $id;
                 continue;
             }
 
-            $section = new \CIBlockSection();
-            $id = $section->Add([
-                'IBLOCK_ID' => $iblockId,
-                'NAME' => $name,
-                'ACTIVE' => 'Y',
-                'SORT' => $sort,
-            ]);
-            if (!$id) {
-                throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_SECTION_NOT_ADDED') . ': ' . $name . '. ' . $section->LAST_ERROR);
-            }
-            $sections[$name] = (int) $id;
+            $this->ensureSectionIcon($sections[$name], $pictures[$name], $plan['icon']);
         }
 
         return $sections;
     }
 
     /**
-     * @return list<string>
+     * @return list<array{name: string, icon: string, sort: int}>
      */
-    private function sectionNames(): array
+    private function sectionPlan(): array
     {
-        $names = [];
-        foreach ($this->cards() as $card) {
-            $names[$card['section']] = true;
+        return [
+            ['name' => 'Операционная деятельность', 'icon' => 'operatsionnaya-deyatelnost.webp', 'sort' => 10],
+            ['name' => 'Кредиты и клиенты', 'icon' => 'kredity-i-klienty.webp', 'sort' => 20],
+            ['name' => 'Финансы и аналитика', 'icon' => 'finansy-i-analitika.webp', 'sort' => 30],
+            ['name' => 'Совместная работа и поддержка', 'icon' => 'sovmestnaya-rabota-i-podderzhka.webp', 'sort' => 40],
+            ['name' => 'HR и корпоративная жизнь', 'icon' => 'hr-i-korporativnaya-zhizn.webp', 'sort' => 50],
+            ['name' => 'Прочее', 'icon' => 'prochee.webp', 'sort' => 60],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function iconFile(string $fileName): array
+    {
+        if (preg_match('/^[a-z0-9-]+\.webp$/', $fileName) !== 1) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_ICON_NOT_FOUND') . ': ' . $fileName);
         }
 
-        return array_keys($names);
+        $directory = dirname(__DIR__, 3) . '/templates/belvebcorp/images/resources';
+        $realDirectory = realpath($directory);
+        $realPath = realpath($directory . '/' . $fileName);
+        if (
+            $realDirectory === false
+            || $realPath === false
+            || !str_starts_with($realPath, $realDirectory . DIRECTORY_SEPARATOR)
+        ) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_ICON_NOT_FOUND') . ': ' . $fileName);
+        }
+
+        $file = \CFile::MakeFileArray($realPath);
+        if (!is_array($file)) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_ICON_NOT_FOUND') . ': ' . $fileName);
+        }
+        $file['MODULE_ID'] = 'iblock';
+
+        return $file;
+    }
+
+    private function ensureSectionIcon(int $sectionId, int $pictureId, string $icon): void
+    {
+        if ($pictureId > 0) {
+            $current = \CFile::GetFileArray($pictureId);
+            if (is_array($current) && (string) $current['ORIGINAL_NAME'] === $icon) {
+                return;
+            }
+        }
+
+        $picture = $this->iconFile($icon);
+        if ($pictureId > 0) {
+            $picture['del'] = 'Y';
+            $picture['old_file'] = $pictureId;
+        }
+
+        $section = new \CIBlockSection();
+        if (!$section->Update($sectionId, ['PICTURE' => $picture])) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_SECTION_NOT_ADDED') . ': ' . $icon . '. ' . $section->LAST_ERROR);
+        }
     }
 
     private function authValue(int $iblockId): int
