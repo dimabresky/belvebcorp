@@ -345,14 +345,14 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                     <img src="<?= belvebTemplateImage('icon-calendar-input.svg') ?>" width="20" height="20" alt="">
                 </span>
             </label>
-            <button class="btn h-auto min-h-[45px] rounded-md border border-[var(--color-primary)] px-4 text-[15pt] font-medium text-[var(--color-primary)]" type="button"><?= GetMessage('BELVEB_HOME_PHOTOS_APPLY') ?></button>
+            <button class="btn h-auto min-h-[45px] rounded-md border border-[var(--color-primary)] px-4 text-[20pt] font-medium text-[var(--color-primary)]" type="button"><?= GetMessage('BELVEB_HOME_PHOTOS_APPLY') ?></button>
         </form>
-        <p class="mt-[10px] text-[20pt] leading-tight tracking-[-0.8px] text-[rgba(13,12,84,0.7)]">
+        <p class="mt-[10px] text-[18pt] leading-tight tracking-[-0.8px] text-[rgba(13,12,84,0.7)]">
             <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND') ?> <span class="font-medium">2</span> <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND_EVENTS') ?>
         </p>
-        <div class="mt-4 flex items-stretch gap-5">
+        <div class="mt-4 grid auto-cols-fr grid-flow-col items-stretch gap-5">
             <?php foreach ($photos as $item) { ?>
-                <article class="event-card">
+                <article class="event-card h-full">
                     <div class="event-card-media">
                         <img src="<?= belvebTemplateImage($item['image']) ?>" alt="">
                         <span class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-2 py-0.5 text-[15pt] leading-tight tracking-[-0.8px] text-[var(--color-foreground)]"><?= $item['tag'] ?></span>
@@ -394,8 +394,8 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                 <a class="flex min-h-[90px] min-w-0 flex-1 items-center gap-4 rounded-sm border border-[var(--color-border-soft)] px-5 py-3" href="#">
                     <img class="size-[60px] shrink-0 rounded-sm object-contain" src="<?= belvebTemplateImage($discount['image']) ?>" width="60" height="60" alt="">
                     <span class="min-w-0">
-                        <span class="block text-[18pt] font-medium leading-tight tracking-[-0.18px] text-[var(--color-heading)]"><?= $discount['name'] ?></span>
-                        <span class="block text-[20pt] font-medium leading-tight tracking-[-0.18px] text-[var(--color-accent)]"><?= $discount['offer'] ?></span>
+                        <span class="block text-[20pt] font-medium leading-tight tracking-[-0.18px] text-[var(--color-heading)]"><?= $discount['name'] ?></span>
+                        <span class="block text-[18pt] font-medium leading-tight tracking-[-0.18px] text-[var(--color-accent)]"><?= $discount['offer'] ?></span>
                         <span class="block text-[15pt] leading-tight tracking-[-0.18px] text-[var(--color-caption)]"><?= $discount['until'] ?></span>
                     </span>
                 </a>
@@ -424,7 +424,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                     <img class="size-[82px] shrink-0 object-contain" src="<?= belvebTemplateImage($product['image']) ?>" width="82" height="82" alt="">
                     <span class="min-w-0">
                         <span class="block text-[20pt] font-medium leading-tight tracking-[-0.18px] text-[var(--color-heading)]"><?= $product['name'] ?></span>
-                        <span class="block text-[15pt] leading-tight tracking-[-0.18px] text-[var(--color-caption)]"><?= $product['price'] ?></span>
+                        <span class="block text-[18pt] leading-tight tracking-[-0.18px] text-[var(--color-caption)]"><?= $product['price'] ?></span>
                     </span>
                 </a>
             <?php } ?>
