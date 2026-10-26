@@ -101,8 +101,10 @@ final class ResourcesFavorites
 
         $fields = $USER_FIELD_MANAGER->GetUserFields('USER', $userId);
         $value = $fields[self::FIELD]['VALUE'] ?? null;
+        // UF_FAV_RESOURCES is multiple, so Bitrix stores a list of element ids.
+        // One saved id can still arrive as a single number.
         if (!is_array($value)) {
-            return [];
+            $value = self::oneId($value);
         }
 
         $ids = [];
@@ -169,6 +171,24 @@ final class ResourcesFavorites
         }
 
         return $favorite ? 'removed' : 'added';
+    }
+
+    /**
+     * A multiple field is a list. One stored element id is that list with a single item.
+     *
+     * @param mixed $value
+     * @return list<int>
+     */
+    private static function oneId($value): array
+    {
+        if (is_int($value) && $value > 0) {
+            return [$value];
+        }
+        if (is_string($value) && preg_match('/^[1-9][0-9]{0,9}$/', $value) === 1) {
+            return [(int) $value];
+        }
+
+        return [];
     }
 
     /**

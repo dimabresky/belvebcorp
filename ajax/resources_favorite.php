@@ -59,6 +59,18 @@ if ($result === 'invalid') {
     die();
 }
 
+if ($result === 'limit') {
+    http_response_code(409);
+    echo Json::encode(['error' => 'limit']);
+    die();
+}
+
+if ($result === 'failed') {
+    http_response_code(500);
+    echo Json::encode(['error' => 'failed']);
+    die();
+}
+
 http_response_code(503);
 echo Json::encode(['error' => 'unavailable']);
 die();

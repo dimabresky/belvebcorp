@@ -33,6 +33,9 @@ foreach ($sections as $section) {
     data-favorite-add="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE')) ?>"
     data-favorite-remove="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE_REMOVE')) ?>"
     data-favorite-off="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE_OFF')) ?>"
+    data-favorite-error="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE_ERROR')) ?>"
+    data-favorite-error-limit="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE_ERROR_LIMIT')) ?>"
+    data-favorite-error-unavailable="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE_ERROR_UNAVAILABLE')) ?>"
     data-star-off="<?= $starIcon ?>"
     data-star-on="<?= $starActive ?>"
 >
@@ -66,6 +69,7 @@ foreach ($sections as $section) {
         </button>
     </form>
     <p class="mb-4 hidden text-[15px] text-muted" data-resource-search-error><?= GetMessage('BELVEB_RESOURCES_SEARCH_ERROR') ?></p>
+    <p class="mb-4 hidden text-[15px] text-muted" data-resource-favorite-error></p>
     <div class="mb-[45px] flex max-w-[800px] flex-wrap gap-x-3 gap-y-[15px]" data-resource-tabs>
         <button class="inline-flex h-10 cursor-pointer items-center gap-[5px] rounded-[15px] bg-primary px-[13px] text-[15px] leading-[15px] font-medium text-white" type="button" data-section="0" aria-pressed="true">
             <span><?= GetMessage('BELVEB_RESOURCES_ALL') ?></span>

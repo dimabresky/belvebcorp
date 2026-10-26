@@ -14,7 +14,18 @@ var postJson = function (url, data, onsuccess, onfailure) {
             dataType: 'json',
             data: data,
             onsuccess: onsuccess,
-            onfailure: onfailure
+            onfailure: function (reason, status, config) {
+                var payload = null;
+                var text = config && config.xhr ? config.xhr.responseText : '';
+                if (typeof text === 'string' && text !== '') {
+                    try {
+                        payload = JSON.parse(text);
+                    } catch (error) {
+                        payload = null;
+                    }
+                }
+                onfailure(payload);
+            }
         });
         return;
     }
@@ -33,7 +44,7 @@ var postJson = function (url, data, onsuccess, onfailure) {
     }).then(function (response) {
         return response.json().then(function (payload) {
             if (!response.ok) {
-                onfailure();
+                onfailure(payload);
                 return;
             }
             onsuccess(payload);
@@ -204,6 +215,7 @@ onReady(function () {
     var labelRemove = board.getAttribute('data-favorite-remove') || '';
     var labelOff = board.getAttribute('data-favorite-off') || '';
     var favoriteUrl = board.getAttribute('data-favorite-url') || '';
+    var favoriteError = board.querySelector('[data-resource-favorite-error]');
     var pending = {};
     var lastFocus = null;
 
@@ -301,21 +313,40 @@ onReady(function () {
         }
     };
 
+    var showFavoriteError = function (code) {
+        if (!favoriteError) {
+            return;
+        }
+        var text = board.getAttribute('data-favorite-error') || '';
+        if (code === 'limit') {
+            text = board.getAttribute('data-favorite-error-limit') || text;
+        } else if (code === 'unavailable') {
+            text = board.getAttribute('data-favorite-error-unavailable') || text;
+        }
+        favoriteError.textContent = text;
+        favoriteError.classList.remove('hidden');
+    };
+
     var toggleFavorite = function (id) {
         if (!/^[1-9][0-9]{0,9}$/.test(id) || pending[id] || favoriteUrl === '') {
             return;
         }
         pending[id] = true;
+        if (favoriteError) {
+            favoriteError.classList.add('hidden');
+        }
         postJson(favoriteUrl, {
             id: id
         }, function (data) {
             pending[id] = false;
             if (!data || data.error || String(data.id) !== id || (data.favorite !== true && data.favorite !== false)) {
+                showFavoriteError(data && data.error);
                 return;
             }
             paintFavorite(id, data.favorite === true);
-        }, function () {
+        }, function (payload) {
             pending[id] = false;
+            showFavoriteError(payload && payload.error);
         });
     };
 
