@@ -462,7 +462,6 @@
     line-height: 1.15;
     letter-spacing: -0.8px;
     color: var(--color-heading);
-    white-space: nowrap;
   }
 
   .hero-swiper {
@@ -678,7 +677,7 @@
     letter-spacing: -0.18px;
   }
 
-  .canteen:not([open]) > :not(summary) {
+  .canteen:not([data-open]) .canteen-panel {
     display: none;
   }
 
@@ -688,23 +687,26 @@
     gap: 20px;
   }
 
-  .canteen-summary {
-    display: block;
-    list-style: none;
+  .canteen-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
-  }
-
-  .canteen-summary::-webkit-details-marker,
-  .canteen-summary::marker {
-    content: "";
-    display: none;
   }
 
   .canteen-chevron {
     flex-shrink: 0;
   }
 
-  .canteen[open] .canteen-chevron {
+  .canteen[data-open] .canteen-chevron {
     transform: rotate(180deg);
   }
 
@@ -718,10 +720,8 @@
 
   .dish-info-tip {
     display: none;
-    position: absolute;
-    z-index: 3;
-    top: calc(100% + 6px);
-    right: 0;
+    position: fixed;
+    z-index: 30;
     width: 180px;
     padding: 8px 10px;
     border: 1px solid var(--color-border);
@@ -735,8 +735,7 @@
     box-shadow: 0 4px 12px rgba(16, 17, 49, 0.12);
   }
 
-  .dish-info:hover .dish-info-tip,
-  .dish-info:focus-within .dish-info-tip {
+  .dish-info-tip.is-open {
     display: block;
   }
 }

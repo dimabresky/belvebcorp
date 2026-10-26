@@ -131,11 +131,11 @@ $dishes = [
                 <ul class="flex flex-col gap-5">
                     <?php foreach ($resources as $resourceName) { ?>
                         <li>
-                            <a class="flex items-center gap-[15px]" href="#">
+                            <a class="flex min-w-0 items-center gap-[15px]" href="#">
                                 <span class="icon-tile">
                                     <img src="<?= belvebTemplateImage('icon-link.svg') ?>" width="21.5018" height="21.501" alt="">
                                 </span>
-                                <span class="text-[15px] font-medium leading-7 tracking-[-0.8px] text-[var(--color-heading)]"><?= $resourceName ?></span>
+                                <span class="min-w-0 text-[15px] font-medium leading-7 tracking-[-0.8px] text-[var(--color-heading)]"><?= $resourceName ?></span>
                             </a>
                         </li>
                     <?php } ?>
@@ -166,18 +166,18 @@ $dishes = [
                 <?php } ?>
             </ul>
         </section>
-        <details class="canteen card flex flex-col gap-5 pt-6 pr-3 pb-[18px] pl-3" open>
-            <summary class="canteen-summary">
-                <span class="flex items-center justify-between gap-2">
-                    <h2 class="text-heading"><?= GetMessage('BELVEB_HEADER_CANTEEN') ?></h2>
+        <section class="canteen card flex flex-col gap-5 pt-6 pr-3 pb-[18px] pl-3" data-open>
+            <h2 class="text-heading">
+                <button type="button" class="canteen-toggle" aria-expanded="true" aria-controls="canteen-panel">
+                    <span><?= GetMessage('BELVEB_HEADER_CANTEEN') ?></span>
                     <img class="canteen-chevron" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
-                </span>
-                <span class="mt-[13px] inline-flex min-h-[52px] flex-col justify-center gap-[2px] rounded-sm bg-accent px-3 py-1 text-white shadow-[0_0_6.95px_rgba(0,0,0,0.25)]">
-                    <span class="text-[15pt] font-medium leading-tight tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY') ?></span>
-                    <span class="text-[13pt] leading-tight tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY_DATE') ?></span>
-                </span>
-            </summary>
-            <div class="canteen-panel">
+                </button>
+            </h2>
+            <span class="inline-flex min-h-[52px] w-fit flex-col justify-center gap-[2px] rounded-sm bg-accent px-3 py-1 text-white shadow-[0_0_6.95px_rgba(0,0,0,0.25)]">
+                <span class="text-[15pt] font-medium leading-tight tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY') ?></span>
+                <span class="text-[13pt] leading-tight tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY_DATE') ?></span>
+            </span>
+            <div class="canteen-panel" id="canteen-panel">
                 <div class="flex flex-col gap-[5px]">
                     <p class="text-[15pt] font-medium leading-tight tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HEADER_AVAILABLE_TODAY') ?></p>
                     <div class="flex w-full">
@@ -217,7 +217,45 @@ $dishes = [
                     </ul>
                 </div>
             </div>
-        </details>
+        </section>
+        <script>
+            document.querySelectorAll('.canteen-toggle').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const canteen = button.closest('.canteen');
+                    const open = !canteen.hasAttribute('data-open');
+                    canteen.toggleAttribute('data-open', open);
+                    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+            });
+            document.querySelectorAll('.dish-info').forEach((info) => {
+                const button = info.querySelector('button');
+                const tip = info.querySelector('.dish-info-tip');
+                const place = () => {
+                    const rect = button.getBoundingClientRect();
+                    const left = Math.min(rect.left, window.innerWidth - 196);
+                    tip.style.top = (rect.bottom + 6) + 'px';
+                    tip.style.left = Math.max(8, left) + 'px';
+                };
+                const show = () => {
+                    place();
+                    tip.classList.add('is-open');
+                };
+                const hide = () => tip.classList.remove('is-open');
+                if (window.matchMedia('(hover: hover)').matches) {
+                    button.addEventListener('mouseenter', show);
+                    info.addEventListener('mouseleave', hide);
+                    button.addEventListener('focus', show);
+                    button.addEventListener('blur', hide);
+                } else {
+                    button.addEventListener('click', () => {
+                        const open = tip.classList.toggle('is-open');
+                        if (open) {
+                            place();
+                        }
+                    });
+                }
+            });
+        </script>
         </div>
     </aside>
     <main class="page-main">

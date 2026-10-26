@@ -142,9 +142,9 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
 
     <section class="card flex gap-[25px] px-[27px] pt-5 pb-[18px]" aria-labelledby="news-title">
         <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-5">
-                <h2 id="news-title" class="section-title"><?= GetMessage('BELVEB_HOME_NEWS_TITLE') ?></h2>
-                <div class="flex items-center gap-[10px]">
+            <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
+                <h2 id="news-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_NEWS_TITLE') ?></h2>
+                <div class="flex min-w-0 flex-wrap items-center gap-[10px]">
                     <?php foreach ($newsCategories as $index => $category) { ?>
                         <a class="chip<?= $index === 0 ? ' chip-active' : '' ?>" href="#"><?= $category ?></a>
                     <?php } ?>
@@ -192,8 +192,8 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     </section>
 
     <section class="card px-7 pt-[26px] pb-[22px]" aria-labelledby="departments-title">
-        <div class="flex items-center justify-between gap-5">
-            <div class="flex items-center gap-[35px]">
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
+            <div class="flex min-w-0 flex-wrap items-center gap-[35px]">
                 <div class="flex items-center gap-[25px]">
                     <span class="section-icon"><img src="<?= belvebTemplateImage('icon-users.svg') ?>" width="24" height="24" alt=""></span>
                     <h2 id="departments-title" class="section-title"><?= GetMessage('BELVEB_HOME_DEPARTMENTS') ?></h2>
@@ -272,10 +272,10 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     </div>
 
     <section class="card px-[35px] pt-[22px] pb-[38px]" aria-labelledby="unions-title">
-        <div class="flex items-center justify-between gap-5">
-            <div class="flex items-center gap-5">
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
+            <div class="flex min-w-0 items-center gap-5">
                 <span class="section-icon"><img src="<?= belvebTemplateImage('icon-union.svg') ?>" width="21" height="21" alt=""></span>
-                <h2 id="unions-title" class="section-title"><?= GetMessage('BELVEB_HOME_UNIONS') ?></h2>
+                <h2 id="unions-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_UNIONS') ?></h2>
             </div>
             <a class="btn h-auto min-h-[45px] shrink-0 gap-[6px] rounded-md border border-[#e2e8f0] px-3 py-1 text-[18pt] font-medium leading-tight text-[#6366f1]" href="#">
                 <img src="<?= belvebTemplateImage('icon-help-circle.svg') ?>" width="15" height="15" alt="">
@@ -375,13 +375,13 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     </section>
 
     <section class="card px-8 py-[30px]" aria-labelledby="discounts-title">
-        <div class="flex items-center justify-between gap-5">
-            <div class="flex items-center gap-[22px]">
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
+            <div class="flex min-w-0 flex-wrap items-center gap-[22px]">
                 <div class="flex items-center gap-[25px]">
                     <span class="section-icon"><img src="<?= belvebTemplateImage('icon-sale.svg') ?>" width="24" height="24" alt=""></span>
-                    <h2 id="discounts-title" class="section-title"><?= GetMessage('BELVEB_HOME_DISCOUNTS') ?></h2>
+                    <h2 id="discounts-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_DISCOUNTS') ?></h2>
                 </div>
-                <div class="flex items-center gap-[10px]">
+                <div class="flex min-w-0 flex-wrap items-center gap-[10px]">
                     <?php foreach ($discountCategories as $index => $category) { ?>
                         <a class="chip<?= $index === 0 ? ' chip-active' : '' ?>" href="#"><?= $category ?></a>
                     <?php } ?>
@@ -404,13 +404,13 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     </section>
 
     <section class="card px-8 pt-5 pb-[30px]" aria-labelledby="shop-title">
-        <div class="flex items-center justify-between gap-5">
-            <div class="flex items-center gap-[25px]">
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
+            <div class="flex min-w-0 flex-wrap items-center gap-[25px]">
                 <div class="flex items-center gap-[25px]">
                     <span class="section-icon"><img src="<?= belvebTemplateImage('icon-bag.svg') ?>" width="24" height="24" alt=""></span>
-                    <h2 id="shop-title" class="section-title"><?= GetMessage('BELVEB_HOME_SHOP') ?></h2>
+                    <h2 id="shop-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_SHOP') ?></h2>
                 </div>
-                <div class="flex items-center gap-[10px]">
+                <div class="flex min-w-0 flex-wrap items-center gap-[10px]">
                     <?php foreach ($shopCategories as $index => $category) { ?>
                         <a class="chip<?= $index === 0 ? ' chip-active' : '' ?>" href="#"><?= $category ?></a>
                     <?php } ?>
