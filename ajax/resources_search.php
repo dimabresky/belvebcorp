@@ -17,8 +17,6 @@ use Belveb\ResourcesSearch;
 use Bitrix\Main\Context;
 use Bitrix\Main\Web\Json;
 
-require dirname(__DIR__) . '/php_interface/include/classes/ResourcesSearch.php';
-
 AjaxAccessEvents::denyUnlessAuthorized();
 
 header('Content-Type: application/json; charset=UTF-8');

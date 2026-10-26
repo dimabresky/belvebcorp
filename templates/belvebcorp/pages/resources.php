@@ -9,8 +9,6 @@ use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
-require_once dirname(__DIR__, 3) . '/php_interface/include/classes/ResourcesSearch.php';
-
 /** @global CMain $APPLICATION */
 
 Loc::loadMessages(__FILE__);
