@@ -94,7 +94,14 @@
 
 `Loc::loadMessages($file)` и `Loc::getMessage` — только когда фразу надо взять из файла, который от текущего php не находится. В шаблонах сайта такого места сейчас нет. Своя функция вокруг языкового метода не нужна: поиск файла идёт по файлу в стеке вызова.
 
-Компоненты, модули и остальные страницы переводятся по этому правилу, когда до них доходит отдельная задача.
+Ядро идёт от php-файла вверх и берёт **первый** каталог `lang`. Хвост пути после этого каталога попадает в `lang/<язык>/`. Вложенный `lang` внутри `pages/` или `classes/` становится первым и отрезает каталог из пути, поэтому его не создавай.
+
+| Php-файл | Файл фраз |
+|----------|-----------|
+| `local/templates/belvebcorp/pages/resources.php` | `local/templates/belvebcorp/lang/ru/pages/resources.php` |
+| `local/php_interface/include/classes/ResourcesIblockInstaller.php` | `local/php_interface/include/lang/ru/classes/ResourcesIblockInstaller.php` |
+
+Компоненты остаются по стандарту Битрикс: свой `lang/ru/` рядом с файлом компонента или его шаблона (`class.php`, `.description.php`, `template.php`). Фразы компонента в общий `lang` шаблона или `php_interface` не переносить. У модуля свой `lang/ru/` в корне модуля, как в разделе «Модули».
 
 ## Константы
 
