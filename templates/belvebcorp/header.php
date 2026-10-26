@@ -81,7 +81,7 @@ $dishes = [
             <?= GetMessage('BELVEB_HEADER_NAV_EMPLOYEES') ?>
             <img src="<?= belvebTemplateImage('icon-chevron.svg') ?>" width="20" height="20" alt="">
         </a>
-        <a class="text-nav whitespace-nowrap text-white" href="#"><?= GetMessage('BELVEB_HEADER_NAV_RESOURCES') ?></a>
+        <a class="text-nav whitespace-nowrap text-white" href="/resources/"><?= GetMessage('BELVEB_HEADER_NAV_RESOURCES') ?></a>
     </nav>
     <div class="ml-auto flex shrink-0 items-center gap-5">
         <form class="relative w-[233px]" action="#" method="get" role="search">
@@ -141,7 +141,7 @@ $dishes = [
             </div>
             <div class="flex flex-col gap-[7px]">
                 <a class="btn h-10 w-full rounded-md border border-accent/60 text-[15px] font-medium tracking-[-0.8px] text-[var(--color-heading)]" href="#"><?= GetMessage('BELVEB_HEADER_ADD_RESOURCE') ?></a>
-                <a class="btn h-10 w-full rounded-md border border-accent/60 bg-accent text-[15px] font-medium tracking-[-0.8px] text-white" href="#"><?= GetMessage('BELVEB_HEADER_ALL_RESOURCES') ?></a>
+                <a class="btn h-10 w-full rounded-md border border-accent/60 bg-accent text-[15px] font-medium tracking-[-0.8px] text-white" href="/resources/"><?= GetMessage('BELVEB_HEADER_ALL_RESOURCES') ?></a>
             </div>
         </section>
         <section class="card px-[21px] pt-6 pb-[45px]">
@@ -223,7 +223,8 @@ $dishes = [
     <main class="page-main">
         <?php
         $hidePageHead = $APPLICATION->GetPageProperty('hide_page_head') === 'Y'
-            || \CSite::InDir('/index.php');
+            || \CSite::InDir('/index.php')
+            || \CSite::InDir('/resources/');
         if (!$hidePageHead) {
             ?>
             <h1 class="text-[40px] font-bold leading-[43px] text-foreground"><?php $APPLICATION->ShowTitle(false); ?></h1>
