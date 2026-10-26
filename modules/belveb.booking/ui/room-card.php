@@ -15,8 +15,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="flex min-w-0 flex-1 flex-col gap-6">
         <div class="flex items-start justify-between gap-4">
             <div class="flex flex-col gap-px">
-                <p class="text-[25px] font-medium leading-[43px] text-muted">{{ room.label }}</p>
-                <h3 class="text-[30px] font-bold leading-[43px] text-foreground">{{ room.title }}</h3>
+                <p class="text-[25pt] font-medium leading-[32pt] text-muted">{{ room.label }}</p>
+                <h3 class="text-[30pt] font-bold leading-[36pt] text-foreground">{{ room.title }}</h3>
             </div>
         </div>
         <ul v-if="variant !== 'booked'" class="flex max-w-[555px] flex-wrap gap-x-[10px] gap-y-[15px]">

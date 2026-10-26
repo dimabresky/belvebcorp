@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="belveb-booking-status-badge">
-<span class="inline-flex items-center rounded-[15px] px-3 font-medium" :class="[tone, large ? 'min-h-[36px] py-1 text-[20pt] leading-[26px]' : 'h-[28px] text-[13px] leading-[15px]']">{{ label }}</span>
+<span class="inline-flex items-center rounded-[15px] px-3 font-medium" :class="[tone, large ? 'min-h-[36px] py-1 text-[20pt] leading-[26pt]' : 'h-[28px] text-[13px] leading-[15px]']">{{ label }}</span>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('belveb-booking-status-badge', {
@@ -43,7 +43,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-status-badge', {
 });
 </script>
 <template id="belveb-booking-amenity-tag">
-<li class="inline-flex min-h-[40px] items-center gap-[10px] rounded-[15px] bg-tint px-[22px] text-[18pt] font-medium leading-[24px] text-heading">
+<li class="inline-flex min-h-[40px] items-center gap-[10px] rounded-[15px] bg-tint px-[22px] text-[18pt] font-medium leading-[24pt] text-heading">
     <img :src="amenity.icon" :width="amenity.width" :height="amenity.height" alt="">
     <span>{{ amenity.name }}</span>
 </li>
@@ -57,7 +57,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-amenity-tag', {
 });
 </script>
 <template id="belveb-booking-meta-item">
-<span class="inline-flex items-center gap-[7px] font-medium text-heading" :class="large ? 'text-[20pt] leading-[26px]' : 'text-[15px] leading-[15px]'">
+<span class="inline-flex items-center gap-[7px] font-medium text-heading" :class="large ? 'text-[20pt] leading-[26pt]' : 'text-[15px] leading-[15px]'">
     <img :src="icon" :width="width" :height="height" alt="">
     {{ text }}
 </span>

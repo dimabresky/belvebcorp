@@ -11,8 +11,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <button type="button" class="flex w-[260px] items-center gap-[10px] rounded-[15px] bg-canvas px-2 py-[11px] text-left" @click.stop="toggle('date')">
                 <img :src="assets.calendar" width="25" height="25" alt="">
                 <span class="flex flex-col gap-[5px]">
-                    <span class="text-[15pt] font-medium leading-[18px] text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?></span>
-                    <span class="text-[18pt] font-medium leading-[22px] text-foreground">{{ filter.date }}</span>
+                    <span class="text-[15pt] font-medium leading-[20pt] text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?></span>
+                    <span class="text-[18pt] font-medium leading-[24pt] text-foreground">{{ filter.date }}</span>
                 </span>
             </button>
             <input ref="dateInput" type="text" class="pointer-events-none absolute inset-0" style="opacity:0" readonly tabindex="-1" aria-hidden="true">
@@ -23,8 +23,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.time" width="22" height="22" alt="">
                     <span class="flex flex-col gap-[5px]">
-                        <span class="text-[15pt] font-medium leading-[18px] text-muted"><?= GetMessage('BELVEB_BOOKING_TIME_LABEL') ?></span>
-                        <span class="text-[18pt] font-medium leading-[22px] text-foreground">{{ filter.timeLabel }}</span>
+                        <span class="text-[15pt] font-medium leading-[20pt] text-muted"><?= GetMessage('BELVEB_BOOKING_TIME_LABEL') ?></span>
+                        <span class="text-[18pt] font-medium leading-[24pt] text-foreground">{{ filter.timeLabel }}</span>
                     </span>
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
@@ -75,8 +75,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.people" width="24" height="23" alt="">
                     <span class="flex flex-col gap-[5px]">
-                        <span class="text-[15pt] font-medium leading-[18px] text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
-                        <span class="text-[18pt] font-medium leading-[22px] text-foreground">{{ filter.participants }}</span>
+                        <span class="text-[15pt] font-medium leading-[20pt] text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
+                        <span class="text-[18pt] font-medium leading-[24pt] text-foreground">{{ filter.participants }}</span>
                     </span>
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
@@ -261,7 +261,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
 <div class="mt-[27px] flex items-center justify-between gap-5">
     <div class="flex items-center gap-5">
         <div class="relative">
-            <button type="button" class="flex w-[155px] cursor-pointer items-center justify-between rounded-[20px] border border-border bg-white px-[10px] py-4 text-[18pt] font-medium leading-[24px] text-[#211c1c]" @click="open = open === 'floor' ? '' : 'floor'">
+            <button type="button" class="flex w-[155px] cursor-pointer items-center justify-between rounded-[20px] border border-border bg-white px-[10px] py-4 text-[18pt] font-medium leading-[24pt] text-[#211c1c]" @click="open = open === 'floor' ? '' : 'floor'">
                 <span>{{ floorLabel }}</span>
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
@@ -273,7 +273,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
             </ul>
         </div>
         <div class="relative">
-            <button type="button" class="flex cursor-pointer items-center gap-[65px] rounded-[20px] border border-border bg-white px-[10px] py-4 text-[18pt] font-medium leading-[24px] text-[#211c1c]" @click="open = open === 'type' ? '' : 'type'">
+            <button type="button" class="flex cursor-pointer items-center gap-[65px] rounded-[20px] border border-border bg-white px-[10px] py-4 text-[18pt] font-medium leading-[24pt] text-[#211c1c]" @click="open = open === 'type' ? '' : 'type'">
                 <span>{{ typeLabel }}</span>
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
@@ -285,7 +285,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
             </ul>
         </div>
     </div>
-    <button type="button" class="cursor-pointer border-0 bg-transparent text-[20pt] font-medium leading-[24px] text-primary" @click="$emit('reset')"><?= GetMessage('BELVEB_BOOKING_RESET') ?></button>
+    <button type="button" class="cursor-pointer border-0 bg-transparent text-[20pt] font-medium leading-[26pt] text-primary" @click="$emit('reset')"><?= GetMessage('BELVEB_BOOKING_RESET') ?></button>
 </div>
 </template>
 <script>
