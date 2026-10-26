@@ -587,6 +587,7 @@
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
+    align-self: stretch;
     width: auto;
     min-width: 0;
   }
@@ -609,6 +610,7 @@
     position: relative;
     z-index: 1;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-height: 210px;
     margin-top: -12px;
