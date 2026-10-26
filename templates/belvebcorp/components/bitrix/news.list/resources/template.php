@@ -12,9 +12,13 @@ $sections = $arResult['RESOURCE_SECTIONS'] ?? [];
 $total = (int) ($arResult['RESOURCE_TOTAL'] ?? 0);
 $searchIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/icon-search.svg');
 $starIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-star.svg');
+$starActive = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-star-active.svg');
 $pageIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-page.svg');
 $lockIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-lock.svg');
 $externalIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-external.svg');
+$noticeIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-external-notice.svg');
+$externalWhite = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-external-white.svg');
+$closeIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-close.svg');
 $openIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-open.svg');
 $visible = 0;
 
@@ -22,7 +26,16 @@ foreach ($sections as $section) {
     $visible += count($section['ITEMS']);
 }
 ?>
-<div class="flex w-full max-w-[920px] flex-col" data-resource-board>
+<div
+    class="flex w-full max-w-[920px] flex-col"
+    data-resource-board
+    data-favorite-url="/local/ajax/resources_favorite.php"
+    data-favorite-add="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE')) ?>"
+    data-favorite-remove="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE_REMOVE')) ?>"
+    data-favorite-off="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE_OFF')) ?>"
+    data-star-off="<?= $starIcon ?>"
+    data-star-on="<?= $starActive ?>"
+>
     <div class="mb-[35px]">
         <h1 class="text-[35px] font-bold leading-[22.5px] text-foreground"><?= GetMessage('BELVEB_RESOURCES_PAGE_TITLE') ?></h1>
         <?php
@@ -124,29 +137,38 @@ foreach ($sections as $section) {
                     }
                     $marker = trim((string) ($item['PROPERTIES']['MARKER']['VALUE'] ?? ''));
                     $short = trim((string) ($item['PREVIEW_TEXT'] ?? ''));
+                    $externalAttr = $portal ? '' : ' data-resource-external';
+                    $cardAttr = '';
+                    if (!$portal) {
+                        $cardAttr = ' data-name="' . htmlspecialcharsbx((string) $item['NAME']) . '"'
+                            . ' data-short="' . htmlspecialcharsbx($short) . '"'
+                            . ' data-bg="' . htmlspecialcharsbx($section['BG']) . '"'
+                            . ' data-text="' . htmlspecialcharsbx($section['TEXT']) . '"'
+                            . ' data-href="' . htmlspecialcharsbx($href) . '"';
+                    }
                     ?>
-                    <article class="flex min-h-[165px] flex-col rounded-[12px] border border-border bg-white p-4" id="<?= $this->GetEditAreaId($item['ID']) ?>" data-element-id="<?= (int) $item['ID'] ?>">
+                    <article class="flex min-h-[165px] flex-col rounded-[12px] border border-border bg-white p-4" id="<?= $this->GetEditAreaId($item['ID']) ?>" data-element-id="<?= (int) $item['ID'] ?>"<?= $cardAttr ?>>
                         <div class="mb-3 flex h-[40px] items-start justify-between">
                             <span
                                 class="flex size-10 shrink-0 items-center justify-center rounded-[8px] text-[12px] leading-4 font-bold"
                                 style="background-color: <?= htmlspecialcharsbx($section['BG']) ?>; color: <?= htmlspecialcharsbx($section['TEXT']) ?>"
                             ><?= htmlspecialcharsbx($short) ?></span>
-                            <button class="size-[18px]" type="button" aria-label="<?= GetMessage('BELVEB_RESOURCES_FAVORITE') ?>">
+                            <button class="size-[18px] shrink-0 cursor-pointer" type="button" data-resource-favorite data-element-id="<?= (int) $item['ID'] ?>" aria-pressed="false" aria-label="<?= GetMessage('BELVEB_RESOURCES_FAVORITE') ?>">
                                 <img src="<?= $starIcon ?>" width="18" height="18" alt="">
                             </button>
                         </div>
-                        <a class="mb-1 text-[15px] leading-[18px] font-medium text-foreground" href="<?= htmlspecialcharsbx($href) ?>"<?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+                        <a class="mb-1 text-[15px] leading-[18px] font-medium text-foreground" href="<?= htmlspecialcharsbx($href) ?>"<?= $externalAttr ?><?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                             <?= htmlspecialcharsbx((string) $item['NAME']) ?>
                             <?php if ($marker !== '') { ?>
                                 <span class="ml-1 inline-flex h-5 items-center rounded bg-[#10B981] px-1.5 text-[11px] leading-4 font-bold text-white"><?= htmlspecialcharsbx($marker) ?></span>
                             <?php } ?>
                         </a>
                         <div class="mt-auto flex items-center justify-between pt-2">
-                            <a class="inline-flex h-[25px] shrink-0 items-center gap-1 rounded-[6px] px-2 py-[2px] text-[12px] leading-4 <?= $kindClass ?>" href="<?= htmlspecialcharsbx($href) ?>"<?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+                            <a class="inline-flex h-[25px] shrink-0 items-center gap-1 rounded-[6px] px-2 py-[2px] text-[12px] leading-4 <?= $kindClass ?>" href="<?= htmlspecialcharsbx($href) ?>"<?= $externalAttr ?><?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                                 <img src="<?= $kindIcon ?>" width="12" height="12" alt="">
                                 <span><?= $kind ?></span>
                             </a>
-                            <a href="<?= htmlspecialcharsbx($href) ?>"<?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?> aria-label="<?= GetMessage('BELVEB_RESOURCES_OPEN') ?>">
+                            <a href="<?= htmlspecialcharsbx($href) ?>"<?= $externalAttr ?><?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?> aria-label="<?= GetMessage('BELVEB_RESOURCES_OPEN') ?>">
                                 <img src="<?= $openIcon ?>" width="16" height="16" alt="">
                             </a>
                         </div>
@@ -155,4 +177,27 @@ foreach ($sections as $section) {
             </div>
         </section>
     <?php } ?>
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4" data-resource-popup>
+        <div class="relative w-full max-w-[512px] rounded-[16px] bg-white p-6 shadow-[0_20px_12.5px_rgba(0,0,0,0.1),0_8px_5px_rgba(0,0,0,0.1)]" role="dialog" aria-modal="true" aria-labelledby="resource-popup-title">
+            <button class="absolute top-4 right-4 cursor-pointer" type="button" data-resource-popup-close aria-label="<?= GetMessage('BELVEB_RESOURCES_POPUP_CLOSE') ?>">
+                <img src="<?= $closeIcon ?>" width="20" height="20" alt="">
+            </button>
+            <div class="flex size-12 items-center justify-center rounded-[12px] text-[14px] leading-5 font-bold" data-resource-popup-badge></div>
+            <h3 id="resource-popup-title" class="mt-4 pr-6 text-[20px] font-medium leading-[23px] text-heading" data-resource-popup-title></h3>
+            <div class="mt-4 flex items-start gap-3 rounded-[12px] bg-[#f3f5ff] p-3">
+                <img src="<?= $noticeIcon ?>" width="18" height="18" alt="">
+                <p class="text-[15px] leading-[18px] text-foreground"><?= GetMessage('BELVEB_RESOURCES_POPUP_NOTICE') ?></p>
+            </div>
+            <div class="mt-5 flex h-[42px] gap-2">
+                <button class="inline-flex h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] border border-border px-4 text-[15px] leading-5 text-foreground" type="button" data-resource-favorite data-element-id="" aria-pressed="false" aria-label="<?= GetMessage('BELVEB_RESOURCES_FAVORITE') ?>">
+                    <img src="<?= $starIcon ?>" width="16" height="16" alt="">
+                    <span><?= GetMessage('BELVEB_RESOURCES_FAVORITE') ?></span>
+                </button>
+                <a class="pointer-events-none inline-flex h-[42px] flex-1 items-center justify-center gap-2 rounded-[8px] bg-primary text-[15px] leading-5 text-white opacity-60" data-resource-go target="_blank" rel="noopener noreferrer">
+                    <span><?= GetMessage('BELVEB_RESOURCES_POPUP_GO') ?></span>
+                    <img src="<?= $externalWhite ?>" width="15" height="15" alt="">
+                </a>
+            </div>
+        </div>
+    </div>
 </div>

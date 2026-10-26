@@ -134,27 +134,28 @@ final class ResourcesCatalogSeeder
                     throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_SECTION_NOT_ADDED') . ': ' . $name . '. ' . $section->LAST_ERROR);
                 }
                 $sections[$name] = (int) $id;
-                continue;
+            } else {
+                $this->ensureSectionIcon($sections[$name], $pictures[$name], $plan['icon']);
             }
 
-            $this->ensureSectionIcon($sections[$name], $pictures[$name], $plan['icon']);
+            $this->ensureSectionColors($sections[$name], $plan['bg'], $plan['text']);
         }
 
         return $sections;
     }
 
     /**
-     * @return list<array{name: string, icon: string, sort: int}>
+     * @return list<array{name: string, icon: string, sort: int, bg: string, text: string}>
      */
     private function sectionPlan(): array
     {
         return [
-            ['name' => 'Операционная деятельность', 'icon' => 'operatsionnaya-deyatelnost.webp', 'sort' => 10],
-            ['name' => 'Кредиты и клиенты', 'icon' => 'kredity-i-klienty.webp', 'sort' => 20],
-            ['name' => 'Финансы и аналитика', 'icon' => 'finansy-i-analitika.webp', 'sort' => 30],
-            ['name' => 'Совместная работа и поддержка', 'icon' => 'sovmestnaya-rabota-i-podderzhka.webp', 'sort' => 40],
-            ['name' => 'HR и корпоративная жизнь', 'icon' => 'hr-i-korporativnaya-zhizn.webp', 'sort' => 50],
-            ['name' => 'Прочее', 'icon' => 'prochee.webp', 'sort' => 60],
+            ['name' => 'Операционная деятельность', 'icon' => 'operatsionnaya-deyatelnost.webp', 'sort' => 10, 'bg' => '#D1FAE5', 'text' => '#055740'],
+            ['name' => 'Кредиты и клиенты', 'icon' => 'kredity-i-klienty.webp', 'sort' => 20, 'bg' => '#E0F2FE', 'text' => '#0369A1'],
+            ['name' => 'Финансы и аналитика', 'icon' => 'finansy-i-analitika.webp', 'sort' => 30, 'bg' => '#EDE9FE', 'text' => '#6D28D9'],
+            ['name' => 'Совместная работа и поддержка', 'icon' => 'sovmestnaya-rabota-i-podderzhka.webp', 'sort' => 40, 'bg' => '#FFE4E6', 'text' => '#BE123C'],
+            ['name' => 'HR и корпоративная жизнь', 'icon' => 'hr-i-korporativnaya-zhizn.webp', 'sort' => 50, 'bg' => '#FEF3C7', 'text' => '#B45309'],
+            ['name' => 'Прочее', 'icon' => 'prochee.webp', 'sort' => 60, 'bg' => '#E0E7FF', 'text' => '#4338CA'],
         ];
     }
 
@@ -205,6 +206,33 @@ final class ResourcesCatalogSeeder
         $section = new \CIBlockSection();
         if (!$section->Update($sectionId, ['PICTURE' => $picture])) {
             throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_SECTION_NOT_ADDED') . ': ' . $icon . '. ' . $section->LAST_ERROR);
+        }
+    }
+
+    private function ensureSectionColors(int $sectionId, string $bg, string $text): void
+    {
+        $row = \CIBlockSection::GetList([], [
+            'ID' => $sectionId,
+            'CHECK_PERMISSIONS' => 'N',
+        ], false, ['ID', 'UF_BADGE_BG', 'UF_BADGE_TEXT'])->Fetch();
+        if (!is_array($row)) {
+            return;
+        }
+
+        $fields = [];
+        if (strtoupper((string) $row['UF_BADGE_BG']) !== strtoupper($bg)) {
+            $fields['UF_BADGE_BG'] = $bg;
+        }
+        if (strtoupper((string) $row['UF_BADGE_TEXT']) !== strtoupper($text)) {
+            $fields['UF_BADGE_TEXT'] = $text;
+        }
+        if ($fields === []) {
+            return;
+        }
+
+        $section = new \CIBlockSection();
+        if (!$section->Update($sectionId, $fields)) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_SECTION_NOT_ADDED') . '. ' . $section->LAST_ERROR);
         }
     }
 

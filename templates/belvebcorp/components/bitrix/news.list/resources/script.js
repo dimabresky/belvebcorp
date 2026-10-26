@@ -1,4 +1,49 @@
-BX.ready(function () {
+var onReady = function (fn) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fn);
+        return;
+    }
+    fn();
+};
+
+var postJson = function (url, data, onsuccess, onfailure) {
+    if (typeof BX !== 'undefined' && BX.ajax) {
+        BX.ajax({
+            url: url,
+            method: 'POST',
+            dataType: 'json',
+            data: data,
+            onsuccess: onsuccess,
+            onfailure: onfailure
+        });
+        return;
+    }
+
+    var body = new URLSearchParams();
+    Object.keys(data).forEach(function (key) {
+        body.append(key, data[key]);
+    });
+    fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+        },
+        body: body.toString()
+    }).then(function (response) {
+        return response.json().then(function (payload) {
+            if (!response.ok) {
+                onfailure();
+                return;
+            }
+            onsuccess(payload);
+        });
+    }).catch(function () {
+        onfailure();
+    });
+};
+
+onReady(function () {
     var board = document.querySelector('[data-resource-board]');
     if (!board) {
         return;
@@ -102,14 +147,9 @@ BX.ready(function () {
             }
             render();
         };
-        BX.ajax({
-            url: form.getAttribute('action'),
-            method: 'POST',
-            dataType: 'json',
-            data: {
-                q: query
-            },
-            onsuccess: function (data) {
+        postJson(form.getAttribute('action'), {
+            q: query
+        }, function (data) {
                 if (current !== requestId) {
                     return;
                 }
@@ -124,14 +164,12 @@ BX.ready(function () {
                     searchError.classList.add('hidden');
                 }
                 render();
-            },
-            onfailure: function () {
+            }, function () {
                 if (current !== requestId) {
                     return;
                 }
                 showSearchError();
-            }
-        });
+            });
     };
 
     tabs.forEach(function (tab) {
@@ -154,4 +192,162 @@ BX.ready(function () {
             timer = window.setTimeout(search, 300);
         });
     }
+
+    var popup = board.querySelector('[data-resource-popup]');
+    var popupBadge = board.querySelector('[data-resource-popup-badge]');
+    var popupTitle = board.querySelector('[data-resource-popup-title]');
+    var popupFavorite = popup ? popup.querySelector('[data-resource-favorite]') : null;
+    var popupGo = board.querySelector('[data-resource-go]');
+    var starOff = board.getAttribute('data-star-off') || '';
+    var starOn = board.getAttribute('data-star-on') || '';
+    var labelAdd = board.getAttribute('data-favorite-add') || '';
+    var labelRemove = board.getAttribute('data-favorite-remove') || '';
+    var labelOff = board.getAttribute('data-favorite-off') || '';
+    var favoriteUrl = board.getAttribute('data-favorite-url') || '';
+    var pending = {};
+    var lastFocus = null;
+
+    var paintFavorite = function (id, active) {
+        if (!/^[1-9][0-9]{0,9}$/.test(id)) {
+            return;
+        }
+        board.querySelectorAll('[data-resource-favorite][data-element-id="' + id + '"]').forEach(function (button) {
+            button.setAttribute('aria-pressed', active ? 'true' : 'false');
+            var caption = button.querySelector('span');
+            if (caption) {
+                caption.textContent = active ? labelOff : labelAdd;
+                button.setAttribute('aria-label', active ? labelOff : labelAdd);
+            } else {
+                button.setAttribute('aria-label', active ? labelRemove : labelAdd);
+            }
+            var icon = button.querySelector('img');
+            if (icon) {
+                icon.setAttribute('src', active ? starOn : starOff);
+            }
+        });
+    };
+
+    var favoritesNode = document.querySelector('[data-resource-favorites]');
+    if (favoritesNode) {
+        try {
+            var saved = JSON.parse(favoritesNode.textContent || '[]');
+            if (Array.isArray(saved)) {
+                saved.forEach(function (id) {
+                    paintFavorite(String(id), true);
+                });
+            }
+        } catch (error) {
+            // A broken favorite list leaves every star off.
+        }
+    }
+
+    var closePopup = function () {
+        if (!popup) {
+            return;
+        }
+        popup.classList.remove('flex');
+        popup.classList.add('hidden');
+        if (popupFavorite) {
+            popupFavorite.setAttribute('data-element-id', '');
+            popupFavorite.setAttribute('aria-pressed', 'false');
+        }
+        if (lastFocus && typeof lastFocus.focus === 'function') {
+            lastFocus.focus();
+        }
+    };
+
+    var openPopup = function (card, opener) {
+        if (!popup || !card) {
+            return;
+        }
+        var id = card.getAttribute('data-element-id') || '';
+        if (!/^[1-9][0-9]{0,9}$/.test(id)) {
+            return;
+        }
+        var name = card.getAttribute('data-name') || '';
+        var shortName = card.getAttribute('data-short') || '';
+        var bg = card.getAttribute('data-bg') || '';
+        var color = card.getAttribute('data-text') || '';
+        var href = card.getAttribute('data-href') || '';
+        if (popupBadge) {
+            popupBadge.textContent = shortName;
+            popupBadge.style.backgroundColor = /^#[0-9A-Fa-f]{6}$/.test(bg) ? bg : '';
+            popupBadge.style.color = /^#[0-9A-Fa-f]{6}$/.test(color) ? color : '';
+        }
+        if (popupTitle) {
+            popupTitle.textContent = name;
+        }
+        if (popupFavorite) {
+            popupFavorite.setAttribute('data-element-id', id);
+        }
+        var cardButton = card.querySelector('[data-resource-favorite]');
+        paintFavorite(id, !!(cardButton && cardButton.getAttribute('aria-pressed') === 'true'));
+        if (popupGo) {
+            var allowed = /^https?:\/\//i.test(href);
+            if (allowed) {
+                popupGo.setAttribute('href', href);
+                popupGo.classList.remove('pointer-events-none', 'opacity-60');
+            } else {
+                popupGo.removeAttribute('href');
+                popupGo.classList.add('pointer-events-none', 'opacity-60');
+            }
+        }
+        lastFocus = opener || cardButton;
+        popup.classList.add('flex');
+        popup.classList.remove('hidden');
+        var closeButton = popup.querySelector('[data-resource-popup-close]');
+        if (closeButton) {
+            closeButton.focus();
+        }
+    };
+
+    var toggleFavorite = function (id) {
+        if (!/^[1-9][0-9]{0,9}$/.test(id) || pending[id] || favoriteUrl === '') {
+            return;
+        }
+        pending[id] = true;
+        postJson(favoriteUrl, {
+            id: id
+        }, function (data) {
+            pending[id] = false;
+            if (!data || data.error || String(data.id) !== id || (data.favorite !== true && data.favorite !== false)) {
+                return;
+            }
+            paintFavorite(id, data.favorite === true);
+        }, function () {
+            pending[id] = false;
+        });
+    };
+
+    board.addEventListener('click', function (event) {
+        var favorite = event.target.closest('[data-resource-favorite]');
+        if (favorite && board.contains(favorite)) {
+            event.preventDefault();
+            toggleFavorite(favorite.getAttribute('data-element-id') || '');
+            return;
+        }
+        var opener = event.target.closest('[data-resource-external]');
+        if (opener && board.contains(opener)) {
+            event.preventDefault();
+            openPopup(opener.closest('[data-element-id]'), opener);
+        }
+    });
+
+    if (popup) {
+        popup.addEventListener('click', function (event) {
+            if (event.target === popup) {
+                closePopup();
+            }
+        });
+        var closeButton = popup.querySelector('[data-resource-popup-close]');
+        if (closeButton) {
+            closeButton.addEventListener('click', closePopup);
+        }
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && popup && !popup.classList.contains('hidden')) {
+            closePopup();
+        }
+    });
 });

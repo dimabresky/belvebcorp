@@ -41,6 +41,7 @@ final class ResourcesIblockInstaller
             $id = $found;
         }
 
+        $this->ensureCombinedList($id);
         $this->ensureProperty($id, $this->linkProperty());
         $this->ensureProperty($id, $this->authProperty());
         $this->ensureProperty($id, $this->markerProperty());
@@ -58,6 +59,8 @@ final class ResourcesIblockInstaller
             '#055740',
             200
         ));
+        // Favorite ids live on the user, not on the element. Re-run does not clear them.
+        ResourcesFavorites::ensureField($id);
 
         return [
             'id' => $id,
@@ -127,6 +130,7 @@ final class ResourcesIblockInstaller
             'INDEX_SECTION' => 'N',
             'WORKFLOW' => 'N',
             'BIZPROC' => 'N',
+            'LIST_MODE' => \Bitrix\Iblock\IblockTable::LIST_MODE_COMBINED,
             'LIST_PAGE_URL' => '#SITE_DIR#resources/',
             'DETAIL_PAGE_URL' => '#SITE_DIR#resources/#ELEMENT_CODE#/',
             'SECTION_PAGE_URL' => '',
@@ -164,6 +168,22 @@ final class ResourcesIblockInstaller
         ]);
 
         return (int) $id;
+    }
+
+    private function ensureCombinedList(int $iblockId): void
+    {
+        $found = \CIBlock::GetList([], [
+            'ID' => $iblockId,
+            'CHECK_PERMISSIONS' => 'N',
+        ])->Fetch();
+        if (is_array($found) && (string) $found['LIST_MODE'] === \Bitrix\Iblock\IblockTable::LIST_MODE_COMBINED) {
+            return;
+        }
+
+        $iblock = new \CIBlock();
+        if (!$iblock->Update($iblockId, ['LIST_MODE' => \Bitrix\Iblock\IblockTable::LIST_MODE_COMBINED])) {
+            throw new RuntimeException('List mode was not set. ' . $this->lastError($iblock->LAST_ERROR));
+        }
     }
 
     /**
