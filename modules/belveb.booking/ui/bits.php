@@ -5,12 +5,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="belveb-booking-status-badge">
-<span class="inline-flex h-[28px] items-center rounded-[15px] px-3 text-[13px] font-medium leading-[15px]" :class="tone">{{ label }}</span>
+<span class="inline-flex items-center rounded-[15px] px-3 font-medium" :class="[tone, large ? 'min-h-[36px] py-1 text-[20pt] leading-[26px]' : 'h-[28px] text-[13px] leading-[15px]']">{{ label }}</span>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('belveb-booking-status-badge', {
     props: {
         status: {type: String, required: true},
+        large: {type: Boolean, default: false},
     },
     computed: {
         label: function () {
@@ -42,7 +43,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-status-badge', {
 });
 </script>
 <template id="belveb-booking-amenity-tag">
-<li class="inline-flex h-[35px] items-center gap-[10px] rounded-[15px] bg-tint px-[22px] text-[15px] font-medium leading-[22px] text-heading">
+<li class="inline-flex min-h-[40px] items-center gap-[10px] rounded-[15px] bg-tint px-[22px] text-[18pt] font-medium leading-[24px] text-heading">
     <img :src="amenity.icon" :width="amenity.width" :height="amenity.height" alt="">
     <span>{{ amenity.name }}</span>
 </li>
@@ -56,7 +57,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-amenity-tag', {
 });
 </script>
 <template id="belveb-booking-meta-item">
-<span class="inline-flex items-center gap-[7px] text-[15px] font-medium leading-[15px] text-heading">
+<span class="inline-flex items-center gap-[7px] font-medium text-heading" :class="large ? 'text-[20pt] leading-[26px]' : 'text-[15px] leading-[15px]'">
     <img :src="icon" :width="width" :height="height" alt="">
     {{ text }}
 </span>
@@ -68,6 +69,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-meta-item', {
         text: {type: String, required: true},
         width: {type: String, default: '20'},
         height: {type: String, default: '20'},
+        large: {type: Boolean, default: false},
     },
     template: '#belveb-booking-meta-item',
 });
@@ -111,17 +113,17 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-info-banner', {
 });
 </script>
 <template id="belveb-booking-pagination">
-<nav class="mt-6 flex items-center justify-center gap-2" aria-label="<?= GetMessage('BELVEB_BOOKING_PAGES') ?>">
-    <button type="button" class="btn h-10 w-10 border border-border text-foreground" :disabled="page <= 1" @click="$emit('change', page - 1)">‹</button>
+<nav class="mt-6 flex items-center justify-center gap-4" aria-label="<?= GetMessage('BELVEB_BOOKING_PAGES') ?>">
+    <button type="button" class="text-[15px] text-muted disabled:opacity-40" :disabled="page <= 1" @click="$emit('change', page - 1)">‹</button>
     <button
         v-for="item in items"
         :key="item"
         type="button"
-        class="btn h-10 w-10 border text-[15px] font-medium"
-        :class="item === page ? 'border-primary bg-primary text-white' : 'border-border text-foreground'"
+        class="text-[15px]"
+        :class="item === page ? 'font-bold text-primary' : 'text-muted'"
         @click="$emit('change', item)"
     >{{ item }}</button>
-    <button type="button" class="btn h-10 w-10 border border-border text-foreground" :disabled="page >= pages" @click="$emit('change', page + 1)">›</button>
+    <button type="button" class="text-[15px] text-muted disabled:opacity-40" :disabled="page >= pages" @click="$emit('change', page + 1)">›</button>
 </nav>
 </template>
 <script>
