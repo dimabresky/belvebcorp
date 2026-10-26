@@ -1,6 +1,6 @@
 <?php
 
-// Access: authenticated Bitrix users. POST and sessid are required.
+// Access: authenticated Bitrix users. POST is required.
 // BREAKING: a guest is rejected before the query is read. Response is HTTP 403 JSON, not the auth form.
 
 define('NO_KEEP_STATISTIC', true);
@@ -23,7 +23,7 @@ header('Content-Type: application/json; charset=UTF-8');
 
 $request = Context::getCurrent()->getRequest();
 
-if (!$request->isPost() || check_bitrix_sessid() !== true) {
+if (!$request->isPost()) {
     http_response_code(403);
     echo Json::encode(['error' => 'forbidden']);
     die();

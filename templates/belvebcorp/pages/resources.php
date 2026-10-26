@@ -71,10 +71,3 @@ $APPLICATION->IncludeComponent(
     ],
     false
 );
-
-$sessid = bitrix_sessid();
-if (preg_match('/^[a-f0-9]+$/', $sessid) !== 1) {
-    $sessid = '';
-}
-?>
-<div class="hidden" data-resource-sessid="<?= htmlspecialcharsbx($sessid) ?>"></div>

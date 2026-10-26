@@ -10,7 +10,6 @@ BX.ready(function () {
     var searchError = board.querySelector('[data-resource-search-error]');
     var form = board.querySelector('[data-resource-search]');
     var input = form ? form.querySelector('input[name="q"]') : null;
-    var sessidNode = document.querySelector('[data-resource-sessid]');
     var sectionId = '0';
     var matched = null;
     var requestId = 0;
@@ -108,8 +107,7 @@ BX.ready(function () {
             method: 'POST',
             dataType: 'json',
             data: {
-                q: query,
-                sessid: sessidNode ? sessidNode.getAttribute('data-resource-sessid') : ''
+                q: query
             },
             onsuccess: function (data) {
                 if (current !== requestId) {
