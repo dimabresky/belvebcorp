@@ -75,8 +75,8 @@
   --radius-full: 9999px;
 
   --layout-page: 1920px;
-  --layout-max: 1515px;
-  --layout-min: 1340px;
+  --layout-max: 1920px;
+  --layout-min: 1920px;
   --layout-content: 1140px;
   --layout-sidebar: 300px;
   --layout-inset: 201px;
@@ -96,7 +96,7 @@
 
   body {
     background-color: var(--color-canvas);
-    overflow-x: hidden;
+    overflow-x: auto;
   }
 }
 
@@ -386,8 +386,8 @@
   }
 
   .site-header-bleed {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
+    width: max(100%, 100vw);
+    margin-left: min(0px, calc(50% - 50vw));
     background-color: var(--color-header);
   }
 
@@ -405,10 +405,10 @@
 
   .page-shell {
     --shell-pad-left: calc(var(--layout-inset) / var(--layout-page) * 100cqw);
-    --shell-pad-right: calc(var(--layout-inset) / var(--layout-page) * 100cqw);
+    --shell-pad-right: 198px; /* sidebar ends at 1722 on the 1920 frame */
     --main-visual: calc(var(--layout-content) * 100cqw / var(--layout-page));
     --content-box: calc(100cqw - var(--shell-pad-left) - var(--shell-pad-right));
-    --column-gap: calc((var(--content-box) - var(--layout-sidebar) - var(--main-visual)) / 2);
+    --column-gap: calc(var(--content-box) - var(--layout-sidebar) - var(--main-visual));
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--layout-sidebar);
     column-gap: var(--column-gap);
@@ -422,7 +422,7 @@
   .page-main {
     grid-column: 1;
     grid-row: 1;
-    width: calc((var(--main-visual) + var(--column-gap)) * var(--layout-page) / 100cqw);
+    width: calc(var(--main-visual) * var(--layout-page) / 100cqw);
     min-width: 0;
   }
 
