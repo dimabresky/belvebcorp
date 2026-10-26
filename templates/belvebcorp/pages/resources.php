@@ -4,9 +4,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\ResourcesSearch;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
+
+require_once dirname(__DIR__, 3) . '/php_interface/include/classes/ResourcesSearch.php';
 
 /** @global CMain $APPLICATION */
 
@@ -33,7 +36,7 @@ $APPLICATION->IncludeComponent(
     [
         'IBLOCK_TYPE' => 'belveb_resources',
         'IBLOCK_ID' => (int) $iblock['ID'],
-        'NEWS_COUNT' => '200',
+        'NEWS_COUNT' => (string) ResourcesSearch::PAGE_LIMIT,
         'SORT_BY1' => 'SORT',
         'SORT_ORDER1' => 'ASC',
         'SORT_BY2' => 'ID',

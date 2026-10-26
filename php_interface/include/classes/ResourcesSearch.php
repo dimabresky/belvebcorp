@@ -15,7 +15,11 @@ final class ResourcesSearch
 
     private const QUERY_LIMIT = 100;
 
-    private const RESULT_LIMIT = 200;
+    /**
+     * Same cap as news.list on the resources page.
+     * Counts and search stay inside this slice.
+     */
+    public const PAGE_LIMIT = 200;
 
     /**
      * @return list<int>
@@ -36,10 +40,16 @@ final class ResourcesSearch
             return [];
         }
 
+        $pageIds = self::pageIds((int) $iblock['ID']);
+        if ($pageIds === []) {
+            return [];
+        }
+
         $rows = ElementTable::getList([
             'filter' => [
                 '=IBLOCK_ID' => (int) $iblock['ID'],
                 '=ACTIVE' => 'Y',
+                '@ID' => $pageIds,
                 [
                     'LOGIC' => 'OR',
                     '%NAME' => $query,
@@ -47,12 +57,43 @@ final class ResourcesSearch
                 ],
             ],
             'select' => ['ID'],
-            'limit' => self::RESULT_LIMIT,
+            'limit' => count($pageIds),
         ]);
 
         $ids = [];
         while ($row = $rows->fetch()) {
             $ids[] = (int) $row['ID'];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Active elements the resources page renders: same order, limit and read check as news.list.
+     *
+     * @return list<int>
+     */
+    private static function pageIds(int $iblockId): array
+    {
+        $rows = \CIBlockElement::GetList(
+            ['SORT' => 'ASC', 'ID' => 'ASC'],
+            [
+                'IBLOCK_ID' => $iblockId,
+                'IBLOCK_LID' => SITE_ID,
+                'ACTIVE' => 'Y',
+                'CHECK_PERMISSIONS' => 'Y',
+            ],
+            false,
+            ['nTopCount' => self::PAGE_LIMIT],
+            ['ID']
+        );
+
+        $ids = [];
+        while ($row = $rows->Fetch()) {
+            $id = (int) $row['ID'];
+            if ($id > 0) {
+                $ids[] = $id;
+            }
         }
 
         return $ids;

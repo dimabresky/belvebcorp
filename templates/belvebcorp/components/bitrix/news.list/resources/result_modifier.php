@@ -4,9 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Bitrix\Iblock\ElementTable;
 use Bitrix\Iblock\Model\Section;
-use Bitrix\Main\Entity\ExpressionField;
 
 /** @var array $arResult */
 /** @var array $arParams */
@@ -21,22 +19,6 @@ $sectionRows = $sectionClass::getList([
     'select' => ['ID', 'NAME', 'SORT', 'PICTURE', 'UF_BADGE_BG', 'UF_BADGE_TEXT'],
     'order' => ['SORT' => 'ASC', 'ID' => 'ASC'],
 ])->fetchAll();
-
-$counts = [];
-$countRows = ElementTable::getList([
-    'filter' => [
-        '=IBLOCK_ID' => $iblockId,
-        '=ACTIVE' => 'Y',
-    ],
-    'select' => ['IBLOCK_SECTION_ID', 'CNT'],
-    'runtime' => [
-        new ExpressionField('CNT', 'COUNT(*)'),
-    ],
-    'group' => ['IBLOCK_SECTION_ID'],
-]);
-while ($countRow = $countRows->fetch()) {
-    $counts[(int) $countRow['IBLOCK_SECTION_ID']] = (int) $countRow['CNT'];
-}
 
 $itemsBySection = [];
 foreach ($arResult['ITEMS'] as $index => $item) {
@@ -56,7 +38,7 @@ $sections = [];
 $total = 0;
 foreach ($sectionRows as $sectionRow) {
     $sectionId = (int) $sectionRow['ID'];
-    $count = $counts[$sectionId] ?? 0;
+    $count = count($itemsBySection[$sectionId] ?? []);
     $total += $count;
     $picture = '';
     if ((int) $sectionRow['PICTURE'] > 0) {

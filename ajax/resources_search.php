@@ -27,7 +27,7 @@ $request = Context::getCurrent()->getRequest();
 
 if (!$request->isPost() || check_bitrix_sessid() !== true) {
     http_response_code(403);
-    echo Json::encode(['ids' => []]);
+    echo Json::encode(['error' => 'forbidden']);
     die();
 }
 

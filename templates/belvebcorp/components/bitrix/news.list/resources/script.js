@@ -115,7 +115,7 @@ BX.ready(function () {
                 if (current !== requestId) {
                     return;
                 }
-                if (!data || !Array.isArray(data.ids)) {
+                if (!data || data.error || !Array.isArray(data.ids)) {
                     showSearchError();
                     return;
                 }
