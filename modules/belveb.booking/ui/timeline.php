@@ -7,8 +7,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="belveb-booking-time-picker">
 <div class="w-full min-w-0 rounded-[16px] bg-white p-5 shadow">
     <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-bold text-foreground"><?= GetMessage('BELVEB_BOOKING_PICK_TIME') ?></h2>
-        <span class="inline-flex items-center gap-[6px] text-[12px] text-[#059669]">
+        <h2 class="text-[25pt] font-bold text-foreground"><?= GetMessage('BELVEB_BOOKING_PICK_TIME') ?></h2>
+        <span class="inline-flex items-center gap-[6px] text-[15pt] text-[#059669]">
             <span class="h-2 w-2 rounded-full bg-[#10b981]"></span>
             <?= GetMessage('BELVEB_BOOKING_UPDATED_AT') ?> {{ updatedAt || clock.time }}
         </span>
@@ -17,17 +17,17 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(180deg)">
         </button>
-        <div class="grid min-w-0 flex-1 grid-cols-7 gap-2">
+        <div class="flex min-w-0 flex-1 gap-2 overflow-x-auto">
             <button
                 v-for="day in days"
                 :key="day.date"
                 type="button"
-                class="min-w-0 rounded-xl border px-2 py-2 text-center"
+                class="h-[65px] w-[100px] shrink-0 rounded-xl border text-center"
                 :class="day.selected ? 'border-primary bg-primary text-white' : 'border-border bg-white'"
                 @click="$emit('day', day.date)"
             >
-                <span class="block text-[12px]" :class="day.selected ? 'text-white' : (day.weekend ? 'text-[#fb7185]' : 'text-muted')">{{ day.weekday }}</span>
-                <span class="block text-[14px] font-medium">{{ day.caption }}</span>
+                <span class="block text-[15pt]" :class="day.selected ? 'text-white' : (day.weekend ? 'text-[#fb7185]' : 'text-muted')">{{ day.weekday }}</span>
+                <span class="block text-[18pt] font-medium">{{ day.caption }}</span>
             </button>
         </div>
         <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
@@ -36,8 +36,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
     <div class="mt-5 max-w-full overflow-x-auto rounded-xl border border-border" @mouseup="stopDrag" @mouseleave="stopDrag">
         <div class="min-w-[1344px]">
-            <div class="flex h-[29px] border-b border-border bg-[#f8fafc]">
-                <span v-for="slot in slots" :key="'h-' + slot.from" class="w-0 min-w-[19px] flex-1 overflow-visible whitespace-nowrap border-l border-border pl-1 text-[12px] leading-4 text-muted">{{ hourLabel(slot) }}</span>
+            <div class="flex h-[36px] items-end border-b border-border bg-[#f8fafc]">
+                <span v-for="slot in slots" :key="'h-' + slot.from" class="w-0 min-w-[19px] flex-1 overflow-visible whitespace-nowrap border-l border-border pl-1 text-[15pt] text-muted">{{ hourLabel(slot) }}</span>
             </div>
             <div class="relative flex h-[96px]">
                 <button
@@ -66,7 +66,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
     </div>
-    <div class="mt-2 flex flex-wrap items-center gap-4 text-[12px] text-muted">
+    <div class="mt-2 flex flex-wrap items-center gap-4 text-[15pt] text-muted">
         <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-3 rounded border border-border"></span><?= GetMessage('BELVEB_BOOKING_FREE') ?></span>
         <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-3 rounded bg-[#cbd5e1]"></span><?= GetMessage('BELVEB_BOOKING_BUSY') ?></span>
         <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-3 rounded bg-[#6ee7b7]"></span><?= GetMessage('BELVEB_BOOKING_MINE') ?></span>
@@ -75,28 +75,28 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <span class="ml-auto"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
     </div>
     <div class="mt-5 flex w-full flex-wrap items-end gap-4 rounded-xl bg-canvas p-4">
-        <label class="flex w-[112px] flex-col gap-1 text-[12px] text-muted">
+        <label class="flex w-[140px] flex-col gap-1 text-[15pt] text-muted">
             <?= GetMessage('BELVEB_BOOKING_START') ?>
-            <span class="flex h-[38px] items-center rounded-lg border border-border bg-white px-3 text-[14px] text-foreground">{{ timeFrom }}</span>
+            <span class="flex h-12 items-center rounded-lg border border-border bg-white px-3 text-[18pt] text-foreground">{{ timeFrom }}</span>
         </label>
-        <label class="flex w-[112px] flex-col gap-1 text-[12px] text-muted">
+        <label class="flex w-[140px] flex-col gap-1 text-[15pt] text-muted">
             <?= GetMessage('BELVEB_BOOKING_END') ?>
-            <span class="flex h-[38px] items-center rounded-lg border border-border bg-white px-3 text-[14px] text-foreground">{{ timeTo }}</span>
+            <span class="flex h-12 items-center rounded-lg border border-border bg-white px-3 text-[18pt] text-foreground">{{ timeTo }}</span>
         </label>
         <div class="flex flex-col gap-1">
-            <span class="text-[12px] text-muted"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
-            <div class="flex gap-1">
+            <span class="text-[15pt] text-muted"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
+            <div class="flex flex-wrap gap-1">
                 <button
                     v-for="duration in durations"
                     :key="duration"
                     type="button"
-                    class="rounded-lg border px-3 py-2 text-[14px]"
+                    class="rounded-lg border px-3 py-2 text-[18pt]"
                     :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
                     @click="$emit('duration', duration)"
                 >{{ durationLabel(duration) }}</button>
             </div>
         </div>
-        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 rounded-lg bg-primary px-6 py-2.5 text-[14px] font-medium text-white disabled:opacity-40" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
+        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 rounded-lg bg-primary px-6 py-2.5 text-[15pt] font-medium text-white disabled:opacity-40" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
     </div>
 </div>
 </template>
@@ -316,9 +316,9 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-picker', {
 </script>
 <template id="belveb-booking-day-table">
 <section class="mt-12">
-    <h2 class="text-[30px] font-bold leading-[43px] text-foreground">{{ dayTitle }}</h2>
+    <h2 class="text-[25pt] font-bold leading-[43px] text-foreground">{{ dayTitle }}</h2>
     <table class="mt-6 w-full text-left text-[15px]">
-        <thead class="text-muted">
+        <thead class="text-[15pt] text-muted">
             <tr>
                 <th class="py-3 font-medium"><?= GetMessage('BELVEB_BOOKING_TIME') ?></th>
                 <th class="py-3 font-medium"><?= GetMessage('BELVEB_BOOKING_SUBJECT_COLUMN') ?></th>
@@ -336,7 +336,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-picker', {
                 </td>
             </tr>
             <tr v-if="rows.length === 0">
-                <td colspan="4" class="py-4 text-muted"><?= GetMessage('BELVEB_BOOKING_DAY_EMPTY') ?></td>
+                <td colspan="4" class="py-4 text-[15pt] text-muted"><?= GetMessage('BELVEB_BOOKING_DAY_EMPTY') ?></td>
             </tr>
         </tbody>
     </table>

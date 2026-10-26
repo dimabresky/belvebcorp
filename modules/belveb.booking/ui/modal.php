@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="belveb-booking-participants">
 <div>
     <div class="flex items-center justify-between">
-        <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
+        <span class="text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
         <span class="text-[13px] font-medium" :class="fits ? 'text-muted' : 'text-[#e25b5b]'">{{ ratio }}</span>
     </div>
     <ul class="mt-2 flex flex-col gap-2">
@@ -46,7 +46,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-participants', {
 });
 </script>
 <template id="belveb-booking-repeat">
-<label class="flex flex-col gap-2 text-[13px] font-medium text-muted">
+<label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
     <?= GetMessage('BELVEB_BOOKING_REPEAT') ?>
     <select class="h-12 rounded-[15px] border border-border bg-white px-3 text-[15px] text-foreground" :value="rule" @change="$emit('change', $event.target.value)">
         <option value="none"><?= GetMessage('BELVEB_BOOKING_REPEAT_NONE') ?></option>
@@ -72,31 +72,31 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
             <div class="flex flex-1 flex-col gap-1">
                 <p class="text-[15px] text-muted">{{ draft.room.label }}</p>
                 <h3 class="text-[24px] font-bold text-foreground">{{ draft.room.title }}</h3>
-                <belveb-booking-status-badge :status="badge"></belveb-booking-status-badge>
+                <belveb-booking-status-badge class="self-start" :status="badge"></belveb-booking-status-badge>
             </div>
-            <button type="button" class="text-[24px] text-muted" @click="$emit('close')" aria-label="<?= GetMessage('BELVEB_BOOKING_CLOSE') ?>">×</button>
+            <button type="button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tint text-[20px] leading-none text-muted" @click="$emit('close')" aria-label="<?= GetMessage('BELVEB_BOOKING_CLOSE') ?>">×</button>
         </div>
         <h2 class="mt-6 text-[30px] font-bold text-foreground">{{ title }}</h2>
         <div class="mt-4 flex flex-col gap-4">
             <belveb-booking-info-banner v-if="notice" :text="notice"></belveb-booking-info-banner>
-            <label v-if="mode === 'rebook'" class="flex flex-col gap-2 text-[13px] font-medium text-muted">
+            <label v-if="mode === 'rebook'" class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_ROOM') ?>
                 <select class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.room.code" @change="$emit('room', $event.target.value)">
                     <option v-for="room in rooms" :key="room.code" :value="room.code">{{ room.title }}</option>
                 </select>
             </label>
-            <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">
+            <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_SUBJECT') ?>
                 <input class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.title" @input="$emit('title', $event.target.value)">
             </label>
             <div v-if="mode === 'confirm'" class="grid grid-cols-3 gap-3">
-                <label class="flex flex-col gap-2 text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?>
+                <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?>
                     <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.date" @change="$emit('date', $event.target.value)">
                 </label>
-                <label class="flex flex-col gap-2 text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?>
+                <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?>
                     <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeFrom" @change="$emit('from', $event.target.value)">
                 </label>
-                <label class="flex flex-col gap-2 text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_END') ?>
+                <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_END') ?>
                     <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeTo" @change="$emit('to', $event.target.value)">
                 </label>
             </div>
@@ -120,7 +120,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
             <p v-if="mode === 'rebook'" class="text-[13px] text-[#e25b5b]"><?= GetMessage('BELVEB_BOOKING_OVERLAP') ?></p>
             <belveb-booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></belveb-booking-participants>
             <belveb-booking-repeat :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></belveb-booking-repeat>
-            <label class="flex flex-col gap-2 text-[13px] font-medium text-muted">
+            <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_DESCRIPTION') ?>
                 <textarea class="min-h-[96px] rounded-[15px] border border-border px-3 py-2 text-[15px] text-foreground" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
             </label>

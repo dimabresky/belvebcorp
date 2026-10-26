@@ -15,8 +15,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="flex min-w-0 flex-1 flex-col gap-6">
         <div class="flex items-start justify-between gap-4">
             <div class="flex flex-col gap-px">
-                <p class="text-[25px] font-medium leading-[43px] text-muted">{{ room.label }}</p>
-                <h3 class="text-[30px] font-bold leading-[43px] text-foreground">{{ room.title }}</h3>
+                <p class="text-[25pt] font-medium leading-[32pt] text-muted">{{ room.label }}</p>
+                <h3 class="text-[30pt] font-bold leading-[36pt] text-foreground">{{ room.title }}</h3>
             </div>
         </div>
         <ul v-if="variant !== 'booked'" class="flex max-w-[555px] flex-wrap gap-x-[10px] gap-y-[15px]">
@@ -30,11 +30,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </div>
         <div class="flex flex-col gap-6">
             <span class="h-px w-full bg-border"></span>
-            <div class="flex items-center justify-between gap-4">
-                <belveb-booking-meta-item v-if="variant !== 'booked'" :icon="assets.person" :text="room.capacityLabel" width="20" height="22"></belveb-booking-meta-item>
-                <belveb-booking-meta-item v-if="variant !== 'booked'" :icon="assets.building" :text="room.floorLabel" width="25" height="25"></belveb-booking-meta-item>
-                <a v-if="variant === 'list'" class="btn btn-primary w-[212px]" :href="room.detailUrl"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></a>
-                <button v-if="variant === 'detail'" type="button" class="btn btn-primary w-[212px]" @click="$emit('book')"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></button>
+            <div class="flex items-center gap-4">
+                <div v-if="variant !== 'booked'" class="flex items-center gap-4">
+                    <belveb-booking-meta-item :large="true" :icon="assets.person" :text="room.capacityLabel" width="20" height="22"></belveb-booking-meta-item>
+                    <belveb-booking-meta-item :large="true" :icon="assets.building" :text="room.floorLabel" width="25" height="25"></belveb-booking-meta-item>
+                </div>
+                <a v-if="variant === 'list'" class="btn btn-primary ml-auto w-[212px]" :href="room.detailUrl"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></a>
+                <button v-if="variant === 'detail'" type="button" class="btn btn-primary ml-auto w-[212px]" @click="$emit('book')"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></button>
                 <div v-if="variant === 'booked'" class="ml-auto flex gap-3">
                     <button type="button" class="btn btn-ghost" @click="$emit('details')"><?= GetMessage('BELVEB_BOOKING_DETAILS') ?></button>
                     <button v-if="booking && booking.canCancel" type="button" class="btn btn-ghost" @click="$emit('cancel')"><?= GetMessage('BELVEB_BOOKING_CANCEL_MEETING') ?></button>
