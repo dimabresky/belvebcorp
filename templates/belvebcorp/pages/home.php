@@ -157,7 +157,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                         <span class="absolute top-[9px] right-3 z-[1] inline-flex min-h-[31px] items-center rounded-md bg-white px-6 py-1 text-[15pt] leading-tight tracking-[-0.8px] text-[var(--color-accent)]"><?= $card['tag'] ?></span>
                         <div class="news-card-body">
                             <p class="text-[15pt] font-medium leading-tight tracking-[-0.8px] text-white/60"><?= $card['date'] ?></p>
-                            <h3 class="mt-[5px] text-[25pt] font-medium leading-tight tracking-[-0.8px]"><?= $card['title'] ?></h3>
+                            <h4 class="mt-[5px] text-[25pt] font-medium leading-tight tracking-[-0.8px]"><?= $card['title'] ?></h4>
                             <div class="mt-[15px] flex items-center justify-between gap-3">
                                 <p class="flex items-center gap-[10px] text-[20pt] font-medium leading-tight tracking-[-0.8px]">
                                     <img class="size-[25px] rounded-full object-cover" src="<?= belvebTemplateImage($card['avatar']) ?>" width="25" height="25" alt="">
@@ -178,7 +178,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
             </div>
         </div>
         <div class="flex w-[260px] shrink-0 flex-col border-l border-[var(--color-border)] pl-[25px]">
-            <h2 class="text-[30pt] font-medium leading-tight tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HOME_NEWS_POPULAR') ?></h2>
+            <h3 class="text-[30pt] font-medium leading-tight tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HOME_NEWS_POPULAR') ?></h3>
             <div class="mt-[15px] flex flex-col gap-[15px]">
                 <?php foreach ($popularNews as $item) { ?>
                     <a href="#">
