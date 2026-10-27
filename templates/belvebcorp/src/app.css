@@ -571,8 +571,8 @@
     justify-content: center;
     width: 53px;
     height: 53px;
-    border-radius: var(--radius-xs);
-    background-color: var(--color-tint);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-border-soft);
   }
 
   .event-card {
