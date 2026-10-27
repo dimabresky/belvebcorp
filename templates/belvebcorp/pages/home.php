@@ -191,29 +191,29 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
         </div>
     </section>
 
-    <section class="card px-7 pt-[26px] pb-[22px]" aria-labelledby="departments-title">
-        <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
-            <div class="flex min-w-0 flex-wrap items-center gap-[35px]">
-                <div class="flex items-center gap-[25px]">
-                    <span class="section-icon"><img src="<?= belvebTemplateImage('icon-users.svg') ?>" width="24" height="24" alt=""></span>
+    <section class="card pt-[26px] pr-[41px] pb-[22px] pl-7" aria-labelledby="departments-title">
+        <div class="flex min-w-0 flex-wrap items-center gap-5 xl:flex-nowrap xl:gap-[95px]">
+            <div class="flex min-w-0 flex-wrap items-center gap-5">
+                <div class="flex items-center gap-[15px]">
+                    <span class="section-icon size-[45px] rounded-sm"><img src="<?= belvebTemplateImage('icon-users.svg') ?>" width="31" height="31" alt=""></span>
                     <h2 id="departments-title" class="section-title"><?= GetMessage('BELVEB_HOME_DEPARTMENTS') ?></h2>
                 </div>
-                <form class="relative h-10 w-full max-w-[289px]" action="#" method="get">
-                    <input class="h-auto min-h-[39px] w-full rounded-md border border-[var(--color-border-soft)] bg-white pr-14 pl-[15px] text-[18px] leading-5 text-[rgba(0,0,0,0.57)]" type="search" name="q" placeholder="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_PLACEHOLDER') ?>" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_LABEL') ?>">
-                    <button class="absolute top-1 right-2 inline-flex h-[30px] w-10 items-center justify-center rounded-md bg-[#4470e2]" type="submit" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_SUBMIT') ?>">
+                <form class="relative h-[51px] w-full max-w-[383px]" action="#" method="get">
+                    <input class="h-[51px] w-full rounded-md border border-[var(--color-border-soft)] bg-[#fdfdfd] pr-16 pl-[17px] text-[18px] leading-normal text-[var(--color-muted)] placeholder:text-[var(--color-muted)]" type="search" name="q" placeholder="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_PLACEHOLDER') ?>" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_LABEL') ?>">
+                    <button class="absolute top-1/2 right-[11px] inline-flex h-10 w-[45px] -translate-y-1/2 items-center justify-center rounded-[8px] bg-[#4470e2]" type="submit" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_SUBMIT') ?>">
                         <img src="<?= belvebTemplateImage('icon-search-dept.svg') ?>" width="17" height="17" alt="">
                     </button>
                 </form>
             </div>
-            <a class="<?= $outlineButton ?> shrink-0 text-[25px]!" href="#"><?= GetMessage('BELVEB_HOME_DEPARTMENTS_ALL') ?></a>
+            <a class="<?= $outlineButton ?> h-[50px]! w-[257px] shrink-0 text-[25px]! text-[var(--color-foreground)]!" href="#"><?= GetMessage('BELVEB_HOME_DEPARTMENTS_ALL') ?></a>
         </div>
-        <div class="mt-[17px] grid grid-cols-1 gap-x-[35px] gap-y-[18px] sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mt-[17px] grid grid-cols-1 gap-x-[10px] gap-y-[15px] sm:grid-cols-2 xl:grid-cols-4">
             <?php foreach ($departments as $department) { ?>
-                <a class="flex min-h-20 w-full items-center gap-[15px] rounded-sm border border-[var(--color-border-soft)] px-[13px] py-2" href="#">
+                <a class="flex h-[90px] w-full items-center gap-[15px] rounded-sm border border-[var(--color-border-soft)] px-[13px]" href="#">
                     <span class="dept-tile"><img src="<?= belvebTemplateImage($department['icon']) ?>" width="<?= htmlspecialcharsbx($department['width']) ?>" height="<?= htmlspecialcharsbx($department['height']) ?>" alt=""></span>
                     <span>
                         <span class="block text-[25px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-foreground)]"><?= $department['name'] ?></span>
-                        <span class="mt-[5px] block text-[15px] leading-5 tracking-[-0.18px] text-[var(--color-caption)]"><?= $department['count'] ?></span>
+                        <span class="mt-[5px] block text-[15px] leading-[12px] tracking-[-0.18px] text-[#89898f]"><?= $department['count'] ?></span>
                     </span>
                 </a>
             <?php } ?>
