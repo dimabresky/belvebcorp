@@ -271,20 +271,20 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
         </section>
     </div>
 
-    <section class="card px-[35px] pt-[22px] pb-[38px]" aria-labelledby="unions-title">
+    <section class="card border-[var(--color-border)] pt-[22px] pr-5 pb-[38px] pl-[35px]" aria-labelledby="unions-title">
         <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
             <div class="flex min-w-0 items-center gap-5">
-                <span class="section-icon"><img src="<?= belvebTemplateImage('icon-union.svg') ?>" width="21" height="21" alt=""></span>
+                <span class="section-icon rounded-[8px]"><img src="<?= belvebTemplateImage('icon-union.svg') ?>" width="21" height="21" alt=""></span>
                 <h2 id="unions-title" class="section-title min-w-0 text-[25px] leading-[24px]"><?= GetMessage('BELVEB_HOME_UNIONS') ?></h2>
             </div>
-            <a class="btn h-auto min-h-[45px] shrink-0 gap-[6px] rounded-md border border-[#e2e8f0] px-3 py-1 text-[18px] font-medium leading-5 text-[#6366f1]" href="#">
+            <a class="btn h-[45px] shrink-0 gap-[6px] rounded-[8px] border border-[#e2e8f0] px-3 py-1 text-[18px] font-medium leading-5 text-[#6366f1]" href="#">
                 <img src="<?= belvebTemplateImage('icon-help-circle.svg') ?>" width="15" height="15" alt="">
                 <?= GetMessage('BELVEB_HOME_HOW_TO_JOIN') ?>
             </a>
         </div>
-        <div class="mt-[25px] grid grid-cols-1 gap-[15px] md:grid-cols-2 xl:grid-cols-4">
+        <div class="mt-[25px] grid grid-cols-1 gap-[15px] md:grid-cols-2 xl:grid-cols-5">
             <?php foreach ($unions as $union) { ?>
-                <a class="flex min-h-[200px] min-w-0 flex-1 flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4" href="#">
+                <a class="flex h-[200px] min-w-0 flex-1 flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4" href="#">
                     <span class="inline-flex size-[55px] items-center justify-center overflow-hidden rounded-xl bg-white">
                         <?php if ($union['logo'] !== '') { ?>
                             <img src="<?= belvebTemplateImage($union['logo']) ?>" width="47" height="47" alt="">
@@ -292,9 +292,9 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                             <img src="<?= belvebTemplateImage($union['icon']) ?>" width="33" height="33" alt="">
                         <?php } ?>
                     </span>
-                    <span class="mt-3 text-[20px] font-medium leading-[23px] text-[var(--color-foreground)]"><?= $union['name'] ?></span>
-                    <span class="mt-1 text-[15px] leading-5 text-[var(--color-muted)]"><?= $union['text'] ?></span>
-                    <span class="mt-auto flex items-center gap-0.5 pt-2 text-[12px] font-medium leading-5 text-[#6366f1] opacity-70">
+                    <span class="mt-3 text-[20px] font-medium leading-5 text-[var(--color-foreground)]"><?= $union['name'] ?></span>
+                    <span class="mt-1 text-[15px] leading-[17px] text-[var(--color-muted)]"><?= $union['text'] ?></span>
+                    <span class="mt-auto flex items-center gap-0.5 pt-3 text-[12px] font-medium leading-4 text-[#6366f1] opacity-70">
                         <?= GetMessage('BELVEB_HOME_DETAILS') ?>
                         <img src="<?= belvebTemplateImage('icon-chevron-right.svg') ?>" width="13" height="13" alt="">
                     </span>
