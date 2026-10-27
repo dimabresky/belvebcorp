@@ -20,16 +20,32 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
     <ul class="mt-6 flex flex-col gap-3">
         <li v-for="row in pageRows" :key="row.id" class="card border-border px-5 py-4">
-            <button type="button" class="flex w-full items-center justify-between text-left" @click="openId = openId === row.id ? 0 : row.id">
-                <span class="text-[18px] font-bold text-foreground">{{ row.title }}</span>
-                <belveb-booking-status-badge :status="row.status"></belveb-booking-status-badge>
+            <button type="button" class="flex w-full items-center gap-3 text-left" @click="openId = openId === row.id ? 0 : row.id">
+                <img class="shrink-0" :src="payload.assets.chevronSm" width="20" height="20" alt="" :style="openId === row.id ? null : {transform: 'rotate(-90deg)'}">
+                <span class="flex min-w-0 flex-1 flex-col gap-1">
+                    <span class="text-[18pt] font-bold leading-[24pt] text-foreground">{{ row.room.label }}</span>
+                    <span class="text-[15pt] leading-[20pt] text-foreground">{{ row.room.title }}</span>
+                    <span class="text-[15pt] leading-[20pt] text-muted">{{ row.dateLabel }} · {{ row.timeLabel }} · {{ row.room.floorLabel }} · {{ row.participantsLabel }}</span>
+                </span>
+                <belveb-booking-status-badge class="shrink-0" :status="row.status" :large="true"></belveb-booking-status-badge>
             </button>
-            <div v-if="openId === row.id" class="mt-4 flex flex-col gap-3 text-[15px] text-foreground">
+            <div v-if="openId === row.id" class="mt-4 flex flex-col gap-3 pl-8 text-[15pt] leading-[20pt] text-foreground">
+                <p class="font-bold">{{ row.title }}</p>
                 <p>{{ row.dateLabel }}, {{ row.timeLabel }}</p>
-                <p v-if="row.description">{{ row.description }}</p>
+                <p v-if="row.description" :class="descOpen === row.id ? '' : 'line-clamp-3'">{{ row.description }}</p>
+                <!-- shortcut: 140 chars, not measured lines; switch if the clamp and the button disagree -->
+                <button v-if="row.description && row.description.length > 140 && descOpen !== row.id" type="button" class="w-fit text-left text-primary" @click="descOpen = row.id"><?= GetMessage('BELVEB_BOOKING_MORE') ?></button>
+                <button v-if="descOpen === row.id" type="button" class="w-fit text-left text-primary" @click="descOpen = 0"><?= GetMessage('BELVEB_BOOKING_LESS') ?></button>
                 <p><?= GetMessage('BELVEB_BOOKING_REPEAT_LINE', ['#LABEL#' => '']) ?>{{ row.repeatLabel }}</p>
+                <p><?= GetMessage('BELVEB_BOOKING_ORGANIZER') ?>: {{ row.organizer.name }}</p>
                 <p><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS_LINE', ['#NAMES#' => '']) ?>{{ names(row) }}</p>
-                <button type="button" class="btn btn-primary w-fit" @click="rebook(row.id)"><?= GetMessage('BELVEB_BOOKING_BOOK_AGAIN') ?></button>
+                <button type="button" class="btn btn-primary w-fit gap-2" @click="rebook(row.id)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"></rect>
+                        <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                    <?= GetMessage('BELVEB_BOOKING_BOOK_AGAIN') ?>
+                </button>
             </div>
         </li>
     </ul>
@@ -76,6 +92,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             filter: model.filter,
             page: payloadPage(this.payload),
             openId: 0,
+            descOpen: 0,
             hidden: {},
             modal: null,
             toast: null,

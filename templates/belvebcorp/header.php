@@ -209,7 +209,7 @@ $dishes = [
                                             <span class="dish-info-tip"><?= $dish['text'] ?></span>
                                         </span>
                                     </p>
-                                    <p class="mt-[5px] text-[13pt] font-medium leading-tight tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HEADER_DISH_WEIGHT') ?></p>
+                                    <p class="mt-[5px] text-[13pt] font-medium leading-tight tracking-[-0.8px] text-[#0D0C548C]"><?= GetMessage('BELVEB_HEADER_DISH_WEIGHT') ?></p>
                                 </div>
                                 <p class="shrink-0 text-[15pt] font-medium leading-tight tracking-[-0.8px] text-[var(--color-heading)]"><?= $dish['price'] ?></p>
                             </li>

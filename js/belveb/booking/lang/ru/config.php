@@ -93,4 +93,6 @@ $MESS['BELVEB_BOOKING_DOWNLOAD'] = 'Скачать отчет';
 $MESS['BELVEB_BOOKING_REPEAT_LINE'] = 'Повтор: #LABEL#';
 $MESS['BELVEB_BOOKING_PARTICIPANTS_LINE'] = 'Участники: #NAMES#';
 $MESS['BELVEB_BOOKING_BOOK_AGAIN'] = 'Забронировать снова';
+$MESS['BELVEB_BOOKING_MORE'] = 'Ещё';
+$MESS['BELVEB_BOOKING_LESS'] = 'Свернуть';
 $MESS['BELVEB_BOOKING_CSV_HEADER'] = 'Комната,Дата,Время,Тема,Организатор,Участники,Статус';
