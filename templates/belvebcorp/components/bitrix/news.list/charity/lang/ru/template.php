@@ -3,6 +3,7 @@
 $MESS['BELVEB_CHARITY_ACTIVE'] = 'Активные';
 $MESS['BELVEB_CHARITY_CLOSED'] = 'Закрытые';
 $MESS['BELVEB_CHARITY_LIST'] = 'Сборы';
+$MESS['BELVEB_CHARITY_THANKS'] = 'Спасибо всем, кто откликнулся! Эти сборы завершены.';
 $MESS['BELVEB_CHARITY_EMPTY'] = 'Сборов нет';
 $MESS['BELVEB_CHARITY_STATUS_ACTIVE'] = 'Идёт сбор';
 $MESS['BELVEB_CHARITY_STATUS_CLOSED'] = 'Сбор закрыт';

@@ -15,8 +15,21 @@
                 return;
             }
             button.addEventListener('click', function () {
-                var open = more.classList.toggle('hidden');
-                button.setAttribute('aria-expanded', open ? 'false' : 'true');
+                var expanded = button.getAttribute('aria-expanded') !== 'true';
+                var label = button.querySelector('[data-resource-lead-label]');
+                var chevron = button.querySelector('[data-resource-lead-chevron]');
+                button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                more.classList.toggle('hidden', !expanded);
+                if (label) {
+                    label.textContent = expanded
+                        ? (button.getAttribute('data-label-less') || '')
+                        : (button.getAttribute('data-label-more') || '');
+                }
+                if (chevron) {
+                    chevron.className = expanded
+                        ? (chevron.getAttribute('data-class-open') || '')
+                        : (chevron.getAttribute('data-class-closed') || '');
+                }
             });
         });
     });

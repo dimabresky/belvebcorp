@@ -11,6 +11,8 @@ use RuntimeException;
  */
 final class CharityCatalogSeeder
 {
+    private const INFO_URL = 'https://example.com';
+
     public function __construct()
     {
         Loc::loadMessages(__FILE__);
@@ -33,6 +35,7 @@ final class CharityCatalogSeeder
             $elementId = $this->elementId($iblockId, $collection['xmlId']);
             if ($elementId > 0) {
                 $this->fillActivity($elementId, $collection['start'], $collection['end']);
+                $this->fillMaterials($iblockId, $elementId);
                 $skipped++;
                 continue;
             }
@@ -49,7 +52,9 @@ final class CharityCatalogSeeder
                 'PREVIEW_TEXT_TYPE' => 'text',
                 'PROPERTY_VALUES' => [
                     'STATUS' => $this->statusValue($iblockId, $collection['status']),
-                    'INFO_LINK' => '#',
+                    'INFO_LINK' => self::INFO_URL,
+                    'APPEAL' => $this->sampleFile('appeal.pdf'),
+                    'LEAFLET' => $this->sampleFile('leaflet.pdf'),
                 ],
             ];
 
@@ -137,6 +142,60 @@ final class CharityCatalogSeeder
         if (!$element->Update($elementId, $fields)) {
             throw new RuntimeException($this->phrase('BELVEB_CHARITY_SEED_NOT_ADDED') . '. ' . $element->LAST_ERROR);
         }
+    }
+
+    private function fillMaterials(int $iblockId, int $elementId): void
+    {
+        $link = $this->propertyValue($iblockId, $elementId, 'INFO_LINK');
+        $values = [];
+        if ($link === '' || $link === '#') {
+            $values['INFO_LINK'] = self::INFO_URL;
+        }
+        if ($this->propertyValue($iblockId, $elementId, 'APPEAL') === '') {
+            $values['APPEAL'] = $this->sampleFile('appeal.pdf');
+        }
+        if ($this->propertyValue($iblockId, $elementId, 'LEAFLET') === '') {
+            $values['LEAFLET'] = $this->sampleFile('leaflet.pdf');
+        }
+        if ($values === []) {
+            return;
+        }
+
+        \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, $values);
+    }
+
+    private function propertyValue(int $iblockId, int $elementId, string $code): string
+    {
+        $row = \CIBlockElement::GetProperty($iblockId, $elementId, [], ['CODE' => $code])->Fetch();
+        if (!is_array($row)) {
+            return '';
+        }
+
+        return trim((string) ($row['VALUE'] ?? ''));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function sampleFile(string $name): array
+    {
+        if (preg_match('/^(appeal|leaflet)\.pdf$/', $name) !== 1) {
+            throw new RuntimeException($this->phrase('BELVEB_CHARITY_SEED_NOT_ADDED'));
+        }
+
+        $path = dirname(__DIR__, 3) . '/tools/charity-samples/' . $name;
+        $real = realpath($path);
+        $root = realpath(dirname(__DIR__, 3) . '/tools/charity-samples');
+        if ($real === false || $root === false || !is_file($real) || !str_starts_with($real, $root . DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException($this->phrase('BELVEB_CHARITY_SEED_NOT_ADDED') . ': ' . $name);
+        }
+
+        $file = \CFile::MakeFileArray($real);
+        if (!is_array($file)) {
+            throw new RuntimeException($this->phrase('BELVEB_CHARITY_SEED_NOT_ADDED') . ': ' . $name);
+        }
+
+        return $file;
     }
 
     /**

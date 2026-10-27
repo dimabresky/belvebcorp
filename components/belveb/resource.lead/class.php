@@ -31,6 +31,7 @@ class BelvebResourceLead extends CBitrixComponent
             'FIRST' => $paragraphs[0] ?? '',
             'MORE' => array_slice($paragraphs, 1),
             'MORE_LABEL' => mb_substr(trim((string) ($this->arParams['MORE_LABEL'] ?? '')), 0, 40),
+            'LESS_LABEL' => mb_substr(trim((string) ($this->arParams['LESS_LABEL'] ?? '')), 0, 40),
         ];
         $this->includeComponentTemplate();
     }

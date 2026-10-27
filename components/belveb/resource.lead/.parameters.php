@@ -25,5 +25,11 @@ $arComponentParameters = [
             'TYPE' => 'STRING',
             'DEFAULT' => '',
         ],
+        'LESS_LABEL' => [
+            'PARENT' => 'BASE',
+            'NAME' => GetMessage('BELVEB_RESOURCE_LEAD_LESS'),
+            'TYPE' => 'STRING',
+            'DEFAULT' => 'Меньше',
+        ],
     ],
 ];
