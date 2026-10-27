@@ -303,29 +303,29 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
         </div>
     </section>
 
-    <section class="card px-[35px] pt-[23px] pb-[35px]" aria-labelledby="leisure-title">
+    <section class="card pt-[23px] pr-[41px] pb-[35px] pl-[35px]" aria-labelledby="leisure-title">
         <div class="flex items-center gap-[25px]">
-            <span class="section-icon"><img src="<?= belvebTemplateImage('icon-mask.svg') ?>" width="24" height="24" alt=""></span>
-            <h2 id="leisure-title" class="section-title"><?= GetMessage('BELVEB_HOME_LEISURE') ?></h2>
+            <span class="section-icon rounded-sm"><img src="<?= belvebTemplateImage('icon-mask.svg') ?>" width="24" height="24" alt=""></span>
+            <h2 id="leisure-title" class="section-title text-[25px]"><?= GetMessage('BELVEB_HOME_LEISURE') ?></h2>
         </div>
-        <div class="mt-[15px] grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-[15px] grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
             <?php foreach ($leisure as $item) { ?>
                 <article class="event-card">
                     <div class="event-card-media">
                         <img src="<?= belvebTemplateImage($item['image']) ?>" alt="">
-                        <span class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-3 py-0.5 text-[11px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]"><?= $item['tag'] ?></span>
+                        <span class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-3 py-0.5 text-[13px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]"><?= $item['tag'] ?></span>
                     </div>
-                    <div class="event-card-body">
+                    <div class="event-card-body min-h-[160px] px-[15px] py-[10px]">
                         <h3 class="text-[15px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]"><?= $item['title'] ?></h3>
-                        <p class="mt-[10px] flex items-center gap-1 text-[15px] leading-5 tracking-[-0.18px] text-[#40406a]">
+                        <p class="mt-[10px] flex items-center gap-1 text-[15px] leading-[12px] tracking-[-0.18px] text-[#40406a]">
                             <img src="<?= belvebTemplateImage('icon-calendar-sm.svg') ?>" width="15" height="15" alt="">
                             <?= $item['date'] ?>
                         </p>
-                        <p class="mt-[10px] flex items-start gap-1 text-[15px] leading-5 tracking-[-0.18px] text-[#40406a]">
+                        <p class="mt-[10px] flex items-start gap-1 text-[15px] leading-[17px] tracking-[-0.18px] text-[#40406a]">
                             <img class="mt-px shrink-0" src="<?= belvebTemplateImage('icon-pin.svg') ?>" width="16" height="13" alt="">
                             <?= $item['place'] ?>
                         </p>
-                        <a class="btn mt-auto h-auto min-h-10 w-full rounded-md bg-[var(--color-accent)] py-2 text-[20px] font-medium leading-5 tracking-[-0.8px] text-white" href="#"><?= GetMessage('BELVEB_HOME_DETAILS') ?></a>
+                        <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] py-2 text-[20px] font-medium leading-5 tracking-[-0.8px] text-white" href="#"><?= GetMessage('BELVEB_HOME_DETAILS') ?></a>
                     </div>
                 </article>
             <?php } ?>
