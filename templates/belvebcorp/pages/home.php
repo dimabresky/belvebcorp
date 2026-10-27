@@ -221,10 +221,10 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     </section>
 
     <div class="flex flex-col items-stretch gap-[17px] xl:flex-row xl:items-start">
-        <section class="card min-w-0 flex-1 px-8 pt-[14px] pb-[27px]" aria-labelledby="employees-title">
+        <section class="card h-[382px] min-w-0 flex-1 pt-[14px] pr-4 pb-[27px] pl-8" aria-labelledby="employees-title">
             <div class="flex items-center gap-5">
-                <span class="section-icon"><img src="<?= belvebTemplateImage('icon-user.svg') ?>" width="22" height="22" alt=""></span>
-                <h2 id="employees-title" class="section-title"><?= GetMessage('BELVEB_HOME_EMPLOYEES') ?></h2>
+                <span class="section-icon rounded-sm"><img src="<?= belvebTemplateImage('icon-user.svg') ?>" width="22" height="22" alt=""></span>
+                <h2 id="employees-title" class="section-title leading-[38px]"><?= GetMessage('BELVEB_HOME_EMPLOYEES') ?></h2>
             </div>
             <p class="mt-[6px] text-[20px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]"><?= GetMessage('BELVEB_HOME_EMPLOYEES_NOTE') ?></p>
             <div class="mt-[15px] grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2">
@@ -241,15 +241,15 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                                     <a href="#" aria-label="<?= GetMessage('BELVEB_HOME_CHAT') ?>"><img src="<?= belvebTemplateImage('icon-chat.svg') ?>" width="23" height="23" alt=""></a>
                                     <a href="#" aria-label="<?= GetMessage('BELVEB_HOME_PHONE') ?>"><img src="<?= belvebTemplateImage('icon-phone-outline.svg') ?>" width="23" height="23" alt=""></a>
                                 </span>
-                                <a class="btn btn-primary-sm w-auto min-w-[105px] px-3 text-[15px]! leading-[12px]" href="#"><?= GetMessage('BELVEB_HOME_CONGRATULATE') ?></a>
+                                <a class="btn btn-primary-sm w-[105px] shrink-0 text-[15px]! leading-[12px] tracking-[-0.18px]!" href="#"><?= GetMessage('BELVEB_HOME_CONGRATULATE') ?></a>
                             </div>
                         </div>
                     </article>
                 <?php } ?>
             </div>
         </section>
-        <section class="card flex min-h-[382px] w-full shrink-0 flex-col px-[17px] pt-[26px] pb-5 xl:w-[310px]" aria-labelledby="events-title">
-            <div class="flex flex-wrap gap-4 text-[25px] font-medium leading-[20px] tracking-[-0.8px] text-[var(--color-heading)] xl:gap-[65px]">
+        <section class="card flex h-[382px] w-full shrink-0 flex-col pt-[26px] pr-[13px] pb-[21px] pl-[17px] xl:w-[310px]" aria-labelledby="events-title">
+            <div class="flex items-center gap-10 text-[25px] font-medium leading-[20px] tracking-[-0.8px] text-[var(--color-heading)]">
                 <h2 id="events-title"><?= GetMessage('BELVEB_HOME_EVENTS') ?></h2>
                 <a href="#"><?= GetMessage('BELVEB_HOME_CALENDAR') ?></a>
             </div>
@@ -258,12 +258,12 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
             </div>
             <ul class="mt-5 flex flex-col gap-5">
                 <?php foreach ($events as $event) { ?>
-                    <li class="flex flex-wrap items-center gap-[10px]">
-                        <span class="inline-flex size-[30px] shrink-0 items-center justify-center rounded-sm bg-[var(--color-tint)]">
+                    <li class="flex items-center gap-[10px]">
+                        <span class="inline-flex size-[30px] shrink-0 items-center justify-center rounded-sm bg-[var(--color-border-soft)]">
                             <img src="<?= belvebTemplateImage($event['icon']) ?>" width="<?= htmlspecialcharsbx($event['width']) ?>" height="<?= htmlspecialcharsbx($event['height']) ?>" alt="">
                         </span>
-                        <span class="text-[18px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]"><?= $event['title'] ?></span>
-                        <span class="ml-auto min-w-0 text-[15px] font-medium leading-5 tracking-[-0.18px] text-[var(--color-accent)]"><?= $event['meta'] ?></span>
+                        <span class="min-w-0 flex-1 text-[18px] font-medium leading-5 tracking-[-0.18px] text-[var(--color-heading)]"><?= $event['title'] ?></span>
+                        <span class="shrink-0 text-[15px] font-medium leading-5 tracking-[-0.18px] text-[var(--color-accent)]"><?= $event['meta'] ?></span>
                     </li>
                 <?php } ?>
             </ul>
