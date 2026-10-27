@@ -334,40 +334,46 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
 
     <section class="card py-[23px] pl-[31px] pr-[31px]" aria-labelledby="photos-title">
         <div class="flex items-center gap-[25px]">
-            <span class="section-icon"><img src="<?= belvebTemplateImage('icon-gallery.svg') ?>" width="25" height="25" alt=""></span>
+            <span class="section-icon rounded-sm"><img src="<?= belvebTemplateImage('icon-gallery.svg') ?>" width="25" height="25" alt=""></span>
             <h2 id="photos-title" class="section-title"><?= GetMessage('BELVEB_HOME_PHOTOS') ?></h2>
         </div>
         <form class="mt-[10px] flex flex-wrap items-end gap-[19px]" action="#" method="get">
             <label class="block">
-                <span class="text-[20px] font-medium leading-[23px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HOME_PHOTOS_DATE') ?></span>
-                <span class="mt-1 flex h-auto min-h-[45px] w-full max-w-[230px] items-center justify-between rounded-md border border-[var(--color-border)] px-3 text-[18px] leading-5 tracking-[-0.1px] text-[var(--color-muted)]">
+                <span class="text-[20px] font-medium leading-normal text-[var(--color-heading)]"><?= GetMessage('BELVEB_HOME_PHOTOS_DATE') ?></span>
+                <span class="mt-1 flex h-[45px] w-[230px] shrink-0 items-center justify-between rounded-md border border-[var(--color-border)] px-3 text-[18px] leading-5 tracking-[-0.144px] text-[var(--color-muted)]">
                     <?= GetMessage('BELVEB_HOME_PHOTOS_PICK_DATE') ?>
                     <img src="<?= belvebTemplateImage('icon-calendar-input.svg') ?>" width="20" height="20" alt="">
                 </span>
             </label>
-            <button class="btn h-auto min-h-[45px] rounded-md border border-[var(--color-primary)] px-4 text-[20px] font-medium leading-5 text-[var(--color-primary)]" type="button"><?= GetMessage('BELVEB_HOME_PHOTOS_APPLY') ?></button>
+            <button class="btn h-[45px] w-[140px] shrink-0 rounded-md border border-[var(--color-primary)] px-3 text-[20px] font-medium leading-5 text-[var(--color-primary)]" type="button"><?= GetMessage('BELVEB_HOME_PHOTOS_APPLY') ?></button>
         </form>
-        <p class="mt-[10px] text-[18px] leading-5 tracking-[-0.8px] text-[rgba(13,12,84,0.7)]">
-            <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND') ?> <span class="font-medium">2</span> <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND_EVENTS') ?>
-        </p>
-        <div class="mt-4 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-[10px] flex flex-wrap items-center gap-[13px]">
+            <span class="inline-flex h-[35px] items-center gap-[5px] rounded-md bg-[var(--color-border)] px-3 text-[15px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]">
+                <?= GetMessage('BELVEB_HOME_PHOTOS_LAST_WEEK') ?>
+                <img src="<?= belvebTemplateImage('icon-cross.svg') ?>" width="13" height="13" alt="">
+            </span>
+            <p class="text-[18px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]">
+                <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND') ?> <span class="font-bold">2</span> <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND_EVENTS') ?>
+            </p>
+        </div>
+        <div class="mt-4 flex flex-wrap items-stretch gap-5">
             <?php foreach ($photos as $item) { ?>
-                <article class="event-card h-full">
+                <article class="event-card h-full w-full flex-none md:w-[calc(50%-10px)] xl:w-[230px] xl:shrink-0">
                     <div class="event-card-media">
                         <img src="<?= belvebTemplateImage($item['image']) ?>" alt="">
-                        <span class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-2 py-0.5 text-[11px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]"><?= $item['tag'] ?></span>
+                        <span class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-2 py-0.5 text-[10px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]"><?= $item['tag'] ?></span>
                     </div>
-                    <div class="event-card-body">
+                    <div class="event-card-body min-h-[160px] px-[15px] py-[10px]">
                         <h3 class="text-[15px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]"><?= $item['title'] ?></h3>
-                        <p class="mt-[10px] flex items-center gap-1 text-[15px] leading-5 tracking-[-0.18px] text-[#40406a]">
+                        <p class="mt-[10px] flex items-center gap-1 text-[11px] leading-[12px] tracking-[-0.18px] text-[#40406a]">
                             <img src="<?= belvebTemplateImage('icon-calendar-sm.svg') ?>" width="15" height="15" alt="">
                             <?= $item['date'] ?>
                         </p>
-                        <p class="mt-[10px] flex items-start gap-1 text-[15px] leading-5 tracking-[-0.18px] text-[#40406a]">
+                        <p class="mt-[10px] flex items-start gap-1 text-[11px] leading-[12px] tracking-[-0.18px] text-[#40406a]">
                             <img class="mt-px shrink-0" src="<?= belvebTemplateImage('icon-pin.svg') ?>" width="16" height="13" alt="">
                             <?= $item['place'] ?>
                         </p>
-                        <a class="btn mt-auto h-auto min-h-10 w-full rounded-md bg-[var(--color-accent)] py-2 text-[20px] font-medium leading-5 tracking-[-0.8px] text-white" href="#"><?= GetMessage('BELVEB_HOME_PHOTOS_GALLERY') ?></a>
+                        <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium leading-5 tracking-[-0.8px] text-white" href="#"><?= GetMessage('BELVEB_HOME_PHOTOS_GALLERY') ?></a>
                     </div>
                 </article>
             <?php } ?>
