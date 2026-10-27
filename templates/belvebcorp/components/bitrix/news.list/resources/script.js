@@ -216,6 +216,7 @@ onReady(function () {
     var labelOff = board.getAttribute('data-favorite-off') || '';
     var favoriteUrl = board.getAttribute('data-favorite-url') || '';
     var favoriteError = board.querySelector('[data-resource-favorite-error]');
+    var popupError = board.querySelector('[data-resource-popup-error]');
     var pending = {};
     var lastFocus = null;
 
@@ -259,6 +260,9 @@ onReady(function () {
         }
         popup.classList.remove('flex');
         popup.classList.add('hidden');
+        if (popupError) {
+            popupError.classList.add('hidden');
+        }
         if (popupFavorite) {
             popupFavorite.setAttribute('data-element-id', '');
             popupFavorite.setAttribute('aria-pressed', 'false');
@@ -271,6 +275,9 @@ onReady(function () {
     var openPopup = function (card, opener) {
         if (!popup || !card) {
             return;
+        }
+        if (popupError) {
+            popupError.classList.add('hidden');
         }
         var id = card.getAttribute('data-element-id') || '';
         if (!/^[1-9][0-9]{0,9}$/.test(id)) {
@@ -313,18 +320,30 @@ onReady(function () {
         }
     };
 
-    var showFavoriteError = function (code) {
-        if (!favoriteError) {
-            return;
+    var hideFavoriteError = function () {
+        if (favoriteError) {
+            favoriteError.classList.add('hidden');
         }
+        if (popupError) {
+            popupError.classList.add('hidden');
+        }
+    };
+
+    var showFavoriteError = function (code) {
         var text = board.getAttribute('data-favorite-error') || '';
         if (code === 'limit') {
             text = board.getAttribute('data-favorite-error-limit') || text;
         } else if (code === 'unavailable') {
             text = board.getAttribute('data-favorite-error-unavailable') || text;
         }
-        favoriteError.textContent = text;
-        favoriteError.classList.remove('hidden');
+        var popupOpen = popup && !popup.classList.contains('hidden');
+        var target = popupOpen ? popupError : favoriteError;
+        hideFavoriteError();
+        if (!target) {
+            return;
+        }
+        target.textContent = text;
+        target.classList.remove('hidden');
     };
 
     var toggleFavorite = function (id) {
@@ -332,9 +351,7 @@ onReady(function () {
             return;
         }
         pending[id] = true;
-        if (favoriteError) {
-            favoriteError.classList.add('hidden');
-        }
+        hideFavoriteError();
         postJson(favoriteUrl, {
             id: id
         }, function (data) {

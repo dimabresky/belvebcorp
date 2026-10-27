@@ -136,12 +136,13 @@ final class ResourcesFavorites
             return $elementId <= 0 ? 'invalid' : 'unavailable';
         }
 
-        if (!self::elementIsReadable($elementId)) {
-            return 'missing';
-        }
-
         $current = self::ids();
         $favorite = in_array($elementId, $current, true);
+        // BREAKING: a saved id can be removed after the element is inactive or gone.
+        // Read access is checked only when the id is not in the field yet, so a stale id does not stay in the limit.
+        if (!$favorite && !self::elementIsReadable($elementId)) {
+            return 'missing';
+        }
         if (!$favorite && count($current) >= self::LIMIT) {
             return 'limit';
         }

@@ -202,6 +202,7 @@ foreach ($sections as $section) {
                     <img src="<?= $externalWhite ?>" width="15" height="15" alt="">
                 </a>
             </div>
+            <p class="mt-3 hidden text-[15px] leading-[18px] text-muted" data-resource-popup-error></p>
         </div>
     </div>
 </div>
