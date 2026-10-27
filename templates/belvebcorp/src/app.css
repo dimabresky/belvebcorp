@@ -383,7 +383,8 @@
   }
 
   .site-header-bleed {
-    width: 100%;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
     background-color: var(--color-header);
   }
 
@@ -393,6 +394,7 @@
     flex-wrap: wrap;
     gap: 12px 20px;
     width: 100%;
+    max-width: var(--layout-max);
     height: auto;
     min-height: 72px;
     margin-inline: auto;
