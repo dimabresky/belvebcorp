@@ -8,11 +8,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 $gradient = $arResult['THEME'] === 'gradient';
 $shell = $gradient
-    ? 'relative overflow-hidden rounded-[24px] bg-[linear-gradient(160deg,#4F46E5_0%,#6366F1_50%,#8B5CF6_100%)] p-10 text-white'
-    : 'relative overflow-hidden rounded-[24px] bg-white p-10 text-foreground shadow-[0_1px_1px_rgba(0,0,0,0.05)]';
+    ? 'relative overflow-hidden rounded-[24px] bg-[linear-gradient(160deg,#4F46E5_0%,#6366F1_50%,#8B5CF6_100%)] p-4 text-white sm:p-10'
+    : 'relative overflow-hidden rounded-[24px] bg-white p-4 text-foreground shadow-[0_1px_1px_rgba(0,0,0,0.05)] sm:p-10';
 $titleClass = $gradient
-    ? 'text-[30px] font-bold leading-[40px] text-white'
-    : 'text-[30px] font-bold leading-[40px] text-[#0d0c54]';
+    ? 'break-words text-[24px] font-bold leading-8 text-white sm:text-[30px] sm:leading-[40px]'
+    : 'break-words text-[24px] font-bold leading-8 text-[#0d0c54] sm:text-[30px] sm:leading-[40px]';
 $textClass = $gradient
     ? 'mt-2 max-w-[512px] text-[18px] leading-[22px] text-white'
     : 'mt-2 max-w-[512px] text-[18px] leading-[22px] text-[#333740]';

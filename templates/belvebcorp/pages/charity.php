@@ -17,7 +17,7 @@ $lead = "В данном разделе размещаются поступив�
 ?>
 <div class="flex w-full flex-col gap-6">
     <div>
-        <h1 class="text-[35px] font-bold leading-[22.5px] text-foreground"><?= htmlspecialcharsbx((string) Loc::getMessage('BELVEB_CHARITY_PAGE_TITLE')) ?></h1>
+        <h1 class="break-words text-[28px] font-bold leading-8 text-foreground xl:text-[35px] xl:leading-[22.5px]"><?= htmlspecialcharsbx((string) Loc::getMessage('BELVEB_CHARITY_PAGE_TITLE')) ?></h1>
         <?php
         echo $APPLICATION->GetNavChain(
             false,

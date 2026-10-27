@@ -27,7 +27,7 @@ foreach ($sections as $section) {
 }
 ?>
 <div
-    class="flex w-full max-w-[920px] flex-col"
+    class="flex w-full max-w-full flex-col xl:max-w-[920px]"
     data-resource-board
     data-favorite-url="/local/ajax/resources_favorite.php"
     data-favorite-add="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_RESOURCES_FAVORITE')) ?>"
@@ -96,7 +96,7 @@ foreach ($sections as $section) {
                 <h2 id="resource-section-<?= (int) $section['ID'] ?>" class="text-[20px] font-medium leading-6 tracking-[-0.4px] text-heading"><?= htmlspecialcharsbx($section['NAME']) ?></h2>
                 <span class="text-[16px] leading-6 text-muted" data-section-count><?= (int) $section['COUNT'] ?></span>
             </div>
-            <div class="grid grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <?php foreach ($section['ITEMS'] as $item) {
                     $this->AddEditAction(
                         $item['ID'],

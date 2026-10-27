@@ -48,7 +48,7 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
             aria-pressed="false"
         ><span><?= htmlspecialcharsbx((string) GetMessage('BELVEB_CHARITY_CLOSED')) ?></span> <span class="text-[#9799b1]">(<?= $closedCount ?>)</span></button>
     </div>
-    <section class="flex w-full max-w-[995px] flex-col items-start rounded-[16px] border border-[#e7e7f0] bg-white p-6 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
+    <section class="flex w-full max-w-full flex-col items-start rounded-[16px] border border-[#e7e7f0] bg-white p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] xl:max-w-[995px] xl:p-6">
     <h2 class="text-[25px] font-bold leading-[28px] text-[#333740]"><?= GetMessage('BELVEB_CHARITY_LIST') ?></h2>
     <?php
     $thanksOn = 'mt-5 flex w-full items-center gap-2 rounded-[12px] bg-[#ecfdf5] px-4 py-3 text-[15px] leading-5 text-[#047857]';
@@ -59,7 +59,7 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
         <span><?= GetMessage('BELVEB_CHARITY_THANKS') ?></span>
     </p>
     <p class="<?= $activeCount === 0 ? 'mt-5 ' : 'mt-5 hidden ' ?>text-[15px] text-muted" data-charity-empty><?= GetMessage('BELVEB_CHARITY_EMPTY') ?></p>
-    <div class="mt-5 grid w-full grid-cols-2 gap-4">
+    <div class="mt-5 grid w-full grid-cols-1 gap-4 md:grid-cols-2">
         <?php foreach ($items as $item) {
             $this->AddEditAction(
                 $item['ID'],
@@ -150,7 +150,7 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
                 }));
                 if ($visibleTiles !== []) {
                     ?>
-                    <div class="mt-4 grid grid-cols-3 gap-2 border-t border-[#e7e7f0] pt-4">
+                    <div class="mt-4 grid grid-cols-1 gap-2 border-t border-[#e7e7f0] pt-4 sm:grid-cols-3">
                         <?php foreach ($visibleTiles as $tile) {
                             $meta = $tile['meta_is_size'] && $tile['meta'] !== ''
                                 ? (string) GetMessage('BELVEB_CHARITY_PDF', ['#SIZE#' => $tile['meta']])

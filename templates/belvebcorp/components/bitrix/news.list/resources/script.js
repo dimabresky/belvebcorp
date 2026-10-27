@@ -93,7 +93,7 @@ onReady(function () {
         sections.forEach(function (section) {
             var id = section.getAttribute('data-section-id');
             var sectionMatch = sectionId === '0' || id === sectionId;
-            var cards = section.querySelectorAll('[data-element-id]');
+            var cards = section.querySelectorAll('article[data-element-id]');
             var foundCards = 0;
             var visibleCards = 0;
             cards.forEach(function (card) {
