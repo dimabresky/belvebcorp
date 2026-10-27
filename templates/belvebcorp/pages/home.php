@@ -356,9 +356,9 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                 <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND') ?> <span class="font-bold">2</span> <?= GetMessage('BELVEB_HOME_PHOTOS_FOUND_EVENTS') ?>
             </p>
         </div>
-        <div class="mt-4 flex flex-wrap items-stretch gap-5">
+        <div class="mt-4 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
             <?php foreach ($photos as $item) { ?>
-                <article class="event-card h-full w-full flex-none md:w-[calc(50%-10px)] xl:w-[230px] xl:shrink-0">
+                <article class="event-card h-full">
                     <div class="event-card-media">
                         <img src="<?= belvebTemplateImage($item['image']) ?>" alt="">
                         <span class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-2 py-0.5 text-[10px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]"><?= $item['tag'] ?></span>
