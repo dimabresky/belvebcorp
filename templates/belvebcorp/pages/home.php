@@ -140,35 +140,35 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
         <div class="hero-pagination swiper-pagination"></div>
     </section>
 
-    <section class="card flex flex-col gap-[25px] px-4 pt-5 pb-[18px] xl:flex-row xl:px-[27px]" aria-labelledby="news-title">
+    <section class="card flex flex-col gap-[25px] px-[21px] pt-[27px] pb-[29px] xl:flex-row" aria-labelledby="news-title">
         <div class="min-w-0 flex-1">
-            <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
+            <div class="flex min-w-0 flex-wrap items-center gap-[50px]">
                 <h2 id="news-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_NEWS_TITLE') ?></h2>
                 <div class="flex min-w-0 flex-wrap items-center gap-[10px]">
                     <?php foreach ($newsCategories as $index => $category) { ?>
-                        <a class="chip<?= $index === 0 ? ' chip-active' : '' ?>" href="#"><?= $category ?></a>
+                        <a class="chip<?= $index === 0 ? ' chip-active h-[35px] min-h-[35px]' : ' min-h-0 px-0 py-0' ?>" href="#"><?= $category ?></a>
                     <?php } ?>
                 </div>
             </div>
-            <div class="mt-[23px] grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div class="mt-[18px] grid grid-cols-1 gap-[15px] md:grid-cols-2">
                 <?php foreach ($newsCards as $card) { ?>
                     <article class="news-card">
                         <img src="<?= belvebTemplateImage($card['image']) ?>" alt="">
-                        <span class="absolute top-[9px] right-3 z-[1] inline-flex min-h-[31px] items-center rounded-md bg-white px-6 py-1 text-[15px] leading-5 tracking-[-0.8px] text-[var(--color-accent)]"><?= $card['tag'] ?></span>
+                        <span class="absolute top-[9px] right-3 z-[1] inline-flex h-[30px] items-center rounded-md bg-white px-4 text-[15px] leading-5 tracking-[-0.8px] text-[var(--color-accent)]"><?= $card['tag'] ?></span>
                         <div class="news-card-body">
                             <p class="text-[20px] font-medium leading-5 tracking-[-0.8px] text-white/60"><?= $card['date'] ?></p>
                             <h4 class="mt-[5px] text-[25px] font-bold leading-[22px] tracking-[-0.8px]"><?= $card['title'] ?></h4>
                             <div class="mt-[15px] flex items-center justify-between gap-3">
-                                <p class="flex items-center gap-[10px] text-[20px] font-medium leading-[23px] tracking-[-0.8px]">
+                                <p class="flex items-center gap-[10px] text-[20px] font-medium leading-5 tracking-[-0.8px]">
                                     <img class="size-[25px] rounded-full object-cover" src="<?= belvebTemplateImage($card['avatar']) ?>" width="25" height="25" alt="">
                                     <?= $card['author'] ?>
                                 </p>
                                 <p class="flex items-center gap-[3px] text-[15px] font-medium leading-5 tracking-[-0.8px] text-[var(--color-border)]">
                                     <img src="<?= belvebTemplateImage('icon-like.svg') ?>" width="15" height="15" alt="">
                                     <?= htmlspecialcharsbx($card['likes']) ?>
-                                    <img class="ml-1" src="<?= belvebTemplateImage('icon-comment.svg') ?>" width="15" height="15" alt="">
+                                    <img src="<?= belvebTemplateImage('icon-comment.svg') ?>" width="15" height="15" alt="">
                                     <?= htmlspecialcharsbx($card['comments']) ?>
-                                    <img class="ml-1" src="<?= belvebTemplateImage('icon-eye.svg') ?>" width="15" height="15" alt="">
+                                    <img src="<?= belvebTemplateImage('icon-eye.svg') ?>" width="15" height="15" alt="">
                                     <?= htmlspecialcharsbx($card['views']) ?>
                                 </p>
                             </div>
@@ -177,17 +177,17 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                 <?php } ?>
             </div>
         </div>
-        <div class="flex w-full shrink-0 flex-col border-t border-[var(--color-border)] pt-5 xl:w-[260px] xl:border-t-0 xl:border-l xl:pt-0 xl:pl-[25px]">
+        <div class="flex w-full shrink-0 flex-col border-t border-[var(--color-border-soft)] pt-5 xl:w-[260px] xl:border-t-0 xl:border-l xl:pt-0">
             <h3 class="text-[30px] font-bold leading-[32px] tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HOME_NEWS_POPULAR') ?></h3>
             <div class="mt-[15px] flex flex-col gap-[15px]">
                 <?php foreach ($popularNews as $item) { ?>
                     <a href="#">
-                        <p class="text-[20px] font-medium leading-[23px] tracking-[-0.8px] text-[var(--color-heading)]"><?= $item['title'] ?></p>
+                        <p class="text-[20px] font-medium leading-[21px] tracking-[-0.8px] text-[var(--color-heading)]"><?= $item['title'] ?></p>
                         <p class="mt-[5px] text-[15px] font-medium leading-5 tracking-[-0.8px] text-[var(--color-muted)]"><?= $item['date'] ?></p>
                     </a>
                 <?php } ?>
             </div>
-            <a class="<?= $outlineButton ?> mt-4 w-full" href="#"><?= GetMessage('BELVEB_HOME_NEWS_ALL') ?></a>
+            <a class="<?= $outlineButton ?> mt-4 w-[222px] text-[var(--color-foreground)]!" href="#"><?= GetMessage('BELVEB_HOME_NEWS_ALL') ?></a>
         </div>
     </section>
 
