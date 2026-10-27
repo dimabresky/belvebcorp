@@ -193,12 +193,12 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
 
     <section class="card pt-[26px] pr-[41px] pb-[22px] pl-7" aria-labelledby="departments-title">
         <div class="flex min-w-0 flex-wrap items-center gap-5 xl:flex-nowrap xl:gap-[95px]">
-            <div class="flex min-w-0 flex-wrap items-center gap-5">
+            <div class="flex shrink-0 items-center gap-5">
                 <div class="flex items-center gap-[15px]">
                     <span class="section-icon size-[45px] rounded-sm"><img src="<?= belvebTemplateImage('icon-users.svg') ?>" width="31" height="31" alt=""></span>
                     <h2 id="departments-title" class="section-title"><?= GetMessage('BELVEB_HOME_DEPARTMENTS') ?></h2>
                 </div>
-                <form class="relative h-[51px] w-full max-w-[383px]" action="#" method="get">
+                <form class="relative h-[51px] w-[383px] shrink-0" action="#" method="get">
                     <input class="h-[51px] w-full rounded-md border border-[var(--color-border-soft)] bg-[#fdfdfd] pr-16 pl-[17px] text-[18px] leading-normal text-[var(--color-muted)] placeholder:text-[var(--color-muted)]" type="search" name="q" placeholder="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_PLACEHOLDER') ?>" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_LABEL') ?>">
                     <button class="absolute top-1/2 right-[11px] inline-flex h-10 w-[45px] -translate-y-1/2 items-center justify-center rounded-[8px] bg-[#4470e2]" type="submit" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_SUBMIT') ?>">
                         <img src="<?= belvebTemplateImage('icon-search-dept.svg') ?>" width="17" height="17" alt="">
