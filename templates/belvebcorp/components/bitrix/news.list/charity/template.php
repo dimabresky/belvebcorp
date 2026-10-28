@@ -150,22 +150,25 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
                 }));
                 if ($visibleTiles !== []) {
                     ?>
-                    <div class="mt-4 grid grid-cols-1 gap-2 border-t border-[#e7e7f0] pt-4 sm:grid-cols-3">
+                    <div class="mt-4 flex flex-col gap-2 border-t border-[#e7e7f0] pt-4 sm:flex-row">
                         <?php foreach ($visibleTiles as $tile) {
                             $meta = $tile['meta_is_size'] && $tile['meta'] !== ''
                                 ? (string) GetMessage('BELVEB_CHARITY_PDF', ['#SIZE#' => $tile['meta']])
                                 : ($tile['meta_is_size'] ? '' : $tile['meta']);
                             ?>
                             <a
-                                class="<?= htmlspecialcharsbx($tile['box']) ?> flex flex-col items-center gap-1 rounded-[12px] px-1 py-2 text-center"
+                                class="<?= htmlspecialcharsbx($tile['box']) ?> flex w-full flex-row items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-left sm:min-w-0 sm:flex-1 sm:flex-col sm:items-center sm:justify-start sm:gap-1 sm:px-1 sm:text-center"
                                 href="<?= htmlspecialcharsbx($tile['href']) ?>"
-                                <?= $tile['meta_is_size'] ? '' : ' target="_blank" rel="noopener noreferrer"' ?>
+                                target="_blank"
+                                rel="noopener noreferrer"
                             >
-                                <img src="<?= $tile['icon'] ?>" width="18" height="18" alt="">
-                                <span class="<?= htmlspecialcharsbx($tile['label_class']) ?> leading-4"><?= htmlspecialcharsbx($tile['label']) ?></span>
-                                <?php if ($meta !== '') { ?>
-                                    <span class="<?= htmlspecialcharsbx($tile['meta_class']) ?> leading-4"><?= htmlspecialcharsbx($meta) ?></span>
-                                <?php } ?>
+                                <img class="shrink-0" src="<?= $tile['icon'] ?>" width="18" height="18" alt="">
+                                <span class="flex min-w-0 flex-row flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-center sm:gap-1">
+                                    <span class="<?= htmlspecialcharsbx($tile['label_class']) ?> leading-4"><?= htmlspecialcharsbx($tile['label']) ?></span>
+                                    <?php if ($meta !== '') { ?>
+                                        <span class="<?= htmlspecialcharsbx($tile['meta_class']) ?> leading-4"><?= htmlspecialcharsbx($meta) ?></span>
+                                    <?php } ?>
+                                </span>
                             </a>
                         <?php } ?>
                     </div>

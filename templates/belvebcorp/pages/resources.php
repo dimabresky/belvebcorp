@@ -7,14 +7,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 use Belveb\ResourcesSearch;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
-use Bitrix\Main\Localization\Loc;
 
 /** @global CMain $APPLICATION */
 
-Loc::loadMessages(__FILE__);
-
 if (!Loader::includeModule('iblock')) {
-    echo '<p class="text-[15px] text-muted">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_RESOURCES_UNAVAILABLE')) . '</p>';
+    echo '<p class="text-[15px] text-muted">' . GetMessage('BELVEB_RESOURCES_UNAVAILABLE') . '</p>';
     return;
 }
 
@@ -24,7 +21,7 @@ $iblock = IblockTable::getList([
     'limit' => 1,
 ])->fetch();
 if (!is_array($iblock)) {
-    echo '<p class="text-[15px] text-muted">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_RESOURCES_UNAVAILABLE')) . '</p>';
+    echo '<p class="text-[15px] text-muted">' . GetMessage('BELVEB_RESOURCES_UNAVAILABLE') . '</p>';
     return;
 }
 

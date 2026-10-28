@@ -4,11 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Bitrix\Main\Localization\Loc;
-
 /** @var array $arResult */
-
-Loc::loadMessages(__FILE__);
 
 if (!function_exists('belvebCharityDaysLeft')) {
     function belvebCharityDaysLeft(string $activeTo): ?int
