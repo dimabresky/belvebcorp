@@ -332,6 +332,7 @@ final class ResourcesCatalogSeeder
             $this->portal('HR и корпоративная жизнь', 'wellbeing', 'Благ', 'Программа «БелВЭБ.Благополучие»', 'blagopoluchie'),
             $this->portal('HR и корпоративная жизнь', 'motivation', 'Мот', 'Мотивационная кампания', 'motivatsionnaya-kampaniya'),
             $this->portal('HR и корпоративная жизнь', 'charity', 'Бл', 'Благотворительность', 'blagotvoritelnost'),
+            $this->portal('HR и корпоративная жизнь', 'associations', 'ОО', 'Общественные объединения', 'obedineniya'),
             $this->portal('HR и корпоративная жизнь', 'art-guide', 'Art', '«Культурный гид» проекта ART&BUSINESS на январь–февраль', 'kulturnyj-gid'),
             $this->portal('Прочее', 'album', 'Альб', 'Альбом продуктов', 'albom-produktov'),
             $this->card('Прочее', 'old-site', 'Old', 'Старая версия сайта'),
