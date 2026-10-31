@@ -5,7 +5,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Bitrix\Iblock\ElementTable;
-use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 
 /** @global CMain $APPLICATION */
@@ -21,19 +20,10 @@ if (is_string($requested) && $requested !== '') {
     }
 }
 
-$iblockId = 0;
-if (Loader::includeModule('iblock')) {
-    $iblock = IblockTable::getList([
-        'filter' => ['=CODE' => 'associations', '=IBLOCK_TYPE_ID' => 'belveb_resources'],
-        'select' => ['ID'],
-        'limit' => 1,
-    ])->fetch();
-    if (is_array($iblock)) {
-        $iblockId = (int) $iblock['ID'];
-    }
-}
+// Access: Authenticated users. The id is a per-server constant, not a request value.
+$iblockId = defined('BELVEB_ASSOCIATIONS_IBLOCK_ID') ? (int) BELVEB_ASSOCIATIONS_IBLOCK_ID : 0;
 
-if ($code !== '' && $iblockId > 0) {
+if ($code !== '' && $iblockId > 0 && Loader::includeModule('iblock')) {
     $element = ElementTable::getList([
         'filter' => [
             '=IBLOCK_ID' => $iblockId,
