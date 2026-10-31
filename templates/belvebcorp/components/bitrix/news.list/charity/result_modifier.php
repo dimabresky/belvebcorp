@@ -4,11 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Bitrix\Main\Localization\Loc;
-
 /** @var array $arResult */
-
-Loc::loadMessages(__FILE__);
 
 if (!function_exists('belvebCharityDaysLeft')) {
     function belvebCharityDaysLeft(string $activeTo): ?int
@@ -146,4 +142,31 @@ foreach ($arResult['ITEMS'] as $index => $item) {
     $arResult['ITEMS'][$index]['CHARITY_APPEAL'] = belvebCharityFile(is_array($item['PROPERTIES']['APPEAL'] ?? null) ? $item['PROPERTIES']['APPEAL'] : []);
     $arResult['ITEMS'][$index]['CHARITY_LEAFLET'] = belvebCharityFile(is_array($item['PROPERTIES']['LEAFLET'] ?? null) ? $item['PROPERTIES']['LEAFLET'] : []);
     $arResult['ITEMS'][$index]['CHARITY_INFO'] = belvebCharityLink(is_string($info) ? $info : '');
+}
+
+$arResult['CHARITY_COUNTS'] = ['active' => 0, 'closed' => 0];
+$charityIblockId = (int) ($arParams['IBLOCK_ID'] ?? 0);
+if ($charityIblockId > 0) {
+    foreach (['active', 'closed'] as $charityXmlId) {
+        $charityEnum = CIBlockPropertyEnum::GetList([], [
+            'IBLOCK_ID' => $charityIblockId,
+            'CODE' => 'STATUS',
+            'XML_ID' => $charityXmlId,
+        ])->Fetch();
+        if (!is_array($charityEnum)) {
+            continue;
+        }
+        $charityCounted = CIBlockElement::GetList([], [
+            'IBLOCK_ID' => $charityIblockId,
+            'ACTIVE' => 'Y',
+            'CHECK_PERMISSIONS' => 'Y',
+            'PROPERTY_STATUS' => (int) $charityEnum['ID'],
+        ], []);
+        if (is_numeric($charityCounted)) {
+            $arResult['CHARITY_COUNTS'][$charityXmlId] = (int) $charityCounted;
+            continue;
+        }
+        $charityRow = is_object($charityCounted) ? $charityCounted->Fetch() : false;
+        $arResult['CHARITY_COUNTS'][$charityXmlId] = is_array($charityRow) ? (int) ($charityRow['CNT'] ?? 0) : 0;
+    }
 }
