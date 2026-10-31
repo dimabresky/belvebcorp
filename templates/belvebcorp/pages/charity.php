@@ -64,6 +64,23 @@ use Bitrix\Main\Loader;
     if ($iblockId === 0) {
         echo '<p class="text-[15px] text-muted">' . GetMessage('BELVEB_CHARITY_UNAVAILABLE') . '</p>';
     } else {
+        // Access: Authenticated users. Only active or closed is accepted; anything else stays on active.
+        $charityStatus = 'active';
+        $requestedStatus = $_GET['status'] ?? null;
+        if ($requestedStatus === 'closed') {
+            $charityStatus = 'closed';
+        }
+        $charityEnum = CIBlockPropertyEnum::GetList([], [
+            'IBLOCK_ID' => $iblockId,
+            'CODE' => 'STATUS',
+            'XML_ID' => $charityStatus,
+        ])->Fetch();
+        $charityEnumId = is_array($charityEnum) ? (int) $charityEnum['ID'] : 0;
+        $GLOBALS['belvebCharityStatus'] = $charityStatus;
+        $GLOBALS['belvebCharityFilter'] = $charityEnumId > 0
+            ? ['PROPERTY_STATUS' => $charityEnumId]
+            : ['ID' => 0];
+
         // Closed collections keep a past activity date, so the list must not drop them.
         $APPLICATION->IncludeComponent(
             'bitrix:news.list',
@@ -71,19 +88,19 @@ use Bitrix\Main\Loader;
             [
                 'IBLOCK_TYPE' => 'belveb_resources',
                 'IBLOCK_ID' => $iblockId,
-                'NEWS_COUNT' => '50',
+                'NEWS_COUNT' => '20',
                 'SORT_BY1' => 'SORT',
                 'SORT_ORDER1' => 'ASC',
                 'SORT_BY2' => 'ID',
                 'SORT_ORDER2' => 'ASC',
-                'FILTER_NAME' => '',
+                'FILTER_NAME' => 'belvebCharityFilter',
                 'FIELD_CODE' => ['PREVIEW_TEXT', 'ACTIVE_FROM', 'ACTIVE_TO'],
                 'PROPERTY_CODE' => ['STATUS', 'APPEAL', 'LEAFLET', 'INFO_LINK'],
                 'CHECK_DATES' => 'N',
                 'DETAIL_URL' => '',
                 'CACHE_TYPE' => 'A',
                 'CACHE_TIME' => '3600',
-                'CACHE_FILTER' => 'N',
+                'CACHE_FILTER' => 'Y',
                 'CACHE_GROUPS' => 'Y',
                 'PREVIEW_TRUNCATE_LEN' => '',
                 'ACTIVE_DATE_FORMAT' => 'd.m.Y',
@@ -99,9 +116,9 @@ use Bitrix\Main\Loader;
                 'PARENT_SECTION_CODE' => '',
                 'INCLUDE_SUBSECTIONS' => 'N',
                 'DISPLAY_TOP_PAGER' => 'N',
-                'DISPLAY_BOTTOM_PAGER' => 'N',
+                'DISPLAY_BOTTOM_PAGER' => 'Y',
                 'PAGER_SHOW_ALWAYS' => 'N',
-                'PAGER_TEMPLATE' => '',
+                'PAGER_TEMPLATE' => 'belveb',
                 'SET_STATUS_404' => 'N',
                 'SHOW_404' => 'N',
                 'MESSAGE_404' => '',
