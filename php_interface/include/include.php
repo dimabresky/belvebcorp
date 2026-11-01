@@ -15,6 +15,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\AssociationsIblockInstaller' => '/local/php_interface/include/classes/AssociationsIblockInstaller.php',
     'Belveb\CharityCatalogSeeder' => '/local/php_interface/include/classes/CharityCatalogSeeder.php',
     'Belveb\CharityIblockInstaller' => '/local/php_interface/include/classes/CharityIblockInstaller.php',
+    'Belveb\HomeHeroIblockInstaller' => '/local/php_interface/include/classes/HomeHeroIblockInstaller.php',
     'Belveb\ResourcesCatalogSeeder' => '/local/php_interface/include/classes/ResourcesCatalogSeeder.php',
     'Belveb\ResourcesFavorites' => '/local/php_interface/include/classes/ResourcesFavorites.php',
     'Belveb\ResourcesIblockInstaller' => '/local/php_interface/include/classes/ResourcesIblockInstaller.php',

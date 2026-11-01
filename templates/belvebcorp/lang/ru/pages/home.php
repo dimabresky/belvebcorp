@@ -1,11 +1,9 @@
 <?php
 
-$MESS['BELVEB_HOME_HERO_TITLE'] = "Рады видеть Вас\nна внутреннем портале!";
 $MESS['BELVEB_HOME_HERO_DAY'] = 'Сегодня';
 $MESS['BELVEB_HOME_HERO_DATE'] = '29 августа 2026 г.';
 $MESS['BELVEB_HOME_HERO_TIME'] = '11:36';
 $MESS['BELVEB_HOME_HERO_MEETINGS'] = 'Запланировано 3 встречи';
-$MESS['BELVEB_HOME_HERO_LABEL'] = 'Приветствие';
 $MESS['BELVEB_HOME_NEWS_ALL'] = 'Все новости';
 $MESS['BELVEB_HOME_SECURITY'] = 'Безопасность';
 $MESS['BELVEB_HOME_MARKETING'] = 'Маркетинг';
