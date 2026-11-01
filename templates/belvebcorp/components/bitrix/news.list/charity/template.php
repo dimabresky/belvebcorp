@@ -7,17 +7,18 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var CBitrixComponentTemplate $this */
 /** @var array $arResult */
 /** @var array $arParams */
+/** @global CMain $APPLICATION */
+
+global $APPLICATION;
 
 $items = is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [];
-$activeCount = 0;
-$closedCount = 0;
-foreach ($items as $item) {
-    if (($item['CHARITY_STATUS'] ?? '') === 'active') {
-        $activeCount++;
-    } else {
-        $closedCount++;
-    }
+$charityStatus = $GLOBALS['belvebCharityStatus'] ?? 'active';
+if ($charityStatus !== 'active' && $charityStatus !== 'closed') {
+    $charityStatus = 'active';
 }
+$charityCounts = is_array($arResult['CHARITY_COUNTS'] ?? null) ? $arResult['CHARITY_COUNTS'] : [];
+$activeCount = (int) ($charityCounts['active'] ?? 0);
+$closedCount = (int) ($charityCounts['closed'] ?? 0);
 
 $calendar = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/charity/icon-calendar.svg');
 $clock = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/charity/icon-clock.svg');
@@ -30,35 +31,33 @@ $filterOn = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-fu
 $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-full px-3 text-[15px] text-[#9799b1]';
 ?>
 <div data-charity-board>
-    <div class="mb-6 inline-flex items-center rounded-full bg-[#e7e7f0] py-[5px] pr-1.5 pl-[7px]" role="tablist">
+    <form method="get" action="<?= htmlspecialcharsbx($APPLICATION->GetCurPage(false)) ?>" class="mb-6 inline-flex items-center rounded-full bg-[#e7e7f0] py-[5px] pr-1.5 pl-[7px]">
         <button
-            type="button"
-            class="<?= $filterOn ?>"
-            data-charity-filter="active"
-            data-class-on="<?= htmlspecialcharsbx($filterOn) ?>"
-            data-class-off="<?= htmlspecialcharsbx($filterOff) ?>"
-            aria-pressed="true"
+            type="submit"
+            name="status"
+            value="active"
+            class="<?= $charityStatus === 'active' ? $filterOn : $filterOff ?>"
+            aria-pressed="<?= $charityStatus === 'active' ? 'true' : 'false' ?>"
         ><span><?= htmlspecialcharsbx((string) GetMessage('BELVEB_CHARITY_ACTIVE')) ?></span> <span class="text-[#9799b1]">(<?= $activeCount ?>)</span></button>
         <button
-            type="button"
-            class="<?= $filterOff ?>"
-            data-charity-filter="closed"
-            data-class-on="<?= htmlspecialcharsbx($filterOn) ?>"
-            data-class-off="<?= htmlspecialcharsbx($filterOff) ?>"
-            aria-pressed="false"
+            type="submit"
+            name="status"
+            value="closed"
+            class="<?= $charityStatus === 'closed' ? $filterOn : $filterOff ?>"
+            aria-pressed="<?= $charityStatus === 'closed' ? 'true' : 'false' ?>"
         ><span><?= htmlspecialcharsbx((string) GetMessage('BELVEB_CHARITY_CLOSED')) ?></span> <span class="text-[#9799b1]">(<?= $closedCount ?>)</span></button>
-    </div>
+    </form>
     <section class="flex w-full max-w-full flex-col items-start rounded-[16px] border border-[#e7e7f0] bg-white p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] xl:max-w-[995px] xl:p-6">
     <h2 class="text-[25px] font-bold leading-[28px] text-[#333740]"><?= GetMessage('BELVEB_CHARITY_LIST') ?></h2>
-    <?php
-    $thanksOn = 'mt-5 flex w-full items-center gap-2 rounded-[12px] bg-[#ecfdf5] px-4 py-3 text-[15px] leading-5 text-[#047857]';
-    $thanksOff = 'mt-5 hidden w-full items-center gap-2 rounded-[12px] bg-[#ecfdf5] px-4 py-3 text-[15px] leading-5 text-[#047857]';
-    ?>
-    <p class="<?= $thanksOff ?>" data-charity-thanks data-class-on="<?= htmlspecialcharsbx($thanksOn) ?>" data-class-off="<?= htmlspecialcharsbx($thanksOff) ?>">
-        <img src="<?= $thanksIcon ?>" width="16" height="16" alt="">
-        <span><?= GetMessage('BELVEB_CHARITY_THANKS') ?></span>
-    </p>
-    <p class="<?= $activeCount === 0 ? 'mt-5 ' : 'mt-5 hidden ' ?>text-[15px] text-muted" data-charity-empty><?= GetMessage('BELVEB_CHARITY_EMPTY') ?></p>
+    <?php if ($charityStatus === 'closed' && $items !== []) { ?>
+        <p class="mt-5 flex w-full items-center gap-2 rounded-[12px] bg-[#ecfdf5] px-4 py-3 text-[15px] leading-5 text-[#047857]">
+            <img src="<?= $thanksIcon ?>" width="16" height="16" alt="">
+            <span><?= GetMessage('BELVEB_CHARITY_THANKS') ?></span>
+        </p>
+    <?php } ?>
+    <?php if ($items === []) { ?>
+        <p class="mt-5 text-[15px] text-muted"><?= GetMessage('BELVEB_CHARITY_EMPTY') ?></p>
+    <?php } ?>
     <div class="mt-5 grid w-full grid-cols-1 gap-4 md:grid-cols-2">
         <?php foreach ($items as $item) {
             $this->AddEditAction(
@@ -111,10 +110,8 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
             ];
             ?>
             <article
-                class="flex flex-col rounded-[16px] border border-[#e9ecff] bg-[#f8fafc] p-5<?= $open ? '' : ' hidden' ?>"
+                class="flex flex-col rounded-[16px] border border-[#e9ecff] bg-[#f8fafc] p-5"
                 id="<?= $this->GetEditAreaId($item['ID']) ?>"
-                data-charity-card
-                data-charity-status="<?= htmlspecialcharsbx($status) ?>"
             >
                 <p class="<?= $open
                     ? 'mb-3 inline-flex w-fit items-center gap-1 rounded-full bg-[#ecfdf5] px-2 py-1 text-[13px] leading-4 text-[#047857]'
@@ -150,22 +147,25 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
                 }));
                 if ($visibleTiles !== []) {
                     ?>
-                    <div class="mt-4 grid grid-cols-1 gap-2 border-t border-[#e7e7f0] pt-4 sm:grid-cols-3">
+                    <div class="mt-4 flex flex-col gap-2 border-t border-[#e7e7f0] pt-4 sm:flex-row">
                         <?php foreach ($visibleTiles as $tile) {
                             $meta = $tile['meta_is_size'] && $tile['meta'] !== ''
                                 ? (string) GetMessage('BELVEB_CHARITY_PDF', ['#SIZE#' => $tile['meta']])
                                 : ($tile['meta_is_size'] ? '' : $tile['meta']);
                             ?>
                             <a
-                                class="<?= htmlspecialcharsbx($tile['box']) ?> flex flex-col items-center gap-1 rounded-[12px] px-1 py-2 text-center"
+                                class="<?= htmlspecialcharsbx($tile['box']) ?> flex w-full flex-row items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-left sm:min-w-0 sm:flex-1 sm:flex-col sm:items-center sm:justify-start sm:gap-1 sm:px-1 sm:text-center"
                                 href="<?= htmlspecialcharsbx($tile['href']) ?>"
-                                <?= $tile['meta_is_size'] ? '' : ' target="_blank" rel="noopener noreferrer"' ?>
+                                target="_blank"
+                                rel="noopener noreferrer"
                             >
-                                <img src="<?= $tile['icon'] ?>" width="18" height="18" alt="">
-                                <span class="<?= htmlspecialcharsbx($tile['label_class']) ?> leading-4"><?= htmlspecialcharsbx($tile['label']) ?></span>
-                                <?php if ($meta !== '') { ?>
-                                    <span class="<?= htmlspecialcharsbx($tile['meta_class']) ?> leading-4"><?= htmlspecialcharsbx($meta) ?></span>
-                                <?php } ?>
+                                <img class="shrink-0" src="<?= $tile['icon'] ?>" width="18" height="18" alt="">
+                                <span class="flex min-w-0 flex-row flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-center sm:gap-1">
+                                    <span class="<?= htmlspecialcharsbx($tile['label_class']) ?> leading-4"><?= htmlspecialcharsbx($tile['label']) ?></span>
+                                    <?php if ($meta !== '') { ?>
+                                        <span class="<?= htmlspecialcharsbx($tile['meta_class']) ?> leading-4"><?= htmlspecialcharsbx($meta) ?></span>
+                                    <?php } ?>
+                                </span>
                             </a>
                         <?php } ?>
                     </div>
@@ -173,5 +173,8 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
             </article>
         <?php } ?>
     </div>
+    <?php if ((string) ($arResult['NAV_STRING'] ?? '') !== '') { ?>
+        <div class="mt-5 w-full"><?= $arResult['NAV_STRING'] ?></div>
+    <?php } ?>
     </section>
 </div>
