@@ -36,12 +36,17 @@ $actions = [
     ],
 ];
 
-$navItems = [
-    ['href' => '#', 'label' => GetMessage('BELVEB_HEADER_NAV_ABOUT')],
-    ['href' => '#', 'label' => GetMessage('BELVEB_HEADER_NAV_NEWS')],
-    ['href' => '#', 'label' => GetMessage('BELVEB_HEADER_NAV_DEPARTMENTS'), 'chevron' => true],
-    ['href' => '#', 'label' => GetMessage('BELVEB_HEADER_NAV_EMPLOYEES'), 'chevron' => true],
-    ['href' => '/resources/', 'label' => GetMessage('BELVEB_HEADER_NAV_RESOURCES')],
+$topMenu = [
+    'ROOT_MENU_TYPE' => 'top',
+    'MAX_LEVEL' => '1',
+    'CHILD_MENU_TYPE' => 'left',
+    'USE_EXT' => 'N',
+    'DELAY' => 'N',
+    'ALLOW_MULTI_SELECT' => 'N',
+    'MENU_CACHE_TYPE' => 'A',
+    'MENU_CACHE_TIME' => '3600',
+    'MENU_CACHE_USE_GROUPS' => 'Y',
+    'MENU_CACHE_GET_VARS' => [],
 ];
 
 $dishes = [
@@ -79,16 +84,9 @@ $dishes = [
     <a class="logo-frame h-[55px] w-[81px]" href="/">
         <img src="<?= belvebTemplateImage('logo.png') ?>" alt="<?= GetMessage('BELVEB_HEADER_LOGO_ALT') ?>">
     </a>
-    <nav class="ml-0 hidden min-w-0 items-center gap-3 lg:ml-8 lg:flex lg:shrink-0 lg:gap-[30px]" aria-label="<?= GetMessage('BELVEB_HEADER_NAV_LABEL') ?>">
-        <?php foreach ($navItems as $navItem) { ?>
-            <a class="text-nav items-center gap-[5px] whitespace-nowrap text-white<?= !empty($navItem['chevron']) ? ' inline-flex' : '' ?>" href="<?= htmlspecialcharsbx($navItem['href']) ?>">
-                <?= $navItem['label'] ?>
-                <?php if (!empty($navItem['chevron'])) { ?>
-                    <img src="<?= belvebTemplateImage('icon-chevron.svg') ?>" width="20" height="20" alt="">
-                <?php } ?>
-            </a>
-        <?php } ?>
-    </nav>
+    <?php
+    $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'desktop'], false);
+    ?>
     <div class="header-tools ml-auto flex w-auto min-w-0 shrink-0 items-center gap-2 lg:gap-5">
         <div class="header-search-wrap relative" data-search>
             <button
@@ -163,16 +161,9 @@ $dishes = [
 <div id="site-menu" class="site-menu" hidden>
     <button type="button" class="site-menu-backdrop" data-menu-close aria-label="<?= GetMessage('BELVEB_HEADER_MENU_CLOSE') ?>"></button>
     <div class="site-menu-panel" role="dialog" aria-modal="true" aria-label="<?= GetMessage('BELVEB_HEADER_NAV_LABEL') ?>">
-        <nav class="site-menu-nav" aria-label="<?= GetMessage('BELVEB_HEADER_NAV_LABEL') ?>">
-            <?php foreach ($navItems as $navItem) { ?>
-                <a class="site-menu-link text-nav" href="<?= htmlspecialcharsbx($navItem['href']) ?>">
-                    <span><?= $navItem['label'] ?></span>
-                    <?php if (!empty($navItem['chevron'])) { ?>
-                        <img src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
-                    <?php } ?>
-                </a>
-            <?php } ?>
-        </nav>
+        <?php
+        $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'mobile'], false);
+        ?>
         <div data-sidebar-slot></div>
         <a class="btn btn-primary site-menu-logout mt-2 h-[45px] w-full shrink-0" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
     </div>
