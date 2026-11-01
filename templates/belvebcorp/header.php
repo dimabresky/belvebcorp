@@ -4,6 +4,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Bitrix\Main\Localization\Loc;
+
 /** @global CMain $APPLICATION */
 
 $logoutUrl = htmlspecialcharsbx($APPLICATION->GetCurPageParam(
@@ -160,7 +162,8 @@ $dishes = [
 </header>
 <div id="site-menu" class="site-menu" hidden>
     <button type="button" class="site-menu-backdrop" data-menu-close aria-label="<?= GetMessage('BELVEB_HEADER_MENU_CLOSE') ?>"></button>
-    <div class="site-menu-panel" role="dialog" aria-modal="true" aria-label="<?= GetMessage('BELVEB_HEADER_NAV_LABEL') ?>">
+    <?php Loc::loadMessages($_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/components/bitrix/menu/menu/template.php'); ?>
+    <div class="site-menu-panel" role="dialog" aria-modal="true" aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_MENU_LABEL')) ?>">
         <?php
         $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'mobile'], false);
         ?>

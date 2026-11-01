@@ -16,7 +16,6 @@ $MESS['BELVEB_HEADER_DISH_3_TITLE'] = "Винегрет овощной\nс се�
 $MESS['BELVEB_HEADER_DISH_3_TEXT'] = 'картофель,морковь,свекла,огурцы консерв,лук репчатый,заправка для салата';
 $MESS['BELVEB_HEADER_DISH_3_PRICE'] = '2.50 BYN';
 $MESS['BELVEB_HEADER_LOGO_ALT'] = 'БелВЭБ';
-$MESS['BELVEB_HEADER_NAV_LABEL'] = 'Основное меню';
 $MESS['BELVEB_HEADER_SEARCH_PLACEHOLDER'] = 'Поиск по сайту';
 $MESS['BELVEB_HEADER_SEARCH_LABEL'] = 'Поиск по сайту';
 $MESS['BELVEB_HEADER_SEARCH_OPEN'] = 'Открыть поиск';
