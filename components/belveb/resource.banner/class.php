@@ -9,7 +9,7 @@ class BelvebResourceBanner extends CBitrixComponent
     public function executeComponent(): void
     {
         $theme = (string) ($this->arParams['THEME'] ?? 'plain');
-        if ($theme !== 'gradient') {
+        if ($theme !== 'gradient' && $theme !== 'solid') {
             $theme = 'plain';
         }
 
