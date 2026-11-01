@@ -129,7 +129,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     $heroIblockId = 0;
     if (Loader::includeModule('iblock')) {
         $heroIblock = IblockTable::getList([
-            'filter' => ['=CODE' => 'home_hero'],
+            'filter' => ['=CODE' => 'home_hero', '=IBLOCK_TYPE_ID' => 'belveb_resources'],
             'select' => ['ID'],
             'limit' => 1,
         ])->fetch();
@@ -150,7 +150,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                 'SORT_BY2' => 'ID',
                 'SORT_ORDER2' => 'ASC',
                 'FILTER_NAME' => '',
-                'FIELD_CODE' => ['PREVIEW_PICTURE', 'PREVIEW_TEXT', 'NAME'],
+                'FIELD_CODE' => ['DETAIL_PICTURE', 'DETAIL_TEXT', 'NAME'],
                 'PROPERTY_CODE' => ['LINK'],
                 'DISPLAY_PICTURE' => 'Y',
                 'CHECK_DATES' => 'Y',

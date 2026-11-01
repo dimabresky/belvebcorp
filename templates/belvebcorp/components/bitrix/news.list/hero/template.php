@@ -11,15 +11,13 @@ foreach (is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [] as $item
     if (!is_array($item)) {
         continue;
     }
-    $picture = $item['PREVIEW_PICTURE'] ?? null;
+    $picture = $item['DETAIL_PICTURE'] ?? null;
     $src = is_array($picture) ? trim((string) ($picture['SRC'] ?? '')) : '';
     if ($src === '') {
         continue;
     }
-    $text = trim((string) ($item['PREVIEW_TEXT'] ?? ''));
-    if ($text === '') {
-        $text = trim((string) ($item['NAME'] ?? ''));
-    }
+    $title = trim((string) ($item['NAME'] ?? ''));
+    $detail = trim(strip_tags((string) ($item['DETAIL_TEXT'] ?? '')));
     $link = trim((string) ($item['PROPERTIES']['LINK']['VALUE'] ?? ''));
     $href = '';
     $sitePath = str_starts_with($link, '/') && !str_starts_with($link, '//');
@@ -29,7 +27,8 @@ foreach (is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [] as $item
     }
     $slides[] = [
         'src' => $src,
-        'text' => $text,
+        'title' => $title,
+        'detail' => $detail,
         'href' => $href,
     ];
 }
@@ -46,9 +45,14 @@ if ($slides === []) {
                 <div class="swiper-slide">
             <?php } ?>
                     <img src="<?= htmlspecialcharsbx($slide['src']) ?>" alt="">
-                    <?php if ($slide['text'] !== '') { ?>
+                    <?php if ($slide['title'] !== '' || $slide['detail'] !== '') { ?>
                         <div class="hero-copy">
-                            <h1 class="hero-title whitespace-pre-line"><?= htmlspecialcharsbx($slide['text']) ?></h1>
+                            <?php if ($slide['title'] !== '') { ?>
+                                <p class="hero-title whitespace-pre-line"><?= htmlspecialcharsbx($slide['title']) ?></p>
+                            <?php } ?>
+                            <?php if ($slide['detail'] !== '') { ?>
+                                <p class="mt-[10px] whitespace-pre-line text-[20px] font-medium leading-5 tracking-[-0.8px]"><?= htmlspecialcharsbx($slide['detail']) ?></p>
+                            <?php } ?>
                         </div>
                     <?php } ?>
             <?php if ($slide['href'] !== '') { ?>
