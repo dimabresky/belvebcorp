@@ -12,6 +12,9 @@ foreach (is_array($arResult) ? $arResult : [] as $item) {
     if (!is_array($item)) {
         continue;
     }
+    if ((int) ($item['DEPTH_LEVEL'] ?? 1) > 1) {
+        continue;
+    }
     $text = trim((string) ($item['TEXT'] ?? ''));
     $link = trim((string) ($item['LINK'] ?? ''));
     if ($text === '' || $link === '') {
@@ -20,7 +23,7 @@ foreach (is_array($arResult) ? $arResult : [] as $item) {
     $items[] = [
         'text' => $text,
         'link' => $link,
-        'chevron' => (($item['PARAMS']['CHEVRON'] ?? '') === 'Y'),
+        'chevron' => !empty($item['IS_PARENT']),
     ];
 }
 if ($items === []) {

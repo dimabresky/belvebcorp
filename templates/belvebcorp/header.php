@@ -38,7 +38,7 @@ $actions = [
 
 $topMenu = [
     'ROOT_MENU_TYPE' => 'top',
-    'MAX_LEVEL' => '1',
+    'MAX_LEVEL' => '2',
     'CHILD_MENU_TYPE' => 'left',
     'USE_EXT' => 'N',
     'DELAY' => 'N',
