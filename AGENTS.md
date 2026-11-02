@@ -59,7 +59,7 @@
 | Глобальные функции | `local/php_interface/include/functions.php` |
 | Автозагрузка своих классов | `local/php_interface/include/include.php` |
 | Константы проекта | `local/php_interface/include/constants.php` |
-| Значения окружения | `.env` в корне сайта |
+| Значения окружения | `local/.env` |
 | Регистрация событий | `local/php_interface/include/events.php` |
 | Разовые скрипты, миграции, ручной запуск агентов | `local/tools/` |
 | Точечные AJAX-эндпоинты | `local/ajax/` |
@@ -107,7 +107,7 @@
 
 ## Константы
 
-Константы проекта определяются в `local/php_interface/include/constants.php`. Значение константы берётся из переменной файла `.env` в корне сайта. `belvebEnv()` в `functions.php` — единственное место разбора `.env`: она возвращает сырую строку или пустую строку, если переменной нет. `constants.php` только вызывает `define()`.
+Константы проекта определяются в `local/php_interface/include/constants.php`. Значение константы берётся из переменной файла `local/.env`. `belvebEnv()` в `functions.php` — единственное место разбора `.env`: она возвращает сырую строку или пустую строку, если переменной нет. `constants.php` только вызывает `define()`.
 
 ```php
 define('BELVEB_CATALOG_IBLOCK_ID', belvebEnv('BELVEB_CATALOG_IBLOCK_ID'));

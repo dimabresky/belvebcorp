@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Project constants. Values come from the site-root .env via belvebEnv().
+ * Project constants. Values come from local/.env via belvebEnv().
  * The code that uses a constant casts the string when it needs another type.
  */
 
