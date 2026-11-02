@@ -6,23 +6,21 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\Booking\View\ScreenData;
 use Bitrix\Main\Loader;
+use Bitrix\Main\Localization\Loc;
 
 class BelvebBookingMy extends CBitrixComponent
 {
     public function executeComponent(): void
     {
         if (!Loader::includeModule('belveb.booking')) {
-            ShowError('Модуль belveb.booking не установлен');
+            Loc::loadMessages(__FILE__);
+            ShowError((string) Loc::getMessage('BELVEB_BOOKING_MODULE_MISSING'));
 
             return;
         }
 
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $state = ScreenData::open()->pages()->my($page);
-        $this->arResult = $state;
-        $this->arResult['ACTIVE'] = $state['activeBookings'];
-        $this->arResult['PREVIOUS'] = $state['previousPage'];
-        $this->arResult['NAV'] = $state['nav'];
+        $this->arResult = ScreenData::open()->pages()->my($page);
         $this->includeComponentTemplate();
     }
 }

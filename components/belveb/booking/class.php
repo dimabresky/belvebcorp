@@ -4,42 +4,50 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Bitrix\Main\Localization\Loc;
+
 class BelvebBooking extends CBitrixComponent
 {
     public function executeComponent(): void
     {
         global $APPLICATION;
 
-        $APPLICATION->AddChainItem('Бронирование', '/booking/');
+        Loc::loadMessages(__FILE__);
+        $folder = $this->folder();
+        $APPLICATION->AddChainItem((string) Loc::getMessage('BELVEB_BOOKING_CHAIN'), $folder);
 
-        $page = $this->page();
-        $this->arResult['PAGE'] = $page['name'];
-        $this->arResult['ROOM_CODE'] = $page['code'];
+        [$page, $code] = $this->route();
+        $this->arResult['PAGE'] = $page;
+        $this->arResult['ROOM_CODE'] = $code;
 
-        $this->includeComponentTemplate($page['name']);
+        $this->includeComponentTemplate($page);
+    }
+
+    private function folder(): string
+    {
+        return '/' . trim((string) ($this->arParams['SEF_FOLDER'] ?? '/booking/'), '/') . '/';
     }
 
     /**
-     * @return array{name: string, code: string}
+     * @return array{0: string, 1: string}
      */
-    private function page(): array
+    private function route(): array
     {
-        $forced = (string) ($this->arParams['PAGE'] ?? '');
-        if ($forced === 'my' || $forced === 'rooms') {
-            return ['name' => $forced, 'code' => ''];
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        $folder = $this->folder();
+        $root = rtrim($folder, '/');
+        if ($path !== $root && !str_starts_with($path, $folder)) {
+            return ['rooms', ''];
         }
 
-        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
-        $folder = (string) ($this->arParams['SEF_FOLDER'] ?? '/booking/');
-        $relative = trim(substr($path, strlen(rtrim($folder, '/'))), '/');
-
+        $relative = trim(substr($path, strlen($root)), '/');
         if ($relative === '' || $relative === 'index.php') {
-            return ['name' => 'rooms', 'code' => ''];
+            return ['rooms', ''];
         }
         if ($relative === 'my') {
-            return ['name' => 'my', 'code' => ''];
+            return ['my', ''];
         }
 
-        return ['name' => 'room', 'code' => $relative];
+        return ['room', $relative];
     }
 }
