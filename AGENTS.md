@@ -183,6 +183,10 @@ local/modules/<vendor>.<name>/
 
 Интерфейс — Vue из ядра Bitrix (`ui.vue3`, BitrixVue). Отдельная сборка Vue не используется. Как устроено ядро: [Vue.js и Bitrix Framework](https://dev.1c-bitrix.ru/learning/course/index.php?COURSE_ID=176&INDEX=Y).
 
+### Имя класса
+
+Класс в `class.php` наследует `CBitrixComponent`. Имя заканчивается на `Component`: `BelvebBookingComponent`, `BelvebBookingRoomsComponent`. Вызов остаётся `belveb:booking`: ядро само находит класс в `class.php`. То же имя — в копии компонента внутри `install/` модуля.
+
 ### Подключение
 
 - Vue 3 приходит из `rel` расширения модуля в `config.php`. Шаблон подключает расширение модуля и не вызывает `Extension::load('ui.vue3')` ещё раз. В `class.php` расширение не грузи.
