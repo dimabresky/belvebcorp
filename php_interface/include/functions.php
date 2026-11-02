@@ -12,14 +12,14 @@ if (!function_exists('belvebTemplateImage')) {
 
 if (!function_exists('belvebEnv')) {
     /**
-     * Raw value of a site-root .env variable, or an empty string when it is absent.
+     * Raw value of a local/.env variable, or an empty string when it is absent.
      */
     function belvebEnv(string $name): string
     {
         static $map = null;
         if (!is_array($map)) {
             $map = [];
-            $root = dirname(__DIR__, 3);
+            $root = dirname(__DIR__, 2);
             $realRoot = realpath($root);
             $path = $root . DIRECTORY_SEPARATOR . '.env';
             $realFile = ($realRoot !== false && is_file($path)) ? realpath($path) : false;
@@ -58,7 +58,7 @@ if (!function_exists('belvebEnv')) {
                     }
                 }
             } elseif ($realRoot !== false && is_file($path)) {
-                error_log('belveb env file is outside the site root');
+                error_log('belveb env file is outside the local directory');
             }
         }
 
