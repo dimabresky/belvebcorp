@@ -8,7 +8,7 @@ use Belveb\Booking\View\ScreenData;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
-class BelvebBookingMy extends CBitrixComponent
+class BelvebBookingMyComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {

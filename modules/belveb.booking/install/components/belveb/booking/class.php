@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Bitrix\Main\Localization\Loc;
 
-class BelvebBooking extends CBitrixComponent
+class BelvebBookingComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
