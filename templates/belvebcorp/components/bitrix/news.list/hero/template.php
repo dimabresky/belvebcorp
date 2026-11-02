@@ -16,8 +16,11 @@ foreach (is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [] as $item
     if ($src === '') {
         continue;
     }
-    $title = trim((string) ($item['NAME'] ?? ''));
-    $detail = trim(strip_tags((string) ($item['DETAIL_TEXT'] ?? '')));
+    $title = trim((string) ($item['~NAME'] ?? $item['NAME'] ?? ''));
+    $detailSource = (string) ($item['~DETAIL_TEXT'] ?? $item['DETAIL_TEXT'] ?? '');
+    $detailSource = preg_replace('/<br\s*\/?>/i', "\n", $detailSource) ?? $detailSource;
+    $detailSource = preg_replace('/<\/p>/i', "\n", $detailSource) ?? $detailSource;
+    $detail = trim(html_entity_decode(strip_tags($detailSource), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     $link = trim((string) ($item['PROPERTIES']['LINK']['VALUE'] ?? ''));
     $href = '';
     $sitePath = str_starts_with($link, '/') && !str_starts_with($link, '//');

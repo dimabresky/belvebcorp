@@ -4,9 +4,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Bitrix\Iblock\IblockTable;
-use Bitrix\Main\Loader;
-
 /** @global CMain $APPLICATION */
 
 $newsCategories = [
@@ -126,17 +123,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
 <link rel="stylesheet" href="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH) ?>/js/swiper/swiper-bundle.min.css">
 <div class="home">
     <?php
-    $heroIblockId = 0;
-    if (Loader::includeModule('iblock')) {
-        $heroIblock = IblockTable::getList([
-            'filter' => ['=CODE' => 'home_hero', '=IBLOCK_TYPE_ID' => 'belveb_resources'],
-            'select' => ['ID'],
-            'limit' => 1,
-        ])->fetch();
-        if (is_array($heroIblock)) {
-            $heroIblockId = (int) $heroIblock['ID'];
-        }
-    }
+    $heroIblockId = defined('BELVEB_HOME_HERO_IBLOCK_ID') ? (int) BELVEB_HOME_HERO_IBLOCK_ID : 0;
     if ($heroIblockId > 0) {
         $APPLICATION->IncludeComponent(
             'bitrix:news.list',
