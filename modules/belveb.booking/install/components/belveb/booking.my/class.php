@@ -8,7 +8,7 @@ use Belveb\Booking\View\ScreenData;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
-class BelvebBookingMy extends CBitrixComponent
+class BelvebBookingMyComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
@@ -20,11 +20,7 @@ class BelvebBookingMy extends CBitrixComponent
         }
 
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $state = ScreenData::open()->pages()->my($page);
-        $this->arResult = $state;
-        $this->arResult['ACTIVE'] = $state['activeBookings'];
-        $this->arResult['PREVIOUS'] = $state['previousPage'];
-        $this->arResult['NAV'] = $state['nav'];
+        $this->arResult = ScreenData::open()->pages()->my($page);
         $this->includeComponentTemplate();
     }
 }
