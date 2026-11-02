@@ -41,79 +41,65 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-rooms-list', {
         payload: {type: Object, required: true},
     },
     data: function () {
-        var model = new BX.Belveb.Booking.Domain.ViewMapper().capture(this.payload);
         return {
-            model: model,
-            filter: model.filter,
-            applied: false,
-            serverRooms: null,
+            rooms: this.payload.rooms.slice(),
+            filter: Object.assign({}, this.payload.filter),
+            initialRooms: this.payload.rooms.slice(),
+            initialFilter: Object.assign({}, this.payload.filter),
         };
     },
     computed: {
         filterView: function () {
-            return this.filter.view();
-        },
-        rooms: function () {
-            if (this.applied && this.serverRooms) {
-                return this.serverRooms;
-            }
-            if (!this.applied) {
-                return this.model.rooms.map(function (room) {
-                    return room.view();
-                });
-            }
-            var filter = this.filter;
-            var model = this.model;
-            return this.model.rooms.filter(function (room) {
-                return filter.matches(room, model.timelineFor(room, filter.date()));
-            }).map(function (room) {
-                return room.view();
-            });
+            return this.filter;
         },
     },
     methods: {
-        replace: function (next) {
-            this.filter = next;
+        patch: function (fields) {
+            this.filter = Object.assign({}, this.filter, fields);
         },
         onDate: function (date) {
-            this.replace(this.filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)));
+            this.patch({date: date});
         },
         onRange: function (from, to) {
-            var Domain = BX.Belveb.Booking.Domain;
-            this.replace(this.filter.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(from), new Domain.MinuteOfDay(to))));
+            this.patch({timeFrom: from, timeTo: to, timeLabel: from + ' – ' + to});
         },
         onParticipants: function (count) {
-            this.replace(this.filter.withParticipants(count));
+            this.patch({participants: count});
         },
         onFloor: function (floor) {
-            this.replace(this.filter.withFloor(floor));
+            this.patch({floor: floor});
             this.reload();
         },
         onType: function (type) {
-            this.replace(this.filter.withType(type));
+            this.patch({type: type});
             this.reload();
         },
         onSearch: function () {
             this.reload();
         },
         onReset: function () {
-            this.filter = this.model.filter;
-            this.applied = false;
-            this.serverRooms = null;
+            this.rooms = this.initialRooms.slice();
+            this.filter = Object.assign({}, this.initialFilter);
         },
         reload: function () {
             var self = this;
-            var filter = this.filter.view();
-            this.applied = true;
-            BX.Belveb.Booking.action('room.list', {
-                date: filter.date,
-                timeFrom: filter.timeFrom,
-                timeTo: filter.timeTo,
-                participants: filter.participants,
-                floor: filter.floor,
-                type: filter.type,
+            var filter = this.filter;
+            BX.ajax.runComponentAction('belveb:booking.rooms', 'list', {
+                mode: 'class',
+                signedParameters: this.payload.signedParameters,
+                data: {
+                    date: filter.date,
+                    timeFrom: filter.timeFrom,
+                    timeTo: filter.timeTo,
+                    participants: filter.participants,
+                    floor: filter.floor,
+                    type: filter.type,
+                },
             }).then(function (response) {
-                self.serverRooms = response.data.rooms || [];
+                var data = response && response.data;
+                if (data && data.rooms) {
+                    self.rooms = data.rooms;
+                }
             });
         },
     },

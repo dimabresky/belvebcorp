@@ -18,14 +18,6 @@ final class PageState
     /**
      * @return array<string, mixed>
      */
-    public function rooms(): array
-    {
-        return $this->common('rooms');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
     public function my(int $page): array
     {
         $state = $this->common('my');

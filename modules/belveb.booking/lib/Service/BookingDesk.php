@@ -13,7 +13,6 @@ use Belveb\Booking\Domain\NoBooking;
 use Belveb\Booking\Domain\ParticipantList;
 use Belveb\Booking\Domain\Person;
 use Belveb\Booking\Domain\RejectedDraft;
-use Belveb\Booking\Domain\RoomFilter;
 use Belveb\Booking\Domain\SeriesRule;
 use Belveb\Booking\Domain\TimeRange;
 use Belveb\Booking\IblockCatalog;
@@ -40,42 +39,6 @@ final class BookingDesk
     public function pages(): PageState
     {
         return new PageState($this->catalog);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    public function listRooms(RoomFilter $filter): array
-    {
-        $rooms = [];
-        foreach ($this->catalog->rooms() as $room) {
-            $timeline = $this->catalog->timeline($room, $filter->date());
-            if (!$filter->matches($room, $timeline)) {
-                continue;
-            }
-            $view = $room->view();
-            $view['IS_AVAILABLE'] = true;
-            $rooms[] = $view;
-        }
-
-        return $rooms;
-    }
-
-    public function filter(
-        string $date,
-        string $timeFrom,
-        string $timeTo,
-        int $participants,
-        string $floor,
-        string $type,
-    ): RoomFilter {
-        $defaults = $this->catalog->defaultFilter();
-        $day = $date !== '' ? new CalendarDate($date) : $defaults->date();
-        $from = $timeFrom !== '' ? new MinuteOfDay($timeFrom) : $defaults->range()->start();
-        $to = $timeTo !== '' ? new MinuteOfDay($timeTo) : $defaults->range()->end();
-        $count = $participants > 0 ? $participants : $defaults->participants();
-
-        return new RoomFilter($day, new TimeRange($from, $to), $count, $floor, $type);
     }
 
     /**
