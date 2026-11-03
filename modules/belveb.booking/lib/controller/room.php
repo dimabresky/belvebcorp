@@ -9,36 +9,12 @@ use Bitrix\Main\Localization\Loc;
 use InvalidArgumentException;
 
 /**
- * Room list, card and day timeline for the booking screens.
+ * Room card and day timeline for the booking screens.
  *
- * This file stays on a lowercase path: Bitrix resolves belveb:booking.room.list to lib/controller/room.php.
+ * This file stays on a lowercase path: Bitrix resolves belveb:booking.room.get to lib/controller/room.php.
  */
 class Room extends Controller
 {
-    /**
-     * Rooms that match the filter, each marked available.
-     *
-     * @return array{rooms: list<array<string, mixed>>}|null
-     */
-    public function listAction(
-        string $date = '',
-        string $timeFrom = '',
-        string $timeTo = '',
-        int $participants = 0,
-        string $floor = '',
-        string $type = '',
-    ): ?array {
-        try {
-            $filter = BookingDesk::open()->filter($date, $timeFrom, $timeTo, $participants, $floor, $type);
-        } catch (InvalidArgumentException) {
-            $this->addError(new Error($this->text('BELVEB_BOOKING_INVALID_VALUE'), 'ACCESS_DENIED'));
-
-            return null;
-        }
-
-        return ['rooms' => BookingDesk::open()->listRooms($filter)];
-    }
-
     /**
      * One room by symbolic code.
      *
