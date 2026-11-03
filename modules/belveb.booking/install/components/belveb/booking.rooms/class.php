@@ -17,6 +17,8 @@ use Bitrix\Main\ErrorCollection;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
+Loc::loadMessages(__FILE__);
+
 class BelvebBookingRoomsComponent extends CBitrixComponent implements Controllerable, Errorable
 {
     private ErrorCollection $errors;
@@ -207,8 +209,6 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
 
     private function phrase(string $code): string
     {
-        Loc::loadMessages(__FILE__);
-
         return (string) Loc::getMessage($code);
     }
 }
