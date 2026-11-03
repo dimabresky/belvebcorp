@@ -17,6 +17,8 @@ use Bitrix\Main\ErrorCollection;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
+Loc::loadMessages(__FILE__);
+
 class BelvebBookingRoomsComponent extends CBitrixComponent implements Controllerable, Errorable
 {
     private ErrorCollection $errors;
@@ -87,38 +89,41 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
 
     public function executeComponent(): void
     {
-        if (!Loader::includeModule('belveb.booking')) {
-            Loc::loadMessages(__FILE__);
-            ShowError((string) Loc::getMessage('BELVEB_BOOKING_MODULE_MISSING'));
+        try {
+            if (!Loader::includeModule('belveb.booking')) {
+                Loc::loadMessages(__FILE__);
+                ShowError((string) Loc::getMessage('BELVEB_BOOKING_MODULE_MISSING'));
 
-            return;
+                return;
+            }
+
+            $catalog = $this->catalog();
+            $this->arResult = [
+                'page' => 'rooms',
+                'urls' => [
+                    'rooms' => '/booking/',
+                    'my' => '/booking/my/',
+                ],
+                'filter' => $catalog->defaultFilter()->view(),
+                'filterOptions' => [
+                    'floors' => $catalog->floors(),
+                    'types' => $catalog->typeOptions(),
+                    'dates' => $this->dateChoices($catalog),
+                    'participants' => [1, 2, 4, 6, 8, 10],
+                    'durations' => [30, 60, 90, 120],
+                ],
+                'rooms' => $this->roomRows(null),
+                'grid' => $catalog->defaultGrid(),
+                'clock' => [
+                    'date' => $catalog->clock()->date()->text(),
+                    'time' => $catalog->clock()->time()->text(),
+                ],
+                'signedParameters' => $this->getSignedParameters(),
+            ];
+            $this->includeComponentTemplate();
+        } catch (Throwable $ex) {
+            ShowError($ex->getMessage());
         }
-
-        $catalog = $this->catalog();
-        $this->arResult = [
-            'page' => 'rooms',
-            'urls' => [
-                'rooms' => '/booking/',
-                'my' => '/booking/my/',
-            ],
-            'assets' => $this->assets(),
-            'filter' => $catalog->defaultFilter()->view(),
-            'filterOptions' => [
-                'floors' => $catalog->floors(),
-                'types' => $catalog->typeOptions(),
-                'dates' => $this->dateChoices($catalog),
-                'participants' => [1, 2, 4, 6, 8, 10],
-                'durations' => [30, 60, 90, 120],
-            ],
-            'rooms' => $this->roomRows(null),
-            'grid' => $catalog->defaultGrid(),
-            'clock' => [
-                'date' => $catalog->clock()->date()->text(),
-                'time' => $catalog->clock()->time()->text(),
-            ],
-            'signedParameters' => $this->getSignedParameters(),
-        ];
-        $this->includeComponentTemplate();
     }
 
     private function filter(
@@ -146,13 +151,15 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         $catalog = $this->catalog();
         $rooms = [];
         foreach ($catalog->rooms() as $room) {
-            if ($filter instanceof RoomFilter && !$filter->matches($room, $catalog->timeline($room, $filter->date()))) {
+            if ($filter === null) {
+                $rooms[] = $room->view();
+                continue;
+            }
+            if (!$filter->matches($room, $catalog->timeline($room, $filter->date()))) {
                 continue;
             }
             $view = $room->view();
-            if ($filter instanceof RoomFilter) {
-                $view['IS_AVAILABLE'] = true;
-            }
+            $view['IS_AVAILABLE'] = true;
             $rooms[] = $view;
         }
 
@@ -173,25 +180,6 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         return $dates;
     }
 
-    /**
-     * @return array<string, string>
-     */
-    private function assets(): array
-    {
-        $base = rtrim($this->getPath(), '/') . '/templates/.default/images';
-
-        return [
-            'calendar' => $base . '/icon-calendar.svg',
-            'time' => $base . '/icon-time.svg',
-            'people' => $base . '/icon-people.svg',
-            'person' => $base . '/icon-person.svg',
-            'building' => $base . '/icon-building.svg',
-            'search' => $base . '/icon-search.svg',
-            'chevron' => $base . '/icon-chevron.svg',
-            'chevronSm' => $base . '/icon-chevron-sm.svg',
-        ];
-    }
-
     private function catalog(): IblockCatalog
     {
         if (!$this->catalog instanceof IblockCatalog) {
@@ -203,8 +191,6 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
 
     private function phrase(string $code): string
     {
-        Loc::loadMessages(__FILE__);
-
         return (string) Loc::getMessage($code);
     }
 }
