@@ -6,12 +6,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 return [
     'css' => [
-        './vendor/datepicker.min.css',
+        '/local/templates/belvebcorp/js/datepicker/datepicker.min.css',
         './src/datepicker.css',
     ],
     'js' => [
-        './vendor/datepicker-full.min.js',
-        './vendor/datepicker-ru.js',
+        '/local/templates/belvebcorp/js/datepicker/datepicker-full.min.js',
+        '/local/templates/belvebcorp/js/datepicker/datepicker-ru.js',
         './src/domain/values.js',
         './src/domain/people.js',
         './src/domain/schedule.js',
