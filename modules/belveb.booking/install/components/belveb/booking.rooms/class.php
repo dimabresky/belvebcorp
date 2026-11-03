@@ -87,38 +87,42 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
 
     public function executeComponent(): void
     {
-        if (!Loader::includeModule('belveb.booking')) {
-            Loc::loadMessages(__FILE__);
-            ShowError((string) Loc::getMessage('BELVEB_BOOKING_MODULE_MISSING'));
+        try {
+            if (!Loader::includeModule('belveb.booking')) {
+                Loc::loadMessages(__FILE__);
+                ShowError((string) Loc::getMessage('BELVEB_BOOKING_MODULE_MISSING'));
 
-            return;
+                return;
+            }
+
+            $catalog = $this->catalog();
+            $this->arResult = [
+                'page' => 'rooms',
+                'urls' => [
+                    'rooms' => '/booking/',
+                    'my' => '/booking/my/',
+                ],
+                'assets' => $this->assets(),
+                'filter' => $catalog->defaultFilter()->view(),
+                'filterOptions' => [
+                    'floors' => $catalog->floors(),
+                    'types' => $catalog->typeOptions(),
+                    'dates' => $this->dateChoices($catalog),
+                    'participants' => [1, 2, 4, 6, 8, 10],
+                    'durations' => [30, 60, 90, 120],
+                ],
+                'rooms' => $this->roomRows(null),
+                'grid' => $catalog->defaultGrid(),
+                'clock' => [
+                    'date' => $catalog->clock()->date()->text(),
+                    'time' => $catalog->clock()->time()->text(),
+                ],
+                'signedParameters' => $this->getSignedParameters(),
+            ];
+            $this->includeComponentTemplate();
+        } catch (Throwable) {
+            ShowError('Error!');
         }
-
-        $catalog = $this->catalog();
-        $this->arResult = [
-            'page' => 'rooms',
-            'urls' => [
-                'rooms' => '/booking/',
-                'my' => '/booking/my/',
-            ],
-            'assets' => $this->assets(),
-            'filter' => $catalog->defaultFilter()->view(),
-            'filterOptions' => [
-                'floors' => $catalog->floors(),
-                'types' => $catalog->typeOptions(),
-                'dates' => $this->dateChoices($catalog),
-                'participants' => [1, 2, 4, 6, 8, 10],
-                'durations' => [30, 60, 90, 120],
-            ],
-            'rooms' => $this->roomRows(null),
-            'grid' => $catalog->defaultGrid(),
-            'clock' => [
-                'date' => $catalog->clock()->date()->text(),
-                'time' => $catalog->clock()->time()->text(),
-            ],
-            'signedParameters' => $this->getSignedParameters(),
-        ];
-        $this->includeComponentTemplate();
     }
 
     private function filter(
