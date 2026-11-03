@@ -148,7 +148,7 @@ HL-блоки броней, серий и участников не исполь
 
 ## Установка и снятие
 
-`DoInstall()` регистрирует модуль, вызывает `installDB()`, затем копирует файлы. `DoUninstall()` сначала показывает `install/unstep1.php` с флажком «Сохранить данные».
+`DoInstall()` регистрирует модуль, вызывает `installDB()`, затем копирует файлы. `DoUninstall()` сначала показывает `install/unstep1.php` с флажком «Сохранить справочники».
 
 Порядок `installDB()`:
 
@@ -159,15 +159,15 @@ HL-блоки броней, серий и участников не исполь
 
 Повторный запуск не создаёт дубли: тип по `ID`, инфоблок по `CODE`, свойство по `CODE`, HL по `NAME`, поле по `FIELD_NAME`, запись справочника по `UF_XML_ID`.
 
-`unInstallDB()` без сохранения удаляет инфоблок броней, инфоблок комнат, тип и оба HL вместе с таблицами. С флажком сохранения таблицы не трогает. Код — `lib/Install/HighloadInstaller.php` и `lib/Install/IblockInstaller.php`. `install/index.php` только создаёт объекты и вызывает `install()` / `uninstall()`.
+`unInstallDB()` без сохранения удаляет оба HL вместе с таблицами. Инфоблоки, их тип и скопированные файлы остаются. Код — `lib/Install/HighloadInstaller.php`. `install/index.php` вызывает `uninstall()` только у справочников.
 
 Почта и агенты этим шагом не ставятся.
 
 ## Как код находит сущности
 
-ID на стендах разные, в константы и `.env` они не пишутся.
+ID инфоблоков на стендах разные и лежат в `local/.env`: `BELVEB_BOOKING_ROOMS_IBLOCK_ID`, `BELVEB_BOOKINGS_IBLOCK_ID`. Константы с теми же именами объявлены в `local/php_interface/include/constants.php`.
 
-- Инфоблок — `API_CODE` через `\Bitrix\Iblock\IblockTable`.
+- Инфоблок — эти константы, не поиск по `API_CODE`.
 - HL-блок — `NAME` через `HighloadBlockTable::getList`.
 
 Страницы и действия читают и пишут инфоблоки через `IblockCatalog`. Опции модуля и события `OnBookingAdd`, `OnBookingUpdate`, `OnBookingCancel` публикует тот же каталог.
