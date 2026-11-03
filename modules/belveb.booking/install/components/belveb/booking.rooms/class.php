@@ -120,8 +120,8 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
                 'signedParameters' => $this->getSignedParameters(),
             ];
             $this->includeComponentTemplate();
-        } catch (Throwable) {
-            ShowError('Error!');
+        } catch (Throwable $ex) {
+            ShowError($ex->getMessage());
         }
     }
 
