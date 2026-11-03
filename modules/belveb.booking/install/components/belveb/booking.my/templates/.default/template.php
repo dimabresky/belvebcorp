@@ -10,7 +10,7 @@ use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
 Extension::load('belveb.booking');
-include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/shared.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/shared.php';
 include __DIR__ . '/ui/my-bookings.php';
 ?>
 <template id="belveb-booking-my-root">

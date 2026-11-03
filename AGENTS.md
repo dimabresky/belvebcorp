@@ -56,7 +56,7 @@
 | Шаблон сайта | `local/templates/belvebcorp/` |
 | События, сервисы, агенты сайта | `local/php_interface/` |
 | Бизнес-логика бронирования | `local/php_interface/include/classes/Booking/` |
-| Разметка бронирования | `local/ui/` |
+| Разметка бронирования | `local/ui/booking/` |
 | Общие хелперы | `local/php_interface/include/classes/Utils.php` |
 | Глобальные функции | `local/php_interface/include/functions.php` |
 | Автозагрузка своих классов | `local/php_interface/include/include.php` |
