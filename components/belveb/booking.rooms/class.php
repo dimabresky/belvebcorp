@@ -151,13 +151,15 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         $catalog = $this->catalog();
         $rooms = [];
         foreach ($catalog->rooms() as $room) {
-            if ($filter instanceof RoomFilter && !$filter->matches($room, $catalog->timeline($room, $filter->date()))) {
+            if ($filter === null) {
+                $rooms[] = $room->view();
+                continue;
+            }
+            if (!$filter->matches($room, $catalog->timeline($room, $filter->date()))) {
                 continue;
             }
             $view = $room->view();
-            if ($filter instanceof RoomFilter) {
-                $view['IS_AVAILABLE'] = true;
-            }
+            $view['IS_AVAILABLE'] = true;
             $rooms[] = $view;
         }
 
