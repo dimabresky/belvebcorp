@@ -16,7 +16,7 @@ if (empty($arResult['found'])) {
 }
 
 Extension::load('belveb.booking');
-include $_SERVER['DOCUMENT_ROOT'] . '/local/modules/belveb.booking/ui/shared.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/shared.php';
 include __DIR__ . '/ui/room-detail.php';
 ?>
 <template id="belveb-booking-room-root">

@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 use Bitrix\Main\Localization\Loc;
 
 // Phrases live with the extension; this folder has no lang file of its own.
-Loc::loadMessages(__DIR__ . '/../install/js/belveb/booking/lang/ru/config.php');
+Loc::loadMessages($_SERVER['DOCUMENT_ROOT'] . '/local/modules/belveb.booking/install/js/belveb/booking/lang/ru/config.php');
 
 $datepicker = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/js/datepicker');
 ?>
