@@ -104,7 +104,6 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
                     'rooms' => '/booking/',
                     'my' => '/booking/my/',
                 ],
-                'assets' => $this->assets(),
                 'filter' => $catalog->defaultFilter()->view(),
                 'filterOptions' => [
                     'floors' => $catalog->floors(),
@@ -177,25 +176,6 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         }
 
         return $dates;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function assets(): array
-    {
-        $base = rtrim($this->getPath(), '/') . '/templates/.default/images';
-
-        return [
-            'calendar' => $base . '/icon-calendar.svg',
-            'time' => $base . '/icon-time.svg',
-            'people' => $base . '/icon-people.svg',
-            'person' => $base . '/icon-person.svg',
-            'building' => $base . '/icon-building.svg',
-            'search' => $base . '/icon-search.svg',
-            'chevron' => $base . '/icon-chevron.svg',
-            'chevronSm' => $base . '/icon-chevron-sm.svg',
-        ];
     }
 
     private function catalog(): IblockCatalog
