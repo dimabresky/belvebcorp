@@ -4,18 +4,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Bitrix\Main\Localization\Loc;
-
 class BelvebBookingComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
-        global $APPLICATION;
-
-        Loc::loadMessages(__FILE__);
-        $folder = $this->folder();
-        $APPLICATION->AddChainItem((string) Loc::getMessage('BELVEB_BOOKING_CHAIN'), $folder);
-
         [$page, $code] = $this->route();
         $this->arResult['PAGE'] = $page;
         $this->arResult['ROOM_CODE'] = $code;
