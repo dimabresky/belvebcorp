@@ -55,6 +55,8 @@
 |--------|------|
 | Шаблон сайта | `local/templates/belvebcorp/` |
 | События, сервисы, агенты сайта | `local/php_interface/` |
+| Бизнес-логика бронирования | `local/php_interface/include/classes/Booking/` |
+| Разметка бронирования | `local/ui/booking/` |
 | Общие хелперы | `local/php_interface/include/classes/Utils.php` |
 | Глобальные функции | `local/php_interface/include/functions.php` |
 | Автозагрузка своих классов | `local/php_interface/include/include.php` |
@@ -68,7 +70,7 @@
 
 Скрипт в `local/ajax/` до чтения запроса проверяет вход в Битрикс. Гость получает HTTP 403 и JSON `{"error":"forbidden"}`. Форму авторизации в этот ответ не отдавать: `AuthForm` не вызывать. Общая проверка — `Belveb\AjaxAccessEvents` на `OnProlog`, плюс явный вызов в файле эндпоинта. Метод POST проверяет сам эндпоинт. Признак `sessid` в HTML не класть: ядро может обновить сессию, а копия в разметке останется старой. Вход уже проверен отдельно.
 
-Класс вне модуля регистрируй в `Loader::registerAutoLoadClasses` внутри `include.php`. Каталог `php_interface` не является PSR-4-автозагрузкой.
+Класс вне модуля регистрируй в `Loader::registerAutoLoadClasses` внутри `include.php`. Каталог `php_interface` не является PSR-4-автозагрузкой. Класс бронирования лежит в `classes/Booking/`, namespace `Belveb\Booking`, и регистрируется там же отдельной строкой.
 
 При создании инфоблока режим просмотра разделов и элементов ставь совместный: `LIST_MODE` = `C`.
 

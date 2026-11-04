@@ -23,7 +23,7 @@ $arResult['assets'] = [
 ];
 
 Extension::load('belveb.booking');
-include $_SERVER['DOCUMENT_ROOT'] . '/local/modules/belveb.booking/ui/shared.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/shared.php';
 include __DIR__ . '/ui/rooms-list.php';
 ?>
 <template id="belveb-booking-rooms-root">
