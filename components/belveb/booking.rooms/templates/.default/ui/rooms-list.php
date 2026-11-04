@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 ?>
 <template id="belveb-booking-rooms-list">
 <div class="flex w-full flex-col">
-    <belveb-booking-tabs :page="payload.page" :urls="payload.urls"></belveb-booking-tabs>
+    <flutter-tabs :active="payload.page" :tabs="[{id: 'rooms', href: payload.urls.rooms, label: <?= \Bitrix\Main\Web\Json::encode((string) GetMessage('BELVEB_BOOKING_TAB_ROOMS')) ?>}, {id: 'my', href: payload.urls.my, label: <?= \Bitrix\Main\Web\Json::encode((string) GetMessage('BELVEB_BOOKING_TAB_MINE')) ?>}]"></flutter-tabs>
     <belveb-booking-search-bar
         :filter="filterView"
         :options="payload.filterOptions"
