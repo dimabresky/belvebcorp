@@ -31,7 +31,7 @@ final class Values
         }
 
         $value = trim($value);
-        if ($value === '' || str_contains($value, '..') || preg_match('#^/[A-Za-z0-9_./-]+$#', $value) !== 1) {
+        if ($value === '' || str_contains($value, '..') || preg_match('#^/(?!/)[A-Za-z0-9_./-]+$#', $value) !== 1) {
             return '';
         }
 
@@ -80,7 +80,7 @@ final class Values
         }
 
         $value = trim($value);
-        if (preg_match('~^https?://~i', $value) === 1 || preg_match('~^[#/][A-Za-z0-9_./?&=%-]*$~', $value) === 1) {
+        if (preg_match('~^https?://~i', $value) === 1 || preg_match('~^(#|/(?!/))[A-Za-z0-9_./?&=%-]*$~', $value) === 1) {
             return $value;
         }
 

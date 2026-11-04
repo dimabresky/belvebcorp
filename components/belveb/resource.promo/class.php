@@ -39,7 +39,7 @@ class BelvebResourcePromo extends CBitrixComponent
     private function asset(string $key): string
     {
         $value = trim((string) ($this->arParams[$key] ?? ''));
-        if ($value === '' || str_contains($value, '..') || preg_match('#^/[A-Za-z0-9_./-]+$#', $value) !== 1) {
+        if ($value === '' || str_contains($value, '..') || preg_match('#^/(?!/)[A-Za-z0-9_./-]+$#', $value) !== 1) {
             return '';
         }
 
@@ -49,7 +49,7 @@ class BelvebResourcePromo extends CBitrixComponent
     private function url(string $key): string
     {
         $value = trim((string) ($this->arParams[$key] ?? ''));
-        if (preg_match('~^https?://~i', $value) === 1 || preg_match('~^[#/][A-Za-z0-9_./?&=%-]*$~', $value) === 1) {
+        if (preg_match('~^https?://~i', $value) === 1 || preg_match('~^(#|/(?!/))[A-Za-z0-9_./?&=%-]*$~', $value) === 1) {
             return $value;
         }
 

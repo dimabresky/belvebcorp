@@ -5,6 +5,14 @@ require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_admin_j
 
 IncludeModuleLangFile(__FILE__);
 
+global $APPLICATION, $USER;
+$canEdit = is_object($USER)
+    && $USER->IsAuthorized()
+    && ($USER->CanDoOperation('edit_php') || $USER->CanDoOperation('fileman_edit_existent_files'));
+if (!$canEdit) {
+    $APPLICATION->AuthForm('');
+}
+
 if (!check_bitrix_sessid()) {
     echo GetMessage('BELVEB_LANDING_SESSION');
     require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/epilog_admin_js.php';

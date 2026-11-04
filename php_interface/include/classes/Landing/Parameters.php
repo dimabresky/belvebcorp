@@ -10,6 +10,8 @@ final class Parameters
      */
     public static function template(array $schema): array
     {
+        \Bitrix\Main\Localization\Loc::loadMessages(__FILE__);
+
         $packed = base64_encode(json_encode(
             ['data' => $schema],
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR

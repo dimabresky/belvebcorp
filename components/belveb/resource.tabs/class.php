@@ -8,12 +8,14 @@ class BelvebResourceTabs extends CBitrixComponent
 {
     private const LIMIT = 30;
 
-    public function executeComponent(): void
+    public function executeComponent(): array
     {
         $this->arResult = [
             'TABS' => $this->tabs(),
         ];
         $this->includeComponentTemplate();
+
+        return $this->arResult;
     }
 
     /**
