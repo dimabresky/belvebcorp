@@ -41,21 +41,45 @@ $APPLICATION->AddChainItem((string) GetMessage('BELVEB_EVEREST_PAGE_TITLE'));
     );
     ?>
     <?php
-    $APPLICATION->IncludeComponent(
-        'belveb:resource.tabs',
-        '',
-        [
-            'TABS_DIR' => $_SERVER['DOCUMENT_ROOT'] . '/resources/everest/tabs',
-            'TAB_NAME' => [
-                'О марафоне',
-                'Программа недель',
-                'Условия и документы',
-                'FAQ',
-            ],
-        ],
-        false
-    );
+    // Tab files are included here, not inside the component template.
+    // A component drawn inside another component loses its own edit border.
     ?>
+    <div data-resource-tabs>
+        <?php
+        $everestTabs = $APPLICATION->IncludeComponent(
+            'belveb:resource.tabs',
+            '',
+            [
+                'TABS_DIR' => $_SERVER['DOCUMENT_ROOT'] . '/resources/everest/tabs',
+                'TAB_NAME' => [
+                    'О марафоне',
+                    'Программа недель',
+                    'Условия и документы',
+                    'FAQ',
+                ],
+                'INCLUDE_PANELS' => 'N',
+            ],
+            false,
+            [],
+            true
+        );
+        $everestPanels = is_array($everestTabs['TABS'] ?? null) ? $everestTabs['TABS'] : [];
+        foreach ($everestPanels as $everestIndex => $everestTab) {
+            if (!is_array($everestTab) || !class_exists('BelvebResourceTabs')) {
+                continue;
+            }
+            $everestFile = BelvebResourceTabs::panelFile((string) ($everestTab['PATH'] ?? ''));
+            if ($everestFile === null) {
+                continue;
+            }
+            ?>
+            <div role="tabpanel" data-resource-panel="<?= (int) $everestIndex ?>"<?= (int) $everestIndex === 0 ? '' : ' class="hidden"' ?>>
+                <?php include $everestFile; ?>
+            </div>
+            <?php
+        }
+        ?>
+    </div>
     <?php
     $APPLICATION->IncludeComponent(
         'belveb:resource.promo',
