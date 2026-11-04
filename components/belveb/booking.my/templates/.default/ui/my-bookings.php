@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 ?>
 <template id="belveb-booking-my-bookings">
 <div class="flex w-full flex-col">
-    <belveb-booking-tabs :page="payload.page" :urls="payload.urls"></belveb-booking-tabs>
+    <flutter-tabs :active="payload.page" :tabs="[{id: 'rooms', href: payload.urls.rooms, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_ROOMS')) ?>'}, {id: 'my', href: payload.urls.my, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_MINE')) ?>'}]"></flutter-tabs>
     <belveb-booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" :grid="payload.grid" :clock="payload.clock" @date="(date) => replaceFilter(filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)))" @range="onRange" @participants="(count) => replaceFilter(filter.withParticipants(count))"></belveb-booking-search-bar>
     <belveb-booking-filter-chips :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @floor="(floor) => replaceFilter(filter.withFloor(floor))" @type="(type) => replaceFilter(filter.withType(type))" @reset="filter = model.filter"></belveb-booking-filter-chips>
     <ul class="mt-12 flex flex-col gap-[25px]">

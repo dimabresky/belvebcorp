@@ -74,33 +74,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-meta-item', {
     template: '#belveb-booking-meta-item',
 });
 </script>
-<template id="belveb-booking-tabs">
-<div class="inline-flex items-end gap-[46px] border-b border-border" role="tablist">
-    <a
-        class="-mb-px min-w-[302px] border-b-[3px] pb-0 text-center text-[30px] font-bold leading-[43px]"
-        :class="page === 'rooms' ? 'border-primary text-foreground' : 'border-transparent pb-[3px] text-muted'"
-        :href="urls.rooms"
-        role="tab"
-        :aria-selected="page === 'rooms' ? 'true' : 'false'"
-    ><?= GetMessage('BELVEB_BOOKING_TAB_ROOMS') ?></a>
-    <a
-        class="text-[30px] font-bold leading-[43px]"
-        :class="page === 'my' ? '-mb-px border-b-[3px] border-primary text-foreground' : 'pb-[3px] text-muted'"
-        :href="urls.my"
-        role="tab"
-        :aria-selected="page === 'my' ? 'true' : 'false'"
-    ><?= GetMessage('BELVEB_BOOKING_TAB_MINE') ?></a>
-</div>
-</template>
-<script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-tabs', {
-    props: {
-        page: {type: String, required: true},
-        urls: {type: Object, required: true},
-    },
-    template: '#belveb-booking-tabs',
-});
-</script>
 <template id="belveb-booking-info-banner">
 <p class="rounded-[15px] bg-tint px-4 py-3 text-[15px] font-medium leading-[22px] text-heading">{{ text }}</p>
 </template>
