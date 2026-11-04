@@ -45,17 +45,24 @@ if ($slides === []) {
 <section class="swiper hero-swiper" aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_HOME_HERO_LABEL')) ?>">
     <div class="swiper-wrapper">
         <?php foreach ($slides as $slide) { ?>
+            <?php
+            $slideClass = 'swiper-slide';
+            if ($slide['video'] !== '') {
+                $slideClass .= ' hero-slide-video';
+            }
+            ?>
             <?php if ($slide['href'] !== '') { ?>
-                <a class="swiper-slide" href="<?= htmlspecialcharsbx($slide['href']) ?>">
+                <a class="<?= $slideClass ?>" href="<?= htmlspecialcharsbx($slide['href']) ?>">
             <?php } else { ?>
-                <div class="swiper-slide">
+                <div class="<?= $slideClass ?>">
             <?php } ?>
                     <?php if ($slide['video'] !== '') { ?>
                         <video src="<?= htmlspecialcharsbx($slide['video']) ?>" autoplay muted loop playsinline></video>
+                        <span class="hero-video-loader" aria-hidden="true"></span>
                     <?php } else { ?>
                         <img src="<?= htmlspecialcharsbx($slide['src']) ?>" alt="">
                     <?php } ?>
-                    <?php if ($slide['title'] !== '' || $slide['detail'] !== '') { ?>
+                    <?php if ($slide['video'] === '' && ($slide['title'] !== '' || $slide['detail'] !== '')) { ?>
                         <div class="hero-copy">
                             <?php if ($slide['title'] !== '') { ?>
                                 <p class="hero-title whitespace-pre-line"><?= htmlspecialcharsbx($slide['title']) ?></p>
