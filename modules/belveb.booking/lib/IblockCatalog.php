@@ -19,7 +19,6 @@ use Belveb\Booking\Domain\Timeline;
 use Belveb\Booking\Domain\TimeRange;
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Iblock\Iblock;
-use Bitrix\Iblock\IblockTable;
 use Bitrix\Iblock\ORM\ValueStorage;
 use Bitrix\Iblock\PropertyEnumerationTable;
 use Bitrix\Main\Config\Option;
@@ -949,17 +948,13 @@ final class IblockCatalog
 
     private function iblockId(string $apiCode): int
     {
-        if (!Loader::includeModule('iblock')) {
-            return 0;
-        }
+        $name = match ($apiCode) {
+            'bookingRooms' => 'BELVEB_BOOKING_ROOMS_IBLOCK_ID',
+            'bookings' => 'BELVEB_BOOKINGS_IBLOCK_ID',
+            default => '',
+        };
 
-        $row = IblockTable::getList([
-            'filter' => ['=API_CODE' => $apiCode],
-            'select' => ['ID'],
-            'limit' => 1,
-        ])->fetch();
-
-        return is_array($row) ? (int) $row['ID'] : 0;
+        return ($name !== '' && defined($name)) ? (int) constant($name) : 0;
     }
 
     private function optionTime(string $name, string $fallback): string

@@ -108,7 +108,6 @@ class belveb_booking extends CModule
         $keepData = is_array($arParams) && !empty($arParams['savedata']);
 
         try {
-            (new IblockInstaller())->uninstall($keepData);
             (new HighloadInstaller())->uninstall($keepData);
         } catch (\Throwable $exception) {
             global $APPLICATION;
@@ -166,16 +165,6 @@ class belveb_booking extends CModule
 
     public function unInstallFiles(): bool
     {
-        DeleteDirFilesEx('/local/components/belveb/booking');
-        DeleteDirFilesEx('/local/components/belveb/booking.rooms');
-        DeleteDirFilesEx('/local/components/belveb/booking.my');
-        DeleteDirFilesEx('/local/components/belveb/booking.room');
-        DeleteDirFilesEx('/local/js/belveb/booking');
-        if (class_exists(\Bitrix\Main\UrlRewriter::class)) {
-            \Bitrix\Main\UrlRewriter::delete(SITE_ID, ['ID' => 'belveb:booking']);
-        }
-        DeleteDirFiles(__DIR__ . '/public', $_SERVER['DOCUMENT_ROOT']);
-
         return true;
     }
 }

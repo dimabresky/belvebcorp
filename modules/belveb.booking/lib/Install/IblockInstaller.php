@@ -25,17 +25,6 @@ final class IblockInstaller
         $this->installBookings($roomsId);
     }
 
-    public function uninstall(bool $keepData): void
-    {
-        if ($keepData || !Loader::includeModule('iblock')) {
-            return;
-        }
-
-        $this->deleteIblock('belveb_bookings');
-        $this->deleteIblock('belveb_booking_rooms');
-        $this->deleteType();
-    }
-
     private function installType(): void
     {
         $found = \CIBlockType::GetByID(self::TYPE_ID)->Fetch();
@@ -189,34 +178,6 @@ final class IblockInstaller
         $id = $property->Add($fields);
         if (!$id) {
             throw new RuntimeException($fields['CODE'] . ' was not created. ' . $property->LAST_ERROR);
-        }
-    }
-
-    private function deleteIblock(string $code): void
-    {
-        $found = \CIBlock::GetList([], [
-            'TYPE' => self::TYPE_ID,
-            'CODE' => $code,
-            'CHECK_PERMISSIONS' => 'N',
-        ])->Fetch();
-        if (!is_array($found)) {
-            return;
-        }
-
-        if (!\CIBlock::Delete((int) $found['ID'])) {
-            throw new RuntimeException($code . ' was not deleted');
-        }
-    }
-
-    private function deleteType(): void
-    {
-        $found = \CIBlockType::GetByID(self::TYPE_ID)->Fetch();
-        if (!is_array($found)) {
-            return;
-        }
-
-        if (!\CIBlockType::Delete(self::TYPE_ID)) {
-            throw new RuntimeException('Iblock type was not deleted');
         }
     }
 

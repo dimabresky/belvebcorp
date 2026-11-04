@@ -55,11 +55,13 @@
 |--------|------|
 | Шаблон сайта | `local/templates/belvebcorp/` |
 | События, сервисы, агенты сайта | `local/php_interface/` |
+| Бизнес-логика бронирования | `local/php_interface/include/classes/Booking/` |
+| Разметка бронирования | `local/ui/booking/` |
 | Общие хелперы | `local/php_interface/include/classes/Utils.php` |
 | Глобальные функции | `local/php_interface/include/functions.php` |
 | Автозагрузка своих классов | `local/php_interface/include/include.php` |
 | Константы проекта | `local/php_interface/include/constants.php` |
-| Значения окружения | `.env` в корне сайта |
+| Значения окружения | `local/.env` |
 | Регистрация событий | `local/php_interface/include/events.php` |
 | Разовые скрипты, миграции, ручной запуск агентов | `local/tools/` |
 | Точечные AJAX-эндпоинты | `local/ajax/` |
@@ -68,7 +70,7 @@
 
 Скрипт в `local/ajax/` до чтения запроса проверяет вход в Битрикс. Гость получает HTTP 403 и JSON `{"error":"forbidden"}`. Форму авторизации в этот ответ не отдавать: `AuthForm` не вызывать. Общая проверка — `Belveb\AjaxAccessEvents` на `OnProlog`, плюс явный вызов в файле эндпоинта. Метод POST проверяет сам эндпоинт. Признак `sessid` в HTML не класть: ядро может обновить сессию, а копия в разметке останется старой. Вход уже проверен отдельно.
 
-Класс вне модуля регистрируй в `Loader::registerAutoLoadClasses` внутри `include.php`. Каталог `php_interface` не является PSR-4-автозагрузкой.
+Класс вне модуля регистрируй в `Loader::registerAutoLoadClasses` внутри `include.php`. Каталог `php_interface` не является PSR-4-автозагрузкой. Класс бронирования лежит в `classes/Booking/`, namespace `Belveb\Booking`, и регистрируется там же отдельной строкой.
 
 При создании инфоблока режим просмотра разделов и элементов ставь совместный: `LIST_MODE` = `C`.
 
@@ -107,7 +109,7 @@
 
 ## Константы
 
-Константы проекта определяются в `local/php_interface/include/constants.php`. Значение константы берётся из переменной файла `.env` в корне сайта. `belvebEnv()` в `functions.php` — единственное место разбора `.env`: она возвращает сырую строку или пустую строку, если переменной нет. `constants.php` только вызывает `define()`.
+Константы проекта определяются в `local/php_interface/include/constants.php`. Значение константы берётся из переменной файла `local/.env`. `belvebEnv()` в `functions.php` — единственное место разбора `.env`: она возвращает сырую строку или пустую строку, если переменной нет. `constants.php` только вызывает `define()`.
 
 ```php
 define('BELVEB_CATALOG_IBLOCK_ID', belvebEnv('BELVEB_CATALOG_IBLOCK_ID'));
@@ -182,6 +184,10 @@ local/modules/<vendor>.<name>/
 ## Компоненты и Vue
 
 Интерфейс — Vue из ядра Bitrix (`ui.vue3`, BitrixVue). Отдельная сборка Vue не используется. Как устроено ядро: [Vue.js и Bitrix Framework](https://dev.1c-bitrix.ru/learning/course/index.php?COURSE_ID=176&INDEX=Y).
+
+### Имя класса
+
+Класс в `class.php` наследует `CBitrixComponent`. Имя заканчивается на `Component`: `BelvebBookingComponent`, `BelvebBookingRoomsComponent`. Вызов остаётся `belveb:booking`: ядро само находит класс в `class.php`. То же имя — в копии компонента внутри `install/` модуля.
 
 ### Подключение
 

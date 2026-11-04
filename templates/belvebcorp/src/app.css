@@ -481,7 +481,8 @@
     color: var(--color-surface);
   }
 
-  .hero-swiper .swiper-slide > img {
+  .hero-swiper .swiper-slide > img,
+  .hero-swiper .swiper-slide > video {
     position: absolute;
     inset: 0;
     width: 100%;

@@ -8,7 +8,7 @@ use Belveb\Booking\View\ScreenData;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
-class BelvebBookingRoom extends CBitrixComponent
+class BelvebBookingRoomComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
@@ -29,12 +29,6 @@ class BelvebBookingRoom extends CBitrixComponent
         }
 
         $this->arResult = $state;
-        $this->arResult['ROOM'] = $state['room'];
-        $this->arResult['DAY'] = $state['day'];
-        $this->arResult['DAYS'] = $state['days'];
-        $this->arResult['TIMELINE'] = $state['timeline'];
-        $this->arResult['DAY_BOOKINGS'] = $state['dayBookings'];
-        $this->arResult['GRID'] = $state['grid'];
         $this->includeComponentTemplate();
     }
 }
