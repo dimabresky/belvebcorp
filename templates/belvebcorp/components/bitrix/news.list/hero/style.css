@@ -1,0 +1,26 @@
+.hero-slide-video {
+  background-color: var(--color-header);
+}
+
+.hero-video-loader {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 36px;
+  height: 36px;
+  margin: auto;
+  border: 3px solid rgb(91 120 251 / 35%);
+  border-top-color: var(--color-accent);
+  border-radius: 9999px;
+  animation: hero-video-spin 0.8s linear infinite;
+}
+
+.hero-slide-video.is-ready .hero-video-loader {
+  display: none;
+}
+
+@keyframes hero-video-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
