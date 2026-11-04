@@ -1,0 +1,294 @@
+.belveb-steps {
+    --belveb-steps-gap: 75px;
+    --belveb-steps-circle: 75px;
+    --belveb-steps-gradient: linear-gradient(180deg, #7B13FF 0%, #5DD5FF 100%);
+    --belveb-steps-gradient-text: linear-gradient(141deg, #7B13FF 13.38%, #5CDCFF 96.85%);
+    --belveb-steps-gradient-border: linear-gradient(149deg, #7B13FF 19.28%, #5CDCFF 119.47%);
+    --belveb-steps-line: #7B13FF;
+    display: flex;
+    flex-direction: column;
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+
+.belveb-steps.is-radial {
+    --belveb-steps-gradient: radial-gradient(circle, #7B13FF 0%, #5DD5FF 100%);
+}
+
+.belveb-steps-title {
+    margin: 0 0 15px;
+    color: #141516;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.belveb-steps-subtitle {
+    margin-top: 25px;
+    color: rgba(11, 11, 11, 0.7);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.2px;
+}
+
+.belveb-steps-subtitle p {
+    margin: 0;
+}
+
+.belveb-steps-items {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--belveb-steps-gap);
+    margin-top: 30px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.belveb-steps-items::-webkit-scrollbar {
+    display: none;
+}
+
+.belveb-steps-item {
+    position: relative;
+    display: flex;
+    flex: 0 0 calc((100% - var(--belveb-steps-gap) * 2) / 3);
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    min-width: 333px;
+}
+
+.belveb-steps-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--belveb-steps-circle) / 2);
+    left: var(--belveb-steps-circle);
+    width: calc(100% - var(--belveb-steps-circle) + var(--belveb-steps-gap));
+    height: 1.5px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    background-image: repeating-linear-gradient(90deg, var(--belveb-steps-line) 0 7px, transparent 7px 13px);
+    background-size: 13px 100%;
+    background-repeat: repeat-x;
+    -webkit-mask-image: var(--belveb-steps-gradient-border);
+    mask-image: var(--belveb-steps-gradient-border);
+    transition: height 0.3s, background-image 0.3s;
+    animation: belveb-steps-dash 0.7s linear infinite;
+}
+
+.belveb-steps-item.is-active:not(:last-child)::after {
+    height: 2px;
+    background-image: repeating-linear-gradient(90deg, var(--belveb-steps-line) 0 7px, transparent 0 0);
+    background-size: 100% 100%;
+    animation: none;
+}
+
+@keyframes belveb-steps-dash {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 13px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-steps-item:not(:last-child)::after {
+        animation: none;
+    }
+}
+
+.belveb-steps-number {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--belveb-steps-circle);
+    height: var(--belveb-steps-circle);
+    flex-shrink: 0;
+    border-radius: 91px;
+    background: transparent;
+    transition: background 0.3s;
+}
+
+.belveb-steps-number::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--belveb-steps-gradient-border);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.belveb-steps-number span {
+    position: relative;
+    z-index: 1;
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.256px;
+    background: var(--belveb-steps-gradient-text);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background 0.3s, color 0.3s, -webkit-text-fill-color 0.3s;
+}
+
+.belveb-steps-item.is-active .belveb-steps-number {
+    background: var(--belveb-steps-gradient);
+}
+
+.belveb-steps-item.is-active .belveb-steps-number::before {
+    opacity: 0;
+}
+
+.belveb-steps-item.is-active .belveb-steps-number span {
+    background: none;
+    -webkit-text-fill-color: #fff;
+    color: #fff;
+}
+
+.belveb-steps-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 21px;
+    padding-right: 10px;
+}
+
+.belveb-steps-name {
+    color: #000;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.054;
+    letter-spacing: -0.504px;
+}
+
+.belveb-steps-note {
+    margin: 0;
+    color: rgba(11, 13, 19, 0.7);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.504px;
+}
+
+.belveb-steps-items.is-scroll {
+    cursor: grab;
+    user-select: none;
+}
+
+.belveb-steps-items.is-scroll:active {
+    cursor: grabbing;
+}
+
+.belveb-steps-desc {
+    max-width: 667px;
+    margin-top: 36px;
+    color: #77797f;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.286;
+    letter-spacing: -0.112px;
+}
+
+.belveb-steps-desc p {
+    margin: 0;
+}
+
+.belveb-steps-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 36px;
+}
+
+.belveb-steps-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 24px;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    background: #fff;
+    color: #141516;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.belveb-steps-btn.is-black {
+    border-color: #141516;
+    background: #141516;
+    color: #fff;
+}
+
+@media screen and (max-width: 768px) {
+    .belveb-steps {
+        --belveb-steps-gap: 28px;
+        --belveb-steps-circle: 67px;
+        padding-bottom: 40px;
+    }
+
+    .belveb-steps-title {
+        font-size: 25px;
+        line-height: 1.054;
+        letter-spacing: -0.42px;
+    }
+
+    .belveb-steps-subtitle {
+        margin-top: 13px;
+        font-size: 15px;
+        letter-spacing: -0.252px;
+    }
+
+    .belveb-steps-items {
+        margin-top: 22px;
+    }
+
+    .belveb-steps-item {
+        flex-basis: 264px;
+        min-width: 264px;
+    }
+
+    .belveb-steps-number span {
+        font-size: 28px;
+        letter-spacing: -0.224px;
+    }
+
+    .belveb-steps-body {
+        margin-top: 26px;
+    }
+
+    .belveb-steps-note {
+        font-size: 15px;
+    }
+
+    .belveb-steps-desc {
+        max-width: 100%;
+        margin-top: 20px;
+        font-size: 11px;
+        line-height: 1.27;
+        letter-spacing: -0.088px;
+    }
+
+    .belveb-steps-actions {
+        gap: 10px;
+        margin-top: 20px;
+    }
+}

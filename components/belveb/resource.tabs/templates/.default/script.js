@@ -26,6 +26,17 @@
                     show(button.getAttribute('data-resource-tab'));
                 });
             });
+            root.querySelectorAll('a[href^="#resource-tab-"]').forEach(function (link) {
+                link.addEventListener('click', function (event) {
+                    var match = (link.getAttribute('href') || '').match(/^#resource-tab-(\d+)$/);
+                    if (!match || !root.querySelector('[data-resource-tab="' + match[1] + '"]')) {
+                        return;
+                    }
+                    event.preventDefault();
+                    show(match[1]);
+                    root.scrollIntoView({ block: 'start' });
+                });
+            });
         });
     });
 }());

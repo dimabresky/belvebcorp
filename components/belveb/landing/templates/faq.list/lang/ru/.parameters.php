@@ -1,0 +1,6 @@
+<?php
+
+$MESS['BELVEB_LANDING_FAQ_NAME'] = 'Вопросы и ответы';
+$MESS['BELVEB_LANDING_FAQ_ITEMS'] = 'Вопросы';
+$MESS['BELVEB_LANDING_FAQ_QUESTION'] = 'Вопрос';
+$MESS['BELVEB_LANDING_FAQ_ANSWER'] = 'Ответ';
