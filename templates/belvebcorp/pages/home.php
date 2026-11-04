@@ -209,7 +209,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                 <?php } ?>
             </div>
         </div>
-        <div class="flex w-full shrink-0 flex-col border-t border-[var(--color-border-soft)] pt-5 xl:w-[260px] xl:border-t-0 xl:border-l xl:pt-0">
+        <div class="flex w-full shrink-0 flex-col border-t border-[var(--color-border-soft)] pt-5 xl:w-[285px] xl:border-t-0 xl:border-l xl:pt-0 xl:pl-[25px]">
             <h3 class="text-[30px] font-bold leading-[32px] tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HOME_NEWS_POPULAR') ?></h3>
             <div class="mt-[15px] flex flex-col gap-[15px]">
                 <?php foreach ($popularNews as $item) { ?>
