@@ -13,7 +13,9 @@ foreach (is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [] as $item
     }
     $picture = $item['DETAIL_PICTURE'] ?? null;
     $src = is_array($picture) ? trim((string) ($picture['SRC'] ?? '')) : '';
-    if ($src === '') {
+    $videoId = (int) ($item['PROPERTIES']['VIDEO']['VALUE'] ?? 0);
+    $video = $videoId > 0 ? trim((string) \CFile::GetPath($videoId)) : '';
+    if ($video === '' && $src === '') {
         continue;
     }
     $title = trim((string) ($item['~NAME'] ?? $item['NAME'] ?? ''));
@@ -30,6 +32,7 @@ foreach (is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [] as $item
     }
     $slides[] = [
         'src' => $src,
+        'video' => $video,
         'title' => $title,
         'detail' => $detail,
         'href' => $href,
@@ -47,7 +50,11 @@ if ($slides === []) {
             <?php } else { ?>
                 <div class="swiper-slide">
             <?php } ?>
-                    <img src="<?= htmlspecialcharsbx($slide['src']) ?>" alt="">
+                    <?php if ($slide['video'] !== '') { ?>
+                        <video src="<?= htmlspecialcharsbx($slide['video']) ?>" autoplay muted loop playsinline></video>
+                    <?php } else { ?>
+                        <img src="<?= htmlspecialcharsbx($slide['src']) ?>" alt="">
+                    <?php } ?>
                     <?php if ($slide['title'] !== '' || $slide['detail'] !== '') { ?>
                         <div class="hero-copy">
                             <?php if ($slide['title'] !== '') { ?>
