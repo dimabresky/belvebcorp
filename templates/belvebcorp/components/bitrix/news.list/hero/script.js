@@ -8,7 +8,7 @@
             var ready = function () {
                 slide.classList.add('is-ready');
             };
-            if (video.readyState >= 3) {
+            if (video.readyState >= 3 || video.error) {
                 ready();
                 return;
             }
