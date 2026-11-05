@@ -127,7 +127,7 @@ $dishes = [
             <img src="<?= belvebTemplateImage('icon-bell.svg') ?>" width="13.4998" height="14.8333" alt="">
             <span class="badge absolute top-[-1.5px] left-[26px]">4</span>
         </button>
-        <a class="header-profile relative inline-block shrink-0" href="#" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
+        <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
             <span class="avatar-md relative block overflow-hidden">
                 <img class="avatar-md" src="<?= belvebTemplateImage('avatar.png') ?>" width="40" height="40" alt="">
                 <img

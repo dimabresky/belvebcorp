@@ -402,6 +402,10 @@
     border-radius: var(--radius-sm);
   }
 
+  .profile-cover {
+    object-position: center 28%;
+  }
+
   .avatar-sm,
   .avatar-md,
   .avatar-lg {
