@@ -13,7 +13,7 @@ use Bitrix\Main\Localization\Loc;
 
 Loc::loadMessages(__FILE__);
 
-class BelvebBookingRoomsComponent extends CBitrixComponent implements Controllerable, Errorable
+class BookingRoomsComponent extends CBitrixComponent implements Controllerable, Errorable
 {
     private ErrorCollection $errors;
 
@@ -82,12 +82,12 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
     {
         try {
             $page = RoomListService::collect(
-                $this->query('date'),
-                $this->query('timeFrom'),
-                $this->query('timeTo'),
+                (string) $this->request['date'],
+                (string) $this->request['timeFrom'],
+                (string) $this->request['timeTo'],
                 $this->participants(),
-                $this->query('floor'),
-                $this->query('type'),
+                (string) $this->request['floor'],
+                (string) $this->request['type'],
             );
             $page['page'] = 'rooms';
             $page['urls'] = [
@@ -104,17 +104,10 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         }
     }
 
-    private function query(string $name): string
-    {
-        $value = $_GET[$name] ?? '';
-
-        return is_string($value) ? $value : '';
-    }
-
     private function participants(): int
     {
-        $value = $_GET['participants'] ?? '';
-        if ($value === '' || $value === null) {
+        $value = $this->request['participants'];
+        if ($value === null || $value === '') {
             return 0;
         }
         if (is_int($value) && $value > 0) {
