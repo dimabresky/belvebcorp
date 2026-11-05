@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<template id="belveb-booking-time-picker">
+<template id="booking-time-picker">
 <div class="w-full min-w-0 rounded-[16px] bg-white p-5 shadow">
     <div class="flex items-center justify-between">
         <h2 class="text-[25pt] font-bold text-foreground"><?= GetMessage('BELVEB_BOOKING_PICK_TIME') ?></h2>
@@ -101,7 +101,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-picker', {
+BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
     props: {
         clock: {type: Object, required: true},
         selected: {type: String, required: true},
@@ -311,10 +311,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-picker', {
             this.dragFrom = '';
         },
     },
-    template: '#belveb-booking-time-picker',
+    template: '#booking-time-picker',
 });
 </script>
-<template id="belveb-booking-day-table">
+<template id="booking-day-table">
 <section class="mt-12">
     <h2 class="text-[25pt] font-bold leading-[43px] text-foreground">{{ dayTitle }}</h2>
     <table class="mt-6 w-full text-left text-[15px]">
@@ -343,7 +343,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-time-picker', {
 </section>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-day-table', {
+BX.Vue3.BitrixVue.mutableComponent('booking-day-table', {
     props: {
         rows: {type: Array, required: true},
         dateLabel: {type: String, required: true},
@@ -353,6 +353,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-day-table', {
             return BX.message('BELVEB_BOOKING_DAY_TITLE').replace('#DATE#', this.dateLabel);
         },
     },
-    template: '#belveb-booking-day-table',
+    template: '#booking-day-table',
 });
 </script>

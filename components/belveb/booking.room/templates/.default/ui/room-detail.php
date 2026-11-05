@@ -4,11 +4,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<template id="belveb-booking-room-detail">
+<template id="booking-room-detail">
 <div v-if="payload.found" class="flex w-full flex-col">
-    <belveb-booking-room-card :room="room.view()" variant="detail" :assets="payload.assets" :available="available" @book="scrollToTime"></belveb-booking-room-card>
+    <booking-room-card :room="room.view()" variant="detail" :assets="payload.assets" :available="available" @book="scrollToTime"></booking-room-card>
     <section ref="time" class="mt-12">
-        <belveb-booking-time-picker
+        <booking-time-picker
             :clock="payload.clock"
             :selected="day.text()"
             :horizon-days="payload.rules.horizonDays"
@@ -25,10 +25,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             @select="onSelect"
             @duration="onDuration"
             @submit="openConfirm"
-        ></belveb-booking-time-picker>
+        ></booking-time-picker>
     </section>
-    <belveb-booking-day-table :rows="rows" :date-label="day.text()" @cancel="cancel"></belveb-booking-day-table>
-    <belveb-booking-modal
+    <booking-day-table :rows="rows" :date-label="day.text()" @cancel="cancel"></booking-day-table>
+    <booking-modal
         v-if="modal"
         mode="confirm"
         :draft="modalView"
@@ -45,12 +45,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @from="onFrom"
         @to="onTo"
         @submit="submit"
-    ></belveb-booking-modal>
-    <belveb-booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></belveb-booking-toast>
+    ></booking-modal>
+    <booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></booking-toast>
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
+BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
     props: {
         payload: {type: Object, required: true},
     },
@@ -266,6 +266,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-detail', {
             this.modal = this.modal.withRange(next);
         },
     },
-    template: '#belveb-booking-room-detail',
+    template: '#booking-room-detail',
 });
 </script>

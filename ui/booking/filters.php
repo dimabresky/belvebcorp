@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<template id="belveb-booking-search-bar">
+<template id="booking-search-bar">
 <div class="card mt-[43px] flex min-h-20 items-center justify-between border-border px-5 shadow-[0_4px_9px_rgba(154,154,154,0.12)]">
     <div class="flex items-center gap-5">
         <div class="belveb-booking-date relative flex items-center gap-[25px]">
@@ -94,7 +94,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
+BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
     props: {
         filter: {type: Object, required: true},
         options: {type: Object, required: true},
@@ -254,10 +254,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
             this.emitFit(this.filter.timeFrom, this.hhmm(this.total(this.filter.timeFrom) + minutes));
         },
     },
-    template: '#belveb-booking-search-bar',
+    template: '#booking-search-bar',
 });
 </script>
-<template id="belveb-booking-filter-chips">
+<template id="booking-filter-chips">
 <div class="mt-[27px] flex items-center justify-between gap-5">
     <div class="flex items-center gap-5">
         <div class="relative">
@@ -289,7 +289,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-search-bar', {
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-filter-chips', {
+BX.Vue3.BitrixVue.mutableComponent('booking-filter-chips', {
     props: {
         filter: {type: Object, required: true},
         options: {type: Object, required: true},
@@ -316,6 +316,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-filter-chips', {
             return BX.message('BELVEB_BOOKING_FLOOR_LABEL').replace('#FLOOR#', floor);
         },
     },
-    template: '#belveb-booking-filter-chips',
+    template: '#booking-filter-chips',
 });
 </script>

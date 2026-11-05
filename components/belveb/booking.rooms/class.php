@@ -66,7 +66,7 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         try {
             $page = RoomListService::collect($date, $timeFrom, $timeTo, $participants, $floor, $type);
         } catch (InvalidArgumentException) {
-            $this->errors->setError(new Error($this->phrase('BELVEB_BOOKING_INVALID_VALUE'), 'INVALID_VALUE'));
+            $this->errors->setError(new Error((string) Loc::getMessage('BELVEB_BOOKING_INVALID_VALUE'), 'INVALID_VALUE'));
 
             return null;
         } catch (Throwable $ex) {
@@ -98,7 +98,7 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
             $this->arResult = $page;
             $this->includeComponentTemplate();
         } catch (InvalidArgumentException) {
-            ShowError($this->phrase('BELVEB_BOOKING_INVALID_VALUE'));
+            ShowError((string) Loc::getMessage('BELVEB_BOOKING_INVALID_VALUE'));
         } catch (Throwable $ex) {
             ShowError($ex->getMessage());
         }
@@ -125,10 +125,5 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         }
 
         throw new InvalidArgumentException('participants');
-    }
-
-    private function phrase(string $code): string
-    {
-        return (string) Loc::getMessage($code);
     }
 }
