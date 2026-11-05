@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="booking-search-bar">
-<div class="card mt-[43px] flex min-h-20 items-center justify-between border-border px-5 shadow-[0_4px_9px_rgba(154,154,154,0.12)]">
+<div class="card relative z-20 mt-[43px] flex min-h-20 items-center justify-between border-border px-5 shadow-[0_4px_9px_rgba(154,154,154,0.12)]">
     <div class="flex items-center gap-5">
         <div class="belveb-booking-date relative flex items-center gap-[25px]">
             <button type="button" class="flex h-[52px] w-[260px] items-center gap-[10px] rounded-[15px] bg-canvas px-2 text-left" @click.stop="toggle('date')">
@@ -163,12 +163,26 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
         };
         input.addEventListener('changeDate', this.onPicked);
         input.addEventListener('hide', this.onPickerHide);
+        this.onOutside = function (event) {
+            if (self.open !== 'time' && self.open !== 'people') {
+                return;
+            }
+            if (self.$el.contains(event.target)) {
+                return;
+            }
+            self.open = '';
+            self.slot = '';
+        };
+        document.addEventListener('pointerdown', this.onOutside);
     },
     beforeUnmount: function () {
         var input = this.$refs.dateInput;
         if (input && this.onPicked) {
             input.removeEventListener('changeDate', this.onPicked);
             input.removeEventListener('hide', this.onPickerHide);
+        }
+        if (this.onOutside) {
+            document.removeEventListener('pointerdown', this.onOutside);
         }
         if (this.picker) {
             this.picker.destroy();
