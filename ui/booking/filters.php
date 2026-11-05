@@ -8,28 +8,28 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <div class="card mt-[43px] flex min-h-20 items-center justify-between border-border px-5 shadow-[0_4px_9px_rgba(154,154,154,0.12)]">
     <div class="flex items-center gap-5">
         <div class="belveb-booking-date relative flex items-center gap-[25px]">
-            <button type="button" class="flex w-[260px] items-center gap-[10px] rounded-[15px] bg-canvas px-2 py-[11px] text-left" @click.stop="toggle('date')">
+            <button type="button" class="flex h-[52px] w-[260px] items-center gap-[10px] rounded-[15px] bg-canvas px-2 text-left" @click.stop="toggle('date')">
                 <img :src="assets.calendar" width="25" height="25" alt="">
-                <span class="flex flex-col gap-[5px]">
-                    <span class="text-[15px] font-medium leading-none text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?></span>
-                    <span class="text-[18px] font-medium leading-none text-foreground">{{ filter.date }}</span>
+                <span class="flex shrink-0 flex-col gap-[5px]">
+                    <span class="h-[15px] overflow-hidden text-[15px] font-medium leading-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?></span>
+                    <span class="h-[18px] overflow-hidden text-[18px] font-medium leading-[18px] whitespace-nowrap text-foreground">{{ filter.date }}</span>
                 </span>
             </button>
             <input ref="dateInput" type="text" class="pointer-events-none absolute inset-0" style="opacity:0" readonly tabindex="-1" aria-hidden="true">
             <span class="h-[34px] w-0.5 rounded-[2px] bg-[#d2d2d2]" aria-hidden="true"></span>
         </div>
         <div class="relative">
-            <button type="button" class="flex w-[260px] items-center justify-between rounded-[15px] bg-canvas px-2 py-[11px] text-left" @click="toggle('time')">
+            <button type="button" class="flex h-[52px] w-[260px] items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('time')">
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.time" width="22" height="22" alt="">
-                    <span class="flex flex-col gap-[5px]">
-                        <span class="text-[15px] font-medium leading-none text-muted"><?= GetMessage('BELVEB_BOOKING_TIME_LABEL') ?></span>
-                        <span class="text-[18px] font-medium leading-none text-foreground">{{ filter.timeLabel }}</span>
+                    <span class="flex shrink-0 flex-col gap-[5px]">
+                        <span class="h-[15px] overflow-hidden text-[15px] font-medium leading-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_TIME_LABEL') ?></span>
+                        <span class="h-[18px] overflow-hidden text-[18px] font-medium leading-[18px] whitespace-nowrap text-foreground">{{ filter.timeLabel }}</span>
                     </span>
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
             </button>
-            <div v-if="open === 'time'" class="absolute top-[70px] z-10 flex w-[260px] flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
+            <div v-if="open === 'time'" class="absolute top-full z-10 mt-2 flex w-[260px] flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
                 <div class="relative">
                     <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?></span>
                     <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('from')">
@@ -71,17 +71,17 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </div>
         <span class="h-[34px] w-0.5 rounded-[2px] bg-[#d2d2d2]" aria-hidden="true"></span>
         <div class="relative">
-            <button type="button" class="flex w-[202px] items-center justify-between rounded-[15px] bg-canvas px-2 py-[11px] text-left" @click="toggle('people')">
+            <button type="button" class="flex h-[52px] w-[202px] items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('people')">
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.people" width="24" height="23" alt="">
-                    <span class="flex flex-col gap-[5px]">
-                        <span class="text-[15px] font-medium leading-none text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
-                        <span class="text-[18px] font-medium leading-none text-foreground">{{ filter.participants }}</span>
+                    <span class="flex shrink-0 flex-col gap-[5px]">
+                        <span class="h-[15px] overflow-hidden text-[15px] font-medium leading-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
+                        <span class="h-[18px] overflow-hidden text-[18px] font-medium leading-[18px] whitespace-nowrap text-foreground">{{ filter.participants }}</span>
                     </span>
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
             </button>
-            <ul v-if="open === 'people'" class="absolute top-[70px] z-10 w-[202px] rounded-[15px] border border-border bg-white p-2 shadow">
+            <ul v-if="open === 'people'" class="absolute top-full z-10 mt-2 w-[202px] rounded-[15px] border border-border bg-white p-2 shadow">
                 <li v-for="count in options.participants" :key="count">
                     <button type="button" class="w-full rounded-lg px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('participants', count); open = ''">{{ count }}</button>
                 </li>
