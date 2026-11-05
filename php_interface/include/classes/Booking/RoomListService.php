@@ -11,6 +11,8 @@ use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
 use RuntimeException;
 
+Loc::loadMessages(__FILE__);
+
 /**
  * Active meeting rooms for the list page.
  *
@@ -41,7 +43,6 @@ final class RoomListService
         string $floor,
         string $type,
     ): array {
-        Loc::loadMessages(__FILE__);
         $date = trim($date);
         $timeFrom = trim($timeFrom);
         $timeTo = trim($timeTo);
