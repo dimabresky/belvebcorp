@@ -43,7 +43,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-status-badge', {
 });
 </script>
 <template id="booking-amenity-tag">
-<li class="inline-flex min-h-[40px] items-center gap-[10px] rounded-[15px] bg-tint px-[22px] text-[18pt] font-medium leading-[24pt] text-heading">
+<li class="inline-flex min-h-[40px] items-center gap-[10px] rounded-[15px] bg-tint px-[22px] text-[18px] font-medium leading-[22px] text-heading">
     <img class="h-5 w-5 shrink-0 object-contain" :src="amenity.icon" alt="">
     <span>{{ amenity.name }}</span>
 </li>
@@ -57,7 +57,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-amenity-tag', {
 });
 </script>
 <template id="booking-meta-item">
-<span class="inline-flex items-center gap-[7px] font-medium text-heading" :class="large ? 'text-[20pt] leading-[26pt]' : 'text-[15px] leading-[15px]'">
+<span class="inline-flex items-center gap-[7px] font-medium text-heading" :class="large ? 'text-[20px] leading-none' : 'text-[15px] leading-[15px]'">
     <img :src="icon" :width="width" :height="height" alt="">
     {{ text }}
 </span>
