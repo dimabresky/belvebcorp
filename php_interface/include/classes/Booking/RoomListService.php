@@ -63,20 +63,27 @@ final class RoomListService
             ));
         }
         if ($date !== '' && $timeFrom !== '' && $timeTo !== '') {
-            $busy = self::busyRoomIds(
-                array_column($rooms, 'id'),
-                self::moment($date, $timeFrom),
-                self::moment($date, $timeTo),
-            );
-            $rooms = array_values(array_filter(
-                $rooms,
-                static fn (array $room): bool => !isset($busy[$room['id']]),
-            ));
+            $start = self::moment($date, $timeFrom);
+            if ($start < $now) {
+                $rooms = [];
+            } else {
+                $fromMinute = self::minutes($timeFrom);
+                $toMinute = self::minutes($timeTo);
+                $rooms = array_values(array_filter(
+                    $rooms,
+                    static fn (array $room): bool => $fromMinute >= $room['workFrom'] && $toMinute <= $room['workTo'],
+                ));
+                $busy = self::busyRoomIds(array_column($rooms, 'id'), $start, self::moment($date, $timeTo));
+                $rooms = array_values(array_filter(
+                    $rooms,
+                    static fn (array $room): bool => !isset($busy[$room['id']]),
+                ));
+            }
         }
 
         $cards = [];
         foreach ($rooms as $room) {
-            unset($room['id']);
+            unset($room['id'], $room['workFrom'], $room['workTo']);
             $cards[] = $room;
         }
 
@@ -135,19 +142,25 @@ final class RoomListService
         $amenities = self::amenities();
         $collection = $class::getList([
             'filter' => ['=ACTIVE' => 'Y'],
-            'select' => ['ID', 'NAME', 'CODE', 'SORT', 'PREVIEW_PICTURE', 'LABEL', 'FLOOR', 'CAPACITY', 'TYPE', 'AMENITIES'],
+            'select' => ['ID', 'NAME', 'CODE', 'SORT', 'PREVIEW_PICTURE', 'LABEL', 'FLOOR', 'CAPACITY', 'TYPE', 'AMENITIES', 'WORK_FROM', 'WORK_TO'],
             'order' => ['SORT' => 'ASC', 'ID' => 'ASC'],
         ])->fetchCollection();
 
         $rooms = [];
         foreach ($collection as $element) {
             $code = trim((string) $element->getCode());
-            if ($code === '') {
+            $capacity = (int) self::scalar($element, 'CAPACITY');
+            $floor = (int) self::scalar($element, 'FLOOR');
+            if ($code === '' || $capacity < 1 || $floor < 1) {
                 continue;
             }
             $picture = (int) $element->getPreviewPicture();
-            $capacity = (int) self::scalar($element, 'CAPACITY');
-            $floor = (int) self::scalar($element, 'FLOOR');
+            $workFrom = self::minutes(self::hhmm(self::scalar($element, 'WORK_FROM'), self::GRID_FROM));
+            $workTo = self::minutes(self::hhmm(self::scalar($element, 'WORK_TO'), self::GRID_TO));
+            if ($workTo <= $workFrom) {
+                $workFrom = self::minutes(self::GRID_FROM);
+                $workTo = self::minutes(self::GRID_TO);
+            }
             $tags = [];
             foreach (self::scalars($element, 'AMENITIES') as $xmlId) {
                 if (isset($amenities[$xmlId])) {
@@ -164,6 +177,8 @@ final class RoomListService
                 'capacityLabel' => (string) Loc::getMessage('BELVEB_BOOKING_CAPACITY', ['#COUNT#' => (string) $capacity]),
                 'floor' => $floor,
                 'floorLabel' => (string) Loc::getMessage('BELVEB_BOOKING_FLOOR_LABEL', ['#FLOOR#' => (string) $floor]),
+                'workFrom' => $workFrom,
+                'workTo' => $workTo,
                 'type' => self::scalar($element, 'TYPE'),
                 'amenities' => $tags,
                 'detailUrl' => '/booking/' . $code . '/',
@@ -340,6 +355,22 @@ final class RoomListService
         if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $value)) {
             throw new \InvalidArgumentException('time');
         }
+    }
+
+    private static function hhmm(string $value, string $fallback): string
+    {
+        if (preg_match('/^(\d{2}:\d{2})/', trim($value), $match) && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $match[1])) {
+            return $match[1];
+        }
+
+        return $fallback;
+    }
+
+    private static function minutes(string $value): int
+    {
+        [$hour, $minute] = array_map('intval', explode(':', $value));
+
+        return $hour * 60 + $minute;
     }
 
     private static function moment(string $date, string $time): \DateTimeImmutable

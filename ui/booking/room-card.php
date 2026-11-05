@@ -4,12 +4,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<template id="belveb-booking-room-card">
+<template id="booking-room-card">
 <article class="card flex items-center gap-[45px] border-2 border-border py-[26px] pr-[21px] pl-[31px]">
     <div class="relative h-[290px] w-[403px] shrink-0">
         <img class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
         <span v-if="badge" class="absolute top-4 left-4">
-            <belveb-booking-status-badge :status="badge"></belveb-booking-status-badge>
+            <booking-status-badge :status="badge"></booking-status-badge>
         </span>
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-6">
@@ -20,20 +20,20 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
         <ul v-if="variant !== 'booked'" class="flex max-w-[555px] flex-wrap gap-x-[10px] gap-y-[15px]">
-            <belveb-booking-amenity-tag v-for="amenity in room.amenities" :key="amenity.name" :amenity="amenity"></belveb-booking-amenity-tag>
+            <booking-amenity-tag v-for="amenity in room.amenities" :key="amenity.name" :amenity="amenity"></booking-amenity-tag>
         </ul>
         <div v-if="variant === 'booked' && booking" class="flex flex-wrap gap-6">
-            <belveb-booking-meta-item :icon="assets.people" :text="booking.participantsLabel" width="24" height="22"></belveb-booking-meta-item>
-            <belveb-booking-meta-item :icon="assets.time" :text="booking.timeLabel" width="22" height="22"></belveb-booking-meta-item>
-            <belveb-booking-meta-item :icon="assets.calendar" :text="booking.dateLabel" width="22" height="22"></belveb-booking-meta-item>
-            <belveb-booking-meta-item :icon="assets.person" :text="booking.organizer.name" width="20" height="22"></belveb-booking-meta-item>
+            <booking-meta-item :icon="assets.people" :text="booking.participantsLabel" width="24" height="22"></booking-meta-item>
+            <booking-meta-item :icon="assets.time" :text="booking.timeLabel" width="22" height="22"></booking-meta-item>
+            <booking-meta-item :icon="assets.calendar" :text="booking.dateLabel" width="22" height="22"></booking-meta-item>
+            <booking-meta-item :icon="assets.person" :text="booking.organizer.name" width="20" height="22"></booking-meta-item>
         </div>
         <div class="flex flex-col gap-6">
             <span class="h-px w-full bg-border"></span>
             <div class="flex items-center gap-4">
                 <div v-if="variant !== 'booked'" class="flex items-center gap-4">
-                    <belveb-booking-meta-item :large="true" :icon="assets.person" :text="room.capacityLabel" width="20" height="22"></belveb-booking-meta-item>
-                    <belveb-booking-meta-item :large="true" :icon="assets.building" :text="room.floorLabel" width="25" height="25"></belveb-booking-meta-item>
+                    <booking-meta-item :large="true" :icon="assets.person" :text="room.capacityLabel" width="20" height="22"></booking-meta-item>
+                    <booking-meta-item :large="true" :icon="assets.building" :text="room.floorLabel" width="25" height="25"></booking-meta-item>
                 </div>
                 <a v-if="variant === 'list'" class="btn btn-primary ml-auto w-[212px]" :href="room.detailUrl"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></a>
                 <button v-if="variant === 'detail'" type="button" class="btn btn-primary ml-auto w-[212px]" @click="$emit('book')"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></button>
@@ -47,7 +47,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </article>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-card', {
+BX.Vue3.BitrixVue.mutableComponent('booking-room-card', {
     props: {
         room: {type: Object, required: true},
         variant: {type: String, default: 'list'},
@@ -66,6 +66,6 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-room-card', {
             return '';
         },
     },
-    template: '#belveb-booking-room-card',
+    template: '#booking-room-card',
 });
 </script>

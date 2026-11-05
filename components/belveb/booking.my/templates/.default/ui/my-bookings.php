@@ -4,14 +4,14 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<template id="belveb-booking-my-bookings">
+<template id="booking-my-bookings">
 <div class="flex w-full flex-col">
     <flutter-tabs :active="payload.page" :tabs="[{id: 'rooms', href: payload.urls.rooms, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_ROOMS')) ?>'}, {id: 'my', href: payload.urls.my, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_MINE')) ?>'}]"></flutter-tabs>
-    <belveb-booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" :grid="payload.grid" :clock="payload.clock" @date="(date) => replaceFilter(filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)))" @range="onRange" @participants="(count) => replaceFilter(filter.withParticipants(count))"></belveb-booking-search-bar>
-    <belveb-booking-filter-chips :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @floor="(floor) => replaceFilter(filter.withFloor(floor))" @type="(type) => replaceFilter(filter.withType(type))" @reset="filter = model.filter"></belveb-booking-filter-chips>
+    <booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" :grid="payload.grid" :clock="payload.clock" @date="(date) => replaceFilter(filter.withDate(new BX.Belveb.Booking.Domain.CalendarDate(date)))" @range="onRange" @participants="(count) => replaceFilter(filter.withParticipants(count))"></booking-search-bar>
+    <booking-filter-chips :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @floor="(floor) => replaceFilter(filter.withFloor(floor))" @type="(type) => replaceFilter(filter.withType(type))" @reset="filter = model.filter"></booking-filter-chips>
     <ul class="mt-12 flex flex-col gap-[25px]">
         <li v-for="row in active" :key="row.id">
-            <belveb-booking-room-card :room="row.room" :booking="row" variant="booked" :assets="payload.assets" @details="details(row.id)" @cancel="cancel(row.id)"></belveb-booking-room-card>
+            <booking-room-card :room="row.room" :booking="row" variant="booked" :assets="payload.assets" @details="details(row.id)" @cancel="cancel(row.id)"></booking-room-card>
         </li>
     </ul>
     <div class="mt-12 flex items-center justify-between">
@@ -27,7 +27,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <span class="text-[15pt] leading-[20pt] text-foreground">{{ row.room.title }}</span>
                     <span class="text-[15pt] leading-[20pt] text-muted">{{ row.dateLabel }} · {{ row.timeLabel }} · {{ row.room.floorLabel }} · {{ row.participantsLabel }}</span>
                 </span>
-                <belveb-booking-status-badge class="shrink-0" :status="row.status" :large="true"></belveb-booking-status-badge>
+                <booking-status-badge class="shrink-0" :status="row.status" :large="true"></booking-status-badge>
             </button>
             <div v-if="openId === row.id" class="mt-4 flex flex-col gap-3 pl-8 text-[15pt] leading-[20pt] text-foreground">
                 <p class="font-bold">{{ row.title }}</p>
@@ -49,8 +49,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </li>
     </ul>
-    <belveb-booking-pagination :page="page" :pages="pages" @change="(next) => page = next"></belveb-booking-pagination>
-    <belveb-booking-modal
+    <booking-pagination :page="page" :pages="pages" @change="(next) => page = next"></booking-pagination>
+    <booking-modal
         v-if="modalView"
         :mode="modalView.mode"
         :draft="modalView.draft"
@@ -76,12 +76,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @remove="onRemove"
         @room="onRoom"
         @submit="submit"
-    ></belveb-booking-modal>
-    <belveb-booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></belveb-booking-toast>
+    ></booking-modal>
+    <booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></booking-toast>
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
+BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
     props: {
         payload: {type: Object, required: true},
     },
@@ -387,7 +387,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-my-bookings', {
             link.click();
         },
     },
-    template: '#belveb-booking-my-bookings',
+    template: '#booking-my-bookings',
 });
 
 function payloadPage(payload) {

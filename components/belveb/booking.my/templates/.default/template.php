@@ -14,7 +14,7 @@ include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/shared.php';
 include __DIR__ . '/ui/my-bookings.php';
 ?>
 <template id="belveb-booking-my-root">
-    <belveb-booking-my-bookings :payload="payload"></belveb-booking-my-bookings>
+    <booking-my-bookings :payload="payload"></booking-my-bookings>
 </template>
 <div id="belveb-booking-app"></div>
 <script>
