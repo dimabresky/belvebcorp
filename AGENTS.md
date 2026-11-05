@@ -193,7 +193,7 @@ local/modules/<vendor>.<name>/
 
 ### HTTP-запрос
 
-Параметры HTTP-запроса в компоненте читай из объекта D7 `Bitrix\Main\Request`, не из `$_GET`, `$_POST` и `$_REQUEST`. В классе компонента этот объект — `$this->request`.
+Параметры HTTP-запроса в компоненте читай из объекта D7 `Bitrix\Main\Request`, не из `$_GET`, `$_POST` и `$_REQUEST`. В классе компонента этот объект — `$this->request`, значение бери как элемент массива: `$this->request['name']`.
 
 ### Подключение
 

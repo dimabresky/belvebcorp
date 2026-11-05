@@ -82,12 +82,12 @@ class BookingRoomsComponent extends CBitrixComponent implements Controllerable, 
     {
         try {
             $page = RoomListService::collect(
-                $this->query('date'),
-                $this->query('timeFrom'),
-                $this->query('timeTo'),
+                (string) $this->request['date'],
+                (string) $this->request['timeFrom'],
+                (string) $this->request['timeTo'],
                 $this->participants(),
-                $this->query('floor'),
-                $this->query('type'),
+                (string) $this->request['floor'],
+                (string) $this->request['type'],
             );
             $page['page'] = 'rooms';
             $page['urls'] = [
@@ -104,16 +104,9 @@ class BookingRoomsComponent extends CBitrixComponent implements Controllerable, 
         }
     }
 
-    private function query(string $name): string
-    {
-        $value = $this->request->getQuery($name);
-
-        return is_string($value) ? $value : '';
-    }
-
     private function participants(): int
     {
-        $value = $this->request->getQuery('participants');
+        $value = $this->request['participants'];
         if ($value === null || $value === '') {
             return 0;
         }
