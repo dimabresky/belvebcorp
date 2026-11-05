@@ -38,7 +38,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <a v-if="variant === 'list'" class="btn btn-primary ml-auto w-[212px]" :href="room.detailUrl"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></a>
                 <button v-if="variant === 'detail'" type="button" class="btn btn-primary ml-auto w-[212px]" @click="$emit('book')"><?= GetMessage('BELVEB_BOOKING_BOOK') ?></button>
                 <div v-if="variant === 'booked'" class="ml-auto flex gap-3">
-                    <button type="button" class="btn btn-ghost" @click="$emit('details')"><?= GetMessage('BELVEB_BOOKING_DETAILS') ?></button>
+                    <button type="button" class="btn btn-soft" @click="$emit('details')"><?= GetMessage('BELVEB_BOOKING_DETAILS') ?></button>
                     <button v-if="booking && booking.canCancel" type="button" class="btn btn-ghost" @click="$emit('cancel')"><?= GetMessage('BELVEB_BOOKING_CANCEL_MEETING') ?></button>
                 </div>
             </div>

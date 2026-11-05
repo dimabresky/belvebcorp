@@ -88,8 +88,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </ul>
         </div>
     </div>
-    <button type="button" class="flex h-14 w-[85px] cursor-pointer items-center justify-center rounded-lg border-0 bg-[#4470e2]" aria-label="<?= GetMessage('BELVEB_BOOKING_SEARCH') ?>" @click="$emit('search')">
-        <img :src="assets.search" width="25" height="25" alt="">
+    <button type="button" class="btn btn-search" aria-label="<?= GetMessage('BELVEB_BOOKING_SEARCH') ?>" @click="$emit('search')">
+        <span class="btn-search-icon" :style="{ '--icon': 'url(' + assets.search + ')' }"></span>
     </button>
 </div>
 </template>
@@ -316,7 +316,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
             </ul>
         </div>
     </div>
-    <button type="button" class="cursor-pointer border-0 bg-transparent text-[20px] font-medium leading-[22px] text-primary" @click="$emit('reset')"><?= GetMessage('BELVEB_BOOKING_RESET') ?></button>
+    <button type="button" class="btn btn-empty" @click="$emit('reset')"><?= GetMessage('BELVEB_BOOKING_RESET') ?></button>
 </div>
 </template>
 <script>
