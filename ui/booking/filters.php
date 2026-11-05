@@ -8,7 +8,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <div class="card relative z-20 mt-[43px] flex min-h-20 items-center justify-between border-border px-5 shadow-[0_4px_9px_rgba(154,154,154,0.12)]">
     <div class="flex items-center gap-5">
         <div class="belveb-booking-date relative flex items-center gap-[25px]">
-            <button type="button" class="flex h-[52px] w-[260px] items-center gap-[10px] rounded-[15px] bg-canvas px-2 text-left" @click.stop="toggle('date')">
+            <button type="button" class="flex h-[52px] w-[260px] cursor-pointer items-center gap-[10px] rounded-[15px] bg-canvas px-2 text-left" @click.stop="toggle('date')">
                 <img :src="assets.calendar" width="25" height="25" alt="">
                 <span class="flex shrink-0 flex-col gap-[5px]">
                     <span class="h-[15px] overflow-hidden text-[15px] font-medium leading-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?></span>
@@ -19,7 +19,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <span class="h-[34px] w-0.5 rounded-[2px] bg-[#d2d2d2]" aria-hidden="true"></span>
         </div>
         <div class="relative">
-            <button type="button" class="flex h-[52px] w-[260px] items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('time')">
+            <button type="button" class="flex h-[52px] w-[260px] cursor-pointer items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('time')">
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.time" width="22" height="22" alt="">
                     <span class="flex shrink-0 flex-col gap-[5px]">
@@ -29,7 +29,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
             </button>
-            <div v-if="open === 'time'" class="absolute top-full z-10 mt-2 flex w-[260px] flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
+            <div v-if="open === 'time'" class="absolute top-full z-10 mt-2 flex w-[260px] cursor-pointer flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
                 <div class="relative">
                     <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?></span>
                     <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('from')">
@@ -71,7 +71,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </div>
         <span class="h-[34px] w-0.5 rounded-[2px] bg-[#d2d2d2]" aria-hidden="true"></span>
         <div class="relative">
-            <button type="button" class="flex h-[52px] w-[202px] items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('people')">
+            <button type="button" class="flex h-[52px] w-[202px] cursor-pointer items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('people')">
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.people" width="24" height="23" alt="">
                     <span class="flex shrink-0 flex-col gap-[5px]">
@@ -81,7 +81,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
             </button>
-            <ul v-if="open === 'people'" class="absolute top-full z-10 mt-2 w-[202px] rounded-[15px] border border-border bg-white p-2 shadow">
+            <ul v-if="open === 'people'" class="absolute top-full z-10 mt-2 w-[202px] cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
                 <li v-for="count in options.participants" :key="count">
                     <button type="button" class="w-full rounded-lg px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('participants', count); open = ''">{{ count }}</button>
                 </li>
@@ -296,7 +296,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
                 <span>{{ floorLabel }}</span>
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
-            <ul v-if="open === 'floor'" class="absolute top-[60px] z-10 w-[155px] rounded-[15px] border border-border bg-white p-2 shadow">
+            <ul v-if="open === 'floor'" class="absolute top-[60px] z-10 w-[155px] cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
                 <li><button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('floor', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
                 <li v-for="floor in options.floors" :key="floor">
                     <button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('floor', String(floor)); open = ''">{{ floorName(floor) }}</button>
@@ -308,7 +308,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
                 <span>{{ typeLabel }}</span>
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
-            <ul v-if="open === 'type'" class="absolute top-[60px] z-10 min-w-full rounded-[15px] border border-border bg-white p-2 shadow">
+            <ul v-if="open === 'type'" class="absolute top-[60px] z-10 min-w-full cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
                 <li><button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('type', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
                 <li v-for="type in options.types" :key="type.xmlId">
                     <button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('type', type.xmlId); open = ''">{{ type.name }}</button>
@@ -341,6 +341,24 @@ BX.Vue3.BitrixVue.mutableComponent('booking-filter-chips', {
             }, this);
             return selected ? selected.name : BX.message('BELVEB_BOOKING_TYPE');
         },
+    },
+    mounted: function () {
+        var self = this;
+        this.onOutside = function (event) {
+            if (self.open === '') {
+                return;
+            }
+            if (self.$el.contains(event.target)) {
+                return;
+            }
+            self.open = '';
+        };
+        document.addEventListener('pointerdown', this.onOutside);
+    },
+    beforeUnmount: function () {
+        if (this.onOutside) {
+            document.removeEventListener('pointerdown', this.onOutside);
+        }
     },
     methods: {
         floorName: function (floor) {
