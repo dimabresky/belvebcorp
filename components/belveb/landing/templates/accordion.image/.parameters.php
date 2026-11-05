@@ -27,6 +27,13 @@ $arTemplateParameters = \Belveb\Landing\Parameters::template(
             (new \Belveb\Landing\FieldBuilder())
                 ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
                 ->setTypeValue(\Belveb\Landing\FieldBuilder::BOOLEAN)
+                ->setCode('image_left')
+                ->setName(GetMessage('BELVEB_LANDING_ACCORDION_IMAGE_IMAGE_LEFT'))
+        )
+        ->addChild(
+            (new \Belveb\Landing\FieldBuilder())
+                ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                ->setTypeValue(\Belveb\Landing\FieldBuilder::BOOLEAN)
                 ->setCode('hide_image_mobile')
                 ->setName(GetMessage('BELVEB_LANDING_ACCORDION_IMAGE_HIDE_IMAGE_MOBILE'))
         )

@@ -1,3 +1,7 @@
 [data-resource-slides] [data-resource-slide].is-hidden {
     display: none;
 }
+
+[data-resource-slides] img {
+    border-radius: 30px;
+}

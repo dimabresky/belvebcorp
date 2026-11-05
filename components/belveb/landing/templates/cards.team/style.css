@@ -1,0 +1,220 @@
+[data-belveb-team] h2 {
+    margin: 0 0 24px;
+    color: #333740;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+    overflow-wrap: break-word;
+}
+
+.belveb-team {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.belveb-team__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px 109px;
+    min-width: 0;
+    padding: 29px 39px 34px 42px;
+    border-radius: 20px;
+    background: #e9ecff;
+}
+
+.belveb-team__body {
+    flex: 1 1 595px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.belveb-team__body h3 {
+    margin: 0;
+    color: #0d0c54;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+    overflow-wrap: break-word;
+}
+
+.belveb-team__main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.belveb-team__captain {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.belveb-team__caption {
+    margin: 0;
+    color: #0d0c54;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 23px;
+}
+
+.belveb-team__person {
+    display: flex;
+    align-items: flex-start;
+    gap: 25px;
+}
+
+.belveb-team__avatar {
+    display: flex;
+    flex: 0 0 85px;
+    align-items: center;
+    justify-content: center;
+    width: 85px;
+    height: 85px;
+    overflow: hidden;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.belveb-team__avatar img {
+    width: 85px;
+    height: 85px;
+    object-fit: cover;
+}
+
+.belveb-team__name {
+    margin: 0;
+    color: #333740;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.belveb-team__role {
+    margin: 5px 0 0;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 15px;
+}
+
+.belveb-team__place {
+    margin: 10px 0 0;
+    color: #0d0c54;
+    font-size: 15px;
+    line-height: 15px;
+}
+
+.belveb-team__text {
+    margin: 0;
+    color: #333740;
+    font-size: 20px;
+    line-height: 23px;
+    white-space: pre-line;
+}
+
+.belveb-team__logo {
+    flex: 0 1 342px;
+    width: min(342px, 34%);
+    height: auto;
+    max-height: 242px;
+    object-fit: contain;
+}
+
+@media (min-width: 768px) {
+
+    [data-belveb-team] h2,
+    .belveb-team__body h3 {
+        font-size: 35px;
+        line-height: 43px;
+    }
+}
+
+@media (max-width: 860px) {
+    .belveb-team {
+        gap: 12px;
+    }
+
+    .belveb-team__item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    .belveb-team__body {
+        flex: 0 1 auto;
+        gap: 8px;
+    }
+
+    .belveb-team__main {
+        gap: 8px;
+    }
+
+    .belveb-team__body h3 {
+        font-size: 22px;
+        line-height: 26px;
+        letter-spacing: -0.6px;
+    }
+
+    .belveb-team__captain {
+        gap: 8px;
+    }
+
+    .belveb-team__caption {
+        font-size: 16px;
+        line-height: 20px;
+    }
+
+    .belveb-team__person {
+        gap: 12px;
+    }
+
+    .belveb-team__avatar {
+        flex-basis: 56px;
+        width: 56px;
+        height: 56px;
+        font-size: 18px;
+        line-height: 20px;
+    }
+
+    .belveb-team__avatar img {
+        width: 56px;
+        height: 56px;
+    }
+
+    .belveb-team__name {
+        font-size: 16px;
+        line-height: 20px;
+    }
+
+    .belveb-team__role,
+    .belveb-team__place {
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .belveb-team__place {
+        margin-top: 4px;
+    }
+
+    .belveb-team__text {
+        font-size: 16px;
+        line-height: 20px;
+    }
+
+    .belveb-team__logo {
+        flex: 0 0 auto;
+        align-self: center;
+        width: min(200px, 60%);
+        max-height: 200px;
+    }
+}

@@ -9,6 +9,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 $title = \Belveb\Landing\Values::text($arResult['DATA']['title'] ?? '', 160);
 $image = \Belveb\Landing\Values::file($arResult['DATA']['image'] ?? '');
 $hideImageMobile = in_array($arResult['DATA']['hide_image_mobile'] ?? false, [true, 1, '1', 'Y'], true);
+$imageLeft = in_array($arResult['DATA']['image_left'] ?? false, [true, 1, '1', 'Y'], true);
 $items = [];
 foreach (\Belveb\Landing\Values::rows($arResult['DATA']['items'] ?? [], 12) as $row) {
     $itemTitle = \Belveb\Landing\Values::text($row['title'] ?? '', 160);
@@ -29,7 +30,7 @@ $iconOff = $motion . ' flex size-12 shrink-0 items-center justify-center rounded
 $chevronOn = $motion . ' ml-auto mt-1.5 size-2.5 shrink-0 border-b-2 border-r-2 border-[#333740] -rotate-[135deg]';
 $chevronOff = $motion . ' ml-auto mt-1.5 size-2.5 shrink-0 border-b-2 border-r-2 border-[#333740] rotate-45';
 ?>
-<section class="grid items-start gap-8 lg:grid-cols-[minmax(0,577px)_minmax(0,1fr)] lg:gap-[110px]">
+<section data-belveb-accordion-image data-image-side="<?= $imageLeft ? 'left' : 'right' ?>" data-image-mobile="<?= $hideImageMobile ? 'hide' : 'show' ?>">
     <div class="min-w-0">
         <?php if ($title !== '') { ?>
             <h2 class="break-words text-[28px] font-bold leading-[1.1] tracking-[-0.8px] text-[#333740] sm:text-[35px]"><?= htmlspecialcharsbx($title) ?></h2>
@@ -44,7 +45,7 @@ $chevronOff = $motion . ' ml-auto mt-1.5 size-2.5 shrink-0 border-b-2 border-r-2
                             <?php if ($item['ICON'] !== '') { ?>
                                 <span class="block size-[34px] bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat] [-webkit-mask-size:contain]" style="mask-image:url('<?= htmlspecialcharsbx($item['ICON']) ?>');-webkit-mask-image:url('<?= htmlspecialcharsbx($item['ICON']) ?>')"></span>
                             <?php } else { ?>
-                                <?= (int) $index + 1 ?>
+                                <span data-belveb-accordion-num><?= (int) $index + 1 ?></span>
                             <?php } ?>
                         </span>
                         <span class="min-w-0 flex-1 break-words pt-2.5 text-[22px] font-bold leading-[1.1] tracking-[-0.8px] text-[#333740] sm:pt-3 sm:text-[25px]"><?= htmlspecialcharsbx($item['TITLE']) ?></span>
@@ -62,6 +63,6 @@ $chevronOff = $motion . ' ml-auto mt-1.5 size-2.5 shrink-0 border-b-2 border-r-2
         </div>
     </div>
     <?php if ($image !== '') { ?>
-        <img class="h-auto w-full max-w-[435px] justify-self-center lg:justify-self-end<?= $hideImageMobile ? ' hidden lg:block' : '' ?>" src="<?= htmlspecialcharsbx($image) ?>" width="435" height="455" alt="">
+        <img src="<?= htmlspecialcharsbx($image) ?>" width="435" height="455" alt="">
     <?php } ?>
 </section>

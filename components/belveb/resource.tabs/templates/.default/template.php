@@ -10,21 +10,22 @@ if ($arResult['TABS'] === []) {
     return;
 }
 
-$tabOn = 'cursor-pointer text-[15px] font-medium leading-[18px] text-[#6177F3]';
-$tabOff = 'cursor-pointer text-[15px] font-normal leading-[18px] text-[#060610]';
+$tabOn = 'shrink-0 cursor-pointer whitespace-nowrap text-[15px] font-medium leading-[18px] text-[#6177F3]';
+$tabOff = 'shrink-0 cursor-pointer whitespace-nowrap text-[15px] font-normal leading-[18px] text-[#060610]';
 $includePanels = (string) ($arParams['INCLUDE_PANELS'] ?? 'Y') !== 'N';
 ?>
 <?php if ($includePanels) { ?>
 <div data-resource-tabs>
 <?php } ?>
-    <div class="flex h-auto w-full flex-wrap items-center gap-4 rounded-[15px] border border-[#E7E7F0] bg-white px-4 py-4 sm:min-h-[72px] sm:flex-nowrap sm:gap-[45px] sm:overflow-x-auto sm:overflow-y-hidden sm:px-[30px] sm:py-[27px]"
-        role="tablist">
+    <div class="belveb-tabs" data-belveb-tabs-bar>
+    <div class="belveb-tabs__scroller" role="tablist" data-belveb-tabs-scroller>
         <?php foreach ($arResult['TABS'] as $index => $tab) { ?>
             <button type="button" class="<?= $index === 0 ? $tabOn : $tabOff ?>" role="tab"
                 data-resource-tab="<?= (int) $index ?>" data-class-on="<?= htmlspecialcharsbx($tabOn) ?>"
                 data-class-off="<?= htmlspecialcharsbx($tabOff) ?>"
                 aria-selected="<?= $index === 0 ? 'true' : 'false' ?>"><?= htmlspecialcharsbx($tab['NAME']) ?></button>
         <?php } ?>
+    </div>
     </div>
     <?php if ($includePanels) {
         foreach ($arResult['TABS'] as $index => $tab) {

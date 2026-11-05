@@ -1,0 +1,13 @@
+<?php
+
+$MESS['BELVEB_LANDING_MENU_NAME'] = 'Меню';
+$MESS['BELVEB_LANDING_MENU_TITLE'] = 'Заголовок блока';
+$MESS['BELVEB_LANDING_MENU_TABS'] = 'Вкладки';
+$MESS['BELVEB_LANDING_MENU_TAB_NAME'] = 'Название вкладки';
+$MESS['BELVEB_LANDING_MENU_MEALS'] = 'Приёмы пищи';
+$MESS['BELVEB_LANDING_MENU_MEAL_NAME'] = 'Название';
+$MESS['BELVEB_LANDING_MENU_MEAL_TIME'] = 'Время';
+$MESS['BELVEB_LANDING_MENU_MEAL_HEADING'] = 'Заголовок списка';
+$MESS['BELVEB_LANDING_MENU_DISHES'] = 'Блюда';
+$MESS['BELVEB_LANDING_MENU_DISH_NAME'] = 'Название блюда';
+$MESS['BELVEB_LANDING_MENU_DISH_TEXT'] = 'Описание';
