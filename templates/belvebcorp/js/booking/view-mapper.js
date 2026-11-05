@@ -14,7 +14,10 @@ BX.namespace('Booking.Domain');
         var people = payload.people.map(function (row) {
             return row.id ? new Domain.Person(row.id, row.name) : new Domain.Nobody();
         });
-        var user = new Domain.Person(payload.user.id, payload.user.name);
+        var user = payload.user && payload.user.id > 0 && payload.user.name
+            ? new Domain.Person(payload.user.id, payload.user.name)
+            : new Domain.Nobody();
+        user.canManage = !!(payload.user && payload.user.canManage);
         var bookings = payload.bookings.map(function (row) {
             return this.booking(row, rooms, people);
         }, this);

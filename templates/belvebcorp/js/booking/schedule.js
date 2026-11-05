@@ -172,8 +172,15 @@ BX.namespace('Booking.Domain');
         return this.bookingStatus === 'booked';
     };
 
-    Domain.Booking.prototype.canCancel = function (person) {
-        return this.bookingStatus === 'booked' && this.bookingOrganizer.same(person);
+    Domain.Booking.prototype.canCancel = function (person, clock) {
+        if (this.bookingStatus !== 'booked') {
+            return false;
+        }
+        if (clock && this.isPast(clock)) {
+            return false;
+        }
+
+        return !!(person && person.canManage) || this.bookingOrganizer.same(person);
     };
 
     Domain.Booking.prototype.isPast = function (clock) {

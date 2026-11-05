@@ -18,7 +18,7 @@ if (empty($arResult['found'])) {
 }
 
 Extension::load('ui.vue3');
-$bookingJs = '/local/components/belveb/booking/templates/.default/js/';
+$bookingJs = SITE_TEMPLATE_PATH . '/js/booking/';
 foreach (['values.js', 'people.js', 'schedule.js', 'view-mapper.js', 'app.js'] as $file) {
     $this->addExternalJs($bookingJs . $file);
 }

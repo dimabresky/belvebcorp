@@ -177,13 +177,14 @@ final class BookingService
             return self::reject('TIME_BUSY', 'BELVEB_BOOKING_TIME_BUSY');
         }
 
-        $dates = $origin === null ? self::seriesDates($day, $repeat, $lastDay) : [$day];
-        $ignoreId = $origin['id'] ?? 0;
+        $dates = $repeat === 'none' ? [$day] : self::seriesDates($day, $repeat, $lastDay);
+        $root = $origin === null ? 0 : ((int) ($origin['seriesId'] ?? 0) > 0 ? (int) $origin['seriesId'] : (int) $origin['id']);
+        $ignoreIds = self::seriesIds($loaded['bookings'], $room['code'], $root, (int) ($origin['id'] ?? 0));
         foreach ($dates as $seriesDay) {
             if (self::pastMoment($seriesDay, $fromMinute, $now)) {
                 return self::reject('PAST_TIME', 'BELVEB_BOOKING_PAST_TIME');
             }
-            if (self::clashes($loaded['bookings'], $room['code'], $seriesDay, $fromMinute, $toMinute, $ignoreId)) {
+            if (self::clashes($loaded['bookings'], $room['code'], $seriesDay, $fromMinute, $toMinute, $ignoreIds)) {
                 return self::reject('TIME_BUSY', 'BELVEB_BOOKING_TIME_BUSY');
             }
         }
@@ -192,9 +193,10 @@ final class BookingService
         $sourceId = (int) ($origin['sourceId'] ?? 0);
         $until = $dates[array_key_last($dates)];
         try {
-            $savedId = self::store(
-                $loaded['roomIds'],
+            $saved = self::store(
+                $loaded,
                 $origin['id'] ?? 0,
+                $root,
                 $room,
                 $organizer,
                 $people,
@@ -212,25 +214,29 @@ final class BookingService
             return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_SAVE_FAILED');
         }
 
-        $row = self::present([
-            'id' => $savedId,
-            'room' => $room,
-            'status' => 'booked',
-            'participants' => $people,
-            'timeFrom' => $timeFrom,
-            'timeTo' => $timeTo,
-            'date' => $day->format('d.m.Y'),
-            'organizer' => $organizer,
-            'title' => $title,
-            'description' => trim($description),
-            'repeatRule' => $repeat,
-            'repeatFrom' => $day->format('d.m.Y'),
-            'sourceId' => $sourceId,
-        ], $viewer, $manage, $now);
+        $bookings = [];
+        foreach ($saved as $item) {
+            $bookings[] = self::present([
+                'id' => $item['id'],
+                'room' => $room,
+                'status' => 'booked',
+                'participants' => $people,
+                'timeFrom' => $timeFrom,
+                'timeTo' => $timeTo,
+                'date' => $item['date']->format('d.m.Y'),
+                'organizer' => $organizer,
+                'title' => $title,
+                'description' => trim($description),
+                'repeatRule' => $repeat,
+                'repeatFrom' => $day->format('d.m.Y'),
+                'sourceId' => $sourceId,
+            ], $viewer, $manage, $now);
+        }
 
         return [
             'message' => (string) Loc::getMessage('BELVEB_BOOKING_BOOKED'),
-            'booking' => $row,
+            'booking' => $bookings[0],
+            'bookings' => $bookings,
         ];
     }
 
@@ -389,11 +395,11 @@ final class BookingService
         \DateTimeImmutable $day,
         int $fromMinute,
         int $toMinute,
-        int $ignoreId,
+        array $ignoreIds,
     ): bool {
         $date = $day->format('d.m.Y');
         foreach ($bookings as $booking) {
-            if ((int) $booking['id'] === $ignoreId || $booking['status'] !== 'booked') {
+            if (in_array((int) $booking['id'], $ignoreIds, true) || $booking['status'] !== 'booked') {
                 continue;
             }
             if ($booking['room']['code'] !== $roomCode || $booking['date'] !== $date) {
@@ -423,15 +429,41 @@ final class BookingService
     }
 
     /**
-     * @param array<string, int> $roomIds
+     * Ids of the booking being edited and the other days of its series.
+     *
+     * @param list<array<string, mixed>> $bookings
+     * @return list<int>
+     */
+    private static function seriesIds(array $bookings, string $roomCode, int $root, int $originId): array
+    {
+        $ids = $originId > 0 ? [$originId] : [];
+        if ($root < 1) {
+            return $ids;
+        }
+        foreach ($bookings as $booking) {
+            if ($booking['room']['code'] !== $roomCode) {
+                continue;
+            }
+            if ((int) $booking['id'] === $root || (int) ($booking['seriesId'] ?? 0) === $root) {
+                $ids[] = (int) $booking['id'];
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * @param array{rooms: list<array<string, mixed>>, roomIds: array<string, int>, bookings: list<array<string, mixed>>, types: list<array{xmlId: string, name: string}>} $loaded
      * @param array<string, mixed> $room
      * @param array{id: int, name: string} $organizer
      * @param list<array{id: int, name: string}> $people
      * @param list<\DateTimeImmutable> $dates
+     * @return list<array{id: int, date: \DateTimeImmutable}>
      */
     private static function store(
-        array $roomIds,
+        array $loaded,
         int $originId,
+        int $root,
         array $room,
         array $organizer,
         array $people,
@@ -444,31 +476,41 @@ final class BookingService
         \DateTimeImmutable $repeatFrom,
         \DateTimeImmutable $repeatUntil,
         int $sourceId,
-    ): int {
+    ): array {
+        $roomIds = $loaded['roomIds'];
+        $until = $repeat === 'none' ? null : $repeatUntil;
         if ($originId > 0) {
-            self::write(
-                $originId,
-                $roomIds,
-                $room,
-                $organizer,
-                $people,
-                $dates[0],
-                $timeFrom,
-                $timeTo,
-                $title,
-                $description,
-                $repeat,
-                $repeatFrom,
-                null,
-                0,
-                $sourceId,
-            );
+            $written = [];
+            $seriesRoot = $root > 0 ? $root : $originId;
+            foreach ($dates as $date) {
+                $siblingId = $date->format('d.m.Y') === $repeatFrom->format('d.m.Y')
+                    ? $originId
+                    : self::siblingId($loaded['bookings'], $room['code'], $seriesRoot, $date);
+                $id = self::write(
+                    $siblingId,
+                    $roomIds,
+                    $room,
+                    $organizer,
+                    $people,
+                    $date,
+                    $timeFrom,
+                    $timeTo,
+                    $title,
+                    $description,
+                    $repeat,
+                    $repeatFrom,
+                    $until,
+                    $siblingId > 0 ? 0 : $seriesRoot,
+                    $sourceId,
+                );
+                $written[] = ['id' => $id, 'date' => $date];
+            }
 
-            return $originId;
+            return $written;
         }
 
-        $root = 0;
-        $first = 0;
+        $written = [];
+        $seriesRoot = 0;
         foreach ($dates as $date) {
             $id = self::write(
                 0,
@@ -483,17 +525,35 @@ final class BookingService
                 $description,
                 $repeat,
                 $repeatFrom,
-                $repeat === 'none' ? null : $repeatUntil,
-                $root,
+                $until,
+                $seriesRoot,
                 $sourceId,
             );
-            if ($first === 0) {
-                $first = $id;
-                $root = $id;
+            if ($seriesRoot === 0) {
+                $seriesRoot = $id;
+            }
+            $written[] = ['id' => $id, 'date' => $date];
+        }
+
+        return $written;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $bookings
+     */
+    private static function siblingId(array $bookings, string $roomCode, int $root, \DateTimeImmutable $day): int
+    {
+        $date = $day->format('d.m.Y');
+        foreach ($bookings as $booking) {
+            if ($booking['status'] !== 'booked' || $booking['room']['code'] !== $roomCode || $booking['date'] !== $date) {
+                continue;
+            }
+            if ((int) $booking['id'] === $root || (int) ($booking['seriesId'] ?? 0) === $root) {
+                return (int) $booking['id'];
             }
         }
 
-        return $first;
+        return 0;
     }
 
     /**
@@ -744,10 +804,11 @@ final class BookingService
 
         $enums = self::enums();
         $collection = $class::getList([
+            'filter' => ['=ACTIVE' => 'Y'],
             'select' => [
                 'ID', 'NAME', 'DETAIL_TEXT',
                 'ROOM', 'ORGANIZER', 'PARTICIPANTS', 'DATE_FROM', 'DATE_TO',
-                'STATUS', 'REPEAT', 'REPEAT_FROM', 'SOURCE',
+                'STATUS', 'REPEAT', 'REPEAT_FROM', 'SOURCE', 'SERIES',
             ],
             'order' => ['ID' => 'ASC'],
         ])->fetchCollection();
@@ -829,6 +890,7 @@ final class BookingService
             'repeatRule' => $repeat,
             'repeatFrom' => $repeatFrom[0] ?? $from[0],
             'sourceId' => (int) self::scalar($element, 'SOURCE'),
+            'seriesId' => (int) self::scalar($element, 'SERIES'),
         ];
     }
 

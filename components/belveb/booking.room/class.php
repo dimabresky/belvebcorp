@@ -56,7 +56,6 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
      */
     public function timelineAction(string $code = '', string $date = '', int $ignoreId = 0): ?array
     {
-        unset($ignoreId);
         $screen = BookingService::screen('room');
         $day = $date !== '' ? $date : (string) $screen['clock']['date'];
         if ($date !== '' && !$this->validDay($date)) {
@@ -72,7 +71,10 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
 
         $rows = [];
         foreach ($screen['bookings'] as $booking) {
-            if ($booking['room']['code'] === $code && $booking['date'] === $day) {
+            if ((int) $booking['id'] === $ignoreId) {
+                continue;
+            }
+            if ($booking['room']['code'] === $code && $booking['date'] === $day && $booking['status'] === 'booked') {
                 $rows[] = $booking;
             }
         }
@@ -196,6 +198,7 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
         return [
             'message' => $result['message'],
             'booking' => $result['booking'],
+            'bookings' => $result['bookings'],
         ];
     }
 

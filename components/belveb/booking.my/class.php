@@ -148,7 +148,7 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
                 $active[] = $booking;
                 continue;
             }
-            if ($booking['status'] === 'completed' || $booking['status'] === 'cancelled') {
+            if ($booking['status'] === 'booked' || $booking['status'] === 'completed' || $booking['status'] === 'cancelled') {
                 $previous[] = $booking;
             }
         }
@@ -230,6 +230,7 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
         return [
             'message' => $result['message'],
             'booking' => $result['booking'],
+            'bookings' => $result['bookings'],
         ];
     }
 
