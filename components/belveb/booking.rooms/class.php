@@ -4,17 +4,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Belveb\Booking\Domain\CalendarDate;
-use Belveb\Booking\Domain\MinuteOfDay;
-use Belveb\Booking\Domain\RoomFilter;
-use Belveb\Booking\Domain\TimeRange;
-use Belveb\Booking\IblockCatalog;
-use Belveb\Booking\View\ScreenData;
+use Belveb\Booking\RoomListService;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
 use Bitrix\Main\ErrorCollection;
-use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
 Loc::loadMessages(__FILE__);
@@ -22,8 +16,6 @@ Loc::loadMessages(__FILE__);
 class BelvebBookingRoomsComponent extends CBitrixComponent implements Controllerable, Errorable
 {
     private ErrorCollection $errors;
-
-    private ?IblockCatalog $catalog = null;
 
     public function __construct($component = null)
     {
@@ -58,7 +50,8 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
     }
 
     /**
-     * Rooms that match the filter, each marked available.
+     * Rooms that match the date, time and participant count.
+     * Floor and type stay on the page and do not change this list.
      *
      * @return array{rooms: list<array<string, mixed>>}|null
      */
@@ -70,127 +63,67 @@ class BelvebBookingRoomsComponent extends CBitrixComponent implements Controller
         string $floor = '',
         string $type = '',
     ): ?array {
-        if (!Loader::includeModule('belveb.booking')) {
-            $this->errors->setError(new Error($this->phrase('BELVEB_BOOKING_MODULE_MISSING'), 'ACCESS_DENIED'));
-
-            return null;
-        }
-
         try {
-            $filter = $this->filter($date, $timeFrom, $timeTo, $participants, $floor, $type);
+            $page = RoomListService::collect($date, $timeFrom, $timeTo, $participants, $floor, $type);
         } catch (InvalidArgumentException) {
-            $this->errors->setError(new Error($this->phrase('BELVEB_BOOKING_INVALID_VALUE'), 'ACCESS_DENIED'));
+            $this->errors->setError(new Error((string) Loc::getMessage('BELVEB_BOOKING_INVALID_VALUE'), 'INVALID_VALUE'));
+
+            return null;
+        } catch (Throwable $ex) {
+            $this->errors->setError(new Error($ex->getMessage()));
 
             return null;
         }
 
-        return ['rooms' => $this->roomRows($filter)];
+        return ['rooms' => $page['rooms']];
     }
 
     public function executeComponent(): void
     {
         try {
-            if (!Loader::includeModule('belveb.booking')) {
-                Loc::loadMessages(__FILE__);
-                ShowError((string) Loc::getMessage('BELVEB_BOOKING_MODULE_MISSING'));
-
-                return;
-            }
-
-            $catalog = $this->catalog();
-            $this->arResult = [
-                'page' => 'rooms',
-                'urls' => [
-                    'rooms' => '/booking/',
-                    'my' => '/booking/my/',
-                ],
-                'filter' => $catalog->defaultFilter()->view(),
-                'filterOptions' => [
-                    'floors' => $catalog->floors(),
-                    'types' => $catalog->typeOptions(),
-                    'dates' => $this->dateChoices($catalog),
-                    'participants' => [1, 2, 4, 6, 8, 10],
-                    'durations' => [30, 60, 90, 120],
-                ],
-                'rooms' => $this->roomRows(null),
-                'grid' => $catalog->defaultGrid(),
-                'clock' => [
-                    'date' => $catalog->clock()->date()->text(),
-                    'time' => $catalog->clock()->time()->text(),
-                ],
-                'signedParameters' => $this->getSignedParameters(),
+            $page = RoomListService::collect(
+                $this->query('date'),
+                $this->query('timeFrom'),
+                $this->query('timeTo'),
+                $this->participants(),
+                $this->query('floor'),
+                $this->query('type'),
+            );
+            $page['page'] = 'rooms';
+            $page['urls'] = [
+                'rooms' => '/booking/',
+                'my' => '/booking/my/',
             ];
+            $page['signedParameters'] = $this->getSignedParameters();
+            $this->arResult = $page;
             $this->includeComponentTemplate();
+        } catch (InvalidArgumentException) {
+            ShowError((string) Loc::getMessage('BELVEB_BOOKING_INVALID_VALUE'));
         } catch (Throwable $ex) {
             ShowError($ex->getMessage());
         }
     }
 
-    private function filter(
-        string $date,
-        string $timeFrom,
-        string $timeTo,
-        int $participants,
-        string $floor,
-        string $type,
-    ): RoomFilter {
-        $defaults = $this->catalog()->defaultFilter();
-        $day = $date !== '' ? new CalendarDate($date) : $defaults->date();
-        $from = $timeFrom !== '' ? new MinuteOfDay($timeFrom) : $defaults->range()->start();
-        $to = $timeTo !== '' ? new MinuteOfDay($timeTo) : $defaults->range()->end();
-        $count = $participants > 0 ? $participants : $defaults->participants();
+    private function query(string $name): string
+    {
+        $value = $_GET[$name] ?? '';
 
-        return new RoomFilter($day, new TimeRange($from, $to), $count, $floor, $type);
+        return is_string($value) ? $value : '';
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function roomRows(?RoomFilter $filter): array
+    private function participants(): int
     {
-        $catalog = $this->catalog();
-        $rooms = [];
-        foreach ($catalog->rooms() as $room) {
-            if ($filter === null) {
-                $rooms[] = $room->view();
-                continue;
-            }
-            if (!$filter->matches($room, $catalog->timeline($room, $filter->date()))) {
-                continue;
-            }
-            $view = $room->view();
-            $view['IS_AVAILABLE'] = true;
-            $rooms[] = $view;
+        $value = $_GET['participants'] ?? '';
+        if ($value === '' || $value === null) {
+            return 0;
+        }
+        if (is_int($value) && $value > 0) {
+            return $value;
+        }
+        if (is_string($value) && preg_match('/^[1-9]\d*$/', $value)) {
+            return (int) $value;
         }
 
-        return $rooms;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function dateChoices(IblockCatalog $catalog): array
-    {
-        $dates = [];
-        $start = $catalog->clock()->date();
-        for ($offset = 0; $offset < 7; $offset++) {
-            $dates[] = $start->plusDays($offset)->text();
-        }
-
-        return $dates;
-    }
-
-    private function catalog(): IblockCatalog
-    {
-        if (!$this->catalog instanceof IblockCatalog) {
-            $this->catalog = ScreenData::open()->catalog();
-        }
-
-        return $this->catalog;
-    }
-
-    private function phrase(string $code): string
-    {
-        return (string) Loc::getMessage($code);
+        throw new InvalidArgumentException('participants');
     }
 }

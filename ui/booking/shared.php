@@ -16,6 +16,7 @@ $datepicker = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/js/datepicker');
 <script src="<?= $datepicker ?>/datepicker-ru.js"></script>
 <?php
 
+include dirname(__DIR__) . '/flutter-tabs.php';
 include __DIR__ . '/bits.php';
 include __DIR__ . '/room-card.php';
 include __DIR__ . '/filters.php';

@@ -20,7 +20,7 @@ include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/shared.php';
 include __DIR__ . '/ui/room-detail.php';
 ?>
 <template id="belveb-booking-room-root">
-    <belveb-booking-room-detail :payload="payload"></belveb-booking-room-detail>
+    <booking-room-detail :payload="payload"></booking-room-detail>
 </template>
 <div id="belveb-booking-app"></div>
 <script>

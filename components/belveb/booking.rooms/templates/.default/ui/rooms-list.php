@@ -4,10 +4,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<template id="belveb-booking-rooms-list">
+<template id="booking-rooms-list">
 <div class="flex w-full flex-col">
-    <belveb-booking-tabs :page="payload.page" :urls="payload.urls"></belveb-booking-tabs>
-    <belveb-booking-search-bar
+    <flutter-tabs :active="payload.page" :tabs="[{id: 'rooms', href: payload.urls.rooms, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_ROOMS')) ?>'}, {id: 'my', href: payload.urls.my, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_MINE')) ?>'}]"></flutter-tabs>
+    <booking-search-bar
         :filter="filterView"
         :options="payload.filterOptions"
         :assets="payload.assets"
@@ -17,40 +17,55 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @range="onRange"
         @participants="onParticipants"
         @search="onSearch"
-    ></belveb-booking-search-bar>
-    <belveb-booking-filter-chips
+    ></booking-search-bar>
+    <booking-filter-chips
         :filter="filterView"
         :options="payload.filterOptions"
         :assets="payload.assets"
         @floor="onFloor"
         @type="onType"
         @reset="onReset"
-    ></belveb-booking-filter-chips>
+    ></booking-filter-chips>
     <h2 class="mt-12 text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_AVAILABLE_ROOMS') ?></h2>
-    <p v-if="rooms.length === 0" class="mt-8 text-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_NO_ROOMS') ?></p>
+    <p v-if="error" class="mt-8 text-[15px] text-[#e25b5b]">{{ error }}</p>
+    <p v-if="visible.length === 0" class="mt-8 text-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_NO_ROOMS') ?></p>
     <ul class="mt-[31px] flex flex-col gap-[25px]">
-        <li v-for="room in rooms" :key="room.code">
-            <belveb-booking-room-card :room="room" variant="list" :assets="payload.assets"></belveb-booking-room-card>
+        <li v-for="room in visible" :key="room.code">
+            <booking-room-card :room="room" variant="list" :assets="payload.assets"></booking-room-card>
         </li>
     </ul>
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-rooms-list', {
+BX.Vue3.BitrixVue.mutableComponent('booking-rooms-list', {
     props: {
         payload: {type: Object, required: true},
     },
     data: function () {
         return {
-            rooms: this.payload.rooms.slice(),
+            loaded: this.payload.rooms.slice(),
             filter: Object.assign({}, this.payload.filter),
             initialRooms: this.payload.rooms.slice(),
             initialFilter: Object.assign({}, this.payload.filter),
+            error: '',
         };
     },
     computed: {
         filterView: function () {
             return this.filter;
+        },
+        visible: function () {
+            var floor = String(this.filter.floor || '');
+            var type = String(this.filter.type || '');
+            return this.loaded.filter(function (room) {
+                if (floor !== '' && String(room.floor) !== floor) {
+                    return false;
+                }
+                if (type !== '' && String(room.type) !== type) {
+                    return false;
+                }
+                return true;
+            });
         },
     },
     methods: {
@@ -68,18 +83,17 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-rooms-list', {
         },
         onFloor: function (floor) {
             this.patch({floor: floor});
-            this.reload();
         },
         onType: function (type) {
             this.patch({type: type});
-            this.reload();
         },
         onSearch: function () {
             this.reload();
         },
         onReset: function () {
-            this.rooms = this.initialRooms.slice();
+            this.loaded = this.initialRooms.slice();
             this.filter = Object.assign({}, this.initialFilter);
+            this.error = '';
         },
         reload: function () {
             var self = this;
@@ -92,17 +106,27 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-rooms-list', {
                     timeFrom: filter.timeFrom,
                     timeTo: filter.timeTo,
                     participants: filter.participants,
-                    floor: filter.floor,
-                    type: filter.type,
                 },
             }).then(function (response) {
-                var data = response && response.data;
-                if (data && data.rooms) {
-                    self.rooms = data.rooms;
+                if (!response || response.status === 'error') {
+                    self.fail(response);
+                    return;
                 }
+                var data = response.data;
+                if (data && data.rooms) {
+                    self.error = '';
+                    self.loaded = data.rooms;
+                }
+            }, function (response) {
+                self.fail(response);
             });
         },
+        fail: function (response) {
+            var errors = response && response.errors;
+            var first = errors && errors[0];
+            this.error = first && first.message ? first.message : '';
+        },
     },
-    template: '#belveb-booking-rooms-list',
+    template: '#booking-rooms-list',
 });
 </script>

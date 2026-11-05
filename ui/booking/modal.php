@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<template id="belveb-booking-participants">
+<template id="booking-participants">
 <div>
     <div class="flex items-center justify-between">
         <span class="text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
@@ -25,7 +25,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-participants', {
+BX.Vue3.BitrixVue.mutableComponent('booking-participants', {
     props: {
         people: {type: Array, required: true},
         selected: {type: Array, required: true},
@@ -42,10 +42,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-participants', {
             });
         },
     },
-    template: '#belveb-booking-participants',
+    template: '#booking-participants',
 });
 </script>
-<template id="belveb-booking-repeat">
+<template id="booking-repeat">
 <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
     <?= GetMessage('BELVEB_BOOKING_REPEAT') ?>
     <select class="h-12 rounded-[15px] border border-border bg-white px-3 text-[15px] text-foreground" :value="rule" @change="$emit('change', $event.target.value)">
@@ -57,14 +57,14 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-participants', {
 </label>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
+BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
     props: {
         rule: {type: String, required: true},
     },
-    template: '#belveb-booking-repeat',
+    template: '#booking-repeat',
 });
 </script>
-<template id="belveb-booking-modal">
+<template id="booking-modal">
 <div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-10" @click.self="$emit('close')">
     <div class="card w-full max-w-[760px] border-border p-6" role="dialog" aria-modal="true">
         <div class="flex items-start gap-4">
@@ -72,13 +72,13 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
             <div class="flex flex-1 flex-col gap-1">
                 <p class="text-[15px] text-muted">{{ draft.room.label }}</p>
                 <h3 class="text-[24px] font-bold text-foreground">{{ draft.room.title }}</h3>
-                <belveb-booking-status-badge class="self-start" :status="badge"></belveb-booking-status-badge>
+                <booking-status-badge class="self-start" :status="badge"></booking-status-badge>
             </div>
             <button type="button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tint text-[20px] leading-none text-muted" @click="$emit('close')" aria-label="<?= GetMessage('BELVEB_BOOKING_CLOSE') ?>">×</button>
         </div>
         <h2 class="mt-6 text-[30px] font-bold text-foreground">{{ title }}</h2>
         <div class="mt-4 flex flex-col gap-4">
-            <belveb-booking-info-banner v-if="notice" :text="notice"></belveb-booking-info-banner>
+            <booking-info-banner v-if="notice" :text="notice"></booking-info-banner>
             <label v-if="mode === 'rebook'" class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_ROOM') ?>
                 <select class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.room.code" @change="$emit('room', $event.target.value)">
@@ -100,7 +100,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
                     <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeTo" @change="$emit('to', $event.target.value)">
                 </label>
             </div>
-            <belveb-booking-time-picker
+            <booking-time-picker
                 v-else
                 :clock="clock"
                 :selected="draft.date"
@@ -116,10 +116,10 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
                 @day="(date) => $emit('date', date)"
                 @select="(from, to) => $emit('span', from, to)"
                 @duration="(minutes) => $emit('duration', minutes)"
-            ></belveb-booking-time-picker>
+            ></booking-time-picker>
             <p v-if="mode === 'rebook'" class="text-[13px] text-[#e25b5b]"><?= GetMessage('BELVEB_BOOKING_OVERLAP') ?></p>
-            <belveb-booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></belveb-booking-participants>
-            <belveb-booking-repeat :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></belveb-booking-repeat>
+            <booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></booking-participants>
+            <booking-repeat :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
             <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_DESCRIPTION') ?>
                 <textarea class="min-h-[96px] rounded-[15px] border border-border px-3 py-2 text-[15px] text-foreground" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
@@ -133,7 +133,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-repeat', {
 </div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-modal', {
+BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
     props: {
         mode: {type: String, required: true},
         draft: {type: Object, required: true},
@@ -173,18 +173,18 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-booking-modal', {
             return BX.message('BELVEB_BOOKING_BOOK_AT').replace('#TIME#', this.draft.timeLabel);
         },
     },
-    template: '#belveb-booking-modal',
+    template: '#booking-modal',
 });
 </script>
-<template id="belveb-booking-toast">
+<template id="booking-toast">
 <div class="fixed top-6 right-6 z-50 max-w-sm rounded-[15px] px-4 py-3 text-[15px] font-medium text-white shadow" :class="kind === 'error' ? 'bg-[#e25b5b]' : 'bg-success'">{{ text }}</div>
 </template>
 <script>
-BX.Vue3.BitrixVue.mutableComponent('belveb-booking-toast', {
+BX.Vue3.BitrixVue.mutableComponent('booking-toast', {
     props: {
         kind: {type: String, required: true},
         text: {type: String, required: true},
     },
-    template: '#belveb-booking-toast',
+    template: '#booking-toast',
 });
 </script>

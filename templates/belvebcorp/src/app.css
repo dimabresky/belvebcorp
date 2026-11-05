@@ -3,6 +3,7 @@
 @source "../**/*.php";
 @source "../../../modules/belveb.booking";
 @source "../../../components";
+@source "../../../ui";
 @source "../../../../resources";
 @source inline("text-display text-heading text-title text-nav text-label text-body text-meta text-caption text-button text-button-lg text-button-empty text-[28px] xl:text-[35px] xl:leading-[22.5px]");
 
