@@ -16,7 +16,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </ul>
     <div class="mt-12 flex items-center justify-between">
         <h2 class="text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_PREVIOUS') ?></h2>
-        <button type="button" class="btn btn-ghost" @click="download"><?= GetMessage('BELVEB_BOOKING_DOWNLOAD') ?></button>
+        <button type="button" class="btn btn-download" @click="download"><?= GetMessage('BELVEB_BOOKING_DOWNLOAD') ?></button>
     </div>
     <ul class="mt-6 flex flex-col gap-3">
         <li v-for="row in pageRows" :key="row.id" class="card border-border px-5 py-4">
