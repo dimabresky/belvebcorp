@@ -88,6 +88,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-rooms-list', {
             this.patch({type: type});
         },
         onSearch: function () {
+            var filter = this.filter;
+            if (!filter.date || !filter.timeFrom || !filter.timeTo || !filter.participants) {
+                return;
+            }
             this.reload();
         },
         onReset: function () {

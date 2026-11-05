@@ -88,7 +88,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </ul>
         </div>
     </div>
-    <button type="button" class="btn btn-search" aria-label="<?= GetMessage('BELVEB_BOOKING_SEARCH') ?>" @click="$emit('search')">
+    <button type="button" class="btn btn-search" :disabled="!canSearch" aria-label="<?= GetMessage('BELVEB_BOOKING_SEARCH') ?>" @click="$emit('search')">
         <span class="btn-search-icon" :style="{ '--icon': 'url(' + assets.search + ')' }"></span>
     </button>
 </div>
@@ -106,6 +106,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
         return {open: '', slot: ''};
     },
     computed: {
+        canSearch: function () {
+            var filter = this.filter;
+            return Boolean(filter.date && filter.timeFrom && filter.timeTo && filter.participants);
+        },
         activeDuration: function () {
             return this.total(this.filter.timeTo) - this.total(this.filter.timeFrom);
         },
