@@ -35,18 +35,19 @@
     background-color: var(--color-canvas);
 }
 
-.belveb-booking-date .datepicker-cell.selected,
-.belveb-booking-date .datepicker-cell.selected:hover {
-    background-color: var(--color-primary);
-    color: var(--color-surface);
-}
-
 .belveb-booking-date .datepicker-cell.today:not(.selected) {
     background-color: var(--color-tint);
 }
 
 .belveb-booking-date .datepicker-cell.today:not(.selected):not(.disabled) {
     color: var(--color-foreground);
+}
+
+.belveb-booking-date .datepicker-cell.today.focused:not(.selected),
+.belveb-booking-date .datepicker-cell.selected,
+.belveb-booking-date .datepicker-cell.selected:hover {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
 }
 
 .belveb-booking-date .datepicker-cell.disabled {
