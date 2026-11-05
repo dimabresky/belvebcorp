@@ -1,4 +1,0 @@
-<?php
-
-$MESS['BELVEB_BOOKING_CAPACITY'] = 'до #COUNT# человек';
-$MESS['BELVEB_BOOKING_FLOOR_LABEL'] = '#FLOOR# этаж';

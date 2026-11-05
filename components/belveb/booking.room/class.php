@@ -4,10 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Belveb\Booking\Domain\AcceptedDraft;
-use Belveb\Booking\Domain\RejectedDraft;
-use Belveb\Booking\Service\BookingDesk;
-use Belveb\Booking\View\ScreenData;
+use Belveb\Booking\BookingService;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
@@ -53,25 +50,34 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
     }
 
     /**
-     * @return array<string, mixed>|null
+     * Bookings of one room on one date. The page paints the scale itself.
+     *
+     * @return array{bookings: list<array<string, mixed>>}|null
      */
     public function timelineAction(string $code = '', string $date = '', int $ignoreId = 0): ?array
     {
-        try {
-            $timeline = BookingDesk::open()->timeline($code, $date, $ignoreId);
-        } catch (InvalidArgumentException) {
+        unset($ignoreId);
+        $screen = BookingService::screen('room');
+        $day = $date !== '' ? $date : (string) $screen['clock']['date'];
+        if ($date !== '' && !$this->validDay($date)) {
             $this->fail('BELVEB_BOOKING_INVALID_VALUE');
 
             return null;
         }
-
-        if ($timeline === null) {
+        if ($this->room($screen['rooms'], $code) === null) {
             $this->fail('BELVEB_BOOKING_ROOM_NOT_FOUND');
 
             return null;
         }
 
-        return $timeline;
+        $rows = [];
+        foreach ($screen['bookings'] as $booking) {
+            if ($booking['room']['code'] === $code && $booking['date'] === $day) {
+                $rows[] = $booking;
+            }
+        }
+
+        return ['bookings' => $rows];
     }
 
     /**
@@ -96,30 +102,18 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
      */
     public function cancelAction(int $id = 0): ?array
     {
-        $desk = BookingDesk::open();
-        $booking = $desk->booking($id);
-        if ($booking === null || !$desk->mayCancel($booking)) {
-            $this->fail('BELVEB_BOOKING_CANCEL_DENIED');
-
-            return null;
-        }
-
-        try {
-            $desk->cancel($booking);
-        } catch (RuntimeException) {
-            $this->fail('BELVEB_BOOKING_SAVE_FAILED');
-
-            return null;
-        }
-
-        return ['id' => $id, 'status' => 'cancelled'];
+        return $this->cancel($id);
     }
 
     public function executeComponent(): void
     {
         $code = (string) ($this->arParams['ROOM_CODE'] ?? '');
-        $state = ScreenData::open()->pages()->room($code);
-        if (!$state['found']) {
+        $state = BookingService::screen('room');
+        $room = $this->room($state['rooms'], $code);
+        $state['found'] = $room !== null;
+        $state['room'] = $room;
+        $state['day'] = $state['clock']['date'];
+        if ($room === null) {
             if (!defined('ERROR_404')) {
                 define('ERROR_404', 'Y');
             }
@@ -130,6 +124,30 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
         $state['component'] = 'belveb:booking.room';
         $this->arResult = $state;
         $this->includeComponentTemplate();
+    }
+
+    private function validDay(string $date): bool
+    {
+        $parsed = \DateTimeImmutable::createFromFormat('!d.m.Y', $date);
+        $errors = \DateTimeImmutable::getLastErrors();
+
+        return $parsed instanceof \DateTimeImmutable
+            && !(is_array($errors) && (($errors['warning_count'] ?? 0) > 0 || ($errors['error_count'] ?? 0) > 0));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rooms
+     * @return array<string, mixed>|null
+     */
+    private function room(array $rooms, string $code): ?array
+    {
+        foreach ($rooms as $room) {
+            if ($room['code'] === $code) {
+                return $room;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -148,7 +166,7 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
         string $repeat,
     ): ?array {
         try {
-            $result = BookingDesk::open()->confirm(
+            $result = BookingService::save(
                 $room,
                 $date,
                 $timeFrom,
@@ -163,28 +181,44 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
             $this->fail('BELVEB_BOOKING_INVALID_VALUE');
 
             return null;
-        }
-
-        if ($result instanceof RejectedDraft) {
-            $this->errors->setError(new Error($result->view()['message'], $result->code()));
-
-            return null;
-        }
-
-        if (!$result instanceof AcceptedDraft) {
+        } catch (RuntimeException) {
             $this->fail('BELVEB_BOOKING_SAVE_FAILED');
 
             return null;
         }
 
-        $desk = BookingDesk::open();
-        $booking = $result->booking();
+        if (isset($result['error'])) {
+            $this->errors->setError(new Error((string) $result['message'], (string) $result['error']));
+
+            return null;
+        }
 
         return [
-            'message' => $result->view()['message'],
-            'booking' => $desk->catalog()->present($booking),
-            'timeline' => $desk->timeline($booking->room()->code(), $booking->date()->text(), 0),
+            'message' => $result['message'],
+            'booking' => $result['booking'],
         ];
+    }
+
+    /**
+     * @return array{id: int, status: string}|null
+     */
+    private function cancel(int $id): ?array
+    {
+        try {
+            $result = BookingService::cancel($id);
+        } catch (RuntimeException) {
+            $this->fail('BELVEB_BOOKING_SAVE_FAILED');
+
+            return null;
+        }
+
+        if (isset($result['error'])) {
+            $this->errors->setError(new Error((string) $result['message'], (string) $result['error']));
+
+            return null;
+        }
+
+        return $result;
     }
 
     private function fail(string $code): void

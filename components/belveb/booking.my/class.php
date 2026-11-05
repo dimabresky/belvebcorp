@@ -4,10 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Belveb\Booking\Domain\AcceptedDraft;
-use Belveb\Booking\Domain\RejectedDraft;
-use Belveb\Booking\Service\BookingDesk;
-use Belveb\Booking\View\ScreenData;
+use Belveb\Booking\BookingService;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
@@ -18,6 +15,8 @@ Loc::loadMessages(__FILE__);
 
 class BookingMyComponent extends CBitrixComponent implements Controllerable, Errorable
 {
+    private const PAGE_SIZE = 3;
+
     private ErrorCollection $errors;
 
     public function __construct($component = null)
@@ -84,12 +83,6 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
         array $participants = [],
         string $repeat = 'none',
     ): ?array {
-        if (BookingDesk::open()->booking($originId) === null) {
-            $this->fail('BELVEB_BOOKING_NOT_FOUND');
-
-            return null;
-        }
-
         return $this->save($originId, $room, $date, $timeFrom, $timeTo, $title, $description, $participants, $repeat);
     }
 
@@ -98,23 +91,21 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
      */
     public function cancelAction(int $id = 0): ?array
     {
-        $desk = BookingDesk::open();
-        $booking = $desk->booking($id);
-        if ($booking === null || !$desk->mayCancel($booking)) {
-            $this->fail('BELVEB_BOOKING_CANCEL_DENIED');
-
-            return null;
-        }
-
         try {
-            $desk->cancel($booking);
+            $result = BookingService::cancel($id);
         } catch (RuntimeException) {
             $this->fail('BELVEB_BOOKING_SAVE_FAILED');
 
             return null;
         }
 
-        return ['id' => $id, 'status' => 'cancelled'];
+        if (isset($result['error'])) {
+            $this->errors->setError(new Error((string) $result['message'], (string) $result['error']));
+
+            return null;
+        }
+
+        return $result;
     }
 
     /**
@@ -122,18 +113,75 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
      */
     public function myAction(): array
     {
-        return ['bookings' => BookingDesk::open()->pages()->my(1)['activeBookings']];
+        $state = BookingService::screen('my');
+        $split = $this->split($state, 1);
+
+        return ['bookings' => $split['activeBookings']];
     }
 
     public function executeComponent(): void
     {
         $page = $this->request['page'];
         $page = is_numeric($page) ? max(1, (int) $page) : 1;
-        $state = ScreenData::open()->pages()->my($page);
+        $state = BookingService::screen('my');
+        $state = array_merge($state, $this->split($state, $page));
         $state['signedParameters'] = $this->getSignedParameters();
         $state['component'] = 'belveb:booking.my';
         $this->arResult = $state;
         $this->includeComponentTemplate();
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     * @return array{activeBookings: list<array<string, mixed>>, previousBookings: list<array<string, mixed>>, previousPage: list<array<string, mixed>>, nav: array{page: int, pages: int}}
+     */
+    private function split(array $state, int $page): array
+    {
+        $userId = (int) $state['user']['id'];
+        $active = [];
+        $previous = [];
+        foreach ($state['bookings'] as $booking) {
+            if (!$this->involves($booking, $userId)) {
+                continue;
+            }
+            if ($booking['status'] === 'booked' && !BookingService::past($booking, $state['clock'])) {
+                $active[] = $booking;
+                continue;
+            }
+            if ($booking['status'] === 'completed' || $booking['status'] === 'cancelled') {
+                $previous[] = $booking;
+            }
+        }
+
+        $pages = max(1, (int) ceil(count($previous) / self::PAGE_SIZE));
+        $page = min(max($page, 1), $pages);
+
+        return [
+            'activeBookings' => $active,
+            'previousBookings' => $previous,
+            'previousPage' => array_slice($previous, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE),
+            'nav' => ['page' => $page, 'pages' => $pages],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $booking
+     */
+    private function involves(array $booking, int $userId): bool
+    {
+        if ($userId < 1) {
+            return false;
+        }
+        if ((int) $booking['organizer']['id'] === $userId) {
+            return true;
+        }
+        foreach ($booking['participants'] as $person) {
+            if ((int) $person['id'] === $userId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -152,7 +200,7 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
         string $repeat,
     ): ?array {
         try {
-            $result = BookingDesk::open()->confirm(
+            $result = BookingService::save(
                 $room,
                 $date,
                 $timeFrom,
@@ -167,27 +215,21 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
             $this->fail('BELVEB_BOOKING_INVALID_VALUE');
 
             return null;
-        }
-
-        if ($result instanceof RejectedDraft) {
-            $this->errors->setError(new Error($result->view()['message'], $result->code()));
-
-            return null;
-        }
-
-        if (!$result instanceof AcceptedDraft) {
+        } catch (RuntimeException) {
             $this->fail('BELVEB_BOOKING_SAVE_FAILED');
 
             return null;
         }
 
-        $desk = BookingDesk::open();
-        $booking = $result->booking();
+        if (isset($result['error'])) {
+            $this->errors->setError(new Error((string) $result['message'], (string) $result['error']));
+
+            return null;
+        }
 
         return [
-            'message' => $result->view()['message'],
-            'booking' => $desk->catalog()->present($booking),
-            'timeline' => $desk->timeline($booking->room()->code(), $booking->date()->text(), 0),
+            'message' => $result['message'],
+            'booking' => $result['booking'],
         ];
     }
 
