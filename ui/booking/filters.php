@@ -36,7 +36,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <span>{{ filter.timeFrom }}</span>
                         <img :src="assets.chevronSm" width="20" height="20" alt="">
                     </button>
-                    <ul v-if="slot === 'from'" class="absolute z-10 mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
+                    <ul v-if="slot === 'from'" class="mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
                         <li v-for="time in startSlots" :key="time">
                             <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeFrom ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickStart(time)">{{ time }}</button>
                         </li>
@@ -48,7 +48,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <span>{{ filter.timeTo }}</span>
                         <img :src="assets.chevronSm" width="20" height="20" alt="">
                     </button>
-                    <ul v-if="slot === 'to'" class="absolute z-10 mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
+                    <ul v-if="slot === 'to'" class="mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
                         <li v-for="time in endSlots" :key="time">
                             <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeTo ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickEnd(time)">{{ time }}</button>
                         </li>
@@ -248,24 +248,41 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
         toggleSlot: function (name) {
             this.slot = this.slot === name ? '' : name;
         },
+        span: function () {
+            var length = this.total(this.filter.timeTo) - this.total(this.filter.timeFrom);
+            return length > 0 ? length : this.shortest();
+        },
         emitFit: function (from, to) {
-            var range = BX.Belveb.Booking.fitRange(from, to, this.grid.workTo);
+            var range;
+            try {
+                range = BX.Belveb.Booking.fitRange(from, to, this.grid.workTo);
+            } catch (error) {
+                return;
+            }
             if (!range) {
                 return;
             }
             this.$emit('range', range.start().text(), range.end().text());
         },
         pickStart: function (hhmm) {
-            var duration = this.total(this.filter.timeTo) - this.total(this.filter.timeFrom);
-            this.emitFit(hhmm, this.hhmm(this.total(hhmm) + duration));
+            this.emitFit(hhmm, this.hhmm(this.total(hhmm) + this.span()));
             this.slot = '';
         },
         pickEnd: function (hhmm) {
-            this.emitFit(this.filter.timeFrom, hhmm);
+            var from = this.total(this.filter.timeFrom);
+            var end = this.total(hhmm);
+            if (!(from < end)) {
+                from = Math.max(this.total(this.grid.workFrom), end - this.shortest());
+            }
+            this.emitFit(this.hhmm(from), hhmm);
             this.slot = '';
         },
         pickDuration: function (minutes) {
-            this.emitFit(this.filter.timeFrom, this.hhmm(this.total(this.filter.timeFrom) + minutes));
+            var from = this.total(this.filter.timeFrom);
+            if (!(from >= 0)) {
+                from = this.total(this.grid.workFrom);
+            }
+            this.emitFit(this.hhmm(from), this.hhmm(from + minutes));
         },
     },
     template: '#booking-search-bar',
