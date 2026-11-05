@@ -32,25 +32,25 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <div v-if="open === 'time'" class="absolute top-full z-10 mt-2 flex w-[260px] cursor-pointer flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
                 <div class="relative">
                     <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?></span>
-                    <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('from')">
+                    <button type="button" class="mt-1 flex w-full cursor-pointer items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('from')">
                         <span>{{ filter.timeFrom }}</span>
                         <img :src="assets.chevronSm" width="20" height="20" alt="">
                     </button>
                     <ul v-if="slot === 'from'" class="mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
                         <li v-for="time in startSlots" :key="time">
-                            <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeFrom ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickStart(time)">{{ time }}</button>
+                            <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" :class="time === filter.timeFrom ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickStart(time)">{{ time }}</button>
                         </li>
                     </ul>
                 </div>
                 <div class="relative">
                     <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_END') ?></span>
-                    <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('to')">
+                    <button type="button" class="mt-1 flex w-full cursor-pointer items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('to')">
                         <span>{{ filter.timeTo }}</span>
                         <img :src="assets.chevronSm" width="20" height="20" alt="">
                     </button>
                     <ul v-if="slot === 'to'" class="mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
                         <li v-for="time in endSlots" :key="time">
-                            <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeTo ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickEnd(time)">{{ time }}</button>
+                            <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" :class="time === filter.timeTo ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickEnd(time)">{{ time }}</button>
                         </li>
                     </ul>
                 </div>
@@ -61,7 +61,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                             v-for="duration in options.durations"
                             :key="duration"
                             type="button"
-                            class="rounded-[15px] border px-3 py-2 text-[15px] font-medium"
+                            class="cursor-pointer rounded-[15px] border px-3 py-2 text-[15px] font-medium"
                             :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
                             @click="pickDuration(duration)"
                         >{{ durationLabel(duration) }}</button>
@@ -83,7 +83,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </button>
             <ul v-if="open === 'people'" class="absolute top-full z-10 mt-2 w-[202px] cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
                 <li v-for="count in options.participants" :key="count">
-                    <button type="button" class="w-full rounded-lg px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('participants', count); open = ''">{{ count }}</button>
+                    <button type="button" class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('participants', count); open = ''">{{ count }}</button>
                 </li>
             </ul>
         </div>
@@ -297,9 +297,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
             <ul v-if="open === 'floor'" class="absolute top-[60px] z-10 w-[155px] cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
-                <li><button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('floor', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
+                <li><button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('floor', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
                 <li v-for="floor in options.floors" :key="floor">
-                    <button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('floor', String(floor)); open = ''">{{ floorName(floor) }}</button>
+                    <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('floor', String(floor)); open = ''">{{ floorName(floor) }}</button>
                 </li>
             </ul>
         </div>
@@ -309,9 +309,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
             <ul v-if="open === 'type'" class="absolute top-[60px] z-10 min-w-full cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
-                <li><button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('type', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
+                <li><button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('type', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
                 <li v-for="type in options.types" :key="type.xmlId">
-                    <button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('type', type.xmlId); open = ''">{{ type.name }}</button>
+                    <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('type', type.xmlId); open = ''">{{ type.name }}</button>
                 </li>
             </ul>
         </div>
