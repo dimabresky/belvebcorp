@@ -1,0 +1,4 @@
+<?php
+
+$MESS['BELVEB_LANDING_TEXT_HTML_NAME'] = 'Текст';
+$MESS['BELVEB_LANDING_TEXT_HTML_TEXT'] = 'Текст';

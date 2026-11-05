@@ -18,10 +18,16 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Booking\RoomTypeTable' => '/local/php_interface/include/classes/Booking/RoomTypeTable.php',
     'Belveb\CharityCatalogSeeder' => '/local/php_interface/include/classes/CharityCatalogSeeder.php',
     'Belveb\CharityIblockInstaller' => '/local/php_interface/include/classes/CharityIblockInstaller.php',
+    'Belveb\Landing\FieldBuilder' => '/local/php_interface/include/classes/Landing/FieldBuilder.php',
+    'Belveb\Landing\Form' => '/local/php_interface/include/classes/Landing/Form.php',
+    'Belveb\Landing\Parameters' => '/local/php_interface/include/classes/Landing/Parameters.php',
+    'Belveb\Landing\Payload' => '/local/php_interface/include/classes/Landing/Payload.php',
+    'Belveb\Landing\Values' => '/local/php_interface/include/classes/Landing/Values.php',
     'Belveb\ResourcesCatalogSeeder' => '/local/php_interface/include/classes/ResourcesCatalogSeeder.php',
     'Belveb\ResourcesFavorites' => '/local/php_interface/include/classes/ResourcesFavorites.php',
     'Belveb\ResourcesIblockInstaller' => '/local/php_interface/include/classes/ResourcesIblockInstaller.php',
     'Belveb\ResourcesSearch' => '/local/php_interface/include/classes/ResourcesSearch.php',
+    'Belveb\RichText' => '/local/php_interface/include/classes/RichText.php',
 ]);
 
 $events = __DIR__ . '/events.php';

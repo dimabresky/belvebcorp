@@ -8,19 +8,21 @@ class BelvebResourceTabs extends CBitrixComponent
 {
     private const LIMIT = 30;
 
-    public function executeComponent(): void
+    public function executeComponent(): array
     {
         $this->arResult = [
             'TABS' => $this->tabs(),
         ];
         $this->includeComponentTemplate();
+
+        return $this->arResult;
     }
 
     /**
      * Tab body is a physical file tab_<digits>.php inside the page directory.
      * A path from the request and a path outside that directory is ignored.
      *
-     * @return list<array{NAME: string, FILE: string}>
+     * @return list<array{NAME: string, PATH: string}>
      */
     private function tabs(): array
     {
@@ -44,7 +46,11 @@ class BelvebResourceTabs extends CBitrixComponent
             if ($real === false || !is_file($real) || !str_starts_with($real, $prefix)) {
                 continue;
             }
-            $files[(int) $match[1]] = $real;
+            $relative = $this->sitePath($directory, $real);
+            if ($relative === null) {
+                continue;
+            }
+            $files[(int) $match[1]] = $relative;
         }
 
         ksort($files, SORT_NUMERIC);
@@ -61,7 +67,7 @@ class BelvebResourceTabs extends CBitrixComponent
             }
             $tabs[] = [
                 'NAME' => $title,
-                'FILE' => $file,
+                'PATH' => $file,
             ];
             $index++;
         }
@@ -91,6 +97,27 @@ class BelvebResourceTabs extends CBitrixComponent
         return $directory;
     }
 
+    private function sitePath(string $directory, string $real): ?string
+    {
+        $root = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        if ($root === false) {
+            return null;
+        }
+
+        $rootPrefix = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $directoryPrefix = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (!str_starts_with($real, $rootPrefix) || !str_starts_with($real, $directoryPrefix)) {
+            return null;
+        }
+
+        $relative = '/' . str_replace(DIRECTORY_SEPARATOR, '/', substr($real, strlen($rootPrefix)));
+        if (preg_match('#^/resources/[a-z0-9-]+/tabs/tab_[1-9][0-9]{0,2}\.php$#', $relative) !== 1) {
+            return null;
+        }
+
+        return $relative;
+    }
+
     /**
      * @return list<string>
      */
@@ -116,5 +143,34 @@ class BelvebResourceTabs extends CBitrixComponent
         }
 
         return $titles;
+    }
+
+    /**
+     * Absolute path of a tab body, or null when the site path is not a tab file under the document root.
+     */
+    public static function panelFile(string $sitePath): ?string
+    {
+        if (preg_match('#^/resources/[a-z0-9-]+/tabs/tab_[1-9][0-9]{0,2}\.php$#', $sitePath) !== 1) {
+            return null;
+        }
+
+        $root = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        if ($root === false) {
+            return null;
+        }
+
+        $rootPrefix = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $candidate = $rootPrefix . ltrim(str_replace('/', DIRECTORY_SEPARATOR, $sitePath), DIRECTORY_SEPARATOR);
+        $real = realpath($candidate);
+        if ($real === false || !is_file($real) || !str_starts_with($real, $rootPrefix)) {
+            return null;
+        }
+
+        $relative = '/' . str_replace(DIRECTORY_SEPARATOR, '/', substr($real, strlen($rootPrefix)));
+        if ($relative !== $sitePath) {
+            return null;
+        }
+
+        return $real;
     }
 }
