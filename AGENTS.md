@@ -189,7 +189,11 @@ local/modules/<vendor>.<name>/
 
 ### Имя класса
 
-Класс в `class.php` наследует `CBitrixComponent`. Имя заканчивается на `Component`: `BelvebBookingComponent`, `BelvebBookingRoomsComponent`. Вызов остаётся `belveb:booking`: ядро само находит класс в `class.php`. То же имя — в копии компонента внутри `install/` модуля.
+Класс в `class.php` наследует `CBitrixComponent`. Имя заканчивается на `Component` и не повторяет пространство `belveb`: `BookingComponent`, `BookingRoomsComponent`. Вызов остаётся `belveb:booking`: ядро само находит класс в `class.php`. То же имя — в копии компонента внутри `install/` модуля.
+
+### HTTP-запрос
+
+Параметры HTTP-запроса в компоненте читай из объекта D7 `Bitrix\Main\Request`, не из `$_GET`, `$_POST` и `$_REQUEST`. В классе компонента этот объект — `$this->request`.
 
 ### Подключение
 

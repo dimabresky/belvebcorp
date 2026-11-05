@@ -19,7 +19,7 @@ use Bitrix\Main\Localization\Loc;
 
 Loc::loadMessages(__FILE__);
 
-class BelvebBookingRoomsComponent extends CBitrixComponent implements Controllerable, Errorable
+class BookingRoomsComponent extends CBitrixComponent implements Controllerable, Errorable
 {
     private ErrorCollection $errors;
 
