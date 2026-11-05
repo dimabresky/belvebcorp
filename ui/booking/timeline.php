@@ -131,7 +131,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             return this.selected === this.clock.date ? this.clock.time : '';
         },
         days: function () {
-            var Domain = BX.Belveb.Booking.Domain;
+            var Domain = BX.Booking.Domain;
             var today = new Domain.CalendarDate(this.clock.date);
             var last = today.plusDays(this.horizonDays);
             var start = today.plusDays(this.windowOffset);
@@ -219,7 +219,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             return Number(parts[0]) * 60 + Number(parts[1]);
         },
         reveal: function () {
-            var Domain = BX.Belveb.Booking.Domain;
+            var Domain = BX.Booking.Domain;
             var today = new Domain.CalendarDate(this.clock.date);
             var picked = new Domain.CalendarDate(this.selected);
             var diff = Math.round((picked.stamp - today.stamp) / 86400000);

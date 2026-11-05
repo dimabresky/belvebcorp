@@ -7,6 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var CBitrixComponentTemplate $this */
 /** @var array $arResult */
 
+use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
@@ -22,16 +23,24 @@ $arResult['assets'] = [
     'chevronSm' => $image . '/icon-chevron-sm.svg',
 ];
 
-Extension::load('belveb.booking');
+Extension::load('ui.vue3');
+$bookingJs = SITE_TEMPLATE_PATH . '/js/booking/';
+foreach (['values.js', 'people.js', 'schedule.js', 'view-mapper.js', 'app.js'] as $file) {
+    $this->addExternalJs($bookingJs . $file);
+}
+$phrases = Loc::loadLanguageFile(__FILE__);
+if (is_array($phrases) && $phrases !== []) {
+    echo '<script>BX.message(' . Json::encode($phrases) . ')</script>';
+}
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/shared.php';
 include __DIR__ . '/ui/rooms-list.php';
 ?>
-<template id="belveb-booking-rooms-root">
+<template id="booking-rooms-root">
     <booking-rooms-list :payload="payload"></booking-rooms-list>
 </template>
-<div id="belveb-booking-app"></div>
+<div id="booking-app"></div>
 <script>
 BX.ready(function () {
-    BX.Belveb.Booking.mount(<?= Json::encode($arResult) ?>, '#belveb-booking-rooms-root');
+    BX.Booking.mount(<?= Json::encode($arResult) ?>, '#booking-rooms-root');
 });
 </script>

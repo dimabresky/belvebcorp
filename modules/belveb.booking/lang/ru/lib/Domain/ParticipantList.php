@@ -1,5 +1,0 @@
-<?php
-
-$MESS['BELVEB_BOOKING_PEOPLE_ONE'] = 'человек';
-$MESS['BELVEB_BOOKING_PEOPLE_FEW'] = 'человека';
-$MESS['BELVEB_BOOKING_PEOPLE_MANY'] = 'человек';

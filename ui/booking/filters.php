@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="booking-search-bar">
 <div class="card relative z-20 mt-[43px] flex min-h-20 items-center justify-between border-border px-5 shadow-[0_4px_9px_rgba(154,154,154,0.12)]">
     <div class="flex items-center gap-5">
-        <div class="belveb-booking-date relative flex items-center gap-[25px]">
+        <div class="booking-date relative flex items-center gap-[25px]">
             <button type="button" class="flex h-[52px] w-[260px] cursor-pointer items-center gap-[10px] rounded-[15px] bg-canvas px-2 text-left" @click.stop="toggle('date')">
                 <img :src="assets.calendar" width="25" height="25" alt="">
                 <span class="flex shrink-0 flex-col gap-[5px]">
@@ -133,7 +133,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
     },
     mounted: function () {
         var input = this.$refs.dateInput;
-        var Domain = BX.Belveb.Booking.Domain;
+        var Domain = BX.Booking.Domain;
         var today = new Domain.CalendarDate(this.clock.date);
         var last = today.plusDays(Domain.rules.horizonDays);
         var self = this;
@@ -259,7 +259,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
         emitFit: function (from, to) {
             var range;
             try {
-                range = BX.Belveb.Booking.fitRange(from, to, this.grid.workTo);
+                range = BX.Booking.fitRange(from, to, this.grid.workTo);
             } catch (error) {
                 return;
             }
