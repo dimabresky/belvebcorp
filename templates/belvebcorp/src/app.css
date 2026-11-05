@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @source "../**/*.php";
-@source "../../../modules/belveb.booking";
 @source "../../../components";
 @source "../../../ui";
 @source "../../../../resources";
@@ -1192,4 +1191,60 @@ body.menu-open .site-menu-icon-close {
   .site-menu {
     display: none;
   }
+}
+
+.booking-date .datepicker {
+  font-family: var(--font-sans);
+  color: var(--color-foreground);
+}
+
+.booking-date .datepicker-dropdown .datepicker-picker {
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  box-shadow: 0 4px 9px rgba(154, 154, 154, 0.12);
+  padding: 8px;
+}
+
+.booking-date .datepicker-header .datepicker-controls .button {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--color-foreground);
+  font-weight: 500;
+}
+
+.booking-date .datepicker-header .datepicker-controls .button:hover {
+  background-color: var(--color-canvas);
+}
+
+.booking-date .datepicker .dow {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.booking-date .datepicker-cell {
+  border-radius: 10px;
+}
+
+.booking-date .datepicker-cell:not(.disabled):hover,
+.booking-date .datepicker-cell.focused:not(.selected) {
+  background-color: var(--color-canvas);
+}
+
+.booking-date .datepicker-cell.today:not(.selected) {
+  background-color: var(--color-tint);
+}
+
+.booking-date .datepicker-cell.today:not(.selected):not(.disabled) {
+  color: var(--color-foreground);
+}
+
+.booking-date .datepicker-cell.today.focused:not(.selected),
+.booking-date .datepicker-cell.selected,
+.booking-date .datepicker-cell.selected:hover {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.booking-date .datepicker-cell.disabled {
+  color: var(--color-muted-soft);
 }
