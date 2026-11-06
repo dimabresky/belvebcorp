@@ -358,8 +358,8 @@ BX.namespace('Booking.Domain');
             return item.range().overlaps(cell);
         });
         if (booking) {
-            var state = booking.organizer().same(this.lineViewer) ? 'mine' : 'busy';
-            return new Domain.Slot(cell, state, booking.title(), booking.organizer().name());
+            var own = booking.organizer().same(this.lineViewer) && !this.isPast(booking.range());
+            return new Domain.Slot(cell, own ? 'mine' : 'busy', booking.title(), booking.organizer().name());
         }
         if (this.lineClock.date().compare(this.lineDay) === 0 && cell.covers(this.lineClock.time())) {
             return new Domain.Slot(cell, 'now');
