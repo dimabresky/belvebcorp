@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Booking\BookingService;
+use Bitrix\Main\Engine\ActionFilter\Authentication;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
@@ -25,7 +26,13 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
 
     public function configureActions(): array
     {
-        return [];
+        return [
+            'timeline' => [
+                '-prefilters' => [
+                    Authentication::class,
+                ],
+            ],
+        ];
     }
 
     /**
