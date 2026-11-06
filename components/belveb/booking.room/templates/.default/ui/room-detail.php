@@ -137,7 +137,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
                 if (token !== self.fetchToken) {
                     return;
                 }
-                self.replaceDay((response.data && response.data.bookings) || []);
+                var bookings = response && response.status === 'success' && response.data
+                    ? response.data.bookings
+                    : null;
+                if (!Array.isArray(bookings)) {
+                    self.loading = false;
+                    return;
+                }
+                self.replaceDay(bookings);
                 self.refreshedAt = self.clockLabel();
                 self.loading = false;
             }, function () {
