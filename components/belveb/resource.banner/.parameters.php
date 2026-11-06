@@ -13,7 +13,6 @@ $arComponentParameters = [
             'VALUES' => [
                 'plain' => GetMessage('BELVEB_RESOURCE_BANNER_THEME_PLAIN'),
                 'gradient' => GetMessage('BELVEB_RESOURCE_BANNER_THEME_GRADIENT'),
-                'solid' => GetMessage('BELVEB_RESOURCE_BANNER_THEME_SOLID'),
             ],
             'DEFAULT' => 'plain',
         ],

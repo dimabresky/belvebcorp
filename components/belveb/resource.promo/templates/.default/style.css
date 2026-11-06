@@ -1,0 +1,53 @@
+[data-belveb-promo] {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
+}
+
+[data-belveb-promo="gradient"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    height: auto;
+    padding: 16px;
+}
+
+[data-belveb-promo="gradient"] .belveb-promo__logo {
+    position: relative;
+    align-self: center;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+}
+
+[data-belveb-promo="gradient"] .belveb-promo__copy {
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    text-align: center;
+}
+
+@media (min-width: 1024px) {
+    [data-belveb-promo="gradient"] {
+        display: block;
+        height: 320px;
+        padding: 0;
+    }
+
+    [data-belveb-promo="gradient"] .belveb-promo__logo {
+        position: absolute;
+        top: 50%;
+        right: 4%;
+        width: auto;
+        max-width: 44%;
+        max-height: 88%;
+        transform: translateY(-50%);
+    }
+
+    [data-belveb-promo="gradient"] .belveb-promo__copy {
+        align-items: flex-start;
+        width: auto;
+        height: 100%;
+        padding: 32px;
+        text-align: left;
+    }
+}

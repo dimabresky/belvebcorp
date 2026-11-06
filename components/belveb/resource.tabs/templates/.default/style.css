@@ -1,0 +1,58 @@
+.belveb-tabs {
+    position: relative;
+    border: 1px solid #E7E7F0;
+    border-radius: 15px;
+    background: #fff;
+}
+
+.belveb-tabs__scroller {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 16px;
+    scrollbar-width: none;
+}
+
+.belveb-tabs__scroller::-webkit-scrollbar {
+    display: none;
+}
+
+.belveb-tabs::before,
+.belveb-tabs::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 36px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+}
+
+.belveb-tabs::before {
+    left: 0;
+    border-radius: 15px 0 0 15px;
+    background: linear-gradient(to right, #fff, transparent);
+}
+
+.belveb-tabs::after {
+    right: 0;
+    border-radius: 0 15px 15px 0;
+    background: linear-gradient(to left, #fff, transparent);
+}
+
+.belveb-tabs.is-scroll-left::before,
+.belveb-tabs.is-scroll-right::after {
+    opacity: 1;
+}
+
+@media (min-width: 640px) {
+    .belveb-tabs__scroller {
+        gap: 45px;
+        min-height: 72px;
+        padding: 27px 30px;
+    }
+}

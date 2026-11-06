@@ -1,0 +1,67 @@
+.belveb-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.belveb-contacts__group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.belveb-contacts__group--inline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.belveb-contacts__title,
+.belveb-contacts__value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 23px;
+}
+
+.belveb-contacts__title {
+    color: #333740;
+}
+
+.belveb-contacts__value {
+    color: #6177f3;
+}
+
+.belveb-contacts__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.belveb-contacts__row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.belveb-contacts__row img {
+    display: block;
+    flex: 0 0 auto;
+}
+
+.belveb-contacts__row a,
+.belveb-contacts__row span {
+    color: #333740;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.belveb-contacts__row a {
+    cursor: pointer;
+}

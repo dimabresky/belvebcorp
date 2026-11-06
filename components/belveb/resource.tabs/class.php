@@ -55,6 +55,10 @@ class BelvebResourceTabs extends CBitrixComponent
 
         ksort($files, SORT_NUMERIC);
         $titles = $this->titles();
+        if ($titles !== []) {
+            $files = $this->filesForTitles($directory, $titles, $files);
+        }
+
         $tabs = [];
         $index = 0;
         foreach ($files as $number => $file) {
@@ -73,6 +77,58 @@ class BelvebResourceTabs extends CBitrixComponent
         }
 
         return $tabs;
+    }
+
+    /**
+     * One saved title is one tab. A missing tab_<n>.php is created empty so the new name shows up.
+     *
+     * @param list<string> $titles
+     * @param array<int, string> $files
+     * @return array<int, string>
+     */
+    private function filesForTitles(string $directory, array $titles, array $files): array
+    {
+        $matched = [];
+        foreach ($titles as $index => $title) {
+            if (count($matched) >= self::LIMIT) {
+                break;
+            }
+            $number = $index + 1;
+            if (isset($files[$number])) {
+                $matched[$number] = $files[$number];
+                continue;
+            }
+            $created = $this->createPanel($directory, $number);
+            if ($created !== null) {
+                $matched[$number] = $created;
+            }
+        }
+
+        return $matched;
+    }
+
+    private function createPanel(string $directory, int $number): ?string
+    {
+        if ($number < 1 || $number > self::LIMIT) {
+            return null;
+        }
+
+        $prefix = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $path = $prefix . 'tab_' . $number . '.php';
+        if (is_file($path)) {
+            $real = realpath($path);
+        } else {
+            $stub = "<?php\n\nif (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {\n    die();\n}\n?>\n<div class=\"flex flex-col gap-10\"></div>\n";
+            if (file_put_contents($path, $stub, LOCK_EX) === false) {
+                return null;
+            }
+            $real = realpath($path);
+        }
+        if ($real === false || !is_file($real) || !str_starts_with($real, $prefix)) {
+            return null;
+        }
+
+        return $this->sitePath($directory, $real);
     }
 
     private function directory(): ?string

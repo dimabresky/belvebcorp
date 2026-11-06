@@ -6,16 +6,27 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @global CMain $APPLICATION */
 
-$APPLICATION->SetTitle((string) GetMessage('BELVEB_EVEREST_PAGE_TITLE'));
+// Title: $APPLICATION->SetTitle() in the public index.php. The Hermitage page dialog rewrites that string.
+// Current crumb: $sSectionName in resources/everest/.section.php. The chain starts at / so that file is not added twice.
+$everestSectionName = '';
+$everestSectionFile = $_SERVER['DOCUMENT_ROOT'] . '/resources/everest/.section.php';
+if (is_file($everestSectionFile)) {
+    $sSectionName = '';
+    include $everestSectionFile;
+    $everestSectionName = trim((string) $sSectionName);
+}
+
 $APPLICATION->AddChainItem((string) GetMessage('BELVEB_EVEREST_PARENT'), '/resources/');
-$APPLICATION->AddChainItem((string) GetMessage('BELVEB_EVEREST_PAGE_TITLE'));
+if ($everestSectionName !== '') {
+    $APPLICATION->AddChainItem($everestSectionName);
+}
 ?>
 <div class="flex w-full flex-col gap-6">
     <div>
         <h1 class="break-words text-[28px] font-bold leading-8 text-foreground xl:text-[35px] xl:leading-[22.5px]"><?php $APPLICATION->ShowTitle(false); ?></h1>
         <?php
         echo $APPLICATION->GetNavChain(
-            false,
+            '/',
             0,
             SITE_TEMPLATE_PATH . '/components/bitrix/breadcrumb/.default/template.php',
             true,

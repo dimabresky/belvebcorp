@@ -12,9 +12,18 @@ class BelvebResourcePromo extends CBitrixComponent
         if (!in_array($theme, ['hero', 'strip', 'qr'], true)) {
             $theme = 'hero';
         }
+        $fill = (string) ($this->arParams['FILL'] ?? 'cover');
+        if (!in_array($fill, ['cover', 'gradient'], true)) {
+            $fill = 'cover';
+        }
 
         $this->arResult = [
             'THEME' => $theme,
+            'FILL' => $fill,
+            'TEXT_COLOR' => \Belveb\Landing\Values::color($this->arParams['TEXT_COLOR'] ?? ''),
+            'TITLE_COLOR' => \Belveb\Landing\Values::color($this->arParams['TITLE_COLOR'] ?? ''),
+            'BUTTON_BG' => \Belveb\Landing\Values::color($this->arParams['BUTTON_BG'] ?? ''),
+            'BUTTON_COLOR' => \Belveb\Landing\Values::color($this->arParams['BUTTON_COLOR'] ?? ''),
             'BADGE' => $this->plain('BADGE', 80),
             'TITLE' => $this->plain('TITLE', 180),
             'ACCENT' => $this->plain('ACCENT', 20),
@@ -24,6 +33,7 @@ class BelvebResourcePromo extends CBitrixComponent
             'BUTTON_TEXT' => $this->plain('BUTTON_TEXT', 40),
             'BUTTON_LINK' => $this->url('BUTTON_LINK'),
             'IMAGE' => $this->asset('IMAGE'),
+            'IMAGE_ALT' => $this->plain('IMAGE_ALT', 180),
             'ICON' => $this->asset('ICON'),
             'ASIDE_ICON' => $this->asset('ASIDE_ICON'),
             'QR' => $this->asset('QR'),

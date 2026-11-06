@@ -1,0 +1,90 @@
+[data-belveb-text] {
+    margin-top: 40px;
+    min-width: 0;
+    font-size: 20px;
+    line-height: 23px;
+    color: #333740;
+}
+
+[data-belveb-text] > * + * {
+    margin-top: 16px;
+}
+
+[data-belveb-text] a {
+    color: #6177F3;
+    text-decoration: underline;
+}
+
+[data-belveb-text] :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    overflow-wrap: break-word;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+    color: #333740;
+}
+
+[data-belveb-text] h1 {
+    font-size: 35px;
+}
+
+[data-belveb-text] h2 {
+    margin-bottom: 20px;
+    font-size: 28px;
+}
+
+[data-belveb-text] h3 {
+    font-size: 22px;
+}
+
+[data-belveb-text] h4 {
+    font-size: 20px;
+}
+
+[data-belveb-text] h5 {
+    font-size: 18px;
+}
+
+[data-belveb-text] h6 {
+    font-size: 15px;
+    line-height: 18px;
+}
+
+[data-belveb-text] ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+[data-belveb-text] ul li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+[data-belveb-text] ul li::before {
+    content: "";
+    display: block;
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: #6177F3;
+}
+
+@media (min-width: 640px) {
+    [data-belveb-text] h2 {
+        font-size: 35px;
+    }
+
+    [data-belveb-text] h3 {
+        font-size: 25px;
+    }
+
+    [data-belveb-text] h5 {
+        font-size: 20px;
+    }
+}

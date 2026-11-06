@@ -15,30 +15,51 @@ if ($qrSplit !== false) {
     $qrHead = mb_substr($qrHead, 0, $qrSplit + 1);
 }
 ?>
-<?php if ($theme === 'hero') { ?>
-<section class="relative h-auto overflow-hidden rounded-[24px] text-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1)] sm:h-[320px]">
-    <?php if ($arResult['IMAGE'] !== '') { ?>
+<?php if ($theme === 'hero') {
+    $gradient = ($arResult['FILL'] ?? 'cover') === 'gradient';
+    $textColor = (string) ($arResult['TEXT_COLOR'] ?? '');
+    $titleColor = (string) ($arResult['TITLE_COLOR'] ?? '');
+    $textStyle = $textColor !== '' ? ' style="color:' . htmlspecialcharsbx($textColor) . '"' : '';
+    $titleStyle = $titleColor !== '' ? ' style="color:' . htmlspecialcharsbx($titleColor) . '"' : '';
+    $buttonBg = (string) ($arResult['BUTTON_BG'] ?? '');
+    $buttonColor = (string) ($arResult['BUTTON_COLOR'] ?? '');
+    if ($buttonBg === '') {
+        $buttonBg = '#6177F3';
+    }
+    if ($buttonColor === '') {
+        $buttonColor = '#FFFFFF';
+    }
+    ?>
+<section class="relative overflow-hidden rounded-[24px] <?= $gradient ? '' : 'h-auto text-white sm:h-[320px]' ?>" data-belveb-promo="<?= $gradient ? 'gradient' : 'cover' ?>">
+    <?php if ($gradient) { ?>
+        <div class="absolute inset-0" style="background:linear-gradient(90.53deg,#3AA3D9 0.12%,#8ACC8B 29.94%,#F6EF9B 52.79%,#FFFFFF 99.87%)"></div>
+        <?php if ($arResult['IMAGE'] !== '') { ?>
+            <img class="belveb-promo__logo pointer-events-none" width="605" height="560" src="<?= htmlspecialcharsbx($arResult['IMAGE']) ?>" alt="<?= htmlspecialcharsbx($arResult['IMAGE_ALT']) ?>">
+        <?php } ?>
+    <?php } elseif ($arResult['IMAGE'] !== '') { ?>
         <img class="absolute inset-0 h-full w-full object-cover" src="<?= htmlspecialcharsbx($arResult['IMAGE']) ?>" alt="">
+        <div class="absolute inset-0 bg-gradient-to-r from-[rgba(15,23,42,0.7)] via-[rgba(15,23,42,0.2)] to-transparent"></div>
     <?php } ?>
-    <div class="absolute inset-0 bg-gradient-to-r from-[rgba(15,23,42,0.7)] via-[rgba(15,23,42,0.2)] to-transparent"></div>
-    <div class="relative flex h-full max-w-[448px] flex-col justify-center p-4 sm:p-8">
+    <div class="relative flex max-w-[448px] flex-col justify-center <?= $gradient ? 'belveb-promo__copy' : 'h-full p-4 sm:p-8' ?>">
         <?php if ($arResult['BADGE'] !== '') { ?>
             <p class="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[13px] leading-4 text-white backdrop-blur">
                 <span class="size-2 rounded-full bg-[#34d399]"></span>
                 <?= htmlspecialcharsbx($arResult['BADGE']) ?>
             </p>
         <?php } ?>
-        <h2 class="text-[32px] font-black leading-9 tracking-[-1.2px] text-white sm:text-[45px] sm:leading-[43px]">
+        <?php if ($arResult['TITLE'] !== '' || $arResult['ACCENT'] !== '') { ?>
+        <h2 class="text-[32px] font-black leading-9 tracking-[-1.2px] <?= $titleColor === '' ? 'text-white' : '' ?> sm:text-[45px] sm:leading-[43px]"<?= $titleStyle ?>>
             <?= htmlspecialcharsbx($arResult['TITLE']) ?>
             <?php if ($arResult['ACCENT'] !== '') { ?>
                 <span class="bg-gradient-to-br from-[#AAB7FF] to-[#6177F3] bg-clip-text text-transparent"><?= htmlspecialcharsbx($arResult['ACCENT']) ?></span>
             <?php } ?>
         </h2>
+        <?php } ?>
         <?php if ($arResult['TEXT'] !== '') { ?>
-            <p class="mt-2 text-[15px] leading-[18px] text-white/80"><?= htmlspecialcharsbx($arResult['TEXT']) ?></p>
+            <p class="mt-2 text-[15px] leading-[18px] <?= $textColor === '' ? 'text-white/80' : '' ?>"<?= $textStyle ?>><?= htmlspecialcharsbx($arResult['TEXT']) ?></p>
         <?php } ?>
         <?php if ($arResult['BUTTON_TEXT'] !== '' && $arResult['BUTTON_LINK'] !== '') { ?>
-            <a class="mt-4 inline-flex h-[45px] w-fit items-center gap-2 rounded-[12px] bg-[#6177F3] px-5 text-[15px] font-medium text-white sm:mt-6" href="<?= htmlspecialcharsbx($arResult['BUTTON_LINK']) ?>"><?= htmlspecialcharsbx($arResult['BUTTON_TEXT']) ?><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.33334V12.6667" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6654 8L7.9987 12.6667L3.33203 8" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="mt-4 inline-flex h-[45px] w-fit cursor-pointer items-center gap-2 rounded-[12px] px-5 text-[15px] font-medium transition-all duration-[.3s] sm:mt-6" href="<?= htmlspecialcharsbx($arResult['BUTTON_LINK']) ?>" style="background-color:<?= htmlspecialcharsbx($buttonBg) ?>;color:<?= htmlspecialcharsbx($buttonColor) ?>"><?= htmlspecialcharsbx($arResult['BUTTON_TEXT']) ?><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.33334V12.6667" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6654 8L7.9987 12.6667L3.33203 8" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <?php } ?>
     </div>
 </section>
