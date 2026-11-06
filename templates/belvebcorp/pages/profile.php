@@ -122,12 +122,12 @@ $renderRows = static function (array $rows): void {
             <img class="profile-cover absolute inset-0 h-full w-full max-w-none object-cover" src="<?= belvebTemplateImage('profile/cover.png') ?>" alt="">
             <button
                 type="button"
-                class="absolute top-[11px] right-[11px] inline-flex size-10 items-center justify-center rounded-full border-0 bg-white/20 backdrop-blur"
+                class="icon-button absolute top-[11px] right-[11px] bg-white/20 backdrop-blur"
                 aria-label="<?= GetMessage('BELVEB_PROFILE_EDIT_PHOTO') ?>"
             >
                 <img src="<?= belvebTemplateImage('profile/icon-edit.svg') ?>" width="24" height="24" alt="">
             </button>
-            <div class="relative flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:gap-8 sm:px-8 sm:py-[18px]">
+            <div class="relative flex flex-col gap-4 py-4 pl-4 pr-16 sm:flex-row sm:items-center sm:gap-8 sm:py-[18px] sm:pl-8">
                 <img
                     class="size-[110px] shrink-0 rounded-full border-2 border-white object-cover xl:size-[130px]"
                     src="<?= belvebTemplateImage('profile/avatar.png') ?>"
@@ -135,19 +135,21 @@ $renderRows = static function (array $rows): void {
                     height="130"
                     alt="<?= GetMessage('BELVEB_PROFILE_NAME') ?>"
                 >
-                <div class="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="min-w-0">
-                        <h1 id="profile-name" class="text-[24px] font-medium leading-[28px] text-white xl:text-[30px]"><?= GetMessage('BELVEB_PROFILE_NAME') ?></h1>
-                        <p class="mt-[5px] text-[18px] leading-[18px] text-white xl:text-[20px]"><?= GetMessage('BELVEB_PROFILE_ROLE') ?></p>
-                        <p class="mt-[5px] text-[15px] leading-[18px] text-white/80"><?= GetMessage('BELVEB_PROFILE_NUMBER') ?></p>
+                <div class="flex min-w-0 flex-1 flex-col gap-[5px]">
+                    <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="min-w-0">
+                            <h1 id="profile-name" class="text-[24px] font-medium leading-[28px] text-white xl:text-[30px]"><?= GetMessage('BELVEB_PROFILE_NAME') ?></h1>
+                            <p class="mt-[5px] text-[18px] leading-[18px] text-white xl:text-[20px]"><?= GetMessage('BELVEB_PROFILE_ROLE') ?></p>
+                        </div>
+                        <div class="flex w-full shrink-0 flex-col gap-[10px] sm:w-[227px]">
+                            <a class="btn h-10 gap-[6px] rounded-[24px] bg-white px-4 text-[15px] font-medium leading-[15px] text-heading" href="#">
+                                <img src="<?= belvebTemplateImage('profile/icon-edit-dark.svg') ?>" width="13" height="13" alt="">
+                                <?= GetMessage('BELVEB_PROFILE_EDIT') ?>
+                            </a>
+                            <a class="btn h-10 rounded-[24px] border border-white bg-transparent px-4 text-[15px] font-medium leading-[15px] text-white" href="#"><?= GetMessage('BELVEB_PROFILE_PAYSLIP') ?></a>
+                        </div>
                     </div>
-                    <div class="flex w-full shrink-0 flex-col gap-[10px] sm:w-[227px]">
-                        <a class="btn h-10 gap-[6px] rounded-[24px] bg-white px-4 text-[15px] font-medium leading-[15px] text-heading" href="#">
-                            <img src="<?= belvebTemplateImage('profile/icon-edit-dark.svg') ?>" width="13" height="13" alt="">
-                            <?= GetMessage('BELVEB_PROFILE_EDIT') ?>
-                        </a>
-                        <a class="btn h-10 rounded-[24px] border border-white bg-transparent px-4 text-[15px] font-medium leading-[15px] text-white" href="#"><?= GetMessage('BELVEB_PROFILE_PAYSLIP') ?></a>
-                    </div>
+                    <p class="text-[15px] leading-[18px] text-white/80"><?= GetMessage('BELVEB_PROFILE_NUMBER') ?></p>
                 </div>
             </div>
         </div>
