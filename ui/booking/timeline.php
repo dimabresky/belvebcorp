@@ -360,28 +360,33 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
 });
 </script>
 <template id="booking-day-table">
-<section class="mt-12">
-    <h2 class="text-[25pt] font-bold leading-[43px] text-foreground">{{ dayTitle }}</h2>
-    <table class="mt-6 w-full text-left text-[15px]">
-        <thead class="text-[15pt] text-muted">
-            <tr>
-                <th class="py-3 font-medium"><?= GetMessage('BELVEB_BOOKING_TIME') ?></th>
-                <th class="py-3 font-medium"><?= GetMessage('BELVEB_BOOKING_SUBJECT_COLUMN') ?></th>
-                <th class="py-3 font-medium"><?= GetMessage('BELVEB_BOOKING_ORGANIZER') ?></th>
-                <th class="py-3 font-medium"></th>
+<section class="mt-5 rounded-[16px] bg-white p-5 shadow">
+    <h2 class="font-bold text-foreground" style="font-size:25px;line-height:28px">{{ dayTitle }}</h2>
+    <table class="mt-3 w-full text-left">
+        <thead>
+            <tr class="border-b border-[#f1f5f9]">
+                <th class="py-2 text-left font-bold text-[#94a3b8]" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_TIME') ?></th>
+                <th class="py-2 text-left font-bold text-[#94a3b8]" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_SUBJECT_COLUMN') ?></th>
+                <th class="py-2 text-left font-bold text-[#94a3b8]" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_ORGANIZER') ?></th>
+                <th class="py-2"></th>
             </tr>
         </thead>
         <tbody>
-            <tr v-for="row in rows" :key="row.id" class="border-t border-border">
-                <td class="py-4">{{ row.timeLabel }}</td>
-                <td class="py-4">{{ row.title }}</td>
-                <td class="py-4">{{ row.organizer.name }}</td>
-                <td class="py-4 text-right">
-                    <button v-if="row.canCancel" type="button" class="text-primary" @click="$emit('cancel', row.id)"><?= GetMessage('BELVEB_BOOKING_CANCEL') ?></button>
+            <tr v-for="row in rows" :key="row.id" class="border-b border-[#f8fafc]">
+                <td class="text-[#1e293b]" style="padding-top:10px;padding-bottom:10px;font-size:14px;line-height:20px">{{ row.timeLabel }}</td>
+                <td class="text-[#1e293b]" style="padding-top:10px;padding-bottom:10px;font-size:14px;line-height:20px">{{ row.title }}</td>
+                <td :class="row.own ? 'text-[#059669]' : 'text-[#1e293b]'" style="padding-top:10px;padding-bottom:10px;font-size:14px;line-height:20px">{{ row.own ? '<?= GetMessage('BELVEB_BOOKING_YOU') ?>' : row.organizer.name }}</td>
+                <td class="text-right" style="padding-top:10px;padding-bottom:10px">
+                    <button v-if="row.canCancel" type="button" class="inline-flex items-center gap-1 text-[#f43f5e]" style="font-size:12px;line-height:16px" @click="$emit('cancel', row.id)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/>
+                        </svg>
+                        <?= GetMessage('BELVEB_BOOKING_CANCEL') ?>
+                    </button>
                 </td>
             </tr>
             <tr v-if="rows.length === 0">
-                <td colspan="4" class="py-4 text-[15pt] text-muted"><?= GetMessage('BELVEB_BOOKING_DAY_EMPTY') ?></td>
+                <td colspan="4" class="text-muted" style="padding-top:10px;padding-bottom:10px;font-size:14px;line-height:20px"><?= GetMessage('BELVEB_BOOKING_DAY_EMPTY') ?></td>
             </tr>
         </tbody>
     </table>
@@ -395,7 +400,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-day-table', {
     },
     computed: {
         dayTitle: function () {
-            return BX.message('BELVEB_BOOKING_DAY_TITLE').replace('#DATE#', this.dateLabel);
+            var parts = String(this.dateLabel || '').split('.');
+            var months = String(BX.message('BELVEB_BOOKING_MONTHS_GENITIVE') || '').split(',');
+            var month = months[Number(parts[1]) - 1] || '';
+            var caption = month ? String(Number(parts[0])) + ' ' + month : this.dateLabel;
+            return BX.message('BELVEB_BOOKING_DAY_TITLE').replace('#DATE#', caption);
         },
     },
     template: '#booking-day-table',
