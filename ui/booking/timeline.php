@@ -35,19 +35,20 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </button>
     </div>
     <div class="mt-5 max-w-full overflow-x-auto rounded-xl border border-border" @mouseup="stopDrag" @mouseleave="stopDrag">
-        <div class="min-w-[1344px]">
+        <div :style="{width: trackWidth}">
             <div class="flex h-[36px] items-end border-b border-border bg-[#f8fafc]">
-                <span v-for="slot in slots" :key="'h-' + slot.from" class="w-0 min-w-[19px] flex-1 overflow-visible whitespace-nowrap border-l border-border pl-1 text-[15pt] text-muted">{{ hourLabel(slot) }}</span>
+                <span v-for="column in columns" :key="'h-' + column.from" class="shrink-0 overflow-visible whitespace-nowrap border-l border-border pl-1 text-[15pt] text-muted" style="flex:0 0 56px">{{ hourLabel(column) }}</span>
             </div>
             <div class="relative flex h-[96px]">
                 <button
-                    v-for="slot in slots"
-                    :key="slot.from"
+                    v-for="column in columns"
+                    :key="column.from"
                     type="button"
-                    class="w-0 min-w-[19px] flex-1 border-l"
-                    :class="columnClass(slot)"
-                    @mousedown.prevent="startDrag(slot)"
-                    @mouseenter="moveDrag(slot)"
+                    class="shrink-0 border-l"
+                    style="flex:0 0 56px"
+                    :class="columnClass(column)"
+                    @mousedown.prevent="startDrag(column)"
+                    @mouseenter="moveDrag(column)"
                 ></button>
                 <div
                     v-for="card in cards"
@@ -162,6 +163,20 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         canNext: function () {
             return this.windowOffset + 7 <= this.horizonDays;
         },
+        columns: function () {
+            var step = 30;
+            var cursor = this.minutes(this.grid.workFrom);
+            var end = this.minutes(this.grid.workTo);
+            var columns = [];
+            while (cursor + step <= end) {
+                columns.push({from: this.hhmm(cursor), to: this.hhmm(cursor + step)});
+                cursor += step;
+            }
+            return columns;
+        },
+        trackWidth: function () {
+            return (this.columns.length * 56) + 'px';
+        },
         cards: function () {
             var groups = [];
             var current = null;
@@ -217,6 +232,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         minutes: function (hhmm) {
             var parts = String(hhmm || '').split(':');
             return Number(parts[0]) * 60 + Number(parts[1]);
+        },
+        hhmm: function (total) {
+            var hour = Math.floor(total / 60);
+            var minute = total % 60;
+            return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
         },
         reveal: function () {
             var Domain = BX.Booking.Domain;
@@ -302,8 +322,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             this.$emit('select', from, to);
         },
         slotEnd: function (from) {
-            var match = this.slots.find(function (slot) {
-                return slot.from === from;
+            var match = this.columns.find(function (column) {
+                return column.from === from;
             });
             return match ? match.to : from;
         },

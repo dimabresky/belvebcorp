@@ -124,6 +124,7 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
 
         $state['signedParameters'] = $this->getSignedParameters();
         $state['component'] = 'belveb:booking.room';
+        $state['refreshSeconds'] = $this->refreshSeconds();
         $this->arResult = $state;
         $this->includeComponentTemplate();
     }
@@ -222,6 +223,13 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
         }
 
         return $result;
+    }
+
+    private function refreshSeconds(): int
+    {
+        $seconds = (int) ($this->arParams['REFRESH_SECONDS'] ?? 0);
+
+        return $seconds > 0 ? $seconds : 10;
     }
 
     private function fail(string $code): void

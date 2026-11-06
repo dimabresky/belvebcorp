@@ -13,6 +13,7 @@ $APPLICATION->IncludeComponent(
     '',
     [
         'ROOM_CODE' => (string) ($arResult['ROOM_CODE'] ?? ''),
+        'REFRESH_SECONDS' => (int) ($arParams['REFRESH_SECONDS'] ?? 10),
     ],
     $component
 );
