@@ -7,8 +7,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="booking-time-picker">
 <div class="w-full min-w-0 rounded-[16px] bg-white p-5 shadow">
     <div class="flex items-center justify-between">
-        <h2 class="text-[25pt] font-bold text-foreground"><?= GetMessage('BELVEB_BOOKING_PICK_TIME') ?></h2>
-        <span class="inline-flex items-center gap-[6px] text-[15pt] text-[#059669]">
+        <h2 class="font-bold text-foreground" style="font-size:25px;line-height:28px"><?= GetMessage('BELVEB_BOOKING_PICK_TIME') ?></h2>
+        <span class="inline-flex items-center gap-[6px] text-[#059669]" style="font-size:15px;line-height:16px">
             <span class="h-2 w-2 rounded-full bg-[#10b981]"></span>
             <?= GetMessage('BELVEB_BOOKING_UPDATED_AT') ?> {{ updatedAt || clock.time }}
         </span>
@@ -17,7 +17,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(180deg)">
         </button>
-        <div class="flex min-w-0 flex-1 gap-2 overflow-x-auto">
+        <div ref="dayStrip" class="flex min-w-0 flex-1 overflow-x-auto" style="gap:10px">
             <button
                 v-for="day in days"
                 :key="day.date"
@@ -26,8 +26,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 :class="day.selected ? 'border-primary bg-primary text-white' : 'border-border bg-white'"
                 @click="$emit('day', day.date)"
             >
-                <span class="block text-[15pt]" :class="day.selected ? 'text-white' : (day.weekend ? 'text-[#fb7185]' : 'text-muted')">{{ day.weekday }}</span>
-                <span class="block text-[18pt] font-medium">{{ day.caption }}</span>
+                <span class="block" style="font-size:15px;line-height:16px" :class="day.selected ? 'text-white' : (day.weekend ? 'text-[#fb7185]' : 'text-muted')">{{ day.weekday }}</span>
+                <span class="block font-medium" style="font-size:18px;line-height:20px">{{ day.caption }}</span>
             </button>
         </div>
         <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
@@ -36,17 +36,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
     <div class="mt-5 max-w-full overflow-x-auto rounded-xl border border-border" @mouseup="stopDrag" @mouseleave="stopDrag">
         <div :style="{width: trackWidth}">
-            <div class="flex h-[36px] items-end border-b border-border bg-[#f8fafc]">
-                <span v-for="column in columns" :key="'h-' + column.from" class="shrink-0 overflow-visible whitespace-nowrap border-l border-border pl-1 text-[15pt] text-muted" style="flex:0 0 56px">{{ hourLabel(column) }}</span>
+            <div class="flex items-start border-b border-border bg-[#f8fafc]" style="height:29px">
+                <span v-for="column in columns" :key="'h-' + column.from" class="shrink-0 overflow-hidden whitespace-nowrap text-muted" style="flex:0 0 56px;height:29px;border-left:1px solid #e2e8f0;padding:6px 0 0 4px;font-size:15px;line-height:16px">{{ hourLabel(column) }}</span>
             </div>
             <div class="relative flex h-[96px]">
                 <button
                     v-for="column in columns"
                     :key="column.from"
                     type="button"
-                    class="shrink-0 border-l"
-                    style="flex:0 0 56px"
-                    :class="columnClass(column)"
+                    class="shrink-0"
+                    :style="columnStyle(column)"
                     @mousedown.prevent="startDrag(column)"
                     @mouseenter="moveDrag(column)"
                 ></button>
@@ -67,37 +66,38 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
     </div>
-    <div class="mt-2 flex flex-wrap items-center gap-4 text-[15pt] text-muted">
-        <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-3 rounded border border-border"></span><?= GetMessage('BELVEB_BOOKING_FREE') ?></span>
-        <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-3 rounded bg-[#cbd5e1]"></span><?= GetMessage('BELVEB_BOOKING_BUSY') ?></span>
-        <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-3 rounded bg-[#6ee7b7]"></span><?= GetMessage('BELVEB_BOOKING_MINE') ?></span>
-        <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-3 rounded bg-primary"></span><?= GetMessage('BELVEB_BOOKING_SELECTED') ?></span>
-        <span class="inline-flex items-center gap-[6px]"><span class="h-3 w-0.5 bg-[#f43f5e]"></span><?= GetMessage('BELVEB_BOOKING_NOW') ?></span>
-        <span class="ml-auto"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
+    <div class="mt-2 flex flex-wrap items-center gap-4 text-muted">
+        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded border border-border"></span><?= GetMessage('BELVEB_BOOKING_FREE') ?></span>
+        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-[#cbd5e1]"></span><?= GetMessage('BELVEB_BOOKING_BUSY') ?></span>
+        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-[#6ee7b7]"></span><?= GetMessage('BELVEB_BOOKING_MINE') ?></span>
+        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-primary"></span><?= GetMessage('BELVEB_BOOKING_SELECTED') ?></span>
+        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-0.5 bg-[#f43f5e]"></span><?= GetMessage('BELVEB_BOOKING_NOW') ?></span>
+        <span class="ml-auto" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
     </div>
     <div class="mt-5 flex w-full flex-wrap items-end gap-4 rounded-xl bg-canvas p-4">
-        <label class="flex w-[140px] flex-col gap-1 text-[15pt] text-muted">
+        <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
             <?= GetMessage('BELVEB_BOOKING_START') ?>
-            <span class="flex h-12 items-center rounded-lg border border-border bg-white px-3 text-[18pt] text-foreground">{{ timeFrom }}</span>
+            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px">{{ timeFrom }}</span>
         </label>
-        <label class="flex w-[140px] flex-col gap-1 text-[15pt] text-muted">
+        <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
             <?= GetMessage('BELVEB_BOOKING_END') ?>
-            <span class="flex h-12 items-center rounded-lg border border-border bg-white px-3 text-[18pt] text-foreground">{{ timeTo }}</span>
+            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px">{{ timeTo }}</span>
         </label>
         <div class="flex flex-col gap-1">
-            <span class="text-[15pt] text-muted"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
+            <span class="text-muted" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
             <div class="flex flex-wrap gap-1">
                 <button
                     v-for="duration in durations"
                     :key="duration"
                     type="button"
-                    class="rounded-lg border px-3 py-2 text-[18pt]"
+                    class="rounded-lg border px-3 py-2"
+                    style="font-size:18px;line-height:20px"
                     :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
                     @click="$emit('duration', duration)"
                 >{{ durationLabel(duration) }}</button>
             </div>
         </div>
-        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 rounded-lg bg-primary px-6 py-2.5 text-[15pt] font-medium text-white disabled:opacity-40" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
+        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 rounded-lg bg-primary px-6 py-2.5 font-medium text-white disabled:opacity-40" style="font-size:15px;line-height:20px" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
     </div>
 </div>
 </template>
@@ -119,7 +119,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         showSubmit: {type: Boolean, default: true},
     },
     data: function () {
-        return {dragFrom: '', windowOffset: 0};
+        return {dragFrom: '', windowOffset: 0, stripWidth: 0};
     },
     computed: {
         activeDuration: function () {
@@ -139,7 +139,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             var months = String(BX.message('BELVEB_BOOKING_MONTHS') || '').split(',');
             var days = [];
             var index;
-            for (index = 0; index < 7; index++) {
+            for (index = 0; index < this.visibleCount; index++) {
                 var date = start.plusDays(index);
                 if (date.compare(last) > 0) {
                     break;
@@ -160,8 +160,12 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         canPrev: function () {
             return this.windowOffset > 0;
         },
+        visibleCount: function () {
+            var count = Math.floor((this.stripWidth + 10) / 110);
+            return count > 0 ? count : 1;
+        },
         canNext: function () {
-            return this.windowOffset + 7 <= this.horizonDays;
+            return this.windowOffset + this.visibleCount <= this.horizonDays;
         },
         columns: function () {
             var step = 30;
@@ -187,6 +191,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                     && slot.state === current.state
                     && slot.title === current.title
                     && slot.organizer === current.organizer
+                    && slot.own === current.own
                     && slot.from === current.to;
                 if (join) {
                     current.to = slot.to;
@@ -202,6 +207,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                     state: slot.state,
                     title: slot.title,
                     organizer: slot.organizer,
+                    own: !!slot.own,
                 };
                 groups.push(current);
             });
@@ -226,7 +232,15 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         },
     },
     mounted: function () {
-        this.reveal();
+        var self = this;
+        this.onResize = function () {
+            self.measure();
+        };
+        this.measure();
+        window.addEventListener('resize', this.onResize);
+    },
+    beforeUnmount: function () {
+        window.removeEventListener('resize', this.onResize);
     },
     methods: {
         minutes: function (hhmm) {
@@ -238,17 +252,23 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             var minute = total % 60;
             return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
         },
+        measure: function () {
+            var strip = this.$refs.dayStrip;
+            this.stripWidth = strip ? strip.clientWidth : 0;
+            this.reveal();
+        },
         reveal: function () {
             var Domain = BX.Booking.Domain;
             var today = new Domain.CalendarDate(this.clock.date);
             var picked = new Domain.CalendarDate(this.selected);
+            var count = this.visibleCount;
             var diff = Math.round((picked.stamp - today.stamp) / 86400000);
-            if (diff < this.windowOffset || diff >= this.windowOffset + 7) {
-                this.windowOffset = Math.max(0, Math.floor(diff / 7) * 7);
+            if (diff < this.windowOffset || diff >= this.windowOffset + count) {
+                this.windowOffset = Math.max(0, Math.floor(diff / count) * count);
             }
         },
         shift: function (step) {
-            var next = this.windowOffset + step * 7;
+            var next = this.windowOffset + step * this.visibleCount;
             if (next < 0 || next > this.horizonDays) {
                 return;
             }
@@ -257,9 +277,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         hourLabel: function (slot) {
             return slot.from.slice(3) === '00' ? slot.from : '';
         },
-        columnClass: function (slot) {
+        columnStyle: function (slot) {
+            var hour = slot.from.slice(3) === '00';
             var past = this.mark && slot.from < this.mark;
-            return past ? 'border-[#f1f5f9] bg-[#f1f5f9]' : 'border-border bg-white';
+            return {
+                flex: '0 0 56px',
+                borderLeft: hour ? '1px solid #e2e8f0' : '1px dashed #f1f5f9',
+                background: past ? '#f1f5f9' : '#fff',
+            };
         },
         cardClass: function (card) {
             if (card.state === 'selected') {
@@ -289,7 +314,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                 var count = this.minutes(card.to) - this.minutes(card.from);
                 return BX.message('BELVEB_BOOKING_MINUTES').replace('#COUNT#', count);
             }
-            if (card.state === 'mine') {
+            if (card.own || card.state === 'mine') {
                 return BX.message('BELVEB_BOOKING_YOU');
             }
             return card.organizer;

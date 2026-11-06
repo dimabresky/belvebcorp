@@ -253,11 +253,12 @@ BX.namespace('Booking.Domain');
         return false;
     };
 
-    Domain.Slot = function (range, state, title, organizer) {
+    Domain.Slot = function (range, state, title, organizer, own) {
         this.slotRange = range;
         this.slotState = state;
         this.slotTitle = title || '';
         this.slotOrganizer = organizer || '';
+        this.slotOwn = !!own;
     };
 
     Domain.Slot.prototype.paint = function (selection) {
@@ -267,7 +268,7 @@ BX.namespace('Booking.Domain');
         if (!this.slotRange.overlaps(selection)) {
             return this;
         }
-        return new Domain.Slot(this.slotRange, 'selected', this.slotTitle, this.slotOrganizer);
+        return new Domain.Slot(this.slotRange, 'selected', this.slotTitle, this.slotOrganizer, this.slotOwn);
     };
 
     Domain.Slot.prototype.view = function () {
@@ -277,6 +278,7 @@ BX.namespace('Booking.Domain');
             state: this.slotState,
             title: this.slotTitle,
             organizer: this.slotOrganizer,
+            own: this.slotOwn,
         };
     };
 
@@ -358,8 +360,9 @@ BX.namespace('Booking.Domain');
             return item.range().overlaps(cell);
         });
         if (booking) {
-            var own = booking.organizer().same(this.lineViewer) && !this.isPast(booking.range());
-            return new Domain.Slot(cell, own ? 'mine' : 'busy', booking.title(), booking.organizer().name());
+            var viewerOwn = booking.organizer().same(this.lineViewer);
+            var fresh = viewerOwn && !this.isPast(booking.range());
+            return new Domain.Slot(cell, fresh ? 'mine' : 'busy', booking.title(), booking.organizer().name(), viewerOwn);
         }
         if (this.lineClock.date().compare(this.lineDay) === 0 && cell.covers(this.lineClock.time())) {
             return new Domain.Slot(cell, 'now');
