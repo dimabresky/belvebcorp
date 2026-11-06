@@ -33,6 +33,7 @@ class BelvebResourcePromo extends CBitrixComponent
             'BUTTON_TEXT' => $this->plain('BUTTON_TEXT', 40),
             'BUTTON_LINK' => $this->url('BUTTON_LINK'),
             'IMAGE' => $this->asset('IMAGE'),
+            'IMAGE_ALT' => $this->plain('IMAGE_ALT', 180),
             'ICON' => $this->asset('ICON'),
             'ASIDE_ICON' => $this->asset('ASIDE_ICON'),
             'QR' => $this->asset('QR'),

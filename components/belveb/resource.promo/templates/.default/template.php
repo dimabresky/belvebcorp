@@ -34,7 +34,7 @@ if ($qrSplit !== false) {
     <?php if ($gradient) { ?>
         <div class="absolute inset-0" style="background:linear-gradient(90.53deg,#3AA3D9 0.12%,#8ACC8B 29.94%,#F6EF9B 52.79%,#FFFFFF 99.87%)"></div>
         <?php if ($arResult['IMAGE'] !== '') { ?>
-            <img class="belveb-promo__logo pointer-events-none" width="605" height="560" src="<?= htmlspecialcharsbx($arResult['IMAGE']) ?>" alt="БелВЭБ Волна, тимбилдинг-фестиваль">
+            <img class="belveb-promo__logo pointer-events-none" width="605" height="560" src="<?= htmlspecialcharsbx($arResult['IMAGE']) ?>" alt="<?= htmlspecialcharsbx($arResult['IMAGE_ALT']) ?>">
         <?php } ?>
     <?php } elseif ($arResult['IMAGE'] !== '') { ?>
         <img class="absolute inset-0 h-full w-full object-cover" src="<?= htmlspecialcharsbx($arResult['IMAGE']) ?>" alt="">

@@ -43,6 +43,7 @@ if ($volnaSectionName !== '') {
             "THEME" => "hero",
             "FILL" => "gradient",
             "IMAGE" => SITE_TEMPLATE_PATH . "/images/belvebvolna/logo.png",
+            "IMAGE_ALT" => "БелВЭБ Волна, тимбилдинг-фестиваль",
             "TITLE_COLOR" => "#FFF",
             "TEXT_COLOR" => "#FFF",
             "BUTTON_BG" => "#FFF",
