@@ -93,7 +93,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
                     && booking.date().text() === self.day.text()
                     && !self.hidden[booking.id()];
             }).map(function (booking) {
-                return booking.view(self.model.user, self.model.clock);
+                var row = booking.view(self.model.user, self.model.clock);
+                row.own = booking.organizer().same(self.model.user);
+                return row;
             });
         },
         modalView: function () {

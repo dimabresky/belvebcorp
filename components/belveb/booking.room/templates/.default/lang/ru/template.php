@@ -86,6 +86,7 @@ $MESS['BELVEB_BOOKING_WEEKDAY_5'] = 'Пт';
 $MESS['BELVEB_BOOKING_WEEKDAY_6'] = 'Сб';
 $MESS['BELVEB_BOOKING_WEEKDAY_7'] = 'Вс';
 $MESS['BELVEB_BOOKING_MONTHS'] = 'янв,фев,мар,апр,май,июн,июл,авг,сен,окт,ноя,дек';
+$MESS['BELVEB_BOOKING_MONTHS_GENITIVE'] = 'января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря';
 $MESS['BELVEB_BOOKING_DRAG_HINT'] = 'Нажмите на слот и протяните вправо, чтобы выбрать интервал';
 $MESS['BELVEB_BOOKING_YOU'] = 'Вы';
 $MESS['BELVEB_BOOKING_PREVIOUS'] = 'Предыдущие бронирования';
