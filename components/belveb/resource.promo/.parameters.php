@@ -32,17 +32,17 @@ $arComponentParameters = [
             'TYPE' => 'STRING',
             'DEFAULT' => '',
         ],
-        'BUTTON_BG' => [
+        'BUTTON_VARIANT' => [
             'PARENT' => 'BASE',
-            'NAME' => 'Цвет фона кнопки',
-            'TYPE' => 'STRING',
-            'DEFAULT' => '',
-        ],
-        'BUTTON_COLOR' => [
-            'PARENT' => 'BASE',
-            'NAME' => 'Цвет текста кнопки',
-            'TYPE' => 'STRING',
-            'DEFAULT' => '',
+            'NAME' => 'Кнопка',
+            'TYPE' => 'LIST',
+            'VALUES' => [
+                'default' => 'По умолчанию',
+                'white' => 'Белая',
+                'black' => 'Чёрная',
+                'dark' => 'Тёмная',
+            ],
+            'DEFAULT' => 'default',
         ],
         'BADGE' => ['PARENT' => 'BASE', 'NAME' => 'Плашка', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'TITLE' => ['PARENT' => 'BASE', 'NAME' => 'Заголовок', 'TYPE' => 'STRING', 'DEFAULT' => ''],

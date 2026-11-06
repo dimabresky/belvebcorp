@@ -44,6 +44,7 @@ if ($everestSectionName !== '') {
             'TITLE' => 'ЭВЕРЕСТ',
             'ACCENT' => '4.0',
             'TEXT' => 'Покоряем вершину вместе — шаг за шагом.',
+            'BUTTON_VARIANT' => 'default',
             'BUTTON_TEXT' => 'Как принять участие',
             'BUTTON_LINK' => '#everest-steps',
             'IMAGE' => SITE_TEMPLATE_PATH . '/images/everest/banner.svg',

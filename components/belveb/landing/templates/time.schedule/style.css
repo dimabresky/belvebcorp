@@ -52,3 +52,19 @@
     background: #6177f3;
     color: #fff;
 }
+
+.belveb-time__row {
+    border-bottom: 2px solid #e7e7f0;
+    padding-bottom: 15px;
+}
+
+.belveb-time__line {
+    min-height: 75px;
+    padding: 5px 15px;
+    border-radius: 15px;
+    transition: background-color .3s;
+}
+
+.belveb-time__line:hover {
+    background: #f4f5ff;
+}

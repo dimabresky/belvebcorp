@@ -48,6 +48,11 @@ a.belveb-cards__item {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform .3s;
+}
+
+.belveb-cards__item:hover .belveb-cards__media img {
+    transform: scale(1.3);
 }
 
 .belveb-cards__marker {

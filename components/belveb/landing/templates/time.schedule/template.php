@@ -81,7 +81,8 @@ $showTabs = count($tabs) > 1;
                 </div>
                 <div class="mt-6 flex flex-col gap-[15px]">
                     <?php foreach ($tab['ROWS'] as $row) { ?>
-                        <div class="flex flex-col gap-2 border-b-2 border-[#E7E7F0] pb-6 md:flex-row md:items-center md:gap-[clamp(32px,12vw,146px)]">
+                        <div class="belveb-time__row">
+                        <div class="belveb-time__line flex flex-col gap-2 md:flex-row md:items-center md:gap-[clamp(32px,12vw,146px)]">
                             <div class="flex items-center justify-between gap-4 md:w-[285px] md:shrink-0">
                                 <?php if ($row['NUMBER'] !== '') { ?>
                                     <span class="text-[24px] font-bold leading-[1.1] tracking-[-0.8px] text-[#0d0c54] md:text-[30px]"><?= htmlspecialcharsbx($row['NUMBER']) ?></span>
@@ -93,6 +94,7 @@ $showTabs = count($tabs) > 1;
                             <?php if ($row['THEME'] !== '') { ?>
                                 <p class="min-w-0 flex-1 text-[18px] leading-7 whitespace-pre-line text-[#333740] md:text-[25px] md:leading-7"><?= htmlspecialcharsbx($row['THEME']) ?></p>
                             <?php } ?>
+                        </div>
                         </div>
                     <?php } ?>
                 </div>
