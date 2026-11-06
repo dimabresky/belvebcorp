@@ -249,12 +249,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             BX.Booking.action('cancel', {id: id}).then(function () {
                 self.hidden[id] = true;
                 self.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
-                BX.Booking.action('timeline', {
-                    code: self.room.code(),
-                    date: self.day.text(),
-                }).then(function (response) {
-                    self.replaceDay((response.data && response.data.bookings) || []);
-                });
+                self.fetchDay();
             }, function (response) {
                 self.toast = {kind: 'error', text: BX.Booking.actionError(response)};
             });
