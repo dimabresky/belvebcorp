@@ -7,8 +7,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="booking-search-bar">
 <div class="card relative z-20 mt-[43px] flex min-h-20 items-center justify-between border-border px-5 shadow-[0_4px_9px_rgba(154,154,154,0.12)]">
     <div class="flex items-center gap-5">
-        <div class="belveb-booking-date relative flex items-center gap-[25px]">
-            <button type="button" class="flex h-[52px] w-[260px] items-center gap-[10px] rounded-[15px] bg-canvas px-2 text-left" @click.stop="toggle('date')">
+        <div class="booking-date relative flex items-center gap-[25px]">
+            <button type="button" class="flex h-[52px] w-[260px] cursor-pointer items-center gap-[10px] rounded-[15px] bg-canvas px-2 text-left" @click.stop="toggle('date')">
                 <img :src="assets.calendar" width="25" height="25" alt="">
                 <span class="flex shrink-0 flex-col gap-[5px]">
                     <span class="h-[15px] overflow-hidden text-[15px] font-medium leading-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?></span>
@@ -19,7 +19,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <span class="h-[34px] w-0.5 rounded-[2px] bg-[#d2d2d2]" aria-hidden="true"></span>
         </div>
         <div class="relative">
-            <button type="button" class="flex h-[52px] w-[260px] items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('time')">
+            <button type="button" class="flex h-[52px] w-[260px] cursor-pointer items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('time')">
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.time" width="22" height="22" alt="">
                     <span class="flex shrink-0 flex-col gap-[5px]">
@@ -29,28 +29,28 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
             </button>
-            <div v-if="open === 'time'" class="absolute top-full z-10 mt-2 flex w-[260px] flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
+            <div v-if="open === 'time'" class="absolute top-full z-10 mt-2 flex w-[260px] cursor-pointer flex-col gap-3 rounded-[15px] border border-border bg-white p-2 shadow">
                 <div class="relative">
                     <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?></span>
-                    <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('from')">
+                    <button type="button" class="mt-1 flex w-full cursor-pointer items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('from')">
                         <span>{{ filter.timeFrom }}</span>
                         <img :src="assets.chevronSm" width="20" height="20" alt="">
                     </button>
                     <ul v-if="slot === 'from'" class="mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
                         <li v-for="time in startSlots" :key="time">
-                            <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeFrom ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickStart(time)">{{ time }}</button>
+                            <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" :class="time === filter.timeFrom ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickStart(time)">{{ time }}</button>
                         </li>
                     </ul>
                 </div>
                 <div class="relative">
                     <span class="text-[13px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_END') ?></span>
-                    <button type="button" class="mt-1 flex w-full items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('to')">
+                    <button type="button" class="mt-1 flex w-full cursor-pointer items-center justify-between rounded-[15px] border border-border bg-white px-3 py-2 text-left text-[15px]" @click="toggleSlot('to')">
                         <span>{{ filter.timeTo }}</span>
                         <img :src="assets.chevronSm" width="20" height="20" alt="">
                     </button>
                     <ul v-if="slot === 'to'" class="mt-1 max-h-[240px] w-full overflow-y-auto rounded-[15px] border border-border bg-white py-2 shadow">
                         <li v-for="time in endSlots" :key="time">
-                            <button type="button" class="w-full px-3 py-2 text-left text-[15px]" :class="time === filter.timeTo ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickEnd(time)">{{ time }}</button>
+                            <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" :class="time === filter.timeTo ? 'bg-primary text-white' : 'hover:bg-canvas'" @click="pickEnd(time)">{{ time }}</button>
                         </li>
                     </ul>
                 </div>
@@ -61,7 +61,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                             v-for="duration in options.durations"
                             :key="duration"
                             type="button"
-                            class="rounded-[15px] border px-3 py-2 text-[15px] font-medium"
+                            class="cursor-pointer rounded-[15px] border px-3 py-2 text-[15px] font-medium"
                             :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
                             @click="pickDuration(duration)"
                         >{{ durationLabel(duration) }}</button>
@@ -71,7 +71,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </div>
         <span class="h-[34px] w-0.5 rounded-[2px] bg-[#d2d2d2]" aria-hidden="true"></span>
         <div class="relative">
-            <button type="button" class="flex h-[52px] w-[202px] items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('people')">
+            <button type="button" class="flex h-[52px] w-[202px] cursor-pointer items-center justify-between rounded-[15px] bg-canvas px-2 text-left" @click="toggle('people')">
                 <span class="inline-flex items-center gap-[10px]">
                     <img :src="assets.people" width="24" height="23" alt="">
                     <span class="flex shrink-0 flex-col gap-[5px]">
@@ -81,15 +81,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </span>
                 <img :src="assets.chevronSm" width="20" height="20" alt="">
             </button>
-            <ul v-if="open === 'people'" class="absolute top-full z-10 mt-2 w-[202px] rounded-[15px] border border-border bg-white p-2 shadow">
+            <ul v-if="open === 'people'" class="absolute top-full z-10 mt-2 w-[202px] cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
                 <li v-for="count in options.participants" :key="count">
-                    <button type="button" class="w-full rounded-lg px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('participants', count); open = ''">{{ count }}</button>
+                    <button type="button" class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('participants', count); open = ''">{{ count }}</button>
                 </li>
             </ul>
         </div>
     </div>
-    <button type="button" class="flex h-14 w-[85px] cursor-pointer items-center justify-center rounded-lg border-0 bg-[#4470e2]" aria-label="<?= GetMessage('BELVEB_BOOKING_SEARCH') ?>" @click="$emit('search')">
-        <img :src="assets.search" width="25" height="25" alt="">
+    <button type="button" class="btn btn-search" :disabled="!canSearch" aria-label="<?= GetMessage('BELVEB_BOOKING_SEARCH') ?>" @click="$emit('search')">
+        <span class="btn-search-icon" :style="{ '--icon': 'url(' + assets.search + ')' }"></span>
     </button>
 </div>
 </template>
@@ -106,6 +106,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
         return {open: '', slot: ''};
     },
     computed: {
+        canSearch: function () {
+            var filter = this.filter;
+            return Boolean(filter.date && filter.timeFrom && filter.timeTo && filter.participants);
+        },
         activeDuration: function () {
             return this.total(this.filter.timeTo) - this.total(this.filter.timeFrom);
         },
@@ -129,7 +133,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
     },
     mounted: function () {
         var input = this.$refs.dateInput;
-        var Domain = BX.Belveb.Booking.Domain;
+        var Domain = BX.Booking.Domain;
         var today = new Domain.CalendarDate(this.clock.date);
         var last = today.plusDays(Domain.rules.horizonDays);
         var self = this;
@@ -255,7 +259,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
         emitFit: function (from, to) {
             var range;
             try {
-                range = BX.Belveb.Booking.fitRange(from, to, this.grid.workTo);
+                range = BX.Booking.fitRange(from, to, this.grid.workTo);
             } catch (error) {
                 return;
             }
@@ -296,10 +300,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
                 <span>{{ floorLabel }}</span>
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
-            <ul v-if="open === 'floor'" class="absolute top-[60px] z-10 w-[155px] rounded-[15px] border border-border bg-white p-2 shadow">
-                <li><button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('floor', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
+            <ul v-if="open === 'floor'" class="absolute top-[60px] z-10 w-[155px] cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
+                <li><button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('floor', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
                 <li v-for="floor in options.floors" :key="floor">
-                    <button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('floor', String(floor)); open = ''">{{ floorName(floor) }}</button>
+                    <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('floor', String(floor)); open = ''">{{ floorName(floor) }}</button>
                 </li>
             </ul>
         </div>
@@ -308,15 +312,15 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
                 <span>{{ typeLabel }}</span>
                 <img :src="assets.chevron" width="24" height="24" alt="">
             </button>
-            <ul v-if="open === 'type'" class="absolute top-[60px] z-10 min-w-full rounded-[15px] border border-border bg-white p-2 shadow">
-                <li><button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('type', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
+            <ul v-if="open === 'type'" class="absolute top-[60px] z-10 min-w-full cursor-pointer rounded-[15px] border border-border bg-white p-2 shadow">
+                <li><button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('type', ''); open = ''"><?= GetMessage('BELVEB_BOOKING_ALL') ?></button></li>
                 <li v-for="type in options.types" :key="type.xmlId">
-                    <button type="button" class="w-full px-3 py-2 text-left text-[15px]" @click="$emit('type', type.xmlId); open = ''">{{ type.name }}</button>
+                    <button type="button" class="w-full cursor-pointer px-3 py-2 text-left text-[15px]" @click="$emit('type', type.xmlId); open = ''">{{ type.name }}</button>
                 </li>
             </ul>
         </div>
     </div>
-    <button type="button" class="cursor-pointer border-0 bg-transparent text-[20px] font-medium leading-[22px] text-primary" @click="$emit('reset')"><?= GetMessage('BELVEB_BOOKING_RESET') ?></button>
+    <button type="button" class="btn btn-empty" @click="$emit('reset')"><?= GetMessage('BELVEB_BOOKING_RESET') ?></button>
 </div>
 </template>
 <script>
@@ -341,6 +345,24 @@ BX.Vue3.BitrixVue.mutableComponent('booking-filter-chips', {
             }, this);
             return selected ? selected.name : BX.message('BELVEB_BOOKING_TYPE');
         },
+    },
+    mounted: function () {
+        var self = this;
+        this.onOutside = function (event) {
+            if (self.open === '') {
+                return;
+            }
+            if (self.$el.contains(event.target)) {
+                return;
+            }
+            self.open = '';
+        };
+        document.addEventListener('pointerdown', this.onOutside);
+    },
+    beforeUnmount: function () {
+        if (this.onOutside) {
+            document.removeEventListener('pointerdown', this.onOutside);
+        }
     },
     methods: {
         floorName: function (floor) {

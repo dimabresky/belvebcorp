@@ -127,7 +127,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
         </div>
         <div class="mt-6 flex items-center justify-between gap-4">
             <p class="text-[15px] text-foreground">{{ draft.room.title }}, {{ draft.date }}, {{ draft.timeLabel }}</p>
-            <button type="button" class="btn btn-primary px-6 disabled:opacity-40" :disabled="!draft.canSubmit || (mode === 'edit' && draft.unchanged)" @click="$emit('submit')">{{ submitLabel }}</button>
+            <button type="button" class="btn btn-primary px-6" :disabled="!draft.canSubmit || (mode === 'edit' && draft.unchanged)" @click="$emit('submit')">{{ submitLabel }}</button>
         </div>
     </div>
 </div>

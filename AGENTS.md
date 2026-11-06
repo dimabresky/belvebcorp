@@ -142,11 +142,11 @@ local/modules/<vendor>.<name>/
 - Класс установки наследует `CModule`. `installDB`, `unInstallDB`, `installFiles`, `unInstallFiles` объявляй `public`, как в родителе.
 - `DoInstall` / `DoUninstall` ставят и снимают модуль целиком: файлы, таблицы, события, опции, агенты.
 - `unInstallDB` удаляет таблицы и опции, которые создал модуль.
-- Классы лежат в `lib/`. `belveb.booking` перечисляет их в `include.php` через `Loader::registerAutoLoadClasses` и снимает автоматический PSR-4 модуля. Новый класс добавляй в эту карту.
+- Классы лежат в `lib/`. Модуль перечисляет их в `include.php` через `Loader::registerAutoLoadClasses` и снимает автоматический PSR-4. Новый класс добавляй в эту карту.
 - Страница модуля — компонент Bitrix. `class.php` подключает модуль через `Loader::includeModule`, собирает `arResult` сервисом модуля и вызывает `includeComponentTemplate()`. Шаблон только выводит данные. Компонент не подключает классы через `require`.
-- Действия интерфейса — `\Bitrix\Main\Engine\Controller` в `lib/Controller/`, регистрация в `.settings.php`. Клиент вызывает `BX.ajax.runAction`. Правила остаются в `lib/Domain/`; контроллер и шаблон их не копируют.
+- Действия интерфейса модуля — `\Bitrix\Main\Engine\Controller` в `lib/Controller/`, регистрация в `.settings.php`. Клиент вызывает `BX.ajax.runAction`. Правила остаются в `lib/Domain/`; контроллер и шаблон их не копируют.
 - Интерактив компонентов — по разделу «Компоненты и Vue». Отдельная сборка Vue не используется.
-- Исходники компонентов Битрикс и JS-расширения лежат в `install/` и копируются установщиком. Общую разметку клади в `local/ui/` или в отдельный компонент, как в разделе «Компоненты и Vue». Правка только установленной копии в `local/components` или `local/js` пропадёт при переустановке.
+- Исходники компонентов модуля лежат в `install/` и копируются установщиком. Общую разметку клади в `local/ui/` или в отдельный компонент, как в разделе «Компоненты и Vue». Правка только установленной копии в `local/components` пропадёт при переустановке. Скрипты бронирования так не ставятся: они лежат в `local/templates/belvebcorp/js/booking` и подключаются через `$this->addExternalJs`.
 - Таблицы — ORM D7. SQL установки и удаления лежит в `install/db/mysql/`.
 - События модуля регистрируй через `\Bitrix\Main\EventManager` или `RegisterModuleDependences`. Обработчики остаются внутри модуля.
 - Опции читай через API опций модуля. Значения по умолчанию — в `default_option.php`.
@@ -189,7 +189,7 @@ local/modules/<vendor>.<name>/
 
 ### Имя класса
 
-Класс в `class.php` наследует `CBitrixComponent`. Имя заканчивается на `Component` и не повторяет пространство `belveb`: `BookingComponent`, `BookingRoomsComponent`. Вызов остаётся `belveb:booking`: ядро само находит класс в `class.php`. То же имя — в копии компонента внутри `install/` модуля.
+Класс в `class.php` наследует `CBitrixComponent`. Имя заканчивается на `Component` и не повторяет пространство `belveb`: `BookingComponent`, `BookingRoomsComponent`. Вызов остаётся `belveb:booking`: ядро само находит класс в `class.php`. PHP-логика бронирования — `Belveb\Booking` в `local/php_interface`.
 
 ### HTTP-запрос
 
@@ -197,7 +197,7 @@ local/modules/<vendor>.<name>/
 
 ### Подключение
 
-- Vue 3 приходит из `rel` расширения модуля в `config.php`. Шаблон подключает расширение модуля и не вызывает `Extension::load('ui.vue3')` ещё раз. В `class.php` расширение не грузи.
+- Vue 3 шаблон бронирования подключает сам: `Extension::load('ui.vue3')`. Отдельного расширения с `config.php` нет. В `class.php` расширение не грузи.
 - `script.js`, `script.min.js`, `style.css` и `style.min.css` в каталоге шаблона ядро подключает само. Повторно их не подключай.
 - Чужой css и js подключай в шаблоне через `$this->addExternalCss` и `$this->addExternalJs`. `$this` в шаблоне — объект шаблона компонента.
 
@@ -221,7 +221,7 @@ local/modules/<vendor>.<name>/
 - `<script>` — `BX.Vue3.BitrixVue.mutableComponent` и `template: '#id'`.
 - `<style>` — только свои правила, если утилиты Tailwind не закрывают задачу.
 
-Логика без разметки (домен, ajax) остаётся JS-расширением модуля. Это не Vue-компонент.
+Логика без разметки (домен, ajax) — файлы `local/templates/belvebcorp/js/booking`. Это не Vue-компонент. PHP-логика — `Belveb\Booking` в `php_interface`.
 
 ## Git и доставка
 

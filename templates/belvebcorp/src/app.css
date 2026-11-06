@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @source "../**/*.php";
-@source "../../../modules/belveb.booking";
 @source "../../../components";
 @source "../../../ui";
 @source "../../../../resources";
@@ -187,6 +186,10 @@
     white-space: nowrap;
   }
 
+  .btn:disabled {
+    cursor: default;
+  }
+
   .btn-primary {
     @apply text-button-lg;
     height: 45px;
@@ -194,6 +197,19 @@
     border-radius: var(--radius-md);
     background-color: var(--color-accent);
     color: var(--color-surface);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    background-color: var(--color-heading);
+    color: var(--color-surface);
+  }
+
+  .btn-primary:disabled,
+  .btn-primary:disabled:hover,
+  .btn-primary:disabled:focus-visible {
+    background-color: var(--color-tint);
+    color: var(--color-heading);
   }
 
   .btn-primary-sm {
@@ -210,9 +226,123 @@
     height: 40px;
     padding-inline: 16px;
     border-radius: var(--radius-md);
-    border-color: var(--color-accent);
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
     background-color: transparent;
-    color: var(--color-accent);
+    color: var(--color-heading);
+  }
+
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    background-color: var(--color-tint);
+    color: var(--color-heading);
+  }
+
+  .btn-ghost:disabled,
+  .btn-ghost:disabled:hover,
+  .btn-ghost:disabled:focus-visible {
+    border-color: var(--color-border);
+    background-color: transparent;
+    color: var(--color-muted-soft);
+  }
+
+  .btn-search {
+    width: 85px;
+    height: 56px;
+    border-radius: 8px;
+    background-color: #4470e2;
+    color: #fff;
+  }
+
+  .btn-search:hover,
+  .btn-search:focus-visible {
+    background-color: var(--color-heading);
+    color: #fff;
+  }
+
+  .btn-search:disabled,
+  .btn-search:disabled:hover,
+  .btn-search:disabled:focus-visible {
+    background-color: var(--color-tint);
+    color: var(--color-muted-soft);
+  }
+
+  .btn-search-icon {
+    width: 25px;
+    height: 25px;
+    background-color: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+  }
+
+  .btn-empty {
+    @apply text-button-empty;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-primary);
+  }
+
+  .btn-empty:hover,
+  .btn-empty:focus-visible {
+    color: var(--color-heading);
+  }
+
+  .btn-empty:disabled,
+  .btn-empty:disabled:hover,
+  .btn-empty:disabled:focus-visible {
+    color: var(--color-muted-soft);
+  }
+
+  .btn-soft {
+    @apply text-button-lg;
+    height: 50px;
+    padding-inline: 20px;
+    border-radius: var(--radius-md);
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    background-color: var(--color-tint);
+    color: var(--color-foreground);
+  }
+
+  .btn-soft:hover,
+  .btn-soft:focus-visible {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  .btn-soft:disabled,
+  .btn-soft:disabled:hover,
+  .btn-soft:disabled:focus-visible {
+    border-color: var(--color-border);
+    background-color: var(--color-canvas);
+    color: var(--color-muted-soft);
+  }
+
+  .btn-download {
+    height: 50px;
+    padding-inline: 12px;
+    border-radius: var(--radius-md);
+    border-color: var(--color-border);
+    background-color: var(--color-tint);
+    color: var(--color-heading);
+    font-size: 20px;
+    line-height: 23px;
+    font-weight: 500;
+  }
+
+  .btn-download:hover,
+  .btn-download:focus-visible {
+    border-color: transparent;
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  .btn-download:disabled,
+  .btn-download:disabled:hover,
+  .btn-download:disabled:focus-visible {
+    border-color: transparent;
+    background-color: var(--color-border);
+    color: var(--color-muted-soft);
   }
 
   .chip {
@@ -270,6 +400,10 @@
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-soft);
     border-radius: var(--radius-sm);
+  }
+
+  .profile-cover {
+    object-position: center 28%;
   }
 
   .avatar-sm,
@@ -1061,4 +1195,60 @@ body.menu-open .site-menu-icon-close {
   .site-menu {
     display: none;
   }
+}
+
+.booking-date .datepicker {
+  font-family: var(--font-sans);
+  color: var(--color-foreground);
+}
+
+.booking-date .datepicker-dropdown .datepicker-picker {
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  box-shadow: 0 4px 9px rgba(154, 154, 154, 0.12);
+  padding: 8px;
+}
+
+.booking-date .datepicker-header .datepicker-controls .button {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--color-foreground);
+  font-weight: 500;
+}
+
+.booking-date .datepicker-header .datepicker-controls .button:hover {
+  background-color: var(--color-canvas);
+}
+
+.booking-date .datepicker .dow {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.booking-date .datepicker-cell {
+  border-radius: 10px;
+}
+
+.booking-date .datepicker-cell:not(.disabled):hover,
+.booking-date .datepicker-cell.focused:not(.selected) {
+  background-color: var(--color-canvas);
+}
+
+.booking-date .datepicker-cell.today:not(.selected) {
+  background-color: var(--color-tint);
+}
+
+.booking-date .datepicker-cell.today:not(.selected):not(.disabled) {
+  color: var(--color-foreground);
+}
+
+.booking-date .datepicker-cell.today.focused:not(.selected),
+.booking-date .datepicker-cell.selected,
+.booking-date .datepicker-cell.selected:hover {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.booking-date .datepicker-cell.disabled {
+  color: var(--color-muted-soft);
 }

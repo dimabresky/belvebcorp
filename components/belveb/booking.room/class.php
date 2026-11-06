@@ -4,31 +4,228 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Belveb\Booking\View\ScreenData;
-use Bitrix\Main\Loader;
+use Belveb\Booking\BookingService;
+use Bitrix\Main\Engine\Contract\Controllerable;
+use Bitrix\Main\Error;
+use Bitrix\Main\Errorable;
+use Bitrix\Main\ErrorCollection;
 use Bitrix\Main\Localization\Loc;
 
-class BelvebBookingRoomComponent extends CBitrixComponent
-{
-    public function executeComponent(): void
-    {
-        if (!Loader::includeModule('belveb.booking')) {
-            Loc::loadMessages(__FILE__);
-            ShowError((string) Loc::getMessage('BELVEB_BOOKING_MODULE_MISSING'));
+Loc::loadMessages(__FILE__);
 
-            return;
+class BookingRoomComponent extends CBitrixComponent implements Controllerable, Errorable
+{
+    private ErrorCollection $errors;
+
+    public function __construct($component = null)
+    {
+        parent::__construct($component);
+        $this->errors = new ErrorCollection();
+    }
+
+    public function configureActions(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return list<Error>
+     */
+    public function getErrors(): array
+    {
+        return $this->errors->toArray();
+    }
+
+    public function getErrorByCode($code): ?Error
+    {
+        return $this->errors->getErrorByCode($code);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function listKeysSignedParameters(): array
+    {
+        return [];
+    }
+
+    /**
+     * Bookings of one room on one date. The page paints the scale itself.
+     *
+     * @return array{bookings: list<array<string, mixed>>}|null
+     */
+    public function timelineAction(string $code = '', string $date = '', int $ignoreId = 0): ?array
+    {
+        $screen = BookingService::screen('room');
+        $day = $date !== '' ? $date : (string) $screen['clock']['date'];
+        if ($date !== '' && !$this->validDay($date)) {
+            $this->fail('BELVEB_BOOKING_INVALID_VALUE');
+
+            return null;
+        }
+        if ($this->room($screen['rooms'], $code) === null) {
+            $this->fail('BELVEB_BOOKING_ROOM_NOT_FOUND');
+
+            return null;
         }
 
+        $rows = [];
+        foreach ($screen['bookings'] as $booking) {
+            if ((int) $booking['id'] === $ignoreId) {
+                continue;
+            }
+            if ($booking['room']['code'] === $code && $booking['date'] === $day && $booking['status'] === 'booked') {
+                $rows[] = $booking;
+            }
+        }
+
+        return ['bookings' => $rows];
+    }
+
+    /**
+     * @param list<int|string> $participants
+     * @return array<string, mixed>|null
+     */
+    public function addAction(
+        string $room = '',
+        string $date = '',
+        string $timeFrom = '',
+        string $timeTo = '',
+        string $title = '',
+        string $description = '',
+        array $participants = [],
+        string $repeat = 'none',
+    ): ?array {
+        return $this->save(0, $room, $date, $timeFrom, $timeTo, $title, $description, $participants, $repeat);
+    }
+
+    /**
+     * @return array{id: int, status: string}|null
+     */
+    public function cancelAction(int $id = 0): ?array
+    {
+        return $this->cancel($id);
+    }
+
+    public function executeComponent(): void
+    {
         $code = (string) ($this->arParams['ROOM_CODE'] ?? '');
-        $state = ScreenData::open()->pages()->room($code);
-        if (!$state['found']) {
+        $state = BookingService::screen('room');
+        $room = $this->room($state['rooms'], $code);
+        $state['found'] = $room !== null;
+        $state['room'] = $room;
+        $state['day'] = $state['clock']['date'];
+        if ($room === null) {
             if (!defined('ERROR_404')) {
                 define('ERROR_404', 'Y');
             }
             \CHTTP::SetStatus('404 Not Found');
         }
 
+        $state['signedParameters'] = $this->getSignedParameters();
+        $state['component'] = 'belveb:booking.room';
         $this->arResult = $state;
         $this->includeComponentTemplate();
+    }
+
+    private function validDay(string $date): bool
+    {
+        $parsed = \DateTimeImmutable::createFromFormat('!d.m.Y', $date);
+        $errors = \DateTimeImmutable::getLastErrors();
+
+        return $parsed instanceof \DateTimeImmutable
+            && !(is_array($errors) && (($errors['warning_count'] ?? 0) > 0 || ($errors['error_count'] ?? 0) > 0));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rooms
+     * @return array<string, mixed>|null
+     */
+    private function room(array $rooms, string $code): ?array
+    {
+        foreach ($rooms as $room) {
+            if ($room['code'] === $code) {
+                return $room;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<int|string> $participants
+     * @return array<string, mixed>|null
+     */
+    private function save(
+        int $originId,
+        string $room,
+        string $date,
+        string $timeFrom,
+        string $timeTo,
+        string $title,
+        string $description,
+        array $participants,
+        string $repeat,
+    ): ?array {
+        try {
+            $result = BookingService::save(
+                $room,
+                $date,
+                $timeFrom,
+                $timeTo,
+                $title,
+                $description,
+                $participants,
+                $repeat,
+                $originId,
+            );
+        } catch (InvalidArgumentException) {
+            $this->fail('BELVEB_BOOKING_INVALID_VALUE');
+
+            return null;
+        } catch (RuntimeException) {
+            $this->fail('BELVEB_BOOKING_SAVE_FAILED');
+
+            return null;
+        }
+
+        if (isset($result['error'])) {
+            $this->errors->setError(new Error((string) $result['message'], (string) $result['error']));
+
+            return null;
+        }
+
+        return [
+            'message' => $result['message'],
+            'booking' => $result['booking'],
+            'bookings' => $result['bookings'],
+        ];
+    }
+
+    /**
+     * @return array{id: int, status: string}|null
+     */
+    private function cancel(int $id): ?array
+    {
+        try {
+            $result = BookingService::cancel($id);
+        } catch (RuntimeException) {
+            $this->fail('BELVEB_BOOKING_SAVE_FAILED');
+
+            return null;
+        }
+
+        if (isset($result['error'])) {
+            $this->errors->setError(new Error((string) $result['message'], (string) $result['error']));
+
+            return null;
+        }
+
+        return $result;
+    }
+
+    private function fail(string $code): void
+    {
+        $this->errors->setError(new Error((string) Loc::getMessage($code), 'ACCESS_DENIED'));
     }
 }
