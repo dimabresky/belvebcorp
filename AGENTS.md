@@ -199,7 +199,26 @@ local/modules/<vendor>.<name>/
 
 - Vue 3 шаблон бронирования подключает сам: `Extension::load('ui.vue3')`. Отдельного расширения с `config.php` нет. В `class.php` расширение не грузи.
 - `script.js`, `script.min.js`, `style.css` и `style.min.css` в каталоге шаблона ядро подключает само. Повторно их не подключай.
-- Чужой css и js подключай в шаблоне через `$this->addExternalCss` и `$this->addExternalJs`. `$this` в шаблоне — объект шаблона компонента.
+- Чужой css и js в шаблоне компонента подключай через `$this->addExternalCss` и `$this->addExternalJs`. `$this` в шаблоне — объект шаблона компонента. Вне шаблона — раздел «Скрипты и стили вне компонента».
+
+### Скрипты и стили вне компонента
+
+Файл вне шаблона компонента — `local/ui/`, страница шаблона сайта, `php_interface` — не выводит `<link>` и `<script src>`. Подключение идёт через `\Bitrix\Main\Page\Asset`, как в [документации Asset](https://dev.1c-bitrix.ru/api_d7/bitrix/main/page/asset/index.php):
+
+```php
+use Bitrix\Main\Page\Asset;
+
+$asset = Asset::getInstance();
+$asset->addCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
+$asset->addJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-full.min.js');
+$asset->addString('<script>BX.namespace(\'Booking\');</script>', true);
+```
+
+- `addCss` и `addJs` попадают в `<head>`. Путь от корня сайта. `htmlspecialcharsbx` вокруг пути не нужен: ядро экранирует вывод само.
+- Повторный вызов с тем же путём файл не дублирует.
+- Скрипт, который зависит от предыдущего, добавляй следующим `addJs`. Локаль `datepicker-ru.js` идёт после `datepicker-full.min.js`.
+- Короткий код без своего файла — `addString`. Второй аргумент `true` не даёт вставить ту же строку ещё раз. Место вывода по умолчанию — после скриптов ядра.
+- В шаблоне компонента остаются `$this->addExternalCss` и `$this->addExternalJs`. `script.js` и `style.css` шаблона ядро подключает само.
 
 ### Где лежит Vue-компонент
 
