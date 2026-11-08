@@ -109,6 +109,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-confirm', {
                 return;
             }
             this.query = '';
+            this.found = [];
             this.load('');
             var self = this;
             this.$nextTick(function () {
@@ -140,6 +141,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-confirm', {
                 }
                 var data = response.data || {};
                 self.found = data.people || [];
+            }, function () {
+                if (self.query === query) {
+                    self.found = [];
+                }
             });
         },
         toggle: function (person) {

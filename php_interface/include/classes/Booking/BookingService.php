@@ -1025,9 +1025,10 @@ final class BookingService
         ];
         if ($query !== '') {
             $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
-            if ($search !== []) {
-                $filter[] = $search;
+            if ($search === []) {
+                return [];
             }
+            $filter[] = $search;
         }
 
         $rows = UserTable::getList([
