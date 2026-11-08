@@ -90,8 +90,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     v-for="duration in durations"
                     :key="duration"
                     type="button"
-                    class="rounded-lg border px-3 py-2"
-                    style="font-size:18px;line-height:20px"
+                    class="border px-3 py-2"
+                    style="font-size:18px;line-height:20px;border-radius:8px"
                     :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
                     @click="$emit('duration', duration)"
                 >{{ durationLabel(duration) }}</button>
