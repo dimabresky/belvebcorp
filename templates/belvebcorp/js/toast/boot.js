@@ -35,8 +35,8 @@ BX.ready(function () {
         item.className = (config.toastClass || '') + ' ' + (success ? config.successClass : config.errorClass);
         var icon = document.createElement('img');
         icon.src = success ? (config.successIcon || '') : (config.errorIcon || '');
-        icon.width = 16;
-        icon.height = 16;
+        icon.width = 20;
+        icon.height = 20;
         icon.alt = '';
         var message = document.createElement('p');
         message.className = config.messageClass || '';

@@ -20,12 +20,12 @@ $config = [
     'label' => (string) GetMessage('BELVEB_FOOTER_TOASTS'),
     'successIcon' => $template . '/images/toast/icon-success.svg',
     'errorIcon' => $template . '/images/toast/icon-error.svg',
-    'toastClass' => 'flex w-max max-w-full items-center gap-2 rounded-[12px] py-3 text-[14px] font-bold leading-[20px] text-white shadow-[0_10px_7.5px_rgba(0,0,0,0.1),0_4px_3px_rgba(0,0,0,0.1)]',
+    'toastClass' => 'flex w-max max-w-full items-center gap-2 rounded-[12px] py-3 text-[18px] font-bold leading-[24px] text-white shadow-[0_10px_7.5px_rgba(0,0,0,0.1),0_4px_3px_rgba(0,0,0,0.1)]',
     'successClass' => 'bg-toast-success px-5',
     'errorClass' => 'bg-toast-error px-4',
-    'titleClass' => 'text-[14px] font-bold leading-[20px]',
-    'messageClass' => 'min-w-0 text-[14px] font-bold leading-[20px]',
-    'iconClass' => 'size-4 shrink-0',
+    'titleClass' => 'text-[18px] font-bold leading-[24px]',
+    'messageClass' => 'min-w-0 text-[18px] font-bold leading-[24px]',
+    'iconClass' => 'h-5 w-5 shrink-0',
     'contentClass' => 'min-w-0',
     'rootClass' => 'pointer-events-none fixed right-6 bottom-6 z-[60] flex flex-col items-end gap-2',
 ];
@@ -43,10 +43,10 @@ $config = [
     :toast-options="toastOptions"
 >
     <template v-slot:success-icon>
-        <img :src="successIcon" width="16" height="16" alt="">
+        <img :src="successIcon" width="20" height="20" alt="">
     </template>
     <template v-slot:error-icon>
-        <img :src="errorIcon" width="16" height="16" alt="">
+        <img :src="errorIcon" width="20" height="20" alt="">
     </template>
 </site-toaster>
 </template>
