@@ -40,7 +40,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             @submit="submit"
         ></booking-confirm>
     </ui-modal>
-    <booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></booking-toast>
 </div>
 </template>
 <script>
@@ -60,7 +59,6 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             day: day,
             range: range,
             modal: null,
-            toast: null,
             hidden: {},
             refreshedAt: this.payload.clock.time,
             loading: false,
@@ -191,7 +189,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             try {
                 this.range = this.range.withDuration(minutes);
             } catch (error) {
-                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
             }
         },
         scrollToTime: function () {
@@ -214,7 +212,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             );
             var result = draft.confirm();
             if (!result.accepted() && result.code() !== 'TITLE_REQUIRED') {
-                this.toast = {kind: 'error', text: result.view().message};
+                BX.BelvebToast.show('error', result.view().message);
                 return;
             }
             this.modal = draft;
@@ -222,7 +220,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
         submit: function () {
             var result = this.modal.confirm();
             if (!result.accepted()) {
-                this.toast = {kind: 'error', text: result.view().message};
+                BX.BelvebToast.show('error', result.view().message);
                 return;
             }
             var booking = result.booking();
@@ -230,16 +228,16 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             BX.Booking.action('add', BX.Booking.bookingFields(booking)).then(function (response) {
                 var rows = (response.data && response.data.bookings) || [];
                 if (!rows.length) {
-                    self.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_ACTION_FAILED')};
+                    BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_ACTION_FAILED'));
                     return;
                 }
                 rows.forEach(function (row) {
                     self.keep(row);
                 });
-                self.toast = {kind: 'success', text: (response.data && response.data.message) || BX.message('BELVEB_BOOKING_BOOKED')};
+                BX.BelvebToast.show('success', (response.data && response.data.message) || BX.message('BELVEB_BOOKING_BOOKED'));
                 self.modal = null;
             }, function (response) {
-                self.toast = {kind: 'error', text: BX.Booking.actionError(response)};
+                BX.BelvebToast.show('error', BX.Booking.actionError(response));
             });
         },
         cancel: function (id) {
@@ -252,10 +250,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             var self = this;
             BX.Booking.action('cancel', {id: id}).then(function () {
                 self.hidden[id] = true;
-                self.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
+                BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_CANCELLED_TOAST'));
                 self.fetchDay();
             }, function (response) {
-                self.toast = {kind: 'error', text: BX.Booking.actionError(response)};
+                BX.BelvebToast.show('error', BX.Booking.actionError(response));
             });
         },
         onTitle: function (title) {

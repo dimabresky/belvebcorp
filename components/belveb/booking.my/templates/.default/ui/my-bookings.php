@@ -77,7 +77,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @room="onRoom"
         @submit="submit"
     ></booking-modal>
-    <booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></booking-toast>
 </div>
 </template>
 <script>
@@ -95,7 +94,6 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             descOpen: 0,
             hidden: {},
             modal: null,
-            toast: null,
         };
     },
     computed: {
@@ -171,7 +169,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             var booking = this.find(id);
             var user = this.model.user;
             if (!booking || !(user.canManage || booking.organizer().same(user))) {
-                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_EDIT_DENIED')};
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_EDIT_DENIED'));
                 return;
             }
             var timeline = this.model.timelineFor(booking.room(), booking.date(), booking.id());
@@ -224,16 +222,16 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         cancel: function (id) {
             var booking = this.find(id);
             if (!booking || !booking.canCancel(this.model.user, this.model.clock)) {
-                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_CANCEL_DENIED')};
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_CANCEL_DENIED'));
                 return;
             }
             var self = this;
             BX.Booking.action('cancel', {id: id}).then(function () {
                 self.hidden[id] = true;
-                self.toast = {kind: 'success', text: BX.message('BELVEB_BOOKING_CANCELLED_TOAST')};
+                BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_CANCELLED_TOAST'));
                 BX.Booking.action('my');
             }, function (response) {
-                self.toast = {kind: 'error', text: BX.Booking.actionError(response)};
+                BX.BelvebToast.show('error', BX.Booking.actionError(response));
             });
         },
         patch: function (next) {
@@ -258,7 +256,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             try {
                 this.patch(this.modal.draft.withRange(this.modal.draft.range().withDuration(minutes)));
             } catch (error) {
-                this.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_TIME_BUSY')};
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
             }
         },
         onDate: function (text) {
@@ -317,7 +315,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         submit: function () {
             var result = this.modal.draft.confirm();
             if (!result.accepted()) {
-                this.toast = {kind: 'error', text: result.view().message};
+                BX.BelvebToast.show('error', result.view().message);
                 return;
             }
             var booking = result.booking();
@@ -332,7 +330,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             BX.Booking.action(action, fields).then(function (response) {
                 var rows = (response.data && response.data.bookings) || [];
                 if (!rows.length) {
-                    self.toast = {kind: 'error', text: BX.message('BELVEB_BOOKING_ACTION_FAILED')};
+                    BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_ACTION_FAILED'));
                     return;
                 }
                 if (editing) {
@@ -343,11 +341,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 rows.forEach(function (row) {
                     self.keep(row);
                 });
-                self.toast = {kind: 'success', text: (response.data && response.data.message) || result.view().message};
+                BX.BelvebToast.show('success', (response.data && response.data.message) || result.view().message);
                 self.modal = null;
                 BX.Booking.action('my');
             }, function (response) {
-                self.toast = {kind: 'error', text: BX.Booking.actionError(response)};
+                BX.BelvebToast.show('error', BX.Booking.actionError(response));
             });
         },
         keep: function (row) {

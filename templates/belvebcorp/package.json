@@ -3,12 +3,14 @@
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -i ./src/app.css -o ./styles.css --minify",
-    "build:modal": "esbuild js/modal/entry.js --bundle --format=iife --alias:vue=./js/modal/vue-shim.js --outfile=js/modal/vue-final-modal.js"
+    "build:modal": "esbuild js/modal/entry.js --bundle --format=iife --alias:vue=./js/modal/vue-shim.js --outfile=js/modal/vue-final-modal.js",
+    "build:toast": "esbuild js/toast/entry.js --bundle --format=iife --alias:vue=./js/modal/vue-shim.js --outfile=js/toast/vue-sonner.js && cp node_modules/vue-sonner/lib/index.css js/toast/vue-sonner.css"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4",
-    "vue-final-modal": "^5.0.1"
+    "vue-final-modal": "^5.0.1",
+    "vue-sonner": "2.0.9"
   }
 }

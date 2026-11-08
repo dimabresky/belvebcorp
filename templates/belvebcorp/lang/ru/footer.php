@@ -10,3 +10,4 @@ $MESS['BELVEB_FOOTER_COPYRIGHT'] = '© «БелВЭБ», 2026';
 $MESS['BELVEB_FOOTER_SITEMAP'] = 'Карта сайта';
 $MESS['BELVEB_FOOTER_THEMES'] = 'Темы';
 $MESS['BELVEB_FOOTER_PRIVACY'] = 'Политика обработки персональных данных';
+$MESS['BELVEB_FOOTER_TOASTS'] = 'Уведомления';
