@@ -14,7 +14,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </span>
     </div>
     <div class="mt-4 flex items-center gap-2">
-        <button type="button" class="shrink-0 rounded-lg border border-border p-2" style="cursor:pointer" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
+        <button type="button" class="shrink-0 rounded-lg border border-border p-2" :style="{cursor: canPrev ? 'pointer' : 'not-allowed'}" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(90deg)">
         </button>
         <div ref="dayStrip" class="flex min-w-0 flex-1 overflow-x-auto" style="gap:10px">
@@ -31,7 +31,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <span class="block font-medium" style="font-size:18px;line-height:20px">{{ day.caption }}</span>
             </button>
         </div>
-        <button type="button" class="shrink-0 rounded-lg border border-border p-2" style="cursor:pointer" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
+        <button type="button" class="shrink-0 rounded-lg border border-border p-2" :style="{cursor: canNext ? 'pointer' : 'not-allowed'}" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(-90deg)">
         </button>
     </div>
@@ -78,11 +78,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="mt-5 flex w-full flex-wrap items-end gap-4 rounded-xl bg-canvas p-4">
         <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
             <?= GetMessage('BELVEB_BOOKING_START') ?>
-            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;cursor:pointer">{{ timeFrom }}</span>
+            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px">{{ timeFrom }}</span>
         </label>
         <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
             <?= GetMessage('BELVEB_BOOKING_END') ?>
-            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;cursor:pointer">{{ timeTo }}</span>
+            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px">{{ timeTo }}</span>
         </label>
         <div class="flex flex-col gap-1">
             <span class="text-muted" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
