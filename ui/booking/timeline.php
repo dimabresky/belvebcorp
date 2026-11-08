@@ -15,7 +15,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
     <div class="mt-4 flex items-center gap-2">
         <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
-            <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(180deg)">
+            <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(90deg)">
         </button>
         <div ref="dayStrip" class="flex min-w-0 flex-1 overflow-x-auto" style="gap:10px">
             <button
@@ -31,7 +31,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </button>
         </div>
         <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
-            <img :src="assets.chevronSm" width="16" height="16" alt="">
+            <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(-90deg)">
         </button>
     </div>
     <div class="mt-5 max-w-full overflow-x-auto rounded-xl border border-border" @mouseup="stopDrag" @mouseleave="stopDrag">
