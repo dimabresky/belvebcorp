@@ -100,6 +100,16 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
     }
 
     /**
+     * Employees and bosses for the confirm dialog. An empty query returns the first 100 by surname.
+     *
+     * @return array{people: list<array{id: int, name: string}>}
+     */
+    public function peopleAction(string $query = ''): array
+    {
+        return ['people' => BookingService::searchPeople($query)];
+    }
+
+    /**
      * @return array{id: int, status: string}|null
      */
     public function cancelAction(int $id = 0): ?array

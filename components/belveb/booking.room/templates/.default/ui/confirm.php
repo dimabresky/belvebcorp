@@ -36,11 +36,14 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
                         <img src="<?= $confirmPlus ?>" width="24" height="24" alt="">
                     </span>
                 </button>
-                <ul v-if="open" class="absolute top-full right-0 left-0 z-10 mt-1 max-h-40 overflow-auto rounded-[8px] border border-border bg-white py-1 shadow">
-                    <li v-for="person in people" :key="person.id">
-                        <button type="button" class="w-full px-3 py-1.5 text-left text-[16px] leading-[22px]" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person.id)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
-                    </li>
-                </ul>
+                <div v-if="open" class="absolute top-full right-0 left-0 z-10 mt-1 rounded-[8px] border border-border bg-white shadow">
+                    <input ref="lookup" class="h-10 w-full border-b border-border px-3 text-[16px] leading-[22px] text-foreground outline-none" type="text" :value="query" placeholder="<?= GetMessage('BELVEB_BOOKING_PEOPLE_SEARCH') ?>" @input="onQuery($event.target.value)">
+                    <ul class="max-h-40 overflow-auto py-1">
+                        <li v-for="person in found" :key="person.id">
+                            <button type="button" class="w-full px-3 py-1.5 text-left text-[16px] leading-[22px]" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
         <label class="flex min-w-0 flex-1 flex-col">
@@ -67,10 +70,9 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
 BX.Vue3.BitrixVue.mutableComponent('booking-confirm', {
     props: {
         draft: {type: Object, required: true},
-        people: {type: Array, default: function () { return []; }},
     },
     data: function () {
-        return {open: false};
+        return {open: false, query: '', found: [], timer: 0};
     },
     computed: {
         summary: function () {
@@ -98,6 +100,24 @@ BX.Vue3.BitrixVue.mutableComponent('booking-confirm', {
     },
     beforeUnmount: function () {
         document.removeEventListener('click', this.onDoc);
+        clearTimeout(this.timer);
+    },
+    watch: {
+        open: function (open) {
+            clearTimeout(this.timer);
+            if (!open) {
+                return;
+            }
+            this.query = '';
+            this.found = [];
+            this.load('');
+            var self = this;
+            this.$nextTick(function () {
+                if (self.$refs.lookup) {
+                    self.$refs.lookup.focus();
+                }
+            });
+        },
     },
     methods: {
         picked: function (id) {
@@ -105,8 +125,30 @@ BX.Vue3.BitrixVue.mutableComponent('booking-confirm', {
                 return person.id === id;
             });
         },
-        toggle: function (id) {
-            this.$emit(this.picked(id) ? 'remove' : 'add', id);
+        onQuery: function (value) {
+            var self = this;
+            this.query = value;
+            clearTimeout(this.timer);
+            this.timer = setTimeout(function () {
+                self.load(value);
+            }, 300);
+        },
+        load: function (query) {
+            var self = this;
+            BX.Booking.action('people', {query: query}).then(function (response) {
+                if (self.query !== query) {
+                    return;
+                }
+                var data = response.data || {};
+                self.found = data.people || [];
+            }, function () {
+                if (self.query === query) {
+                    self.found = [];
+                }
+            });
+        },
+        toggle: function (person) {
+            this.$emit(this.picked(person.id) ? 'remove' : 'add', person);
             this.open = false;
         },
     },

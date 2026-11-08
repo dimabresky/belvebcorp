@@ -11,6 +11,7 @@ use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
 use Bitrix\Main\UserTable;
+use Bitrix\Main\UserUtils;
 use RuntimeException;
 
 Loc::loadMessages(__FILE__);
@@ -35,6 +36,11 @@ final class BookingService
     private const GRID_TO = '20:00';
 
     private const GRID_STEP = 10;
+
+    private const PEOPLE_LIMIT = 100;
+
+    /** @var list<string> */
+    private const STAFF_GROUPS = ['employer', 'boss'];
 
     /** @var array<string, array{0: string, 1: string, 2: string}> */
     private const ICONS = [
@@ -997,15 +1003,60 @@ final class BookingService
         ])->fetchAll();
         $users = [];
         foreach ($rows as $row) {
-            $name = trim((string) ($row['LAST_NAME'] ?? '') . ' ' . (string) ($row['NAME'] ?? ''));
-            if ($name === '') {
-                $name = (string) ($row['LOGIN'] ?? '');
-            }
             $id = (int) $row['ID'];
-            $users[$id] = ['id' => $id, 'name' => $name];
+            $users[$id] = ['id' => $id, 'name' => self::personName($row)];
         }
 
         return $users;
+    }
+
+    /**
+     * Active employees and bosses, at most 100, surname then given name.
+     * A typed query uses the same FIND filter as the user admin list.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public static function searchPeople(string $query): array
+    {
+        $query = mb_substr(trim($query), 0, self::PEOPLE_LIMIT);
+        $filter = [
+            '=ACTIVE' => 'Y',
+            '@GROUPS.GROUP.STRING_ID' => self::STAFF_GROUPS,
+        ];
+        if ($query !== '') {
+            $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
+            if ($search === []) {
+                return [];
+            }
+            $filter[] = $search;
+        }
+
+        $rows = UserTable::getList([
+            'filter' => $filter,
+            'select' => ['ID', 'NAME', 'LAST_NAME', 'LOGIN'],
+            'order' => ['LAST_NAME' => 'ASC', 'NAME' => 'ASC'],
+            'limit' => self::PEOPLE_LIMIT,
+            'data_doubling' => false,
+        ])->fetchAll();
+        $people = [];
+        foreach ($rows as $row) {
+            $people[] = ['id' => (int) $row['ID'], 'name' => self::personName($row)];
+        }
+
+        return $people;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function personName(array $row): string
+    {
+        $name = trim((string) ($row['LAST_NAME'] ?? '') . ' ' . (string) ($row['NAME'] ?? ''));
+        if ($name === '') {
+            return (string) ($row['LOGIN'] ?? '');
+        }
+
+        return $name;
     }
 
     /**
