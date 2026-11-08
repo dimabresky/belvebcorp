@@ -453,15 +453,10 @@ $dishes = [
             ?>
             <h1 class="text-[40px] font-bold leading-[43px] text-foreground"><?php $APPLICATION->ShowTitle(false); ?></h1>
             <?php
-            $APPLICATION->IncludeComponent(
-                'bitrix:breadcrumb',
-                '',
-                [
-                    'START_FROM' => '0',
-                    'PATH' => '',
-                    'SITE_ID' => SITE_ID,
-                ],
-                false
+            $APPLICATION->ShowNavChainEx(
+                false,
+                0,
+                SITE_TEMPLATE_PATH . '/components/bitrix/breadcrumb/.default/template.php'
             );
         }
         ?>

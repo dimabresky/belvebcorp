@@ -120,6 +120,9 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
                 define('ERROR_404', 'Y');
             }
             \CHTTP::SetStatus('404 Not Found');
+        } else {
+            global $APPLICATION;
+            $APPLICATION->AddChainItem((string) $room['title']);
         }
 
         $state['signedParameters'] = $this->getSignedParameters();
