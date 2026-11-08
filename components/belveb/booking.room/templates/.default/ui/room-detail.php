@@ -95,6 +95,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             }).map(function (booking) {
                 var row = booking.view(self.model.user, self.model.clock);
                 row.own = booking.organizer().same(self.model.user);
+                row.canCancel = row.own && row.canCancel;
                 return row;
             });
         },
@@ -251,7 +252,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             var booking = this.model.bookings.find(function (item) {
                 return item.id() === id;
             });
-            if (!booking || !booking.canCancel(this.model.user, this.model.clock)) {
+            if (!booking || !booking.organizer().same(this.model.user) || !booking.canCancel(this.model.user, this.model.clock)) {
                 return;
             }
             var self = this;
