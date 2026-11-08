@@ -242,6 +242,43 @@ $asset->addString('<script>BX.namespace(\'Booking\');</script>', true);
 
 Логика без разметки (домен, ajax) — файлы `local/templates/belvebcorp/js/booking`. Это не Vue-компонент. PHP-логика — `Belveb\Booking` в `php_interface`.
 
+## Модальные окна и тосты
+
+Оба слоя — готовые библиотеки, собранные в IIFE рядом с шаблоном сайта. Своего Vue в сборке нет: esbuild подменяет импорт `vue` на [`js/modal/vue-shim.js`](templates/belvebcorp/js/modal/vue-shim.js), а шим в момент выполнения читает `BX.Vue3`. Поэтому бандл грузится после `ui.vue3`. Зависимости и команды сборки — в [`templates/belvebcorp/package.json`](templates/belvebcorp/package.json). `node_modules` в git не входит, собранные `js` и `css` коммитятся.
+
+### Модальное окно — vue-final-modal 5
+
+Диалог — [vue-final-modal](https://vue-final-modal.org/) `^5.0.1`. В разметке страницы тег `<vue-final-modal>` не ставь. Общий компонент проекта — `ui-modal` в [`local/ui/modal.php`](ui/modal.php): он держит диалог в дереве страницы (`teleport-to` выключен) и ставит `z-index` 40, чтобы тост футера оставался сверху.
+
+Сборка из каталога шаблона: `npm run build:modal`. Результат — `js/modal/vue-final-modal.js` и `js/modal/vue-final-modal.css`. Бандл публикует `BX.BelvebModal.install(app)`: подключает плагин и регистрирует `vue-final-modal` на этом приложении.
+
+Страница бронирования уже делает это в [`js/booking/app.js`](templates/belvebcorp/js/booking/app.js): путь к бандлу лежит в `BX.Booking.modalJs`, `BX.loadScript` вызывается после `ui.vue3`, затем `install` и копирование `mutableComponent` в приложение. Разметку `ui-modal` подключает [`local/ui/booking/shared.php`](ui/booking/shared.php). Новое Vue-приложение с диалогом повторяет тот же порядок: `ui.vue3`, бандл, `BX.BelvebModal.install(app)`, компоненты из `BitrixVue`.
+
+Открытие — `v-if` по своим данным. Закрытие приходит событием `close`.
+
+```html
+<ui-modal v-if="modal" panel-class="w-full max-w-[640px]" labelled-by="booking-confirm-heading" initial-focus="#booking-confirm-title" @close="modal = null">
+    <!-- содержимое диалога -->
+</ui-modal>
+```
+
+`panelClass` — классы панели, `labelledBy` — id заголовка, `initialFocus` — селектор первого поля.
+
+### Тост — vue-sonner 2.0.9
+
+Уведомление — [vue-sonner](https://vue-sonner.vercel.app/) ровно `2.0.9`. На сайте один `<Toaster>` в футере: [`footer.php`](templates/belvebcorp/footer.php) подключает [`local/ui/toast.php`](ui/toast.php). Второй тостер не монтируй и `toast()` из бандла в странице не вызывай.
+
+Сборка: `npm run build:toast`. Результат — `js/toast/vue-sonner.js` и `js/toast/vue-sonner.css`. [`js/toast/boot.js`](templates/belvebcorp/js/toast/boot.js) грузит бандл через `BX.load` после `ui.vue3`. Вид уже задан: `unstyled`, Tailwind, иконки success и error. `richColors` не включай — цвета не из макета.
+
+Вызов с любой страницы, из другого Vue-приложения и из консоли браузера:
+
+```javascript
+BX.BelvebToast.show('success', 'Готово: 12:30–15:30. Ваши коллеги получат уведомление о встрече.');
+BX.BelvebToast.show('error', 'Время занято. Выберите другой слот');
+```
+
+Первый аргумент — `success` или `error`. Любое другое значение показывается как ошибка. Второй — готовый текст. Новую фразу клади в lang-файл, не в разметку. Вызов до монтирования тостера встаёт в очередь и показывается, когда футер готов. Плашка стоит справа снизу и сама закрывается через 5 секунд.
+
 ## Git и доставка
 
 Основная ветка — **`main`**. Интеграционная ветка — **`dev`**.
