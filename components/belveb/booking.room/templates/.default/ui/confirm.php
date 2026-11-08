@@ -27,10 +27,10 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
                 <span class="text-[14px] leading-[18px]" :class="draft.fits ? 'text-muted' : 'text-[#e25b5b]'">{{ draft.ratio }}</span>
             </div>
             <div class="relative mt-1">
-                <div class="flex h-12 cursor-pointer items-center rounded-[8px] border bg-white pr-[42px] pl-3" :class="draft.fits ? 'border-border' : 'border-[#e25b5b]'">
+                <div class="flex h-12 cursor-pointer items-center rounded-[8px] border bg-white pr-[42px] pl-3" :class="draft.fits ? 'border-border' : 'border-[#e25b5b]'" @click="open = !open">
                     <span class="truncate text-[16px] leading-[22px] text-foreground">{{ names }}</span>
                 </div>
-                <button type="button" class="absolute top-1/2 right-[6px] -translate-y-1/2 cursor-pointer" @click="open = !open" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
+                <button type="button" class="absolute top-1/2 right-[6px] -translate-y-1/2 cursor-pointer" @click.stop="open = !open" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
                     <span class="relative block h-6 w-6">
                         <img class="absolute top-0.5 left-0.5" src="<?= $confirmPlusCircle ?>" width="20" height="20" alt="">
                         <img src="<?= $confirmPlus ?>" width="24" height="24" alt="">
@@ -40,7 +40,7 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
                     <input ref="lookup" class="h-10 w-full cursor-text border-b border-border px-3 text-[16px] leading-[22px] text-foreground outline-none" type="text" :value="query" placeholder="<?= GetMessage('BELVEB_BOOKING_PEOPLE_SEARCH') ?>" @input="onQuery($event.target.value)">
                     <ul class="max-h-40 overflow-auto py-1">
                         <li v-for="person in found" :key="person.id">
-                            <button type="button" class="w-full px-3 py-1.5 text-left text-[16px] leading-[22px]" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
+                            <button type="button" class="w-full cursor-pointer px-3 py-1.5 text-left text-[16px] leading-[22px] hover:bg-canvas" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
                         </li>
                     </ul>
                 </div>
