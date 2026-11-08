@@ -180,7 +180,7 @@ BX.namespace('Booking.Domain');
             return false;
         }
 
-        return !!(person && person.canManage) || this.bookingOrganizer.same(person);
+        return this.bookingOrganizer.same(person);
     };
 
     Domain.Booking.prototype.isPast = function (clock) {
