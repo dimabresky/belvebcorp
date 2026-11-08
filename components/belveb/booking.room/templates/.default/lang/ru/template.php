@@ -27,6 +27,7 @@ $MESS['BELVEB_BOOKING_CONFIRM_SUBMIT'] = 'Подтвердить';
 $MESS['BELVEB_BOOKING_DISMISS'] = 'Отмена';
 $MESS['BELVEB_BOOKING_SUBJECT_PLACEHOLDER'] = 'Тема встречи*';
 $MESS['BELVEB_BOOKING_COMMENT_PLACEHOLDER'] = 'Комментарий: кофе-брейк, флипчарт…';
+$MESS['BELVEB_BOOKING_PEOPLE_SEARCH'] = 'Поиск сотрудника';
 $MESS['BELVEB_BOOKING_NO_CHANGES'] = 'Изменений нет';
 $MESS['BELVEB_BOOKING_SAVE'] = 'Сохранить';
 $MESS['BELVEB_BOOKING_BOOK_AT'] = 'Забронировать #TIME#';

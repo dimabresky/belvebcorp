@@ -31,7 +31,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <ui-modal v-if="modal" panel-class="w-full max-w-[640px]" labelled-by="booking-confirm-heading" initial-focus="#booking-confirm-title" @close="modal = null">
         <booking-confirm
             :draft="modalView"
-            :people="payload.people"
             @close="modal = null"
             @title="onTitle"
             @description="onDescription"
@@ -268,23 +267,26 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
         onRepeat: function (rule) {
             this.modal = this.modal.withSeries(new BX.Booking.Domain.SeriesRule(rule, this.day, BX.Booking.Domain.rules.horizonDays));
         },
-        onAdd: function (id) {
-            var person = this.model.people.find(function (item) {
-                return item.id() === id;
-            });
+        onAdd: function (row) {
+            var person = this.person(row);
             if (!person) {
                 return;
             }
             this.modal = this.modal.withParticipants(this.modal.draftParticipants.with(person));
         },
-        onRemove: function (id) {
-            var person = this.model.people.find(function (item) {
-                return item.id() === id;
-            });
+        onRemove: function (row) {
+            var person = this.person(row);
             if (!person) {
                 return;
             }
             this.modal = this.modal.withParticipants(this.modal.draftParticipants.without(person));
+        },
+        person: function (row) {
+            if (!row || !row.id || !row.name) {
+                return null;
+            }
+
+            return new BX.Booking.Domain.Person(Number(row.id), row.name);
         },
     },
     template: '#booking-room-detail',
