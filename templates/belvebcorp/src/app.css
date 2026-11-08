@@ -68,6 +68,8 @@
   --color-placeholder: #c0c0c0;
   --color-success: #74d184;
   --color-success-border: #a2eac3;
+  --color-toast-success: #059669;
+  --color-toast-error: #f43f5e;
 
   --radius-xs: 3px;
   --radius-sm: 5px;

@@ -161,15 +161,3 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
     template: '#booking-modal',
 });
 </script>
-<template id="booking-toast">
-<div class="fixed top-6 right-6 z-50 max-w-sm rounded-[15px] px-4 py-3 text-[15px] font-medium text-white shadow" :class="kind === 'error' ? 'bg-[#e25b5b]' : 'bg-success'">{{ text }}</div>
-</template>
-<script>
-BX.Vue3.BitrixVue.mutableComponent('booking-toast', {
-    props: {
-        kind: {type: String, required: true},
-        text: {type: String, required: true},
-    },
-    template: '#booking-toast',
-});
-</script>

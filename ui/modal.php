@@ -33,7 +33,7 @@ BX.Vue3.BitrixVue.mutableComponent('ui-modal', {
         },
     },
     methods: {
-        // Keep the dialog in the page tree so the toast (z-50) stays above it.
+        // Keep the dialog in the page tree. Footer toasts paint above this layer.
         zIndex: function () {
             return 40;
         },
