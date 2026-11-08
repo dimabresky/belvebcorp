@@ -78,11 +78,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="mt-5 flex w-full flex-wrap items-end gap-4 rounded-xl bg-canvas p-4">
         <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
             <?= GetMessage('BELVEB_BOOKING_START') ?>
-            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px">{{ timeFrom }}</span>
+            <span class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeFrom }}</span>
         </label>
         <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
             <?= GetMessage('BELVEB_BOOKING_END') ?>
-            <span class="flex items-center rounded-lg border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px">{{ timeTo }}</span>
+            <span class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeTo }}</span>
         </label>
         <div class="flex flex-col gap-1">
             <span class="text-muted" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
@@ -91,14 +91,14 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     v-for="duration in durations"
                     :key="duration"
                     type="button"
-                    class="rounded-lg border px-3 py-2"
-                    style="font-size:18px;line-height:20px"
+                    class="border px-3 py-2"
+                    style="font-size:18px;line-height:20px;border-radius:8px"
                     :class="duration === activeDuration ? 'border-primary bg-primary text-white' : 'border-border bg-white text-foreground'"
                     @click="$emit('duration', duration)"
                 >{{ durationLabel(duration) }}</button>
             </div>
         </div>
-        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 rounded-lg bg-primary px-6 py-2.5 font-medium text-white disabled:opacity-40" style="font-size:15px;line-height:20px;cursor:pointer" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
+        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 bg-primary px-6 py-2.5 font-medium text-white disabled:opacity-40" style="font-size:15px;line-height:20px;border-radius:8px;cursor:pointer" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
     </div>
 </div>
 </template>
