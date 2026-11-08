@@ -35,17 +35,6 @@ include __DIR__ . '/ui/room-detail.php';
 <div id="booking-app"></div>
 <script>
 BX.ready(function () {
-    var nav = document.querySelector('.page-main > nav');
-    var title = <?= Json::encode((string) ($arResult['room']['title'] ?? '')) ?>;
-    if (nav && title) {
-        var separator = document.createElement('span');
-        separator.setAttribute('aria-hidden', 'true');
-        separator.textContent = '/';
-        var current = document.createElement('span');
-        current.textContent = title;
-        nav.appendChild(separator);
-        nav.appendChild(current);
-    }
     BX.Booking.mount(<?= Json::encode($arResult) ?>, '#booking-room-root');
 });
 </script>
