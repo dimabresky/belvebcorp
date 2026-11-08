@@ -98,7 +98,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 >{{ durationLabel(duration) }}</button>
             </div>
         </div>
-        <button v-if="showSubmit" type="button" class="btn btn-primary ml-auto shrink-0 bg-primary px-6 py-2.5 font-medium text-white disabled:opacity-40" style="height:40px;font-size:15px;line-height:20px;border-radius:8px" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
+        <button v-if="showSubmit" type="button" class="btn btn-primary ml-auto shrink-0 px-6 py-2.5 font-medium disabled:opacity-40" style="height:40px;font-size:15px;line-height:20px;border-radius:8px" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
     </div>
 </div>
 </template>
