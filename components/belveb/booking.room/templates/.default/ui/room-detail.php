@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="booking-room-detail">
-<div v-if="payload.found" class="mt-12 flex w-full flex-col">
+<div v-if="payload.found" class="mt-6 flex w-full flex-col">
     <booking-room-card :room="room.view()" variant="detail" :assets="payload.assets" :available="available" @book="scrollToTime"></booking-room-card>
     <section ref="time" class="mt-12">
         <booking-time-picker
