@@ -18,24 +18,35 @@ BX.Booking.actionError = function (response) {
 };
 
 BX.Booking.mount = function (payload, root) {
-    BX.Booking.component = payload.component || '';
-    BX.Booking.signedParameters = payload.signedParameters || '';
-    var rules = payload.rules || {};
-    BX.Booking.Domain.rules = {
-        horizonDays: rules.horizonDays || 90,
-        cancelBefore: rules.cancelBefore || 0,
+    var start = function () {
+        BX.Booking.component = payload.component || '';
+        BX.Booking.signedParameters = payload.signedParameters || '';
+        var rules = payload.rules || {};
+        BX.Booking.Domain.rules = {
+            horizonDays: rules.horizonDays || 90,
+            cancelBefore: rules.cancelBefore || 0,
+        };
+        var bitrixVue = BX.Vue3.BitrixVue;
+        var app = bitrixVue.createApp({
+            data: function () {
+                return {payload: payload};
+            },
+            template: root,
+        });
+        Object.keys(bitrixVue.components).forEach(function (name) {
+            app.component(name, bitrixVue.getMutableComponent(name));
+        });
+        if (BX.BelvebModal) {
+            BX.BelvebModal.install(app);
+        }
+        app.mount('#booking-app');
     };
-    var bitrixVue = BX.Vue3.BitrixVue;
-    var app = bitrixVue.createApp({
-        data: function () {
-            return {payload: payload};
-        },
-        template: root,
-    });
-    Object.keys(bitrixVue.components).forEach(function (name) {
-        app.component(name, bitrixVue.getMutableComponent(name));
-    });
-    app.mount('#booking-app');
+    // The bundle reads BX.Vue3 as it runs, so it has to load after ui.vue3.
+    if (BX.BelvebModal || !BX.Booking.modalJs) {
+        start();
+        return;
+    }
+    BX.loadScript(BX.Booking.modalJs, start);
 };
 
 BX.Booking.savedId = function (response) {
