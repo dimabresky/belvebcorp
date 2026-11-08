@@ -80,7 +80,7 @@ final class BookingService
             ],
             'rooms' => $loaded['rooms'],
             'bookings' => array_map(
-                static fn (array $row): array => self::present($row, $viewer, $manage, $now),
+                static fn (array $row): array => self::present($row, $viewer, $now),
                 $loaded['bookings'],
             ),
             'people' => self::people($loaded['bookings'], $viewer),
@@ -230,7 +230,7 @@ final class BookingService
                 'repeatRule' => $repeat,
                 'repeatFrom' => $day->format('d.m.Y'),
                 'sourceId' => $sourceId,
-            ], $viewer, $manage, $now);
+            ], $viewer, $now);
         }
 
         return [
@@ -252,7 +252,7 @@ final class BookingService
         if (
             $booking === null
             || $booking['status'] !== 'booked'
-            || (!self::canManage($viewer['id']) && (int) $booking['organizer']['id'] !== $viewer['id'])
+            || (int) $booking['organizer']['id'] !== $viewer['id']
             || self::past($booking, ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')])
         ) {
             return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_CANCEL_DENIED');
@@ -899,11 +899,11 @@ final class BookingService
      * @param array{id: int, name: string} $viewer
      * @return array<string, mixed>
      */
-    private static function present(array $row, array $viewer, bool $manage, \DateTimeImmutable $now): array
+    private static function present(array $row, array $viewer, \DateTimeImmutable $now): array
     {
         $people = $row['participants'];
         $clock = ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')];
-        $owns = $manage || (int) $row['organizer']['id'] === $viewer['id'];
+        $owns = (int) $row['organizer']['id'] === $viewer['id'];
 
         return [
             'id' => $row['id'],
