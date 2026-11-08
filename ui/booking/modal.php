@@ -89,19 +89,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
                 <?= GetMessage('BELVEB_BOOKING_SUBJECT') ?>
                 <input class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.title" @input="$emit('title', $event.target.value)">
             </label>
-            <div v-if="mode === 'confirm'" class="grid grid-cols-3 gap-3">
-                <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?>
-                    <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.date" @change="$emit('date', $event.target.value)">
-                </label>
-                <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_START') ?>
-                    <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeFrom" @change="$emit('from', $event.target.value)">
-                </label>
-                <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_END') ?>
-                    <input class="h-12 rounded-[15px] border border-border px-3 text-[15px]" :value="draft.timeTo" @change="$emit('to', $event.target.value)">
-                </label>
-            </div>
             <booking-time-picker
-                v-else
                 :clock="clock"
                 :selected="draft.date"
                 :horizon-days="horizonDays"
@@ -161,10 +149,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
             if (this.mode === 'edit') {
                 return BX.message('BELVEB_BOOKING_EDIT_TITLE');
             }
-            if (this.mode === 'rebook') {
-                return BX.message('BELVEB_BOOKING_REBOOK_TITLE');
-            }
-            return BX.message('BELVEB_BOOKING_CONFIRM_TITLE');
+            return BX.message('BELVEB_BOOKING_REBOOK_TITLE');
         },
         submitLabel: function () {
             if (this.mode === 'edit') {

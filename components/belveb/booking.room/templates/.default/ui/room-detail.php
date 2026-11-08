@@ -28,24 +28,19 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         ></booking-time-picker>
     </section>
     <booking-day-table :rows="rows" :date-label="day.text()" @cancel="cancel"></booking-day-table>
-    <booking-modal
-        v-if="modal"
-        mode="confirm"
-        :draft="modalView"
-        :people="payload.people"
-        :grid="room.grid().view()"
-        @close="modal = null"
-        @title="onTitle"
-        @description="onDescription"
-        @repeat="onRepeat"
-        @add="onAdd"
-        @remove="onRemove"
-        @span="onSpan"
-        @date="onDate"
-        @from="onFrom"
-        @to="onTo"
-        @submit="submit"
-    ></booking-modal>
+    <ui-modal v-if="modal" labelled-by="booking-confirm-heading" initial-focus="#booking-confirm-title" @close="modal = null">
+        <booking-confirm
+            :draft="modalView"
+            :people="payload.people"
+            @close="modal = null"
+            @title="onTitle"
+            @description="onDescription"
+            @repeat="onRepeat"
+            @add="onAdd"
+            @remove="onRemove"
+            @submit="submit"
+        ></booking-confirm>
+    </ui-modal>
     <booking-toast v-if="toast" :kind="toast.kind" :text="toast.text"></booking-toast>
 </div>
 </template>
@@ -277,48 +272,19 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             var person = this.model.people.find(function (item) {
                 return item.id() === id;
             });
+            if (!person) {
+                return;
+            }
             this.modal = this.modal.withParticipants(this.modal.draftParticipants.with(person));
         },
         onRemove: function (id) {
             var person = this.model.people.find(function (item) {
                 return item.id() === id;
             });
+            if (!person) {
+                return;
+            }
             this.modal = this.modal.withParticipants(this.modal.draftParticipants.without(person));
-        },
-        onSpan: function (from, to) {
-            this.onSelect(from, to);
-            this.modal = this.modal.withRange(this.range);
-        },
-        onDate: function (text) {
-            var Domain = BX.Booking.Domain;
-            var date;
-            try {
-                date = new Domain.CalendarDate(text);
-            } catch (error) {
-                return;
-            }
-            this.day = date;
-            this.modal = this.modal.withDate(date, this.model.timelineFor(this.room, date, 0));
-        },
-        onFrom: function (text) {
-            this.onEdge(text, true);
-        },
-        onTo: function (text) {
-            this.onEdge(text, false);
-        },
-        onEdge: function (text, isStart) {
-            var Domain = BX.Booking.Domain;
-            var next;
-            try {
-                var minute = new Domain.MinuteOfDay(text);
-                next = isStart
-                    ? new Domain.TimeRange(minute, this.range.end())
-                    : new Domain.TimeRange(this.range.start(), minute);
-            } catch (error) {
-                return;
-            }
-            this.range = next;
-            this.modal = this.modal.withRange(next);
         },
     },
     template: '#booking-room-detail',

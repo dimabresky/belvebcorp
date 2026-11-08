@@ -4,13 +4,23 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-$datepicker = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/js/datepicker');
-?>
-<link rel="stylesheet" href="<?= $datepicker ?>/datepicker.min.css">
-<script src="<?= $datepicker ?>/datepicker-full.min.js"></script>
-<script src="<?= $datepicker ?>/datepicker-ru.js"></script>
-<?php
+use Bitrix\Main\Page\Asset;
+use Bitrix\Main\Web\Json;
 
+$template = SITE_TEMPLATE_PATH;
+$asset = Asset::getInstance();
+$asset->addCss($template . '/js/modal/vue-final-modal.css');
+$asset->addCss($template . '/js/datepicker/datepicker.min.css');
+$asset->addJs($template . '/js/datepicker/datepicker-full.min.js');
+$asset->addJs($template . '/js/datepicker/datepicker-ru.js');
+$asset->addString(
+    '<script>BX.namespace(\'Booking\'); BX.Booking.modalJs = '
+    . Json::encode($template . '/js/modal/vue-final-modal.js')
+    . ';</script>',
+    true
+);
+
+include dirname(__DIR__) . '/modal.php';
 include dirname(__DIR__) . '/flutter-tabs.php';
 include __DIR__ . '/bits.php';
 include __DIR__ . '/room-card.php';

@@ -2,10 +2,13 @@
   "name": "belvebcorp-template",
   "private": true,
   "scripts": {
-    "build:css": "tailwindcss -i ./src/app.css -o ./styles.css --minify"
+    "build:css": "tailwindcss -i ./src/app.css -o ./styles.css --minify",
+    "build:modal": "esbuild js/modal/entry.js --bundle --format=iife --alias:vue=./js/modal/vue-shim.js --outfile=js/modal/vue-final-modal.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4",
-    "tailwindcss": "^4"
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4",
+    "vue-final-modal": "^5.0.1"
   }
 }
