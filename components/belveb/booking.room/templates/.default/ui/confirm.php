@@ -12,18 +12,21 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
 <div class="w-full rounded-[16px] bg-white p-6 shadow-[0_20px_12.5px_rgba(0,0,0,0.1),0_8px_5px_rgba(0,0,0,0.1)]">
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
-            <h2 class="text-[18px] font-medium leading-[28px] text-foreground"><?= GetMessage('BELVEB_BOOKING_CONFIRM_TITLE') ?></h2>
+            <h2 id="booking-confirm-heading" class="text-[18px] font-medium leading-[28px] text-foreground"><?= GetMessage('BELVEB_BOOKING_CONFIRM_TITLE') ?></h2>
             <p class="text-[14px] leading-[20px] text-muted">{{ summary }}</p>
         </div>
         <button type="button" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint" @click="$emit('close')" aria-label="<?= GetMessage('BELVEB_BOOKING_CLOSE') ?>">
             <img src="<?= $confirmClose ?>" width="16" height="16" alt="">
         </button>
     </div>
-    <input class="mt-4 h-[38px] w-full rounded-[8px] border border-primary px-3 text-[14px] leading-[20px] text-foreground shadow-[0_0_0_1px_#2563eb] outline-none" type="text" :value="draft.title" placeholder="<?= GetMessage('BELVEB_BOOKING_SUBJECT_PLACEHOLDER') ?>" @input="$emit('title', $event.target.value)">
+    <input id="booking-confirm-title" class="mt-4 h-[38px] w-full rounded-[8px] border border-border px-3 text-[14px] leading-[20px] text-foreground outline-none focus:border-primary focus:shadow-[0_0_0_1px_var(--color-primary)]" type="text" :value="draft.title" placeholder="<?= GetMessage('BELVEB_BOOKING_SUBJECT_PLACEHOLDER') ?>" @input="$emit('title', $event.target.value)">
     <div class="mt-4 flex gap-3">
         <div ref="people" class="relative min-w-0 flex-1">
-            <span class="text-[12px] leading-[16px] text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
-            <div class="mt-1 flex h-[38px] items-center rounded-[8px] border border-border bg-white pr-[42px] pl-3">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[12px] leading-[16px] text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
+                <span class="text-[12px] leading-[16px]" :class="draft.fits ? 'text-muted' : 'text-[#e25b5b]'">{{ draft.ratio }}</span>
+            </div>
+            <div class="mt-1 flex h-[38px] items-center rounded-[8px] border bg-white pr-[42px] pl-3" :class="draft.fits ? 'border-border' : 'border-[#e25b5b]'">
                 <span class="truncate text-[14px] leading-[20px] text-foreground">{{ names }}</span>
             </div>
             <button type="button" class="absolute top-[27px] right-[6px]" @click="open = !open" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
@@ -34,24 +37,25 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
             </button>
             <ul v-if="open" class="absolute top-full right-0 left-0 z-10 mt-1 max-h-40 overflow-auto rounded-[8px] border border-border bg-white py-1 shadow">
                 <li v-for="person in people" :key="person.id">
-                    <button type="button" class="w-full px-3 py-1.5 text-left text-[14px] leading-[20px]" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person.id)">{{ person.name }}</button>
+                    <button type="button" class="w-full px-3 py-1.5 text-left text-[14px] leading-[20px]" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person.id)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
                 </li>
             </ul>
         </div>
-        <label class="min-w-0 flex-1">
+        <label class="relative min-w-0 flex-1">
             <span class="text-[12px] leading-[16px] text-muted"><?= GetMessage('BELVEB_BOOKING_REPEAT') ?></span>
-            <select class="mt-1 h-[38px] w-full appearance-none rounded-[8px] border border-border bg-white px-3 text-[14px] leading-[20px] text-foreground outline-none" :value="draft.repeat.rule" @change="$emit('repeat', $event.target.value)">
+            <select class="mt-1 h-[38px] w-full appearance-none rounded-[8px] border border-border bg-white pr-8 pl-3 text-[14px] leading-[20px] text-foreground outline-none" :value="draft.repeat.rule" @change="$emit('repeat', $event.target.value)">
                 <option value="none"><?= GetMessage('BELVEB_BOOKING_REPEAT_NONE') ?></option>
                 <option value="daily"><?= GetMessage('BELVEB_BOOKING_REPEAT_DAILY') ?></option>
                 <option value="weekly"><?= GetMessage('BELVEB_BOOKING_REPEAT_WEEKLY') ?></option>
                 <option value="monthly"><?= GetMessage('BELVEB_BOOKING_REPEAT_MONTHLY') ?></option>
             </select>
+            <span class="pointer-events-none absolute top-[31px] right-3 h-2 w-2 rotate-45 border-r border-b border-muted" aria-hidden="true"></span>
         </label>
     </div>
     <textarea class="mt-4 h-20 w-full resize-none rounded-[8px] border border-border px-3 py-2 text-[14px] leading-[20px] text-foreground outline-none placeholder:text-muted" :value="draft.description" placeholder="<?= GetMessage('BELVEB_BOOKING_COMMENT_PLACEHOLDER') ?>" @input="$emit('description', $event.target.value)"></textarea>
     <div class="mt-4 flex gap-3">
         <button type="button" class="h-[38px] flex-1 rounded-[8px] border border-border bg-white text-[14px] font-medium leading-[20px] text-foreground" @click="$emit('close')"><?= GetMessage('BELVEB_BOOKING_DISMISS') ?></button>
-        <button type="button" class="h-[38px] flex-1 rounded-[8px] bg-primary text-[14px] font-medium leading-[20px] text-white" @click="$emit('submit')"><?= GetMessage('BELVEB_BOOKING_CONFIRM_SUBMIT') ?></button>
+        <button type="button" class="h-[38px] flex-1 rounded-[8px] bg-primary text-[14px] font-medium leading-[20px] text-white disabled:opacity-40" :disabled="!draft.canSubmit" @click="$emit('submit')"><?= GetMessage('BELVEB_BOOKING_CONFIRM_SUBMIT') ?></button>
     </div>
 </div>
 </template>
@@ -99,6 +103,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-confirm', {
         },
         toggle: function (id) {
             this.$emit(this.picked(id) ? 'remove' : 'add', id);
+            this.open = false;
         },
     },
     template: '#booking-confirm',

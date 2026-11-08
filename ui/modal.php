@@ -10,6 +10,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     :teleport-to="false"
     class="flex items-center justify-center p-4"
     :content-class="panelClass"
+    :aria-labelledby="labelledBy || undefined"
+    :focus-trap="trap"
     overlay-transition="vfm-fade"
     content-transition="vfm-fade"
     :z-index-fn="zIndex"
@@ -22,6 +24,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 BX.Vue3.BitrixVue.mutableComponent('ui-modal', {
     props: {
         panelClass: {type: String, default: 'w-full max-w-[448px]'},
+        labelledBy: {type: String, default: ''},
+        initialFocus: {type: String, default: ''},
+    },
+    computed: {
+        trap: function () {
+            return this.initialFocus ? {initialFocus: this.initialFocus} : {};
+        },
     },
     methods: {
         // Keep the dialog in the page tree so the toast (z-50) stays above it.

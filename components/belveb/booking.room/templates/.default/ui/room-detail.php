@@ -28,7 +28,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         ></booking-time-picker>
     </section>
     <booking-day-table :rows="rows" :date-label="day.text()" @cancel="cancel"></booking-day-table>
-    <ui-modal v-if="modal" @close="modal = null">
+    <ui-modal v-if="modal" labelled-by="booking-confirm-heading" initial-focus="#booking-confirm-title" @close="modal = null">
         <booking-confirm
             :draft="modalView"
             :people="payload.people"
