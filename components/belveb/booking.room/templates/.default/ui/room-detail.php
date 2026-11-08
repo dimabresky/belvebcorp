@@ -62,6 +62,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             hidden: {},
             refreshedAt: this.payload.clock.time,
             loading: false,
+            saving: false,
             fetchToken: 0,
         };
     },
@@ -125,27 +126,33 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             this.loading = true;
             var self = this;
             var date = this.day.text();
-            BX.Booking.action('timeline', {
-                code: this.room.code(),
-                date: date,
-            }).then(function (response) {
-                if (token !== self.fetchToken) {
-                    return;
-                }
-                var bookings = response && response.status === 'success' && response.data
-                    ? response.data.bookings
-                    : null;
-                if (!Array.isArray(bookings)) {
+            return new Promise(function (resolve) {
+                BX.Booking.action('timeline', {
+                    code: self.room.code(),
+                    date: date,
+                }).then(function (response) {
+                    if (token !== self.fetchToken) {
+                        resolve(false);
+                        return;
+                    }
+                    var bookings = response && response.status === 'success' && response.data
+                        ? response.data.bookings
+                        : null;
+                    if (!Array.isArray(bookings)) {
+                        self.loading = false;
+                        resolve(false);
+                        return;
+                    }
+                    self.replaceDay(bookings);
+                    self.refreshedAt = self.clockLabel();
                     self.loading = false;
-                    return;
-                }
-                self.replaceDay(bookings);
-                self.refreshedAt = self.clockLabel();
-                self.loading = false;
-            }, function () {
-                if (token === self.fetchToken) {
-                    self.loading = false;
-                }
+                    resolve(true);
+                }, function () {
+                    if (token === self.fetchToken) {
+                        self.loading = false;
+                    }
+                    resolve(false);
+                });
             });
         },
         clockLabel: function () {
@@ -218,26 +225,61 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
             this.modal = draft;
         },
         submit: function () {
+            if (!this.modal || this.saving) {
+                return;
+            }
             var result = this.modal.confirm();
-            if (!result.accepted()) {
+            if (!result.accepted() && result.code() !== 'TIME_BUSY') {
                 BX.BelvebToast.show('error', result.view().message);
                 return;
             }
-            var booking = result.booking();
             var self = this;
-            BX.Booking.action('add', BX.Booking.bookingFields(booking)).then(function (response) {
-                var rows = (response.data && response.data.bookings) || [];
-                if (!rows.length) {
+            this.saving = true;
+            this.fetchDay().then(function (fresh) {
+                if (!self.modal) {
+                    self.saving = false;
+                    return;
+                }
+                if (!fresh) {
+                    self.saving = false;
                     BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_ACTION_FAILED'));
                     return;
                 }
-                rows.forEach(function (row) {
-                    self.keep(row);
+                self.modal = self.modal.copy({
+                    timeline: self.model.timelineFor(self.room, self.day, 0),
                 });
-                BX.BelvebToast.show('success', (response.data && response.data.message) || BX.message('BELVEB_BOOKING_BOOKED'));
-                self.modal = null;
-            }, function (response) {
-                BX.BelvebToast.show('error', BX.Booking.actionError(response));
+                var checked = self.modal.confirm();
+                if (!checked.accepted()) {
+                    self.saving = false;
+                    BX.BelvebToast.show(
+                        'error',
+                        checked.code() === 'TIME_BUSY'
+                            ? BX.message('BELVEB_BOOKING_TIME_BUSY')
+                            : checked.view().message
+                    );
+                    return;
+                }
+                var booking = checked.booking();
+                BX.Booking.action('add', BX.Booking.bookingFields(booking)).then(function (response) {
+                    self.saving = false;
+                    var rows = (response.data && response.data.bookings) || [];
+                    if (!rows.length) {
+                        BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_ACTION_FAILED'));
+                        return;
+                    }
+                    rows.forEach(function (row) {
+                        self.keep(row);
+                    });
+                    var message = (response.data && response.data.message)
+                        || String(BX.message('BELVEB_BOOKING_BOOKED') || '')
+                            .replace('#FROM#', booking.range().start().text())
+                            .replace('#TO#', booking.range().end().text());
+                    BX.BelvebToast.show('success', message);
+                    self.modal = null;
+                }, function (response) {
+                    self.saving = false;
+                    BX.BelvebToast.show('error', BX.Booking.actionError(response));
+                });
             });
         },
         cancel: function (id) {

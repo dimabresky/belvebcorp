@@ -240,7 +240,10 @@ final class BookingService
         }
 
         return [
-            'message' => (string) Loc::getMessage('BELVEB_BOOKING_BOOKED'),
+            'message' => (string) Loc::getMessage('BELVEB_BOOKING_BOOKED', [
+                '#FROM#' => $timeFrom,
+                '#TO#' => $timeTo,
+            ]),
             'booking' => $bookings[0],
             'bookings' => $bookings,
         ];

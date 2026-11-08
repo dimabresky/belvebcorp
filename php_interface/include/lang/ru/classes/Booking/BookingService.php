@@ -22,5 +22,5 @@ $MESS['BELVEB_BOOKING_TITLE_REQUIRED'] = 'Укажите тему встречи
 $MESS['BELVEB_BOOKING_CAPACITY_EXCEEDED'] = 'Слишком много участников для этой переговорной';
 $MESS['BELVEB_BOOKING_PAST_TIME'] = 'Нельзя бронировать прошедшее время';
 $MESS['BELVEB_BOOKING_TIME_BUSY'] = 'Время занято. Выберите другой слот';
-$MESS['BELVEB_BOOKING_BOOKED'] = 'Встреча забронирована';
+$MESS['BELVEB_BOOKING_BOOKED'] = 'Готово: #FROM#–#TO#. Ваши коллеги получат уведомление о встрече.';
 $MESS['BELVEB_BOOKING_CANCEL_DENIED'] = 'Отменить эту встречу нельзя';
