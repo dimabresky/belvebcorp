@@ -14,8 +14,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </span>
     </div>
     <div class="mt-4 flex items-center gap-2">
-        <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
-            <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(180deg)">
+        <button type="button" class="shrink-0 rounded-lg border border-border p-2" :style="{cursor: canPrev ? 'pointer' : 'not-allowed'}" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
+            <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(90deg)">
         </button>
         <div ref="dayStrip" class="flex min-w-0 flex-1 overflow-x-auto" style="gap:10px">
             <button
@@ -23,6 +23,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 :key="day.date"
                 type="button"
                 class="h-[65px] w-[100px] shrink-0 rounded-xl border text-center"
+                style="cursor:pointer"
                 :class="day.selected ? 'border-primary bg-primary text-white' : 'border-border bg-white'"
                 @click="$emit('day', day.date)"
             >
@@ -30,11 +31,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <span class="block font-medium" style="font-size:18px;line-height:20px">{{ day.caption }}</span>
             </button>
         </div>
-        <button type="button" class="shrink-0 rounded-lg border border-border p-2" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
-            <img :src="assets.chevronSm" width="16" height="16" alt="">
+        <button type="button" class="shrink-0 rounded-lg border border-border p-2" :style="{cursor: canNext ? 'pointer' : 'not-allowed'}" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
+            <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(-90deg)">
         </button>
     </div>
-    <div class="mt-5 max-w-full overflow-x-auto rounded-xl border border-border" @mouseup="stopDrag" @mouseleave="stopDrag">
+    <div class="mt-5 max-w-full overflow-x-auto rounded-xl border border-border" style="cursor:pointer" @mouseup="stopDrag" @mouseleave="stopDrag">
         <div :style="{width: trackWidth}">
             <div class="flex items-start border-b border-border bg-[#f8fafc]" style="height:29px">
                 <span v-for="column in columns" :key="'h-' + column.from" class="shrink-0 overflow-hidden whitespace-nowrap text-muted" style="flex:0 0 56px;height:29px;border-left:1px solid #e2e8f0;padding:6px 0 0 4px;font-size:15px;line-height:16px">{{ hourLabel(column) }}</span>
@@ -97,7 +98,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 >{{ durationLabel(duration) }}</button>
             </div>
         </div>
-        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 rounded-lg bg-primary px-6 py-2.5 font-medium text-white disabled:opacity-40" style="font-size:15px;line-height:20px" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
+        <button v-if="showSubmit" type="button" class="ml-auto shrink-0 rounded-lg bg-primary px-6 py-2.5 font-medium text-white disabled:opacity-40" style="font-size:15px;line-height:20px;cursor:pointer" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
     </div>
 </div>
 </template>
@@ -284,6 +285,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                 flex: '0 0 56px',
                 borderLeft: hour ? '1px solid #e2e8f0' : '1px dashed #f1f5f9',
                 background: past ? '#f1f5f9' : '#fff',
+                cursor: 'pointer',
             };
         },
         cardClass: function (card) {
@@ -377,7 +379,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                 <td style="padding-top:10px;padding-bottom:10px;font-size:14px;line-height:20px;color:#1e293b">{{ row.title }}</td>
                 <td :style="{paddingTop:'10px',paddingBottom:'10px',fontSize:'14px',lineHeight:'20px',color: row.own ? '#059669' : '#1e293b'}">{{ row.own ? '<?= GetMessage('BELVEB_BOOKING_YOU') ?>' : row.organizer.name }}</td>
                 <td class="text-right" style="padding-top:10px;padding-bottom:10px">
-                    <button v-if="row.canCancel" type="button" class="inline-flex items-center gap-1" style="font-size:12px;line-height:16px;color:#f43f5e;background:none;border:0;padding:0" @click="$emit('cancel', row.id)">
+                    <button v-if="row.canCancel" type="button" class="inline-flex items-center gap-1" style="font-size:12px;line-height:16px;color:#f43f5e;background:none;border:0;padding:0;cursor:pointer" @click="$emit('cancel', row.id)">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/>
                         </svg>
