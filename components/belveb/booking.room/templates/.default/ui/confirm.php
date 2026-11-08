@@ -20,36 +20,40 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
         </button>
     </div>
     <input id="booking-confirm-title" class="mt-6 h-12 w-full rounded-[8px] border border-border px-3 text-[16px] leading-[22px] text-foreground outline-none focus:border-primary focus:shadow-[0_0_0_1px_var(--color-primary)]" type="text" :value="draft.title" placeholder="<?= GetMessage('BELVEB_BOOKING_SUBJECT_PLACEHOLDER') ?>" @input="$emit('title', $event.target.value)">
-    <div class="mt-6 flex gap-3">
-        <div ref="people" class="relative min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2">
+    <div class="mt-6 flex items-start gap-3">
+        <div ref="people" class="min-w-0 flex-1">
+            <div class="flex h-[18px] items-center justify-between gap-2">
                 <span class="text-[14px] leading-[18px] text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
                 <span class="text-[14px] leading-[18px]" :class="draft.fits ? 'text-muted' : 'text-[#e25b5b]'">{{ draft.ratio }}</span>
             </div>
-            <div class="mt-1 flex h-12 items-center rounded-[8px] border bg-white pr-[42px] pl-3" :class="draft.fits ? 'border-border' : 'border-[#e25b5b]'">
-                <span class="truncate text-[16px] leading-[22px] text-foreground">{{ names }}</span>
+            <div class="relative mt-1">
+                <div class="flex h-12 items-center rounded-[8px] border bg-white pr-[42px] pl-3" :class="draft.fits ? 'border-border' : 'border-[#e25b5b]'">
+                    <span class="truncate text-[16px] leading-[22px] text-foreground">{{ names }}</span>
+                </div>
+                <button type="button" class="absolute top-1/2 right-[6px] -translate-y-1/2" @click="open = !open" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
+                    <span class="relative block h-6 w-6">
+                        <img class="absolute top-0.5 left-0.5" src="<?= $confirmPlusCircle ?>" width="20" height="20" alt="">
+                        <img src="<?= $confirmPlus ?>" width="24" height="24" alt="">
+                    </span>
+                </button>
+                <ul v-if="open" class="absolute top-full right-0 left-0 z-10 mt-1 max-h-40 overflow-auto rounded-[8px] border border-border bg-white py-1 shadow">
+                    <li v-for="person in people" :key="person.id">
+                        <button type="button" class="w-full px-3 py-1.5 text-left text-[16px] leading-[22px]" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person.id)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
+                    </li>
+                </ul>
             </div>
-            <button type="button" class="absolute top-[34px] right-[6px]" @click="open = !open" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
-                <span class="relative block h-6 w-6">
-                    <img class="absolute top-0.5 left-0.5" src="<?= $confirmPlusCircle ?>" width="20" height="20" alt="">
-                    <img src="<?= $confirmPlus ?>" width="24" height="24" alt="">
-                </span>
-            </button>
-            <ul v-if="open" class="absolute top-full right-0 left-0 z-10 mt-1 max-h-40 overflow-auto rounded-[8px] border border-border bg-white py-1 shadow">
-                <li v-for="person in people" :key="person.id">
-                    <button type="button" class="w-full px-3 py-1.5 text-left text-[16px] leading-[22px]" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="toggle(person.id)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
-                </li>
-            </ul>
         </div>
-        <label class="relative min-w-0 flex-1">
-            <span class="text-[14px] leading-[18px] text-muted"><?= GetMessage('BELVEB_BOOKING_REPEAT') ?></span>
-            <select class="mt-1 h-12 w-full appearance-none rounded-[8px] border border-border bg-white pr-8 pl-3 text-[16px] leading-[22px] text-foreground outline-none" :value="draft.repeat.rule" @change="$emit('repeat', $event.target.value)">
-                <option value="none"><?= GetMessage('BELVEB_BOOKING_REPEAT_NONE') ?></option>
-                <option value="daily"><?= GetMessage('BELVEB_BOOKING_REPEAT_DAILY') ?></option>
-                <option value="weekly"><?= GetMessage('BELVEB_BOOKING_REPEAT_WEEKLY') ?></option>
-                <option value="monthly"><?= GetMessage('BELVEB_BOOKING_REPEAT_MONTHLY') ?></option>
-            </select>
-            <span class="pointer-events-none absolute top-[38px] right-3 h-2 w-2 rotate-45 border-r border-b border-muted" aria-hidden="true"></span>
+        <label class="flex min-w-0 flex-1 flex-col">
+            <span class="block h-[18px] text-[14px] leading-[18px] text-muted"><?= GetMessage('BELVEB_BOOKING_REPEAT') ?></span>
+            <span class="relative mt-1 block">
+                <select class="block h-12 w-full appearance-none rounded-[8px] border border-border bg-white py-0 pr-8 pl-3 text-[16px] leading-[22px] text-foreground outline-none" :value="draft.repeat.rule" @change="$emit('repeat', $event.target.value)">
+                    <option value="none"><?= GetMessage('BELVEB_BOOKING_REPEAT_NONE') ?></option>
+                    <option value="daily"><?= GetMessage('BELVEB_BOOKING_REPEAT_DAILY') ?></option>
+                    <option value="weekly"><?= GetMessage('BELVEB_BOOKING_REPEAT_WEEKLY') ?></option>
+                    <option value="monthly"><?= GetMessage('BELVEB_BOOKING_REPEAT_MONTHLY') ?></option>
+                </select>
+                <span class="pointer-events-none absolute top-1/2 right-3 h-2 w-2 -translate-y-1/2 rotate-45 border-r border-b border-muted" aria-hidden="true"></span>
+            </span>
         </label>
     </div>
     <textarea class="mt-6 h-32 w-full resize-none rounded-[8px] border border-border px-3 py-3 text-[16px] leading-[22px] text-foreground outline-none placeholder:text-muted" :value="draft.description" placeholder="<?= GetMessage('BELVEB_BOOKING_COMMENT_PLACEHOLDER') ?>" @input="$emit('description', $event.target.value)"></textarea>
