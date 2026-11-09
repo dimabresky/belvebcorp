@@ -14,7 +14,7 @@ $badgeColors = [
     'ppt' => '#FF7438',
     'pptx' => '#FF7438',
 ];
-$icon = SITE_TEMPLATE_PATH . '/images/everest/file-line.svg';
+$icon = $this->GetFolder() . '/images/file-line.svg';
 $files = [];
 foreach (\Belveb\Landing\Values::rows($data['files'] ?? [], 20) as $row) {
     $path = \Belveb\Landing\Values::file($row['file'] ?? '');
@@ -39,7 +39,7 @@ if ($files === []) {
 <section class="mt-10 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
     <?php foreach ($files as $file) { ?>
         <?php $tag = $file['PATH'] !== '' && $file['SIZE'] !== '' ? 'a' : 'div'; ?>
-        <<?= $tag ?> class="flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]<?= $tag === 'a' ? ' cursor-pointer transition-all duration-[.3s] hover:border-[#6177F3]' : '' ?>"<?= $tag === 'a' ? ' href="' . htmlspecialcharsbx($file['PATH']) . '"' : '' ?>>
+        <<?= $tag ?> class="belveb-files__item flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]<?= $tag === 'a' ? ' cursor-pointer' : '' ?>"<?= $tag === 'a' ? ' href="' . htmlspecialcharsbx($file['PATH']) . '" target="_blank" rel="noopener noreferrer"' : '' ?>>
             <span class="flex size-20 shrink-0 items-center justify-center rounded-[10px] bg-[#e9ecff]">
                 <span class="relative">
                     <img src="<?= htmlspecialcharsbx($icon) ?>" width="44.5714" height="60" alt="">
@@ -49,7 +49,7 @@ if ($files === []) {
                 </span>
             </span>
             <span class="min-w-0 max-w-[338px]">
-                <span class="block break-words text-[20px] font-medium leading-[22px] text-[#252525]"><?= htmlspecialcharsbx($file['NAME']) ?></span>
+                <span class="belveb-files__name block break-words text-[20px] font-medium leading-[22px] text-[#252525]"><?= htmlspecialcharsbx($file['NAME']) ?></span>
                 <?php if ($file['SIZE'] !== '') { ?>
                     <span class="mt-[3px] block text-[15px] leading-[22px] text-[#9799b1]"><?= htmlspecialcharsbx($file['SIZE']) ?></span>
                 <?php } ?>

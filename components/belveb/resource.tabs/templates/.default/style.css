@@ -19,6 +19,14 @@
     display: none;
 }
 
+.belveb-tabs__scroller [role="tab"] {
+    transition: color .3s;
+}
+
+.belveb-tabs__scroller [role="tab"]:hover {
+    color: var(--Main-Blue, #6177F3);
+}
+
 .belveb-tabs::before,
 .belveb-tabs::after {
     content: "";

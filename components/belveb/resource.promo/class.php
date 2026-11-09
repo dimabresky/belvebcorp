@@ -16,14 +16,17 @@ class BelvebResourcePromo extends CBitrixComponent
         if (!in_array($fill, ['cover', 'gradient'], true)) {
             $fill = 'cover';
         }
+        $button = (string) ($this->arParams['BUTTON_VARIANT'] ?? 'default');
+        if (!in_array($button, ['default', 'white', 'black', 'dark'], true)) {
+            $button = 'default';
+        }
 
         $this->arResult = [
             'THEME' => $theme,
             'FILL' => $fill,
+            'BUTTON_VARIANT' => $button,
             'TEXT_COLOR' => \Belveb\Landing\Values::color($this->arParams['TEXT_COLOR'] ?? ''),
             'TITLE_COLOR' => \Belveb\Landing\Values::color($this->arParams['TITLE_COLOR'] ?? ''),
-            'BUTTON_BG' => \Belveb\Landing\Values::color($this->arParams['BUTTON_BG'] ?? ''),
-            'BUTTON_COLOR' => \Belveb\Landing\Values::color($this->arParams['BUTTON_COLOR'] ?? ''),
             'BADGE' => $this->plain('BADGE', 80),
             'TITLE' => $this->plain('TITLE', 180),
             'ACCENT' => $this->plain('ACCENT', 20),

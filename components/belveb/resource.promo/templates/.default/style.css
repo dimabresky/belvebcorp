@@ -2,6 +2,40 @@
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
 }
 
+.belveb-promo__button {
+    color: #fff;
+    background: var(--Main-Blue, #6177f3);
+    transition: background-color .3s, color .3s, box-shadow .3s;
+}
+
+.belveb-promo__button:hover {
+    background: #9eadff;
+    box-shadow: 0 0 34.906px 0 rgba(212, 217, 247, 0.50);
+}
+
+.belveb-promo__button--white {
+    color: #333740;
+    background: #fff;
+}
+
+.belveb-promo__button--black {
+    color: #fff;
+    background: var(--Dark, #333740);
+}
+
+.belveb-promo__button--dark {
+    color: #fff;
+    background: #0d0c54;
+}
+
+.belveb-promo__button--white:hover,
+.belveb-promo__button--black:hover,
+.belveb-promo__button--dark:hover {
+    background: var(--Main-Blue, #6177f3);
+    color: #fff;
+    box-shadow: 0 0 34.906px 0 rgba(212, 217, 247, 0.50);
+}
+
 [data-belveb-promo="gradient"] {
     display: flex;
     flex-direction: column;

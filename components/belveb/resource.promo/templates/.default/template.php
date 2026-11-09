@@ -21,13 +21,10 @@ if ($qrSplit !== false) {
     $titleColor = (string) ($arResult['TITLE_COLOR'] ?? '');
     $textStyle = $textColor !== '' ? ' style="color:' . htmlspecialcharsbx($textColor) . '"' : '';
     $titleStyle = $titleColor !== '' ? ' style="color:' . htmlspecialcharsbx($titleColor) . '"' : '';
-    $buttonBg = (string) ($arResult['BUTTON_BG'] ?? '');
-    $buttonColor = (string) ($arResult['BUTTON_COLOR'] ?? '');
-    if ($buttonBg === '') {
-        $buttonBg = '#6177F3';
-    }
-    if ($buttonColor === '') {
-        $buttonColor = '#FFFFFF';
+    $buttonVariant = (string) ($arResult['BUTTON_VARIANT'] ?? 'default');
+    $buttonClass = 'belveb-promo__button mt-4 inline-flex h-[45px] w-fit cursor-pointer items-center gap-2 rounded-[12px] px-5 text-[15px] font-medium sm:mt-6';
+    if ($buttonVariant !== 'default') {
+        $buttonClass .= ' belveb-promo__button--' . $buttonVariant;
     }
     ?>
 <section class="relative overflow-hidden rounded-[24px] <?= $gradient ? '' : 'h-auto text-white sm:h-[320px]' ?>" data-belveb-promo="<?= $gradient ? 'gradient' : 'cover' ?>">
@@ -59,7 +56,7 @@ if ($qrSplit !== false) {
             <p class="mt-2 text-[15px] leading-[18px] <?= $textColor === '' ? 'text-white/80' : '' ?>"<?= $textStyle ?>><?= htmlspecialcharsbx($arResult['TEXT']) ?></p>
         <?php } ?>
         <?php if ($arResult['BUTTON_TEXT'] !== '' && $arResult['BUTTON_LINK'] !== '') { ?>
-            <a class="mt-4 inline-flex h-[45px] w-fit cursor-pointer items-center gap-2 rounded-[12px] px-5 text-[15px] font-medium transition-all duration-[.3s] sm:mt-6" href="<?= htmlspecialcharsbx($arResult['BUTTON_LINK']) ?>" style="background-color:<?= htmlspecialcharsbx($buttonBg) ?>;color:<?= htmlspecialcharsbx($buttonColor) ?>"><?= htmlspecialcharsbx($arResult['BUTTON_TEXT']) ?><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.33334V12.6667" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6654 8L7.9987 12.6667L3.33203 8" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="<?= $buttonClass ?>" href="<?= htmlspecialcharsbx($arResult['BUTTON_LINK']) ?>"><?= htmlspecialcharsbx($arResult['BUTTON_TEXT']) ?><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.33334V12.6667" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6654 8L7.9987 12.6667L3.33203 8" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <?php } ?>
     </div>
 </section>
