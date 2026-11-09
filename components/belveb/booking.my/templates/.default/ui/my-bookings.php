@@ -40,10 +40,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="mt-12 flex items-center justify-between">
         <h2 class="text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_PREVIOUS') ?></h2>
         <button type="button" class="btn btn-download gap-5" @click="download">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 4v9m0 0 3.5-3.5M12 13 8.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                <path d="M5 15.5V17a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-            </svg>
+            <span class="btn-download-icon" aria-hidden="true">
+                <img src="<?= htmlspecialcharsbx(\Belveb\Booking\BookingService::IMAGE_BASE . '/icon-download.svg') ?>" width="34" height="31" alt="">
+                <img src="<?= htmlspecialcharsbx(\Belveb\Booking\BookingService::IMAGE_BASE . '/icon-download-hover.svg') ?>" width="34" height="31" alt="">
+            </span>
             <?= GetMessage('BELVEB_BOOKING_DOWNLOAD') ?>
         </button>
     </div>
