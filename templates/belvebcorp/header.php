@@ -459,4 +459,10 @@ $dishes = [
                 SITE_TEMPLATE_PATH . '/components/bitrix/breadcrumb/.default/template.php'
             );
         }
+        $APPLICATION->IncludeComponent('bitrix:main.include', '', [
+            'AREA_FILE_SHOW' => 'sect',
+            'AREA_FILE_SUFFIX' => 'inc',
+            'AREA_FILE_RECURSIVE' => 'Y',
+            'EDIT_TEMPLATE' => '',
+        ], false);
         ?>
