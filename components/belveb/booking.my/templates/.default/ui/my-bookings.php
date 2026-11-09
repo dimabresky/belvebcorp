@@ -7,42 +7,123 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="booking-my-bookings">
 <div class="flex w-full flex-col">
     <flutter-tabs :active="payload.page" :tabs="[{id: 'rooms', href: payload.urls.rooms, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_ROOMS')) ?>'}, {id: 'my', href: payload.urls.my, label: '<?= CUtil::JSEscape((string) GetMessage('BELVEB_BOOKING_TAB_MINE')) ?>'}]"></flutter-tabs>
-    <booking-search-bar :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" :grid="payload.grid" :clock="payload.clock" @date="(date) => replaceFilter(filter.withDate(new BX.Booking.Domain.CalendarDate(date)))" @range="onRange" @participants="(count) => replaceFilter(filter.withParticipants(count))"></booking-search-bar>
-    <booking-filter-chips :filter="filterView" :options="payload.filterOptions" :assets="payload.assets" @floor="(floor) => replaceFilter(filter.withFloor(floor))" @type="(type) => replaceFilter(filter.withType(type))" @reset="filter = model.filter"></booking-filter-chips>
-    <ul class="mt-12 flex flex-col gap-[25px]">
-        <li v-for="row in active" :key="row.id">
+    <booking-search-bar
+        :filter="filter"
+        :options="payload.filterOptions"
+        :assets="payload.assets"
+        :grid="payload.grid"
+        :clock="payload.clock"
+        @date="onDate"
+        @range="onRange"
+        @participants="onParticipants"
+        @search="onSearch"
+    ></booking-search-bar>
+    <booking-filter-chips
+        :filter="filter"
+        :options="payload.filterOptions"
+        :assets="payload.assets"
+        @floor="onFloor"
+        @type="onType"
+        @reset="onReset"
+    ></booking-filter-chips>
+    <h2 class="mt-12 text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_BOOKED_ROOMS') ?></h2>
+    <div v-if="loading" class="mt-[31px] flex min-h-[120px] items-center justify-center" role="status" aria-live="polite" aria-label="<?= GetMessage('BELVEB_BOOKING_LOADING') ?>">
+        <ui-loader></ui-loader>
+    </div>
+    <p v-if="!loading && error" class="mt-8 text-[15px] text-[#e25b5b]">{{ error }}</p>
+    <p v-if="!loading && visible.length === 0" class="mt-8 text-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_NO_BOOKINGS') ?></p>
+    <ul v-if="!loading" class="mt-[31px] flex flex-col gap-[25px]">
+        <li v-for="row in visible" :key="row.id">
             <booking-room-card :room="row.room" :booking="row" variant="booked" :assets="payload.assets" @details="details(row.id)" @cancel="cancel(row.id)"></booking-room-card>
         </li>
     </ul>
     <div class="mt-12 flex items-center justify-between">
         <h2 class="text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_PREVIOUS') ?></h2>
-        <button type="button" class="btn btn-download" @click="download"><?= GetMessage('BELVEB_BOOKING_DOWNLOAD') ?></button>
+        <button type="button" class="btn btn-download gap-5" @click="download">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v9m0 0 3.5-3.5M12 13 8.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M5 15.5V17a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+            <?= GetMessage('BELVEB_BOOKING_DOWNLOAD') ?>
+        </button>
     </div>
-    <ul class="mt-6 flex flex-col gap-3">
-        <li v-for="row in pageRows" :key="row.id" class="card border-border px-5 py-4">
-            <button type="button" class="flex w-full items-center gap-3 text-left" @click="openId = openId === row.id ? 0 : row.id">
-                <img class="shrink-0" :src="payload.assets.chevronSm" width="20" height="20" alt="" :style="openId === row.id ? null : {transform: 'rotate(-90deg)'}">
-                <span class="flex min-w-0 flex-1 flex-col gap-1">
-                    <span class="text-[18pt] font-bold leading-[24pt] text-foreground">{{ row.room.label }}</span>
-                    <span class="text-[15pt] leading-[20pt] text-foreground">{{ row.room.title }}</span>
-                    <span class="text-[15pt] leading-[20pt] text-muted">{{ row.dateLabel }} · {{ row.timeLabel }} · {{ row.room.floorLabel }} · {{ row.participantsLabel }}</span>
+    <ul class="mt-6 flex flex-col gap-[5px]">
+        <li v-for="row in pageRows" :key="row.id" class="card border-border px-[19px] py-[10px]">
+            <button type="button" class="flex min-h-[45px] w-full items-center gap-[25px] text-left" :aria-expanded="openId === row.id" @click="openId = openId === row.id ? 0 : row.id">
+                <span class="flex h-[35px] w-[35px] shrink-0 items-center justify-center rounded-[17.5px] border border-[#c3c2d3]">
+                    <img :src="payload.assets.chevronSm" width="20" height="20" alt="" :style="openId === row.id ? {transform: 'rotate(180deg)'} : null">
+                </span>
+                <span class="flex min-w-0 flex-1 items-center gap-[25px] overflow-hidden">
+                    <span class="flex shrink-0 items-center gap-5 text-[20px] font-medium leading-[23px] whitespace-nowrap">
+                        <span class="text-muted">{{ row.room.label }}</span>
+                        <span class="text-foreground">{{ row.room.title }}</span>
+                    </span>
+                    <span class="flex min-w-0 items-center gap-[30px] text-[18px] font-medium leading-[15px] whitespace-nowrap text-muted">
+                        <span>{{ row.dateLabel }}</span>
+                        <span>{{ row.timeFrom }}-{{ row.timeTo }}</span>
+                        <span class="inline-flex items-center gap-[10px]">
+                            <span>{{ row.room.floorLabel }}</span>
+                            <span class="h-[5px] w-[5px] shrink-0 rounded-full bg-muted"></span>
+                            <span>{{ row.participantsLabel }}</span>
+                        </span>
+                    </span>
                 </span>
                 <booking-status-badge class="shrink-0" :status="row.status" :large="true"></booking-status-badge>
             </button>
-            <div v-if="openId === row.id" class="mt-4 flex flex-col gap-3 pl-8 text-[15pt] leading-[20pt] text-foreground">
-                <p class="font-bold">{{ row.title }}</p>
-                <p>{{ row.dateLabel }}, {{ row.timeLabel }}</p>
-                <p v-if="row.description" :class="descOpen === row.id ? '' : 'line-clamp-3'">{{ row.description }}</p>
-                <!-- shortcut: 140 chars, not measured lines; switch if the clamp and the button disagree -->
-                <button v-if="row.description && row.description.length > 140 && descOpen !== row.id" type="button" class="w-fit text-left text-primary" @click="descOpen = row.id"><?= GetMessage('BELVEB_BOOKING_MORE') ?></button>
-                <button v-if="descOpen === row.id" type="button" class="w-fit text-left text-primary" @click="descOpen = 0"><?= GetMessage('BELVEB_BOOKING_LESS') ?></button>
-                <p><?= GetMessage('BELVEB_BOOKING_REPEAT_LINE', ['#LABEL#' => '']) ?>{{ row.repeatLabel }}</p>
-                <p><?= GetMessage('BELVEB_BOOKING_ORGANIZER') ?>: {{ row.organizer.name }}</p>
-                <p><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS_LINE', ['#NAMES#' => '']) ?>{{ names(row) }}</p>
-                <button type="button" class="btn btn-primary w-fit gap-2" @click="rebook(row.id)">
+            <div v-if="openId === row.id" class="mt-[15px] flex flex-col gap-5 pl-[60px] text-[15px] leading-[23px]">
+                <div class="flex flex-wrap gap-10">
+                    <div class="flex min-w-[280px] flex-col gap-[15px]">
+                        <p>
+                            <span class="font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_MEETING_TITLE') ?> </span>
+                            <span class="text-foreground">{{ row.title }}</span>
+                        </p>
+                        <div class="flex flex-wrap items-center gap-[15px] font-medium text-heading">
+                            <span class="inline-flex items-center gap-[7px]">
+                                <img :src="payload.assets.calendar" width="20" height="20" alt="">
+                                {{ row.dateLabel }}
+                            </span>
+                            <span class="inline-flex items-center gap-[7px]">
+                                <img :src="payload.assets.time" width="20" height="20" alt="">
+                                {{ row.timeFrom }} - {{ row.timeTo }}
+                            </span>
+                        </div>
+                        <p v-if="row.description">
+                            <span class="font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_MEETING_DESCRIPTION') ?> </span>
+                            <span class="text-foreground" :class="descOpen === row.id ? '' : 'line-clamp-3'">{{ row.description }}</span>
+                        </p>
+                        <!-- shortcut: 140 chars, not measured lines; switch if the clamp and the button disagree -->
+                        <button v-if="row.description && row.description.length > 140 && descOpen !== row.id" type="button" class="w-fit text-left text-primary" @click="descOpen = row.id"><?= GetMessage('BELVEB_BOOKING_MORE') ?></button>
+                        <button v-if="descOpen === row.id" type="button" class="w-fit text-left text-primary" @click="descOpen = 0"><?= GetMessage('BELVEB_BOOKING_LESS') ?></button>
+                        <p>
+                            <span class="font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_REPEAT_CAPTION') ?> </span>
+                            <span class="text-foreground">{{ row.repeatLabel }}</span>
+                        </p>
+                    </div>
+                    <div class="flex min-w-[180px] flex-col gap-[15px]">
+                        <div class="flex flex-col gap-[5px]">
+                            <p class="font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_ORGANIZER_MEETING') ?></p>
+                            <p class="inline-flex items-center gap-[7px] font-medium text-heading">
+                                <img :src="payload.assets.person" width="20" height="20" alt="">
+                                {{ row.organizer.name }}
+                            </p>
+                        </div>
+                        <div class="flex flex-col gap-[5px]">
+                            <p class="font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS_MEETING') ?></p>
+                            <ul class="flex flex-col gap-[5px]">
+                                <li v-for="person in row.participants" :key="person.id" class="inline-flex items-center gap-[5px] font-medium text-heading">
+                                    <img :src="payload.assets.person" width="20" height="20" alt="">
+                                    {{ person.name }}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary h-[50px] w-[245px] gap-1" @click="rebook(row.id)">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"></rect>
-                        <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <path d="M17 2.5 20.5 6 17 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                        <path d="M7 21.5 3.5 18 7 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
                     </svg>
                     <?= GetMessage('BELVEB_BOOKING_BOOK_AGAIN') ?>
                 </button>
@@ -68,7 +149,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @description="onDescription"
         @span="onSpan"
         @duration="onDuration"
-        @date="onDate"
+        @date="onDraftDate"
         @from="onFrom"
         @to="onTo"
         @repeat="onRepeat"
@@ -86,9 +167,19 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
     },
     data: function () {
         var model = new BX.Booking.Domain.ViewMapper().capture(this.payload);
+        var baseline = mineRows(model, {});
         return {
             model: model,
-            filter: model.filter,
+            filter: Object.assign({}, blankFilter()),
+            initialFilter: Object.assign({}, blankFilter()),
+            baseline: baseline,
+            loaded: baseline.slice(),
+            applied: null,
+            queried: false,
+            error: '',
+            loading: false,
+            ticket: 0,
+            timer: 0,
             page: payloadPage(this.payload),
             openId: 0,
             descOpen: 0,
@@ -96,19 +187,25 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             modal: null,
         };
     },
+    beforeUnmount: function () {
+        clearTimeout(this.timer);
+    },
     computed: {
-        filterView: function () {
-            return this.filter.view();
-        },
         active: function () {
-            var self = this;
-            return this.model.bookings.filter(function (booking) {
-                return !self.hidden[booking.id()]
-                    && booking.status() === 'booked'
-                    && !booking.isPast(self.model.clock)
-                    && (booking.organizer().same(self.model.user) || booking.participants().has(self.model.user));
-            }).map(function (booking) {
-                return booking.view(self.model.user, self.model.clock);
+            return mineRows(this.model, this.hidden);
+        },
+        visible: function () {
+            var floor = String(this.filter.floor || '');
+            var type = String(this.filter.type || '');
+            return this.loaded.filter(function (row) {
+                var room = row.room || {};
+                if (floor !== '' && String(room.floor) !== floor) {
+                    return false;
+                }
+                if (type !== '' && String(room.type) !== type) {
+                    return false;
+                }
+                return true;
             });
         },
         previous: function () {
@@ -158,12 +255,97 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 return booking.id() === id;
             });
         },
-        replaceFilter: function (next) {
-            this.filter = next;
+        patch: function (fields) {
+            this.filter = Object.assign({}, this.filter, fields);
+        },
+        onDate: function (date) {
+            this.patch({date: date});
         },
         onRange: function (from, to) {
-            var Domain = BX.Booking.Domain;
-            this.replaceFilter(this.filter.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(from), new Domain.MinuteOfDay(to))));
+            this.patch({timeFrom: from, timeTo: to, timeLabel: from + ' – ' + to});
+        },
+        onParticipants: function (count) {
+            this.patch({participants: count});
+        },
+        onFloor: function (floor) {
+            if (String(floor) === String(this.filter.floor || '')) {
+                return;
+            }
+            this.patch({floor: floor});
+            var reveal = this.hold();
+            reveal();
+        },
+        onType: function (type) {
+            if (String(type) === String(this.filter.type || '')) {
+                return;
+            }
+            this.patch({type: type});
+            var reveal = this.hold();
+            reveal();
+        },
+        onSearch: function () {
+            var filter = this.filter;
+            if (!filter.date || !filter.timeFrom || !filter.timeTo || !filter.participants) {
+                return;
+            }
+            var applied = {
+                date: filter.date,
+                timeFrom: filter.timeFrom,
+                timeTo: filter.timeTo,
+                participants: filter.participants,
+            };
+            var self = this;
+            var finish = this.hold();
+            finish(function () {
+                self.error = '';
+                self.applied = applied;
+                self.queried = true;
+                self.loaded = self.baseline.filter(function (row) {
+                    return matchesSlot(row, applied);
+                });
+            });
+        },
+        onReset: function () {
+            this.loaded = this.baseline.slice();
+            this.filter = Object.assign({}, this.initialFilter);
+            this.applied = null;
+            this.queried = false;
+            this.error = '';
+            var reveal = this.hold();
+            reveal();
+        },
+        hold: function () {
+            var self = this;
+            var ticket = ++this.ticket;
+            var started = Date.now();
+            this.loading = true;
+            clearTimeout(this.timer);
+            return function (apply) {
+                if (ticket !== self.ticket) {
+                    return;
+                }
+                var wait = Math.max(0, 600 - (Date.now() - started));
+                self.timer = setTimeout(function () {
+                    if (ticket !== self.ticket) {
+                        return;
+                    }
+                    if (apply) {
+                        apply();
+                    }
+                    self.loading = false;
+                }, wait);
+            };
+        },
+        refreshLists: function () {
+            this.baseline = this.active.slice();
+            if (!this.queried || !this.applied) {
+                this.loaded = this.baseline.slice();
+                return;
+            }
+            var applied = this.applied;
+            this.loaded = this.baseline.filter(function (row) {
+                return matchesSlot(row, applied);
+            });
         },
         details: function (id) {
             var booking = this.find(id);
@@ -228,20 +410,21 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             var self = this;
             BX.Booking.action('cancel', {id: id}).then(function () {
                 self.hidden[id] = true;
+                self.refreshLists();
                 BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_CANCELLED_TOAST'));
                 BX.Booking.action('my');
             }, function (response) {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
             });
         },
-        patch: function (next) {
+        patchDraft: function (next) {
             this.modal = {mode: this.modal.mode, notice: this.modal.notice, draft: next};
         },
         onTitle: function (title) {
-            this.patch(this.modal.draft.withTitle(title));
+            this.patchDraft(this.modal.draft.withTitle(title));
         },
         onDescription: function (description) {
-            this.patch(this.modal.draft.withDescription(description));
+            this.patchDraft(this.modal.draft.withDescription(description));
         },
         onSpan: function (from, to) {
             var Domain = BX.Booking.Domain;
@@ -250,16 +433,16 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             if (start === end) {
                 return;
             }
-            this.patch(this.modal.draft.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(start), new Domain.MinuteOfDay(end))));
+            this.patchDraft(this.modal.draft.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(start), new Domain.MinuteOfDay(end))));
         },
         onDuration: function (minutes) {
             try {
-                this.patch(this.modal.draft.withRange(this.modal.draft.range().withDuration(minutes)));
+                this.patchDraft(this.modal.draft.withRange(this.modal.draft.range().withDuration(minutes)));
             } catch (error) {
                 BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
             }
         },
-        onDate: function (text) {
+        onDraftDate: function (text) {
             var Domain = BX.Booking.Domain;
             var date;
             try {
@@ -269,7 +452,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             }
             var originId = this.modal.draft.view().originId;
             var timeline = this.model.timelineFor(this.modal.draft.room(), date, originId);
-            this.patch(this.modal.draft.withDate(date, timeline));
+            this.patchDraft(this.modal.draft.withDate(date, timeline));
         },
         onFrom: function (text) {
             this.onEdge(text, true);
@@ -289,28 +472,28 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             } catch (error) {
                 return;
             }
-            this.patch(this.modal.draft.withRange(next));
+            this.patchDraft(this.modal.draft.withRange(next));
         },
         onRepeat: function (rule) {
             var Domain = BX.Booking.Domain;
-            this.patch(this.modal.draft.withSeries(new Domain.SeriesRule(rule, this.modal.draft.draftDate, Domain.rules.horizonDays)));
+            this.patchDraft(this.modal.draft.withSeries(new Domain.SeriesRule(rule, this.modal.draft.draftDate, Domain.rules.horizonDays)));
         },
         onAdd: function (id) {
             var person = this.model.people.find(function (item) {
                 return item.id() === id;
             });
-            this.patch(this.modal.draft.withParticipants(this.modal.draft.draftParticipants.with(person)));
+            this.patchDraft(this.modal.draft.withParticipants(this.modal.draft.draftParticipants.with(person)));
         },
         onRemove: function (id) {
             var person = this.model.people.find(function (item) {
                 return item.id() === id;
             });
-            this.patch(this.modal.draft.withParticipants(this.modal.draft.draftParticipants.without(person)));
+            this.patchDraft(this.modal.draft.withParticipants(this.modal.draft.draftParticipants.without(person)));
         },
         onRoom: function (code) {
             var room = this.model.roomByCode(code);
             var timeline = this.model.timelineFor(room, this.modal.draft.draftDate, 0);
-            this.patch(this.modal.draft.withRoom(room, timeline));
+            this.patchDraft(this.modal.draft.withRoom(room, timeline));
         },
         submit: function () {
             var result = this.modal.draft.confirm();
@@ -343,6 +526,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 });
                 BX.BelvebToast.show('success', (response.data && response.data.message) || result.view().message);
                 self.modal = null;
+                self.refreshLists();
                 BX.Booking.action('my');
             }, function (response) {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
@@ -358,11 +542,6 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 return;
             }
             this.model.bookings.push(stored);
-        },
-        names: function (row) {
-            return row.participants.map(function (person) {
-                return person.name;
-            }).join(', ');
         },
         download: function () {
             var lines = [BX.message('BELVEB_BOOKING_CSV_HEADER')];
@@ -386,6 +565,49 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
     },
     template: '#booking-my-bookings',
 });
+
+function blankFilter() {
+    return {
+        date: '',
+        timeFrom: '',
+        timeTo: '',
+        timeLabel: '',
+        participants: '',
+        floor: '',
+        type: '',
+    };
+}
+
+function mineRows(model, hidden) {
+    return model.bookings.filter(function (booking) {
+        return !hidden[booking.id()]
+            && booking.status() === 'booked'
+            && !booking.isPast(model.clock)
+            && (booking.organizer().same(model.user) || booking.participants().has(model.user));
+    }).map(function (booking) {
+        return booking.view(model.user, model.clock);
+    });
+}
+
+function slotMinutes(value) {
+    var bits = String(value || '').split(':');
+    return Number(bits[0]) * 60 + Number(bits[1]);
+}
+
+function matchesSlot(row, applied) {
+    if (!applied || row.date !== applied.date) {
+        return false;
+    }
+    var capacity = row.room && row.room.capacity ? Number(row.room.capacity) : 0;
+    if (capacity < Number(applied.participants)) {
+        return false;
+    }
+    var start = slotMinutes(row.timeFrom);
+    var end = slotMinutes(row.timeTo);
+    var from = slotMinutes(applied.timeFrom);
+    var to = slotMinutes(applied.timeTo);
+    return start < to && from < end;
+}
 
 function payloadPage(payload) {
     return payload.nav && payload.nav.page ? payload.nav.page : 1;
