@@ -27,9 +27,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @reset="onReset"
     ></booking-filter-chips>
     <h2 class="mt-12 text-[30px] font-bold leading-[43px] text-foreground"><?= GetMessage('BELVEB_BOOKING_AVAILABLE_ROOMS') ?></h2>
-    <p v-if="error" class="mt-8 text-[15px] text-[#e25b5b]">{{ error }}</p>
-    <p v-if="visible.length === 0" class="mt-8 text-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_NO_ROOMS') ?></p>
-    <ul class="mt-[31px] flex flex-col gap-[25px]">
+    <div v-if="loading" class="mt-[31px] flex min-h-[120px] items-center justify-center" role="status" aria-live="polite" aria-label="<?= GetMessage('BELVEB_BOOKING_LOADING') ?>">
+        <ui-loader></ui-loader>
+    </div>
+    <p v-if="!loading && error" class="mt-8 text-[15px] text-[#e25b5b]">{{ error }}</p>
+    <p v-if="!loading && visible.length === 0" class="mt-8 text-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_NO_ROOMS') ?></p>
+    <ul v-if="!loading" class="mt-[31px] flex flex-col gap-[25px]">
         <li v-for="room in visible" :key="room.code">
             <booking-room-card :room="room" variant="list" :assets="payload.assets"></booking-room-card>
         </li>
@@ -48,7 +51,13 @@ BX.Vue3.BitrixVue.mutableComponent('booking-rooms-list', {
             initialRooms: this.payload.rooms.slice(),
             initialFilter: Object.assign({}, this.payload.filter),
             error: '',
+            loading: false,
+            ticket: 0,
+            timer: 0,
         };
+    },
+    beforeUnmount: function () {
+        clearTimeout(this.timer);
     },
     computed: {
         filterView: function () {
@@ -82,10 +91,20 @@ BX.Vue3.BitrixVue.mutableComponent('booking-rooms-list', {
             this.patch({participants: count});
         },
         onFloor: function (floor) {
+            if (String(floor) === String(this.filter.floor || '')) {
+                return;
+            }
             this.patch({floor: floor});
+            var reveal = this.hold();
+            reveal();
         },
         onType: function (type) {
+            if (String(type) === String(this.filter.type || '')) {
+                return;
+            }
             this.patch({type: type});
+            var reveal = this.hold();
+            reveal();
         },
         onSearch: function () {
             var filter = this.filter;
@@ -98,10 +117,35 @@ BX.Vue3.BitrixVue.mutableComponent('booking-rooms-list', {
             this.loaded = this.initialRooms.slice();
             this.filter = Object.assign({}, this.initialFilter);
             this.error = '';
+            var reveal = this.hold();
+            reveal();
+        },
+        hold: function () {
+            var self = this;
+            var ticket = ++this.ticket;
+            var started = Date.now();
+            this.loading = true;
+            clearTimeout(this.timer);
+            return function (apply) {
+                if (ticket !== self.ticket) {
+                    return;
+                }
+                var wait = Math.max(0, 600 - (Date.now() - started));
+                self.timer = setTimeout(function () {
+                    if (ticket !== self.ticket) {
+                        return;
+                    }
+                    if (apply) {
+                        apply();
+                    }
+                    self.loading = false;
+                }, wait);
+            };
         },
         reload: function () {
             var self = this;
             var filter = this.filter;
+            var finish = this.hold();
             BX.ajax.runComponentAction('belveb:booking.rooms', 'list', {
                 mode: 'class',
                 signedParameters: this.payload.signedParameters,
@@ -112,17 +156,21 @@ BX.Vue3.BitrixVue.mutableComponent('booking-rooms-list', {
                     participants: filter.participants,
                 },
             }).then(function (response) {
-                if (!response || response.status === 'error') {
-                    self.fail(response);
-                    return;
-                }
-                var data = response.data;
-                if (data && data.rooms) {
-                    self.error = '';
-                    self.loaded = data.rooms;
-                }
+                finish(function () {
+                    if (!response || response.status === 'error') {
+                        self.fail(response);
+                        return;
+                    }
+                    var data = response.data;
+                    if (data && data.rooms) {
+                        self.error = '';
+                        self.loaded = data.rooms;
+                    }
+                });
             }, function (response) {
-                self.fail(response);
+                finish(function () {
+                    self.fail(response);
+                });
             });
         },
         fail: function (response) {

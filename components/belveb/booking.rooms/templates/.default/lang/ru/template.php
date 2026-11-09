@@ -88,6 +88,7 @@ $MESS['BELVEB_BOOKING_DETAILS'] = 'Смотреть детали';
 $MESS['BELVEB_BOOKING_CANCEL_MEETING'] = 'Отменить встречу';
 $MESS['BELVEB_BOOKING_AVAILABLE_ROOMS'] = 'Доступные переговорные';
 $MESS['BELVEB_BOOKING_NO_ROOMS'] = 'Нет переговорных на выбранные параметры';
+$MESS['BELVEB_BOOKING_LOADING'] = 'Загрузка списка';
 $MESS['BELVEB_BOOKING_PICK_TIME'] = 'Выберите время';
 $MESS['BELVEB_BOOKING_UPDATED_AT'] = 'Обновлено в';
 $MESS['BELVEB_BOOKING_TODAY'] = 'Сегодня';
