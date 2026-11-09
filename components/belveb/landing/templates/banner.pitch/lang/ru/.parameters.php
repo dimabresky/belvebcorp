@@ -15,3 +15,4 @@ $MESS['BELVEB_LANDING_PITCH_LINK'] = 'Ссылка';
 $MESS['BELVEB_LANDING_PITCH_NEW_TAB'] = 'Открывать в новой вкладке';
 $MESS['BELVEB_LANDING_PITCH_IMAGE'] = 'Изображение';
 $MESS['BELVEB_LANDING_PITCH_IMAGE_BG'] = 'Фон блока изображения';
+$MESS['BELVEB_LANDING_PITCH_MEDIA_TEXT'] = 'Текст правого блока';

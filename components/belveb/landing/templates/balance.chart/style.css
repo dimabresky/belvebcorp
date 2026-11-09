@@ -1,0 +1,134 @@
+.belveb-balance {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    color: #333740;
+}
+
+.belveb-balance h2 {
+    margin: 0;
+    font-size: 35px;
+    font-weight: 700;
+    line-height: 38px;
+}
+
+.belveb-balance__subtitle {
+    margin: 0;
+    font-size: 20px;
+    line-height: 23px;
+}
+
+.belveb-balance__card {
+    display: grid;
+    gap: 32px;
+    padding: 32px 24px;
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.belveb-balance__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.belveb-balance__row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.belveb-balance__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 20px;
+    line-height: 23px;
+}
+
+.belveb-balance__score {
+    color: #9799b1;
+    font-variant-numeric: tabular-nums;
+}
+
+.belveb-balance__range {
+    width: 100%;
+    height: 23px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.belveb-balance__range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #6177f3 var(--fill), #c3c2d3 var(--fill));
+}
+
+.belveb-balance__range::-webkit-slider-thumb {
+    width: 23px;
+    height: 23px;
+    margin-top: -10px;
+    appearance: none;
+    border: 2.5px solid #6177f3;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.belveb-balance__range::-moz-range-track {
+    height: 4px;
+    border: 0;
+    border-radius: 2px;
+    background: #c3c2d3;
+}
+
+.belveb-balance__range::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: #6177f3;
+}
+
+.belveb-balance__range::-moz-range-thumb {
+    width: 23px;
+    height: 23px;
+    border: 2.5px solid #6177f3;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.belveb-balance__chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.belveb-balance__plot {
+    display: block;
+    width: 317px;
+    max-width: 100%;
+    height: auto;
+}
+
+.belveb-balance__note {
+    max-width: 296px;
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 18px;
+    text-align: center;
+}
+
+.belveb-balance__note strong {
+    font-weight: 700;
+}
+
+@media (min-width: 900px) {
+    .belveb-balance__card {
+        grid-template-columns: minmax(0, 1fr) 317px;
+        align-items: center;
+        column-gap: 80px;
+        padding: 65px 48px 48px 38px;
+    }
+}

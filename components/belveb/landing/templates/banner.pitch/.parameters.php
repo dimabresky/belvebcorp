@@ -107,5 +107,12 @@ $arTemplateParameters = \Belveb\Landing\Parameters::template(
                 ->setCode('image_bg')
                 ->setName(GetMessage('BELVEB_LANDING_PITCH_IMAGE_BG'))
         )
+        ->addChild(
+            (new \Belveb\Landing\FieldBuilder())
+                ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                ->setTypeValue(\Belveb\Landing\FieldBuilder::HTML)
+                ->setCode('media_text')
+                ->setName(GetMessage('BELVEB_LANDING_PITCH_MEDIA_TEXT'))
+        )
         ->makeSettings()
 );
