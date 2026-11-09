@@ -1,0 +1,315 @@
+.belveb-directions {
+    display: grid;
+    gap: 32px;
+}
+
+.belveb-directions__label {
+    margin: 0;
+    color: #9799b1;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.belveb-directions__copy h2 {
+    margin: 12px 0 0;
+    color: #333740;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.belveb-directions__subtitle {
+    max-width: 448px;
+    margin: 16px 0 0;
+    color: #333740;
+    font-size: 15px;
+    line-height: 18px;
+}
+
+.belveb-directions__items {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.belveb-directions__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 124px;
+    padding: 16px;
+    border: 1px solid #e7e7f0;
+    border-radius: 16px;
+    background: #fff;
+    color: #333740;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .3s, border-color .3s, color .3s;
+}
+
+.belveb-directions__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: #f7f8fc;
+}
+
+.belveb-directions__icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.belveb-directions__name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+.belveb-directions__text {
+    margin-top: 2px;
+    color: #333740;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 16px;
+}
+
+.belveb-directions__item.is-active {
+    border-color: #aab7ff;
+    background: #6177f3;
+    color: #fff;
+}
+
+.belveb-directions__item.is-active .belveb-directions__icon {
+    background: #fff;
+}
+
+.belveb-directions__item.is-active .belveb-directions__text {
+    color: #e7e7f0;
+}
+
+.belveb-directions__actions {
+    margin-top: 28px;
+}
+
+.belveb-directions__action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.belveb-directions__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 12px 24px;
+    border-radius: 15px;
+    color: #fff;
+    background: var(--Main-Blue, #6177f3);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .3s, color .3s, box-shadow .3s;
+}
+
+.belveb-directions__button:hover {
+    background: #9eadff;
+    box-shadow: 0 0 34.906px 0 rgba(212, 217, 247, 0.50);
+}
+
+.belveb-directions__button--white {
+    color: #333740;
+    background: #fff;
+}
+
+.belveb-directions__button--black {
+    color: #fff;
+    background: var(--Dark, #333740);
+}
+
+.belveb-directions__button--dark {
+    color: #fff;
+    background: #0d0c54;
+}
+
+.belveb-directions__button--white:hover,
+.belveb-directions__button--black:hover,
+.belveb-directions__button--dark:hover {
+    background: var(--Main-Blue, #6177f3);
+    color: #fff;
+    box-shadow: 0 0 34.906px 0 rgba(212, 217, 247, 0.50);
+}
+
+.belveb-directions__note {
+    color: #737373;
+    font-size: 15px;
+    line-height: 18px;
+}
+
+.belveb-directions__stage {
+    position: relative;
+    min-height: 420px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: linear-gradient(180deg, #8fc3e8 0%, #cfe4ee 40%, #e9dcc6 70%, #6b6a5c 100%);
+}
+
+.belveb-directions__slide {
+    position: absolute;
+    inset: 0;
+}
+
+.belveb-directions__slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.belveb-directions__shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.belveb-directions__counter {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #333740;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+    backdrop-filter: blur(8px);
+}
+
+.belveb-directions__counter span {
+    color: #9799b1;
+}
+
+.belveb-directions__counter [data-belveb-directions-current] {
+    color: #333740;
+}
+
+.belveb-directions__card {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    padding: 20px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 20px 12.5px rgba(0, 0, 0, 0.1), 0 8px 5px rgba(0, 0, 0, 0.1);
+}
+
+.belveb-directions__card h3 {
+    margin: 0;
+    color: #333740;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.belveb-directions__body {
+    margin-top: 4px;
+}
+
+.belveb-directions__body p {
+    margin: 0;
+    color: #525252;
+    font-size: 15px;
+    line-height: 18px;
+}
+
+.belveb-directions__body ul {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.belveb-directions__body li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 6px;
+    color: #333740;
+    font-size: 15px;
+    line-height: 18px;
+}
+
+.belveb-directions__body li:first-child {
+    margin-top: 0;
+}
+
+.belveb-directions__body li::before {
+    color: #a3a3a3;
+    content: "•";
+}
+
+.belveb-directions__nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.belveb-directions__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #d4d4d4;
+    border-radius: 999px;
+    background: #fff;
+    color: #333740;
+    cursor: pointer;
+    transition: border-color .3s, background-color .3s, color .3s;
+}
+
+.belveb-directions__arrow:hover {
+    border-color: #6177f3;
+    color: #6177f3;
+}
+
+.belveb-directions .is-hidden {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .belveb-directions__items {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .belveb-directions__copy h2 {
+        font-size: 35px;
+        line-height: 38px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .belveb-directions {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 60px;
+        align-items: start;
+    }
+
+    .belveb-directions__stage {
+        min-height: 532px;
+    }
+}

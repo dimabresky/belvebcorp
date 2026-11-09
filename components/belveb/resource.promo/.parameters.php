@@ -54,6 +54,7 @@ $arComponentParameters = [
         'BUTTON_LINK' => ['PARENT' => 'BASE', 'NAME' => 'Ссылка кнопки', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'IMAGE' => ['PARENT' => 'BASE', 'NAME' => 'Картинка, путь от корня', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'IMAGE_ALT' => ['PARENT' => 'BASE', 'NAME' => 'Подпись картинки на градиенте', 'TYPE' => 'STRING', 'DEFAULT' => ''],
+        'LOGO' => ['PARENT' => 'BASE', 'NAME' => 'Знак справа на баннере, путь от корня', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'ICON' => ['PARENT' => 'BASE', 'NAME' => 'Иконка слева, путь от корня', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'ASIDE_ICON' => ['PARENT' => 'BASE', 'NAME' => 'Иконка справа, путь от корня', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'QR' => ['PARENT' => 'BASE', 'NAME' => 'QR, путь от корня', 'TYPE' => 'STRING', 'DEFAULT' => ''],

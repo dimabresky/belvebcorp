@@ -11,6 +11,13 @@ $arTemplateParameters = \Belveb\Landing\Parameters::template(
         ->setName(GetMessage('BELVEB_LANDING_CONTACTS_NAME'))
         ->addChild(
             (new \Belveb\Landing\FieldBuilder())
+                ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                ->setTypeValue(\Belveb\Landing\FieldBuilder::TEXTAREA)
+                ->setCode('text')
+                ->setName(GetMessage('BELVEB_LANDING_CONTACTS_LEAD'))
+        )
+        ->addChild(
+            (new \Belveb\Landing\FieldBuilder())
                 ->setType(\Belveb\Landing\FieldBuilder::OBJECT)
                 ->setCode('groups')
                 ->setName(GetMessage('BELVEB_LANDING_CONTACTS_GROUPS'))
@@ -35,6 +42,13 @@ $arTemplateParameters = \Belveb\Landing\Parameters::template(
                         ->setTypeValue(\Belveb\Landing\FieldBuilder::BOOLEAN)
                         ->setCode('inline')
                         ->setName(GetMessage('BELVEB_LANDING_CONTACTS_INLINE'))
+                )
+                ->addChild(
+                    (new \Belveb\Landing\FieldBuilder())
+                        ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                        ->setTypeValue(\Belveb\Landing\FieldBuilder::FILE)
+                        ->setCode('image')
+                        ->setName(GetMessage('BELVEB_LANDING_CONTACTS_IMAGE'))
                 )
                 ->addChild(
                     (new \Belveb\Landing\FieldBuilder())

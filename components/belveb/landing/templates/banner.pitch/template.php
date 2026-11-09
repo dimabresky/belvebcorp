@@ -40,6 +40,7 @@ $button = \Belveb\Landing\Values::text($data['button'] ?? '', 80);
 $link = \Belveb\Landing\Values::link($data['link'] ?? '');
 $newTab = in_array($data['new_tab'] ?? false, [true, 1, '1', 'Y'], true) && $link !== '';
 $image = \Belveb\Landing\Values::file($data['image'] ?? '');
+$mediaText = \Belveb\Landing\Values::html($data['media_text'] ?? '');
 $titleColor = \Belveb\Landing\Values::color($data['title_color'] ?? '');
 $subtitleColor = \Belveb\Landing\Values::color($data['subtitle_color'] ?? '');
 $textColor = \Belveb\Landing\Values::color($data['text_color'] ?? '');
@@ -47,10 +48,11 @@ $background = $paint((string) ($data['background'] ?? ''));
 $buttonColor = \Belveb\Landing\Values::color($data['button_color'] ?? '');
 $buttonBg = \Belveb\Landing\Values::color($data['button_bg'] ?? '');
 $imageBg = \Belveb\Landing\Values::color($data['image_bg'] ?? '');
-if ($title === '' && $subtitle === '' && $text === '' && $image === '') {
+if ($title === '' && $subtitle === '' && $text === '' && $image === '' && $mediaText === '') {
     return;
 }
 $buttonStyle = trim($style('color', $buttonColor) . ';' . $style('background-color', $buttonBg), ';');
+$mediaStyle = $imageBg !== '' ? ' style="background-color:' . htmlspecialcharsbx($imageBg) . '"' : '';
 ?>
 <section class="belveb-pitch" data-belveb-pitch>
     <div class="belveb-pitch__copy"<?= $background !== '' ? ' style="background:' . htmlspecialcharsbx($background) . '"' : '' ?>>
@@ -76,8 +78,12 @@ $buttonStyle = trim($style('color', $buttonColor) . ';' . $style('background-col
         <?php } ?>
     </div>
     <?php if ($image !== '') { ?>
-        <div class="belveb-pitch__media"<?= $imageBg !== '' ? ' style="background-color:' . htmlspecialcharsbx($imageBg) . '"' : '' ?>>
+        <div class="belveb-pitch__media"<?= $mediaStyle ?>>
             <img src="<?= htmlspecialcharsbx($image) ?>" alt="" width="297" height="230">
+        </div>
+    <?php } elseif ($mediaText !== '') { ?>
+        <div class="belveb-pitch__media belveb-pitch__media--text"<?= $mediaStyle ?>>
+            <?= $mediaText ?>
         </div>
     <?php } ?>
 </section>
