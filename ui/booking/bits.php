@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="booking-status-badge">
-<span class="inline-flex items-center rounded-[15px] px-3 font-medium" :class="[tone, large ? 'min-h-[36px] py-1 text-[20pt] leading-[26pt]' : 'h-[28px] text-[13px] leading-[15px]']">{{ label }}</span>
+<span class="inline-flex items-center rounded-[15px] font-medium" :class="[tone, large ? 'h-[35px] w-[145px] justify-center px-[22px] text-[20px] leading-[22px]' : 'h-[28px] px-3 text-[13px] leading-[15px]']">{{ label }}</span>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('booking-status-badge', {
@@ -31,8 +31,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-status-badge', {
                 booked: 'bg-primary text-white',
                 available: 'bg-success text-white',
                 busy: 'bg-[#e25b5b] text-white',
-                completed: 'bg-canvas text-muted',
-                cancelled: 'bg-[#fde8e8] text-[#e25b5b]',
+                completed: 'bg-[#c3c2d3] text-white',
+                cancelled: 'bg-[#f9b8bf] text-foreground',
                 editing: 'bg-tint text-heading',
                 rebook: 'bg-tint text-heading',
             };
@@ -86,17 +86,27 @@ BX.Vue3.BitrixVue.mutableComponent('booking-info-banner', {
 });
 </script>
 <template id="booking-pagination">
-<nav class="mt-6 flex items-center justify-center gap-4" aria-label="<?= GetMessage('BELVEB_BOOKING_PAGES') ?>">
-    <button type="button" class="text-[15px] text-muted disabled:opacity-40" :disabled="page <= 1" @click="$emit('change', page - 1)">‹</button>
-    <button
-        v-for="item in items"
-        :key="item"
-        type="button"
-        class="text-[15px]"
-        :class="item === page ? 'font-bold text-primary' : 'text-muted'"
-        @click="$emit('change', item)"
-    >{{ item }}</button>
-    <button type="button" class="text-[15px] text-muted disabled:opacity-40" :disabled="page >= pages" @click="$emit('change', page + 1)">›</button>
+<nav class="mt-5 flex items-center justify-center gap-4" aria-label="<?= GetMessage('BELVEB_BOOKING_PAGES') ?>">
+    <button type="button" class="flex h-10 w-10 items-center justify-center rounded text-foreground disabled:opacity-30" :disabled="page <= 1" @click="$emit('change', page - 1)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+    </button>
+    <template v-for="(item, index) in items" :key="index">
+        <span v-if="item === '...'" class="flex h-10 w-10 items-center justify-center text-[16px] font-medium text-foreground">...</span>
+        <button
+            v-else
+            type="button"
+            class="flex h-10 w-10 items-center justify-center rounded text-[16px] font-medium"
+            :class="item === page ? 'text-primary' : 'text-foreground'"
+            @click="$emit('change', item)"
+        >{{ item }}</button>
+    </template>
+    <button type="button" class="flex h-10 w-10 items-center justify-center rounded text-foreground disabled:opacity-30" :disabled="page >= pages" @click="$emit('change', page + 1)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m9.5 6.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+    </button>
 </nav>
 </template>
 <script>
@@ -107,12 +117,23 @@ BX.Vue3.BitrixVue.mutableComponent('booking-pagination', {
     },
     computed: {
         items: function () {
-            var rows = [];
+            var pages = this.pages;
+            var page = this.page;
             var number;
-            for (number = 1; number <= this.pages; number++) {
-                rows.push(number);
+            var rows = [];
+            if (pages <= 5) {
+                for (number = 1; number <= pages; number++) {
+                    rows.push(number);
+                }
+                return rows;
             }
-            return rows;
+            if (page <= 3) {
+                return [1, 2, 3, '...', pages];
+            }
+            if (page >= pages - 2) {
+                return [1, '...', pages - 2, pages - 1, pages];
+            }
+            return [1, '...', page - 1, page, page + 1, '...', pages];
         },
     },
     template: '#booking-pagination',
