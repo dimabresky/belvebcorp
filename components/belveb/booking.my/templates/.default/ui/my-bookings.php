@@ -598,8 +598,7 @@ function matchesSlot(row, applied) {
     if (!applied || row.date !== applied.date) {
         return false;
     }
-    var capacity = row.room && row.room.capacity ? Number(row.room.capacity) : 0;
-    if (capacity < Number(applied.participants)) {
+    if (!(Number(row.participantsCount) >= Number(applied.participants))) {
         return false;
     }
     var start = slotMinutes(row.timeFrom);
