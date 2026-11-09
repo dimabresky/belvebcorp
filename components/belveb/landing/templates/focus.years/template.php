@@ -56,6 +56,7 @@ $active = 0;
 foreach ($years as $index => $year) {
     if (!$year['DONE']) {
         $active = $index;
+        break;
     }
 }
 ?>
