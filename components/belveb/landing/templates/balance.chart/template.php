@@ -49,22 +49,42 @@ $cx = 159;
 $cy = 128;
 $radius = 99;
 $extreme = null;
-$extremeIndex = 0;
+$extremeIndexes = [];
 foreach ($items as $index => $item) {
-    if ($extreme === null || ($highlight === 'max' ? $item['VALUE'] > $extreme : $item['VALUE'] < $extreme)) {
-        $extreme = $item['VALUE'];
-        $extremeIndex = $index;
+    $value = $item['VALUE'];
+    if ($extreme === null || ($highlight === 'max' ? $value > $extreme : $value < $extreme)) {
+        $extreme = $value;
+        $extremeIndexes = [$index];
+    } elseif ($value === $extreme) {
+        $extremeIndexes[] = $index;
     }
 }
-$phraseParts = explode(
-    '#NAME#',
-    (string) GetMessage($highlight === 'max' ? 'BELVEB_LANDING_BALANCE_MAX' : 'BELVEB_LANDING_BALANCE_MIN'),
-    2
-);
-$phraseHtml = htmlspecialcharsbx($phraseParts[0] ?? '')
-    . '<strong>' . htmlspecialcharsbx($items[$extremeIndex]['PLAIN'] ?? '') . '</strong>'
-    . htmlspecialcharsbx($phraseParts[1] ?? '');
-$phrasePlain = ($phraseParts[0] ?? '') . ($items[$extremeIndex]['PLAIN'] ?? '') . ($phraseParts[1] ?? '');
+$many = count($extremeIndexes) > 1;
+$phraseKey = $highlight === 'max'
+    ? ($many ? 'BELVEB_LANDING_BALANCE_MAX_MANY' : 'BELVEB_LANDING_BALANCE_MAX')
+    : ($many ? 'BELVEB_LANDING_BALANCE_MIN_MANY' : 'BELVEB_LANDING_BALANCE_MIN');
+$phraseParts = explode('#NAME#', (string) GetMessage($phraseKey), 2);
+$quotedHtml = [];
+$quotedPlain = [];
+foreach ($extremeIndexes as $index) {
+    $plainName = $items[$index]['PLAIN'] ?? '';
+    $quotedHtml[] = '«<strong>' . htmlspecialcharsbx($plainName) . '</strong>»';
+    $quotedPlain[] = '«' . $plainName . '»';
+}
+if ($many) {
+    $lastHtml = array_pop($quotedHtml);
+    $lastPlain = array_pop($quotedPlain);
+    $nameHtml = implode(', ', $quotedHtml) . ' и ' . $lastHtml;
+    $namePlain = implode(', ', $quotedPlain) . ' и ' . $lastPlain;
+} elseif ($extremeIndexes !== []) {
+    $nameHtml = '<strong>' . htmlspecialcharsbx($items[$extremeIndexes[0]]['PLAIN']) . '</strong>';
+    $namePlain = $items[$extremeIndexes[0]]['PLAIN'];
+} else {
+    $nameHtml = '';
+    $namePlain = '';
+}
+$phraseHtml = htmlspecialcharsbx($phraseParts[0] ?? '') . $nameHtml . htmlspecialcharsbx($phraseParts[1] ?? '');
+$phrasePlain = ($phraseParts[0] ?? '') . $namePlain . ($phraseParts[1] ?? '');
 $point = static function (int $index, float $distance) use ($count, $cx, $cy): string {
     $angle = -M_PI / 2 + (2 * M_PI * $index) / $count;
     return round($cx + cos($angle) * $distance, 1) . ',' . round($cy + sin($angle) * $distance, 1);
@@ -79,7 +99,9 @@ foreach ($items as $item) {
     data-belveb-balance
     data-highlight="<?= htmlspecialcharsbx($highlight) ?>"
     data-phrase-min="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LANDING_BALANCE_MIN')) ?>"
+    data-phrase-min-many="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LANDING_BALANCE_MIN_MANY')) ?>"
     data-phrase-max="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LANDING_BALANCE_MAX')) ?>"
+    data-phrase-max-many="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LANDING_BALANCE_MAX_MANY')) ?>"
     data-names="<?= htmlspecialcharsbx((string) json_encode($names, JSON_UNESCAPED_UNICODE)) ?>"
 >
     <?php if ($title !== '') { ?>
@@ -113,7 +135,7 @@ foreach ($items as $item) {
                     </label>
                 <?php } ?>
             </div>
-            <?php if ($count >= 3) { ?>
+            <?php if ($count >= 2) { ?>
                 <div class="belveb-balance__chart">
                     <svg class="belveb-balance__plot" xmlns="http://www.w3.org/2000/svg" width="317" height="256" viewBox="0 0 317 256" role="img" aria-label="<?= htmlspecialcharsbx($title !== '' ? $title : $phrasePlain) ?>">
                         <?php for ($level = 2; $level <= 10; $level += 2) {

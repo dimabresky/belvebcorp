@@ -23,7 +23,12 @@
                 names = [];
             }
             const highlight = root.getAttribute('data-highlight') === 'max' ? 'max' : 'min';
-            const phrase = root.getAttribute(highlight === 'max' ? 'data-phrase-max' : 'data-phrase-min') || '';
+            const phraseOf = function (many) {
+                const key = highlight === 'max'
+                    ? (many ? 'data-phrase-max-many' : 'data-phrase-max')
+                    : (many ? 'data-phrase-min-many' : 'data-phrase-min');
+                return root.getAttribute(key) || '';
+            };
             const cx = 159;
             const cy = 128;
             const radius = 99;
@@ -48,17 +53,35 @@
                     }
                     range.style.setProperty('--fill', ((values[index] - 1) / 9) * 100 + '%');
                 });
-                let chosen = 0;
+                let extreme = null;
+                const chosen = [];
                 values.forEach(function (value, index) {
-                    if (highlight === 'max' ? value > values[chosen] : value < values[chosen]) {
-                        chosen = index;
+                    if (extreme === null || (highlight === 'max' ? value > extreme : value < extreme)) {
+                        extreme = value;
+                        chosen.length = 0;
+                        chosen.push(index);
+                    } else if (value === extreme) {
+                        chosen.push(index);
                     }
                 });
-                if (note) {
-                    const parts = phrase.split('#NAME#');
-                    const name = document.createElement('strong');
-                    name.textContent = names[chosen] || '';
-                    note.replaceChildren(document.createTextNode(parts[0] || ''), name);
+                if (note && chosen.length > 0) {
+                    const many = chosen.length > 1;
+                    const parts = phraseOf(many).split('#NAME#');
+                    note.replaceChildren(document.createTextNode(parts[0] || ''));
+                    chosen.forEach(function (index, order) {
+                        if (many && order > 0) {
+                            note.append(document.createTextNode(order === chosen.length - 1 ? ' и ' : ', '));
+                        }
+                        if (many) {
+                            note.append(document.createTextNode('«'));
+                        }
+                        const name = document.createElement('strong');
+                        name.textContent = names[index] || '';
+                        note.append(name);
+                        if (many) {
+                            note.append(document.createTextNode('»'));
+                        }
+                    });
                     if (parts.length > 1) {
                         note.append(document.createTextNode(parts.slice(1).join('#NAME#')));
                     }
