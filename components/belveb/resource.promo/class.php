@@ -30,13 +30,14 @@ class BelvebResourcePromo extends CBitrixComponent
             'BADGE' => $this->plain('BADGE', 80),
             'TITLE' => $this->plain('TITLE', 180),
             'ACCENT' => $this->plain('ACCENT', 20),
-            'TEXT' => $this->plain('TEXT', 400),
+            'TEXT' => $this->plain($theme === 'qr' ? '~TEXT' : 'TEXT', 1500),
             'VALUE' => $this->plain('VALUE', 80),
             'ASIDE' => $this->plain('ASIDE', 300),
             'BUTTON_TEXT' => $this->plain('BUTTON_TEXT', 40),
             'BUTTON_LINK' => $this->url('BUTTON_LINK'),
             'IMAGE' => $this->asset('IMAGE'),
             'IMAGE_ALT' => $this->plain('IMAGE_ALT', 180),
+            'LOGO' => $this->asset('LOGO'),
             'ICON' => $this->asset('ICON'),
             'ASIDE_ICON' => $this->asset('ASIDE_ICON'),
             'QR' => $this->asset('QR'),
@@ -46,7 +47,12 @@ class BelvebResourcePromo extends CBitrixComponent
 
     private function plain(string $key, int $limit): string
     {
-        return mb_substr(trim((string) ($this->arParams[$key] ?? '')), 0, $limit);
+        $value = $this->arParams[$key] ?? '';
+        if ((string) $value === '' && str_starts_with($key, '~')) {
+            $value = $this->arParams[substr($key, 1)] ?? '';
+        }
+
+        return mb_substr(trim((string) $value), 0, $limit);
     }
 
     private function asset(string $key): string

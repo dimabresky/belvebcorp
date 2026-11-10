@@ -1,6 +1,7 @@
+/* На узком экране правый блок сверху: узкого кадра в макете нет, так читается лучше. */
 .belveb-pitch {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     gap: 20px;
 }
 
@@ -18,6 +19,7 @@
     min-width: 0;
     padding: 24px;
     background: #e9ecff;
+    border: 1px solid #E7E7F0;
 }
 
 .belveb-pitch__heading h2,
@@ -81,6 +83,41 @@ a.belveb-pitch__button {
     display: block;
     width: min(297px, 100%);
     height: auto;
+}
+
+.belveb-pitch__media--text {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 20px;
+    background: #e9ecff;
+    color: #333740;
+    text-align: left;
+}
+
+.belveb-pitch__media--text :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+}
+
+.belveb-pitch__media--text :is(h1, h2, h3, h4, h5, h6) {
+    color: #0d0c54;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 23px;
+}
+
+.belveb-pitch__media--text ol {
+    margin: 15px 0 0;
+    padding: 0 0 0 27px;
+    font-size: 18px;
+    line-height: 30px;
+    list-style: decimal;
+}
+
+.belveb-pitch__media--text li {
+    display: list-item;
+    list-style: decimal;
 }
 
 @media (min-width: 768px) {
