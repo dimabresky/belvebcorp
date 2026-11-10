@@ -1,0 +1,9 @@
+<?php
+
+$MESS['BELVEB_LANDING_VIDEO_NAME'] = 'Видео';
+$MESS['BELVEB_LANDING_VIDEO_HEADING'] = 'Заголовок блока';
+$MESS['BELVEB_LANDING_VIDEO_ITEMS'] = 'Ролики';
+$MESS['BELVEB_LANDING_VIDEO_TITLE'] = 'Название';
+$MESS['BELVEB_LANDING_VIDEO_POSTER'] = 'Обложка';
+$MESS['BELVEB_LANDING_VIDEO_FILE'] = 'Файл видео';
+$MESS['BELVEB_LANDING_VIDEO_URL'] = 'Ссылка YouTube';

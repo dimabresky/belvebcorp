@@ -60,7 +60,7 @@ $theme = $arResult['THEME'];
         <?php } ?>
         <?php if ($arResult['TITLE'] !== '' || $arResult['ACCENT'] !== '') { ?>
         <h2 class="text-[32px] font-black leading-9 tracking-[-1.2px] <?= $titleColor === '' ? 'text-white' : '' ?> sm:text-[45px] sm:leading-[43px]"<?= $titleStyle ?>>
-            <?= htmlspecialcharsbx($arResult['TITLE']) ?>
+            <?= nl2br(htmlspecialcharsbx($arResult['TITLE']), false) ?>
             <?php if ($arResult['ACCENT'] !== '') { ?>
                 <span class="bg-gradient-to-br from-[#AAB7FF] to-[#6177F3] bg-clip-text text-transparent"><?= htmlspecialcharsbx($arResult['ACCENT']) ?></span>
             <?php } ?>

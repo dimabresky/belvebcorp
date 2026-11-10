@@ -19,6 +19,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Booking\RoomTypeTable' => '/local/php_interface/include/classes/Booking/RoomTypeTable.php',
     'Belveb\CharityCatalogSeeder' => '/local/php_interface/include/classes/CharityCatalogSeeder.php',
     'Belveb\CharityIblockInstaller' => '/local/php_interface/include/classes/CharityIblockInstaller.php',
+    'Belveb\EdiCatalogSeeder' => '/local/php_interface/include/classes/EdiCatalogSeeder.php',
+    'Belveb\EdiIblockInstaller' => '/local/php_interface/include/classes/EdiIblockInstaller.php',
     'Belveb\Landing\FieldBuilder' => '/local/php_interface/include/classes/Landing/FieldBuilder.php',
     'Belveb\Landing\Form' => '/local/php_interface/include/classes/Landing/Form.php',
     'Belveb\Landing\Parameters' => '/local/php_interface/include/classes/Landing/Parameters.php',

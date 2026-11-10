@@ -11,6 +11,13 @@ $arTemplateParameters = \Belveb\Landing\Parameters::template(
         ->setName(GetMessage('BELVEB_LANDING_FILES_NAME'))
         ->addChild(
             (new \Belveb\Landing\FieldBuilder())
+                ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                ->setTypeValue(\Belveb\Landing\FieldBuilder::STRING)
+                ->setCode('title')
+                ->setName(GetMessage('BELVEB_LANDING_FILES_HEADING'))
+        )
+        ->addChild(
+            (new \Belveb\Landing\FieldBuilder())
                 ->setType(\Belveb\Landing\FieldBuilder::OBJECT)
                 ->setCode('files')
                 ->setName(GetMessage('BELVEB_LANDING_FILES_ITEMS'))
