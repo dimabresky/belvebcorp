@@ -45,7 +45,7 @@ if (!function_exists('belvebEdiCount')) {
                 $item['ID'],
                 $item['DELETE_LINK'],
                 CIBlock::GetArrayByID((int) $arParams['IBLOCK_ID'], 'ELEMENT_DELETE'),
-                ['CONFIRM' => GetMessage('CT_BNL_ELEMENT_DELETE_CONFIRM')]
+                ['CONFIRM' => GetMessage('BELVEB_EDI_DELETE_CONFIRM')]
             );
             $name = (string) ($item['NAME'] ?? '');
             $files = is_array($item['EDI_FILES'] ?? null) ? $item['EDI_FILES'] : [];

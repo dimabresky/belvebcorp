@@ -55,7 +55,11 @@ if ($sectionName !== '') {
     $iblockId = 0;
     if (Loader::includeModule('iblock')) {
         $iblock = IblockTable::getList([
-            'filter' => ['=CODE' => 'edi'],
+            'filter' => [
+                '=CODE' => \Belveb\EdiIblockInstaller::IBLOCK_CODE,
+                '=IBLOCK_TYPE_ID' => \Belveb\EdiIblockInstaller::TYPE_ID,
+                '=ACTIVE' => 'Y',
+            ],
             'select' => ['ID'],
             'limit' => 1,
         ])->fetch();

@@ -24,6 +24,10 @@
     background: #111827;
 }
 
+.belveb-video__frame--ratio {
+    aspect-ratio: 16 / 9;
+}
+
 .belveb-video__frame img,
 .belveb-video__frame video {
     display: block;

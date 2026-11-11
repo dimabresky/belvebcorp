@@ -72,13 +72,16 @@ if ($videos === []) {
     <?php } ?>
     <div class="belveb-video__grid">
         <?php foreach ($videos as $video) { ?>
+            <?php
+            $bareYoutube = $video['YOUTUBE'] !== '' && $video['FILE'] === '' && $video['POSTER'] === '' && $video['NAME'] === '';
+            ?>
             <article
                 class="belveb-video__card"
                 data-belveb-video
                 <?php if ($video['YOUTUBE'] !== '') { ?>data-youtube-id="<?= htmlspecialcharsbx($video['YOUTUBE']) ?>"<?php } ?>
                 data-title="<?= htmlspecialcharsbx($video['NAME']) ?>"
             >
-                <div class="belveb-video__frame" data-belveb-video-frame>
+                <div class="belveb-video__frame<?= $bareYoutube ? ' belveb-video__frame--ratio' : '' ?>" data-belveb-video-frame>
                     <?php if ($video['FILE'] !== '') { ?>
                         <video controls playsinline preload="metadata"<?php if ($video['POSTER'] !== '') { ?> poster="<?= htmlspecialcharsbx($video['POSTER']) ?>"<?php } ?>>
                             <source src="<?= htmlspecialcharsbx($video['FILE']) ?>"<?php if ($video['TYPE'] !== '') { ?> type="<?= htmlspecialcharsbx($video['TYPE']) ?>"<?php } ?>>

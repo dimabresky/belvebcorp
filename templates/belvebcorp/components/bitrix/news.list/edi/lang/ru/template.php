@@ -10,3 +10,4 @@ $MESS['BELVEB_EDI_EMPTY'] = 'Материалов пока нет';
 $MESS['BELVEB_EDI_DOWNLOAD'] = 'Скачать';
 $MESS['BELVEB_EDI_MARK'] = 'Отметить';
 $MESS['BELVEB_EDI_LIST_EMPTY'] = 'Тем пока нет';
+$MESS['BELVEB_EDI_DELETE_CONFIRM'] = 'Удалить тему?';

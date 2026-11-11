@@ -35,8 +35,17 @@ foreach ($arResult['ITEMS'] as &$item) {
         if (!is_array($file)) {
             continue;
         }
-        $src = (string) ($file['SRC'] ?? '');
-        if (preg_match('#^/(?!/)[A-Za-z0-9_./-]+$#', $src) !== 1) {
+        $src = trim((string) ($file['SRC'] ?? ''));
+        $decoded = rawurldecode($src);
+        $local = str_starts_with($src, '/upload/') && !str_starts_with($src, '//');
+        $remote = preg_match('#^https://[^\s]+$#i', $src) === 1;
+        if (
+            (!$local && !$remote)
+            || str_contains($src, '..')
+            || str_contains($decoded, '..')
+            || str_contains($src, '\\')
+            || preg_match('/[[:cntrl:]]/', $src) === 1
+        ) {
             continue;
         }
         $original = (string) ($file['ORIGINAL_NAME'] ?? $file['FILE_NAME'] ?? '');
