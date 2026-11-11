@@ -1,0 +1,411 @@
+<?php
+
+namespace Belveb\Doc;
+
+use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Type\DateTime;
+
+Loc::loadMessages(__FILE__);
+
+/**
+ * Personal folders and uploaded files in belveb_doc_folder / belveb_doc_file.
+ * A row is visible only to its UF_USER_ID.
+ */
+final class LibraryService
+{
+    public const MAX_BYTES = 52428800;
+
+    private const SOURCE_UPLOAD = 'upload';
+
+    /**
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const BADGES = [
+        'pdf' => ['PDF', '#EB4254'],
+        'docx' => ['DOC', '#3873FF'],
+        'xlsx' => ['XLS', '#46BE87'],
+    ];
+
+    /**
+     * @return array{folders: list<array{id: int, name: string}>, files: list<array<string, mixed>>, error: string}
+     */
+    public static function screen(int $userId): array
+    {
+        $empty = ['folders' => [], 'files' => [], 'error' => ''];
+        if ($userId <= 0) {
+            $empty['error'] = 'forbidden';
+
+            return $empty;
+        }
+
+        try {
+            $folders = [];
+            $folderRows = FolderTable::getList([
+                'filter' => ['=UF_USER_ID' => $userId],
+                'select' => ['ID', 'UF_NAME'],
+                'order' => ['UF_DATE' => 'DESC', 'ID' => 'DESC'],
+            ]);
+            while ($row = $folderRows->fetch()) {
+                $folders[] = [
+                    'id' => (int) $row['ID'],
+                    'name' => (string) $row['UF_NAME'],
+                ];
+            }
+
+            $files = [];
+            $fileRows = FileTable::getList([
+                'filter' => ['=UF_USER_ID' => $userId],
+                'select' => ['ID', 'UF_NAME', 'UF_FOLDER_ID'],
+                'order' => ['UF_DATE' => 'DESC', 'ID' => 'DESC'],
+            ]);
+            while ($row = $fileRows->fetch()) {
+                $view = self::view($row);
+                if ($view !== null) {
+                    $files[] = $view;
+                }
+            }
+        } catch (\Throwable) {
+            $empty['error'] = 'unavailable';
+
+            return $empty;
+        }
+
+        return ['folders' => $folders, 'files' => $files, 'error' => ''];
+    }
+
+    /**
+     * @return array{id: int, name: string}|array{error: string}
+     */
+    public static function createFolder(int $userId): array
+    {
+        if ($userId <= 0) {
+            return ['error' => 'forbidden'];
+        }
+
+        $name = Loc::getMessage('BELVEB_DOC_FOLDER_NEW');
+        if (!is_string($name) || $name === '') {
+            return ['error' => 'failed'];
+        }
+
+        try {
+            $result = FolderTable::add([
+                'UF_USER_ID' => $userId,
+                'UF_NAME' => $name,
+                'UF_SORT' => 100,
+                'UF_DATE' => new DateTime(),
+            ]);
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+
+        if (!$result->isSuccess()) {
+            return ['error' => 'failed'];
+        }
+
+        return ['id' => (int) $result->getId(), 'name' => $name];
+    }
+
+    /**
+     * @param array<string, mixed> $file A single entry from the request files
+     * @return array<string, mixed>|array{error: string}
+     */
+    public static function upload(int $userId, int $folderId, array $file): array
+    {
+        if ($userId <= 0) {
+            return ['error' => 'forbidden'];
+        }
+        if ($folderId < 0) {
+            return ['error' => 'invalid'];
+        }
+
+        $uploadError = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
+            return ['error' => 'size'];
+        }
+        if ($uploadError !== UPLOAD_ERR_OK) {
+            return ['error' => 'empty'];
+        }
+
+        $tmp = (string) ($file['tmp_name'] ?? '');
+        $size = (int) ($file['size'] ?? 0);
+        if ($tmp === '' || !is_uploaded_file($tmp) || $size <= 0) {
+            return ['error' => 'empty'];
+        }
+        if ($size > self::MAX_BYTES) {
+            return ['error' => 'size'];
+        }
+
+        $name = self::fileName((string) ($file['name'] ?? ''));
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if ($name === '' || !isset(self::BADGES[$extension])) {
+            return ['error' => 'type'];
+        }
+        if (!self::mimeAllowed($extension, self::mime($tmp))) {
+            return ['error' => 'type'];
+        }
+
+        try {
+            if ($folderId > 0 && !self::ownsFolder($userId, $folderId)) {
+                return ['error' => 'missing'];
+            }
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+
+        $saved = \CFile::SaveFile([
+            'name' => $name,
+            'size' => $size,
+            'tmp_name' => $tmp,
+            'type' => self::contentType($extension),
+            'MODULE_ID' => 'main',
+        ], 'belveb/doc');
+        $fileId = (int) $saved;
+        if ($fileId <= 0) {
+            return ['error' => 'failed'];
+        }
+
+        try {
+            $added = FileTable::add([
+                'UF_USER_ID' => $userId,
+                'UF_FOLDER_ID' => $folderId,
+                'UF_NAME' => $name,
+                'UF_SOURCE' => self::SOURCE_UPLOAD,
+                'UF_FILE_ID' => $fileId,
+                'UF_FAVORITE' => 1,
+                'UF_SORT' => 100,
+                'UF_DATE' => new DateTime(),
+            ]);
+        } catch (\Throwable) {
+            \CFile::Delete($fileId);
+
+            return ['error' => 'unavailable'];
+        }
+
+        if (!$added->isSuccess()) {
+            \CFile::Delete($fileId);
+
+            return ['error' => 'failed'];
+        }
+
+        $view = self::view([
+            'ID' => (int) $added->getId(),
+            'UF_NAME' => $name,
+            'UF_FOLDER_ID' => $folderId,
+        ]);
+
+        return $view ?? ['error' => 'failed'];
+    }
+
+    /**
+     * @return 'deleted'|'missing'|'failed'|'unavailable'|'forbidden'
+     */
+    public static function deleteFile(int $userId, int $id): string
+    {
+        if ($userId <= 0 || $id <= 0) {
+            return 'forbidden';
+        }
+
+        try {
+            $row = self::ownedFile($userId, $id);
+        } catch (\Throwable) {
+            return 'unavailable';
+        }
+        if ($row === null) {
+            return 'missing';
+        }
+
+        try {
+            $deleted = FileTable::delete($id);
+        } catch (\Throwable) {
+            return 'unavailable';
+        }
+        if (!$deleted->isSuccess()) {
+            return 'failed';
+        }
+
+        if ((string) ($row['UF_SOURCE'] ?? '') === self::SOURCE_UPLOAD) {
+            $fileId = (int) ($row['UF_FILE_ID'] ?? 0);
+            if ($fileId > 0) {
+                \CFile::Delete($fileId);
+            }
+        }
+
+        return 'deleted';
+    }
+
+    /**
+     * @return array{path: string, name: string, type: string}|null
+     */
+    public static function download(int $userId, int $id): ?array
+    {
+        if ($userId <= 0 || $id <= 0) {
+            return null;
+        }
+
+        try {
+            $row = self::ownedFile($userId, $id);
+        } catch (\Throwable) {
+            return null;
+        }
+        if ($row === null) {
+            return null;
+        }
+
+        $info = \CFile::GetFileArray((int) ($row['UF_FILE_ID'] ?? 0));
+        if (!is_array($info)) {
+            return null;
+        }
+
+        $src = (string) ($info['SRC'] ?? '');
+        $root = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        if ($root === false || $src === '' || str_contains($src, '..')) {
+            return null;
+        }
+
+        $full = realpath($root . $src);
+        $upload = realpath($root . '/upload');
+        if ($full === false || $upload === false || !is_file($full) || !str_starts_with($full, $upload . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+
+        $name = (string) ($row['UF_NAME'] ?? '');
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+
+        return [
+            'path' => $full,
+            'name' => $name !== '' ? $name : 'file',
+            'type' => self::contentType($extension),
+        ];
+    }
+
+    public static function userId(): int
+    {
+        global $USER;
+
+        if (!is_object($USER) || $USER->IsAuthorized() !== true) {
+            return 0;
+        }
+
+        return (int) $USER->GetID();
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return array{id: int, name: string, ext: string, label: string, color: string, folderId: int, href: string}|null
+     */
+    private static function view(array $row): ?array
+    {
+        $id = (int) ($row['ID'] ?? 0);
+        $name = trim((string) ($row['UF_NAME'] ?? ''));
+        if ($id <= 0 || $name === '') {
+            return null;
+        }
+
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $badge = self::BADGES[$extension] ?? [strtoupper(substr($extension, 0, 4)), '#9799B1'];
+
+        return [
+            'id' => $id,
+            'name' => $name,
+            'ext' => $extension,
+            'label' => $badge[0],
+            'color' => $badge[1],
+            'folderId' => (int) ($row['UF_FOLDER_ID'] ?? 0),
+            'href' => '/local/ajax/doc_download.php?id=' . $id,
+        ];
+    }
+
+    private static function fileName(string $raw): string
+    {
+        $base = basename(str_replace('\\', '/', $raw));
+        $base = preg_replace('/[\x00-\x1F\x7F]/', '', $base) ?? '';
+        $base = trim($base);
+        if ($base === '' || $base === '.' || $base === '..') {
+            return '';
+        }
+        if (mb_strlen($base) <= 255) {
+            return $base;
+        }
+
+        $extension = pathinfo($base, PATHINFO_EXTENSION);
+        $suffix = $extension !== '' ? '.' . $extension : '';
+        $room = 255 - mb_strlen($suffix);
+        if ($room < 1) {
+            return '';
+        }
+        $stem = mb_substr(pathinfo($base, PATHINFO_FILENAME), 0, $room);
+
+        return $stem . $suffix;
+    }
+
+    private static function mime(string $path): string
+    {
+        if (!function_exists('finfo_open')) {
+            return '';
+        }
+
+        $info = finfo_open(FILEINFO_MIME_TYPE);
+        if ($info === false) {
+            return '';
+        }
+
+        $mime = finfo_file($info, $path);
+        finfo_close($info);
+
+        return is_string($mime) ? strtolower($mime) : '';
+    }
+
+    private static function mimeAllowed(string $extension, string $mime): bool
+    {
+        if ($extension === 'pdf') {
+            return $mime === 'application/pdf';
+        }
+
+        if ($mime === '') {
+            return true;
+        }
+
+        return !str_starts_with($mime, 'image/')
+            && $mime !== 'text/html'
+            && !str_contains($mime, 'php');
+    }
+
+    private static function contentType(string $extension): string
+    {
+        return match ($extension) {
+            'pdf' => 'application/pdf',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            default => 'application/octet-stream',
+        };
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    private static function ownsFolder(int $userId, int $folderId): bool
+    {
+        $row = FolderTable::getList([
+            'filter' => ['=ID' => $folderId, '=UF_USER_ID' => $userId],
+            'select' => ['ID'],
+            'limit' => 1,
+        ])->fetch();
+
+        return is_array($row);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     * @throws \Throwable
+     */
+    private static function ownedFile(int $userId, int $id): ?array
+    {
+        $row = FileTable::getList([
+            'filter' => ['=ID' => $id, '=UF_USER_ID' => $userId],
+            'select' => ['ID', 'UF_NAME', 'UF_SOURCE', 'UF_FILE_ID', 'UF_FOLDER_ID'],
+            'limit' => 1,
+        ])->fetch();
+
+        return is_array($row) ? $row : null;
+    }
+}

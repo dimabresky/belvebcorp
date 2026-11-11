@@ -1,0 +1,521 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+?>
+<template id="doc-favorites">
+<section class="flex w-full flex-col gap-[40px]" aria-labelledby="doc-favorites-title">
+    <div class="flex flex-col gap-[30px]">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-[10px]">
+                <h2 id="doc-favorites-title" class="text-[30px] font-bold leading-[28px] tracking-[-0.8px] text-foreground"><?= GetMessage('BELVEB_DOC_TITLE') ?></h2>
+                <div ref="hintRoot" class="relative">
+                    <button type="button" class="inline-flex size-[25px] shrink-0 cursor-pointer items-center justify-center" :aria-expanded="hintOpen ? 'true' : 'false'" aria-controls="doc-favorites-hint" aria-label="<?= GetMessage('BELVEB_DOC_INFO') ?>" @click.stop="hintOpen = !hintOpen">
+                        <img :src="payload.assets.info" width="25" height="25" alt="">
+                    </button>
+                    <div v-if="hintOpen" id="doc-favorites-hint" class="doc-hint rounded-[10px] bg-[#e7e7f0] px-[19px] py-2 text-[13px] leading-[15px] text-foreground" role="note">
+                        <p><?= GetMessage('BELVEB_DOC_HINT_BEFORE') ?><span class="font-bold"><?= GetMessage('BELVEB_DOC_HINT_ALL') ?></span><?= GetMessage('BELVEB_DOC_HINT_AFTER') ?></p>
+                        <span class="doc-hint-arrow" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-[15px]">
+                <button type="button" class="btn h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" @click="pick">
+                    <img :src="payload.assets.addDocument" width="25" height="25" alt="">
+                    <?= GetMessage('BELVEB_DOC_ADD') ?>
+                </button>
+                <button type="button" class="btn h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] text-[20px] leading-[18px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
+                    <img :src="payload.assets.addFolder" width="25" height="25" alt="">
+                    <?= GetMessage('BELVEB_DOC_ADD_FOLDER') ?>
+                </button>
+            </div>
+        </div>
+        <input ref="fileInput" class="hidden" type="file" accept=".pdf,.docx,.xlsx,application/pdf" multiple @change="onPick">
+        <p v-if="payload.error" class="text-[15px] text-[#e25b5b]">{{ message(payload.error) }}</p>
+        <div v-if="current" class="flex flex-wrap items-center gap-[30px]">
+            <button type="button" class="inline-flex h-[34px] cursor-pointer items-center gap-[5px] rounded-full bg-tint px-[13px] text-[15px] leading-[22.5px] text-heading" @click="openFolder(0)">
+                <img :src="payload.assets.back" width="16" height="16" alt="">
+                <?= GetMessage('BELVEB_DOC_BACK') ?>
+            </button>
+            <p class="flex flex-wrap items-center gap-[5px] text-[20px] leading-[22.5px] text-muted">
+                <button type="button" class="inline-flex cursor-pointer items-center gap-[10px]" @click="openFolder(0)">
+                    <img :src="payload.assets.crumb" width="20" height="20" alt="">
+                    <span><?= GetMessage('BELVEB_DOC_TITLE') ?></span>
+                </button>
+                <span class="text-[15px]" aria-hidden="true">/</span>
+                <span>{{ current.name }}</span>
+            </p>
+        </div>
+        <div v-if="current" class="flex items-center gap-5">
+            <img :src="payload.assets.folderSm" width="48" height="43" alt="">
+            <p class="text-[20px] font-medium leading-[22px] text-heading">{{ current.name }}</p>
+        </div>
+        <div v-if="!current && folders.length" class="flex flex-wrap gap-[30px]">
+            <button v-for="folder in folders" :key="folder.id" type="button" class="doc-folder flex cursor-pointer flex-col items-center gap-[15px] bg-transparent" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
+                <img :src="payload.assets.folder" width="150" height="134" alt="">
+                <span class="text-center text-[18px] font-medium leading-[18px] text-heading">{{ folder.name }}</span>
+            </button>
+        </div>
+        <div v-if="visibleFiles.length" class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+            <article v-for="file in visibleFiles" :key="file.id" class="flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]">
+                <span class="flex size-20 shrink-0 items-center justify-center rounded-[10px] bg-tint">
+                    <span class="relative">
+                        <img :src="payload.assets.file" width="45" height="60" alt="">
+                        <span v-if="file.label" class="absolute top-7 left-0 rounded px-[5px] py-1 text-[10px] font-bold tracking-[-0.2px] text-white uppercase" :style="{backgroundColor: file.color}">{{ file.label }}</span>
+                    </span>
+                </span>
+                <span class="min-w-0">
+                    <span class="block break-words text-[20px] font-medium leading-[22px] text-[#252525]">{{ file.name }}</span>
+                    <span class="mt-[5px] flex items-center gap-[9px]">
+                        <a class="inline-flex size-[25px]" :href="file.href" :aria-label="downloadText + ' ' + file.name">
+                            <span class="size-[25px]" :style="mask(payload.assets.download, '#acacac')"></span>
+                        </a>
+                        <img :src="payload.assets.star" width="25" height="25" alt="" aria-hidden="true">
+                        <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="deleteText + ' ' + file.name" @click="remove(file)">
+                            <span class="size-[25px]" :style="mask(payload.assets.trash, '#e24f72')"></span>
+                        </button>
+                    </span>
+                </span>
+            </article>
+        </div>
+        <div v-if="showZone" class="flex w-full max-w-[760px] flex-col items-center gap-[25px]">
+            <div class="text-center">
+                <p class="text-[30px] font-medium leading-[32px] text-heading">{{ current ? emptyTitle : emptyRootTitle }}</p>
+                <p class="mt-[10px] text-[20px] leading-[22px] text-muted">{{ current ? emptyText : emptyRootText }}</p>
+            </div>
+            <div ref="dropZoneRef" class="doc-drop flex min-h-[120px] w-full items-center justify-center gap-6 rounded-[10px] border px-4 py-4" style="border-style: dashed" :class="isOverDropZone ? 'border-primary' : 'border-muted'">
+                <img :src="payload.assets.upload" width="46" height="38" alt="">
+                <div class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-[18px] font-medium leading-[22px] text-heading"><?= GetMessage('BELVEB_DOC_DROP') ?></p>
+                        <p class="mt-1 text-[15px] leading-[18px] text-muted"><?= GetMessage('BELVEB_DOC_DROP_HINT') ?></p>
+                    </div>
+                    <button type="button" class="btn h-[45px] shrink-0 rounded-sm border border-primary bg-white px-4 text-[18px] font-bold text-primary" @click="pick"><?= GetMessage('BELVEB_DOC_ADD') ?></button>
+                </div>
+            </div>
+        </div>
+        <div v-if="uploads.length" class="flex w-full max-w-[760px] flex-col gap-[15px]">
+            <p class="text-[20px] font-medium text-foreground"><?= GetMessage('BELVEB_DOC_UPLOADING') ?></p>
+            <div v-for="item in uploads" :key="item.id" class="flex items-center gap-[10px] rounded-[10px] bg-white px-[10px] py-4">
+                <span class="relative shrink-0">
+                    <img :src="payload.assets.file" width="30" height="40" alt="">
+                    <span class="absolute top-4 left-0 rounded px-1 py-0.5 text-[10px] font-bold tracking-[-0.16px] text-white uppercase" :style="{backgroundColor: item.color}">{{ item.label }}</span>
+                </span>
+                <span class="min-w-0 flex-1">
+                    <span class="flex items-center justify-between gap-3 text-[15px]">
+                        <span class="truncate text-foreground">{{ item.name }}</span>
+                        <span class="shrink-0 text-muted">{{ item.size }}</span>
+                    </span>
+                    <span class="mt-3 block h-[5px] overflow-hidden rounded-full bg-[#e7e7f0]" role="progressbar" :aria-valuenow="item.progress" aria-valuemin="0" aria-valuemax="100">
+                        <span class="block h-full bg-primary" :style="{width: item.progress + '%'}"></span>
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+    <?php /* shortcut: the control does not open an archive, link it when that page exists */ ?>
+    <button type="button" class="btn h-[50px] gap-[10px] self-start rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white">
+        <img :src="payload.assets.all" width="25" height="25" alt="">
+        <?= GetMessage('BELVEB_DOC_ALL') ?>
+    </button>
+</section>
+</template>
+<script>
+BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
+    props: {
+        payload: {type: Object, required: true},
+    },
+    setup: function (props) {
+        var Vue = BX.Vue3;
+        var payload = props.payload;
+        var folderId = Vue.ref(payload.folder || 0);
+        var folders = Vue.ref(payload.folders || []);
+        var files = Vue.ref(payload.files || []);
+        var uploads = Vue.ref([]);
+        var creating = Vue.ref(false);
+        var dropZoneRef = Vue.ref(null);
+        var fileInput = Vue.ref(null);
+        var isOverDropZone = Vue.ref(false);
+        var hintOpen = Vue.ref(false);
+        var hintRoot = Vue.ref(null);
+        var seq = 0;
+        var queue = [];
+        var pumping = false;
+        var badges = {
+            pdf: ['PDF', '#EB4254'],
+            docx: ['DOC', '#3873FF'],
+            xlsx: ['XLS', '#46BE87'],
+        };
+
+        function knownFolder(id) {
+            return folders.value.some(function (folder) {
+                return folder.id === id;
+            });
+        }
+
+        function folderFromLocation() {
+            var raw = new URLSearchParams(window.location.search).get('folder') || '';
+            if (!/^[1-9][0-9]{0,9}$/.test(raw)) {
+                return 0;
+            }
+            var id = Number(raw);
+
+            return knownFolder(id) ? id : 0;
+        }
+
+        function openFolder(id) {
+            id = Number(id) || 0;
+            if (id > 0 && !knownFolder(id)) {
+                id = 0;
+            }
+            if (folderId.value === id) {
+                return;
+            }
+            folderId.value = id;
+            var url = new URL(window.location.href);
+            if (id > 0) {
+                url.searchParams.set('folder', String(id));
+            } else {
+                url.searchParams.delete('folder');
+            }
+            history.pushState({folder: id}, '', url);
+        }
+
+        function onPop() {
+            folderId.value = folderFromLocation();
+        }
+
+        window.addEventListener('popstate', onPop);
+
+        function closeHintFromOutside(event) {
+            if (!hintOpen.value || !hintRoot.value || hintRoot.value.contains(event.target)) {
+                return;
+            }
+            hintOpen.value = false;
+        }
+
+        function closeHintFromKey(event) {
+            if (event.key === 'Escape') {
+                hintOpen.value = false;
+            }
+        }
+
+        document.addEventListener('click', closeHintFromOutside);
+        document.addEventListener('keydown', closeHintFromKey);
+        Vue.onBeforeUnmount(function () {
+            window.removeEventListener('popstate', onPop);
+            document.removeEventListener('click', closeHintFromOutside);
+            document.removeEventListener('keydown', closeHintFromKey);
+        });
+
+        if (new URLSearchParams(window.location.search).has('folder') && folderFromLocation() === 0) {
+            var clean = new URL(window.location.href);
+            clean.searchParams.delete('folder');
+            history.replaceState({folder: 0}, '', clean);
+        }
+
+        var visibleFiles = Vue.computed(function () {
+            return files.value.filter(function (file) {
+                return file.folderId === folderId.value;
+            });
+        });
+        var current = Vue.computed(function () {
+            return folders.value.find(function (folder) {
+                return folder.id === folderId.value;
+            }) || null;
+        });
+        var showZone = Vue.computed(function () {
+            if (payload.error || visibleFiles.value.length > 0) {
+                return false;
+            }
+
+            return folderId.value > 0 || folders.value.length === 0;
+        });
+
+        function message(code) {
+            var key = {
+                type: 'BELVEB_DOC_ERROR_TYPE',
+                size: 'BELVEB_DOC_ERROR_SIZE',
+                empty: 'BELVEB_DOC_ERROR_EMPTY',
+                missing: 'BELVEB_DOC_ERROR_MISSING',
+                unavailable: 'BELVEB_DOC_ERROR_UNAVAILABLE',
+            }[code] || 'BELVEB_DOC_ERROR';
+
+            return BX.message(key) || '';
+        }
+
+        function fail(code) {
+            if (BX.BelvebToast) {
+                BX.BelvebToast.show('error', message(code));
+            }
+        }
+
+        function extensionOf(name) {
+            var parts = String(name || '').toLowerCase().split('.');
+
+            return parts.length > 1 ? parts.pop() : '';
+        }
+
+        function problem(file) {
+            var extension = extensionOf(file && file.name);
+            if (!badges[extension]) {
+                return 'type';
+            }
+            if (!file.size) {
+                return 'empty';
+            }
+            if (file.size > payload.maxBytes) {
+                return 'size';
+            }
+
+            return '';
+        }
+
+        function formatSize(bytes) {
+            var value = bytes / 1024;
+            var units = ['KB', 'MB', 'GB'];
+            var unit = 'KB';
+            var index;
+            for (index = 0; index < units.length; index += 1) {
+                unit = units[index];
+                if (value < 1024 || unit === 'GB') {
+                    break;
+                }
+                value /= 1024;
+            }
+            var text = value >= 10 ? String(Math.round(value)) : String(Math.round(value * 10) / 10);
+
+            return text + unit;
+        }
+
+        function post(url, fields) {
+            var body = new URLSearchParams();
+            Object.keys(fields).forEach(function (key) {
+                body.set(key, String(fields[key]));
+            });
+
+            return fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+                body: body,
+                credentials: 'same-origin',
+            }).then(function (response) {
+                return response.json().then(function (data) {
+                    data = data && typeof data === 'object' ? data : {};
+                    data.ok = response.ok;
+
+                    return data;
+                }, function () {
+                    return {ok: false, error: 'failed'};
+                });
+            }, function () {
+                return {ok: false, error: 'failed'};
+            });
+        }
+
+        function send(file, item, folder) {
+            return new Promise(function (resolve) {
+                var data = new FormData();
+                data.append('folder', String(folder));
+                data.append('file', file);
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', payload.urls.upload);
+                xhr.withCredentials = true;
+                xhr.upload.onprogress = function (event) {
+                    if (!event.lengthComputable || event.total <= 0) {
+                        return;
+                    }
+                    item.progress = Math.min(100, Math.round(event.loaded / event.total * 100));
+                };
+                xhr.onload = function () {
+                    var body = {};
+                    try {
+                        body = JSON.parse(xhr.responseText || '{}');
+                    } catch (error) {
+                        body = {};
+                    }
+                    if (xhr.status >= 200 && xhr.status < 300 && body && body.id) {
+                        resolve(body);
+                        return;
+                    }
+                    resolve({error: (body && body.error) || 'failed'});
+                };
+                xhr.onerror = function () {
+                    resolve({error: 'failed'});
+                };
+                xhr.send(data);
+            });
+        }
+
+        function dropUpload(id) {
+            uploads.value = uploads.value.filter(function (item) {
+                return item.id !== id;
+            });
+        }
+
+        function pump() {
+            if (pumping || queue.length === 0) {
+                return;
+            }
+            pumping = true;
+            var job = queue.shift();
+            send(job.file, job.item, job.folder).then(function (result) {
+                dropUpload(job.item.id);
+                if (result && result.id) {
+                    files.value.unshift(result);
+                } else {
+                    fail(result && result.error);
+                }
+                pumping = false;
+                pump();
+            });
+        }
+
+        function enqueue(list) {
+            Array.prototype.forEach.call(list || [], function (file) {
+                var code = problem(file);
+                if (code) {
+                    fail(code);
+                    return;
+                }
+                var extension = extensionOf(file.name);
+                var badge = badges[extension];
+                var item = Vue.reactive({
+                    id: ++seq,
+                    name: file.name,
+                    size: formatSize(file.size),
+                    progress: 0,
+                    label: badge[0],
+                    color: badge[1],
+                });
+                uploads.value.push(item);
+                queue.push({file: file, item: item, folder: folderId.value});
+            });
+            pump();
+        }
+
+        function onDrop(dropped) {
+            enqueue(dropped || []);
+        }
+
+        if (BX.BelvebDocs && BX.BelvebDocs.useDropZone) {
+            var zone = BX.BelvebDocs.useDropZone(dropZoneRef, {onDrop: onDrop, multiple: true});
+            isOverDropZone = zone.isOverDropZone;
+        } else {
+            Vue.watch(dropZoneRef, function (el, prev) {
+                if (prev) {
+                    prev.ondragover = null;
+                    prev.ondragleave = null;
+                    prev.ondrop = null;
+                }
+                if (!el) {
+                    isOverDropZone.value = false;
+                    return;
+                }
+                el.ondragover = function (event) {
+                    event.preventDefault();
+                    isOverDropZone.value = true;
+                };
+                el.ondragleave = function () {
+                    isOverDropZone.value = false;
+                };
+                el.ondrop = function (event) {
+                    event.preventDefault();
+                    isOverDropZone.value = false;
+                    onDrop(event.dataTransfer && event.dataTransfer.files);
+                };
+            });
+        }
+
+        function pick() {
+            if (fileInput.value) {
+                fileInput.value.click();
+            }
+        }
+
+        function onPick(event) {
+            var input = event.target;
+            enqueue(input.files);
+            input.value = '';
+        }
+
+        function addFolder() {
+            if (creating.value || payload.error) {
+                return;
+            }
+            creating.value = true;
+            post(payload.urls.folder, {}).then(function (data) {
+                creating.value = false;
+                if (!data.ok || !data.id) {
+                    fail(data.error);
+                    return;
+                }
+                folders.value.unshift({id: data.id, name: data.name});
+                openFolder(0);
+            });
+        }
+
+        function remove(file) {
+            if (!window.confirm(BX.message('BELVEB_DOC_DELETE_CONFIRM') || '')) {
+                return;
+            }
+            post(payload.urls.delete, {id: file.id}).then(function (data) {
+                if (!data.ok) {
+                    fail(data.error);
+                    return;
+                }
+                files.value = files.value.filter(function (item) {
+                    return item.id !== file.id;
+                });
+            });
+        }
+
+        function mask(url, color) {
+            var image = 'url("' + url + '")';
+
+            return {
+                backgroundColor: color,
+                WebkitMaskImage: image,
+                maskImage: image,
+                WebkitMaskRepeat: 'no-repeat',
+                maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center',
+                maskPosition: 'center',
+                WebkitMaskSize: 'contain',
+                maskSize: 'contain',
+            };
+        }
+
+        return {
+            payload: payload,
+            folders: folders,
+            uploads: uploads,
+            creating: creating,
+            dropZoneRef: dropZoneRef,
+            fileInput: fileInput,
+            isOverDropZone: isOverDropZone,
+            hintOpen: hintOpen,
+            hintRoot: hintRoot,
+            visibleFiles: visibleFiles,
+            current: current,
+            showZone: showZone,
+            openFolder: openFolder,
+            pick: pick,
+            onPick: onPick,
+            addFolder: addFolder,
+            remove: remove,
+            mask: mask,
+            message: message,
+            downloadText: BX.message('BELVEB_DOC_DOWNLOAD') || '',
+            deleteText: BX.message('BELVEB_DOC_DELETE') || '',
+            payloadOpen: BX.message('BELVEB_DOC_OPEN_FOLDER') || '',
+            emptyTitle: BX.message('BELVEB_DOC_EMPTY_TITLE') || '',
+            emptyText: BX.message('BELVEB_DOC_EMPTY_TEXT') || '',
+            emptyRootTitle: BX.message('BELVEB_DOC_EMPTY_ROOT_TITLE') || '',
+            emptyRootText: BX.message('BELVEB_DOC_EMPTY_ROOT_TEXT') || '',
+        };
+    },
+    template: '#doc-favorites',
+});
+</script>

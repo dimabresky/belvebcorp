@@ -1,0 +1,25 @@
+.doc-drop {
+    border-style: dashed;
+}
+
+.doc-folder {
+    width: 150px;
+}
+
+.doc-hint {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    width: 260px;
+}
+
+.doc-hint-arrow {
+    position: absolute;
+    bottom: -5px;
+    left: 6px;
+    width: 12px;
+    height: 12px;
+    background: #e7e7f0;
+    transform: rotate(45deg);
+}
