@@ -1,0 +1,280 @@
+.belveb-edi {
+    margin-top: 28px;
+}
+
+.belveb-edi__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.belveb-edi__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    min-height: 210px;
+    padding: 27px 20px 20px 19px;
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
+}
+
+.belveb-edi__title {
+    margin: 0;
+    color: #333740;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.belveb-edi__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.belveb-edi__open {
+    border: 0;
+    border-radius: 15px;
+    padding: 12px 24px;
+    background: #333740;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 18px;
+    cursor: pointer;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-edi__open:hover,
+.belveb-edi__open:focus-visible {
+    background: #6177f3;
+}
+
+.belveb-edi__count {
+    margin: 0;
+    color: #9799b1;
+    font-size: 20px;
+    line-height: 23px;
+    white-space: nowrap;
+}
+
+.belveb-edi__empty {
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.belveb-edi__layer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    visibility: hidden;
+}
+
+.belveb-edi__layer.is-visible {
+    visibility: visible;
+}
+
+.belveb-edi__shade {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgba(13, 12, 84, 0.3);
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity .3s;
+}
+
+.belveb-edi__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: 88px 20px 32px;
+    background: #fff;
+    transform: translateX(100%);
+    transition: transform .3s;
+}
+
+.belveb-edi__layer.is-open .belveb-edi__shade {
+    opacity: 1;
+}
+
+.belveb-edi__layer.is-open .belveb-edi__panel {
+    transform: translateX(0);
+}
+
+.belveb-edi__close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border: 0;
+    border-radius: 25px;
+    background: #e9ecff;
+    color: #333740;
+    cursor: pointer;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-edi__close:hover,
+.belveb-edi__close:focus-visible {
+    background: #6177f3;
+    color: #fff;
+}
+
+.belveb-edi__panel-title {
+    margin: 0;
+    max-width: 432px;
+    color: #0d0c54;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 36px;
+}
+
+.belveb-edi__lead {
+    margin: 24px 0 0;
+    color: #333740;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 36px;
+}
+
+.belveb-edi__files {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.belveb-edi__file {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 105px;
+    padding: 12px 16px 13px 11px;
+    border: 1px solid #c3c2d3;
+    border-radius: 15px;
+    transition: background-color .3s, border-color .3s, box-shadow .3s;
+}
+
+.belveb-edi__file:hover {
+    background: rgba(233, 236, 255, 0.7);
+    border-color: #6177f3;
+    box-shadow: 0 0 22.5px rgba(233, 236, 255, 0.7);
+}
+
+.belveb-edi__icon {
+    position: relative;
+    display: flex;
+    flex: 0 0 80px;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background: #e9ecff;
+}
+
+.belveb-edi__label {
+    position: absolute;
+    top: 46px;
+    left: 12px;
+    border-radius: 4px;
+    padding: 4px 5px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    text-transform: uppercase;
+}
+
+.belveb-edi__file-body {
+    min-width: 0;
+}
+
+.belveb-edi__file-name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #252525;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 22px;
+    text-decoration: none;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.belveb-edi__file:hover .belveb-edi__file-name {
+    color: #6177f3;
+}
+
+.belveb-edi__tools {
+    display: flex;
+    gap: 9px;
+    margin-top: 5px;
+}
+
+.belveb-edi__tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #9799b1;
+    cursor: pointer;
+    transition: color .3s;
+}
+
+.belveb-edi__tool:hover,
+.belveb-edi__tool:focus-visible,
+.belveb-edi__tool[aria-pressed="true"] {
+    color: #6177f3;
+}
+
+.belveb-edi__tool[aria-pressed="true"] .belveb-edi__star {
+    fill: currentColor;
+}
+
+@media (min-width: 768px) {
+    .belveb-edi__panel {
+        width: 593px;
+        padding: 117px 46px 40px;
+    }
+
+    .belveb-edi__close {
+        top: 37px;
+        right: 33px;
+    }
+
+    .belveb-edi__panel-title {
+        font-size: 35px;
+    }
+
+    .belveb-edi__lead {
+        margin-top: 40px;
+        font-size: 25px;
+    }
+}
+
+@media (min-width: 900px) {
+    .belveb-edi__grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+}

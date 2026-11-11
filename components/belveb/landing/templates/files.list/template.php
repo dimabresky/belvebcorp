@@ -32,11 +32,16 @@ foreach (\Belveb\Landing\Values::rows($data['files'] ?? [], 20) as $row) {
         'COLOR' => $badgeColors[$extension] ?? '#9799B1',
     ];
 }
+$title = \Belveb\Landing\Values::text($data['title'] ?? '', 120);
 if ($files === []) {
     return;
 }
 ?>
-<section class="mt-10 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+<section class="belveb-files mt-10">
+    <?php if ($title !== '') { ?>
+        <h2 class="belveb-files__title"><?= htmlspecialcharsbx($title) ?></h2>
+    <?php } ?>
+    <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
     <?php foreach ($files as $file) { ?>
         <?php $tag = $file['PATH'] !== '' && $file['SIZE'] !== '' ? 'a' : 'div'; ?>
         <<?= $tag ?> class="belveb-files__item flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]<?= $tag === 'a' ? ' cursor-pointer' : '' ?>"<?= $tag === 'a' ? ' href="' . htmlspecialcharsbx($file['PATH']) . '" target="_blank" rel="noopener noreferrer"' : '' ?>>
@@ -49,11 +54,12 @@ if ($files === []) {
                 </span>
             </span>
             <span class="min-w-0 max-w-[338px]">
-                <span class="belveb-files__name block break-words text-[20px] font-medium leading-[22px] text-[#252525]"><?= htmlspecialcharsbx($file['NAME']) ?></span>
+                <span class="belveb-files__name block break-words text-[20px] font-medium leading-[22px] text-[#252525]" title="<?= htmlspecialcharsbx($file['NAME']) ?>"><?= htmlspecialcharsbx($file['NAME']) ?></span>
                 <?php if ($file['SIZE'] !== '') { ?>
                     <span class="mt-[3px] block text-[15px] leading-[22px] text-[#9799b1]"><?= htmlspecialcharsbx($file['SIZE']) ?></span>
                 <?php } ?>
             </span>
         </<?= $tag ?>>
     <?php } ?>
+    </div>
 </section>
