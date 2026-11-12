@@ -17,6 +17,12 @@
     background-color: var(--color-tint);
 }
 
+.doc-pick:hover,
+.doc-pick:focus-visible {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
 .doc-info {
     width: 25px;
     height: 25px;
@@ -40,6 +46,14 @@
     display: block;
     width: 20.8333px;
     height: 20.8333px;
+}
+
+.doc-upload {
+    align-self: center;
+}
+
+.doc-upload-form {
+    margin-top: 50px;
 }
 
 .doc-drop {
