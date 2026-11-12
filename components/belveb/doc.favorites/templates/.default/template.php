@@ -51,6 +51,9 @@ $payload = [
         'crumb' => $images . 'crumb.svg',
         'upload' => $images . 'upload.svg',
         'all' => $images . 'all-documents.svg',
+        'pencil' => $images . 'pencil.svg',
+        'check' => $images . 'check.svg',
+        'close' => $images . 'close.svg',
     ],
 ];
 

@@ -51,28 +51,53 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <p class="text-[20px] font-medium leading-[22px] text-heading">{{ current.name }}</p>
         </div>
         <div v-if="!showZone && !current && folders.length" class="flex flex-wrap gap-[30px]">
-            <button v-for="folder in folders" :key="folder.id" type="button" class="doc-folder flex cursor-pointer flex-col items-center gap-[15px] bg-transparent" :class="{ 'is-filled': filled(folder) }" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
-                <span class="doc-folder-art" aria-hidden="true">
-                    <img v-if="!filled(folder)" class="doc-folder-empty" :src="payload.assets.folder" width="150" height="134" alt="">
-                    <template v-else>
-                        <img class="doc-folder-back" :src="payload.assets.folderBack" alt="">
-                        <span class="doc-folder-sheet doc-folder-sheet-xls">
-                            <span class="doc-folder-sheet-file">
-                                <img :src="payload.assets.file" alt="">
-                                <span class="doc-folder-sheet-badge">xls</span>
+            <div v-for="folder in folders" :key="folder.id" class="doc-folder flex flex-col items-center gap-[15px]" :class="{ 'is-filled': filled(folder) }">
+                <button type="button" class="doc-folder-open" :disabled="renaming" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
+                    <span class="doc-folder-art" aria-hidden="true">
+                        <img v-if="!filled(folder)" class="doc-folder-empty" :src="payload.assets.folder" width="150" height="134" alt="">
+                        <template v-else>
+                            <img class="doc-folder-back" :src="payload.assets.folderBack" alt="">
+                            <span class="doc-folder-sheet doc-folder-sheet-xls">
+                                <span class="doc-folder-sheet-file">
+                                    <img :src="payload.assets.file" alt="">
+                                    <span class="doc-folder-sheet-badge">xls</span>
+                                </span>
                             </span>
-                        </span>
-                        <span class="doc-folder-sheet doc-folder-sheet-doc">
-                            <span class="doc-folder-sheet-file">
-                                <img :src="payload.assets.file" alt="">
-                                <span class="doc-folder-sheet-badge">doc</span>
+                            <span class="doc-folder-sheet doc-folder-sheet-doc">
+                                <span class="doc-folder-sheet-file">
+                                    <img :src="payload.assets.file" alt="">
+                                    <span class="doc-folder-sheet-badge">doc</span>
+                                </span>
                             </span>
-                        </span>
-                        <img class="doc-folder-front" :src="payload.assets.folderFront" width="150" height="101" alt="">
-                    </template>
-                </span>
-                <span class="text-center text-[18px] font-medium leading-[18px] text-heading">{{ folder.name }}</span>
-            </button>
+                            <img class="doc-folder-front" :src="payload.assets.folderFront" width="150" height="101" alt="">
+                        </template>
+                    </span>
+                </button>
+                <div v-if="editingId !== folder.id" class="doc-folder-name">
+                    <button type="button" class="doc-folder-label" @click="beginRename(folder)">{{ folder.name }}</button>
+                    <button type="button" class="doc-name-btn" :aria-label="renameText + ' ' + folder.name" @click="beginRename(folder)">
+                        <span class="doc-name-icon" :style="iconMask(payload.assets.pencil)"></span>
+                    </button>
+                </div>
+                <div v-else class="doc-folder-edit">
+                    <div class="doc-folder-edit-row">
+                        <label class="doc-folder-field">
+                            <input :ref="bindNameInput" v-model="draft" type="text" maxlength="255" autocomplete="off" :readonly="renaming" :aria-invalid="renameError ? 'true' : 'false'" :aria-label="renameText" :aria-describedby="renameError ? 'doc-folder-error' : null" @keydown.enter.prevent="saveRename" @keydown.esc="cancelRename">
+                            <span class="doc-folder-line" :class="{ 'is-error': renameError !== '' }"></span>
+                        </label>
+                        <div class="doc-folder-actions">
+                            <button type="button" class="doc-name-btn" :class="{ 'is-busy': renaming }" :disabled="renaming" :aria-label="saveText" @click="saveRename">
+                                <span v-if="renaming" class="doc-name-spin" aria-hidden="true"></span>
+                                <span v-else class="doc-name-icon" :style="iconMask(payload.assets.check)"></span>
+                            </button>
+                            <button type="button" class="doc-name-btn" :disabled="renaming" :aria-label="cancelText" @click="cancelRename">
+                                <span class="doc-name-icon" :style="iconMask(payload.assets.close)"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <p v-if="renameError" id="doc-folder-error" class="doc-folder-error">{{ renameMessage(renameError) }}</p>
+                </div>
+            </div>
         </div>
         <div v-if="!showZone && visibleFiles.length" class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
             <article v-for="file in listedFiles" :key="file.id" class="flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]">
@@ -172,6 +197,11 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         var uploadOpen = Vue.ref(false);
         var pendingDelete = Vue.ref(null);
         var deleting = Vue.ref(false);
+        var editingId = Vue.ref(0);
+        var draft = Vue.ref('');
+        var renameError = Vue.ref('');
+        var renaming = Vue.ref(false);
+        var nameInput = Vue.ref(null);
         var seq = 0;
         var queue = [];
         var pumping = false;
@@ -203,13 +233,25 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             return knownFolder(id) ? id : 0;
         }
 
+        function closeRename() {
+            editingId.value = 0;
+            draft.value = '';
+            renameError.value = '';
+        }
+
         function openFolder(id) {
+            if (renaming.value) {
+                return;
+            }
             id = Number(id) || 0;
             if (id > 0 && !knownFolder(id)) {
                 id = 0;
             }
             if (folderId.value === id) {
                 return;
+            }
+            if (!renaming.value) {
+                closeRename();
             }
             uploadOpen.value = false;
             uploads.value = [];
@@ -225,6 +267,9 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         }
 
         function onPop() {
+            if (!renaming.value) {
+                closeRename();
+            }
             uploadOpen.value = false;
             uploads.value = [];
             shown.value = pageSize;
@@ -528,6 +573,123 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             input.value = '';
         }
 
+        Vue.watch(draft, function () {
+            renameError.value = '';
+        });
+
+        function bindNameInput(el) {
+            nameInput.value = el || null;
+            if (!el) {
+                return;
+            }
+            Vue.nextTick(function () {
+                if (nameInput.value !== el) {
+                    return;
+                }
+                el.focus();
+                var length = el.value.length;
+                if (typeof el.setSelectionRange === 'function') {
+                    el.setSelectionRange(length, length);
+                }
+            });
+        }
+
+        function beginRename(folder) {
+            if (renaming.value || !folder) {
+                return;
+            }
+            editingId.value = folder.id;
+            draft.value = folder.name;
+            renameError.value = '';
+        }
+
+        function cancelRename() {
+            if (renaming.value) {
+                return;
+            }
+            closeRename();
+        }
+
+        function renameMessage(code) {
+            var key = {
+                blank: 'BELVEB_DOC_FOLDER_EMPTY',
+                duplicate: 'BELVEB_DOC_FOLDER_DUPLICATE',
+            }[code] || 'BELVEB_DOC_FOLDER_SAVE_ERROR';
+
+            return BX.message(key) || '';
+        }
+
+        function saveRename() {
+            if (renaming.value || editingId.value <= 0) {
+                return;
+            }
+            var id = editingId.value;
+            var folder = folders.value.find(function (item) {
+                return item.id === id;
+            });
+            if (!folder) {
+                closeRename();
+                return;
+            }
+            var name = draft.value.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+            if (name === '') {
+                renameError.value = 'blank';
+                return;
+            }
+            var key = name.toLowerCase();
+            var clash = folders.value.some(function (item) {
+                return item.id !== id && item.name.trim().toLowerCase() === key;
+            });
+            if (clash) {
+                renameError.value = 'duplicate';
+                return;
+            }
+            if (folder.name === name) {
+                closeRename();
+                return;
+            }
+            renaming.value = true;
+            renameError.value = '';
+            BX.ajax.runComponentAction(payload.component, 'renameFolder', {
+                mode: 'class',
+                signedParameters: payload.signedParameters || '',
+                data: {id: id, name: name},
+            }).then(function (response) {
+                renaming.value = false;
+                var data = response && response.data;
+                if (!data || Number(data.id) !== id || editingId.value !== id) {
+                if (editingId.value === id) {
+                    renameError.value = 'failed';
+                    if (folderId.value > 0 && BX.BelvebToast) {
+                        BX.BelvebToast.show('error', renameMessage('failed'));
+                    }
+                }
+                    return;
+                }
+                folder.name = data.name;
+                closeRename();
+            }, function (response) {
+                renaming.value = false;
+                if (editingId.value !== id) {
+                    return;
+                }
+                var code = response && response.errors && response.errors[0] && response.errors[0].code;
+                renameError.value = code === 'blank' || code === 'duplicate' ? code : 'failed';
+                if (folderId.value > 0 && BX.BelvebToast) {
+                    BX.BelvebToast.show('error', renameMessage(renameError.value));
+                }
+            });
+        }
+
+        function iconMask(url) {
+            var image = 'url("' + url + '")';
+
+            return {
+                WebkitMaskImage: image,
+                maskImage: image,
+            };
+        }
+
         function addFolder() {
             if (creating.value || payload.error) {
                 return;
@@ -625,6 +787,16 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             pick: pick,
             onPick: onPick,
             addFolder: addFolder,
+            editingId: editingId,
+            draft: draft,
+            renameError: renameError,
+            renaming: renaming,
+            bindNameInput: bindNameInput,
+            beginRename: beginRename,
+            cancelRename: cancelRename,
+            saveRename: saveRename,
+            renameMessage: renameMessage,
+            iconMask: iconMask,
             remove: remove,
             cancelRemove: cancelRemove,
             confirmRemove: confirmRemove,
@@ -636,6 +808,9 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             downloadText: BX.message('BELVEB_DOC_DOWNLOAD') || '',
             deleteText: BX.message('BELVEB_DOC_DELETE') || '',
             payloadOpen: BX.message('BELVEB_DOC_OPEN_FOLDER') || '',
+            renameText: BX.message('BELVEB_DOC_FOLDER_RENAME') || '',
+            saveText: BX.message('BELVEB_DOC_FOLDER_SAVE') || '',
+            cancelText: BX.message('BELVEB_DOC_CANCEL') || '',
             emptyTitle: BX.message('BELVEB_DOC_EMPTY_TITLE') || '',
             emptyText: BX.message('BELVEB_DOC_EMPTY_TEXT') || '',
             emptyRootTitle: BX.message('BELVEB_DOC_EMPTY_ROOT_TITLE') || '',

@@ -67,6 +67,29 @@ class DocFavoritesComponent extends CBitrixComponent implements Controllerable, 
     }
 
     /**
+     * @return array{id: int, name: string}|null
+     */
+    public function renameFolderAction(): ?array
+    {
+        $id = $this->recordId();
+        $raw = $this->request['name'] ?? null;
+        if ($id === null || !is_string($raw)) {
+            $this->fail('invalid');
+
+            return null;
+        }
+
+        $result = LibraryService::renameFolder(LibraryService::userId(), $id, $raw);
+        if (isset($result['error'])) {
+            $this->fail((string) $result['error']);
+
+            return null;
+        }
+
+        return $result;
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function uploadAction(): ?array
@@ -210,6 +233,8 @@ class DocFavoritesComponent extends CBitrixComponent implements Controllerable, 
     {
         $key = match ($code) {
             'type', 'size', 'empty', 'missing', 'unavailable', 'file' => 'BELVEB_DOC_ERROR_' . strtoupper($code),
+            'blank' => 'BELVEB_DOC_FOLDER_EMPTY',
+            'duplicate' => 'BELVEB_DOC_FOLDER_DUPLICATE',
             default => 'BELVEB_DOC_ERROR',
         };
         $message = Loc::getMessage($key);
