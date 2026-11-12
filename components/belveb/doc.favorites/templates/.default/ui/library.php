@@ -5,27 +5,26 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="doc-favorites">
-<section class="flex w-full flex-col gap-[40px]" aria-labelledby="doc-favorites-title">
+<section class="doc-favorites flex w-full flex-col gap-[40px]" aria-labelledby="doc-favorites-title">
     <div class="flex flex-col gap-[30px]">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-center gap-[10px]">
-                <h2 id="doc-favorites-title" class="text-[30px] font-bold leading-[28px] tracking-[-0.8px] text-foreground"><?= GetMessage('BELVEB_DOC_TITLE') ?></h2>
-                <div ref="hintRoot" class="relative">
-                    <button type="button" class="inline-flex size-[25px] shrink-0 cursor-pointer items-center justify-center" :aria-expanded="hintOpen ? 'true' : 'false'" aria-controls="doc-favorites-hint" aria-label="<?= GetMessage('BELVEB_DOC_INFO') ?>" @click.stop="hintOpen = !hintOpen">
-                        <img :src="payload.assets.info" width="25" height="25" alt="">
+            <div class="flex items-start gap-[10px]">
+                <h2 id="doc-favorites-title" class="doc-favorites-title text-[30px] font-bold leading-[28px] tracking-[-0.8px] text-foreground"><?= GetMessage('BELVEB_DOC_TITLE') ?></h2>
+                <div ref="hintRoot" class="doc-info relative">
+                    <button type="button" :aria-expanded="hintOpen ? 'true' : 'false'" aria-controls="doc-favorites-hint" aria-label="<?= GetMessage('BELVEB_DOC_INFO') ?>" @click.stop="hintOpen = !hintOpen">
+                        <img :src="payload.assets.info" alt="">
                     </button>
-                    <div v-if="hintOpen" id="doc-favorites-hint" class="doc-hint rounded-[10px] bg-[#e7e7f0] px-[19px] py-2 text-[13px] leading-[15px] text-foreground" role="note">
+                    <div v-if="hintOpen" id="doc-favorites-hint" class="doc-hint" role="note">
                         <p><?= GetMessage('BELVEB_DOC_HINT_BEFORE') ?><span class="font-bold"><?= GetMessage('BELVEB_DOC_HINT_ALL') ?></span><?= GetMessage('BELVEB_DOC_HINT_AFTER') ?></p>
-                        <span class="doc-hint-arrow" aria-hidden="true"></span>
                     </div>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-[15px]">
-                <button type="button" class="btn h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" @click="pick">
+                <button type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" @click="pick">
                     <img :src="payload.assets.addDocument" width="25" height="25" alt="">
                     <?= GetMessage('BELVEB_DOC_ADD') ?>
                 </button>
-                <button type="button" class="btn h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] text-[20px] leading-[18px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
+                <button type="button" class="btn doc-add-folder h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] text-[20px] leading-[18px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
                     <img :src="payload.assets.addFolder" width="25" height="25" alt="">
                     <?= GetMessage('BELVEB_DOC_ADD_FOLDER') ?>
                 </button>
