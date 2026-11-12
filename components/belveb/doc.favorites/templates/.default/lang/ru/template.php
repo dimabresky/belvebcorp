@@ -16,6 +16,7 @@ $MESS['BELVEB_DOC_EMPTY_ROOT_TEXT'] = 'Прикрепите необходимы
 $MESS['BELVEB_DOC_DROP'] = 'Перетащите файлы сюда или нажмите «Добавить документ»';
 $MESS['BELVEB_DOC_DROP_HINT'] = 'PDF, DOCX, XLSX — не более 50 МБ';
 $MESS['BELVEB_DOC_UPLOADING'] = 'Добавление документа';
+$MESS['BELVEB_DOC_UPLOADED'] = 'Документ добавлен';
 $MESS['BELVEB_DOC_DOWNLOAD'] = 'Скачать';
 $MESS['BELVEB_DOC_DELETE'] = 'Удалить';
 $MESS['BELVEB_DOC_DELETE_CONFIRM'] = 'Удалить документ?';

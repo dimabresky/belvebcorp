@@ -413,10 +413,14 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             pumping = true;
             var job = queue.shift();
             send(job.file, job.item, job.folder).then(function (result) {
-                dropUpload(job.item.id);
                 if (result && result.id) {
+                    job.item.progress = 100;
                     files.value.unshift(result);
+                    if (BX.BelvebToast) {
+                        BX.BelvebToast.show('success', BX.message('BELVEB_DOC_UPLOADED') || '');
+                    }
                 } else {
+                    dropUpload(job.item.id);
                     fail(result && result.error);
                 }
                 pumping = false;
