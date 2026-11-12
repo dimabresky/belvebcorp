@@ -20,7 +20,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-[15px]">
-                <button type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" @click="pick">
+                <button type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" :aria-expanded="showZone ? 'true' : 'false'" @click="openUpload">
                     <img :src="payload.assets.addDocument" width="25" height="25" alt="">
                     <?= GetMessage('BELVEB_DOC_ADD') ?>
                 </button>
@@ -138,6 +138,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         var isOverDropZone = Vue.ref(false);
         var hintOpen = Vue.ref(false);
         var hintRoot = Vue.ref(null);
+        var uploadOpen = Vue.ref(false);
         var seq = 0;
         var queue = [];
         var pumping = false;
@@ -171,6 +172,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             if (folderId.value === id) {
                 return;
             }
+            uploadOpen.value = false;
             folderId.value = id;
             var url = new URL(window.location.href);
             if (id > 0) {
@@ -182,6 +184,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         }
 
         function onPop() {
+            uploadOpen.value = false;
             folderId.value = folderFromLocation();
         }
 
@@ -225,7 +228,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             }) || null;
         });
         var showZone = Vue.computed(function () {
-            return !payload.error && visibleFiles.value.length === 0;
+            return !payload.error && (uploadOpen.value || visibleFiles.value.length === 0);
         });
 
         function message(code) {
@@ -433,6 +436,10 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             });
         }
 
+        function openUpload() {
+            uploadOpen.value = true;
+        }
+
         function pick() {
             if (fileInput.value) {
                 fileInput.value.click();
@@ -509,6 +516,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             current: current,
             showZone: showZone,
             openFolder: openFolder,
+            openUpload: openUpload,
             pick: pick,
             onPick: onPick,
             addFolder: addFolder,
