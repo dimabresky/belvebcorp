@@ -26,6 +26,10 @@ $payload = [
     'folder' => $arResult['FOLDER'],
     'error' => $arResult['ERROR'],
     'maxBytes' => LibraryService::MAX_BYTES,
+    'component' => $arResult['COMPONENT'],
+    'signedParameters' => $arResult['SIGNED_PARAMETERS'],
+    'uploadUrl' => $arResult['UPLOAD_URL'],
+    'downloadUrl' => $arResult['DOWNLOAD_URL'],
     'bundle' => SITE_TEMPLATE_PATH . '/js/docs/library.js',
     'assets' => [
         'info' => $images . 'info.svg',
@@ -41,11 +45,6 @@ $payload = [
         'crumb' => $images . 'crumb.svg',
         'upload' => $images . 'upload.svg',
         'all' => $images . 'all-documents.svg',
-    ],
-    'urls' => [
-        'folder' => '/local/ajax/doc_folder.php',
-        'upload' => '/local/ajax/doc_upload.php',
-        'delete' => '/local/ajax/doc_file_delete.php',
     ],
 ];
 

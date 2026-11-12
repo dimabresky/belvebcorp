@@ -291,7 +291,7 @@ final class LibraryService
 
     /**
      * @param array<string, mixed> $row
-     * @return array{id: int, name: string, ext: string, label: string, color: string, folderId: int, href: string}|null
+     * @return array{id: int, name: string, ext: string, label: string, color: string, folderId: int}|null
      */
     private static function view(array $row): ?array
     {
@@ -311,7 +311,6 @@ final class LibraryService
             'label' => $badge[0],
             'color' => $badge[1],
             'folderId' => (int) ($row['UF_FOLDER_ID'] ?? 0),
-            'href' => '/local/ajax/doc_download.php?id=' . $id,
         ];
     }
 

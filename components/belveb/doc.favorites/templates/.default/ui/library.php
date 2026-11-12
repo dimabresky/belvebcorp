@@ -68,9 +68,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <span class="min-w-0">
                     <span class="block break-words text-[20px] font-medium leading-[22px] text-[#252525]">{{ file.name }}</span>
                     <span class="mt-[5px] flex items-center gap-[9px]">
-                        <a class="inline-flex size-[25px]" :href="file.href" :aria-label="downloadText + ' ' + file.name">
+                        <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="downloadText + ' ' + file.name" @click="download(file)">
                             <span class="size-[25px]" :style="mask(payload.assets.download, '#acacac')"></span>
-                        </a>
+                        </button>
                         <img :src="payload.assets.star" width="25" height="25" alt="" aria-hidden="true">
                         <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="deleteText + ' ' + file.name" @click="remove(file)">
                             <span class="size-[25px]" :style="mask(payload.assets.trash, '#e24f72')"></span>
@@ -245,10 +245,42 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             return BX.message(key) || '';
         }
 
-        function fail(code) {
-            if (BX.BelvebToast) {
-                BX.BelvebToast.show('error', message(code));
+        function fail(error) {
+            var text = '';
+            if (error && error.errors && error.errors[0]) {
+                text = error.errors[0].message || message(error.errors[0].code);
+            } else if (typeof error === 'string') {
+                text = message(error);
             }
+            if (!text) {
+                text = message('');
+            }
+            if (BX.BelvebToast) {
+                BX.BelvebToast.show('error', text);
+            }
+        }
+
+        function run(name, data) {
+            return BX.ajax.runComponentAction(payload.component, name, {
+                mode: 'class',
+                signedParameters: payload.signedParameters || '',
+                data: data || {},
+            }).then(function (response) {
+                return response;
+            }, function (response) {
+                fail(response);
+                return null;
+            });
+        }
+
+        function withSession(url, extra) {
+            var target = new URL(url, window.location.origin);
+            Object.keys(extra || {}).forEach(function (key) {
+                target.searchParams.set(key, String(extra[key]));
+            });
+            target.searchParams.set('sessid', BX.bitrix_sessid());
+
+            return target.pathname + target.search;
         }
 
         function extensionOf(name) {
@@ -289,38 +321,16 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             return text + unit;
         }
 
-        function post(url, fields) {
-            var body = new URLSearchParams();
-            Object.keys(fields).forEach(function (key) {
-                body.set(key, String(fields[key]));
-            });
-
-            return fetch(url, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
-                body: body,
-                credentials: 'same-origin',
-            }).then(function (response) {
-                return response.json().then(function (data) {
-                    data = data && typeof data === 'object' ? data : {};
-                    data.ok = response.ok;
-
-                    return data;
-                }, function () {
-                    return {ok: false, error: 'failed'};
-                });
-            }, function () {
-                return {ok: false, error: 'failed'};
-            });
-        }
-
         function send(file, item, folder) {
+            // shortcut: runComponentAction does not report upload progress, post this same action over XHR until it does
             return new Promise(function (resolve) {
                 var data = new FormData();
+                data.append('sessid', BX.bitrix_sessid());
+                data.append('signedParameters', payload.signedParameters || '');
                 data.append('folder', String(folder));
                 data.append('file', file);
                 var xhr = new XMLHttpRequest();
-                xhr.open('POST', payload.urls.upload);
+                xhr.open('POST', withSession(payload.uploadUrl));
                 xhr.withCredentials = true;
                 xhr.upload.onprogress = function (event) {
                     if (!event.lengthComputable || event.total <= 0) {
@@ -335,14 +345,14 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
                     } catch (error) {
                         body = {};
                     }
-                    if (xhr.status >= 200 && xhr.status < 300 && body && body.id) {
-                        resolve(body);
+                    if (body.status === 'success' && body.data && body.data.id) {
+                        resolve(body.data);
                         return;
                     }
-                    resolve({error: (body && body.error) || 'failed'});
+                    resolve({error: body});
                 };
                 xhr.onerror = function () {
-                    resolve({error: 'failed'});
+                    resolve({error: {}});
                 };
                 xhr.send(data);
             });
@@ -445,10 +455,10 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
                 return;
             }
             creating.value = true;
-            post(payload.urls.folder, {}).then(function (data) {
+            run('addFolder').then(function (response) {
                 creating.value = false;
-                if (!data.ok || !data.id) {
-                    fail(data.error);
+                var data = response && response.data;
+                if (!data || !data.id) {
                     return;
                 }
                 folders.value.unshift({id: data.id, name: data.name});
@@ -460,15 +470,18 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             if (!window.confirm(BX.message('BELVEB_DOC_DELETE_CONFIRM') || '')) {
                 return;
             }
-            post(payload.urls.delete, {id: file.id}).then(function (data) {
-                if (!data.ok) {
-                    fail(data.error);
+            run('delete', {id: file.id}).then(function (response) {
+                if (!response || !response.data || response.data.id !== file.id) {
                     return;
                 }
                 files.value = files.value.filter(function (item) {
                     return item.id !== file.id;
                 });
             });
+        }
+
+        function download(file) {
+            window.location.assign(withSession(payload.downloadUrl, {id: file.id}));
         }
 
         function mask(url, color) {
@@ -505,6 +518,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             onPick: onPick,
             addFolder: addFolder,
             remove: remove,
+            download: download,
             mask: mask,
             message: message,
             downloadText: BX.message('BELVEB_DOC_DOWNLOAD') || '',
