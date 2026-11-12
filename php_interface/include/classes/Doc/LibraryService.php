@@ -126,6 +126,67 @@ final class LibraryService
     }
 
     /**
+     * @return array{id: int, name: string}|array{error: string}
+     */
+    public static function renameFolder(int $userId, int $folderId, string $raw): array
+    {
+        if ($userId <= 0 || $folderId <= 0) {
+            return ['error' => 'forbidden'];
+        }
+
+        $name = preg_replace('/[\x00-\x1F\x7F]/u', '', $raw) ?? '';
+        $name = trim($name);
+        if ($name === '') {
+            return ['error' => 'blank'];
+        }
+        if (mb_strlen($name, 'UTF-8') > 255) {
+            return ['error' => 'failed'];
+        }
+
+        // shortcut: two saves can both pass this scan, add a unique key on user+name only after existing duplicate names are gone
+        try {
+            $rows = FolderTable::getList([
+                'filter' => ['=UF_USER_ID' => $userId],
+                'select' => ['ID', 'UF_NAME'],
+            ]);
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+
+        $owns = false;
+        $taken = false;
+        $needle = mb_strtolower($name, 'UTF-8');
+        while ($row = $rows->fetch()) {
+            $rowId = (int) $row['ID'];
+            if ($rowId === $folderId) {
+                $owns = true;
+                continue;
+            }
+            $other = mb_strtolower(trim((string) ($row['UF_NAME'] ?? '')), 'UTF-8');
+            if ($other === $needle) {
+                $taken = true;
+            }
+        }
+        if (!$owns) {
+            return ['error' => 'missing'];
+        }
+        if ($taken) {
+            return ['error' => 'duplicate'];
+        }
+
+        try {
+            $updated = FolderTable::update($folderId, ['UF_NAME' => $name]);
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+        if (!$updated->isSuccess()) {
+            return ['error' => 'failed'];
+        }
+
+        return ['id' => $folderId, 'name' => $name];
+    }
+
+    /**
      * @param array<string, mixed> $file A single entry from the request files
      * @return array<string, mixed>|array{error: string}
      */
