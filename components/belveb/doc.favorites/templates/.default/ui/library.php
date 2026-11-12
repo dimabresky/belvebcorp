@@ -51,8 +51,26 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <p class="text-[20px] font-medium leading-[22px] text-heading">{{ current.name }}</p>
         </div>
         <div v-if="!showZone && !current && folders.length" class="flex flex-wrap gap-[30px]">
-            <button v-for="folder in folders" :key="folder.id" type="button" class="doc-folder flex cursor-pointer flex-col items-center gap-[15px] bg-transparent" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
-                <img :src="payload.assets.folder" width="150" height="134" alt="">
+            <button v-for="folder in folders" :key="folder.id" type="button" class="doc-folder flex cursor-pointer flex-col items-center gap-[15px] bg-transparent" :class="{ 'is-filled': filled(folder) }" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
+                <span class="doc-folder-art" aria-hidden="true">
+                    <img v-if="!filled(folder)" class="doc-folder-empty" :src="payload.assets.folder" width="150" height="134" alt="">
+                    <template v-else>
+                        <img class="doc-folder-back" :src="payload.assets.folderBack" alt="">
+                        <span class="doc-folder-sheet doc-folder-sheet-xls">
+                            <span class="doc-folder-sheet-file">
+                                <img :src="payload.assets.file" alt="">
+                                <span class="doc-folder-sheet-badge">xls</span>
+                            </span>
+                        </span>
+                        <span class="doc-folder-sheet doc-folder-sheet-doc">
+                            <span class="doc-folder-sheet-file">
+                                <img :src="payload.assets.file" alt="">
+                                <span class="doc-folder-sheet-badge">doc</span>
+                            </span>
+                        </span>
+                        <img class="doc-folder-front" :src="payload.assets.folderFront" width="150" height="101" alt="">
+                    </template>
+                </span>
                 <span class="text-center text-[18px] font-medium leading-[18px] text-heading">{{ folder.name }}</span>
             </button>
         </div>
@@ -154,6 +172,12 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         function knownFolder(id) {
             return folders.value.some(function (folder) {
                 return folder.id === id;
+            });
+        }
+
+        function filled(folder) {
+            return files.value.some(function (file) {
+                return file.folderId === folder.id;
             });
         }
 
@@ -538,6 +562,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             shown: shown,
             current: current,
             showZone: showZone,
+            filled: filled,
             openFolder: openFolder,
             openUpload: openUpload,
             closeUpload: closeUpload,
