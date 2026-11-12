@@ -20,7 +20,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-[15px]">
-                <button type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" :aria-expanded="showZone ? 'true' : 'false'" @click="openUpload">
+                <button v-if="!showZone" type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" @click="openUpload">
                     <img :src="payload.assets.addDocument" width="25" height="25" alt="">
                     <?= GetMessage('BELVEB_DOC_ADD') ?>
                 </button>
