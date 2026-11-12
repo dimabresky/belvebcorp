@@ -24,7 +24,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <img :src="payload.assets.addDocument" width="25" height="25" alt="">
                     <?= GetMessage('BELVEB_DOC_ADD') ?>
                 </button>
-                <button type="button" class="btn doc-add-folder h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] text-[20px] leading-[18px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
+                <button v-if="!current" type="button" class="btn doc-add-folder h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] text-[20px] leading-[18px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
                     <img :src="payload.assets.addFolder" width="25" height="25" alt="">
                     <?= GetMessage('BELVEB_DOC_ADD_FOLDER') ?>
                 </button>
