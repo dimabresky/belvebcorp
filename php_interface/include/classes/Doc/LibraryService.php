@@ -402,8 +402,13 @@ final class LibraryService
             return 'forbidden';
         }
 
+        $connection = Application::getConnection();
+        $connection->startTransaction();
+        $files = [];
         try {
             if (!self::ownsFolder($userId, $folderId)) {
+                $connection->rollbackTransaction();
+
                 return 'missing';
             }
             $rows = FileTable::getList([
@@ -411,21 +416,45 @@ final class LibraryService
                     '=UF_USER_ID' => $userId,
                     '=UF_FOLDER_ID' => $folderId,
                 ],
-                'select' => ['ID'],
+                'select' => ['ID', 'UF_SOURCE', 'UF_FILE_ID'],
             ]);
             while ($row = $rows->fetch()) {
-                $result = self::deleteFile($userId, (int) $row['ID']);
-                if ($result !== 'deleted' && $result !== 'missing') {
-                    return $result;
+                $files[] = $row;
+            }
+            foreach ($files as $row) {
+                $deleted = FileTable::delete((int) $row['ID']);
+                if (!$deleted->isSuccess()) {
+                    $connection->rollbackTransaction();
+
+                    return 'failed';
                 }
             }
             $deleted = FolderTable::delete($folderId);
+            if (!$deleted->isSuccess()) {
+                $connection->rollbackTransaction();
+
+                return 'failed';
+            }
+            $connection->commitTransaction();
         } catch (\Throwable) {
+            try {
+                $connection->rollbackTransaction();
+            } catch (\Throwable) {
+                // The connection is already dead, and the rows were not committed.
+            }
+
             return 'unavailable';
         }
 
-        if (!$deleted->isSuccess()) {
-            return 'failed';
+        // Disk files follow the commit, so a rollback does not keep rows for missing files.
+        foreach ($files as $row) {
+            if ((string) ($row['UF_SOURCE'] ?? '') !== self::SOURCE_UPLOAD) {
+                continue;
+            }
+            $fileId = (int) ($row['UF_FILE_ID'] ?? 0);
+            if ($fileId > 0) {
+                \CFile::Delete($fileId);
+            }
         }
 
         return 'deleted';

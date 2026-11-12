@@ -277,7 +277,7 @@ class DocFavoritesComponent extends CBitrixComponent implements Controllerable, 
     private function fail(string $code): void
     {
         $key = match ($code) {
-            'type', 'size', 'empty', 'missing', 'unavailable', 'file' => 'BELVEB_DOC_ERROR_' . strtoupper($code),
+            'type', 'size', 'empty', 'missing', 'unavailable', 'file', 'forbidden' => 'BELVEB_DOC_ERROR_' . strtoupper($code),
             'blank' => 'BELVEB_DOC_FOLDER_EMPTY',
             'duplicate' => 'BELVEB_DOC_FOLDER_DUPLICATE',
             default => 'BELVEB_DOC_ERROR',
