@@ -225,11 +225,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             }) || null;
         });
         var showZone = Vue.computed(function () {
-            if (payload.error || visibleFiles.value.length > 0) {
-                return false;
-            }
-
-            return folderId.value > 0 || folders.value.length === 0;
+            return !payload.error && visibleFiles.value.length === 0;
         });
 
         function message(code) {
