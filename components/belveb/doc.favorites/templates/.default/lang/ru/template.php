@@ -20,6 +20,7 @@ $MESS['BELVEB_DOC_UPLOADED'] = 'Документ добавлен';
 $MESS['BELVEB_DOC_DOWNLOAD'] = 'Скачать';
 $MESS['BELVEB_DOC_DELETE'] = 'Удалить';
 $MESS['BELVEB_DOC_DELETE_CONFIRM'] = 'Удалить документ?';
+$MESS['BELVEB_DOC_CANCEL'] = 'Отмена';
 $MESS['BELVEB_DOC_OPEN_FOLDER'] = 'Открыть папку';
 $MESS['BELVEB_DOC_ERROR'] = 'Не удалось выполнить действие.';
 $MESS['BELVEB_DOC_ERROR_TYPE'] = 'Можно загрузить только PDF, DOCX и XLSX.';

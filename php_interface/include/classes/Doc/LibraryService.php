@@ -2,6 +2,8 @@
 
 namespace Belveb\Doc;
 
+use Bitrix\Main\Application;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\DateTime;
 
@@ -39,6 +41,7 @@ final class LibraryService
         }
 
         try {
+            self::forgetUploadFavorites();
             $folders = [];
             $folderRows = FolderTable::getList([
                 'filter' => ['=UF_USER_ID' => $userId],
@@ -55,7 +58,7 @@ final class LibraryService
             $files = [];
             $fileRows = FileTable::getList([
                 'filter' => ['=UF_USER_ID' => $userId],
-                'select' => ['ID', 'UF_NAME', 'UF_FOLDER_ID'],
+                'select' => ['ID', 'UF_NAME', 'UF_FOLDER_ID', 'UF_FAVORITE'],
                 'order' => ['UF_DATE' => 'DESC', 'ID' => 'DESC'],
             ]);
             while ($row = $fileRows->fetch()) {
@@ -71,6 +74,23 @@ final class LibraryService
         }
 
         return ['folders' => $folders, 'files' => $files, 'error' => ''];
+    }
+
+    /**
+     * Uploads saved before the star followed UF_FAVORITE were stored as favorites.
+     * One pass clears those flags. A later real favorite is left alone.
+     */
+    private static function forgetUploadFavorites(): void
+    {
+        $option = 'belveb_doc_upload_favorite_cleared';
+        if (Option::get('main', $option, 'N') === 'Y') {
+            return;
+        }
+
+        Application::getConnection()->queryExecute(
+            "UPDATE belveb_doc_file SET UF_FAVORITE = 0 WHERE UF_SOURCE = 'upload' AND UF_FAVORITE <> 0"
+        );
+        Option::set('main', $option, 'Y');
     }
 
     /**
@@ -171,7 +191,7 @@ final class LibraryService
                 'UF_NAME' => $name,
                 'UF_SOURCE' => self::SOURCE_UPLOAD,
                 'UF_FILE_ID' => $fileId,
-                'UF_FAVORITE' => 1,
+                'UF_FAVORITE' => 0,
                 'UF_SORT' => 100,
                 'UF_DATE' => new DateTime(),
             ]);
@@ -191,6 +211,7 @@ final class LibraryService
             'ID' => (int) $added->getId(),
             'UF_NAME' => $name,
             'UF_FOLDER_ID' => $folderId,
+            'UF_FAVORITE' => 0,
         ]);
 
         return $view ?? ['error' => 'failed'];
@@ -291,7 +312,7 @@ final class LibraryService
 
     /**
      * @param array<string, mixed> $row
-     * @return array{id: int, name: string, ext: string, label: string, color: string, folderId: int}|null
+     * @return array{id: int, name: string, ext: string, label: string, color: string, folderId: int, favorite: bool}|null
      */
     private static function view(array $row): ?array
     {
@@ -311,6 +332,7 @@ final class LibraryService
             'label' => $badge[0],
             'color' => $badge[1],
             'folderId' => (int) ($row['UF_FOLDER_ID'] ?? 0),
+            'favorite' => (int) ($row['UF_FAVORITE'] ?? 0) === 1,
         ];
     }
 

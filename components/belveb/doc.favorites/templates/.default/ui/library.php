@@ -88,7 +88,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="downloadText + ' ' + file.name" @click="download(file)">
                             <span class="size-[25px]" :style="mask(payload.assets.download, '#acacac')"></span>
                         </button>
-                        <img :src="payload.assets.star" width="25" height="25" alt="" aria-hidden="true">
+                        <img v-if="file.favorite" :src="payload.assets.star" width="25" height="25" alt="" aria-hidden="true">
                         <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="deleteText + ' ' + file.name" @click="remove(file)">
                             <span class="size-[25px]" :style="mask(payload.assets.trash, '#e24f72')"></span>
                         </button>
@@ -139,6 +139,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <img :src="payload.assets.all" width="25" height="25" alt="">
         <?= GetMessage('BELVEB_DOC_ALL') ?>
     </button>
+    <ui-modal v-if="payload.modal && pendingDelete" panel-class="w-full max-w-[448px]" labelled-by="doc-delete-title" initial-focus="#doc-delete-cancel" @close="cancelRemove">
+        <div class="w-full rounded-[16px] bg-white px-6 py-8">
+            <h2 id="doc-delete-title" class="text-[20px] font-medium leading-[28px] text-foreground"><?= GetMessage('BELVEB_DOC_DELETE_CONFIRM') ?></h2>
+            <p class="mt-2 break-words text-[16px] leading-[22px] text-muted">{{ pendingDelete.name }}</p>
+            <div class="mt-6 flex gap-3">
+                <button type="button" id="doc-delete-cancel" class="h-12 flex-1 cursor-pointer rounded-[8px] border border-border bg-white text-[16px] font-medium leading-[22px] text-foreground" @click="cancelRemove"><?= GetMessage('BELVEB_DOC_CANCEL') ?></button>
+                <button type="button" class="h-12 flex-1 cursor-pointer rounded-[8px] bg-primary text-[16px] font-medium leading-[22px] text-white disabled:opacity-40" :disabled="deleting" @click="confirmRemove"><?= GetMessage('BELVEB_DOC_DELETE') ?></button>
+            </div>
+        </div>
+    </ui-modal>
 </section>
 </template>
 <script>
@@ -160,6 +170,8 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         var hintOpen = Vue.ref(false);
         var hintRoot = Vue.ref(null);
         var uploadOpen = Vue.ref(false);
+        var pendingDelete = Vue.ref(null);
+        var deleting = Vue.ref(false);
         var seq = 0;
         var queue = [];
         var pumping = false;
@@ -529,13 +541,37 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         }
 
         function remove(file) {
-            if (!window.confirm(BX.message('BELVEB_DOC_DELETE_CONFIRM') || '')) {
+            if (deleting.value) {
                 return;
             }
+            if (!payload.modal && !window.confirm(BX.message('BELVEB_DOC_DELETE_CONFIRM') || '')) {
+                return;
+            }
+            pendingDelete.value = file;
+            if (!payload.modal) {
+                confirmRemove();
+            }
+        }
+
+        function cancelRemove() {
+            if (deleting.value) {
+                return;
+            }
+            pendingDelete.value = null;
+        }
+
+        function confirmRemove() {
+            var file = pendingDelete.value;
+            if (!file || deleting.value) {
+                return;
+            }
+            deleting.value = true;
             run('delete', {id: file.id}).then(function (response) {
+                deleting.value = false;
                 if (!response || !response.data || response.data.id !== file.id) {
                     return;
                 }
+                pendingDelete.value = null;
                 files.value = files.value.filter(function (item) {
                     return item.id !== file.id;
                 });
@@ -586,6 +622,10 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             onPick: onPick,
             addFolder: addFolder,
             remove: remove,
+            cancelRemove: cancelRemove,
+            confirmRemove: confirmRemove,
+            pendingDelete: pendingDelete,
+            deleting: deleting,
             download: download,
             mask: mask,
             message: message,
