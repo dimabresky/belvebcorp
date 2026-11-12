@@ -32,8 +32,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </div>
         <input ref="fileInput" class="hidden" type="file" accept=".pdf,.docx,.xlsx,application/pdf" multiple @change="onPick">
         <p v-if="payload.error" class="text-[15px] text-[#e25b5b]">{{ message(payload.error) }}</p>
-        <div v-if="current && !showZone" class="flex flex-wrap items-center gap-[30px]">
-            <button type="button" class="inline-flex h-[34px] cursor-pointer items-center gap-[5px] rounded-full bg-tint px-[13px] text-[15px] leading-[22.5px] text-heading" @click="openFolder(0)">
+        <div v-if="current" class="flex flex-wrap items-center gap-[30px]">
+            <button type="button" class="inline-flex h-[34px] cursor-pointer items-center gap-[5px] rounded-full bg-tint px-[13px] text-[15px] leading-[22.5px] text-heading" @click="showZone ? closeUpload() : openFolder(0)">
                 <img :src="payload.assets.back" width="16" height="16" alt="">
                 <?= GetMessage('BELVEB_DOC_BACK') ?>
             </button>
@@ -96,11 +96,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </span>
             </article>
         </div>
-        <div v-if="showZone" class="flex w-full max-w-[760px] flex-col items-center gap-[25px]">
-            <button type="button" class="inline-flex h-[34px] cursor-pointer items-center gap-[5px] self-start rounded-full bg-tint px-[13px] text-[15px] leading-[22.5px] text-heading" @click="closeUpload">
-                <img :src="payload.assets.back" width="16" height="16" alt="">
-                <?= GetMessage('BELVEB_DOC_BACK') ?>
-            </button>
+        <button v-if="showZone && !current && (folders.length || visibleFiles.length)" type="button" class="inline-flex h-[34px] cursor-pointer items-center gap-[5px] self-start rounded-full bg-tint px-[13px] text-[15px] leading-[22.5px] text-heading" @click="closeUpload">
+            <img :src="payload.assets.back" width="16" height="16" alt="">
+            <?= GetMessage('BELVEB_DOC_BACK') ?>
+        </button>
+        <div v-if="showZone" class="doc-upload doc-upload-form flex w-full max-w-[760px] flex-col items-center gap-[25px]">
             <div v-if="!visibleFiles.length" class="text-center">
                 <p class="text-[30px] font-medium leading-[32px] text-heading">{{ current ? emptyTitle : emptyRootTitle }}</p>
                 <p class="mt-[10px] text-[20px] leading-[22px] text-muted">{{ current ? emptyText : emptyRootText }}</p>
@@ -112,11 +112,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <p class="text-[18px] font-medium leading-[22px] text-heading"><?= GetMessage('BELVEB_DOC_DROP') ?></p>
                         <p class="mt-1 text-[15px] leading-[18px] text-muted"><?= GetMessage('BELVEB_DOC_DROP_HINT') ?></p>
                     </div>
-                    <button type="button" class="btn h-[45px] shrink-0 rounded-sm border border-primary bg-white px-4 text-[18px] font-bold text-primary" @click="pick"><?= GetMessage('BELVEB_DOC_ADD') ?></button>
+                    <button type="button" class="btn doc-pick h-[45px] shrink-0 rounded-sm border border-primary bg-white px-4 text-[18px] font-bold text-primary" @click="pick"><?= GetMessage('BELVEB_DOC_ADD') ?></button>
                 </div>
             </div>
         </div>
-        <div v-if="uploads.length" class="flex w-full max-w-[760px] flex-col gap-[15px]">
+        <div v-if="uploads.length" class="doc-upload flex w-full max-w-[760px] flex-col gap-[15px]">
             <p class="text-[20px] font-medium text-foreground"><?= GetMessage('BELVEB_DOC_UPLOADING') ?></p>
             <div v-for="item in uploads" :key="item.id" class="flex items-center gap-[10px] rounded-[10px] bg-white px-[10px] py-4">
                 <span class="relative shrink-0">
@@ -265,7 +265,14 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             }) || null;
         });
         var showZone = Vue.computed(function () {
-            return !payload.error && uploadOpen.value;
+            if (payload.error) {
+                return false;
+            }
+            if (uploadOpen.value) {
+                return true;
+            }
+
+            return visibleFiles.value.length === 0 && (folderId.value > 0 || folders.value.length === 0);
         });
 
         function message(code) {
@@ -478,6 +485,10 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         }
 
         function closeUpload() {
+            if (current.value && visibleFiles.value.length === 0) {
+                openFolder(0);
+                return;
+            }
             uploadOpen.value = false;
         }
 
