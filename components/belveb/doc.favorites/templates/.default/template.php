@@ -9,10 +9,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\Doc\LibraryService;
 use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
 Extension::load('ui.vue3');
+Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
 
 $phrases = Loc::loadLanguageFile(__FILE__);
 if (is_array($phrases) && $phrases !== []) {
@@ -32,6 +34,7 @@ $payload = [
     'downloadUrl' => $arResult['DOWNLOAD_URL'],
     'pageSize' => $arResult['PAGE_SIZE'],
     'bundle' => SITE_TEMPLATE_PATH . '/js/docs/library.js',
+    'modalJs' => SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js',
     'assets' => [
         'info' => $images . 'info.svg',
         'addDocument' => $images . 'add-document.svg',
@@ -52,6 +55,7 @@ $payload = [
 ];
 
 include __DIR__ . '/ui/library.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/modal.php';
 ?>
 <template id="doc-favorites-root">
     <doc-favorites :payload="payload"></doc-favorites>
@@ -71,12 +75,22 @@ BX.ready(function () {
         Object.keys(bitrixVue.components).forEach(function (name) {
             app.component(name, bitrixVue.getMutableComponent(name));
         });
+        if (BX.BelvebModal) {
+            BX.BelvebModal.install(app);
+        }
         app.mount('#doc-favorites-app');
     };
-    if (BX.BelvebDocs) {
-        start();
+    var loadModal = function () {
+        if (BX.BelvebModal || !payload.modalJs) {
+            start();
+            return;
+        }
+        BX.loadScript(payload.modalJs, start);
+    };
+    if (BX.BelvebDocs && BX.BelvebDocs.useDropZone) {
+        loadModal();
         return;
     }
-    BX.loadScript(payload.bundle, start);
+    BX.loadScript(payload.bundle, loadModal);
 });
 </script>
