@@ -345,6 +345,92 @@
     color: #eb4254;
 }
 
+.doc-file:hover,
+.doc-file:focus-within,
+.doc-file.is-editing {
+    background: var(--color-tint);
+    border-color: var(--color-primary);
+}
+
+.doc-file.is-editing {
+    box-shadow:
+        0 0 2.9px #d4d9f7,
+        0 0 10.2px #d4d9f7,
+        0 0 20.4px #d4d9f7,
+        0 0 34.9px #d4d9f7;
+}
+
+.doc-file-name {
+    min-width: 0;
+}
+
+.doc-file-pencil {
+    display: inline-flex;
+    vertical-align: -3px;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-border-soft);
+    cursor: pointer;
+}
+
+.doc-file-pencil:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.doc-file-pencil .doc-name-icon {
+    width: 14px;
+    height: 14px;
+    background-color: #252525;
+}
+
+.doc-file-edit {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    min-width: 0;
+}
+
+.doc-file-edit-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.doc-file-field {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    min-width: 0;
+}
+
+.doc-file-field input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 22px;
+    color: #252525;
+    caret-color: #6177f3;
+    outline: none;
+}
+
 .doc-hint {
     position: absolute;
     bottom: calc(100% + 7.7px);

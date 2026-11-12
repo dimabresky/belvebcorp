@@ -73,7 +73,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         </template>
                     </span>
                 </button>
-                <div v-if="editingId !== folder.id" class="doc-folder-name">
+                <div v-if="editingKind !== 'folder' || editingId !== folder.id" class="doc-folder-name">
                     <button type="button" class="doc-folder-label" @click="beginRename(folder)">{{ folder.name }}</button>
                     <button type="button" class="doc-name-btn" :aria-label="renameText + ' ' + folder.name" @click="beginRename(folder)">
                         <span class="doc-name-icon" :style="iconMask(payload.assets.pencil)"></span>
@@ -100,15 +100,33 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
         <div v-if="!showZone && visibleFiles.length" class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-            <article v-for="file in listedFiles" :key="file.id" class="flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]">
+            <article v-for="file in listedFiles" :key="file.id" class="doc-file flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]" :class="{ 'is-editing': editingKind === 'file' && editingId === file.id }">
                 <span class="flex size-20 shrink-0 items-center justify-center rounded-[10px] bg-tint">
                     <span class="relative">
                         <img :src="payload.assets.file" width="45" height="60" alt="">
                         <span v-if="file.label" class="absolute top-7 left-0 rounded px-[5px] py-1 text-[10px] font-bold tracking-[-0.2px] text-white uppercase" :style="{backgroundColor: file.color}">{{ file.label }}</span>
                     </span>
                 </span>
-                <span class="min-w-0">
-                    <span class="block break-words text-[20px] font-medium leading-[22px] text-[#252525]">{{ file.name }}</span>
+                <span class="min-w-0 flex-1">
+                    <span v-if="editingKind !== 'file' || editingId !== file.id" class="doc-file-name break-words text-[20px] font-medium leading-[22px] text-[#252525]">{{ file.name }}<button v-if="file.source === 'upload'" type="button" class="doc-file-pencil" :aria-label="renameText + ' ' + file.name" @click="beginFileRename(file)"><span class="doc-name-icon" :style="iconMask(payload.assets.pencil)"></span></button></span>
+                    <div v-else class="doc-file-edit">
+                        <div class="doc-file-edit-row">
+                            <label class="doc-file-field">
+                                <input :ref="bindNameInput" v-model="draft" type="text" :maxlength="fileStemMax(file)" autocomplete="off" :readonly="renaming" :aria-invalid="renameError ? 'true' : 'false'" :aria-label="renameText" :aria-describedby="renameError ? 'doc-file-error-' + file.id : null" @keydown.enter.prevent="saveRename" @keydown.esc="cancelRename">
+                                <span class="doc-folder-line" :class="{ 'is-error': renameError !== '' }"></span>
+                            </label>
+                            <div class="doc-folder-actions">
+                                <button type="button" class="doc-name-btn" :class="{ 'is-busy': renaming }" :disabled="renaming" :aria-label="saveText" @click="saveRename">
+                                    <span v-if="renaming" class="doc-name-spin" aria-hidden="true"></span>
+                                    <span v-else class="doc-name-icon" :style="iconMask(payload.assets.check)"></span>
+                                </button>
+                                <button type="button" class="doc-name-btn" :disabled="renaming" :aria-label="cancelText" @click="cancelRename">
+                                    <span class="doc-name-icon" :style="iconMask(payload.assets.close)"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <p v-if="renameError" :id="'doc-file-error-' + file.id" class="doc-folder-error">{{ renameMessage(renameError) }}</p>
+                    </div>
                     <span class="mt-[5px] flex items-center gap-[9px]">
                         <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="downloadText + ' ' + file.name" @click="download(file)">
                             <span class="size-[25px]" :style="mask(payload.assets.download, '#acacac')"></span>
@@ -197,6 +215,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         var uploadOpen = Vue.ref(false);
         var pendingDelete = Vue.ref(null);
         var deleting = Vue.ref(false);
+        var editingKind = Vue.ref('');
         var editingId = Vue.ref(0);
         var draft = Vue.ref('');
         var renameError = Vue.ref('');
@@ -234,6 +253,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         }
 
         function closeRename() {
+            editingKind.value = '';
             editingId.value = 0;
             draft.value = '';
             renameError.value = '';
@@ -598,8 +618,46 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             if (renaming.value || !folder) {
                 return;
             }
+            editingKind.value = 'folder';
             editingId.value = folder.id;
             draft.value = folder.name;
+            renameError.value = '';
+        }
+
+        function fileSuffix(name) {
+            var value = String(name || '');
+            var dot = value.lastIndexOf('.');
+            if (dot <= 0) {
+                return '';
+            }
+            var ext = value.slice(dot).toLowerCase();
+            if (ext !== '.pdf' && ext !== '.docx' && ext !== '.xlsx') {
+                return '';
+            }
+
+            return value.slice(dot);
+        }
+
+        function fileStem(name) {
+            var suffix = fileSuffix(name);
+            var value = String(name || '');
+
+            return suffix ? value.slice(0, value.length - suffix.length) : value;
+        }
+
+        function fileStemMax(file) {
+            var room = 255 - fileSuffix(file && file.name).length;
+
+            return room > 0 ? room : 1;
+        }
+
+        function beginFileRename(file) {
+            if (renaming.value || !file || file.source !== 'upload') {
+                return;
+            }
+            editingKind.value = 'file';
+            editingId.value = file.id;
+            draft.value = fileStem(file.name);
             renameError.value = '';
         }
 
@@ -621,6 +679,13 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
 
         function saveRename() {
             if (renaming.value || editingId.value <= 0) {
+                return;
+            }
+            if (editingKind.value === 'file') {
+                saveFileRename();
+                return;
+            }
+            if (editingKind.value !== 'folder') {
                 return;
             }
             var id = editingId.value;
@@ -678,6 +743,68 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
                 if (folderId.value > 0 && BX.BelvebToast) {
                     BX.BelvebToast.show('error', renameMessage(renameError.value));
                 }
+            });
+        }
+
+        function saveFileRename() {
+            var id = editingId.value;
+            var file = files.value.find(function (item) {
+                return item.id === id;
+            });
+            if (!file || file.source !== 'upload') {
+                closeRename();
+                return;
+            }
+            var stem = draft.value.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+            var suffix = fileSuffix(file.name);
+            if (suffix && stem.toLowerCase().slice(-suffix.length) === suffix.toLowerCase()) {
+                stem = stem.slice(0, -suffix.length).trim();
+            }
+            if (stem === '' || stem === '.' || stem === '..') {
+                renameError.value = 'blank';
+                return;
+            }
+            var name = stem + suffix;
+            if (name.length > 255) {
+                renameError.value = 'failed';
+                return;
+            }
+            var key = name.toLowerCase();
+            var clash = files.value.some(function (item) {
+                return item.id !== id && item.folderId === file.folderId && String(item.name || '').trim().toLowerCase() === key;
+            });
+            if (clash) {
+                renameError.value = 'duplicate';
+                return;
+            }
+            if (file.name === name) {
+                closeRename();
+                return;
+            }
+            renaming.value = true;
+            renameError.value = '';
+            BX.ajax.runComponentAction(payload.component, 'renameFile', {
+                mode: 'class',
+                signedParameters: payload.signedParameters || '',
+                data: {id: id, name: stem},
+            }).then(function (response) {
+                renaming.value = false;
+                var data = response && response.data;
+                if (!data || Number(data.id) !== id || editingKind.value !== 'file' || editingId.value !== id) {
+                    if (editingKind.value === 'file' && editingId.value === id) {
+                        renameError.value = 'failed';
+                    }
+                    return;
+                }
+                file.name = data.name;
+                closeRename();
+            }, function (response) {
+                renaming.value = false;
+                if (editingKind.value !== 'file' || editingId.value !== id) {
+                    return;
+                }
+                var code = response && response.errors && response.errors[0] && response.errors[0].code;
+                renameError.value = code === 'blank' || code === 'duplicate' ? code : 'failed';
             });
         }
 
@@ -787,12 +914,15 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             pick: pick,
             onPick: onPick,
             addFolder: addFolder,
+            editingKind: editingKind,
             editingId: editingId,
             draft: draft,
             renameError: renameError,
             renaming: renaming,
             bindNameInput: bindNameInput,
             beginRename: beginRename,
+            beginFileRename: beginFileRename,
+            fileStemMax: fileStemMax,
             cancelRename: cancelRename,
             saveRename: saveRename,
             renameMessage: renameMessage,
