@@ -113,77 +113,8 @@ $icon = static function (string $file): string {
     </div>
 </ui-modal>
 </template>
+<?php include __DIR__ . '/format.php'; ?>
 <script>
-function bookingMinutes(from, to) {
-    function total(value) {
-        var bits = String(value || '').split(':');
-        return Number(bits[0]) * 60 + Number(bits[1] || 0);
-    }
-    return total(to) - total(from);
-}
-
-function bookingHhmm(total) {
-    var hour = Math.floor(total / 60);
-    var minute = total % 60;
-    return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
-}
-
-function bookingDuration(from, to) {
-    var minutes = bookingMinutes(from, to);
-    if (minutes <= 0) {
-        return '';
-    }
-    var hours = Math.floor(minutes / 60);
-    var rest = minutes % 60;
-    var hourWord = BX.message('BELVEB_BOOKING_HOUR_SHORT');
-    var minuteWord = BX.message('BELVEB_BOOKING_MINUTE_SHORT');
-    if (hours && rest) {
-        return hours + ' ' + hourWord + ' ' + rest + ' ' + minuteWord;
-    }
-    if (hours) {
-        return hours + ' ' + hourWord;
-    }
-    return rest + ' ' + minuteWord;
-}
-
-function bookingShortName(name) {
-    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (parts.length < 2) {
-        return parts[0] || '';
-    }
-    return parts[0] + ' ' + parts.slice(1).map(function (part) {
-        return part.charAt(0) + '.';
-    }).join('');
-}
-
-function bookingInitials(name) {
-    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) {
-        return '';
-    }
-    if (parts.length === 1) {
-        return parts[0].slice(0, 2).toUpperCase();
-    }
-    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-}
-
-function bookingWeekIndex(text) {
-    var parts = String(text || '').split('.');
-    var date = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-    var day = date.getDay();
-    return day === 0 ? 7 : day;
-}
-
-if (bookingMinutes('14:00', '15:30') !== 90 || bookingDuration('14:00', '15:30') !== '1 ч 30 мин') {
-    throw new Error('booking duration');
-}
-if (bookingShortName('Меркулов Евгений Павлович') !== 'Меркулов Е.П.' || bookingInitials('Меркулов Евгений') !== 'МЕ') {
-    throw new Error('booking name');
-}
-if (bookingWeekIndex('21.09.2026') !== 1) {
-    throw new Error('booking weekday');
-}
-
 BX.Vue3.BitrixVue.mutableComponent('booking-details-modal', {
     props: {
         booking: {type: Object, required: true},

@@ -148,10 +148,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-profile-list', {
             if (!this.modal || this.modal.mode !== 'view') {
                 return null;
             }
-            var id = this.modal.id;
-            return this.rows.find(function (row) {
-                return row.id === id;
-            }) || null;
+            var booking = this.find(this.modal.id);
+            return booking ? booking.view(this.model.user, this.model.clock) : null;
         },
         modalView: function () {
             if (!this.modal || !this.modal.draft) {

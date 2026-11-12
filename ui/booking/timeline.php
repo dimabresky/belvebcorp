@@ -170,7 +170,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             return this.windowOffset + this.visibleCount <= this.horizonDays;
         },
         columns: function () {
-            var step = 30;
+            // shortcut: room timeline stays on 30-minute columns, use the grid step there when that page should match its selects
+            var step = this.plain ? (Number(this.grid.stepMinutes) || 30) : 30;
             var cursor = this.minutes(this.grid.workFrom);
             var end = this.minutes(this.grid.workTo);
             var columns = [];
