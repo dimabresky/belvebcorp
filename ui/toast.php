@@ -15,7 +15,7 @@ $template = SITE_TEMPLATE_PATH;
 $asset = Asset::getInstance();
 $asset->addCss($template . '/js/toast/vue-sonner.css');
 $asset->addString(
-    '<style>[data-sonner-toast][data-x-position="center"]{left:50%;translate:-50% 0}</style>',
+    '<style>@media (min-width:601px){[data-sonner-toast][data-x-position="center"]{left:50%;translate:-50% 0}}</style>',
     true,
     AssetLocation::AFTER_CSS
 );
