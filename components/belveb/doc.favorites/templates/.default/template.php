@@ -64,7 +64,13 @@ include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/modal.php';
 <script>
 BX.ready(function () {
     var payload = <?= Json::encode($payload) ?>;
+    var started = false;
     var start = function () {
+        if (started) {
+            return;
+        }
+        started = true;
+        payload.modal = !!(BX.BelvebModal && BX.BelvebModal.install);
         var bitrixVue = BX.Vue3.BitrixVue;
         var app = bitrixVue.createApp({
             data: function () {
@@ -85,7 +91,7 @@ BX.ready(function () {
             start();
             return;
         }
-        BX.loadScript(payload.modalJs, start);
+        BX.load([payload.modalJs], start, document, start);
     };
     if (BX.BelvebDocs && BX.BelvebDocs.useDropZone) {
         loadModal();

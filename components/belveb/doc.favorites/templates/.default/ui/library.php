@@ -139,7 +139,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <img :src="payload.assets.all" width="25" height="25" alt="">
         <?= GetMessage('BELVEB_DOC_ALL') ?>
     </button>
-    <ui-modal v-if="pendingDelete" panel-class="w-full max-w-[448px]" labelled-by="doc-delete-title" initial-focus="#doc-delete-cancel" @close="cancelRemove">
+    <ui-modal v-if="payload.modal && pendingDelete" panel-class="w-full max-w-[448px]" labelled-by="doc-delete-title" initial-focus="#doc-delete-cancel" @close="cancelRemove">
         <div class="w-full rounded-[16px] bg-white px-6 py-8">
             <h2 id="doc-delete-title" class="text-[20px] font-medium leading-[28px] text-foreground"><?= GetMessage('BELVEB_DOC_DELETE_CONFIRM') ?></h2>
             <p class="mt-2 break-words text-[16px] leading-[22px] text-muted">{{ pendingDelete.name }}</p>
@@ -540,7 +540,13 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             if (deleting.value) {
                 return;
             }
+            if (!payload.modal && !window.confirm(BX.message('BELVEB_DOC_DELETE_CONFIRM') || '')) {
+                return;
+            }
             pendingDelete.value = file;
+            if (!payload.modal) {
+                confirmRemove();
+            }
         }
 
         function cancelRemove() {

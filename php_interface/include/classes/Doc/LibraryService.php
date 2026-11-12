@@ -2,6 +2,8 @@
 
 namespace Belveb\Doc;
 
+use Bitrix\Main\Application;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\DateTime;
 
@@ -39,6 +41,7 @@ final class LibraryService
         }
 
         try {
+            self::forgetUploadFavorites();
             $folders = [];
             $folderRows = FolderTable::getList([
                 'filter' => ['=UF_USER_ID' => $userId],
@@ -71,6 +74,23 @@ final class LibraryService
         }
 
         return ['folders' => $folders, 'files' => $files, 'error' => ''];
+    }
+
+    /**
+     * Uploads saved before the star followed UF_FAVORITE were stored as favorites.
+     * One pass clears those flags. A later real favorite is left alone.
+     */
+    private static function forgetUploadFavorites(): void
+    {
+        $option = 'belveb_doc_upload_favorite_cleared';
+        if (Option::get('main', $option, 'N') === 'Y') {
+            return;
+        }
+
+        Application::getConnection()->queryExecute(
+            "UPDATE belveb_doc_file SET UF_FAVORITE = 0 WHERE UF_SOURCE = 'upload' AND UF_FAVORITE <> 0"
+        );
+        Option::set('main', $option, 'Y');
     }
 
     /**
