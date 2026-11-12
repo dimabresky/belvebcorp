@@ -57,7 +57,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </button>
         </div>
         <div v-if="!showZone && visibleFiles.length" class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-            <article v-for="file in visibleFiles" :key="file.id" class="flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]">
+            <article v-for="file in listedFiles" :key="file.id" class="flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]">
                 <span class="flex size-20 shrink-0 items-center justify-center rounded-[10px] bg-tint">
                     <span class="relative">
                         <img :src="payload.assets.file" width="45" height="60" alt="">
@@ -117,8 +117,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
     </div>
-    <?php /* shortcut: the control does not open an archive, link it when that page exists */ ?>
-    <button type="button" class="btn h-[50px] gap-[10px] self-start rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white">
+    <button v-if="!showZone && visibleFiles.length > shown" type="button" class="btn h-[50px] gap-[10px] self-start rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" @click="moreFiles">
         <img :src="payload.assets.all" width="25" height="25" alt="">
         <?= GetMessage('BELVEB_DOC_ALL') ?>
     </button>
@@ -177,6 +176,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
                 return;
             }
             uploadOpen.value = false;
+            shown.value = pageSize;
             folderId.value = id;
             var url = new URL(window.location.href);
             if (id > 0) {
@@ -189,6 +189,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
 
         function onPop() {
             uploadOpen.value = false;
+            shown.value = pageSize;
             folderId.value = folderFromLocation();
         }
 
@@ -221,10 +222,18 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             history.replaceState({folder: 0}, '', clean);
         }
 
+        var pageSize = Number(payload.pageSize);
+        if (!pageSize || pageSize < 1) {
+            pageSize = 6;
+        }
+        var shown = Vue.ref(pageSize);
         var visibleFiles = Vue.computed(function () {
             return files.value.filter(function (file) {
                 return file.folderId === folderId.value;
             });
+        });
+        var listedFiles = Vue.computed(function () {
+            return visibleFiles.value.slice(0, shown.value);
         });
         var current = Vue.computed(function () {
             return folders.value.find(function (folder) {
@@ -448,6 +457,10 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             uploadOpen.value = false;
         }
 
+        function moreFiles() {
+            shown.value += pageSize;
+        }
+
         function pick() {
             if (fileInput.value) {
                 fileInput.value.click();
@@ -521,11 +534,14 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             hintOpen: hintOpen,
             hintRoot: hintRoot,
             visibleFiles: visibleFiles,
+            listedFiles: listedFiles,
+            shown: shown,
             current: current,
             showZone: showZone,
             openFolder: openFolder,
             openUpload: openUpload,
             closeUpload: closeUpload,
+            moreFiles: moreFiles,
             pick: pick,
             onPick: onPick,
             addFolder: addFolder,
