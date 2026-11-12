@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Bitrix\Main\Page\Asset;
+use Bitrix\Main\Page\AssetLocation;
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
@@ -13,6 +14,11 @@ Extension::load('ui.vue3');
 $template = SITE_TEMPLATE_PATH;
 $asset = Asset::getInstance();
 $asset->addCss($template . '/js/toast/vue-sonner.css');
+$asset->addString(
+    '<style>@media (min-width:601px){[data-sonner-toast][data-x-position="center"]{left:50%;translate:-50% 0}}</style>',
+    true,
+    AssetLocation::AFTER_CSS
+);
 $asset->addJs($template . '/js/toast/boot.js');
 
 $config = [
@@ -27,12 +33,12 @@ $config = [
     'messageClass' => 'min-w-0 text-[18px] font-bold leading-[24px]',
     'iconClass' => 'h-5 w-5 shrink-0',
     'contentClass' => 'min-w-0',
-    'rootClass' => 'pointer-events-none fixed right-6 bottom-6 z-[60] flex flex-col items-end gap-2',
+    'rootClass' => 'pointer-events-none fixed bottom-6 left-0 right-0 z-[60] flex flex-col items-center gap-2',
 ];
 ?>
 <template id="site-toaster-template">
 <site-toaster
-    position="bottom-right"
+    position="bottom-center"
     :offset="24"
     :duration="5000"
     :gap="8"
