@@ -58,7 +58,7 @@ final class LibraryService
             $files = [];
             $fileRows = FileTable::getList([
                 'filter' => ['=UF_USER_ID' => $userId],
-                'select' => ['ID', 'UF_NAME', 'UF_FOLDER_ID', 'UF_FAVORITE'],
+                'select' => ['ID', 'UF_NAME', 'UF_FOLDER_ID', 'UF_FAVORITE', 'UF_SOURCE'],
                 'order' => ['UF_DATE' => 'DESC', 'ID' => 'DESC'],
             ]);
             while ($row = $fileRows->fetch()) {
@@ -187,6 +187,83 @@ final class LibraryService
     }
 
     /**
+     * Renames an uploaded file. The stored extension stays, so the badge and download type do not change.
+     *
+     * @return array{id: int, name: string}|array{error: string}
+     */
+    public static function renameFile(int $userId, int $fileId, string $raw): array
+    {
+        if ($userId <= 0 || $fileId <= 0) {
+            return ['error' => 'forbidden'];
+        }
+
+        try {
+            $owned = self::ownedFile($userId, $fileId);
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+        if ($owned === null) {
+            return ['error' => 'missing'];
+        }
+        if ((string) ($owned['UF_SOURCE'] ?? '') !== self::SOURCE_UPLOAD) {
+            return ['error' => 'forbidden'];
+        }
+
+        $stored = (string) ($owned['UF_NAME'] ?? '');
+        $extension = pathinfo($stored, PATHINFO_EXTENSION);
+        $suffix = $extension !== '' ? '.' . $extension : '';
+        $stem = preg_replace('/[\x00-\x1F\x7F]/u', '', $raw) ?? '';
+        $stem = trim($stem);
+        if ($suffix !== '' && str_ends_with(mb_strtolower($stem, 'UTF-8'), mb_strtolower($suffix, 'UTF-8'))) {
+            $stem = trim(mb_substr($stem, 0, mb_strlen($stem, 'UTF-8') - mb_strlen($suffix, 'UTF-8'), 'UTF-8'));
+        }
+        if ($stem === '' || $stem === '.' || $stem === '..') {
+            return ['error' => 'blank'];
+        }
+
+        $name = $stem . $suffix;
+        if (mb_strlen($name, 'UTF-8') > 255) {
+            return ['error' => 'failed'];
+        }
+
+        $folderId = (int) ($owned['UF_FOLDER_ID'] ?? 0);
+        // shortcut: two saves can both pass this scan, add a unique key on user+folder+name only after existing duplicate names are gone
+        try {
+            $rows = FileTable::getList([
+                'filter' => [
+                    '=UF_USER_ID' => $userId,
+                    '=UF_FOLDER_ID' => $folderId,
+                ],
+                'select' => ['ID', 'UF_NAME'],
+            ]);
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+
+        $needle = mb_strtolower($name, 'UTF-8');
+        while ($row = $rows->fetch()) {
+            if ((int) $row['ID'] === $fileId) {
+                continue;
+            }
+            $other = mb_strtolower(trim((string) ($row['UF_NAME'] ?? '')), 'UTF-8');
+            if ($other === $needle) {
+                return ['error' => 'duplicate'];
+            }
+        }
+
+        try {
+            $updated = FileTable::update($fileId, ['UF_NAME' => $name]);
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+        if (!$updated->isSuccess()) {
+            return ['error' => 'failed'];
+        }
+
+        return ['id' => $fileId, 'name' => $name];
+    }
+
+    /**
      * @param array<string, mixed> $file A single entry from the request files
      * @return array<string, mixed>|array{error: string}
      */
@@ -273,6 +350,7 @@ final class LibraryService
             'UF_NAME' => $name,
             'UF_FOLDER_ID' => $folderId,
             'UF_FAVORITE' => 0,
+            'UF_SOURCE' => self::SOURCE_UPLOAD,
         ]);
 
         return $view ?? ['error' => 'failed'];
@@ -373,7 +451,7 @@ final class LibraryService
 
     /**
      * @param array<string, mixed> $row
-     * @return array{id: int, name: string, ext: string, label: string, color: string, folderId: int, favorite: bool}|null
+     * @return array{id: int, name: string, ext: string, label: string, color: string, folderId: int, favorite: bool, source: string}|null
      */
     private static function view(array $row): ?array
     {
@@ -394,6 +472,7 @@ final class LibraryService
             'color' => $badge[1],
             'folderId' => (int) ($row['UF_FOLDER_ID'] ?? 0),
             'favorite' => (int) ($row['UF_FAVORITE'] ?? 0) === 1,
+            'source' => (string) ($row['UF_SOURCE'] ?? ''),
         ];
     }
 

@@ -90,6 +90,29 @@ class DocFavoritesComponent extends CBitrixComponent implements Controllerable, 
     }
 
     /**
+     * @return array{id: int, name: string}|null
+     */
+    public function renameFileAction(): ?array
+    {
+        $id = $this->recordId();
+        $raw = $this->request['name'] ?? null;
+        if ($id === null || !is_string($raw)) {
+            $this->fail('invalid');
+
+            return null;
+        }
+
+        $result = LibraryService::renameFile(LibraryService::userId(), $id, $raw);
+        if (isset($result['error'])) {
+            $this->fail((string) $result['error']);
+
+            return null;
+        }
+
+        return $result;
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function uploadAction(): ?array
