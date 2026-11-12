@@ -263,6 +263,15 @@
     background-color: var(--color-primary);
 }
 
+.doc-name-btn.is-delete .doc-name-icon {
+    background-color: #e24f72;
+}
+
+.doc-name-btn.is-delete:hover:not(:disabled) .doc-name-icon,
+.doc-name-btn.is-delete:focus-visible:not(:disabled) .doc-name-icon {
+    background-color: #c42b52;
+}
+
 .doc-name-spin {
     width: 15px;
     height: 15px;

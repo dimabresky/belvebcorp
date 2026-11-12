@@ -78,6 +78,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <button type="button" class="doc-name-btn" :aria-label="renameText + ' ' + folder.name" @click="beginRename(folder)">
                         <span class="doc-name-icon" :style="iconMask(payload.assets.pencil)"></span>
                     </button>
+                    <button type="button" class="doc-name-btn is-delete" :aria-label="deleteText + ' ' + folder.name" @click="removeFolder(folder)">
+                        <span class="doc-name-icon" :style="iconMask(payload.assets.trash)"></span>
+                    </button>
                 </div>
                 <div v-else class="doc-folder-edit">
                     <div class="doc-folder-edit-row">
@@ -187,11 +190,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </button>
     <ui-modal v-if="payload.modal && pendingDelete" panel-class="w-full max-w-[448px]" labelled-by="doc-delete-title" initial-focus="#doc-delete-cancel" @close="cancelRemove">
         <div class="w-full rounded-[16px] bg-white px-6 py-8">
-            <h2 id="doc-delete-title" class="text-[20px] font-medium leading-[28px] text-foreground"><?= GetMessage('BELVEB_DOC_DELETE_CONFIRM') ?></h2>
+            <h2 id="doc-delete-title" class="text-[20px] font-medium leading-[28px] text-foreground">{{ deleteHeading }}</h2>
             <p class="mt-2 break-words text-[16px] leading-[22px] text-muted">{{ pendingDelete.name }}</p>
+            <p v-if="pendingDelete.kind === 'folder' && pendingDelete.hasFiles" class="mt-2 text-[16px] leading-[22px] text-muted">{{ deleteFolderFilesText }}</p>
             <div class="mt-6 flex gap-3">
-                <button type="button" id="doc-delete-cancel" class="h-12 flex-1 cursor-pointer rounded-[8px] border border-border bg-white text-[16px] font-medium leading-[22px] text-foreground" @click="cancelRemove"><?= GetMessage('BELVEB_DOC_CANCEL') ?></button>
-                <button type="button" class="h-12 flex-1 cursor-pointer rounded-[8px] bg-primary text-[16px] font-medium leading-[22px] text-white disabled:opacity-40" :disabled="deleting" @click="confirmRemove"><?= GetMessage('BELVEB_DOC_DELETE') ?></button>
+                <button type="button" id="doc-delete-cancel" class="h-12 flex-1 cursor-pointer rounded-[8px] border border-border bg-white text-[16px] font-medium leading-[22px] text-foreground hover:bg-tint" @click="cancelRemove"><?= GetMessage('BELVEB_DOC_CANCEL') ?></button>
+                <button type="button" class="h-12 flex-1 cursor-pointer rounded-[8px] bg-primary text-[16px] font-medium leading-[22px] text-white hover:bg-heading disabled:cursor-default disabled:opacity-40 disabled:hover:bg-primary" :disabled="deleting" @click="confirmRemove"><?= GetMessage('BELVEB_DOC_DELETE') ?></button>
             </div>
         </div>
     </ui-modal>
@@ -345,6 +349,12 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             return folders.value.find(function (folder) {
                 return folder.id === folderId.value;
             }) || null;
+        });
+        var deleteHeading = Vue.computed(function () {
+            var item = pendingDelete.value;
+            var key = item && item.kind === 'folder' ? 'BELVEB_DOC_DELETE_FOLDER' : 'BELVEB_DOC_DELETE_CONFIRM';
+
+            return BX.message(key) || '';
         });
         var showZone = Vue.computed(function () {
             if (payload.error) {
@@ -849,6 +859,26 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             }
         }
 
+        function removeFolder(folder) {
+            if (deleting.value || renaming.value || !folder) {
+                return;
+            }
+            var hasFiles = files.value.some(function (file) {
+                return file.folderId === folder.id;
+            });
+            var ask = BX.message('BELVEB_DOC_DELETE_FOLDER') || '';
+            if (hasFiles) {
+                ask += '\n' + (BX.message('BELVEB_DOC_DELETE_FOLDER_FILES') || '');
+            }
+            if (!payload.modal && !window.confirm(ask)) {
+                return;
+            }
+            pendingDelete.value = {kind: 'folder', id: folder.id, name: folder.name, hasFiles: hasFiles};
+            if (!payload.modal) {
+                confirmRemove();
+            }
+        }
+
         function cancelRemove() {
             if (deleting.value) {
                 return;
@@ -857,19 +887,35 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
         }
 
         function confirmRemove() {
-            var file = pendingDelete.value;
-            if (!file || deleting.value) {
+            var item = pendingDelete.value;
+            if (!item || deleting.value) {
                 return;
             }
+            var folder = item.kind === 'folder';
             deleting.value = true;
-            run('delete', {id: file.id}).then(function (response) {
+            run(folder ? 'deleteFolder' : 'delete', {id: item.id}).then(function (response) {
                 deleting.value = false;
-                if (!response || !response.data || response.data.id !== file.id) {
+                if (!response || !response.data || Number(response.data.id) !== Number(item.id)) {
                     return;
                 }
                 pendingDelete.value = null;
-                files.value = files.value.filter(function (item) {
-                    return item.id !== file.id;
+                if (folder) {
+                    folders.value = folders.value.filter(function (entry) {
+                        return entry.id !== item.id;
+                    });
+                    files.value = files.value.filter(function (file) {
+                        return file.folderId !== item.id;
+                    });
+                    if (editingKind.value === 'folder' && editingId.value === item.id) {
+                        closeRename();
+                    }
+                    if (folderId.value === item.id) {
+                        openFolder(0);
+                    }
+                    return;
+                }
+                files.value = files.value.filter(function (file) {
+                    return file.id !== item.id;
                 });
             });
         }
@@ -909,6 +955,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             shown: shown,
             current: current,
             showZone: showZone,
+            deleteHeading: deleteHeading,
             filled: filled,
             openFolder: openFolder,
             openUpload: openUpload,
@@ -931,6 +978,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             renameMessage: renameMessage,
             iconMask: iconMask,
             remove: remove,
+            removeFolder: removeFolder,
             cancelRemove: cancelRemove,
             confirmRemove: confirmRemove,
             pendingDelete: pendingDelete,
@@ -940,6 +988,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             message: message,
             downloadText: BX.message('BELVEB_DOC_DOWNLOAD') || '',
             deleteText: BX.message('BELVEB_DOC_DELETE') || '',
+            deleteFolderFilesText: BX.message('BELVEB_DOC_DELETE_FOLDER_FILES') || '',
             payloadOpen: BX.message('BELVEB_DOC_OPEN_FOLDER') || '',
             renameText: BX.message('BELVEB_DOC_FOLDER_RENAME') || '',
             saveText: BX.message('BELVEB_DOC_FOLDER_SAVE') || '',

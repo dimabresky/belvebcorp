@@ -394,6 +394,44 @@ final class LibraryService
     }
 
     /**
+     * @return 'deleted'|'missing'|'failed'|'unavailable'|'forbidden'
+     */
+    public static function deleteFolder(int $userId, int $folderId): string
+    {
+        if ($userId <= 0 || $folderId <= 0) {
+            return 'forbidden';
+        }
+
+        try {
+            if (!self::ownsFolder($userId, $folderId)) {
+                return 'missing';
+            }
+            $rows = FileTable::getList([
+                'filter' => [
+                    '=UF_USER_ID' => $userId,
+                    '=UF_FOLDER_ID' => $folderId,
+                ],
+                'select' => ['ID'],
+            ]);
+            while ($row = $rows->fetch()) {
+                $result = self::deleteFile($userId, (int) $row['ID']);
+                if ($result !== 'deleted' && $result !== 'missing') {
+                    return $result;
+                }
+            }
+            $deleted = FolderTable::delete($folderId);
+        } catch (\Throwable) {
+            return 'unavailable';
+        }
+
+        if (!$deleted->isSuccess()) {
+            return 'failed';
+        }
+
+        return 'deleted';
+    }
+
+    /**
      * @return array{path: string, name: string, type: string}|null
      */
     public static function download(int $userId, int $id): ?array

@@ -163,6 +163,28 @@ class DocFavoritesComponent extends CBitrixComponent implements Controllerable, 
         return ['id' => $id];
     }
 
+    /**
+     * @return array{id: int}|null
+     */
+    public function deleteFolderAction(): ?array
+    {
+        $id = $this->recordId();
+        if ($id === null) {
+            $this->fail('missing');
+
+            return null;
+        }
+
+        $result = LibraryService::deleteFolder(LibraryService::userId(), $id);
+        if ($result !== 'deleted') {
+            $this->fail($result);
+
+            return null;
+        }
+
+        return ['id' => $id];
+    }
+
     public function downloadAction(): ?File
     {
         $id = $this->recordId();
