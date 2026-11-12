@@ -286,6 +286,11 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
 
             return visibleFiles.value.length === 0 && (folderId.value > 0 || folders.value.length === 0);
         });
+        Vue.watch(showZone, function (open) {
+            if (!open) {
+                uploads.value = [];
+            }
+        });
 
         function message(code) {
             var key = {
