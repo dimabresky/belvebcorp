@@ -30,6 +30,7 @@ $payload = [
     'signedParameters' => $arResult['SIGNED_PARAMETERS'],
     'uploadUrl' => $arResult['UPLOAD_URL'],
     'downloadUrl' => $arResult['DOWNLOAD_URL'],
+    'pageSize' => $arResult['PAGE_SIZE'],
     'bundle' => SITE_TEMPLATE_PATH . '/js/docs/library.js',
     'assets' => [
         'info' => $images . 'info.svg',

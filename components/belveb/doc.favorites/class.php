@@ -171,8 +171,16 @@ class DocFavoritesComponent extends CBitrixComponent implements Controllerable, 
             'SIGNED_PARAMETERS' => $this->getSignedParameters(),
             'UPLOAD_URL' => (string) $urls->createByBitrixComponent($this, 'upload'),
             'DOWNLOAD_URL' => (string) $urls->createByBitrixComponent($this, 'download'),
+            'PAGE_SIZE' => $this->pageSize(),
         ];
         $this->includeComponentTemplate();
+    }
+
+    private function pageSize(): int
+    {
+        $size = (int) ($this->arParams['PAGE_SIZE'] ?? 0);
+
+        return $size > 0 ? $size : 6;
     }
 
     private function folderId(): ?int
