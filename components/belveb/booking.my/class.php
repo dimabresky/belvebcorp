@@ -109,6 +109,16 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
     }
 
     /**
+     * Employees and bosses for the edit dialog. An empty query returns the first 100 by surname.
+     *
+     * @return array{people: list<array{id: int, name: string}>}
+     */
+    public function peopleAction(string $query = ''): array
+    {
+        return ['people' => BookingService::searchPeople($query)];
+    }
+
+    /**
      * @return array{bookings: list<array<string, mixed>>}
      */
     public function myAction(): array
