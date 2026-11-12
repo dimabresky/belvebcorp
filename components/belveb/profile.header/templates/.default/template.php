@@ -173,7 +173,7 @@ $renderRows = static function (array $rows): void {
             </div>
         </div>
     </div>
-    <div class="grid grid-cols-1 gap-6 px-4 py-6 <?= $manager !== null ? 'xl:grid-cols-3' : 'xl:grid-cols-2' ?> xl:gap-[50px] xl:px-8 xl:py-[34px]">
+    <div class="grid grid-cols-1 gap-6 px-4 py-6 min-[30rem]:grid-cols-2 xl:grid-cols-3 xl:gap-[50px] xl:px-8 xl:py-[34px]">
         <div class="flex flex-col gap-3">
             <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
                 <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
@@ -185,7 +185,7 @@ $renderRows = static function (array $rows): void {
                 <?php $renderRows($contactRows); ?>
             </div>
         </div>
-        <div class="flex flex-col gap-3 xl:border-l xl:border-[#e7e7f0] xl:pl-[25px]">
+        <div class="flex flex-col gap-3 min-[30rem]:border-l min-[30rem]:border-[#e7e7f0] min-[30rem]:pl-[25px]">
             <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
                 <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
                     <img src="<?= belvebTemplateImage('profile/icon-pin.svg') ?>" width="17" height="17" alt="">
@@ -202,7 +202,7 @@ $renderRows = static function (array $rows): void {
             $managerPosition = (string) ($manager['POSITION'] ?? '');
             $managerPhoto = (string) ($manager['PHOTO'] ?? '');
             ?>
-            <div class="flex flex-col gap-[15px] xl:border-l xl:border-[#e7e7f0] xl:pl-[25px]">
+            <div class="flex flex-col gap-[15px] min-[30rem]:border-l min-[30rem]:border-[#e7e7f0] min-[30rem]:pl-[25px]">
                 <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
                     <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
                         <img src="<?= belvebTemplateImage('profile/icon-person.svg') ?>" width="15.2812" height="16.5938" alt="">
