@@ -116,7 +116,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </div>
             </div>
         </div>
-        <div v-if="uploads.length" class="doc-upload flex w-full max-w-[760px] flex-col gap-[15px]">
+        <div v-if="showZone && uploads.length" class="doc-upload flex w-full max-w-[760px] flex-col gap-[15px]">
             <p class="text-[20px] font-medium text-foreground"><?= GetMessage('BELVEB_DOC_UPLOADING') ?></p>
             <div v-for="item in uploads" :key="item.id" class="flex items-center gap-[10px] rounded-[10px] bg-white px-[10px] py-4">
                 <span class="relative shrink-0">
@@ -212,6 +212,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
                 return;
             }
             uploadOpen.value = false;
+            uploads.value = [];
             shown.value = pageSize;
             folderId.value = id;
             var url = new URL(window.location.href);
@@ -225,6 +226,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
 
         function onPop() {
             uploadOpen.value = false;
+            uploads.value = [];
             shown.value = pageSize;
             folderId.value = folderFromLocation();
         }
@@ -459,6 +461,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
                 });
                 uploads.value.push(item);
                 queue.push({file: file, item: item, folder: folderId.value});
+                uploadOpen.value = true;
             });
             pump();
         }
@@ -506,6 +509,7 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
                 return;
             }
             uploadOpen.value = false;
+            uploads.value = [];
         }
 
         function moreFiles() {
