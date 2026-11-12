@@ -108,7 +108,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     </span>
                 </span>
                 <span class="min-w-0 flex-1">
-                    <span v-if="editingKind !== 'file' || editingId !== file.id" class="doc-file-name break-words text-[20px] font-medium leading-[22px] text-[#252525]">{{ file.name }}<button v-if="file.source === 'upload'" type="button" class="doc-file-pencil" :aria-label="renameText + ' ' + file.name" @click="beginFileRename(file)"><span class="doc-name-icon" :style="iconMask(payload.assets.pencil)"></span></button></span>
+                    <span v-if="editingKind !== 'file' || editingId !== file.id" class="block break-words text-[20px] font-medium leading-[22px] text-[#252525]">{{ file.name }}</span>
                     <div v-else class="doc-file-edit">
                         <div class="doc-file-edit-row">
                             <label class="doc-file-field">
@@ -130,6 +130,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <span class="mt-[5px] flex items-center gap-[9px]">
                         <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="downloadText + ' ' + file.name" @click="download(file)">
                             <span class="size-[25px]" :style="mask(payload.assets.download, '#acacac')"></span>
+                        </button>
+                        <button v-if="file.source === 'upload' && (editingKind !== 'file' || editingId !== file.id)" type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="renameText + ' ' + file.name" @click="beginFileRename(file)">
+                            <span class="size-[25px]" :style="mask(payload.assets.pencil, '#acacac')"></span>
                         </button>
                         <img v-if="file.favorite" :src="payload.assets.star" width="25" height="25" alt="" aria-hidden="true">
                         <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="deleteText + ' ' + file.name" @click="remove(file)">
