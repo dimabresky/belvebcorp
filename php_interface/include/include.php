@@ -21,6 +21,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\CharityIblockInstaller' => '/local/php_interface/include/classes/CharityIblockInstaller.php',
     'Belveb\Doc\FileTable' => '/local/php_interface/include/classes/Doc/FileTable.php',
     'Belveb\Doc\FolderTable' => '/local/php_interface/include/classes/Doc/FolderTable.php',
+    'Belveb\Doc\LibraryService' => '/local/php_interface/include/classes/Doc/LibraryService.php',
     'Belveb\DocLibraryInstaller' => '/local/php_interface/include/classes/DocLibraryInstaller.php',
     'Belveb\EdiCatalogSeeder' => '/local/php_interface/include/classes/EdiCatalogSeeder.php',
     'Belveb\EdiIblockInstaller' => '/local/php_interface/include/classes/EdiIblockInstaller.php',

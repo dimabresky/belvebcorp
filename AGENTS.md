@@ -64,11 +64,11 @@
 | Значения окружения | `local/.env` |
 | Регистрация событий | `local/php_interface/include/events.php` |
 | Разовые скрипты, миграции, ручной запуск агентов | `local/tools/` |
-| Точечные AJAX-эндпоинты | `local/ajax/` |
+| Точечные AJAX-эндпоинты вне компонента | `local/ajax/` |
 | Свои компоненты | `local/components/<namespace>/` |
 | Модуль со своей установкой | `local/modules/<vendor>.<name>/` |
 
-Скрипт в `local/ajax/` до чтения запроса проверяет вход в Битрикс. Гость получает HTTP 403 и JSON `{"error":"forbidden"}`. Форму авторизации в этот ответ не отдавать: `AuthForm` не вызывать. Общая проверка — `Belveb\AjaxAccessEvents` на `OnProlog`, плюс явный вызов в файле эндпоинта. Метод POST проверяет сам эндпоинт. Признак `sessid` в HTML не класть: ядро может обновить сессию, а копия в разметке останется старой. Вход уже проверен отдельно.
+Скрипт в `local/ajax/` — вход снаружи: вебхук, ответ платёжной системы, чужой сервис. Запрос интерфейса самого компонента сюда не кладётся. До чтения запроса скрипт проверяет вход в Битрикс. Гость получает HTTP 403 и JSON `{"error":"forbidden"}`. Форму авторизации в этот ответ не отдавать: `AuthForm` не вызывать. Общая проверка — `Belveb\AjaxAccessEvents` на `OnProlog`, плюс явный вызов в файле эндпоинта. Метод POST проверяет сам эндпоинт. Признак `sessid` в HTML не класть: ядро может обновить сессию, а копия в разметке останется старой. Вход уже проверен отдельно.
 
 Класс вне модуля регистрируй в `Loader::registerAutoLoadClasses` внутри `include.php`. Каталог `php_interface` не является PSR-4-автозагрузкой. Класс бронирования лежит в `classes/Booking/`, namespace `Belveb\Booking`, и регистрируется там же отдельной строкой.
 
@@ -195,6 +195,28 @@ local/modules/<vendor>.<name>/
 
 Параметры HTTP-запроса в компоненте читай из объекта D7 `Bitrix\Main\Request`, не из `$_GET`, `$_POST` и `$_REQUEST`. В классе компонента этот объект — `$this->request`, значение бери как элемент массива: `$this->request['name']`.
 
+### Действия компонента
+
+Запрос, который меняет или отдаёт данные того же компонента, — публичный метод `*Action` в `class.php`. Класс реализует `Bitrix\Main\Engine\Contract\Controllerable` и `Bitrix\Main\Errorable`. Отдельный файл в `local/ajax/` для такого запроса не заводить.
+
+`configureActions()` без своих фильтров оставляет фильтры ядра: вход, методы `GET` и `POST`, проверка `sessid`. Гость получает HTTP 401 и JSON. Форму авторизации действие не рисует. `sessid` в HTML не класть: `BX.ajax.runComponentAction` подставляет его в момент вызова.
+
+```javascript
+BX.ajax.runComponentAction(component, action, {
+    mode: 'class',
+    signedParameters: signedParameters,
+    data: data,
+});
+```
+
+`component` — имя вызова, `signedParameters` — `getSignedParameters()`. Оба значения готовит `executeComponent()` и отдаёт шаблону. `listKeysSignedParameters()` перечисляет параметры вызова, которые действие читает из подписанного набора. Пустой список значит, что действие берёт только поля `data` и `$this->request`.
+
+Успешный ответ — `response.data`. Ошибка приходит отклонённым промисом: текст в `errors[0].message`, код в `errors[0].code`. Текст собирает действие через `Error` и фразу из `lang/ru/class.php`.
+
+Прогресс загрузки `BX.ajax.runComponentAction` не сообщает. Файл всё равно принимает метод `*Action`: `XMLHttpRequest` отправляет `FormData` на адрес действия (`/bitrix/services/main/ajax.php`, `mode=class`). `sessid` в этот запрос кладётся в момент отправки через `BX.bitrix_sessid()`, не при отрисовке страницы.
+
+Скачивание — действие, которое возвращает `Bitrix\Main\Engine\Response\File`. Адрес собирается в момент клика с текущим `sessid`.
+
 ### Подключение
 
 - Vue 3 шаблон бронирования подключает сам: `Extension::load('ui.vue3')`. Отдельного расширения с `config.php` нет. В `class.php` расширение не грузи.
@@ -240,7 +262,7 @@ $asset->addString('<script>BX.namespace(\'Booking\');</script>', true);
 - `<script>` — `BX.Vue3.BitrixVue.mutableComponent` и `template: '#id'`.
 - `<style>` — только свои правила, если утилиты Tailwind не закрывают задачу.
 
-Логика без разметки (домен, ajax) — файлы `local/templates/belvebcorp/js/booking`. Это не Vue-компонент. PHP-логика — `Belveb\Booking` в `php_interface`.
+Логика без разметки — файлы `local/templates/belvebcorp/js/booking`. Это не Vue-компонент. PHP-логика — `Belveb\Booking` в `php_interface`.
 
 ## Модальные окна и тосты
 

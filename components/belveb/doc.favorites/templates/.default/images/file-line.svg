@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44.5714" height="60" viewBox="0 0 44.5714 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="file_line" clip-path="url(#clip0_0_10)">
+<g id="Rectangle">
+<path d="M0 8C0 3.58172 3.58172 0 8 0H26.25L45 18.75V52C45 56.4183 41.4183 60 37 60H8C3.58172 60 0 56.4183 0 52V8Z" fill="white"/>
+<mask id="stroke0_0_10" fill="white">
+<path d="M0 8C0 3.58172 3.58172 0 8 0H26.25L45 18.75V52C45 56.4183 41.4183 60 37 60H8C3.58172 60 0 56.4183 0 52V8Z"/>
+</mask>
+<path d="M26.25 0H8C3.58172 0 0 3.58172 0 8V52C0 56.4183 3.58172 60 8 60H37C41.4183 60 45 56.4183 45 52V18.75L26.25 0Z" stroke-width="6" stroke="#C8D2E1" mask="url(#stroke0_0_10)"/>
+</g>
+<path id="Rectangle_2" d="M43.0857 19.5H31.2571C27.9434 19.5 25.2571 16.8137 25.2571 13.5V1.5" stroke-width="3" stroke-linecap="round" stroke="#C8D2E1"/>
+</g>
+<defs>
+<clipPath id="clip0_0_10">
+<rect width="44.5714" height="60" fill="white"/>
+</clipPath>
+</defs>
+</svg>
