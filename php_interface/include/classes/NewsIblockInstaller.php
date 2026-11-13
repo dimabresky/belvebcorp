@@ -132,7 +132,12 @@ final class NewsIblockInstaller
 
     private function ensureFields(int $iblockId): void
     {
-        \CIBlock::SetFields($iblockId, [
+        $current = \CIBlock::GetFields($iblockId);
+        if (!is_array($current)) {
+            $current = [];
+        }
+
+        \CIBlock::SetFields($iblockId, array_replace_recursive($current, [
             'IBLOCK_SECTION' => [
                 'IS_REQUIRED' => 'Y',
             ],
@@ -149,11 +154,23 @@ final class NewsIblockInstaller
                     'USE_GOOGLE' => 'N',
                 ],
             ],
+            'SECTION_CODE' => [
+                'IS_REQUIRED' => 'Y',
+                'DEFAULT_VALUE' => [
+                    'UNIQUE' => 'Y',
+                    'TRANSLITERATION' => 'Y',
+                    'TRANS_LEN' => 100,
+                    'TRANS_CASE' => 'L',
+                    'TRANS_SPACE' => '-',
+                    'TRANS_OTHER' => '-',
+                    'TRANS_EAT' => 'Y',
+                ],
+            ],
             'DETAIL_TEXT_TYPE' => [
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => 'html',
             ],
-        ]);
+        ]));
     }
 
     private function ensureCombinedList(int $iblockId): void
