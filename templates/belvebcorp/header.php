@@ -175,7 +175,7 @@ $dishes = [
 <div class="page-shell">
     <aside class="page-sidebar" aria-label="<?= GetMessage('BELVEB_HEADER_WIDGETS_LABEL') ?>">
         <div class="page-sidebar-scale">
-        <section class="sidebar-block card flex flex-col gap-8 pt-5 pr-[27px] pb-[18px] pl-[21px]">
+        <section class="page-sidebar-view sidebar-block card flex flex-col gap-8 pt-5 pr-[27px] pb-[18px] pl-[21px]">
             <h2 class="text-heading">
                 <button type="button" class="sidebar-block-toggle" aria-expanded="false" aria-controls="sidebar-resources">
                     <span><?= GetMessage('BELVEB_HEADER_POPULAR_RESOURCES') ?></span>
@@ -203,7 +203,7 @@ $dishes = [
             </div>
             </div>
         </section>
-        <section class="sidebar-block card px-[21px] pt-6 pb-[45px]">
+        <section class="page-sidebar-view sidebar-block card px-[21px] pt-6 pb-[45px]">
             <h2 class="text-heading">
                 <button type="button" class="sidebar-block-toggle" aria-expanded="false" aria-controls="sidebar-actions">
                     <span><?= GetMessage('BELVEB_HEADER_QUICK_ACTIONS') ?></span>
@@ -230,7 +230,7 @@ $dishes = [
             </ul>
             </div>
         </section>
-        <section class="canteen sidebar-block card flex flex-col gap-5 pt-6 pr-3 pb-[18px] pl-3" data-open>
+        <section class="page-sidebar-view canteen sidebar-block card flex flex-col gap-5 pt-6 pr-3 pb-[18px] pl-3" data-open>
             <h2 class="text-heading">
                 <button type="button" class="canteen-toggle sidebar-block-toggle" aria-expanded="true" aria-controls="canteen-panel">
                     <span><?= GetMessage('BELVEB_HEADER_CANTEEN') ?></span>
@@ -282,6 +282,9 @@ $dishes = [
                 </div>
             </div>
         </section>
+        <?php if (\CSite::InDir('/profile/')) { ?>
+        <div id="profile-sidebar-edit" class="profile-sidebar-edit"></div>
+        <?php } ?>
         <script>
             (function () {
                 const desktopQuery = window.matchMedia('(width >= 64rem)');
