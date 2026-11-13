@@ -10,7 +10,6 @@ $MESS['BELVEB_EMPLOYERS_OPEN_COL'] = 'Подробнее';
 $MESS['BELVEB_EMPLOYERS_OPEN'] = 'Карточка: #NAME#';
 $MESS['BELVEB_EMPLOYERS_INNER'] = 'Вн.';
 $MESS['BELVEB_EMPLOYERS_EMPTY'] = 'Сотрудники не найдены';
-$MESS['BELVEB_EMPLOYERS_PAGES'] = 'Страницы справочника';
 $MESS['BELVEB_EMPLOYERS_SORT'] = 'Сортировка по ФИО';
 $MESS['BELVEB_EMPLOYERS_TAB_CONTACTS'] = 'Контакты';
 $MESS['BELVEB_EMPLOYERS_TAB_ABOUT'] = 'О сотруднике';

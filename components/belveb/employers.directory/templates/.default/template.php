@@ -16,7 +16,6 @@ $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
 $query = (string) ($arResult['QUERY'] ?? '');
 $order = (string) ($arResult['ORDER'] ?? 'asc');
 $rows = is_array($arResult['ROWS'] ?? null) ? $arResult['ROWS'] : [];
-$links = is_array($arResult['LINKS'] ?? null) ? $arResult['LINKS'] : [];
 $sortUrl = (string) ($arResult['SORT_URL'] ?? '/employers/');
 $resetUrl = (string) ($arResult['RESET_URL'] ?? '/employers/');
 $modalJs = SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js';
@@ -36,6 +35,7 @@ $openLabel = static function (string $name): string {
                 class="h-[45px] w-full rounded-[15px] border border-border bg-canvas pr-12 pl-[15px] text-[15px] leading-normal tracking-[-0.12px] text-foreground outline-none placeholder:text-muted-soft"
                 type="search"
                 name="q"
+                minlength="3"
                 value="<?= htmlspecialcharsbx($query) ?>"
                 placeholder="<?= GetMessage('BELVEB_EMPLOYERS_SEARCH_PLACEHOLDER') ?>"
             >
@@ -148,22 +148,6 @@ $openLabel = static function (string $name): string {
                     <?php } ?>
                 </tbody>
             </table>
-            <?php if ($links !== []) { ?>
-                <nav class="mt-5 flex flex-wrap items-center gap-2" aria-label="<?= GetMessage('BELVEB_EMPLOYERS_PAGES') ?>">
-                    <?php foreach ($links as $link) {
-                        if (!is_array($link)) {
-                            continue;
-                        }
-                        $number = (int) ($link['page'] ?? 0);
-                        $href = (string) ($link['url'] ?? '');
-                        if (!empty($link['current'])) { ?>
-                            <span class="inline-flex h-[35px] items-center justify-center rounded-full bg-[#6177f3] px-3 text-[15px] font-medium text-white" aria-current="page"><?= $number ?></span>
-                        <?php } else { ?>
-                            <a class="inline-flex h-[35px] items-center justify-center rounded-full px-3 text-[15px] text-[#333740]" href="<?= htmlspecialcharsbx($href) ?>"><?= $number ?></a>
-                        <?php }
-                    } ?>
-                </nav>
-            <?php } ?>
         </div>
     <?php } ?>
 </section>

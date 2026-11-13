@@ -4,13 +4,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Bitrix\Main\ORM\Fields\ExpressionField;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
 
 class EmployersDirectoryComponent extends CBitrixComponent
 {
-    private const PAGE_SIZE = 10;
+    private const LIMIT = 50;
 
     /**
      * @var list<string>
@@ -42,52 +41,35 @@ class EmployersDirectoryComponent extends CBitrixComponent
 
         $query = $this->query();
         $order = (string) ($this->request['order'] ?? '') === 'desc' ? 'desc' : 'asc';
-        $page = max(1, (int) ($this->request['page'] ?? 1));
-        $filter = $this->filter($query);
-        $total = $this->total($filter);
-        $pages = $total > 0 ? (int) ceil($total / self::PAGE_SIZE) : 0;
-        if ($pages > 0 && $page > $pages) {
-            $page = $pages;
+        $direction = $order === 'desc' ? 'DESC' : 'ASC';
+        $listQuery = [
+            'filter' => $this->filter($query),
+            'select' => self::FIELDS,
+            'order' => [
+                'LAST_NAME' => $direction,
+                'NAME' => $direction,
+                'SECOND_NAME' => $direction,
+                'ID' => 'ASC',
+            ],
+            'data_doubling' => false,
+        ];
+        if ($query === '') {
+            $listQuery['limit'] = self::LIMIT;
         }
 
         $rows = [];
-        if ($total > 0) {
-            $direction = $order === 'desc' ? 'DESC' : 'ASC';
-            $list = UserTable::getList([
-                'filter' => $filter,
-                'select' => self::FIELDS,
-                'order' => [
-                    'LAST_NAME' => $direction,
-                    'NAME' => $direction,
-                    'SECOND_NAME' => $direction,
-                    'ID' => 'ASC',
-                ],
-                'limit' => self::PAGE_SIZE,
-                'offset' => ($page - 1) * self::PAGE_SIZE,
-                'data_doubling' => false,
-            ]);
-            while ($user = $list->fetch()) {
-                if (is_array($user)) {
-                    $rows[] = $this->row($user);
-                }
+        $list = UserTable::getList($listQuery);
+        while ($user = $list->fetch()) {
+            if (is_array($user)) {
+                $rows[] = $this->row($user);
             }
-        }
-
-        $links = [];
-        foreach ($this->pageLinks($page, $pages) as $number) {
-            $links[] = [
-                'page' => $number,
-                'url' => $this->url($query, $order, $number),
-                'current' => $number === $page,
-            ];
         }
 
         $this->arResult = [
             'QUERY' => $query,
             'ORDER' => $order,
             'ROWS' => $rows,
-            'LINKS' => $links,
-            'SORT_URL' => $this->url($query, $order === 'desc' ? 'asc' : 'desc', 1),
+            'SORT_URL' => $this->url($query, $order === 'desc' ? 'asc' : 'desc'),
             'RESET_URL' => '/employers/',
         ];
         $this->includeComponentTemplate();
@@ -96,6 +78,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
     private function query(): string
     {
         $query = trim((string) ($this->request['q'] ?? ''));
+        if (mb_strlen($query) < 3) {
+            return '';
+        }
         if (mb_strlen($query) > 100) {
             $query = mb_substr($query, 0, 100);
         }
@@ -142,41 +127,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
         return $filter;
     }
 
-    /**
-     * @param array<int|string, mixed> $filter
-     */
-    private function total(array $filter): int
-    {
-        $row = UserTable::query()
-            ->setFilter($filter)
-            ->disableDataDoubling()
-            ->addSelect(new ExpressionField('CNT', 'COUNT(1)'))
-            ->exec()
-            ->fetch();
-
-        return (int) (is_array($row) ? ($row['CNT'] ?? 0) : 0);
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function pageLinks(int $page, int $pages): array
-    {
-        if ($pages < 2) {
-            return [];
-        }
-        $start = max(1, $page - 2);
-        $end = min($pages, $start + 4);
-        $start = max(1, $end - 4);
-        $links = [];
-        for ($number = $start; $number <= $end; $number++) {
-            $links[] = $number;
-        }
-
-        return $links;
-    }
-
-    private function url(string $query, string $order, int $page): string
+    private function url(string $query, string $order): string
     {
         $params = [];
         if ($query !== '') {
@@ -184,9 +135,6 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
         if ($order === 'desc') {
             $params['order'] = 'desc';
-        }
-        if ($page > 1) {
-            $params['page'] = $page;
         }
         if ($params === []) {
             return '/employers/';
