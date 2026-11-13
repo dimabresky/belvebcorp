@@ -322,9 +322,10 @@ BX.ready(function () {
             },
             template: '#employers-drawer-root',
         });
-        if (BX.BelvebModal) {
-            BX.BelvebModal.install(app);
+        if (!BX.BelvebModal) {
+            return;
         }
+        BX.BelvebModal.install(app);
         var vm = app.mount('#employers-drawer');
         var list = document.getElementById('employers-list');
         if (!list) {
@@ -342,6 +343,6 @@ BX.ready(function () {
         start();
         return;
     }
-    BX.loadScript(modalJs, start);
+    BX.load([modalJs], start, document, start);
 });
 </script>

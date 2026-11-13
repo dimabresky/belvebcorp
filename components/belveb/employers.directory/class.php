@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Bitrix\Main\ORM\Fields\ExpressionField;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
 
@@ -33,11 +34,17 @@ class EmployersDirectoryComponent extends CBitrixComponent
 
     public function executeComponent(): void
     {
+        global $USER;
+
+        if (!is_object($USER) || $USER->IsAuthorized() !== true) {
+            return;
+        }
+
         $query = $this->query();
         $order = (string) ($this->request['order'] ?? '') === 'desc' ? 'desc' : 'asc';
         $page = max(1, (int) ($this->request['page'] ?? 1));
         $filter = $this->filter($query);
-        $total = (int) UserTable::getCount($filter);
+        $total = $this->total($filter);
         $pages = $total > 0 ? (int) ceil($total / self::PAGE_SIZE) : 0;
         if ($pages > 0 && $page > $pages) {
             $page = $pages;
@@ -57,6 +64,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
                 ],
                 'limit' => self::PAGE_SIZE,
                 'offset' => ($page - 1) * self::PAGE_SIZE,
+                'data_doubling' => false,
             ]);
             while ($user = $list->fetch()) {
                 if (is_array($user)) {
@@ -102,6 +110,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
     {
         $filter = [
             '=ACTIVE' => 'Y',
+            '@GROUPS.GROUP.STRING_ID' => ['employer', 'boss'],
             [
                 'LOGIC' => 'OR',
                 '!=NAME' => '',
@@ -131,6 +140,21 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
 
         return $filter;
+    }
+
+    /**
+     * @param array<int|string, mixed> $filter
+     */
+    private function total(array $filter): int
+    {
+        $row = UserTable::query()
+            ->setFilter($filter)
+            ->disableDataDoubling()
+            ->addSelect(new ExpressionField('CNT', 'COUNT(1)'))
+            ->exec()
+            ->fetch();
+
+        return (int) (is_array($row) ? ($row['CNT'] ?? 0) : 0);
     }
 
     /**
