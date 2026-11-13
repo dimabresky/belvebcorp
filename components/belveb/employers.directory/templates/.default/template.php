@@ -25,7 +25,7 @@ $openLabel = static function (string $name): string {
 };
 ?>
 <section class="mt-6" aria-label="<?= GetMessage('BELVEB_EMPLOYERS_SEARCH_LABEL') ?>">
-    <form class="flex flex-wrap items-center gap-10" method="get" action="/employers/">
+    <form id="employers-search" class="flex flex-wrap items-center gap-10" method="get" action="/employers/">
         <?php if ($order === 'desc') { ?>
             <input type="hidden" name="order" value="desc">
         <?php } ?>
@@ -35,7 +35,6 @@ $openLabel = static function (string $name): string {
                 class="h-[45px] w-full rounded-[15px] border border-border bg-canvas pr-12 pl-[15px] text-[15px] leading-normal tracking-[-0.12px] text-foreground outline-none placeholder:text-muted-soft"
                 type="search"
                 name="q"
-                minlength="3"
                 value="<?= htmlspecialcharsbx($query) ?>"
                 placeholder="<?= GetMessage('BELVEB_EMPLOYERS_SEARCH_PLACEHOLDER') ?>"
             >
@@ -46,6 +45,7 @@ $openLabel = static function (string $name): string {
         <a class="text-[13px] font-medium leading-[15px] text-primary" href="<?= htmlspecialcharsbx($resetUrl) ?>"><?= GetMessage('BELVEB_EMPLOYERS_RESET') ?></a>
     </form>
 
+    <div id="employers-results">
     <?php if ($rows === []) { ?>
         <p class="mt-6 text-[15px] leading-5 text-muted"><?= GetMessage('BELVEB_EMPLOYERS_EMPTY') ?></p>
     <?php } else { ?>
@@ -150,7 +150,9 @@ $openLabel = static function (string $name): string {
             </table>
         </div>
     <?php } ?>
+    </div>
 </section>
+<script type="application/json" id="employers-data"><?= Json::encode($rows) ?></script>
 
 <template id="employers-drawer-root">
 <vue-final-modal
@@ -257,8 +259,82 @@ $openLabel = static function (string $name): string {
 <div id="employers-drawer"></div>
 <script>
 BX.ready(function () {
-    var people = <?= Json::encode($rows) ?>;
+    var dataNode = document.getElementById('employers-data');
+    var people = dataNode ? JSON.parse(dataNode.textContent) : [];
+    var results = document.getElementById('employers-results');
+    var form = document.getElementById('employers-search');
+    var input = form ? form.querySelector('[name="q"]') : null;
     var modalJs = <?= Json::encode($modalJs) ?>;
+    var vm = null;
+    var shown = input ? input.value.trim() : '';
+    if (shown.length < 3) {
+        shown = '';
+    }
+    var flight = 0;
+    var timer = 0;
+    // shortcut: each keystroke fetches the whole page, switch to a fragment when this gets heavy
+    var load = function (query) {
+        var seq = ++flight;
+        var params = new URLSearchParams();
+        if (query) {
+            params.set('q', query);
+        }
+        var order = form ? form.querySelector('[name="order"]') : null;
+        if (order && order.value === 'desc') {
+            params.set('order', 'desc');
+        }
+        var url = '/employers/' + (params.toString() ? '?' + params.toString() : '');
+        fetch(url, {credentials: 'same-origin'}).then(function (response) {
+            return response.text();
+        }).then(function (html) {
+            if (seq !== flight) {
+                return;
+            }
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var next = doc.getElementById('employers-results');
+            var data = doc.getElementById('employers-data');
+            if (!next || !data || !results) {
+                return;
+            }
+            results.innerHTML = next.innerHTML;
+            people = JSON.parse(data.textContent);
+            if (vm) {
+                vm.people = people;
+            }
+            shown = query;
+            history.replaceState(null, '', url);
+        }).catch(function () {});
+    };
+    if (form && input) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            window.clearTimeout(timer);
+            var query = input.value.trim();
+            load(query.length < 3 ? '' : query);
+        });
+        input.addEventListener('input', function () {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(function () {
+                var query = input.value.trim();
+                if (query.length < 3) {
+                    query = '';
+                }
+                if (query === shown) {
+                    return;
+                }
+                load(query);
+            }, 300);
+        });
+    }
+    if (results) {
+        results.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-person]');
+            if (!button || !vm) {
+                return;
+            }
+            vm.show(button.getAttribute('data-person'));
+        });
+    }
     var start = function () {
         var bitrixVue = BX.Vue3.BitrixVue;
         var app = bitrixVue.createApp({
@@ -310,18 +386,7 @@ BX.ready(function () {
             return;
         }
         BX.BelvebModal.install(app);
-        var vm = app.mount('#employers-drawer');
-        var list = document.getElementById('employers-list');
-        if (!list) {
-            return;
-        }
-        list.addEventListener('click', function (event) {
-            var button = event.target.closest('[data-person]');
-            if (!button) {
-                return;
-            }
-            vm.show(button.getAttribute('data-person'));
-        });
+        vm = app.mount('#employers-drawer');
     };
     if (BX.BelvebModal) {
         start();
