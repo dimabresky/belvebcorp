@@ -356,7 +356,11 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         $mime = function_exists('mime_content_type') ? (string) mime_content_type($tmp) : '';
-        if ($mime !== '' && !in_array($mime, $types, true)) {
+        if ($mime === '') {
+            $info = @getimagesize($tmp);
+            $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
+        }
+        if ($mime === '' || !in_array($mime, $types, true)) {
             $this->fail('photo');
 
             return null;

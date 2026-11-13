@@ -24,6 +24,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             <div v-else-if="shownCover === 'blue'" class="absolute inset-0 bg-[linear-gradient(120deg,var(--color-header),var(--color-accent))]"></div>
             <div v-else-if="shownCover === 'teal'" class="absolute inset-0 bg-[linear-gradient(120deg,var(--color-header),var(--color-success))]"></div>
             <div v-else class="absolute inset-0 bg-[linear-gradient(120deg,var(--color-heading),var(--color-muted))]"></div>
+            <p v-if="!editing && !saved.pv.cover" class="absolute bottom-3 left-4 z-[1] text-[15px] leading-[18px] text-white/80">{{ msg('BELVEB_PROFILE_COVER_HIDDEN') }}</p>
             <button v-if="canEdit && !editing" type="button" class="icon-button absolute top-[11px] right-[11px] z-[1] bg-white/20 backdrop-blur" :aria-label="msg('BELVEB_PROFILE_EDIT')" @click="enter">
                 <img :src="assets.edit" width="24" height="24" alt="">
             </button>
@@ -1130,7 +1131,17 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         body = {};
                     }
                     if (body.status === 'success' && body.data) {
+                        var localToo = false;
                         if (self.draft) {
+                            var pv = self.draft.pv;
+                            var savedPv = self.saved.pv;
+                            localToo = self.draft.tg !== self.saved.tg
+                                || self.draft.about !== self.saved.about
+                                || self.draft.cover !== self.saved.cover
+                                || self.draft.coverUrl !== self.saved.coverUrl
+                                || pv.cover !== savedPv.cover
+                                || pv.phone !== savedPv.phone
+                                || pv.birth !== savedPv.birth;
                             self.keepPrototype();
                         }
                         self.saved.phone = body.data.PHONE || '';
@@ -1139,7 +1150,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         if (self.editing) {
                             self.leave();
                         }
-                        self.toast('success', 'BELVEB_PROFILE_SAVED');
+                        self.toast('success', localToo ? 'BELVEB_PROFILE_SAVED_MIXED' : 'BELVEB_PROFILE_SAVED');
                         return;
                     }
                     var errorText = body.errors && body.errors[0] && body.errors[0].message;
