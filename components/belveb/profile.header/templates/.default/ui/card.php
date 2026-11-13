@@ -97,9 +97,11 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     </div>
                     <div v-if="saved.phone" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</p>
-                        <a v-if="saved.phoneHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.phoneHref">{{ saved.phone }}</a>
-                        <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.phone }}</p>
-                        <p v-if="!saved.pv.phone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HIDDEN') }}</p>
+                        <template v-if="saved.pv.phone">
+                            <a v-if="saved.phoneHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.phoneHref">{{ saved.phone }}</a>
+                            <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.phone }}</p>
+                        </template>
+                        <p v-else class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HIDDEN') }}</p>
                     </div>
                     <div v-if="saved.inner" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
@@ -275,7 +277,10 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         </form>
         <ul v-if="absences.length" class="mt-4 flex flex-col gap-3">
             <li v-for="item in absences" :key="item.id" class="flex flex-col gap-2 rounded-[12px] border border-border px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-body text-foreground"><b class="font-medium">{{ msg('BELVEB_PROFILE_ABS_SICK') }}</b> {{ absenceLabel(item) }}</p>
+                <div class="min-w-0">
+                    <p class="text-body text-foreground"><b class="font-medium">{{ msg('BELVEB_PROFILE_ABS_SICK') }}</b> {{ absenceLabel(item) }}</p>
+                    <p class="text-caption">{{ msg('BELVEB_PROFILE_PAGE_ONLY') }}</p>
+                </div>
                 <span class="flex gap-3">
                     <button type="button" class="font-medium text-primary underline" @click="editAbsence(item)">{{ msg('BELVEB_PROFILE_ABS_EDIT') }}</button>
                     <button type="button" class="font-medium text-primary underline" @click="dropAbsence(item.id)">{{ msg('BELVEB_PROFILE_ABS_DELETE') }}</button>
@@ -304,10 +309,14 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
 
     <div v-if="editing" class="fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-4">
         <div class="flex w-full max-w-[1140px] flex-col gap-3 rounded-[16px] border border-border bg-white px-4 py-3 shadow-[0_10px_28px_rgba(16,17,49,0.12)] sm:flex-row sm:items-center sm:justify-between">
-            <p class="min-w-0 text-body text-foreground"><b class="font-medium">{{ dirtyTitle }}</b> <span v-if="dirtyNames">{{ dirtyNames }}</span></p>
+            <div class="min-w-0 text-body text-foreground">
+                <p v-if="!storedNames && !pageNames"><b class="font-medium">{{ msg('BELVEB_PROFILE_SAVE_EMPTY') }}</b></p>
+                <p v-if="storedNames"><b class="font-medium">{{ msg('BELVEB_PROFILE_SAVE_STORED') }}</b> {{ storedNames }}</p>
+                <p v-if="pageNames"><b class="font-medium">{{ msg('BELVEB_PROFILE_SAVE_PAGE') }}</b> {{ pageNames }}</p>
+            </div>
             <div class="flex flex-wrap gap-3">
                 <button type="button" class="btn btn-ghost" :disabled="saving" @click="cancel">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
-                <button type="button" class="btn btn-primary" :disabled="!isDirty || saving" @click="save">{{ msg('BELVEB_PROFILE_SAVE') }}</button>
+                <button type="button" class="btn btn-primary" :disabled="!isDirty || saving" @click="save">{{ storedNames ? msg('BELVEB_PROFILE_SAVE') : msg('BELVEB_PROFILE_KEEP') }}</button>
             </div>
         </div>
     </div>
@@ -669,6 +678,9 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             },
             shownCover: function () {
                 var source = this.editing && this.draft ? this.draft : this.saved;
+                if (!this.editing && source.pv && !source.pv.cover) {
+                    return 'art';
+                }
                 if (source.cover === 'file' && source.coverUrl) {
                     return 'file';
                 }
@@ -693,7 +705,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
 
                 return this.photoPreview || this.saved.photo;
             },
-            dirtyList: function () {
+            storedList: function () {
                 if (!this.draft) {
                     return [];
                 }
@@ -701,6 +713,17 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 if (this.draft.phone !== this.saved.phone) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_PHONE'));
                 }
+                if (this.photoFile || (this.photoRemoved && this.saved.photo)) {
+                    list.push(msg('BELVEB_PROFILE_DIRTY_PHOTO'));
+                }
+
+                return list;
+            },
+            pageList: function () {
+                if (!this.draft) {
+                    return [];
+                }
+                var list = [];
                 if (this.draft.tg !== this.saved.tg) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_TELEGRAM'));
                 }
@@ -709,9 +732,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 }
                 if (this.draft.cover !== this.saved.cover || this.draft.coverUrl !== this.saved.coverUrl) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_COVER'));
-                }
-                if (this.photoFile || (this.photoRemoved && this.saved.photo)) {
-                    list.push(msg('BELVEB_PROFILE_DIRTY_PHOTO'));
                 }
                 if (this.draft.pv.cover !== this.saved.pv.cover) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_COVER_VIS'));
@@ -726,17 +746,13 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 return list;
             },
             isDirty: function () {
-                return this.dirtyList.length > 0;
+                return this.storedList.length > 0 || this.pageList.length > 0;
             },
-            dirtyTitle: function () {
-                if (!this.isDirty) {
-                    return msg('BELVEB_PROFILE_SAVE_EMPTY');
-                }
-
-                return msg('BELVEB_PROFILE_SAVE_SOME') + ' ' + this.dirtyList.length;
+            storedNames: function () {
+                return this.storedList.join(', ');
             },
-            dirtyNames: function () {
-                return this.dirtyList.join(', ');
+            pageNames: function () {
+                return this.pageList.join(', ');
             },
             absSummary: function () {
                 var form = this.absForm;
@@ -1054,7 +1070,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     });
                 }
                 this.absOpen = false;
-                this.toast('success', 'BELVEB_PROFILE_ABS_ADDED');
             },
             editAbsence: function (item) {
                 this.absForm = {
