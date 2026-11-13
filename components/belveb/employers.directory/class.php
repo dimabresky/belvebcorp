@@ -6,6 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
+use Bitrix\Main\UserUtils;
 
 class EmployersDirectoryComponent extends CBitrixComponent
 {
@@ -42,8 +43,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
         $query = $this->query();
         $order = (string) ($this->request['order'] ?? '') === 'desc' ? 'desc' : 'asc';
         $direction = $order === 'desc' ? 'DESC' : 'ASC';
+        $filter = $this->filter($query);
         $listQuery = [
-            'filter' => $this->filter($query),
+            'filter' => $filter ?? [],
             'select' => self::FIELDS,
             'order' => [
                 'LAST_NAME' => $direction,
@@ -58,10 +60,12 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
 
         $rows = [];
-        $list = UserTable::getList($listQuery);
-        while ($user = $list->fetch()) {
-            if (is_array($user)) {
-                $rows[] = $this->row($user);
+        if ($filter !== null) {
+            $list = UserTable::getList($listQuery);
+            while ($user = $list->fetch()) {
+                if (is_array($user)) {
+                    $rows[] = $this->row($user);
+                }
             }
         }
 
@@ -89,9 +93,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed>|null
      */
-    private function filter(string $query): array
+    private function filter(string $query): ?array
     {
         $filter = [
             '=ACTIVE' => 'Y',
@@ -102,27 +106,15 @@ class EmployersDirectoryComponent extends CBitrixComponent
                 '!=LAST_NAME' => '',
             ],
         ];
-        $words = preg_split('/\s+/u', $query, -1, PREG_SPLIT_NO_EMPTY);
-        if (!is_array($words)) {
+        if ($query === '') {
             return $filter;
         }
-        foreach (array_slice($words, 0, 8) as $word) {
-            if (mb_strlen($word) > 50) {
-                $word = mb_substr($word, 0, 50);
-            }
-            $filter[] = [
-                'LOGIC' => 'OR',
-                '%NAME' => $word,
-                '%LAST_NAME' => $word,
-                '%SECOND_NAME' => $word,
-                '%EMAIL' => $word,
-                '%WORK_PHONE' => $word,
-                '%PERSONAL_PHONE' => $word,
-                '%PERSONAL_MOBILE' => $word,
-                '%UF_INNER_PHONE' => $word,
-                '%WORK_DEPARTMENT' => $word,
-            ];
+
+        $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
+        if ($search === []) {
+            return null;
         }
+        $filter[] = $search;
 
         return $filter;
     }
