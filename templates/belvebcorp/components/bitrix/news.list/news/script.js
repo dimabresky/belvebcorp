@@ -99,11 +99,11 @@
             return body === '';
         };
 
-        let loading = false;
+        let request = null;
 
         const load = function (url, push) {
-            if (loading) {
-                return;
+            if (request) {
+                request.abort();
             }
             const current = root.querySelector('[data-news-results]');
             if (!current) {
@@ -116,13 +116,15 @@
                 return;
             }
             requestUrl.searchParams.set('belveb_news_ajax', 'Y');
-            loading = true;
+            const controller = new AbortController();
+            request = controller;
             current.setAttribute('aria-busy', 'true');
             closeMenus();
 
             fetch(requestUrl.toString(), {
                 credentials: 'same-origin',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: controller.signal
             }).then(function (response) {
                 if (!response.ok) {
                     throw new Error('news');
@@ -160,10 +162,16 @@
                 if (push) {
                     history.pushState({ belvebNews: true }, '', url);
                 }
-            }).catch(function () {
+            }).catch(function (error) {
+                if (error && error.name === 'AbortError') {
+                    return;
+                }
                 window.location.href = url;
             }).finally(function () {
-                loading = false;
+                if (request !== controller) {
+                    return;
+                }
+                request = null;
                 const node = root.querySelector('[data-news-results]');
                 if (node) {
                     node.removeAttribute('aria-busy');

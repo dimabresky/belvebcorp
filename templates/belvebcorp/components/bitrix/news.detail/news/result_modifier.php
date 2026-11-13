@@ -75,6 +75,7 @@ if ($elementId > 0 && !$counted) {
     $views++;
 }
 
+$arResult['NEWS_NAME'] = (string) ($arResult['~NAME'] ?? '');
 $arResult['NEWS_SECTION'] = $sectionName;
 $arResult['NEWS_AUTHOR'] = $authorName;
 $arResult['NEWS_PHOTO'] = $authorPhoto;

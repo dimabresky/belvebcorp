@@ -36,6 +36,6 @@ final class Period
             $from = $from->modify('-1 year');
         }
 
-        return ['>=DATE_ACTIVE_FROM' => $from->format('d.m.Y') . ' 00:00:00'];
+        return ['>=DATE_ACTIVE_FROM' => ConvertTimeStamp($from->getTimestamp(), 'FULL')];
     }
 }

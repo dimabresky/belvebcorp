@@ -34,7 +34,7 @@ $date = (string) ($arResult['DISPLAY_ACTIVE_FROM'] ?? '');
             <?= htmlspecialcharsbx($arResult['NEWS_AUTHOR']) ?>
         </p>
     <?php } ?>
-    <h2><?= htmlspecialcharsbx((string) ($arResult['NAME'] ?? '')) ?></h2>
+    <h2><?= htmlspecialcharsbx((string) ($arResult['NEWS_NAME'] ?? '')) ?></h2>
     <?php if (($arResult['NEWS_PICTURE'] ?? '') !== '') { ?>
         <img class="belveb-news-detail__photo" src="<?= htmlspecialcharsbx($arResult['NEWS_PICTURE']) ?>" alt="">
     <?php } ?>
