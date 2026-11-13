@@ -4,10 +4,30 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Bitrix\Main\Engine\Contract\Controllerable;
+use Bitrix\Main\Engine\UrlManager;
+use Bitrix\Main\Error;
+use Bitrix\Main\Errorable;
+use Bitrix\Main\ErrorCollection;
+use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\UserTable;
 
-class ProfileHeaderComponent extends CBitrixComponent
+Loc::loadMessages(__FILE__);
+
+class ProfileHeaderComponent extends CBitrixComponent implements Controllerable, Errorable
 {
+    private const PHOTO_BYTES = 5242880;
+
+    /**
+     * @var array<string, list<string>>
+     */
+    private const PHOTO_TYPES = [
+        'jpg' => ['image/jpeg', 'image/pjpeg'],
+        'jpeg' => ['image/jpeg', 'image/pjpeg'],
+        'png' => ['image/png'],
+        'webp' => ['image/webp'],
+    ];
+
     /**
      * @var list<string>
      */
@@ -28,9 +48,130 @@ class ProfileHeaderComponent extends CBitrixComponent
         'UF_POS_INSTURCTION',
     ];
 
+    private ErrorCollection $errors;
+
+    public function __construct($component = null)
+    {
+        parent::__construct($component);
+        $this->errors = new ErrorCollection();
+    }
+
+    public function configureActions(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return list<Error>
+     */
+    public function getErrors(): array
+    {
+        return $this->errors->toArray();
+    }
+
+    public function getErrorByCode($code): ?Error
+    {
+        return $this->errors->getErrorByCode($code);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function listKeysSignedParameters(): array
+    {
+        return [];
+    }
+
+    /**
+     * Stores the work phone and profile photo of the current user.
+     * Any other posted field is ignored.
+     *
+     * @return array{PHONE: string, PHONE_HREF: string, PHOTO: string}|null
+     */
+    public function saveAction(): ?array
+    {
+        $userId = $this->userId();
+        if ($userId < 1) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        $rawPhone = $this->request['phone'] ?? '';
+        if (!is_string($rawPhone)) {
+            $this->fail('phone');
+
+            return null;
+        }
+
+        $row = $this->user($userId, false);
+        if ($row === null) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        $storedPhone = $this->text($row['WORK_PHONE'] ?? '');
+        $phone = $this->normalizePhone($rawPhone);
+        if ($phone === null) {
+            if (trim($rawPhone) === $storedPhone) {
+                $phone = $storedPhone;
+            } else {
+                $this->fail('phone');
+
+                return null;
+            }
+        }
+
+        $fields = ['WORK_PHONE' => $phone];
+        $oldPhoto = (int) ($row['PERSONAL_PHOTO'] ?? 0);
+        $upload = $this->request->getFile('photo');
+        $hasUpload = is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        if ($hasUpload) {
+            $photo = $this->photoUpload($upload, $oldPhoto);
+            if ($photo === null) {
+                return null;
+            }
+            $fields['PERSONAL_PHOTO'] = $photo;
+        } elseif ((string) ($this->request['removePhoto'] ?? '') === 'Y' && $oldPhoto > 0) {
+            $fields['PERSONAL_PHOTO'] = [
+                'del' => 'Y',
+                'old_file' => $oldPhoto,
+                'MODULE_ID' => 'main',
+            ];
+        }
+
+        global $USER;
+        if (!is_object($USER) || $USER->Update($userId, $fields) !== true) {
+            $this->fail('save');
+
+            return null;
+        }
+
+        $fresh = $this->user($userId, false);
+        if ($fresh === null) {
+            $this->fail('save');
+
+            return null;
+        }
+
+        $person = $this->person($fresh);
+
+        return [
+            'PHONE' => $person['PHONE'],
+            'PHONE_HREF' => $person['PHONE_HREF'],
+            'PHOTO' => $person['PHOTO'],
+        ];
+    }
+
     public function executeComponent(): void
     {
-        $this->arResult = $this->card();
+        $card = $this->card();
+        $card['CAN_EDIT'] = $this->userId() > 0;
+        $card['COMPONENT'] = $this->getName();
+        $card['SIGNED_PARAMETERS'] = $this->getSignedParameters();
+        $card['SAVE_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'save');
+        $this->arResult = $card;
         $this->includeComponentTemplate();
     }
 
@@ -150,6 +291,98 @@ class ProfileHeaderComponent extends CBitrixComponent
         }
 
         return (int) $USER->GetID();
+    }
+
+    /**
+     * Empty string clears the phone. Null means the value is not a full +375 number.
+     */
+    private function normalizePhone(string $raw): ?string
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return '';
+        }
+
+        $digits = preg_replace('/\D+/', '', $raw) ?? '';
+        if (str_starts_with($digits, '375')) {
+            $digits = substr($digits, 3);
+        }
+        if (strlen($digits) !== 9) {
+            return null;
+        }
+
+        return sprintf(
+            '+375 (%s) %s-%s-%s',
+            substr($digits, 0, 2),
+            substr($digits, 2, 3),
+            substr($digits, 5, 2),
+            substr($digits, 7, 2)
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $file
+     * @return array<string, mixed>|null
+     */
+    private function photoUpload(array $file, int $oldId): ?array
+    {
+        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        $size = (int) ($file['size'] ?? 0);
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || $size > self::PHOTO_BYTES) {
+            $this->fail('photo');
+
+            return null;
+        }
+        if ($error !== UPLOAD_ERR_OK) {
+            $this->fail('photo');
+
+            return null;
+        }
+
+        $tmp = (string) ($file['tmp_name'] ?? '');
+        if ($tmp === '' || !is_uploaded_file($tmp) || $size < 1) {
+            $this->fail('photo');
+
+            return null;
+        }
+
+        $name = basename(str_replace('\\', '/', (string) ($file['name'] ?? '')));
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $types = self::PHOTO_TYPES[$extension] ?? null;
+        if ($name === '' || $types === null || str_contains($name, '..')) {
+            $this->fail('photo');
+
+            return null;
+        }
+
+        $mime = function_exists('mime_content_type') ? (string) mime_content_type($tmp) : '';
+        if ($mime !== '' && !in_array($mime, $types, true)) {
+            $this->fail('photo');
+
+            return null;
+        }
+
+        return [
+            'name' => $name,
+            'size' => $size,
+            'tmp_name' => $tmp,
+            'type' => $types[0],
+            'MODULE_ID' => 'main',
+            'old_file' => $oldId,
+            'del' => '',
+        ];
+    }
+
+    private function fail(string $code): void
+    {
+        $key = match ($code) {
+            'phone' => 'BELVEB_PROFILE_ERROR_PHONE',
+            'photo' => 'BELVEB_PROFILE_ERROR_PHOTO',
+            'forbidden' => 'BELVEB_PROFILE_ERROR_FORBIDDEN',
+            default => 'BELVEB_PROFILE_ERROR_SAVE',
+        };
+        $message = (string) Loc::getMessage($key);
+        $this->errors->setError(new Error($message !== '' ? $message : $key, $code));
     }
 
     /**
