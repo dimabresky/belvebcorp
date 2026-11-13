@@ -1103,6 +1103,31 @@
   .dish-info-tip.is-open {
     display: block;
   }
+
+  .profile-lock-tip {
+    width: 240px;
+  }
+
+  .profile-sidebar-edit {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  body.profile-edit .page-sidebar-view {
+    display: none;
+  }
+
+  body.profile-edit .profile-sidebar-edit {
+    display: flex;
+  }
+
+  body.profile-edit .profile-lower {
+    opacity: 0.4;
+    filter: grayscale(0.5);
+    pointer-events: none;
+    user-select: none;
+  }
 }
 
 @media (width < 64rem) {
