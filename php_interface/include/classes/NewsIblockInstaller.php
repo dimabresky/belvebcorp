@@ -44,6 +44,7 @@ final class NewsIblockInstaller
         }
 
         $this->ensureCombinedList($id);
+        $this->ensureFields($id);
         $this->ensureProperty($id);
         Views::ensureTable();
 
@@ -124,7 +125,17 @@ final class NewsIblockInstaller
             throw new RuntimeException('Iblock was not created. ' . $iblock->LAST_ERROR);
         }
 
-        \CIBlock::SetFields((int) $id, [
+        $this->ensureFields((int) $id);
+
+        return (int) $id;
+    }
+
+    private function ensureFields(int $iblockId): void
+    {
+        \CIBlock::SetFields($iblockId, [
+            'IBLOCK_SECTION' => [
+                'IS_REQUIRED' => 'Y',
+            ],
             'CODE' => [
                 'IS_REQUIRED' => 'Y',
                 'DEFAULT_VALUE' => [
@@ -143,8 +154,6 @@ final class NewsIblockInstaller
                 'DEFAULT_VALUE' => 'html',
             ],
         ]);
-
-        return (int) $id;
     }
 
     private function ensureCombinedList(int $iblockId): void

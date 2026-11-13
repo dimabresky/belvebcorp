@@ -41,7 +41,7 @@ foreach ($arResult['ITEMS'] as $item) {
     }
 }
 
-$popularIds = Views::popularIds(5);
+$popularIds = Views::popularIds(20);
 $popular = [];
 if ($popularIds !== [] && $iblockId > 0) {
     $found = [];
@@ -157,7 +157,7 @@ $popularCards = [];
 foreach ($popular as $item) {
     $popularCards[] = $card($item, false);
 }
-$arResult['POPULAR'] = $popularCards;
+$arResult['POPULAR'] = array_slice($popularCards, 0, 5);
 $arResult['SECTIONS'] = array_values($sections);
 $arResult['FILTER_DATE'] = Period::code((string) Context::getCurrent()->getRequest()->get('date'));
 $arResult['FILTER_SECTION'] = (string) ($arParams['PARENT_SECTION_CODE'] ?? '');
