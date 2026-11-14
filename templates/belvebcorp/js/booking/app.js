@@ -108,6 +108,35 @@ BX.Booking.nextFreeDay = function (model, room, date, range, horizon) {
     return null;
 };
 
+// Loads `days` (1-14) dates of a room at once; resolves to the response data ({bookings, clock}) or null on failure.
+BX.Booking.loadRange = function (model, room, date, days, ignoreId) {
+    days = days > 0 ? Math.min(Math.floor(days), 14) : 1;
+
+    return BX.Booking.action('timeline', {
+        code: room.code(),
+        date: date.text(),
+        days: days,
+        ignoreId: ignoreId || 0,
+    }).then(function (response) {
+        var data = response && response.status === 'success' ? response.data : null;
+        if (!data || !Array.isArray(data.bookings)) {
+            return null;
+        }
+        var end = date.plusDays(days);
+        model.bookings = model.bookings.filter(function (booking) {
+            return booking.room().code() !== room.code()
+                || booking.date().compare(date) < 0
+                || booking.date().compare(end) >= 0;
+        });
+        data.bookings.forEach(function (row) {
+            BX.Booking.keep(model, row);
+        });
+        return data;
+    }, function () {
+        return null;
+    });
+};
+
 BX.Booking.savedId = function (response) {
     var booking = response && response.data && response.data.booking;
 
