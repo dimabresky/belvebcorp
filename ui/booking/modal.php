@@ -71,7 +71,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
     <ul v-else-if="hits.length > 1" class="mt-1 flex flex-col gap-1 text-[14px] text-muted">
         <li v-for="hit in hits" :key="hit.from + '-' + hit.title">{{ line(hit, true) }}</li>
     </ul>
-    <button v-if="nearest" type="button" class="mt-3 text-[15px] font-medium text-primary" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
+    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <button v-if="nearest" type="button" class="text-[15px] font-medium text-primary" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
+        <button type="button" class="text-[15px] font-medium text-primary" @click="$emit('rooms')"><?= GetMessage('BELVEB_BOOKING_OTHER_ROOM') ?></button>
+    </div>
 </div>
 </template>
 <script>
@@ -124,6 +127,80 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
     template: '#booking-conflict-card',
 });
 </script>
+<template id="booking-free-rooms">
+<div class="rounded-[15px] border border-border p-3">
+    <p v-if="failed" class="text-[14px] text-[#e25b5b]" role="alert">{{ failMessage }}</p>
+    <p v-else-if="rooms === null" class="text-[14px] text-muted">…</p>
+    <p v-else-if="rooms.length === 0" class="text-[14px] text-muted"><?= GetMessage('BELVEB_BOOKING_FREE_ROOMS_EMPTY') ?></p>
+    <ul v-else class="flex flex-col gap-1">
+        <li v-for="room in rooms" :key="room.code">
+            <button type="button" class="flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('pick', room.code)">
+                <span><span class="font-medium text-foreground">{{ room.title }}</span> <span class="text-muted">· {{ room.capacityLabel }} · {{ room.floorLabel }}</span></span>
+                <span class="shrink-0 text-[14px] font-medium text-success">{{ freeLabel }}</span>
+            </button>
+        </li>
+    </ul>
+</div>
+</template>
+<script>
+BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
+    props: {
+        date: {type: String, required: true},
+        timeFrom: {type: String, required: true},
+        timeTo: {type: String, required: true},
+        participants: {type: Number, default: 1},
+    },
+    data: function () {
+        return {rooms: null, failed: false};
+    },
+    computed: {
+        failMessage: function () {
+            return BX.message('BELVEB_BOOKING_ACTION_FAILED');
+        },
+        freeLabel: function () {
+            return BX.message('BELVEB_BOOKING_FREE_RANGE').replace('#FROM#', this.timeFrom).replace('#TO#', this.timeTo);
+        },
+    },
+    watch: {
+        date: 'load',
+        timeFrom: 'load',
+        timeTo: 'load',
+        participants: 'load',
+    },
+    mounted: function () {
+        this.load();
+    },
+    methods: {
+        load: function () {
+            var self = this;
+            var key = [this.date, this.timeFrom, this.timeTo, this.participants].join('|');
+            this.key = key;
+            this.rooms = null;
+            this.failed = false;
+            BX.Booking.action('freeRooms', {
+                date: this.date,
+                timeFrom: this.timeFrom,
+                timeTo: this.timeTo,
+                participants: Math.max(1, this.participants),
+            }).then(function (response) {
+                if (self.key !== key) {
+                    return;
+                }
+                if (response && response.status === 'success' && response.data) {
+                    self.rooms = response.data.rooms;
+                    return;
+                }
+                self.failed = true;
+            }, function () {
+                if (self.key === key) {
+                    self.failed = true;
+                }
+            });
+        },
+    },
+    template: '#booking-free-rooms',
+});
+</script>
 <template id="booking-modal">
 <div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-10" @click.self="$emit('close')">
     <div class="card w-full max-w-[900px] border-border p-6" role="dialog" aria-modal="true">
@@ -170,7 +247,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
                 @to="(time) => $emit('to', time)"
             ></booking-time-picker>
             <div v-if="cardShown" ref="conflict">
-                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :flash="flash" @nearest="(from, to) => $emit('span', from, to)"></booking-conflict-card>
+                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :flash="flash" @nearest="(from, to) => $emit('span', from, to)" @rooms="roomsOpen = !roomsOpen"></booking-conflict-card>
+                <booking-free-rooms v-if="roomsOpen" class="mt-2" :date="draft.date" :time-from="draft.timeFrom" :time-to="draft.timeTo" :participants="draft.participantsCount" @pick="pickRoom"></booking-free-rooms>
             </div>
             <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
             <p v-else-if="mode === 'rebook' && draft.analysis && draft.analysis.kind === 'free'" class="text-[14px] font-medium text-success">{{ freeLabel }}</p>
@@ -204,7 +282,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         horizonDays: {type: Number, default: 90},
     },
     data: function () {
-        return {flash: false};
+        return {flash: false, roomsOpen: false};
     },
     computed: {
         cardShown: function () {
@@ -257,6 +335,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         },
     },
     methods: {
+        pickRoom: function (code) {
+            this.roomsOpen = false;
+            this.$emit('room', code);
+        },
         // The button is aria-disabled (not disabled) on a time clash: a click shows where the problem is.
         onSubmit: function () {
             if (this.draft.canSubmit) {
