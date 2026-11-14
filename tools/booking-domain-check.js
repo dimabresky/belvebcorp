@@ -1,0 +1,88 @@
+// Assert-based self-check of the booking Timeline domain. Run: node local/tools/booking-domain-check.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const BX = {
+    namespace(name) {
+        return name.split('.').reduce((node, part) => (node[part] = node[part] || {}), BX);
+    },
+};
+const context = vm.createContext({BX, Number, Math, Date, Error, Infinity});
+const dir = path.join(__dirname, '../templates/belvebcorp/js/booking');
+['values.js', 'people.js', 'schedule.js', 'app.js'].forEach((file) => {
+    vm.runInContext(fs.readFileSync(path.join(dir, file), 'utf8'), context, {filename: file});
+});
+
+const D = BX.Booking.Domain;
+const time = (value) => new D.MinuteOfDay(value);
+const range = (from, to) => new D.TimeRange(time(from), time(to));
+const grid = new D.Grid(time('08:00'), time('19:00'), 30);
+const me = new D.Person(1, 'Me');
+const other = new D.Person(2, 'Иванова Ольга');
+const monday = new D.CalendarDate('16.11.2026');
+const past = new D.FixedClock(new D.CalendarDate('01.01.2026'), time('09:00'));
+
+let nextId = 1;
+const booking = (organizer, from, to, day) => new D.Booking(
+    nextId++, null, organizer, day || monday, range(from, to), 'Обзор бюджета', '', null, 'booked', null, 0
+);
+const timeline = (bookings, clock, day) => new D.Timeline(grid, bookings, me, day || monday, clock || past);
+const text = (found) => (found.found() ? found.range().label() : null);
+
+// Partial overlap: 10:30-12:00 against 10:00-11:00.
+let result = timeline([booking(other, '10:00', '11:00')]).analyze(range('10:30', '12:00'));
+assert.strictEqual(result.kind(), 'busy');
+assert.strictEqual(result.view().hits[0].overlapFrom, '10:30');
+assert.strictEqual(result.view().hits[0].overlapTo, '11:00');
+assert.strictEqual(result.view().hits[0].overlapMinutes, 30);
+
+// Touching edges is not a conflict.
+assert.strictEqual(timeline([booking(other, '10:00', '11:00')]).analyze(range('11:00', '12:00')).kind(), 'free');
+
+// Only own bookings in the way -> mine; one foreign booking -> busy.
+assert.strictEqual(timeline([booking(me, '16:00', '17:00')]).analyze(range('16:00', '17:00')).kind(), 'mine');
+assert.strictEqual(
+    timeline([booking(me, '16:00', '17:00'), booking(other, '17:00', '18:00')]).analyze(range('16:30', '17:30')).kind(),
+    'busy'
+);
+
+// Whole day booked -> full, no nearest slot.
+const full = timeline([booking(other, '08:00', '19:00')]);
+assert.strictEqual(full.hasFree(), false);
+assert.strictEqual(full.analyze(range('10:00', '11:00')).kind(), 'full');
+assert.strictEqual(full.nearestFree(60).found(), false);
+
+// Today 14:37: earliest start is 15:00, earlier ranges are past.
+const now = new D.FixedClock(monday, time('14:37'));
+assert.strictEqual(timeline([], now).analyze(range('14:00', '15:00')).kind(), 'past');
+assert.strictEqual(text(timeline([], now).nearestFree(60)), '15:00 – 16:00');
+
+// Nearest slot is measured from the anchor, not from the day start.
+const busyAround = [booking(other, '08:00', '09:00'), booking(other, '12:00', '19:00')];
+assert.strictEqual(text(timeline(busyAround).nearestFree(60)), '09:00 – 10:00');
+assert.strictEqual(text(timeline(busyAround).nearestFree(60, time('11:30'))), '11:00 – 12:00');
+// A tie prefers the later start.
+assert.strictEqual(text(timeline([]).nearestFree(60, time('10:15'))), '10:30 – 11:30');
+
+// Falls back to a shorter window.
+const hole = [booking(other, '08:00', '11:00'), booking(other, '12:00', '19:00')];
+assert.strictEqual(text(timeline(hole).nearestFree(90, time('10:30'))), '11:00 – 12:00');
+
+// nextFreeDay: same time next day, else nearest window, else null.
+const model = {
+    rows: [booking(other, '10:00', '11:00', monday.plusDays(1))],
+    timelineFor(room, day) {
+        return timeline(this.rows.filter((row) => row.date().compare(day) === 0), past, day);
+    },
+};
+let next = BX.Booking.nextFreeDay(model, null, monday, range('10:30', '12:00'), 14);
+assert.strictEqual(next.date.text(), '17.11.2026');
+assert.strictEqual(next.range.label(), '11:00 – 12:30');
+model.rows = [booking(other, '08:00', '19:00', monday.plusDays(1))];
+next = BX.Booking.nextFreeDay(model, null, monday, range('10:30', '12:00'), 14);
+assert.strictEqual(next.date.text(), '18.11.2026');
+assert.strictEqual(BX.Booking.nextFreeDay({timelineFor: () => full}, null, monday, range('10:00', '11:00'), 3), null);
+
+console.log('booking domain: ok');

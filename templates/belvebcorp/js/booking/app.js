@@ -89,6 +89,24 @@ BX.Booking.loadDay = function (model, room, date, ignoreId) {
     });
 };
 
+// Next day after `date` (within `horizon` days) that can host the range, else its nearest window.
+// Days whose bookings are not loaded into the model look free, so load them first.
+BX.Booking.nextFreeDay = function (model, room, date, range, horizon) {
+    for (var offset = 1; offset <= horizon; offset++) {
+        var day = date.plusDays(offset);
+        var timeline = model.timelineFor(room, day, 0);
+        if (timeline.accepts(range)) {
+            return {date: day, range: range};
+        }
+        var found = timeline.nearestFree(range.durationMinutes(), range.start());
+        if (found.found()) {
+            return {date: day, range: found.range()};
+        }
+    }
+
+    return null;
+};
+
 BX.Booking.savedId = function (response) {
     var booking = response && response.data && response.data.booking;
 
