@@ -144,6 +144,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :assets="payload.assets"
         :durations="payload.filterOptions.durations"
         :horizon-days="payload.rules.horizonDays"
+        :next-day="nextDay"
+        @next-day="jumpDay"
         @close="modal = null"
         @title="onTitle"
         @description="onDescription"
@@ -180,6 +182,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             loading: false,
             ticket: 0,
             timer: 0,
+            nextDay: null,
+            nextTicket: 0,
+            loadedFor: '',
             page: payloadPage(this.payload),
             openId: 0,
             descOpen: 0,
@@ -241,6 +246,17 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         rebookOpen: function () {
             return !!this.modal && this.modal.mode === 'rebook';
         },
+        // Non-empty while the chosen day of the rebook dialog has no free time at all.
+        fullKey: function () {
+            if (!this.rebookOpen) {
+                return '';
+            }
+            var draft = this.modal.draft;
+            // Room, date and range: the suggestion has to follow the chosen length too.
+            return draft.view().analysis.kind === 'full'
+                ? [draft.room().code(), draft.draftDate.text(), draft.range().label()].join('|')
+                : '';
+        },
         modalView: function () {
             if (!this.modal) {
                 return null;
@@ -254,9 +270,53 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         },
     },
     watch: {
+        fullKey: function (key) {
+            var self = this;
+            var ticket = ++this.nextTicket;
+            this.nextDay = null;
+            if (!key) {
+                return;
+            }
+            var draft = this.modal.draft;
+            var room = draft.room();
+            var date = draft.draftDate;
+            var range = draft.range();
+            var offset = Math.round((date.stamp - this.model.clock.date().stamp) / 86400000);
+            var span = Math.min(14, BX.Booking.Domain.rules.horizonDays - offset);
+            if (span < 1) {
+                return;
+            }
+            var dayKey = room.code() + '|' + date.text();
+            var show = function (found) {
+                if (!found || ticket !== self.nextTicket || !self.rebookOpen) {
+                    return;
+                }
+                self.nextDay = {
+                    date: found.date.text(),
+                    label: self.dayLabel(found.date),
+                    from: found.range.start().text(),
+                    to: found.range.end().text(),
+                    minutes: found.range.durationMinutes(),
+                    shorter: found.range.durationMinutes() < range.durationMinutes(),
+                };
+            };
+            // The next days are loaded once per room and date; a changed range only recomputes.
+            if (this.loadedFor === dayKey) {
+                show(BX.Booking.nextFreeDay(this.model, room, date, range, span));
+                return;
+            }
+            BX.Booking.loadRange(this.model, room, date.plusDays(1), span, 0).then(function (data) {
+                if (!data || ticket !== self.nextTicket) {
+                    return;
+                }
+                self.loadedFor = dayKey;
+                show(BX.Booking.nextFreeDay(self.model, room, date, range, span));
+            });
+        },
         // The page clock is fixed at load, so an open rebook dialog polls the server clock and bookings.
         rebookOpen: function (open) {
             clearInterval(this.poll);
+            this.loadedFor = '';
             if (open) {
                 this.poll = setInterval(this.tick, (Number(this.payload.rules.refreshSeconds) || 10) * 1000);
             }
@@ -392,7 +452,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 };
             });
         },
-        rebook: function (id) {
+        rebook: function (id, retried) {
             var booking = this.find(id);
             var self = this;
             if (!booking) {
@@ -405,8 +465,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                     return;
                 }
                 // The first response brings the server clock; reopen on the real "tomorrow" if the page was stale.
-                if (self.model.clock.date().plusDays(1).compare(day) !== 0) {
-                    self.rebook(id);
+                if (!retried && self.model.clock.date().plusDays(1).compare(day) !== 0) {
+                    self.rebook(id, true);
                     return;
                 }
                 var timeline = self.model.timelineFor(booking.room(), day, 0);
@@ -460,6 +520,29 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_CANCELLED_TOAST'));
             }, function (response) {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
+            });
+        },
+        dayLabel: function (date) {
+            var months = String(BX.message('BELVEB_BOOKING_MONTHS') || '').split(',');
+            var parts = date.text().split('.');
+            return BX.message('BELVEB_BOOKING_WEEKDAY_' + date.weekday()) + ' ' + Number(parts[0]) + ' ' + (months[Number(parts[1]) - 1] || '');
+        },
+        jumpDay: function () {
+            var self = this;
+            var next = this.nextDay;
+            if (!next || !this.modal) {
+                return;
+            }
+            var Domain = BX.Booking.Domain;
+            var date = new Domain.CalendarDate(next.date);
+            var room = this.modal.draft.room();
+            BX.Booking.loadDay(this.model, room, date, 0).then(function (fresh) {
+                if (!fresh || !self.modal) {
+                    return;
+                }
+                var range = new Domain.TimeRange(new Domain.MinuteOfDay(next.from), new Domain.MinuteOfDay(next.to));
+                self.patchDraft(self.modal.draft.withDate(date, self.model.timelineFor(room, date, 0)).withRange(range));
+                BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_DAY_CHANGED').replace('#DAY#', next.label));
             });
         },
         // Reloads the open rebook day with the server clock; toasts when the chosen time has just become past.
