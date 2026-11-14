@@ -138,7 +138,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :rooms="payload.rooms"
         :people="payload.people"
         :slots="modalView.slots"
-        :grid="payload.grid"
+        :grid="modalView.draft.room.grid"
         :notice="modalView.notice"
         :clock="payload.clock"
         :assets="payload.assets"
