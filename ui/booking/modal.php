@@ -101,6 +101,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
                 :time-to="draft.timeTo"
                 :durations="durations"
                 :show-submit="false"
+                :variant="mode === 'rebook' ? 'modal' : 'default'"
+                :selection="selection"
                 @day="(date) => $emit('date', date)"
                 @select="(from, to) => $emit('span', from, to)"
                 @duration="(minutes) => $emit('duration', minutes)"
@@ -136,6 +138,20 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         horizonDays: {type: Number, default: 90},
     },
     computed: {
+        selection: function () {
+            var analysis = this.draft.analysis;
+            if (this.mode !== 'rebook' || !analysis) {
+                return null;
+            }
+            return {
+                from: this.draft.timeFrom,
+                to: this.draft.timeTo,
+                kind: analysis.kind,
+                overlaps: analysis.hits.map(function (hit) {
+                    return {from: hit.overlapFrom, to: hit.overlapTo};
+                }),
+            };
+        },
         badge: function () {
             if (this.mode === 'edit') {
                 return 'editing';
