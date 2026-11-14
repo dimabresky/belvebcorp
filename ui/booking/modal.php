@@ -105,7 +105,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
                 @select="(from, to) => $emit('span', from, to)"
                 @duration="(minutes) => $emit('duration', minutes)"
             ></booking-time-picker>
-            <p v-if="mode === 'rebook'" class="text-[13px] text-[#e25b5b]"><?= GetMessage('BELVEB_BOOKING_OVERLAP') ?></p>
+            <p v-if="mode === 'rebook' && draft.conflict" class="text-[13px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
             <booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></booking-participants>
             <booking-repeat v-if="mode !== 'edit'" :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
             <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">

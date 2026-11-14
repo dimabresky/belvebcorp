@@ -510,7 +510,9 @@ BX.namespace('Booking.Domain');
     };
 
     Domain.BookingDraft.prototype.view = function () {
+        var conflict = this.draftTimeline.conflict(this.draftRange);
         return {
+            conflict: conflict instanceof Domain.RejectedDraft ? {code: conflict.code(), message: conflict.view().message} : null,
             room: this.draftRoom.view(),
             date: this.draftDate.text(),
             timeFrom: this.draftRange.start().text(),
