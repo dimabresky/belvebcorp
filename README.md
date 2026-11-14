@@ -67,45 +67,42 @@
    
    Сервис запустится от пользователя `bitrix` и будет автоматически стартовать при перезагрузке.
 
-3. **Создать директорию для репозитория и дать права доступа**
+3. **Настроить deploy key для доступа к репозиторию**
    
-   ```bash
-   # От пользователя bitrix или с правами на запись
-   mkdir -p /home/bitrix/belvebcorp-repo
-   ```
-   
-   Первое развёртывание само клонирует репозиторий в эту директорию.
-
-4. **Настроить deploy key (опционально, для приватных репозиториев)**
-   
-   Если репозиторий приватный, создать SSH-ключ для доступа на чтение:
+   Создать SSH-ключ для доступа на чтение:
    
    ```bash
    # От пользователя bitrix
    ssh-keygen -t ed25519 -C "belvebcorp-dev-deploy" -f ~/.ssh/belvebcorp_deploy_key
    # Не ставить пароль на ключ для автоматизации
+   
+   # Установить правильные права доступа
+   chmod 600 ~/.ssh/belvebcorp_deploy_key
+   chmod 644 ~/.ssh/belvebcorp_deploy_key.pub
    ```
    
    Добавить публичный ключ (`~/.ssh/belvebcorp_deploy_key.pub`) в Settings → Deploy keys репозитория с правами только на чтение.
    
-   Настроить SSH config:
+   Настроить SSH config для использования этого ключа:
    
    ```bash
    # ~/.ssh/config
-   Host github.com-belvebcorp
-       HostName github.com
+   Host github.com
        IdentityFile ~/.ssh/belvebcorp_deploy_key
        IdentitiesOnly yes
    ```
    
-   И изменить remote в `/home/bitrix/belvebcorp-repo/.git/config` после первого клонирования:
+   Проверить SSH-доступ:
    
+   ```bash
+   # От пользователя bitrix
+   ssh -T git@github.com
+   # Должно вывести: "Hi <username>! You've successfully authenticated..."
    ```
-   [remote "origin"]
-       url = git@github.com-belvebcorp:<owner>/<repo>.git
-   ```
+   
+   **Важно**: Workflow автоматически клонирует репозиторий через SSH при первом запуске. Deploy key обязателен для работы развёртывания.
 
-5. **Проверить доступ к директории**
+4. **Проверить доступ к директории**
    
    ```bash
    # Проверить, что /home/bitrix/www/local существует и доступен для записи
