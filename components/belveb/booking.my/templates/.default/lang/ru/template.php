@@ -32,7 +32,6 @@ $MESS['BELVEB_BOOKING_SUBJECT'] = 'Тема';
 $MESS['BELVEB_BOOKING_DATE'] = 'Дата';
 $MESS['BELVEB_BOOKING_START'] = 'Начало';
 $MESS['BELVEB_BOOKING_END'] = 'Окончание';
-$MESS['BELVEB_BOOKING_OVERLAP'] = 'Пересечение подсвечивается занятыми слотами';
 $MESS['BELVEB_BOOKING_DESCRIPTION'] = 'Описание';
 $MESS['BELVEB_BOOKING_PARTICIPANTS'] = 'Участники';
 $MESS['BELVEB_BOOKING_ADD'] = '+ Добавить';
