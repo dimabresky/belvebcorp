@@ -282,6 +282,53 @@ BX.namespace('Booking.Domain');
         };
     };
 
+    Domain.Hit = function (bookingRange, overlap, title, organizer, own) {
+        this.hitRange = bookingRange;
+        this.hitOverlap = overlap;
+        this.hitTitle = title;
+        this.hitOrganizer = organizer;
+        this.hitOwn = !!own;
+    };
+
+    Domain.Hit.prototype.own = function () {
+        return this.hitOwn;
+    };
+
+    Domain.Hit.prototype.view = function () {
+        return {
+            from: this.hitRange.start().text(),
+            to: this.hitRange.end().text(),
+            overlapFrom: this.hitOverlap.start().text(),
+            overlapTo: this.hitOverlap.end().text(),
+            overlapMinutes: this.hitOverlap.durationMinutes(),
+            title: this.hitTitle,
+            organizer: this.hitOrganizer,
+            own: this.hitOwn,
+        };
+    };
+
+    Domain.Analysis = function (kind, hits) {
+        this.analysisKind = kind;
+        this.analysisHits = hits;
+    };
+
+    Domain.Analysis.prototype.kind = function () {
+        return this.analysisKind;
+    };
+
+    Domain.Analysis.prototype.hits = function () {
+        return this.analysisHits;
+    };
+
+    Domain.Analysis.prototype.view = function () {
+        return {
+            kind: this.analysisKind,
+            hits: this.analysisHits.map(function (hit) {
+                return hit.view();
+            }),
+        };
+    };
+
     Domain.Timeline = function (grid, bookings, viewer, day, clock, ignoreId) {
         this.lineGrid = grid;
         this.lineBookings = bookings;
@@ -329,18 +376,69 @@ BX.namespace('Booking.Domain');
         return new Domain.ClearRange();
     };
 
-    Domain.Timeline.prototype.nearestFree = function (duration) {
+    // Active bookings that overlap the range (touching edges is not a clash).
+    Domain.Timeline.prototype.hits = function (range) {
+        var viewer = this.lineViewer;
+        return this.active().filter(function (booking) {
+            return booking.range().overlaps(range);
+        }).map(function (booking) {
+            var other = booking.range();
+            var from = other.start().total() > range.start().total() ? other.start() : range.start();
+            var to = other.end().total() < range.end().total() ? other.end() : range.end();
+            return new Domain.Hit(other, new Domain.TimeRange(from, to), booking.title(), booking.organizer().name(), booking.organizer().same(viewer));
+        });
+    };
+
+    // kind: free | busy | mine (every clash is the viewer's own booking) | past | full (no free time left that day).
+    Domain.Timeline.prototype.analyze = function (range) {
+        if (this.isPast(range)) {
+            return new Domain.Analysis('past', []);
+        }
+        if (!this.hasFree()) {
+            return new Domain.Analysis('full', this.hits(range));
+        }
+        var hits = this.hits(range);
+        if (hits.length === 0) {
+            return new Domain.Analysis(this.lineGrid.contains(range) ? 'free' : 'busy', hits);
+        }
+        var mine = hits.every(function (hit) {
+            return hit.own();
+        });
+        return new Domain.Analysis(mine ? 'mine' : 'busy', hits);
+    };
+
+    Domain.Timeline.prototype.hasFree = function () {
+        return this.nearestFree(this.lineGrid.stepMinutes()).found();
+    };
+
+    // Start closest to `around` (default: first allowed start). Falls back to shorter windows when nothing fits.
+    Domain.Timeline.prototype.nearestFree = function (duration, around) {
         if (duration < 1) {
             return new Domain.NoFreeSlot();
         }
-        var cursor = this.searchStart();
+        var step = this.lineGrid.stepMinutes();
+        var first = this.searchStart();
+        var anchor = around && around.total() > first.total() ? around.total() : first.total();
         var limit = this.lineGrid.to().total();
-        while (cursor.total() + duration <= limit) {
-            var range = new Domain.TimeRange(cursor, cursor.plus(duration));
-            if (this.accepts(range)) {
-                return new Domain.NearestFree(range);
+        var lengths = [duration];
+        for (var shorter = Math.floor((duration - 1) / step) * step; shorter >= step; shorter -= step) {
+            lengths.push(shorter);
+        }
+        for (var i = 0; i < lengths.length; i++) {
+            var best = null;
+            var bestGap = Infinity;
+            for (var cursor = first; cursor.total() + lengths[i] <= limit; cursor = cursor.plus(step)) {
+                var range = new Domain.TimeRange(cursor, cursor.plus(lengths[i]));
+                var gap = Math.abs(cursor.total() - anchor);
+                // `<=` keeps the later start on a tie.
+                if (gap <= bestGap && this.accepts(range)) {
+                    best = range;
+                    bestGap = gap;
+                }
             }
-            cursor = cursor.plus(this.lineGrid.stepMinutes());
+            if (best) {
+                return new Domain.NearestFree(best);
+            }
         }
         return new Domain.NoFreeSlot();
     };
