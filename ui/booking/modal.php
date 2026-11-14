@@ -65,10 +65,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
 });
 </script>
 <template id="booking-conflict-card">
-<div class="rounded-[15px] border p-4" :class="[tone === 'mine' ? 'border-[#e0a030] bg-[#fff8ea]' : 'border-[#e25b5b] bg-[#fff1f1]', flash ? 'ring-2 ring-[#e25b5b]' : '']" role="alert">
+<div class="rounded-[15px] border p-4" :class="[tone === 'mine' ? 'border-[#e0a030] bg-[#fff8ea]' : 'border-[#e25b5b] bg-[#fff1f1]', flash ? (tone === 'mine' ? 'ring-2 ring-[#e0a030]' : 'ring-2 ring-[#e25b5b]') : '']" role="alert">
     <p class="text-[16px] font-bold text-foreground">{{ title }}</p>
     <p v-if="hits.length === 1" class="mt-1 text-[14px] text-muted">{{ line(hits[0], false) }}</p>
-    <ul v-else class="mt-1 flex flex-col gap-1 text-[14px] text-muted">
+    <ul v-else-if="hits.length > 1" class="mt-1 flex flex-col gap-1 text-[14px] text-muted">
         <li v-for="hit in hits" :key="hit.from + '-' + hit.title">{{ line(hit, true) }}</li>
     </ul>
     <button v-if="nearest" type="button" class="mt-3 text-[15px] font-medium text-primary" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
@@ -84,6 +84,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
     },
     computed: {
         title: function () {
+            if (this.hits.length === 0) {
+                return BX.message('BELVEB_BOOKING_TIME_BUSY'); // range outside the room's working hours
+            }
             if (this.hits.length > 1) {
                 return BX.message('BELVEB_BOOKING_CONFLICT_TITLE_MANY').replace('#COUNT#', this.hits.length);
             }
@@ -164,7 +167,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
                 @to="(time) => $emit('to', time)"
             ></booking-time-picker>
             <div v-if="cardShown" ref="conflict">
-                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :flash="flash" @nearest="(from, to) => $emit('span', from, to)"></booking-conflict-card>
+                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :flash="flash" @nearest="(from, to) => $emit('span', from, to)"></booking-conflict-card>
             </div>
             <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
             <p v-else-if="mode === 'rebook' && draft.analysis && draft.analysis.kind === 'free'" class="text-[14px] font-medium text-success">{{ freeLabel }}</p>
@@ -203,7 +206,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
     computed: {
         cardShown: function () {
             var analysis = this.draft.analysis;
-            return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine') && analysis.hits.length > 0;
+            return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine');
         },
         busyWarn: function () {
             return BX.message('BELVEB_BOOKING_BUSY_WARN');
