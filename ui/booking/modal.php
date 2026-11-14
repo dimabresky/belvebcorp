@@ -90,7 +90,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
             if (this.hits.length > 1) {
                 return BX.message('BELVEB_BOOKING_CONFLICT_TITLE_MANY').replace('#COUNT#', this.hits.length);
             }
-            return BX.message('BELVEB_BOOKING_CONFLICT_TITLE').replace('#TITLE#', this.hits[0].title);
+            return BX.message(this.tone === 'mine' ? 'BELVEB_BOOKING_MINE_TITLE' : 'BELVEB_BOOKING_CONFLICT_TITLE').replace('#TITLE#', this.hits[0].title);
         },
         nearestLabel: function () {
             var near = this.nearest;
@@ -108,6 +108,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
     },
     methods: {
         line: function (hit, many) {
+            if (this.tone === 'mine' && !many) {
+                return BX.message('BELVEB_BOOKING_MINE_LINE').replace('#FROM#', hit.from).replace('#TO#', hit.to);
+            }
             return BX.message(many ? 'BELVEB_BOOKING_CONFLICT_LINE_MANY' : 'BELVEB_BOOKING_CONFLICT_LINE')
                 .replace('#TITLE#', hit.title)
                 .replace('#FROM#', hit.from)
@@ -209,7 +212,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
             return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine');
         },
         busyWarn: function () {
-            return BX.message('BELVEB_BOOKING_BUSY_WARN');
+            return BX.message(this.draft.analysis.kind === 'mine' ? 'BELVEB_BOOKING_MINE_WARN' : 'BELVEB_BOOKING_BUSY_WARN');
         },
         hint: function () {
             return BX.message('BELVEB_BOOKING_SUBMIT_HINT');
