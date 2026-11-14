@@ -15,8 +15,6 @@ Loc::loadMessages(__FILE__);
 
 class BookingMyComponent extends CBitrixComponent implements Controllerable, Errorable
 {
-    private const PAGE_SIZE = 3;
-
     private ErrorCollection $errors;
 
     public function __construct($component = null)
@@ -89,10 +87,10 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
     /**
      * @return array{id: int, status: string}|null
      */
-    public function cancelAction(int $id = 0): ?array
+    public function cancelAction(int $id = 0, int $series = 0): ?array
     {
         try {
-            $result = BookingService::cancel($id);
+            $result = BookingService::cancel($id, $series);
         } catch (RuntimeException) {
             $this->fail('BELVEB_BOOKING_SAVE_FAILED');
 
@@ -109,6 +107,36 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
     }
 
     /**
+     * Bookings of one room on one date for the edit and rebook dialogs.
+     *
+     * @return array{bookings: list<array<string, mixed>>}|null
+     */
+    public function timelineAction(string $code = '', string $date = '', int $ignoreId = 0): ?array
+    {
+        try {
+            $result = BookingService::timeline($code, $date);
+        } catch (InvalidArgumentException) {
+            $this->fail('BELVEB_BOOKING_INVALID_VALUE');
+
+            return null;
+        }
+        if (isset($result['error'])) {
+            $this->errors->setError(new Error((string) $result['message'], (string) $result['error']));
+
+            return null;
+        }
+
+        $rows = [];
+        foreach ($result['bookings'] as $booking) {
+            if ((int) $booking['id'] !== $ignoreId) {
+                $rows[] = $booking;
+            }
+        }
+
+        return ['bookings' => $rows];
+    }
+
+    /**
      * Employees and bosses for the edit dialog. An empty query returns the first 100 by surname.
      *
      * @return array{people: list<array{id: int, name: string}>}
@@ -118,80 +146,20 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
         return ['people' => BookingService::searchPeople($query)];
     }
 
-    /**
-     * @return array{bookings: list<array<string, mixed>>}
-     */
-    public function myAction(): array
-    {
-        $state = BookingService::screen('my');
-        $split = $this->split($state, 1);
-
-        return ['bookings' => $split['activeBookings']];
-    }
-
     public function executeComponent(): void
     {
+        if (!BookingService::allowed()) {
+            return;
+        }
+
         $page = $this->request['page'];
         $page = is_numeric($page) ? max(1, (int) $page) : 1;
         $state = BookingService::screen('my');
-        $state = array_merge($state, $this->split($state, $page));
+        $state['nav'] = ['page' => $page];
         $state['signedParameters'] = $this->getSignedParameters();
         $state['component'] = 'belveb:booking.my';
         $this->arResult = $state;
         $this->includeComponentTemplate();
-    }
-
-    /**
-     * @param array<string, mixed> $state
-     * @return array{activeBookings: list<array<string, mixed>>, previousBookings: list<array<string, mixed>>, previousPage: list<array<string, mixed>>, nav: array{page: int, pages: int}}
-     */
-    private function split(array $state, int $page): array
-    {
-        $userId = (int) $state['user']['id'];
-        $active = [];
-        $previous = [];
-        foreach ($state['bookings'] as $booking) {
-            if (!$this->involves($booking, $userId)) {
-                continue;
-            }
-            if ($booking['status'] === 'booked' && !BookingService::past($booking, $state['clock'])) {
-                $active[] = $booking;
-                continue;
-            }
-            if ($booking['status'] === 'booked' || $booking['status'] === 'completed' || $booking['status'] === 'cancelled') {
-                $previous[] = $booking;
-            }
-        }
-
-        $pages = max(1, (int) ceil(count($previous) / self::PAGE_SIZE));
-        $page = min(max($page, 1), $pages);
-
-        return [
-            'activeBookings' => $active,
-            'previousBookings' => $previous,
-            'previousPage' => array_slice($previous, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE),
-            'nav' => ['page' => $page, 'pages' => $pages],
-        ];
-    }
-
-    /**
-     * @param array<string, mixed> $booking
-     */
-    private function involves(array $booking, int $userId): bool
-    {
-        if ($userId < 1) {
-            return false;
-        }
-        if ((int) $booking['organizer']['id'] === $userId) {
-            return true;
-        }
-        foreach ($booking['participants'] as $person) {
-            if ((int) $person['id'] === $userId) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
