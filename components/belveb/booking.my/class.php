@@ -107,14 +107,14 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
     }
 
     /**
-     * Bookings of one room on one date for the edit and rebook dialogs.
+     * Bookings of one room for 1-14 dates from `date` and the server clock, for the edit and rebook dialogs.
      *
-     * @return array{bookings: list<array<string, mixed>>}|null
+     * @return array{bookings: list<array<string, mixed>>, clock: array{date: string, time: string}}|null
      */
-    public function timelineAction(string $code = '', string $date = '', int $ignoreId = 0): ?array
+    public function timelineAction(string $code = '', string $date = '', int $ignoreId = 0, int $days = 1): ?array
     {
         try {
-            $result = BookingService::timeline($code, $date);
+            $result = BookingService::timeline($code, $date, $days);
         } catch (InvalidArgumentException) {
             $this->fail('BELVEB_BOOKING_INVALID_VALUE');
 
@@ -133,7 +133,38 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
             }
         }
 
-        return ['bookings' => $rows];
+        return ['bookings' => $rows, 'clock' => $result['clock']];
+    }
+
+    /**
+     * Rooms that are free for the given range and can hold the participants.
+     *
+     * @return array{rooms: list<array<string, mixed>>}|null
+     */
+    public function freeRoomsAction(string $date = '', string $timeFrom = '', string $timeTo = '', int $participants = 0): ?array
+    {
+        if (!BookingService::allowed()) {
+            return ['rooms' => []];
+        }
+        if ($date === '' || $timeFrom === '' || $timeTo === '') {
+            $this->fail('BELVEB_BOOKING_INVALID_VALUE');
+
+            return null;
+        }
+
+        try {
+            $page = BookingService::roomList($date, $timeFrom, $timeTo, $participants, '', '');
+        } catch (InvalidArgumentException) {
+            $this->fail('BELVEB_BOOKING_INVALID_VALUE');
+
+            return null;
+        } catch (RuntimeException) {
+            $this->fail('BELVEB_BOOKING_SAVE_FAILED');
+
+            return null;
+        }
+
+        return ['rooms' => $page['rooms']];
     }
 
     /**

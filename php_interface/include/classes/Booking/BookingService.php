@@ -27,6 +27,7 @@ final class BookingService
     public const IMAGE_BASE = '/local/components/belveb/booking.rooms/templates/.default/images';
 
     private const HORIZON_DAYS = 90;
+    private const MAX_RANGE_DAYS = 14;
 
     private const MIN_DURATION = 30;
 
@@ -115,19 +116,21 @@ final class BookingService
     }
 
     /**
-     * Booked rows of one room on one date.
+     * Booked rows of one room for `$days` consecutive dates starting at `$date`, plus the server clock.
      *
      * @return array<string, mixed>
      */
-    public static function timeline(string $roomCode, string $date): array
+    public static function timeline(string $roomCode, string $date, int $days = 1): array
     {
         $viewer = self::viewer();
         if ($viewer['id'] < 1) {
             return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_AUTH_REQUIRED');
         }
 
+        $days = max(1, min(self::MAX_RANGE_DAYS, $days));
         $day = $date !== '' ? self::day($date) : (new \DateTimeImmutable('now'))->setTime(0, 0);
-        $loaded = self::load(['room' => $roomCode, 'date' => $day]);
+        $end = $day->modify('+' . $days . ' day');
+        $loaded = self::load(['room' => $roomCode, 'from' => $day, 'to' => $end]);
         if (self::roomByCode($loaded['rooms'], $roomCode) === null) {
             return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_ROOM_NOT_FOUND');
         }
@@ -135,12 +138,19 @@ final class BookingService
         $now = new \DateTimeImmutable('now');
         $rows = [];
         foreach ($loaded['bookings'] as $booking) {
-            if ($booking['room']['code'] === $roomCode && $booking['date'] === $day->format('d.m.Y') && $booking['status'] === 'booked') {
+            if ($booking['room']['code'] !== $roomCode || $booking['status'] !== 'booked') {
+                continue;
+            }
+            $bookingDay = self::day($booking['date']);
+            if ($bookingDay >= $day && $bookingDay < $end) {
                 $rows[] = self::present($booking, $viewer, $now);
             }
         }
 
-        return ['bookings' => $rows];
+        return [
+            'bookings' => $rows,
+            'clock' => ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')],
+        ];
     }
 
     /**
