@@ -231,19 +231,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-edit-modal', {
             }
         },
         clocks: function (from, to, extra) {
-            var step = Number(this.grid.stepMinutes) || 30;
-            var cursor = bookingMinutes('00:00', from);
-            var end = bookingMinutes('00:00', to);
-            var list = [];
-            while (cursor <= end) {
-                list.push(bookingHhmm(cursor));
-                cursor += step;
-            }
-            if (extra && list.indexOf(extra) < 0) {
-                list.push(extra);
-                list.sort();
-            }
-            return list;
+            return bookingClocks(Number(this.grid.stepMinutes) || 30, from, to, extra);
         },
         picked: function (id) {
             return (this.draft.participants || []).some(function (person) {

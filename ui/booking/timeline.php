@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
+<?php include __DIR__ . '/format.php'; ?>
 <template id="booking-time-picker">
 <div class="w-full min-w-0" :class="plain ? '' : 'rounded-[16px] bg-white p-5 shadow'">
     <div v-if="!plain" class="flex items-center justify-between">
@@ -79,13 +80,19 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <span class="ml-auto" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
     </div>
     <div v-if="!plain" class="mt-5 flex w-full flex-wrap items-end gap-4 rounded-xl bg-canvas p-4">
-        <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
+        <label class="flex flex-col gap-1 text-muted" :style="{width: modal ? '110px' : '85px', fontSize: '15px', lineHeight: '16px'}">
             <?= GetMessage('BELVEB_BOOKING_START') ?>
-            <span class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeFrom }}</span>
+            <select v-if="modal" class="h-[38px] w-full cursor-pointer rounded-[8px] border bg-white px-2 text-[18px] text-foreground" :class="fieldClass" :aria-invalid="fieldInvalid" :value="timeFrom" @change="$emit('from', $event.target.value)">
+                <option v-for="time in startTimes" :key="'from-' + time" :value="time">{{ time }}</option>
+            </select>
+            <span v-else class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeFrom }}</span>
         </label>
-        <label class="flex flex-col gap-1 text-muted" style="width:85px;font-size:15px;line-height:16px">
+        <label class="flex flex-col gap-1 text-muted" :style="{width: modal ? '110px' : '85px', fontSize: '15px', lineHeight: '16px'}">
             <?= GetMessage('BELVEB_BOOKING_END') ?>
-            <span class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeTo }}</span>
+            <select v-if="modal" class="h-[38px] w-full cursor-pointer rounded-[8px] border bg-white px-2 text-[18px] text-foreground" :class="fieldClass" :aria-invalid="fieldInvalid" :value="timeTo" @change="$emit('to', $event.target.value)">
+                <option v-for="time in endTimes" :key="'to-' + time" :value="time">{{ time }}</option>
+            </select>
+            <span v-else class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeTo }}</span>
         </label>
         <div class="flex flex-col gap-1">
             <span class="text-muted" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
@@ -162,6 +169,22 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                 label: BX.message(kind === 'past' ? 'BELVEB_BOOKING_PAST' : 'BELVEB_BOOKING_BUSY'),
             };
         },
+        startTimes: function () {
+            return bookingClocks(this.columnStep, this.grid.workFrom, this.grid.workTo, this.timeFrom);
+        },
+        endTimes: function () {
+            var step = this.columnStep;
+            return bookingClocks(step, bookingHhmm(this.minutes(this.grid.workFrom) + step), this.grid.workTo, this.timeTo);
+        },
+        fieldInvalid: function () {
+            return !!this.selection && this.selection.kind !== 'free';
+        },
+        fieldClass: function () {
+            if (!this.fieldInvalid) {
+                return 'border-border';
+            }
+            return this.selection.kind === 'mine' ? 'border-[#e0a030] bg-[#fff8ea]' : 'border-[#e25b5b] bg-[#fff1f1]';
+        },
         overlapStrips: function () {
             return this.modal && this.selection ? (this.selection.overlaps || []) : [];
         },
@@ -210,9 +233,12 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         canNext: function () {
             return this.windowOffset + this.visibleCount <= this.horizonDays;
         },
-        columns: function () {
+        columnStep: function () {
             // shortcut: room timeline stays on 30-minute columns, use the grid step there when that page should match its selects
-            var step = this.plain ? (Number(this.grid.stepMinutes) || 30) : 30;
+            return this.plain ? (Number(this.grid.stepMinutes) || 30) : 30;
+        },
+        columns: function () {
+            var step = this.columnStep;
             var cursor = this.minutes(this.grid.workFrom);
             var end = this.minutes(this.grid.workTo);
             var columns = [];

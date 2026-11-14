@@ -25,6 +25,22 @@ function bookingHhmm(total) {
     return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
 }
 
+// HH:MM options from `from` to `to` every `step` minutes; `extra` (the current value) is kept even when off the grid.
+function bookingClocks(step, from, to, extra) {
+    var cursor = bookingMinutes('00:00', from);
+    var end = bookingMinutes('00:00', to);
+    var list = [];
+    while (cursor <= end) {
+        list.push(bookingHhmm(cursor));
+        cursor += step;
+    }
+    if (extra && list.indexOf(extra) < 0) {
+        list.push(extra);
+        list.sort();
+    }
+    return list;
+}
+
 function bookingDuration(from, to) {
     var minutes = bookingMinutes(from, to);
     if (minutes <= 0) {
