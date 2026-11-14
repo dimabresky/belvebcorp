@@ -83,6 +83,8 @@ assert.strictEqual(next.range.label(), '11:00 – 12:30');
 model.rows = [booking(other, '08:00', '19:00', monday.plusDays(1))];
 next = BX.Booking.nextFreeDay(model, null, monday, range('10:30', '12:00'), 14);
 assert.strictEqual(next.date.text(), '18.11.2026');
+model.rows = [];
+assert.strictEqual(BX.Booking.nextFreeDay(model, null, monday, range('10:30', '12:00')).date.text(), '17.11.2026');
 assert.strictEqual(BX.Booking.nextFreeDay({timelineFor: () => full}, null, monday, range('10:00', '11:00'), 3), null);
 
 console.log('booking domain: ok');
