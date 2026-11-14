@@ -129,7 +129,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
 </script>
 <template id="booking-free-rooms">
 <div class="rounded-[15px] border border-border p-3">
-    <p v-if="rooms === null" class="text-[14px] text-muted">…</p>
+    <p v-if="failed" class="text-[14px] text-[#e25b5b]" role="alert">{{ failMessage }}</p>
+    <p v-else-if="rooms === null" class="text-[14px] text-muted">…</p>
     <p v-else-if="rooms.length === 0" class="text-[14px] text-muted"><?= GetMessage('BELVEB_BOOKING_FREE_ROOMS_EMPTY') ?></p>
     <ul v-else class="flex flex-col gap-1">
         <li v-for="room in rooms" :key="room.code">
@@ -150,9 +151,12 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
         participants: {type: Number, default: 1},
     },
     data: function () {
-        return {rooms: null};
+        return {rooms: null, failed: false};
     },
     computed: {
+        failMessage: function () {
+            return BX.message('BELVEB_BOOKING_ACTION_FAILED');
+        },
         freeLabel: function () {
             return BX.message('BELVEB_BOOKING_FREE_RANGE').replace('#FROM#', this.timeFrom).replace('#TO#', this.timeTo);
         },
@@ -172,18 +176,24 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
             var key = [this.date, this.timeFrom, this.timeTo, this.participants].join('|');
             this.key = key;
             this.rooms = null;
+            this.failed = false;
             BX.Booking.action('freeRooms', {
                 date: this.date,
                 timeFrom: this.timeFrom,
                 timeTo: this.timeTo,
                 participants: Math.max(1, this.participants),
             }).then(function (response) {
-                if (self.key === key) {
-                    self.rooms = response && response.status === 'success' && response.data ? response.data.rooms : [];
+                if (self.key !== key) {
+                    return;
                 }
+                if (response && response.status === 'success' && response.data) {
+                    self.rooms = response.data.rooms;
+                    return;
+                }
+                self.failed = true;
             }, function () {
                 if (self.key === key) {
-                    self.rooms = [];
+                    self.failed = true;
                 }
             });
         },
