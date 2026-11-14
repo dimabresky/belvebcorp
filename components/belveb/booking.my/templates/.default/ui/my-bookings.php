@@ -404,6 +404,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                     BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_ACTION_FAILED'));
                     return;
                 }
+                // The first response brings the server clock; reopen on the real "tomorrow" if the page was stale.
+                if (self.model.clock.date().plusDays(1).compare(day) !== 0) {
+                    self.rebook(id);
+                    return;
+                }
                 var timeline = self.model.timelineFor(booking.room(), day, 0);
                 self.modal = {
                     mode: 'rebook',
@@ -455,11 +460,6 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_CANCELLED_TOAST'));
             }, function (response) {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
-                // A stale page clock: refresh it so the form switches to the past-time state.
-                var errors = (response && response.errors) || [];
-                if (errors[0] && errors[0].code === 'PAST_TIME') {
-                    self.tick();
-                }
             });
         },
         // Reloads the open rebook day with the server clock; toasts when the chosen time has just become past.
@@ -613,6 +613,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 self.refreshLists();
             }, function (response) {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
+                // A stale page clock: refresh it so the form switches to the past-time state.
+                var errors = (response && response.errors) || [];
+                if (errors[0] && errors[0].code === 'PAST_TIME') {
+                    self.tick();
+                }
             });
         },
         keep: function (row) {
