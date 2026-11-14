@@ -106,6 +106,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
                 @day="(date) => $emit('date', date)"
                 @select="(from, to) => $emit('span', from, to)"
                 @duration="(minutes) => $emit('duration', minutes)"
+                @from="(time) => $emit('from', time)"
+                @to="(time) => $emit('to', time)"
             ></booking-time-picker>
             <p v-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
             <booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></booking-participants>
