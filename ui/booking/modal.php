@@ -74,6 +74,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
     </ul>
     <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
         <button v-if="nearest" type="button" class="text-[15px] font-medium text-primary" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
+        <button v-if="nextDay" type="button" class="text-[15px] font-medium text-primary" @click="$emit('next-day')">{{ nextDayLabel }}</button>
         <button v-if="rooms" type="button" class="text-[15px] font-medium text-primary" @click="$emit('rooms')"><?= GetMessage('BELVEB_BOOKING_OTHER_ROOM') ?></button>
     </div>
 </div>
@@ -88,6 +89,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
         titleText: {type: String, default: ''},
         lineText: {type: String, default: ''},
         rooms: {type: Boolean, default: true}, // offer the "other room" action
+        nextDay: {type: Object, default: null}, // {label, from, to, minutes, shorter}
     },
     computed: {
         title: function () {
@@ -110,13 +112,23 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
             if (!near.shorter) {
                 return text;
             }
-            var hours = near.minutes % 60 === 0
-                ? BX.message('BELVEB_BOOKING_HOURS_SHORT').replace('#COUNT#', near.minutes / 60)
-                : BX.message('BELVEB_BOOKING_MINUTES').replace('#COUNT#', near.minutes);
-            return text.replace('#DURATION#', hours);
+            return text.replace('#DURATION#', this.durationText(near.minutes));
+        },
+        nextDayLabel: function () {
+            var next = this.nextDay;
+            return BX.message(next.shorter ? 'BELVEB_BOOKING_NEXT_DAY_WINDOW' : 'BELVEB_BOOKING_NEXT_DAY')
+                .replace('#DAY#', next.label)
+                .replace('#FROM#', next.from)
+                .replace('#TO#', next.to)
+                .replace('#DURATION#', this.durationText(next.minutes));
         },
     },
     methods: {
+        durationText: function (minutes) {
+            return minutes % 60 === 0
+                ? BX.message('BELVEB_BOOKING_HOURS_SHORT').replace('#COUNT#', minutes / 60)
+                : BX.message('BELVEB_BOOKING_MINUTES').replace('#COUNT#', minutes);
+        },
         line: function (hit, many) {
             if (this.tone === 'mine' && !many) {
                 return BX.message('BELVEB_BOOKING_MINE_LINE').replace('#FROM#', hit.from).replace('#TO#', hit.to);
@@ -254,7 +266,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
                 @to="(time) => $emit('to', time)"
             ></booking-time-picker>
             <div v-if="cardShown" ref="conflict">
-                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :title-text="past ? pastTitle : ''" :line-text="past ? pastLine : ''" :rooms="!past" :flash="flash" @nearest="(from, to) => $emit('span', from, to)" @rooms="roomsOpen = !roomsOpen"></booking-conflict-card>
+                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :title-text="past ? pastTitle : (full ? fullTitle : '')" :line-text="past ? pastLine : (full ? fullLine : '')" :rooms="!past" :next-day="full ? nextDay : null" :flash="flash" @nearest="(from, to) => $emit('span', from, to)" @rooms="roomsOpen = !roomsOpen" @next-day="$emit('next-day')"></booking-conflict-card>
                 <booking-free-rooms v-if="roomsOpen" class="mt-2" :date="draft.date" :time-from="draft.timeFrom" :time-to="draft.timeTo" :participants="draft.participantsCount" @pick="pickRoom"></booking-free-rooms>
             </div>
             <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
@@ -287,6 +299,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         assets: {type: Object, default: function () { return {}; }},
         durations: {type: Array, default: function () { return []; }},
         horizonDays: {type: Number, default: 90},
+        nextDay: {type: Object, default: null},
     },
     data: function () {
         return {flash: false, roomsOpen: false};
@@ -294,7 +307,20 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
     computed: {
         cardShown: function () {
             var analysis = this.draft.analysis;
-            return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine' || analysis.kind === 'past');
+            return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine' || analysis.kind === 'past' || analysis.kind === 'full');
+        },
+        full: function () {
+            return !!this.draft.analysis && this.draft.analysis.kind === 'full';
+        },
+        fullTitle: function () {
+            return BX.message('BELVEB_BOOKING_FULL_TITLE');
+        },
+        fullLine: function () {
+            var grid = this.draft.room.grid;
+            return BX.message('BELVEB_BOOKING_FULL_LINE')
+                .replace('#ROOM#', this.draft.room.title)
+                .replace('#FROM#', grid.workFrom)
+                .replace('#TO#', grid.workTo);
         },
         past: function () {
             return !!this.draft.analysis && this.draft.analysis.kind === 'past';
