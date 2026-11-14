@@ -173,7 +173,8 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
     }
 
     /**
-     * The bookings table currently shown on the page as an .xlsx file.
+     * The user's bookings (all rows the page holds, as before with CSV) as an .xlsx file; the server only formats
+     * what the page sends, it does not reload the bookings.
      *
      * @param string $rows JSON list of {room, date, time, title, organizer, participants, status}
      * @return array{file: string, name: string}|null base64 content and a file name

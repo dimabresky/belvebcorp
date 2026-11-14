@@ -750,7 +750,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             BX.Booking.keep(this.model, row);
         },
         download: function () {
-            var rows = this.previous.concat(this.active).map(function (row) {
+            var rows = this.active.concat(this.previous).slice(0, 1000).map(function (row) {
+                // Upcoming first, so the 1000-row cap drops the oldest history.
                 return {
                     room: row.room.title,
                     date: row.date,
@@ -763,6 +764,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             });
             // One JSON field: a form array of rows x columns would exceed PHP max_input_vars.
             BX.Booking.action('export', {rows: JSON.stringify(rows)}).then(function (response) {
+                if (!response.data || !response.data.file) {
+                    BX.BelvebToast.show('error', BX.Booking.actionError(response));
+                    return;
+                }
                 var bytes = Uint8Array.from(atob(response.data.file), function (char) { return char.charCodeAt(0); });
                 var link = document.createElement('a');
                 link.href = URL.createObjectURL(new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
