@@ -62,7 +62,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <span class="truncate text-[12px] leading-4 opacity-75">{{ cardNote(card) }}</span>
                 </div>
                 <div v-if="selectionBlock" class="pointer-events-none absolute top-2 flex h-[80px] items-center justify-center overflow-hidden rounded-lg text-[13px] font-semibold" :class="selectionBlock.class" :style="selectionBlock.style">{{ selectionBlock.label }}</div>
-                <span v-for="strip in overlapStrips" :key="'o-' + strip.from" class="pointer-events-none absolute bottom-1 h-1.5 rounded-full bg-[#e25b5b]" :style="cardStyle(strip)"></span>
+                <span v-for="strip in overlapStrips" :key="'o-' + strip.from + '-' + strip.to" class="pointer-events-none absolute bottom-1 h-1.5 rounded-full bg-[#e25b5b]" :style="cardStyle(strip)"></span>
                 <span v-if="nowLeft" class="pointer-events-none absolute top-0 h-full w-0.5 bg-[#f43f5e]" :style="{left: nowLeft}">
                     <span class="absolute -top-1 left-[-4px] h-[10px] w-[10px] rounded-full bg-[#f43f5e]"></span>
                 </span>
