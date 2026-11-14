@@ -80,13 +80,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-meta-item', {
 });
 </script>
 <template id="booking-info-banner">
-<p class="flex items-start gap-2 rounded-[15px] px-4 py-3 text-[15px] font-medium leading-[22px]" :class="tone === 'warn' ? 'bg-[#fff4de] text-[#a15c00]' : 'bg-tint text-primary'">
-    <svg class="mt-[3px] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
-        <path d="M12 11v5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-    </svg>
-    <span>{{ text }} <strong v-if="strong" class="font-bold">{{ strong }}</strong></span>
-</p>
+<div class="flex items-start gap-[10px] rounded-[15px] px-[14px] py-3 text-[15px] leading-[22px]" :class="tone === 'warn' ? 'border border-bk-warn-line bg-bk-warn-soft text-bk-warn-ink' : 'bg-bk-accent-soft text-bk-accent-ink'">
+    <svg v-if="tone === 'warn'" class="mt-[2px] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+    <svg v-else class="mt-[2px] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.01"></path></svg>
+    <div>
+        <p>{{ text }}</p>
+        <p v-if="strong" class="mt-[2px] font-semibold">{{ strong }}</p>
+    </div>
+</div>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('booking-info-banner', {

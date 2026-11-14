@@ -5,13 +5,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="booking-people-picker">
-<div class="absolute right-0 left-0 z-10 mt-1 rounded-[12px] border border-border bg-white shadow">
-    <input ref="lookup" class="h-10 w-full border-b border-border px-3 text-[16px] text-foreground outline-none" type="text" :value="query" :placeholder="placeholder" @input="onQuery($event.target.value)">
-    <ul class="max-h-48 overflow-auto py-1">
+<div class="absolute right-0 left-0 z-10 mt-1 rounded-[12px] border border-bk-line bg-white p-[6px] shadow-[0_10px_30px_rgb(28_31_51/9%)]">
+    <input ref="lookup" class="bk-ctl mb-1 h-10 w-full rounded-[8px] border border-bk-line px-3 text-[16px] text-bk-fg" type="text" :value="query" :placeholder="placeholder" @input="onQuery($event.target.value)">
+    <ul class="grid max-h-48 gap-0.5 overflow-auto">
         <li v-for="person in found" :key="person.id">
-            <button type="button" class="w-full px-3 py-1.5 text-left text-[16px] hover:bg-canvas" :class="picked(person.id) ? 'text-primary' : 'text-foreground'" @click="$emit('toggle', person)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
+            <button type="button" class="w-full cursor-pointer rounded-[8px] px-[10px] py-2 text-left text-[16px] hover:bg-bk-panel" :class="picked(person.id) ? 'text-bk-accent-ink' : 'text-bk-fg'" @click="$emit('toggle', person)">{{ picked(person.id) ? '✓ ' : '' }}{{ person.name }}</button>
         </li>
-        <li v-if="!loading && found.length === 0" class="px-3 py-2 text-[14px] text-muted">{{ empty }}</li>
+        <li v-if="!loading && found.length === 0" class="px-[10px] py-2 text-[14px] text-bk-muted">{{ empty }}</li>
     </ul>
 </div>
 </template>

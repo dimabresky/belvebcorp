@@ -71,6 +71,31 @@
   --color-toast-success: #059669;
   --color-toast-error: #f43f5e;
 
+  /* Rebook modal palette (prototype "Повторное бронирование") */
+  --color-bk-accent: #5567ee;
+  --color-bk-accent-ink: #2f3fbf;
+  --color-bk-accent-soft: #e8ebff;
+  --color-bk-busy: #dde2ed;
+  --color-bk-busy-edge: #8f99b3;
+  --color-bk-busy-ink: #454c66;
+  --color-bk-mine: #c4f1df;
+  --color-bk-mine-edge: #25a778;
+  --color-bk-mine-ink: #0f5a40;
+  --color-bk-danger: #d93a46;
+  --color-bk-danger-ink: #a11e2b;
+  --color-bk-danger-soft: #fdeaec;
+  --color-bk-danger-line: #f1b3b9;
+  --color-bk-warn-soft: #fff3d6;
+  --color-bk-warn-ink: #7a4a00;
+  --color-bk-warn-line: #f0cc7d;
+  --color-bk-warn-edge: #d49a1f;
+  --color-bk-ok: #0f9d68;
+  --color-bk-panel: #f3f4fa;
+  --color-bk-line: #e2e5f0;
+  --color-bk-line-soft: #eef0f7;
+  --color-bk-fg: #1c1f33;
+  --color-bk-muted: #6c7290;
+
   --radius-xs: 3px;
   --radius-sm: 5px;
   --radius-md: 10px;
@@ -1306,4 +1331,56 @@ body.menu-open .site-menu-icon-close {
 
 .booking-date .datepicker-cell.disabled {
   color: var(--color-muted-soft);
+}
+
+/* Rebook modal: hatches and shadows that Tailwind utilities cannot express */
+@layer components {
+  .bk-past {
+    background: repeating-linear-gradient(135deg, transparent 0 8px, #e2e5f0 8px 9px);
+    opacity: 0.9;
+  }
+
+  .bk-hatch-bad {
+    background: repeating-linear-gradient(135deg, #fdeaec 0 9px, #f6c4c9 9px 11px);
+  }
+
+  .bk-hatch-mine {
+    background: repeating-linear-gradient(135deg, #fff3d6 0 9px, #f8dfa0 9px 11px);
+  }
+
+  .bk-overlap {
+    background: repeating-linear-gradient(135deg, rgb(217 58 70 / 55%) 0 6px, rgb(217 58 70 / 20%) 6px 12px);
+    border-left: 2px solid #d93a46;
+    border-right: 2px solid #d93a46;
+  }
+
+  .bk-overlap-sw {
+    background: repeating-linear-gradient(135deg, rgb(217 58 70 / 55%) 0 3px, rgb(217 58 70 / 20%) 3px 6px);
+    border: 1.5px solid #d93a46;
+  }
+
+  .bk-glow {
+    box-shadow: 0 4px 14px rgb(85 103 238 / 35%);
+  }
+
+  .bk-ring-bad {
+    box-shadow: 0 0 0 3px rgb(217 58 70 / 20%);
+  }
+
+  .bk-tip {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+  }
+
+  .bk-sub:hover .bk-tip,
+  .bk-sub:focus-within .bk-tip {
+    opacity: 1;
+  }
+
+  .bk-ctl:focus-visible {
+    outline: none;
+    border-color: #5567ee;
+    box-shadow: 0 0 0 3px #e8ebff;
+  }
 }
