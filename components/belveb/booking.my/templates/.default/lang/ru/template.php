@@ -126,7 +126,6 @@ $MESS['BELVEB_BOOKING_PARTICIPANTS_LINE'] = 'Участники: #NAMES#';
 $MESS['BELVEB_BOOKING_BOOK_AGAIN'] = 'Забронировать снова';
 $MESS['BELVEB_BOOKING_MORE'] = 'Ещё';
 $MESS['BELVEB_BOOKING_LESS'] = 'Свернуть';
-$MESS['BELVEB_BOOKING_CSV_HEADER'] = 'Комната,Дата,Время,Тема,Организатор,Участники,Статус';
 $MESS['BELVEB_BOOKING_BOOKED_ROOMS'] = 'Забронированные переговорные';
 $MESS['BELVEB_BOOKING_LOADING'] = 'Загрузка списка';
 $MESS['BELVEB_BOOKING_NO_BOOKINGS'] = 'Нет бронирований на выбранные параметры';

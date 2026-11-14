@@ -5,11 +5,14 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Booking\BookingService;
+use Belveb\Booking\ReportXlsx;
+use Bitrix\Main\ArgumentException;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
 use Bitrix\Main\ErrorCollection;
 use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Web\Json;
 
 Loc::loadMessages(__FILE__);
 
@@ -167,6 +170,64 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
         }
 
         return ['rooms' => $page['rooms']];
+    }
+
+    /**
+     * The bookings table currently shown on the page as an .xlsx file.
+     *
+     * @param string $rows JSON list of {room, date, time, title, organizer, participants, status}
+     * @return array{file: string, name: string}|null base64 content and a file name
+     */
+    public function exportAction(string $rows = ''): ?array
+    {
+        if (!BookingService::allowed()) {
+            $this->fail('BELVEB_BOOKING_AUTH_REQUIRED');
+
+            return null;
+        }
+
+        try {
+            $list = Json::decode($rows);
+        } catch (ArgumentException) {
+            $list = null;
+        }
+        if (!is_array($list)) {
+            $this->fail('BELVEB_BOOKING_INVALID_VALUE');
+
+            return null;
+        }
+
+        $statuses = [
+            'booked' => Loc::getMessage('BELVEB_BOOKING_STATUS_BOOKED'),
+            'completed' => Loc::getMessage('BELVEB_BOOKING_STATUS_COMPLETED'),
+            'cancelled' => Loc::getMessage('BELVEB_BOOKING_STATUS_CANCELLED'),
+        ];
+        $table = [];
+        foreach (array_slice(array_values($list), 0, ReportXlsx::MAX_ROWS) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $status = (string) ($row['status'] ?? '');
+            $table[] = [
+                $row['room'] ?? '',
+                $row['date'] ?? '',
+                $row['time'] ?? '',
+                $row['title'] ?? '',
+                $row['organizer'] ?? '',
+                $row['participants'] ?? '',
+                $statuses[$status] ?? $status,
+            ];
+        }
+
+        try {
+            $content = ReportXlsx::render(explode(',', (string) Loc::getMessage('BELVEB_BOOKING_EXPORT_HEADER')), $table);
+        } catch (RuntimeException) {
+            $this->fail('BELVEB_BOOKING_EXPORT_FAILED');
+
+            return null;
+        }
+
+        return ['file' => base64_encode($content), 'name' => 'bookings-' . date('Y-m-d') . '.xlsx'];
     }
 
     /**
