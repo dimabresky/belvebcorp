@@ -24,3 +24,5 @@ $MESS['BELVEB_BOOKING_PAST_TIME'] = 'Нельзя бронировать про�
 $MESS['BELVEB_BOOKING_TIME_BUSY'] = 'Время занято. Выберите другой слот';
 $MESS['BELVEB_BOOKING_BOOKED'] = 'Готово: #FROM#–#TO#. Ваши коллеги получат уведомление о встрече.';
 $MESS['BELVEB_BOOKING_CANCEL_DENIED'] = 'Отменить эту встречу нельзя';
+$MESS['BELVEB_BOOKING_UNKNOWN_USER'] = 'Сотрудник';
+$MESS['BELVEB_BOOKING_ROOMS_UNAVAILABLE'] = 'Список переговорных сейчас недоступен';

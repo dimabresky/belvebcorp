@@ -49,6 +49,46 @@ BX.Booking.mount = function (payload, root) {
     BX.loadScript(BX.Booking.modalJs, start);
 };
 
+BX.Booking.keep = function (model, row) {
+    var stored = new BX.Booking.Domain.ViewMapper().booking(row, model.rooms, model.people);
+    var index = model.bookings.findIndex(function (item) {
+        return item.id() === stored.id();
+    });
+    if (index >= 0) {
+        model.bookings.splice(index, 1, stored);
+        return;
+    }
+    model.bookings.push(stored);
+};
+
+BX.Booking.replaceDay = function (model, room, date, rows) {
+    model.bookings = model.bookings.filter(function (booking) {
+        return booking.room().code() !== room.code() || booking.date().text() !== date.text();
+    });
+    rows.forEach(function (row) {
+        BX.Booking.keep(model, row);
+    });
+};
+
+BX.Booking.loadDay = function (model, room, date, ignoreId) {
+    return BX.Booking.action('timeline', {
+        code: room.code(),
+        date: date.text(),
+        ignoreId: ignoreId || 0,
+    }).then(function (response) {
+        var bookings = response && response.status === 'success' && response.data
+            ? response.data.bookings
+            : null;
+        if (!Array.isArray(bookings)) {
+            return false;
+        }
+        BX.Booking.replaceDay(model, room, date, bookings);
+        return true;
+    }, function () {
+        return false;
+    });
+};
+
 BX.Booking.savedId = function (response) {
     var booking = response && response.data && response.data.booking;
 
