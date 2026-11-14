@@ -15,7 +15,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </span>
     </div>
     <div v-if="!plain" class="mt-4 flex items-center gap-2">
-        <button type="button" class="shrink-0 rounded-lg border p-2" :class="modal ? 'border-bk-line' : 'border-border'" :style="{cursor: canPrev ? 'pointer' : 'not-allowed'}" :class="canPrev ? '' : 'opacity-40'" :disabled="!canPrev" @click="shift(-1)">
+        <button type="button" class="shrink-0 rounded-lg border p-2" :class="[modal ? 'border-bk-line' : 'border-border', canPrev ? '' : 'opacity-40']" :style="{cursor: canPrev ? 'pointer' : 'not-allowed'}" :disabled="!canPrev" @click="shift(-1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(90deg)">
         </button>
         <div ref="dayStrip" class="flex min-w-0 flex-1 overflow-x-auto" style="gap:10px">
@@ -24,9 +24,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 :key="day.date"
                 type="button"
                 class="w-[100px] shrink-0 rounded-xl border text-center"
-                :class="modal ? 'h-[80px]' : 'h-[65px]'"
                 style="cursor:pointer"
-                :class="day.selected ? (modal ? 'bk-glow border-bk-accent bg-bk-accent text-white' : 'border-primary bg-primary text-white') : (modal ? 'border-bk-line bg-white hover:border-bk-accent' : 'border-border bg-white')"
+                :class="[modal ? 'h-[80px]' : 'h-[65px]', day.selected ? (modal ? 'bk-glow border-bk-accent bg-bk-accent text-white' : 'border-primary bg-primary text-white') : (modal ? 'border-bk-line bg-white hover:border-bk-accent' : 'border-border bg-white')]"
                 @click="$emit('day', day.date)"
             >
                 <span class="block" style="font-size:15px;line-height:16px" :class="day.selected ? 'text-white' : (modal ? 'text-bk-muted' : (day.weekend ? 'text-[#fb7185]' : 'text-muted'))">{{ day.weekday }}</span>
@@ -34,7 +33,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <span v-if="day.full" class="block text-[11px] leading-[14px] font-semibold" :class="day.selected ? 'text-white' : 'text-bk-danger'"><?= GetMessage('BELVEB_BOOKING_NO_SPOTS') ?></span>
             </button>
         </div>
-        <button type="button" class="shrink-0 rounded-lg border p-2" :class="modal ? 'border-bk-line' : 'border-border'" :style="{cursor: canNext ? 'pointer' : 'not-allowed'}" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
+        <button type="button" class="shrink-0 rounded-lg border p-2" :class="[modal ? 'border-bk-line' : 'border-border', canNext ? '' : 'opacity-40']" :style="{cursor: canNext ? 'pointer' : 'not-allowed'}" :disabled="!canNext" @click="shift(1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(-90deg)">
         </button>
     </div>
