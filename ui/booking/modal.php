@@ -67,13 +67,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
 <template id="booking-conflict-card">
 <div class="rounded-[15px] border p-4" :class="[tone === 'mine' ? 'border-[#e0a030] bg-[#fff8ea]' : 'border-[#e25b5b] bg-[#fff1f1]', flash ? (tone === 'mine' ? 'ring-2 ring-[#e0a030]' : 'ring-2 ring-[#e25b5b]') : '']" role="alert">
     <p class="text-[16px] font-bold text-foreground">{{ title }}</p>
-    <p v-if="hits.length === 1" class="mt-1 text-[14px] text-muted">{{ line(hits[0], false) }}</p>
+    <p v-if="lineText" class="mt-1 text-[14px] text-muted">{{ lineText }}</p>
+    <p v-else-if="hits.length === 1" class="mt-1 text-[14px] text-muted">{{ line(hits[0], false) }}</p>
     <ul v-else-if="hits.length > 1" class="mt-1 flex flex-col gap-1 text-[14px] text-muted">
         <li v-for="hit in hits" :key="hit.from + '-' + hit.title">{{ line(hit, true) }}</li>
     </ul>
     <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
         <button v-if="nearest" type="button" class="text-[15px] font-medium text-primary" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
-        <button type="button" class="text-[15px] font-medium text-primary" @click="$emit('rooms')"><?= GetMessage('BELVEB_BOOKING_OTHER_ROOM') ?></button>
+        <button v-if="rooms" type="button" class="text-[15px] font-medium text-primary" @click="$emit('rooms')"><?= GetMessage('BELVEB_BOOKING_OTHER_ROOM') ?></button>
     </div>
 </div>
 </template>
@@ -84,9 +85,15 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
         nearest: {type: Object, default: null},
         tone: {type: String, default: 'busy'}, // busy | mine
         flash: {type: Boolean, default: false},
+        titleText: {type: String, default: ''},
+        lineText: {type: String, default: ''},
+        rooms: {type: Boolean, default: true}, // offer the "other room" action
     },
     computed: {
         title: function () {
+            if (this.titleText) {
+                return this.titleText;
+            }
             if (this.hits.length === 0) {
                 return BX.message('BELVEB_BOOKING_TIME_BUSY'); // range outside the room's working hours
             }
@@ -247,7 +254,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
                 @to="(time) => $emit('to', time)"
             ></booking-time-picker>
             <div v-if="cardShown" ref="conflict">
-                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :flash="flash" @nearest="(from, to) => $emit('span', from, to)" @rooms="roomsOpen = !roomsOpen"></booking-conflict-card>
+                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :title-text="past ? pastTitle : ''" :line-text="past ? pastLine : ''" :rooms="!past" :flash="flash" @nearest="(from, to) => $emit('span', from, to)" @rooms="roomsOpen = !roomsOpen"></booking-conflict-card>
                 <booking-free-rooms v-if="roomsOpen" class="mt-2" :date="draft.date" :time-from="draft.timeFrom" :time-to="draft.timeTo" :participants="draft.participantsCount" @pick="pickRoom"></booking-free-rooms>
             </div>
             <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
@@ -287,9 +294,23 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
     computed: {
         cardShown: function () {
             var analysis = this.draft.analysis;
-            return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine');
+            return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine' || analysis.kind === 'past');
+        },
+        past: function () {
+            return !!this.draft.analysis && this.draft.analysis.kind === 'past';
+        },
+        pastTitle: function () {
+            return BX.message('BELVEB_BOOKING_PAST_TITLE');
+        },
+        pastLine: function () {
+            return BX.message('BELVEB_BOOKING_PAST_LINE')
+                .replace('#NOW#', this.draft.analysis.now || '')
+                .replace('#EARLIEST#', this.draft.analysis.earliest || '');
         },
         busyWarn: function () {
+            if (this.past) {
+                return BX.message('BELVEB_BOOKING_PAST_WARN');
+            }
             return BX.message(this.draft.analysis.kind === 'mine' ? 'BELVEB_BOOKING_MINE_WARN' : 'BELVEB_BOOKING_BUSY_WARN');
         },
         hint: function () {
