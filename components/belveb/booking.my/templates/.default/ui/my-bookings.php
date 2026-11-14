@@ -749,34 +749,34 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         keep: function (row) {
             BX.Booking.keep(this.model, row);
         },
-        csvCell: function (value) {
-            var text = String(value == null ? '' : value);
-            if (/^[=+\-@]/.test(text)) {
-                text = "'" + text;
-            }
-            return '"' + text.replace(/"/g, '""') + '"';
-        },
         download: function () {
-            var self = this;
-            var lines = [BX.message('BELVEB_BOOKING_CSV_HEADER').split(',').map(function (cell) {
-                return self.csvCell(cell);
-            }).join(',')];
-            this.previous.concat(this.active).forEach(function (row) {
-                lines.push([
-                    self.csvCell(row.room.title),
-                    self.csvCell(row.date),
-                    self.csvCell(row.timeLabel),
-                    self.csvCell(row.title),
-                    self.csvCell(row.organizer.name),
-                    self.csvCell(row.participants.map(function (person) { return person.name; }).join('; ')),
-                    self.csvCell(row.status),
-                ].join(','));
+            var rows = this.active.concat(this.previous).slice(0, 1000).map(function (row) {
+                // Upcoming first, so the 1000-row cap drops the oldest history.
+                return {
+                    room: row.room.title,
+                    date: row.date,
+                    time: row.timeLabel,
+                    title: row.title,
+                    organizer: row.organizer.name,
+                    participants: row.participants.map(function (person) { return person.name; }).join('; '),
+                    status: row.status,
+                };
             });
-            var blob = new Blob([lines.join('\n')], {type: 'text/csv;charset=utf-8'});
-            var link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'bookings.csv';
-            link.click();
+            // One JSON field: a form array of rows x columns would exceed PHP max_input_vars.
+            BX.Booking.action('export', {rows: JSON.stringify(rows)}).then(function (response) {
+                if (!response.data || !response.data.file) {
+                    BX.BelvebToast.show('error', BX.Booking.actionError(response));
+                    return;
+                }
+                var bytes = Uint8Array.from(atob(response.data.file), function (char) { return char.charCodeAt(0); });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+                link.download = response.data.name;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }, function (response) {
+                BX.BelvebToast.show('error', BX.Booking.actionError(response));
+            });
         },
     },
     template: '#booking-my-bookings',
