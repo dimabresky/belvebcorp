@@ -170,10 +170,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             };
         },
         startTimes: function () {
-            return bookingClocks(Number(this.grid.stepMinutes) || 30, this.grid.workFrom, this.grid.workTo, this.timeFrom);
+            return bookingClocks(this.columnStep, this.grid.workFrom, this.grid.workTo, this.timeFrom);
         },
         endTimes: function () {
-            var step = Number(this.grid.stepMinutes) || 30;
+            var step = this.columnStep;
             return bookingClocks(step, bookingHhmm(this.minutes(this.grid.workFrom) + step), this.grid.workTo, this.timeTo);
         },
         fieldInvalid: function () {
@@ -233,9 +233,12 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         canNext: function () {
             return this.windowOffset + this.visibleCount <= this.horizonDays;
         },
-        columns: function () {
+        columnStep: function () {
             // shortcut: room timeline stays on 30-minute columns, use the grid step there when that page should match its selects
-            var step = this.plain ? (Number(this.grid.stepMinutes) || 30) : 30;
+            return this.plain ? (Number(this.grid.stepMinutes) || 30) : 30;
+        },
+        columns: function () {
+            var step = this.columnStep;
             var cursor = this.minutes(this.grid.workFrom);
             var end = this.minutes(this.grid.workTo);
             var columns = [];
