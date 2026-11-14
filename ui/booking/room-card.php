@@ -28,6 +28,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div class="flex w-[212px] shrink-0 flex-col gap-[10px]">
             <button type="button" class="btn btn-soft w-full" @click="$emit('details')"><?= GetMessage('BELVEB_BOOKING_DETAILS') ?></button>
             <button v-if="booking && booking.canCancel" type="button" class="btn btn-ghost h-[50px] w-full border-[#c3c2d3] bg-white text-[20px] leading-[20px] tracking-[-0.8px]" @click="$emit('cancel')"><?= GetMessage('BELVEB_BOOKING_CANCEL_MEETING') ?></button>
+            <button v-if="booking && booking.canCancel && booking.repeat && booking.repeat.rule !== 'none'" type="button" class="btn btn-ghost h-[50px] w-full border-[#c3c2d3] bg-white text-[20px] leading-[20px] tracking-[-0.8px]" @click="$emit('cancel-series')"><?= GetMessage('BELVEB_BOOKING_CANCEL_SERIES') ?></button>
         </div>
     </div>
 </article>

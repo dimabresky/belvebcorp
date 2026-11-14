@@ -8,6 +8,7 @@ $MESS['BELVEB_BOOKING_CLEAR_DATE'] = 'Сбросить дату';
 $MESS['BELVEB_BOOKING_STATUS_BOOKED'] = 'Забронировано';
 $MESS['BELVEB_BOOKING_DETAILS'] = 'Смотреть детали';
 $MESS['BELVEB_BOOKING_CANCEL_MEETING'] = 'Отменить встречу';
+$MESS['BELVEB_BOOKING_CANCEL_SERIES'] = 'Отменить серию';
 $MESS['BELVEB_BOOKING_EDIT_LINK'] = 'Редактировать бронь';
 $MESS['BELVEB_BOOKING_NO_BOOKINGS'] = 'Нет бронирований на выбранные параметры';
 $MESS['BELVEB_BOOKING_PAGES'] = 'Страницы';
