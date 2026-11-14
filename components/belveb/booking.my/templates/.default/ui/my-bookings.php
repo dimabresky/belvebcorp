@@ -393,7 +393,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 var timeline = self.model.timelineFor(booking.room(), day, 0);
                 self.modal = {
                     mode: 'rebook',
-                    notice: BX.message('BELVEB_BOOKING_REBOOK_NOTICE').replace('#DATE#', booking.date().text()),
+                    notice: BX.message('BELVEB_BOOKING_REBOOK_NOTICE').replace('#DATE#', booking.date().text()).replace('#TIME#', booking.range().start().text() + '-' + booking.range().end().text()),
                     draft: new BX.Booking.Domain.BookingDraft(
                         booking.room(),
                         self.model.user,
