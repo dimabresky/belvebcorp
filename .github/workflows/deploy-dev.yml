@@ -21,14 +21,20 @@ jobs:
           REPO_SSH_URL="git@github.com:dimabresky/belvebcorp.git"
           
           # Test SSH access to GitHub
-          if ! ssh -T git@github.com 2>&1 | grep -q "successfully authenticated"; then
+          echo "Testing SSH authentication to github.com..."
+          ssh_output=$(ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new git@github.com 2>&1 || true)
+          if ! grep -q "successfully authenticated" <<<"$ssh_output"; then
             echo "ERROR: SSH authentication to github.com failed."
+            echo "SSH output: $ssh_output"
+            echo ""
             echo "Please ensure the deploy key is configured for user bitrix:"
-            echo "  1. Generate key: ssh-keygen -t ed25519 -C 'belvebcorp-dev-deploy'"
-            echo "  2. Add public key to GitHub: Settings → Deploy keys"
-            echo "  3. Configure ~/.ssh/config if needed"
+            echo "  1. Generate key: ssh-keygen -t ed25519 -C 'belvebcorp-dev-deploy' -f ~/.ssh/belvebcorp_deploy_key"
+            echo "  2. Set permissions: chmod 600 ~/.ssh/belvebcorp_deploy_key"
+            echo "  3. Add public key to GitHub: Settings → Deploy keys"
+            echo "  4. Configure ~/.ssh/config (see README)"
             exit 1
           fi
+          echo "SSH authentication successful."
           
           # First run: clone over SSH if missing
           if [ ! -d "$REPO_DIR" ]; then

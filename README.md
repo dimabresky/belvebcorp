@@ -75,9 +75,22 @@
    # От пользователя bitrix
    ssh-keygen -t ed25519 -C "belvebcorp-dev-deploy" -f ~/.ssh/belvebcorp_deploy_key
    # Не ставить пароль на ключ для автоматизации
+   
+   # Установить правильные права доступа
+   chmod 600 ~/.ssh/belvebcorp_deploy_key
+   chmod 644 ~/.ssh/belvebcorp_deploy_key.pub
    ```
    
    Добавить публичный ключ (`~/.ssh/belvebcorp_deploy_key.pub`) в Settings → Deploy keys репозитория с правами только на чтение.
+   
+   Настроить SSH config для использования этого ключа:
+   
+   ```bash
+   # ~/.ssh/config
+   Host github.com
+       IdentityFile ~/.ssh/belvebcorp_deploy_key
+       IdentitiesOnly yes
+   ```
    
    Проверить SSH-доступ:
    
