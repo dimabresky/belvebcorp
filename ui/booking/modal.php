@@ -64,6 +64,63 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
     template: '#booking-repeat',
 });
 </script>
+<template id="booking-conflict-card">
+<div class="rounded-[15px] border p-4" :class="[tone === 'mine' ? 'border-[#e0a030] bg-[#fff8ea]' : 'border-[#e25b5b] bg-[#fff1f1]', flash ? (tone === 'mine' ? 'ring-2 ring-[#e0a030]' : 'ring-2 ring-[#e25b5b]') : '']" role="alert">
+    <p class="text-[16px] font-bold text-foreground">{{ title }}</p>
+    <p v-if="hits.length === 1" class="mt-1 text-[14px] text-muted">{{ line(hits[0], false) }}</p>
+    <ul v-else-if="hits.length > 1" class="mt-1 flex flex-col gap-1 text-[14px] text-muted">
+        <li v-for="hit in hits" :key="hit.from + '-' + hit.title">{{ line(hit, true) }}</li>
+    </ul>
+    <button v-if="nearest" type="button" class="mt-3 text-[15px] font-medium text-primary" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
+</div>
+</template>
+<script>
+BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
+    props: {
+        hits: {type: Array, required: true},
+        nearest: {type: Object, default: null},
+        tone: {type: String, default: 'busy'}, // busy | mine
+        flash: {type: Boolean, default: false},
+    },
+    computed: {
+        title: function () {
+            if (this.hits.length === 0) {
+                return BX.message('BELVEB_BOOKING_TIME_BUSY'); // range outside the room's working hours
+            }
+            if (this.hits.length > 1) {
+                return BX.message('BELVEB_BOOKING_CONFLICT_TITLE_MANY').replace('#COUNT#', this.hits.length);
+            }
+            return BX.message('BELVEB_BOOKING_CONFLICT_TITLE').replace('#TITLE#', this.hits[0].title);
+        },
+        nearestLabel: function () {
+            var near = this.nearest;
+            var text = BX.message(near.shorter ? 'BELVEB_BOOKING_NEAREST_WINDOW' : 'BELVEB_BOOKING_NEAREST_SLOT')
+                .replace('#FROM#', near.from)
+                .replace('#TO#', near.to);
+            if (!near.shorter) {
+                return text;
+            }
+            var hours = near.minutes % 60 === 0
+                ? BX.message('BELVEB_BOOKING_HOURS_SHORT').replace('#COUNT#', near.minutes / 60)
+                : BX.message('BELVEB_BOOKING_MINUTES').replace('#COUNT#', near.minutes);
+            return text.replace('#DURATION#', hours);
+        },
+    },
+    methods: {
+        line: function (hit, many) {
+            return BX.message(many ? 'BELVEB_BOOKING_CONFLICT_LINE_MANY' : 'BELVEB_BOOKING_CONFLICT_LINE')
+                .replace('#TITLE#', hit.title)
+                .replace('#FROM#', hit.from)
+                .replace('#TO#', hit.to)
+                .replace('#ORGANIZER#', hit.own ? BX.message('BELVEB_BOOKING_YOU') : hit.organizer)
+                .replace('#MINUTES#', hit.overlapMinutes)
+                .replace('#OVERLAP_FROM#', hit.overlapFrom)
+                .replace('#OVERLAP_TO#', hit.overlapTo);
+        },
+    },
+    template: '#booking-conflict-card',
+});
+</script>
 <template id="booking-modal">
 <div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-10" @click.self="$emit('close')">
     <div class="card w-full max-w-[900px] border-border p-6" role="dialog" aria-modal="true">
@@ -78,7 +135,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
         </div>
         <h2 class="mt-6 text-[30px] font-bold text-foreground">{{ title }}</h2>
         <div class="mt-4 flex flex-col gap-4">
-            <booking-info-banner v-if="notice" :text="notice"></booking-info-banner>
+            <booking-info-banner v-if="notice" :text="notice" :strong="cardShown ? busyWarn : ''" :tone="cardShown ? 'warn' : 'info'"></booking-info-banner>
             <label v-if="mode === 'rebook'" class="flex flex-col gap-2 text-[16px] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_ROOM') ?>
                 <select class="h-12 rounded-[15px] border border-border px-3 text-[16px] text-foreground" :value="draft.room.code" @change="$emit('room', $event.target.value)">
@@ -109,7 +166,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
                 @from="(time) => $emit('from', time)"
                 @to="(time) => $emit('to', time)"
             ></booking-time-picker>
-            <p v-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
+            <div v-if="cardShown" ref="conflict">
+                <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :flash="flash" @nearest="(from, to) => $emit('span', from, to)"></booking-conflict-card>
+            </div>
+            <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
+            <p v-else-if="mode === 'rebook' && draft.analysis && draft.analysis.kind === 'free'" class="text-[14px] font-medium text-success">{{ freeLabel }}</p>
             <booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></booking-participants>
             <booking-repeat v-if="mode !== 'edit'" :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
             <label class="flex flex-col gap-2 text-[16px] font-medium text-muted">
@@ -119,7 +180,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
         </div>
         <div class="mt-6 flex items-center justify-between gap-4">
             <p class="text-[16px] text-foreground">{{ draft.room.title }}, {{ draft.date }}, {{ draft.timeLabel }}</p>
-            <button type="button" class="btn btn-primary px-6" :disabled="!draft.canSubmit || (mode === 'edit' && draft.unchanged)" @click="$emit('submit')">{{ submitLabel }}</button>
+            <button type="button" class="btn btn-primary px-6" :class="draft.canSubmit ? '' : 'opacity-40'" :disabled="(!draft.canSubmit && !cardShown) || (mode === 'edit' && draft.unchanged)" :aria-disabled="!draft.canSubmit" :title="cardShown ? hint : ''" @click="onSubmit">{{ submitLabel }}</button>
         </div>
     </div>
 </div>
@@ -139,7 +200,23 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         durations: {type: Array, default: function () { return []; }},
         horizonDays: {type: Number, default: 90},
     },
+    data: function () {
+        return {flash: false};
+    },
     computed: {
+        cardShown: function () {
+            var analysis = this.draft.analysis;
+            return this.mode === 'rebook' && !!analysis && (analysis.kind === 'busy' || analysis.kind === 'mine');
+        },
+        busyWarn: function () {
+            return BX.message('BELVEB_BOOKING_BUSY_WARN');
+        },
+        hint: function () {
+            return BX.message('BELVEB_BOOKING_SUBMIT_HINT');
+        },
+        freeLabel: function () {
+            return BX.message('BELVEB_BOOKING_TIME_FREE').replace('#TIME#', this.draft.timeFrom + '–' + this.draft.timeTo);
+        },
         selection: function () {
             var analysis = this.draft.analysis;
             if (this.mode !== 'rebook' || !analysis) {
@@ -174,6 +251,24 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
                 return this.draft.unchanged ? BX.message('BELVEB_BOOKING_NO_CHANGES') : BX.message('BELVEB_BOOKING_SAVE');
             }
             return BX.message('BELVEB_BOOKING_BOOK_AT').replace('#TIME#', this.draft.timeLabel);
+        },
+    },
+    methods: {
+        // The button is aria-disabled (not disabled) on a time clash: a click shows where the problem is.
+        onSubmit: function () {
+            if (this.draft.canSubmit) {
+                this.$emit('submit');
+                return;
+            }
+            if (!this.cardShown || !this.$refs.conflict) {
+                return;
+            }
+            var self = this;
+            this.$refs.conflict.scrollIntoView({behavior: 'smooth', block: 'center'});
+            this.flash = true;
+            setTimeout(function () {
+                self.flash = false;
+            }, 1200);
         },
     },
     template: '#booking-modal',

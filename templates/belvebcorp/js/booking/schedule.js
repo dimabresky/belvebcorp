@@ -607,10 +607,30 @@ BX.namespace('Booking.Domain');
         ));
     };
 
+    Domain.BookingDraft.prototype.analysis = function () {
+        var analysis = this.draftTimeline.analyze(this.draftRange);
+        var view = analysis.view();
+        view.nearest = null;
+        if (analysis.kind() !== 'free') {
+            var duration = this.draftRange.durationMinutes();
+            var found = this.draftTimeline.nearestFree(duration, this.draftRange.start());
+            if (found.found()) {
+                var range = found.range();
+                view.nearest = {
+                    from: range.start().text(),
+                    to: range.end().text(),
+                    minutes: range.durationMinutes(),
+                    shorter: range.durationMinutes() < duration,
+                };
+            }
+        }
+        return view;
+    };
+
     Domain.BookingDraft.prototype.view = function () {
         var conflict = this.draftTimeline.conflict(this.draftRange);
         return {
-            analysis: this.draftTimeline.analyze(this.draftRange).view(),
+            analysis: this.analysis(),
             conflict: conflict instanceof Domain.RejectedDraft ? {code: conflict.code(), message: conflict.view().message} : null,
             room: this.draftRoom.view(),
             date: this.draftDate.text(),

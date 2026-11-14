@@ -87,4 +87,22 @@ model.rows = [];
 assert.strictEqual(BX.Booking.nextFreeDay(model, null, monday, range('10:30', '12:00')).date.text(), '17.11.2026');
 assert.strictEqual(BX.Booking.nextFreeDay({timelineFor: () => full}, null, monday, range('10:00', '11:00'), 3), null);
 
+// Draft view: analysis with the nearest slot, shorter window flagged.
+const roomRow = {code: 'r1', capacity: 10, grid: {workFrom: '08:00', workTo: '19:00', stepMinutes: 30}};
+const draftFor = (bookings, from, to) => new D.BookingDraft(
+    new D.Room(roomRow), me, monday, range(from, to), 'T', '', new D.ParticipantList([me]),
+    new D.SeriesRule('none', monday, 90), timeline(bookings), past, new D.NoBooking()
+);
+let view = draftFor([booking(other, '10:00', '11:00')], '10:30', '12:00').view();
+assert.strictEqual(view.analysis.kind, 'busy');
+assert.strictEqual(view.analysis.nearest.from, '11:00');
+assert.strictEqual(view.analysis.nearest.shorter, false);
+assert.strictEqual(view.canSubmit, false);
+view = draftFor([booking(other, '08:00', '11:00'), booking(other, '12:00', '19:00')], '10:30', '12:00').view();
+assert.strictEqual(view.analysis.nearest.minutes, 60);
+assert.strictEqual(view.analysis.nearest.shorter, true);
+view = draftFor([], '10:30', '12:00').view();
+assert.strictEqual(view.analysis.kind, 'free');
+assert.strictEqual(view.analysis.nearest, null);
+
 console.log('booking domain: ok');
