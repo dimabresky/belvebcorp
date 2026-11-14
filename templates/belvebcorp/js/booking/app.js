@@ -110,6 +110,8 @@ BX.Booking.nextFreeDay = function (model, room, date, range, horizon) {
 
 // Loads `days` (1-14) dates of a room at once; resolves to the response data ({bookings, clock}) or null on failure.
 BX.Booking.loadRange = function (model, room, date, days, ignoreId) {
+    days = days > 0 ? Math.min(Math.floor(days), 14) : 1;
+
     return BX.Booking.action('timeline', {
         code: room.code(),
         date: date.text(),

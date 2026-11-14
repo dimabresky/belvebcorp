@@ -144,9 +144,11 @@ class BookingMyComponent extends CBitrixComponent implements Controllerable, Err
     public function freeRoomsAction(string $date = '', string $timeFrom = '', string $timeTo = '', int $participants = 0): ?array
     {
         if (!BookingService::allowed()) {
-            return ['rooms' => []];
+            $this->fail('BELVEB_BOOKING_AUTH_REQUIRED');
+
+            return null;
         }
-        if ($date === '' || $timeFrom === '' || $timeTo === '') {
+        if ($date === '' || $timeFrom === '' || $timeTo === '' || $participants < 1) {
             $this->fail('BELVEB_BOOKING_INVALID_VALUE');
 
             return null;
