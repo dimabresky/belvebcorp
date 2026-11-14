@@ -79,6 +79,7 @@ $MESS['BELVEB_BOOKING_FULL_LINE'] = 'Переговорная «#ROOM#» зан�
 $MESS['BELVEB_BOOKING_NEXT_DAY'] = 'Ближайший свободный день: #DAY#, #FROM#-#TO#';
 $MESS['BELVEB_BOOKING_NEXT_DAY_WINDOW'] = 'Ближайшее окно: #DAY#, #FROM#-#TO# (#DURATION#)';
 $MESS['BELVEB_BOOKING_DAY_CHANGED'] = 'Дата изменена: #DAY#';
+$MESS['BELVEB_BOOKING_NO_SPOTS'] = 'нет мест';
 $MESS['BELVEB_BOOKING_NEAREST_SLOT'] = 'Ближайший свободный слот: #FROM#–#TO#';
 $MESS['BELVEB_BOOKING_NEAREST_WINDOW'] = 'Ближайшее окно: #FROM#–#TO# (#DURATION#)';
 $MESS['BELVEB_BOOKING_HOURS_SHORT'] = '#COUNT# ч';

@@ -23,13 +23,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 v-for="day in days"
                 :key="day.date"
                 type="button"
-                class="h-[65px] w-[100px] shrink-0 rounded-xl border text-center"
+                class="w-[100px] shrink-0 rounded-xl border text-center"
+                :class="modal ? 'h-[80px]' : 'h-[65px]'"
                 style="cursor:pointer"
                 :class="day.selected ? 'border-primary bg-primary text-white' : 'border-border bg-white'"
                 @click="$emit('day', day.date)"
             >
                 <span class="block" style="font-size:15px;line-height:16px" :class="day.selected ? 'text-white' : (day.weekend ? 'text-[#fb7185]' : 'text-muted')">{{ day.weekday }}</span>
                 <span class="block font-medium" style="font-size:18px;line-height:20px">{{ day.caption }}</span>
+                <span v-if="day.full" class="block text-[11px] leading-[14px]" :class="day.selected ? 'text-white' : 'text-[#e25b5b]'"><?= GetMessage('BELVEB_BOOKING_NO_SPOTS') ?></span>
             </button>
         </div>
         <button type="button" class="shrink-0 rounded-lg border border-border p-2" :style="{cursor: canNext ? 'pointer' : 'not-allowed'}" :class="canNext ? '' : 'opacity-40'" :disabled="!canNext" @click="shift(1)">
@@ -132,6 +134,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         variant: {type: String, default: 'default'}, // default | modal
         // modal only: {from, to, kind: free|busy|mine|past|full, overlaps: [{from, to}]}
         selection: {type: Object, default: null},
+        // modal only: dates (d.m.Y) as keys with no free slot left, shown as "нет мест" on the chips
+        fullDays: {type: Object, default: function () { return {}; }},
     },
     data: function () {
         return {dragFrom: '', windowOffset: 0, stripWidth: 0};
@@ -219,9 +223,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                     caption: String(Number(parts[0])) + ' ' + (months[Number(parts[1]) - 1] || ''),
                     weekend: date.weekday() >= 6,
                     selected: date.text() === this.selected,
+                    full: this.modal && !!this.fullDays[date.text()],
                 });
             }
             return days;
+        },
+        // First visible date and how many chips fit; the parent loads that window to mark full days.
+        windowKey: function () {
+            return this.days.length ? this.days[0].date + '|' + this.days.length : '';
         },
         canPrev: function () {
             return this.windowOffset > 0;
@@ -300,6 +309,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
     watch: {
         selected: function () {
             this.reveal();
+        },
+        windowKey: {
+            immediate: true,
+            handler: function (key) {
+                if (this.modal && key) {
+                    this.$emit('window', key.split('|')[0], Number(key.split('|')[1]));
+                }
+            },
         },
     },
     mounted: function () {

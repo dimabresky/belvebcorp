@@ -145,6 +145,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :durations="payload.filterOptions.durations"
         :horizon-days="payload.rules.horizonDays"
         :next-day="nextDay"
+        :full-days="fullDays"
+        @window="onWindow"
         @next-day="jumpDay"
         @close="modal = null"
         @title="onTitle"
@@ -185,6 +187,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             nextDay: null,
             nextTicket: 0,
             loadedFor: '',
+            fullDays: {},
+            fullRoom: '',
+            dayWindow: null,
             page: payloadPage(this.payload),
             openId: 0,
             descOpen: 0,
@@ -246,6 +251,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         rebookOpen: function () {
             return !!this.modal && this.modal.mode === 'rebook';
         },
+        draftRoomCode: function () {
+            return this.rebookOpen ? this.modal.draft.room().code() : '';
+        },
         // Non-empty while the chosen day of the rebook dialog has no free time at all.
         fullKey: function () {
             if (!this.rebookOpen) {
@@ -270,6 +278,12 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         },
     },
     watch: {
+        // The strip's window does not change with the room, so reload the same window for the new room.
+        draftRoomCode: function (code) {
+            if (code && this.dayWindow) {
+                this.onWindow(this.dayWindow.from, this.dayWindow.count);
+            }
+        },
         fullKey: function (key) {
             var self = this;
             var ticket = ++this.nextTicket;
@@ -317,6 +331,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         rebookOpen: function (open) {
             clearInterval(this.poll);
             this.loadedFor = '';
+            this.fullDays = {};
+            this.fullRoom = '';
+            this.dayWindow = null;
             if (open) {
                 this.poll = setInterval(this.tick, (Number(this.payload.rules.refreshSeconds) || 10) * 1000);
             }
@@ -522,6 +539,32 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
             });
         },
+        // Loads the dates shown on the picker's day strip and marks the ones with no free time.
+        onWindow: function (from, count) {
+            var self = this;
+            if (!this.rebookOpen) {
+                return;
+            }
+            var room = this.modal.draft.room();
+            this.dayWindow = {from: from, count: count};
+            if (this.fullRoom !== room.code()) {
+                this.fullRoom = room.code();
+                this.fullDays = {};
+            }
+            var start = new BX.Booking.Domain.CalendarDate(from);
+            var span = Math.max(1, Math.min(14, count));
+            BX.Booking.loadRange(this.model, room, start, span, 0).then(function (data) {
+                if (!data || self.fullRoom !== room.code()) {
+                    return;
+                }
+                var marks = Object.assign({}, self.fullDays);
+                for (var index = 0; index < span; index++) {
+                    var day = start.plusDays(index);
+                    marks[day.text()] = !self.model.timelineFor(room, day, 0).hasFree();
+                }
+                self.fullDays = marks;
+            });
+        },
         dayLabel: function (date) {
             var months = String(BX.message('BELVEB_BOOKING_MONTHS') || '').split(',');
             var parts = date.text().split('.');
@@ -566,6 +609,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 self.patchDraft(current.withDate(date, self.model.timelineFor(room, date, originId)));
                 if (before !== 'past' && self.modal.draft.view().analysis.kind === 'past') {
                     BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_PAST_TOAST'));
+                }
+                // Other visible days may have filled up since the strip was loaded.
+                if (self.dayWindow) {
+                    self.onWindow(self.dayWindow.from, self.dayWindow.count);
                 }
             });
         },
