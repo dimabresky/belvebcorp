@@ -5,7 +5,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="booking-status-badge">
-<span class="inline-flex items-center rounded-[15px] font-medium" :class="[tone, large ? 'h-[35px] w-[145px] justify-center px-[22px] text-[20px] leading-[22px]' : 'h-[28px] px-3 text-[13px] leading-[15px]']">{{ label }}</span>
+<span class="inline-flex items-center gap-1.5 rounded-[15px] font-medium" :class="[tone, large ? 'h-[35px] w-[145px] justify-center px-[22px] text-[20px] leading-[22px]' : 'h-[28px] px-3 text-[13px] leading-[15px]']">
+    <svg v-if="status === 'rebook'" class="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    {{ label }}
+</span>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('booking-status-badge', {
@@ -34,7 +39,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-status-badge', {
                 completed: 'bg-[#c3c2d3] text-white',
                 cancelled: 'bg-[#f9b8bf] text-foreground',
                 editing: 'bg-tint text-heading',
-                rebook: 'bg-tint text-heading',
+                rebook: 'bg-tint text-primary',
             };
             return tones[this.status] || 'bg-canvas text-foreground';
         },
@@ -75,12 +80,19 @@ BX.Vue3.BitrixVue.mutableComponent('booking-meta-item', {
 });
 </script>
 <template id="booking-info-banner">
-<p class="rounded-[15px] bg-tint px-4 py-3 text-[15px] font-medium leading-[22px] text-heading">{{ text }}</p>
+<p class="flex items-start gap-2 rounded-[15px] px-4 py-3 text-[15px] font-medium leading-[22px]" :class="tone === 'warn' ? 'bg-[#fff4de] text-[#a15c00]' : 'bg-tint text-primary'">
+    <svg class="mt-[3px] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+        <path d="M12 11v5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <span>{{ text }}</span>
+</p>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('booking-info-banner', {
     props: {
         text: {type: String, required: true},
+        tone: {type: String, default: 'info'}, // info | warn
     },
     template: '#booking-info-banner',
 });
