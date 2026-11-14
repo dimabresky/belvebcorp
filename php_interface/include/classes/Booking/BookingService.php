@@ -28,6 +28,7 @@ final class BookingService
 
     private const HORIZON_DAYS = 90;
     private const MAX_RANGE_DAYS = 14;
+    private const REFRESH_SECONDS = 10;
 
     private const MIN_DURATION = 30;
 
@@ -106,6 +107,7 @@ final class BookingService
                 'minDuration' => self::MIN_DURATION,
                 'maxDuration' => self::MAX_DURATION,
                 'cancelBefore' => 0,
+                'refreshSeconds' => self::REFRESH_SECONDS,
             ],
             'clock' => [
                 'date' => $now->format('d.m.Y'),

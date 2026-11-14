@@ -101,6 +101,14 @@ assert.strictEqual(view.canSubmit, false);
 view = draftFor([booking(other, '08:00', '11:00'), booking(other, '12:00', '19:00')], '10:30', '12:00').view();
 assert.strictEqual(view.analysis.nearest.minutes, 60);
 assert.strictEqual(view.analysis.nearest.shorter, true);
+view = new D.BookingDraft(
+    new D.Room(roomRow), me, monday, range('14:00', '15:00'), 'T', '', new D.ParticipantList([me]),
+    new D.SeriesRule('none', monday, 90), timeline([], now), now, new D.NoBooking()
+).view();
+assert.strictEqual(view.analysis.kind, 'past');
+assert.strictEqual(view.analysis.now, '14:37');
+assert.strictEqual(view.analysis.earliest, '15:00');
+assert.strictEqual(view.analysis.nearest.from, '15:00');
 view = draftFor([], '10:30', '12:00').view();
 assert.strictEqual(view.analysis.kind, 'free');
 assert.strictEqual(view.analysis.nearest, null);

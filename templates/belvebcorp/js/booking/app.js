@@ -61,6 +61,17 @@ BX.Booking.keep = function (model, row) {
     model.bookings.push(stored);
 };
 
+// Moves the model to the server clock so "past" checks follow real time while a dialog stays open.
+BX.Booking.applyClock = function (model, clock) {
+    if (!clock || !clock.date || !clock.time) {
+        return;
+    }
+    model.clock = new BX.Booking.Domain.FixedClock(
+        new BX.Booking.Domain.CalendarDate(clock.date),
+        new BX.Booking.Domain.MinuteOfDay(clock.time)
+    );
+};
+
 BX.Booking.replaceDay = function (model, room, date, rows) {
     model.bookings = model.bookings.filter(function (booking) {
         return booking.room().code() !== room.code() || booking.date().text() !== date.text();
@@ -82,6 +93,7 @@ BX.Booking.loadDay = function (model, room, date, ignoreId) {
         if (!Array.isArray(bookings)) {
             return false;
         }
+        BX.Booking.applyClock(model, response.data.clock);
         BX.Booking.replaceDay(model, room, date, bookings);
         return true;
     }, function () {
@@ -128,6 +140,7 @@ BX.Booking.loadRange = function (model, room, date, days, ignoreId) {
                 || booking.date().compare(date) < 0
                 || booking.date().compare(end) >= 0;
         });
+        BX.Booking.applyClock(model, data.clock);
         data.bookings.forEach(function (row) {
             BX.Booking.keep(model, row);
         });

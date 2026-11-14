@@ -407,6 +407,17 @@ BX.namespace('Booking.Domain');
         return new Domain.Analysis(mine ? 'mine' : 'busy', hits);
     };
 
+    Domain.Timeline.prototype.now = function () {
+        return this.lineClock.time();
+    };
+
+    // First allowed start today, rounded up to `step` minutes (grid start when that is later).
+    Domain.Timeline.prototype.earliest = function (step) {
+        var from = this.lineGrid.from();
+        var now = this.lineClock.time().ceilTo(step);
+        return now.total() < from.total() ? from : now;
+    };
+
     Domain.Timeline.prototype.hasFree = function () {
         return this.nearestFree(this.lineGrid.stepMinutes()).found();
     };
@@ -611,9 +622,16 @@ BX.namespace('Booking.Domain');
         var analysis = this.draftTimeline.analyze(this.draftRange);
         var view = analysis.view();
         view.nearest = null;
+        var anchor = this.draftRange.start();
+        if (analysis.kind() === 'past') {
+            // The picker works in 30-minute columns, so the earliest start is offered on that step.
+            anchor = this.draftTimeline.earliest(30);
+            view.now = this.draftTimeline.now().text();
+            view.earliest = anchor.text();
+        }
         if (analysis.kind() !== 'free') {
             var duration = this.draftRange.durationMinutes();
-            var found = this.draftTimeline.nearestFree(duration, this.draftRange.start());
+            var found = this.draftTimeline.nearestFree(duration, anchor);
             if (found.found()) {
                 var range = found.range();
                 view.nearest = {

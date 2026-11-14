@@ -40,7 +40,7 @@ BX.namespace('Booking.Domain');
                 var rows = this.bookings.filter(function (booking) {
                     return booking.room().code() === room.code();
                 });
-                return new Domain.Timeline(room.grid(), rows, user, date, clock, ignoreId || 0);
+                return new Domain.Timeline(room.grid(), rows, user, date, this.clock, ignoreId || 0);
             },
         };
     };

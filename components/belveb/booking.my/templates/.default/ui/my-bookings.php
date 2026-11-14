@@ -140,7 +140,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :slots="modalView.slots"
         :grid="modalView.draft.room.grid"
         :notice="modalView.notice"
-        :clock="payload.clock"
+        :clock="clockView"
         :assets="payload.assets"
         :durations="payload.filterOptions.durations"
         :horizon-days="payload.rules.horizonDays"
@@ -189,6 +189,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
     },
     beforeUnmount: function () {
         clearTimeout(this.timer);
+        clearInterval(this.poll);
     },
     computed: {
         active: function () {
@@ -234,6 +235,12 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         pages: function () {
             return Math.max(1, Math.ceil(this.previous.length / 3));
         },
+        clockView: function () {
+            return {date: this.model.clock.date().text(), time: this.model.clock.time().text()};
+        },
+        rebookOpen: function () {
+            return !!this.modal && this.modal.mode === 'rebook';
+        },
         modalView: function () {
             if (!this.modal) {
                 return null;
@@ -247,6 +254,13 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         },
     },
     watch: {
+        // The page clock is fixed at load, so an open rebook dialog polls the server clock and bookings.
+        rebookOpen: function (open) {
+            clearInterval(this.poll);
+            if (open) {
+                this.poll = setInterval(this.tick, (Number(this.payload.rules.refreshSeconds) || 10) * 1000);
+            }
+        },
         pages: function (value) {
             if (this.page > value) {
                 this.page = value;
@@ -390,6 +404,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                     BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_ACTION_FAILED'));
                     return;
                 }
+                // The first response brings the server clock; reopen on the real "tomorrow" if the page was stale.
+                if (self.model.clock.date().plusDays(1).compare(day) !== 0) {
+                    self.rebook(id);
+                    return;
+                }
                 var timeline = self.model.timelineFor(booking.room(), day, 0);
                 self.modal = {
                     mode: 'rebook',
@@ -441,6 +460,30 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_CANCELLED_TOAST'));
             }, function (response) {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
+            });
+        },
+        // Reloads the open rebook day with the server clock; toasts when the chosen time has just become past.
+        tick: function () {
+            var self = this;
+            if (!this.rebookOpen) {
+                return;
+            }
+            var room = this.modal.draft.room();
+            var date = this.modal.draft.draftDate;
+            var originId = this.modal.draft.view().originId;
+            BX.Booking.loadRange(this.model, room, date, 1, originId).then(function (data) {
+                if (!data || !self.rebookOpen) {
+                    return;
+                }
+                var current = self.modal.draft;
+                if (current.room().code() !== room.code() || current.draftDate.compare(date) !== 0) {
+                    return;
+                }
+                var before = current.view().analysis.kind;
+                self.patchDraft(current.withDate(date, self.model.timelineFor(room, date, originId)));
+                if (before !== 'past' && self.modal.draft.view().analysis.kind === 'past') {
+                    BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_PAST_TOAST'));
+                }
             });
         },
         patchDraft: function (next) {
@@ -570,6 +613,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 self.refreshLists();
             }, function (response) {
                 BX.BelvebToast.show('error', BX.Booking.actionError(response));
+                // A stale page clock: refresh it so the form switches to the past-time state.
+                var errors = (response && response.errors) || [];
+                if (errors[0] && errors[0].code === 'PAST_TIME') {
+                    self.tick();
+                }
             });
         },
         keep: function (row) {
