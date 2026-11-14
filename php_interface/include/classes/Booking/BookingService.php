@@ -408,7 +408,7 @@ final class BookingService
                 throw $ex;
             }
         } catch (RuntimeException) {
-            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_SAVE_FAILED');
+            return self::reject('SAVE_FAILED', 'BELVEB_BOOKING_SAVE_FAILED');
         } finally {
             $connection->unlock($lock);
         }
@@ -491,7 +491,7 @@ final class BookingService
         } catch (\Throwable $ex) {
             $connection->rollbackTransaction();
             if ($ex instanceof RuntimeException) {
-                return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_SAVE_FAILED');
+                return self::reject('SAVE_FAILED', 'BELVEB_BOOKING_SAVE_FAILED');
             }
             throw $ex;
         }
@@ -959,7 +959,13 @@ final class BookingService
     {
         $filter = ['=ACTIVE' => 'Y'];
         if (!empty($scope['ids'])) {
-            $ids = array_values(array_filter($scope['ids'], static fn (int $id): bool => $id > 0));
+            $ids = [];
+            foreach ($scope['ids'] as $id) {
+                $id = (int) $id;
+                if ($id > 0) {
+                    $ids[] = $id;
+                }
+            }
             $filter['@ID'] = $ids === [] ? [0] : $ids;
 
             return $filter;
