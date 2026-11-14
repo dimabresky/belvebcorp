@@ -259,6 +259,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
                 :show-submit="false"
                 :variant="mode === 'rebook' ? 'modal' : 'default'"
                 :selection="selection"
+                :full-days="fullDays"
+                @window="(from, count) => $emit('window', from, count)"
                 @day="(date) => $emit('date', date)"
                 @select="(from, to) => $emit('span', from, to)"
                 @duration="(minutes) => $emit('duration', minutes)"
@@ -300,6 +302,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         durations: {type: Array, default: function () { return []; }},
         horizonDays: {type: Number, default: 90},
         nextDay: {type: Object, default: null},
+        fullDays: {type: Object, default: function () { return {}; }},
     },
     data: function () {
         return {flash: false, roomsOpen: false};
