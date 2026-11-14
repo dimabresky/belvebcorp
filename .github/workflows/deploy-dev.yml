@@ -1,0 +1,50 @@
+name: Deploy Dev
+on:
+  pull_request:
+    branches: [dev]
+    types: [closed]
+concurrency:
+  group: dev-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    name: Deploy to dev
+    if: github.event.pull_request.merged == true
+    runs-on: [self-hosted, dev]
+    steps:
+      - name: Clone or update dev repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO_DIR="/home/bitrix/belvebcorp-repo"
+          WEB_DIR="/home/bitrix/www/local"
+          
+          # First run: clone if missing
+          if [ ! -d "$REPO_DIR" ]; then
+            echo "Cloning repository for the first time..."
+            git clone --branch dev "${{ github.server_url }}/${{ github.repository }}.git" "$REPO_DIR"
+          else
+            # Subsequent runs: fetch and pull
+            test -d "$REPO_DIR"
+            git -C "$REPO_DIR" fetch origin dev
+            git -C "$REPO_DIR" checkout dev
+            git -C "$REPO_DIR" pull --ff-only origin dev
+          fi
+          
+          test -d "$WEB_DIR"
+      - name: Copy files to dev web root
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO_DIR="/home/bitrix/belvebcorp-repo"
+          WEB_DIR="/home/bitrix/www/local"
+          
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='.gitignore' \
+            --exclude='.env.example' \
+            --exclude='README.md' \
+            --exclude='AGENTS.md' \
+            "$REPO_DIR/" "$WEB_DIR/"
