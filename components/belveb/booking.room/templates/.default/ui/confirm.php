@@ -19,7 +19,7 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
             <img src="<?= $confirmClose ?>" width="16" height="16" alt="">
         </button>
     </div>
-    <input id="booking-confirm-title" class="mt-6 h-12 w-full cursor-pointer rounded-[8px] border border-border px-3 text-[16px] leading-[22px] text-foreground outline-none focus:border-primary focus:shadow-[0_0_0_1px_var(--color-primary)]" type="text" :value="draft.title" placeholder="<?= GetMessage('BELVEB_BOOKING_SUBJECT_PLACEHOLDER') ?>" @input="$emit('title', $event.target.value)">
+    <input id="booking-confirm-title" class="mt-6 h-12 w-full cursor-pointer rounded-[8px] border border-border px-3 text-[16px] leading-[22px] text-foreground outline-none focus:border-primary focus:shadow-[0_0_0_1px_var(--color-primary)]" type="text" maxlength="255" :value="draft.title" placeholder="<?= GetMessage('BELVEB_BOOKING_SUBJECT_PLACEHOLDER') ?>" @input="$emit('title', $event.target.value)">
     <div class="mt-6 flex items-start gap-3">
         <div ref="people" class="min-w-0 flex-1">
             <div class="flex h-[18px] items-center justify-between gap-2">
@@ -59,7 +59,7 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
             </span>
         </label>
     </div>
-    <textarea class="mt-6 h-32 w-full cursor-pointer resize-none rounded-[8px] border border-border px-3 py-3 text-[16px] leading-[22px] text-foreground outline-none placeholder:text-muted" :value="draft.description" placeholder="<?= GetMessage('BELVEB_BOOKING_COMMENT_PLACEHOLDER') ?>" @input="$emit('description', $event.target.value)"></textarea>
+    <textarea class="mt-6 h-32 w-full cursor-pointer resize-none rounded-[8px] border border-border px-3 py-3 text-[16px] leading-[22px] text-foreground outline-none placeholder:text-muted" maxlength="2000" :value="draft.description" placeholder="<?= GetMessage('BELVEB_BOOKING_COMMENT_PLACEHOLDER') ?>" @input="$emit('description', $event.target.value)"></textarea>
     <div class="mt-6 flex gap-3">
         <button type="button" class="h-12 flex-1 cursor-pointer rounded-[8px] border border-border bg-white text-[16px] font-medium leading-[22px] text-foreground hover:bg-tint" @click="$emit('close')"><?= GetMessage('BELVEB_BOOKING_DISMISS') ?></button>
         <button type="button" class="h-12 flex-1 cursor-pointer rounded-[8px] bg-primary text-[16px] font-medium leading-[22px] text-white hover:bg-heading disabled:cursor-default disabled:opacity-40 disabled:hover:bg-primary" :disabled="!draft.canSubmit" @click="$emit('submit')"><?= GetMessage('BELVEB_BOOKING_CONFIRM_SUBMIT') ?></button>

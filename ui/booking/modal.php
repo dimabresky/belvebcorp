@@ -87,7 +87,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
             </label>
             <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_SUBJECT') ?>
-                <input class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" :value="draft.title" @input="$emit('title', $event.target.value)">
+                <input class="h-12 rounded-[15px] border border-border px-3 text-[15px] text-foreground" maxlength="255" :value="draft.title" @input="$emit('title', $event.target.value)">
             </label>
             <booking-time-picker
                 :clock="clock"
@@ -107,10 +107,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
             ></booking-time-picker>
             <p v-if="mode === 'rebook'" class="text-[13px] text-[#e25b5b]"><?= GetMessage('BELVEB_BOOKING_OVERLAP') ?></p>
             <booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></booking-participants>
-            <booking-repeat :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
+            <booking-repeat v-if="mode !== 'edit'" :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
             <label class="flex flex-col gap-2 text-[15pt] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_DESCRIPTION') ?>
-                <textarea class="min-h-[96px] rounded-[15px] border border-border px-3 py-2 text-[15px] text-foreground" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
+                <textarea class="min-h-[96px] rounded-[15px] border border-border px-3 py-2 text-[15px] text-foreground" maxlength="2000" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
             </label>
         </div>
         <div class="mt-6 flex items-center justify-between gap-4">
