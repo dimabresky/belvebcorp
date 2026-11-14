@@ -5,6 +5,7 @@ namespace Belveb\Booking;
 use Bitrix\Iblock\Iblock;
 use Bitrix\Iblock\ORM\ValueStorage;
 use Bitrix\Iblock\PropertyEnumerationTable;
+use Bitrix\Main\Application;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
@@ -19,7 +20,7 @@ Loc::loadMessages(__FILE__);
 /**
  * Rooms and bookings for the room page and the my-bookings page.
  *
- * shortcut: loads every booking element, page the query when the iblock is large.
+ * shortcut: DATE_FROM is filtered in PHP because the stand stores d.m.Y; add an ORM date filter if the column is compared as a date.
  */
 final class BookingService
 {
@@ -30,6 +31,10 @@ final class BookingService
     private const MIN_DURATION = 30;
 
     private const MAX_DURATION = 480;
+
+    private const TITLE_MAX = 255;
+
+    private const DESCRIPTION_MAX = 2000;
 
     private const GRID_FROM = '08:00';
 
@@ -54,12 +59,19 @@ final class BookingService
     /**
      * @return array<string, mixed>
      */
-    public static function screen(string $page): array
+    public static function screen(string $page, string $roomCode = ''): array
     {
         $now = new \DateTimeImmutable('now');
-        $loaded = self::load();
+        $scope = $page === 'my'
+            ? ['mine' => true]
+            : ['room' => $roomCode, 'date' => $now->setTime(0, 0)];
+        $loaded = self::load($scope);
         $viewer = self::viewer();
         $manage = self::canManage($viewer['id']);
+        $bookings = array_map(
+            static fn (array $row): array => self::present($row, $viewer, $now),
+            $loaded['bookings'],
+        );
 
         return [
             'page' => $page,
@@ -85,11 +97,8 @@ final class BookingService
                 'durations' => [30, 60, 90, 120],
             ],
             'rooms' => $loaded['rooms'],
-            'bookings' => array_map(
-                static fn (array $row): array => self::present($row, $viewer, $now),
-                $loaded['bookings'],
-            ),
-            'people' => self::people($loaded['bookings'], $viewer),
+            'bookings' => $bookings,
+            'people' => self::people($bookings, $viewer),
             'user' => $viewer + ['canManage' => $manage],
             'rules' => [
                 'horizonDays' => self::HORIZON_DAYS,
@@ -103,6 +112,145 @@ final class BookingService
             ],
             'grid' => self::grid(),
         ];
+    }
+
+    /**
+     * Booked rows of one room on one date.
+     *
+     * @return array<string, mixed>
+     */
+    public static function timeline(string $roomCode, string $date): array
+    {
+        $viewer = self::viewer();
+        if ($viewer['id'] < 1) {
+            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_AUTH_REQUIRED');
+        }
+
+        $day = $date !== '' ? self::day($date) : (new \DateTimeImmutable('now'))->setTime(0, 0);
+        $loaded = self::load(['room' => $roomCode, 'date' => $day]);
+        if (self::roomByCode($loaded['rooms'], $roomCode) === null) {
+            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_ROOM_NOT_FOUND');
+        }
+
+        $now = new \DateTimeImmutable('now');
+        $rows = [];
+        foreach ($loaded['bookings'] as $booking) {
+            if ($booking['room']['code'] === $roomCode && $booking['date'] === $day->format('d.m.Y') && $booking['status'] === 'booked') {
+                $rows[] = self::present($booking, $viewer, $now);
+            }
+        }
+
+        return ['bookings' => $rows];
+    }
+
+    /**
+     * Active meeting rooms for the list page.
+     *
+     * @return array{
+     *     rooms: list<array<string, mixed>>,
+     *     filter: array<string, int|string>,
+     *     filterOptions: array<string, mixed>,
+     *     grid: array{workFrom: string, workTo: string, stepMinutes: int},
+     *     clock: array{date: string, time: string}
+     * }
+     */
+    public static function roomList(
+        string $date,
+        string $timeFrom,
+        string $timeTo,
+        int $participants,
+        string $floor,
+        string $type,
+    ): array {
+        $date = trim($date);
+        $timeFrom = trim($timeFrom);
+        $timeTo = trim($timeTo);
+        $floor = trim($floor);
+        $type = trim($type);
+        if ($participants < 0) {
+            throw new \InvalidArgumentException('participants');
+        }
+        if ($date !== '') {
+            self::day($date);
+        }
+        if ($timeFrom !== '') {
+            self::clock($timeFrom);
+        }
+        if ($timeTo !== '') {
+            self::clock($timeTo);
+        }
+        if ($date !== '' && $timeFrom !== '' && $timeTo !== '' && self::moment($date, $timeTo) <= self::moment($date, $timeFrom)) {
+            throw new \InvalidArgumentException('range');
+        }
+        if (self::dataClass('BELVEB_BOOKING_ROOMS_IBLOCK_ID') === null) {
+            throw new RuntimeException((string) Loc::getMessage('BELVEB_BOOKING_ROOMS_UNAVAILABLE'));
+        }
+
+        $now = new \DateTimeImmutable('now');
+        $scope = ($date !== '' && $timeFrom !== '' && $timeTo !== '')
+            ? ['date' => self::day($date)]
+            : [];
+        $loaded = self::load($scope);
+        $rooms = $loaded['rooms'];
+        $floors = self::floors($rooms);
+        if ($participants > 0) {
+            $rooms = array_values(array_filter(
+                $rooms,
+                static fn (array $room): bool => $room['capacity'] >= $participants,
+            ));
+        }
+        if ($date !== '' && $timeFrom !== '' && $timeTo !== '') {
+            $start = self::moment($date, $timeFrom);
+            if ($start < $now) {
+                $rooms = [];
+            } else {
+                $fromMinute = self::minutes($timeFrom);
+                $toMinute = self::minutes($timeTo);
+                $day = self::day($date);
+                $rooms = array_values(array_filter(
+                    $rooms,
+                    static function (array $room) use ($fromMinute, $toMinute, $day, $loaded): bool {
+                        $workFrom = self::minutes($room['grid']['workFrom']);
+                        $workTo = self::minutes($room['grid']['workTo']);
+                        if ($fromMinute < $workFrom || $toMinute > $workTo) {
+                            return false;
+                        }
+
+                        return !self::clashes($loaded['bookings'], $room['code'], $day, $fromMinute, $toMinute, []);
+                    },
+                ));
+            }
+        }
+
+        return [
+            'rooms' => $rooms,
+            'filter' => [
+                'date' => $date,
+                'timeFrom' => $timeFrom,
+                'timeTo' => $timeTo,
+                'timeLabel' => $timeFrom !== '' && $timeTo !== '' ? $timeFrom . ' – ' . $timeTo : '',
+                'participants' => $participants > 0 ? $participants : '',
+                'floor' => $floor,
+                'type' => $type,
+            ],
+            'filterOptions' => [
+                'floors' => $floors,
+                'types' => $loaded['types'],
+                'dates' => self::dates($now, 7),
+                'participants' => [1, 2, 4, 6, 8, 10],
+                'durations' => [30, 60, 90, 120],
+            ],
+            'grid' => self::grid(),
+            'clock' => [
+                'date' => $now->format('d.m.Y'),
+                'time' => $now->format('H:i'),
+            ],
+        ];
+    }
+
+    public static function allowed(): bool
+    {
+        return self::viewer()['id'] > 0;
     }
 
     /**
@@ -138,9 +286,13 @@ final class BookingService
             return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_AUTH_REQUIRED');
         }
 
-        $loaded = self::load();
-        $room = self::roomByCode($loaded['rooms'], $roomCode);
+        $catalog = self::catalog();
+        $room = self::roomByCode($catalog['rooms'], $roomCode);
         if ($room === null) {
+            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_ROOM_NOT_FOUND');
+        }
+        $roomId = (int) ($catalog['roomIds'][$room['code']] ?? 0);
+        if ($roomId < 1) {
             return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_ROOM_NOT_FOUND');
         }
         $lastDay = $now->modify('+' . self::HORIZON_DAYS . ' days')->setTime(0, 0);
@@ -156,25 +308,45 @@ final class BookingService
             return self::reject('DURATION_LONG', 'BELVEB_BOOKING_DURATION_LONG', ['#MAX#' => (string) self::MAX_DURATION]);
         }
 
-        $origin = $originId > 0 ? self::bookingById($loaded['bookings'], $originId) : null;
-        if ($originId > 0 && $origin === null) {
-            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_NOT_FOUND');
-        }
-        $manage = self::canManage($viewer['id']);
-        if ($origin !== null && !$manage && (int) $origin['organizer']['id'] !== $viewer['id']) {
-            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_EDIT_DENIED');
+        $origin = null;
+        if ($originId > 0) {
+            $found = self::bookings($catalog['roomsById'], ['ids' => [$originId]], $catalog['roomIds']);
+            $origin = self::bookingById($found, $originId);
+            if ($origin === null) {
+                return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_NOT_FOUND');
+            }
+            $clock = ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')];
+            $manage = self::canManage($viewer['id']);
+            if (
+                $origin['status'] !== 'booked'
+                || self::past($origin, $clock)
+                || (!$manage && (int) $origin['organizer']['id'] !== $viewer['id'])
+            ) {
+                return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_EDIT_DENIED');
+            }
         }
 
-        $people = self::participants($participantIds, $viewer);
-        if ($people === null) {
-            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_PARTICIPANT_NOT_FOUND');
-        }
-        $title = trim($title);
+        $title = mb_substr(trim($title), 0, self::TITLE_MAX);
+        $description = mb_substr(trim($description), 0, self::DESCRIPTION_MAX);
         if ($title === '') {
             return self::reject('TITLE_REQUIRED', 'BELVEB_BOOKING_TITLE_REQUIRED');
         }
-        if (count($people) > (int) $room['capacity']) {
+
+        $organizer = $origin['organizer'] ?? $viewer;
+        $seats = [$organizer['id'] => $organizer['id']];
+        foreach ($participantIds as $participantId) {
+            $participantId = (int) $participantId;
+            if ($participantId > 0) {
+                $seats[$participantId] = $participantId;
+            }
+        }
+        if (count($seats) > (int) $room['capacity']) {
             return self::reject('CAPACITY_EXCEEDED', 'BELVEB_BOOKING_CAPACITY_EXCEEDED');
+        }
+
+        $people = self::participants($participantIds, $organizer, $origin['participants'] ?? []);
+        if ($people === null) {
+            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_PARTICIPANT_NOT_FOUND');
         }
 
         $workFrom = self::minutes($room['grid']['workFrom']);
@@ -183,46 +355,67 @@ final class BookingService
             return self::reject('TIME_BUSY', 'BELVEB_BOOKING_TIME_BUSY');
         }
 
-        $dates = $repeat === 'none' ? [$day] : self::seriesDates($day, $repeat, $lastDay);
-        $root = $origin === null ? 0 : ((int) ($origin['seriesId'] ?? 0) > 0 ? (int) $origin['seriesId'] : (int) $origin['id']);
-        $ignoreIds = self::seriesIds($loaded['bookings'], $room['code'], $root, (int) ($origin['id'] ?? 0));
-        foreach ($dates as $seriesDay) {
-            if (self::pastMoment($seriesDay, $fromMinute, $now)) {
-                return self::reject('PAST_TIME', 'BELVEB_BOOKING_PAST_TIME');
-            }
-            if (self::clashes($loaded['bookings'], $room['code'], $seriesDay, $fromMinute, $toMinute, $ignoreIds)) {
-                return self::reject('TIME_BUSY', 'BELVEB_BOOKING_TIME_BUSY');
-            }
-        }
-
-        $organizer = $origin['organizer'] ?? $viewer;
+        $dates = $origin !== null || $repeat === 'none' ? [$day] : self::seriesDates($day, $repeat, $lastDay);
+        $ignoreIds = $originId > 0 ? [$originId] : [];
         $sourceId = (int) ($origin['sourceId'] ?? 0);
         $until = $dates[array_key_last($dates)];
-        try {
-            $saved = self::store(
-                $loaded,
-                $origin['id'] ?? 0,
-                $root,
-                $room,
-                $organizer,
-                $people,
-                $dates,
-                $timeFrom,
-                $timeTo,
-                $title,
-                trim($description),
-                $repeat,
-                $day,
-                $until,
-                $sourceId,
-            );
-        } catch (RuntimeException) {
-            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_SAVE_FAILED');
+        $keepRepeat = $origin['repeatRule'] ?? $repeat;
+        $keepFrom = isset($origin['repeatFrom']) ? self::day((string) $origin['repeatFrom']) : $day;
+
+        $connection = Application::getConnection();
+        $lock = 'belveb_booking_room_' . $roomId;
+        if (!$connection->lock($lock, 5)) {
+            return self::reject('TIME_BUSY', 'BELVEB_BOOKING_SAVE_FAILED');
         }
 
-        $bookings = [];
+        try {
+            $rangeEnd = $until->modify('+1 day')->setTime(0, 0);
+            $bookings = self::bookings($catalog['roomsById'], [
+                'room' => $room['code'],
+                'from' => $dates[0],
+                'to' => $rangeEnd,
+            ], $catalog['roomIds']);
+            foreach ($dates as $seriesDay) {
+                if (self::pastMoment($seriesDay, $fromMinute, $now)) {
+                    return self::reject('PAST_TIME', 'BELVEB_BOOKING_PAST_TIME');
+                }
+                if (self::clashes($bookings, $room['code'], $seriesDay, $fromMinute, $toMinute, $ignoreIds)) {
+                    return self::reject('TIME_BUSY', 'BELVEB_BOOKING_TIME_BUSY');
+                }
+            }
+
+            $connection->startTransaction();
+            try {
+                $saved = self::store(
+                    $catalog,
+                    $origin['id'] ?? 0,
+                    $room,
+                    $organizer,
+                    $people,
+                    $dates,
+                    $timeFrom,
+                    $timeTo,
+                    $title,
+                    $description,
+                    $keepRepeat,
+                    $keepFrom,
+                    $until,
+                    $sourceId,
+                );
+                $connection->commitTransaction();
+            } catch (\Throwable $ex) {
+                $connection->rollbackTransaction();
+                throw $ex;
+            }
+        } catch (RuntimeException) {
+            return self::reject('SAVE_FAILED', 'BELVEB_BOOKING_SAVE_FAILED');
+        } finally {
+            $connection->unlock($lock);
+        }
+
+        $rows = [];
         foreach ($saved as $item) {
-            $bookings[] = self::present([
+            $rows[] = self::present([
                 'id' => $item['id'],
                 'room' => $room,
                 'status' => 'booked',
@@ -232,9 +425,9 @@ final class BookingService
                 'date' => $item['date']->format('d.m.Y'),
                 'organizer' => $organizer,
                 'title' => $title,
-                'description' => trim($description),
-                'repeatRule' => $repeat,
-                'repeatFrom' => $day->format('d.m.Y'),
+                'description' => $description,
+                'repeatRule' => $keepRepeat,
+                'repeatFrom' => $keepFrom->format('d.m.Y'),
                 'sourceId' => $sourceId,
             ], $viewer, $now);
         }
@@ -244,36 +437,66 @@ final class BookingService
                 '#FROM#' => $timeFrom,
                 '#TO#' => $timeTo,
             ]),
-            'booking' => $bookings[0],
-            'bookings' => $bookings,
+            'booking' => $rows[0],
+            'bookings' => $rows,
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public static function cancel(int $id): array
+    public static function cancel(int $id, int $series = 0): array
     {
         $viewer = self::viewer();
-        $loaded = self::load();
-        $booking = self::bookingById($loaded['bookings'], $id);
+        if ($viewer['id'] < 1) {
+            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_CANCEL_DENIED');
+        }
+
+        $catalog = self::catalog();
+        $found = self::bookings($catalog['roomsById'], ['ids' => [$id]], $catalog['roomIds']);
+        $booking = self::bookingById($found, $id);
         $now = new \DateTimeImmutable('now');
+        $clock = ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')];
+        $manage = self::canManage($viewer['id']);
         if (
             $booking === null
             || $booking['status'] !== 'booked'
-            || (int) $booking['organizer']['id'] !== $viewer['id']
-            || self::past($booking, ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')])
+            || (!$manage && (int) $booking['organizer']['id'] !== $viewer['id'])
+            || self::past($booking, $clock)
         ) {
             return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_CANCEL_DENIED');
         }
 
-        try {
-            self::markCancelled($id, $viewer['id']);
-        } catch (RuntimeException) {
-            return self::reject('ACCESS_DENIED', 'BELVEB_BOOKING_SAVE_FAILED');
+        $ids = [$id];
+        if ($series > 0) {
+            $root = (int) ($booking['seriesId'] ?? 0) > 0 ? (int) $booking['seriesId'] : (int) $booking['id'];
+            foreach (self::bookings($catalog['roomsById'], [
+                'series' => $root,
+                'room' => $booking['room']['code'],
+            ], $catalog['roomIds']) as $row) {
+                if ($row['status'] === 'booked' && !self::past($row, $clock)) {
+                    $ids[] = (int) $row['id'];
+                }
+            }
+            $ids = array_values(array_unique($ids));
         }
 
-        return ['id' => $id, 'status' => 'cancelled'];
+        $connection = Application::getConnection();
+        $connection->startTransaction();
+        try {
+            foreach ($ids as $cancelId) {
+                self::markCancelled($cancelId, $viewer['id']);
+            }
+            $connection->commitTransaction();
+        } catch (\Throwable $ex) {
+            $connection->rollbackTransaction();
+            if ($ex instanceof RuntimeException) {
+                return self::reject('SAVE_FAILED', 'BELVEB_BOOKING_SAVE_FAILED');
+            }
+            throw $ex;
+        }
+
+        return ['id' => $id, 'ids' => $ids, 'status' => 'cancelled'];
     }
 
     /**
@@ -338,29 +561,49 @@ final class BookingService
 
     /**
      * @param list<int|string> $ids
-     * @param array{id: int, name: string} $viewer
+     * @param array{id: int, name: string} $organizer
+     * @param list<array{id: int, name: string}> $known
      * @return list<array{id: int, name: string}>|null
      */
-    private static function participants(array $ids, array $viewer): ?array
+    private static function participants(array $ids, array $organizer, array $known = []): ?array
     {
-        $wanted = [];
+        $wanted = [$organizer['id'] => $organizer['id']];
         foreach ($ids as $id) {
             $id = (int) $id;
             if ($id > 0) {
                 $wanted[$id] = $id;
             }
         }
-        if ($wanted === []) {
-            return [$viewer];
+
+        $allowed = [$organizer['id'] => $organizer];
+        foreach ($known as $person) {
+            $personId = (int) $person['id'];
+            if ($personId > 0) {
+                $allowed[$personId] = $person;
+            }
         }
 
-        $known = self::users(array_values($wanted));
-        $people = [];
+        $missing = [];
         foreach ($wanted as $id) {
-            if (!isset($known[$id])) {
+            if (!isset($allowed[$id])) {
+                $missing[] = $id;
+            }
+        }
+        if ($missing !== []) {
+            foreach (self::staff(['@ID' => $missing]) as $id => $person) {
+                $allowed[$id] = $person;
+            }
+        }
+
+        $people = [$organizer];
+        foreach ($wanted as $id) {
+            if ($id === $organizer['id']) {
+                continue;
+            }
+            if (!isset($allowed[$id])) {
                 return null;
             }
-            $people[] = $known[$id];
+            $people[] = $allowed[$id];
         }
 
         return $people;
@@ -438,31 +681,7 @@ final class BookingService
     }
 
     /**
-     * Ids of the booking being edited and the other days of its series.
-     *
-     * @param list<array<string, mixed>> $bookings
-     * @return list<int>
-     */
-    private static function seriesIds(array $bookings, string $roomCode, int $root, int $originId): array
-    {
-        $ids = $originId > 0 ? [$originId] : [];
-        if ($root < 1) {
-            return $ids;
-        }
-        foreach ($bookings as $booking) {
-            if ($booking['room']['code'] !== $roomCode) {
-                continue;
-            }
-            if ((int) $booking['id'] === $root || (int) ($booking['seriesId'] ?? 0) === $root) {
-                $ids[] = (int) $booking['id'];
-            }
-        }
-
-        return array_values(array_unique($ids));
-    }
-
-    /**
-     * @param array{rooms: list<array<string, mixed>>, roomIds: array<string, int>, bookings: list<array<string, mixed>>, types: list<array{xmlId: string, name: string}>} $loaded
+     * @param array{roomIds: array<string, int>} $catalog
      * @param array<string, mixed> $room
      * @param array{id: int, name: string} $organizer
      * @param list<array{id: int, name: string}> $people
@@ -470,9 +689,8 @@ final class BookingService
      * @return list<array{id: int, date: \DateTimeImmutable}>
      */
     private static function store(
-        array $loaded,
+        array $catalog,
         int $originId,
-        int $root,
         array $room,
         array $organizer,
         array $people,
@@ -486,40 +704,32 @@ final class BookingService
         \DateTimeImmutable $repeatUntil,
         int $sourceId,
     ): array {
-        $roomIds = $loaded['roomIds'];
-        $until = $repeat === 'none' ? null : $repeatUntil;
+        $roomIds = $catalog['roomIds'];
         if ($originId > 0) {
-            $written = [];
-            $seriesRoot = $root > 0 ? $root : $originId;
-            foreach ($dates as $date) {
-                $siblingId = $date->format('d.m.Y') === $repeatFrom->format('d.m.Y')
-                    ? $originId
-                    : self::siblingId($loaded['bookings'], $room['code'], $seriesRoot, $date);
-                $id = self::write(
-                    $siblingId,
-                    $roomIds,
-                    $room,
-                    $organizer,
-                    $people,
-                    $date,
-                    $timeFrom,
-                    $timeTo,
-                    $title,
-                    $description,
-                    $repeat,
-                    $repeatFrom,
-                    $until,
-                    $siblingId > 0 ? 0 : $seriesRoot,
-                    $sourceId,
-                );
-                $written[] = ['id' => $id, 'date' => $date];
-            }
+            $id = self::write(
+                $originId,
+                $roomIds,
+                $room,
+                $organizer,
+                $people,
+                $dates[0],
+                $timeFrom,
+                $timeTo,
+                $title,
+                $description,
+                $repeat,
+                $repeatFrom,
+                null,
+                0,
+                $sourceId,
+            );
 
-            return $written;
+            return [['id' => $id, 'date' => $dates[0]]];
         }
 
         $written = [];
         $seriesRoot = 0;
+        $until = $repeat === 'none' ? null : $repeatUntil;
         foreach ($dates as $date) {
             $id = self::write(
                 0,
@@ -545,24 +755,6 @@ final class BookingService
         }
 
         return $written;
-    }
-
-    /**
-     * @param list<array<string, mixed>> $bookings
-     */
-    private static function siblingId(array $bookings, string $roomCode, int $root, \DateTimeImmutable $day): int
-    {
-        $date = $day->format('d.m.Y');
-        foreach ($bookings as $booking) {
-            if ($booking['status'] !== 'booked' || $booking['room']['code'] !== $roomCode || $booking['date'] !== $date) {
-                continue;
-            }
-            if ((int) $booking['id'] === $root || (int) ($booking['seriesId'] ?? 0) === $root) {
-                return (int) $booking['id'];
-            }
-        }
-
-        return 0;
     }
 
     /**
@@ -618,9 +810,11 @@ final class BookingService
         $object->set('DATE_FROM', self::bitrixDateTime($day, $timeFrom));
         $object->set('DATE_TO', self::bitrixDateTime($day, $timeTo));
         $object->set('STATUS', self::enumId('STATUS', 'booked'));
-        $object->set('REPEAT', self::enumId('REPEAT', $repeat));
         self::fillParticipants($object, $people, $organizer['id']);
-        self::fillSeries($object, $repeat, $repeatFrom, $repeatUntil, $seriesRoot, $sourceId, $id === 0);
+        if ($id < 1) {
+            $object->set('REPEAT', self::enumId('REPEAT', $repeat));
+            self::fillSeries($object, $repeat, $repeatFrom, $repeatUntil, $seriesRoot, $sourceId);
+        }
 
         $result = $object->save();
         if (!$result->isSuccess()) {
@@ -654,18 +848,11 @@ final class BookingService
         ?\DateTimeImmutable $repeatUntil,
         int $seriesRoot,
         int $sourceId,
-        bool $creating,
     ): void {
         if ($sourceId > 0) {
             $object->set('SOURCE', $sourceId);
         }
         if ($repeat === 'none') {
-            if (!$creating) {
-                self::clearValue($object, 'REPEAT_FROM');
-                self::clearValue($object, 'REPEAT_UNTIL');
-                self::clearValue($object, 'SERIES');
-            }
-
             return;
         }
 
@@ -673,21 +860,9 @@ final class BookingService
         if ($repeatUntil instanceof \DateTimeImmutable) {
             $object->set('REPEAT_UNTIL', self::bitrixDate($repeatUntil));
         }
-        if ($creating && $seriesRoot > 0) {
+        if ($seriesRoot > 0) {
             $object->set('SERIES', $seriesRoot);
         }
-    }
-
-    private static function clearValue(object $object, string $field): void
-    {
-        $current = $object->get($field);
-        if (is_object($current) && method_exists($current, 'setValue')) {
-            $current->setValue(false);
-
-            return;
-        }
-
-        $object->set($field, false);
     }
 
     private static function markCancelled(int $id, int $viewerId): void
@@ -714,9 +889,9 @@ final class BookingService
     }
 
     /**
-     * @return array{rooms: list<array<string, mixed>>, roomIds: array<string, int>, bookings: list<array<string, mixed>>, types: list<array{xmlId: string, name: string}>}
+     * @return array{rooms: list<array<string, mixed>>, roomIds: array<string, int>, roomsById: array<int, array<string, mixed>>, types: list<array{xmlId: string, name: string}>}
      */
-    private static function load(): array
+    private static function catalog(): array
     {
         $amenities = self::amenities();
         $types = self::types();
@@ -747,9 +922,102 @@ final class BookingService
         return [
             'rooms' => $rooms,
             'roomIds' => $roomIds,
-            'bookings' => self::bookings($roomsById),
+            'roomsById' => $roomsById,
             'types' => $types,
         ];
+    }
+
+    /**
+     * @param array{mine?: bool, room?: string, date?: \DateTimeImmutable, from?: \DateTimeImmutable, to?: \DateTimeImmutable, ids?: list<int>, series?: int} $scope
+     * @return array{rooms: list<array<string, mixed>>, roomIds: array<string, int>, roomsById: array<int, array<string, mixed>>, bookings: list<array<string, mixed>>, types: list<array{xmlId: string, name: string}>}
+     */
+    private static function load(array $scope = []): array
+    {
+        $catalog = self::catalog();
+        $roomsById = $catalog['roomsById'];
+        if (!empty($scope['room'])) {
+            $roomId = $catalog['roomIds'][$scope['room']] ?? 0;
+            $roomsById = ($roomId > 0 && isset($catalog['roomsById'][$roomId]))
+                ? [$roomId => $catalog['roomsById'][$roomId]]
+                : [];
+        }
+        if ($roomsById === [] && (!empty($scope['room']) || !empty($scope['ids']))) {
+            $bookings = [];
+        } else {
+            $bookings = self::bookings($roomsById === [] ? $catalog['roomsById'] : $roomsById, $scope, $catalog['roomIds']);
+        }
+
+        return $catalog + ['bookings' => $bookings];
+    }
+
+    /**
+     * @param array{mine?: bool, room?: string, date?: \DateTimeImmutable, from?: \DateTimeImmutable, to?: \DateTimeImmutable, ids?: list<int>, series?: int} $scope
+     * @param array<string, int> $roomIds
+     * @return array<string, mixed>
+     */
+    private static function bookingFilter(array $scope, array $roomIds): array
+    {
+        $filter = ['=ACTIVE' => 'Y'];
+        if (!empty($scope['ids'])) {
+            $ids = [];
+            foreach ($scope['ids'] as $id) {
+                $id = (int) $id;
+                if ($id > 0) {
+                    $ids[] = $id;
+                }
+            }
+            $filter['@ID'] = $ids === [] ? [0] : $ids;
+
+            return $filter;
+        }
+        if (!empty($scope['mine'])) {
+            $userId = (string) self::viewer()['id'];
+            $filter[] = [
+                'LOGIC' => 'OR',
+                ['=ORGANIZER.VALUE' => $userId],
+                ['=PARTICIPANTS.VALUE' => $userId],
+            ];
+
+            return $filter;
+        }
+        if (!empty($scope['series'])) {
+            $root = (int) $scope['series'];
+            $filter[] = [
+                'LOGIC' => 'OR',
+                ['=ID' => $root],
+                ['=SERIES.VALUE' => $root],
+            ];
+        }
+        if (!empty($scope['room']) && isset($roomIds[$scope['room']])) {
+            $filter['=ROOM.VALUE'] = $roomIds[$scope['room']];
+        }
+
+        return $filter;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @param array{mine?: bool, room?: string, date?: \DateTimeImmutable, from?: \DateTimeImmutable, to?: \DateTimeImmutable, ids?: list<int>, series?: int} $scope
+     */
+    private static function onDates(array $row, array $scope): bool
+    {
+        $from = $scope['from'] ?? $scope['date'] ?? null;
+        $to = $scope['to'] ?? null;
+        if ($to === null && isset($scope['date']) && $scope['date'] instanceof \DateTimeImmutable) {
+            $to = $scope['date']->modify('+1 day');
+        }
+        if (!($from instanceof \DateTimeImmutable) && !($to instanceof \DateTimeImmutable)) {
+            return true;
+        }
+        $day = self::day($row['date']);
+        if ($from instanceof \DateTimeImmutable && $day < $from->setTime(0, 0)) {
+            return false;
+        }
+        if ($to instanceof \DateTimeImmutable && $day >= $to->setTime(0, 0)) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -802,9 +1070,11 @@ final class BookingService
 
     /**
      * @param array<int, array<string, mixed>> $roomsById
+     * @param array{mine?: bool, room?: string, date?: \DateTimeImmutable, from?: \DateTimeImmutable, to?: \DateTimeImmutable, ids?: list<int>, series?: int} $scope
+     * @param array<string, int> $roomIds
      * @return list<array<string, mixed>>
      */
-    private static function bookings(array $roomsById): array
+    private static function bookings(array $roomsById, array $scope, array $roomIds): array
     {
         $class = self::dataClass('BELVEB_BOOKINGS_IBLOCK_ID');
         if ($class === null || $roomsById === []) {
@@ -813,7 +1083,7 @@ final class BookingService
 
         $enums = self::enums();
         $collection = $class::getList([
-            'filter' => ['=ACTIVE' => 'Y'],
+            'filter' => self::bookingFilter($scope, $roomIds),
             'select' => [
                 'ID', 'NAME', 'DETAIL_TEXT',
                 'ROOM', 'ORGANIZER', 'PARTICIPANTS', 'DATE_FROM', 'DATE_TO',
@@ -836,7 +1106,7 @@ final class BookingService
         $bookings = [];
         foreach ($elements as $element) {
             $row = self::bookingFrom($element, $roomsById, $users, $enums);
-            if ($row !== null) {
+            if ($row !== null && self::onDates($row, $scope)) {
                 $bookings[] = $row;
             }
         }
@@ -858,7 +1128,11 @@ final class BookingService
         $status = $enums['xml'][(int) self::scalar($element, 'STATUS')] ?? '';
         $repeat = $enums['xml'][(int) self::scalar($element, 'REPEAT')] ?? 'none';
         $title = trim((string) $element->getName());
-        $organizer = $users[(int) self::scalar($element, 'ORGANIZER')] ?? null;
+        $organizerId = (int) self::scalar($element, 'ORGANIZER');
+        $organizer = $users[$organizerId] ?? null;
+        if ($organizer === null && $organizerId > 0) {
+            $organizer = ['id' => $organizerId, 'name' => (string) Loc::getMessage('BELVEB_BOOKING_UNKNOWN_USER')];
+        }
         if ($room === null || $from === null || $to === null || $title === '' || $organizer === null) {
             return null;
         }
@@ -878,7 +1152,11 @@ final class BookingService
 
         $people = [$organizer];
         foreach (self::scalars($element, 'PARTICIPANTS') as $participantId) {
-            $person = $users[(int) $participantId] ?? null;
+            $participantId = (int) $participantId;
+            $person = $users[$participantId] ?? null;
+            if ($person === null && $participantId > 0 && $participantId !== $organizer['id']) {
+                $person = ['id' => $participantId, 'name' => (string) Loc::getMessage('BELVEB_BOOKING_UNKNOWN_USER')];
+            }
             if ($person !== null && $person['id'] !== $organizer['id']) {
                 $people[] = $person;
             }
@@ -910,16 +1188,21 @@ final class BookingService
      */
     private static function present(array $row, array $viewer, \DateTimeImmutable $now): array
     {
-        $people = $row['participants'];
-        $clock = ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')];
+        $manage = self::canManage($viewer['id']);
         $owns = (int) $row['organizer']['id'] === $viewer['id'];
+        $involved = self::involved($row, $viewer, $manage);
+        $people = $involved ? $row['participants'] : [];
+        $description = $involved ? $row['description'] : '';
+        $repeatRule = $involved ? (string) $row['repeatRule'] : 'none';
+        $repeatFrom = $involved ? (string) $row['repeatFrom'] : (string) $row['date'];
+        $clock = ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')];
 
         return [
             'id' => $row['id'],
             'room' => $row['room'],
             'status' => $row['status'],
-            'participantsCount' => count($people),
-            'participantsLabel' => self::countLabel(count($people)),
+            'participantsCount' => $involved ? count($row['participants']) : 0,
+            'participantsLabel' => $involved ? self::countLabel(count($row['participants'])) : '',
             'timeLabel' => $row['timeFrom'] . ' – ' . $row['timeTo'],
             'timeFrom' => $row['timeFrom'],
             'timeTo' => $row['timeTo'],
@@ -927,15 +1210,15 @@ final class BookingService
             'dateLabel' => $row['date'],
             'organizer' => $row['organizer'],
             'title' => $row['title'],
-            'description' => $row['description'],
-            'repeatLabel' => self::repeatLabel((string) $row['repeatRule'], (string) $row['repeatFrom']),
+            'description' => $description,
+            'repeatLabel' => self::repeatLabel($repeatRule, $repeatFrom),
             'repeat' => [
-                'rule' => $row['repeatRule'],
-                'from' => $row['repeatFrom'],
-                'label' => self::repeatLabel((string) $row['repeatRule'], (string) $row['repeatFrom']),
+                'rule' => $repeatRule,
+                'from' => $repeatFrom,
+                'label' => self::repeatLabel($repeatRule, $repeatFrom),
             ],
             'participants' => $people,
-            'canCancel' => $row['status'] === 'booked' && $owns && !self::past($row, $clock),
+            'canCancel' => $row['status'] === 'booked' && ($owns || $manage) && !self::past($row, $clock),
             'sourceId' => $row['sourceId'],
         ];
     }
@@ -970,8 +1253,29 @@ final class BookingService
         if ($id < 1) {
             return ['id' => 0, 'name' => ''];
         }
+        if (self::staff(['=ID' => $id]) === [] && !self::canManage($id)) {
+            return ['id' => 0, 'name' => ''];
+        }
 
         return self::users([$id])[$id] ?? ['id' => 0, 'name' => ''];
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @param array{id: int, name: string} $viewer
+     */
+    private static function involved(array $row, array $viewer, bool $manage): bool
+    {
+        if ($manage || (int) $row['organizer']['id'] === $viewer['id']) {
+            return true;
+        }
+        foreach ($row['participants'] as $person) {
+            if ((int) $person['id'] === $viewer['id']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function canManage(int $userId): bool
@@ -1021,29 +1325,55 @@ final class BookingService
      */
     public static function searchPeople(string $query): array
     {
+        if (self::viewer()['id'] < 1) {
+            return [];
+        }
+
         $query = mb_substr(trim($query), 0, self::PEOPLE_LIMIT);
-        $filter = [
-            '=ACTIVE' => 'Y',
-            '@GROUPS.GROUP.STRING_ID' => self::STAFF_GROUPS,
-        ];
+        $extra = [];
         if ($query !== '') {
             $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
             if ($search === []) {
                 return [];
             }
-            $filter[] = $search;
+            $extra[] = $search;
         }
 
-        $rows = UserTable::getList([
+        return array_values(self::staff($extra, self::PEOPLE_LIMIT));
+    }
+
+    /**
+     * @param array<int|string, mixed> $extra
+     * @return array<int, array{id: int, name: string}>
+     */
+    private static function staff(array $extra = [], int $limit = 0): array
+    {
+        $filter = [
+            '=ACTIVE' => 'Y',
+            '@GROUPS.GROUP.STRING_ID' => self::STAFF_GROUPS,
+        ];
+        foreach ($extra as $key => $value) {
+            if (is_int($key)) {
+                $filter[] = $value;
+            } else {
+                $filter[$key] = $value;
+            }
+        }
+
+        $query = [
             'filter' => $filter,
             'select' => ['ID', 'NAME', 'LAST_NAME', 'LOGIN'],
             'order' => ['LAST_NAME' => 'ASC', 'NAME' => 'ASC'],
-            'limit' => self::PEOPLE_LIMIT,
             'data_doubling' => false,
-        ])->fetchAll();
+        ];
+        if ($limit > 0) {
+            $query['limit'] = $limit;
+        }
+
         $people = [];
-        foreach ($rows as $row) {
-            $people[] = ['id' => (int) $row['ID'], 'name' => self::personName($row)];
+        foreach (UserTable::getList($query)->fetchAll() as $row) {
+            $id = (int) $row['ID'];
+            $people[$id] = ['id' => $id, 'name' => self::personName($row)];
         }
 
         return $people;
@@ -1305,6 +1635,11 @@ final class BookingService
         [$hour, $minute] = array_map('intval', explode(':', $value));
 
         return $hour * 60 + $minute;
+    }
+
+    private static function moment(string $date, string $time): \DateTimeImmutable
+    {
+        return self::day($date)->setTime(...array_map('intval', explode(':', $time)));
     }
 
     /**

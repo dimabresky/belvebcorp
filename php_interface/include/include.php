@@ -15,7 +15,6 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\AssociationsIblockInstaller' => '/local/php_interface/include/classes/AssociationsIblockInstaller.php',
     'Belveb\Booking\AmenityTable' => '/local/php_interface/include/classes/Booking/AmenityTable.php',
     'Belveb\Booking\BookingService' => '/local/php_interface/include/classes/Booking/BookingService.php',
-    'Belveb\Booking\RoomListService' => '/local/php_interface/include/classes/Booking/RoomListService.php',
     'Belveb\Booking\RoomTypeTable' => '/local/php_interface/include/classes/Booking/RoomTypeTable.php',
     'Belveb\CharityCatalogSeeder' => '/local/php_interface/include/classes/CharityCatalogSeeder.php',
     'Belveb\CharityIblockInstaller' => '/local/php_interface/include/classes/CharityIblockInstaller.php',

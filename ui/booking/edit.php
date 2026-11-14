@@ -28,7 +28,7 @@ $icon = static function (string $file): string {
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto p-5">
             <label class="block text-[12px] leading-4 text-muted" for="booking-edit-title"><?= GetMessage('BELVEB_BOOKING_SUBJECT_REQUIRED_LABEL') ?></label>
-            <input id="booking-edit-title" class="mt-2 h-[42px] w-full rounded-[12px] border border-border px-3 text-[14px] leading-5 text-foreground outline-none focus:border-primary" type="text" :value="draft.title" @input="$emit('title', $event.target.value)">
+            <input id="booking-edit-title" class="mt-2 h-[42px] w-full rounded-[12px] border border-border px-3 text-[14px] leading-5 text-foreground outline-none focus:border-primary" type="text" maxlength="255" :value="draft.title" @input="$emit('title', $event.target.value)">
             <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <label class="block text-[12px] leading-4 text-muted">
                     <?= GetMessage('BELVEB_BOOKING_DATE') ?>
@@ -99,7 +99,7 @@ $icon = static function (string $file): string {
             </div>
             <label class="mt-6 block text-[12px] leading-4 text-muted">
                 <?= GetMessage('BELVEB_BOOKING_DESCRIPTION') ?>
-                <textarea class="mt-2 h-24 w-full resize-none rounded-[12px] border border-border px-3 py-3 text-[14px] leading-5 text-foreground outline-none focus:border-primary" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
+                <textarea class="mt-2 h-24 w-full resize-none rounded-[12px] border border-border px-3 py-3 text-[14px] leading-5 text-foreground outline-none focus:border-primary" maxlength="2000" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
             </label>
         </div>
         <div class="flex items-center gap-3 border-t border-[#f1f5f9] bg-canvas p-4">

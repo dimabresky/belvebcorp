@@ -103,6 +103,10 @@ $icon = static function (string $file): string {
                 <img src="<?= $icon('icon-trash.svg') ?>" width="16" height="16" alt="">
                 <?= GetMessage('BELVEB_BOOKING_CANCEL_MEETING') ?>
             </button>
+            <button v-if="booking.canCancel && booking.repeat && booking.repeat.rule !== 'none'" type="button" class="inline-flex items-center gap-[6px] px-3 py-2 text-[14px] leading-5 text-[#eb4254] hover:text-[#c43646]" @click="$emit('cancel-series', booking.id)">
+                <img src="<?= $icon('icon-trash.svg') ?>" width="16" height="16" alt="">
+                <?= GetMessage('BELVEB_BOOKING_CANCEL_SERIES') ?>
+            </button>
             <span class="flex-1"></span>
             <button type="button" class="btn h-auto rounded-[12px] border border-border bg-white px-4 py-[10px] text-[14px] leading-5 text-foreground hover:bg-tint" @click="$emit('close')"><?= GetMessage('BELVEB_BOOKING_CLOSE') ?></button>
             <button v-if="canEdit" type="button" class="btn btn-primary h-auto gap-[6px] rounded-[12px] px-4 py-[10px] text-[14px] leading-5 tracking-normal" @click="$emit('edit', booking.id)">
