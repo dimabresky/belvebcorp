@@ -7,16 +7,18 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="booking-participants">
 <div class="relative">
     <div class="flex items-center justify-between">
-        <span class="text-[16px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
-        <span class="text-[14px] font-medium" :class="fits ? 'text-muted' : 'text-[#e25b5b]'">{{ ratio }}</span>
+        <span class="text-[16px] font-medium text-bk-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
+        <span class="text-[14px] font-medium" :class="fits ? 'text-bk-muted' : 'text-bk-danger'">{{ ratio }}</span>
     </div>
     <ul class="mt-2 flex flex-wrap gap-2">
-        <li v-for="person in selected" :key="person.id" class="inline-flex items-center gap-2 rounded-[12px] bg-canvas px-3 py-2 text-[16px]">
+        <li v-for="person in selected" :key="person.id" class="inline-flex h-[38px] items-center gap-2 rounded-[12px] border border-bk-line bg-white pr-[6px] pl-[14px] text-[16px] text-bk-fg">
             <span>{{ person.name }}</span>
-            <button type="button" class="text-muted" :aria-label="removeLabel" @click="$emit('remove', person)">×</button>
+            <button type="button" class="grid h-[26px] w-[26px] place-items-center rounded-[8px] text-bk-muted hover:bg-bk-panel hover:text-bk-fg" :aria-label="removeLabel" @click="$emit('remove', person)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
         </li>
     </ul>
-    <button type="button" class="mt-2 text-[16px] font-medium text-primary" @click="open = !open"><?= GetMessage('BELVEB_BOOKING_ADD') ?></button>
+    <button type="button" class="mt-2 inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-bk-line bg-white px-[14px] text-[15px] font-medium text-bk-fg hover:border-bk-accent" :aria-expanded="open" @click="open = !open">+ <?= GetMessage('BELVEB_BOOKING_ADD') ?></button>
     <booking-people-picker v-if="open" :selected="selected" @toggle="toggle" @close="open = false"></booking-people-picker>
 </div>
 </template>
@@ -47,9 +49,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-participants', {
 });
 </script>
 <template id="booking-repeat">
-<label class="flex flex-col gap-2 text-[16px] font-medium text-muted">
+<label class="flex flex-col gap-2 text-[16px] font-medium text-bk-muted">
     <?= GetMessage('BELVEB_BOOKING_REPEAT') ?>
-    <select class="h-12 rounded-[15px] border border-border bg-white px-3 text-[16px] text-foreground" :value="rule" @change="$emit('change', $event.target.value)">
+    <select class="bk-ctl h-12 rounded-[15px] border border-bk-line bg-white px-3 text-[16px] font-normal text-bk-fg" :value="rule" @change="$emit('change', $event.target.value)">
         <option value="none"><?= GetMessage('BELVEB_BOOKING_REPEAT_NONE') ?></option>
         <option value="daily"><?= GetMessage('BELVEB_BOOKING_REPEAT_DAILY') ?></option>
         <option value="weekly"><?= GetMessage('BELVEB_BOOKING_REPEAT_WEEKLY') ?></option>
@@ -66,17 +68,20 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
 });
 </script>
 <template id="booking-conflict-card">
-<div class="rounded-[15px] border p-4" :class="[tone === 'mine' ? 'border-[#e0a030] bg-[#fff8ea]' : 'border-[#e25b5b] bg-[#fff1f1]', flash ? (tone === 'mine' ? 'ring-2 ring-[#e0a030]' : 'ring-2 ring-[#e25b5b]') : '']" role="alert">
-    <p class="text-[16px] font-bold text-foreground">{{ title }}</p>
-    <p v-if="lineText" class="mt-1 text-[14px] text-muted">{{ lineText }}</p>
-    <p v-else-if="hits.length === 1" class="mt-1 text-[14px] text-muted">{{ line(hits[0], false) }}</p>
-    <ul v-else-if="hits.length > 1" class="mt-1 flex flex-col gap-1 text-[14px] text-muted">
-        <li v-for="hit in hits" :key="hit.from + '-' + hit.title">{{ line(hit, true) }}</li>
-    </ul>
-    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <button v-if="nearest" type="button" class="text-[15px] font-medium text-primary" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
-        <button v-if="nextDay" type="button" class="text-[15px] font-medium text-primary" @click="$emit('next-day')">{{ nextDayLabel }}</button>
-        <button v-if="rooms" type="button" class="text-[15px] font-medium text-primary" @click="$emit('rooms')"><?= GetMessage('BELVEB_BOOKING_OTHER_ROOM') ?></button>
+<div class="flex gap-3 rounded-[15px] border px-4 py-[14px] text-bk-fg" :class="[mine ? 'border-bk-warn-line bg-bk-warn-soft' : 'border-bk-danger-line bg-bk-danger-soft', flash ? (mine ? 'ring-2 ring-bk-warn-edge/40' : 'ring-2 ring-bk-danger/30') : '']" role="alert">
+    <svg class="mt-[2px] shrink-0" :class="mine ? 'text-bk-warn-edge' : 'text-bk-danger'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+    <div class="min-w-0 flex-1">
+        <p class="text-[16px] font-semibold" :class="mine ? 'text-bk-warn-ink' : 'text-bk-danger-ink'">{{ title }}</p>
+        <p v-if="lineText" class="mt-[3px] text-[14px]">{{ lineText }}</p>
+        <p v-else-if="hits.length === 1" class="mt-[3px] text-[14px]">{{ line(hits[0], false) }}</p>
+        <ul v-else-if="hits.length > 1" class="mt-[6px] grid gap-[3px] text-[14px]">
+            <li v-for="hit in hits" :key="hit.from + '-' + hit.title"><span :class="mine ? 'text-bk-warn-edge' : 'text-bk-danger'">•</span> {{ line(hit, true) }}</li>
+        </ul>
+        <div class="mt-3 flex flex-wrap gap-2">
+            <button v-if="nearest" type="button" class="inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-bk-accent bg-bk-accent px-[14px] text-left text-[14px] font-medium text-white hover:brightness-110" @click="$emit('nearest', nearest.from, nearest.to)">{{ nearestLabel }}</button>
+            <button v-if="nextDay" type="button" class="inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-bk-accent bg-bk-accent px-[14px] text-left text-[14px] font-medium text-white hover:brightness-110" @click="$emit('next-day')">{{ nextDayLabel }}</button>
+            <button v-if="rooms" type="button" class="inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-bk-line bg-white px-[14px] text-left text-[14px] font-medium text-bk-fg hover:border-bk-accent" @click="$emit('rooms')"><?= GetMessage('BELVEB_BOOKING_OTHER_ROOM') ?></button>
+        </div>
     </div>
 </div>
 </template>
@@ -93,6 +98,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
         nextDay: {type: Object, default: null}, // {label, from, to, minutes, shorter}
     },
     computed: {
+        mine: function () {
+            return this.tone === 'mine';
+        },
         title: function () {
             if (this.titleText) {
                 return this.titleText;
@@ -148,18 +156,16 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
 });
 </script>
 <template id="booking-free-rooms">
-<div class="rounded-[15px] border border-border p-3">
-    <p v-if="failed" class="text-[14px] text-[#e25b5b]" role="alert">{{ failMessage }}</p>
-    <p v-else-if="rooms === null" class="text-[14px] text-muted">…</p>
-    <p v-else-if="rooms.length === 0" class="text-[14px] text-muted"><?= GetMessage('BELVEB_BOOKING_FREE_ROOMS_EMPTY') ?></p>
-    <ul v-else class="flex flex-col gap-1">
-        <li v-for="room in rooms" :key="room.code">
-            <button type="button" class="flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2 text-left text-[15px] hover:bg-canvas" @click="$emit('pick', room.code)">
-                <span><span class="font-medium text-foreground">{{ room.title }}</span> <span class="text-muted">· {{ room.capacityLabel }} · {{ room.floorLabel }}</span></span>
-                <span class="shrink-0 text-[14px] font-medium text-success">{{ freeLabel }}</span>
-            </button>
-        </li>
-    </ul>
+<div class="grid gap-[6px]">
+    <p v-if="failed" class="text-[14px] text-bk-danger" role="alert">{{ failMessage }}</p>
+    <p v-else-if="rooms === null" class="text-[14px] text-bk-muted">…</p>
+    <p v-else-if="rooms.length === 0" class="text-[14px] text-bk-muted"><?= GetMessage('BELVEB_BOOKING_FREE_ROOMS_EMPTY') ?></p>
+    <template v-else>
+    <button v-for="room in rooms" :key="room.code" type="button" class="flex min-h-[38px] w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-[10px] border border-bk-line bg-white px-3 py-2 text-left text-[15px] text-bk-fg hover:border-bk-accent" @click="$emit('pick', room.code)">
+        <span><span class="font-medium">{{ room.title }}</span> <span class="text-bk-muted">· {{ room.capacityLabel }} · {{ room.floorLabel }}</span></span>
+        <small class="text-[13px] font-medium text-bk-ok">{{ freeLabel }}</small>
+    </button>
+    </template>
 </div>
 </template>
 <script>
@@ -236,15 +242,15 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
         <h2 class="mt-6 text-[30px] font-bold text-foreground">{{ title }}</h2>
         <div class="mt-4 flex flex-col gap-4">
             <booking-info-banner v-if="notice" :text="notice" :strong="cardShown ? busyWarn : ''" :tone="cardShown ? 'warn' : 'info'"></booking-info-banner>
-            <label v-if="mode === 'rebook'" class="flex flex-col gap-2 text-[16px] font-medium text-muted">
+            <label v-if="mode === 'rebook'" class="flex flex-col gap-2 text-[16px] font-medium text-bk-muted">
                 <?= GetMessage('BELVEB_BOOKING_ROOM') ?>
-                <select class="h-12 rounded-[15px] border border-border px-3 text-[16px] text-foreground" :value="draft.room.code" @change="$emit('room', $event.target.value)">
+                <select class="bk-ctl h-12 rounded-[15px] border border-bk-line bg-white px-3 text-[16px] font-normal text-bk-fg" :value="draft.room.code" @change="$emit('room', $event.target.value)">
                     <option v-for="room in rooms" :key="room.code" :value="room.code">{{ room.title }}</option>
                 </select>
             </label>
-            <label class="flex flex-col gap-2 text-[16px] font-medium text-muted">
+            <label class="flex flex-col gap-2 text-[16px] font-medium text-bk-muted">
                 <?= GetMessage('BELVEB_BOOKING_SUBJECT') ?>
-                <input class="h-12 rounded-[15px] border border-border px-3 text-[16px] text-foreground" maxlength="255" :value="draft.title" @input="$emit('title', $event.target.value)">
+                <input class="bk-ctl h-12 rounded-[15px] border border-bk-line px-3 text-[16px] font-normal text-bk-fg" maxlength="255" :value="draft.title" @input="$emit('title', $event.target.value)">
             </label>
             <booking-time-picker
                 :clock="clock"
@@ -270,20 +276,26 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
             ></booking-time-picker>
             <div v-if="cardShown" ref="conflict">
                 <booking-conflict-card :hits="draft.analysis.hits" :nearest="draft.analysis.nearest" :tone="draft.analysis.kind === 'mine' ? 'mine' : 'busy'" :title-text="past ? pastTitle : (full ? fullTitle : '')" :line-text="past ? pastLine : (full ? fullLine : '')" :rooms="!past" :next-day="full ? nextDay : null" :flash="flash" @nearest="(from, to) => $emit('span', from, to)" @rooms="roomsOpen = !roomsOpen" @next-day="$emit('next-day')"></booking-conflict-card>
-                <booking-free-rooms v-if="roomsOpen" class="mt-2" :date="draft.date" :time-from="draft.timeFrom" :time-to="draft.timeTo" :participants="draft.participantsCount" @pick="pickRoom"></booking-free-rooms>
+                <booking-free-rooms v-if="roomsOpen" class="mt-[10px]" :date="draft.date" :time-from="draft.timeFrom" :time-to="draft.timeTo" :participants="draft.participantsCount" @pick="pickRoom"></booking-free-rooms>
             </div>
-            <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
-            <p v-else-if="mode === 'rebook' && draft.analysis && draft.analysis.kind === 'free'" class="text-[14px] font-medium text-success">{{ freeLabel }}</p>
+            <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-bk-danger" role="alert">{{ draft.conflict.message }}</p>
+            <p v-else-if="mode === 'rebook' && draft.analysis && draft.analysis.kind === 'free'" class="mx-0.5 flex items-center gap-1.5 text-[14px] font-medium text-bk-ok">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                {{ freeLabel }}
+            </p>
             <booking-participants :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(person) => $emit('add', person)" @remove="(person) => $emit('remove', person)"></booking-participants>
             <booking-repeat v-if="mode !== 'edit'" :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
-            <label class="flex flex-col gap-2 text-[16px] font-medium text-muted">
+            <label class="flex flex-col gap-2 text-[16px] font-medium text-bk-muted">
                 <?= GetMessage('BELVEB_BOOKING_DESCRIPTION') ?>
-                <textarea class="min-h-[96px] rounded-[15px] border border-border px-3 py-2 text-[16px] text-foreground" maxlength="2000" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
+                <textarea class="bk-ctl min-h-[96px] rounded-[15px] border border-bk-line px-3 py-2 text-[16px] font-normal text-bk-fg" maxlength="2000" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
             </label>
         </div>
-        <div class="mt-6 flex items-center justify-between gap-4">
-            <p class="text-[16px] text-foreground">{{ draft.room.title }}, {{ draft.date }}, {{ draft.timeLabel }}</p>
-            <button type="button" class="btn btn-primary px-6" :class="draft.canSubmit ? '' : 'opacity-40'" :disabled="(!draft.canSubmit && !cardShown) || (mode === 'edit' && draft.unchanged)" :aria-disabled="!draft.canSubmit" :title="cardShown ? hint : ''" @click="onSubmit">{{ submitLabel }}</button>
+        <div class="sticky bottom-0 z-10 -mx-6 -mb-6 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-bk-line bg-white px-6 py-[14px]">
+            <p class="min-w-0 text-[15px] text-bk-muted"><b class="font-semibold text-bk-fg">{{ draft.room.title }}</b> · {{ draft.date }} · {{ draft.timeLabel }}</p>
+            <div class="bk-sub relative">
+                <button type="button" class="btn btn-primary px-6" :class="draft.canSubmit ? '' : 'cursor-not-allowed border-bk-line! bg-bk-panel! text-bk-muted!'" :disabled="(!draft.canSubmit && !cardShown) || (mode === 'edit' && draft.unchanged)" :aria-disabled="!draft.canSubmit" @click="onSubmit">{{ submitLabel }}</button>
+                <span v-if="!draft.canSubmit && cardShown" class="bk-tip absolute right-0 bottom-[calc(100%+8px)] rounded-[8px] bg-bk-fg px-[10px] py-[6px] text-[13px] whitespace-nowrap text-white" role="tooltip">{{ hint }}</span>
+            </div>
         </div>
     </div>
 </div>
