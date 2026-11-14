@@ -184,6 +184,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             timer: 0,
             nextDay: null,
             nextTicket: 0,
+            loadedFor: '',
             page: payloadPage(this.payload),
             openId: 0,
             descOpen: 0,
@@ -251,7 +252,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 return '';
             }
             var draft = this.modal.draft;
-            return draft.view().analysis.kind === 'full' ? draft.room().code() + '|' + draft.draftDate.text() : '';
+            // Room, date and range: the suggestion has to follow the chosen length too.
+            return draft.view().analysis.kind === 'full'
+                ? [draft.room().code(), draft.draftDate.text(), draft.range().label()].join('|')
+                : '';
         },
         modalView: function () {
             if (!this.modal) {
@@ -282,9 +286,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             if (span < 1) {
                 return;
             }
-            BX.Booking.loadRange(this.model, room, date.plusDays(1), span, 0).then(function (data) {
-                var found = data && ticket === self.nextTicket ? BX.Booking.nextFreeDay(self.model, room, date, range, span) : null;
-                if (!found) {
+            var dayKey = room.code() + '|' + date.text();
+            var show = function (found) {
+                if (!found || ticket !== self.nextTicket || !self.rebookOpen) {
                     return;
                 }
                 self.nextDay = {
@@ -295,11 +299,24 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                     minutes: found.range.durationMinutes(),
                     shorter: found.range.durationMinutes() < range.durationMinutes(),
                 };
+            };
+            // The next days are loaded once per room and date; a changed range only recomputes.
+            if (this.loadedFor === dayKey) {
+                show(BX.Booking.nextFreeDay(this.model, room, date, range, span));
+                return;
+            }
+            BX.Booking.loadRange(this.model, room, date.plusDays(1), span, 0).then(function (data) {
+                if (!data || ticket !== self.nextTicket) {
+                    return;
+                }
+                self.loadedFor = dayKey;
+                show(BX.Booking.nextFreeDay(self.model, room, date, range, span));
             });
         },
         // The page clock is fixed at load, so an open rebook dialog polls the server clock and bookings.
         rebookOpen: function (open) {
             clearInterval(this.poll);
+            this.loadedFor = '';
             if (open) {
                 this.poll = setInterval(this.tick, (Number(this.payload.rules.refreshSeconds) || 10) * 1000);
             }
@@ -435,7 +452,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 };
             });
         },
-        rebook: function (id) {
+        rebook: function (id, retried) {
             var booking = this.find(id);
             var self = this;
             if (!booking) {
@@ -448,8 +465,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                     return;
                 }
                 // The first response brings the server clock; reopen on the real "tomorrow" if the page was stale.
-                if (self.model.clock.date().plusDays(1).compare(day) !== 0) {
-                    self.rebook(id);
+                if (!retried && self.model.clock.date().plusDays(1).compare(day) !== 0) {
+                    self.rebook(id, true);
                     return;
                 }
                 var timeline = self.model.timelineFor(booking.room(), day, 0);
