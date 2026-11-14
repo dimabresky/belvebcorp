@@ -4,7 +4,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-use Belveb\Booking\RoomListService;
+use Belveb\Booking\BookingService;
+use Bitrix\Main\Application;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
@@ -63,14 +64,18 @@ class BookingRoomsComponent extends CBitrixComponent implements Controllerable, 
         string $floor = '',
         string $type = '',
     ): ?array {
+        if (!BookingService::allowed()) {
+            return ['rooms' => []];
+        }
+
         try {
-            $page = RoomListService::collect($date, $timeFrom, $timeTo, $participants, $floor, $type);
+            $page = BookingService::roomList($date, $timeFrom, $timeTo, $participants, $floor, $type);
         } catch (InvalidArgumentException) {
             $this->errors->setError(new Error((string) Loc::getMessage('BELVEB_BOOKING_INVALID_VALUE'), 'INVALID_VALUE'));
 
             return null;
         } catch (Throwable $ex) {
-            $this->errors->setError(new Error($ex->getMessage()));
+            $this->errors->setError(new Error($this->unavailable($ex)));
 
             return null;
         }
@@ -80,8 +85,12 @@ class BookingRoomsComponent extends CBitrixComponent implements Controllerable, 
 
     public function executeComponent(): void
     {
+        if (!BookingService::allowed()) {
+            return;
+        }
+
         try {
-            $page = RoomListService::collect(
+            $page = BookingService::roomList(
                 (string) $this->request['date'],
                 (string) $this->request['timeFrom'],
                 (string) $this->request['timeTo'],
@@ -100,8 +109,18 @@ class BookingRoomsComponent extends CBitrixComponent implements Controllerable, 
         } catch (InvalidArgumentException) {
             ShowError((string) Loc::getMessage('BELVEB_BOOKING_INVALID_VALUE'));
         } catch (Throwable $ex) {
-            ShowError($ex->getMessage());
+            ShowError($this->unavailable($ex));
         }
+    }
+
+    /**
+     * Logs the real failure and returns the text that is safe to show.
+     */
+    private function unavailable(Throwable $ex): string
+    {
+        Application::getInstance()->getExceptionHandler()->writeToLog($ex);
+
+        return (string) Loc::getMessage('BELVEB_BOOKING_ROOMS_UNAVAILABLE');
     }
 
     private function participants(): int
