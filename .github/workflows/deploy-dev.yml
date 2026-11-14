@@ -51,6 +51,14 @@ jobs:
           fi
           
           test -d "$WEB_DIR"
+      - name: Install PHP dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO_DIR="/home/bitrix/belvebcorp-repo"
+          
+          command -v composer >/dev/null || { echo "ERROR: composer is not installed on the runner."; exit 1; }
+          composer install --no-dev --optimize-autoloader --no-interaction --working-dir="$REPO_DIR"
       - name: Copy files to dev web root
         shell: bash
         run: |
