@@ -61,6 +61,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <span v-if="card.state !== 'selected'" class="truncate text-[12px] leading-4 opacity-75">{{ card.from }}–{{ card.to }}</span>
                     <span class="truncate text-[12px] leading-4 opacity-75">{{ cardNote(card) }}</span>
                 </div>
+                <div v-if="selectionBlock" class="pointer-events-none absolute top-2 flex h-[80px] items-center justify-center overflow-hidden rounded-lg text-[13px] font-semibold" :class="selectionBlock.class" :style="selectionBlock.style">{{ selectionBlock.label }}</div>
+                <span v-for="strip in overlapStrips" :key="'o-' + strip.from" class="pointer-events-none absolute bottom-1 h-1.5 rounded-full bg-[#e25b5b]" :style="cardStyle(strip)"></span>
                 <span v-if="nowLeft" class="pointer-events-none absolute top-0 h-full w-0.5 bg-[#f43f5e]" :style="{left: nowLeft}">
                     <span class="absolute -top-1 left-[-4px] h-[10px] w-[10px] rounded-full bg-[#f43f5e]"></span>
                 </span>
@@ -72,6 +74,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-[#cbd5e1]"></span><?= GetMessage('BELVEB_BOOKING_BUSY') ?></span>
         <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-[#6ee7b7]"></span><?= GetMessage('BELVEB_BOOKING_MINE') ?></span>
         <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-primary"></span><?= GetMessage('BELVEB_BOOKING_SELECTED') ?></span>
+        <span v-if="modal" class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-1.5 w-3 rounded-full bg-[#e25b5b]"></span><?= GetMessage('BELVEB_BOOKING_INTERSECTION') ?></span>
         <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-0.5 bg-[#f43f5e]"></span><?= GetMessage('BELVEB_BOOKING_NOW') ?></span>
         <span class="ml-auto" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
     </div>
@@ -119,11 +122,49 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         disabled: {type: Boolean, default: false},
         showSubmit: {type: Boolean, default: true},
         plain: {type: Boolean, default: false},
+        variant: {type: String, default: 'default'}, // default | modal
+        // modal only: {from, to, kind: free|busy|mine|past|full, overlaps: [{from, to}]}
+        selection: {type: Object, default: null},
     },
     data: function () {
         return {dragFrom: '', windowOffset: 0, stripWidth: 0};
     },
     computed: {
+        modal: function () {
+            return this.variant === 'modal';
+        },
+        selectionBlock: function () {
+            if (!this.modal || !this.selection) {
+                return null;
+            }
+            var start = Math.max(this.minutes(this.selection.from), this.minutes(this.grid.workFrom));
+            var end = Math.min(this.minutes(this.selection.to), this.minutes(this.grid.workTo));
+            if (end <= start) {
+                return null;
+            }
+            var box = {from: this.hhmm(start), to: this.hhmm(end)};
+            var style = this.cardStyle(box);
+            var kind = this.selection.kind;
+            if (kind === 'free') {
+                style.boxShadow = '0 6px 16px rgba(97,119,243,.45)';
+                return {class: 'bg-primary text-white', style: style, label: box.from + '–' + box.to};
+            }
+            if (kind === 'mine') {
+                style.background = 'repeating-linear-gradient(135deg,#fff1d6 0 6px,#ffe3ad 6px 12px)';
+                style.border = '2px dashed #e0a030';
+                return {class: 'text-[#a15c00]', style: style, label: BX.message('BELVEB_BOOKING_MINE')};
+            }
+            style.background = 'repeating-linear-gradient(135deg,#ffe4e4 0 6px,#ffd0d0 6px 12px)';
+            style.border = '2px dashed #e25b5b';
+            return {
+                class: 'text-[#c13a3a]',
+                style: style,
+                label: BX.message(kind === 'past' ? 'BELVEB_BOOKING_PAST' : 'BELVEB_BOOKING_BUSY'),
+            };
+        },
+        overlapStrips: function () {
+            return this.modal && this.selection ? (this.selection.overlaps || []) : [];
+        },
         activeDuration: function () {
             return this.minutes(this.timeTo) - this.minutes(this.timeFrom);
         },
@@ -187,8 +228,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         cards: function () {
             var groups = [];
             var current = null;
+            var drawn = !!this.selectionBlock;
             this.slots.forEach(function (slot) {
-                var marked = slot.state === 'busy' || slot.state === 'mine' || slot.state === 'selected';
+                var marked = slot.state === 'busy' || slot.state === 'mine' || (slot.state === 'selected' && !drawn);
                 var join = current
                     && marked
                     && slot.state === current.state
@@ -286,7 +328,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             return {
                 flex: '0 0 56px',
                 borderLeft: hour ? '1px solid #e2e8f0' : '1px dashed #f1f5f9',
-                background: past ? '#f1f5f9' : '#fff',
+                background: past ? (this.modal ? 'repeating-linear-gradient(135deg,#eef0f6 0 6px,#f7f8fb 6px 12px)' : '#f1f5f9') : '#fff',
                 cursor: 'pointer',
             };
         },
@@ -297,7 +339,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             if (card.state === 'mine') {
                 return 'border-[#10b981] bg-[#d1fae5] text-[#065f46]';
             }
-            return 'border-[#94a3b8] bg-[#e2e8f0] text-[#334155]';
+            return this.modal ? 'border-[#7c8db5] bg-[#eef1f8] text-[#36406b]' : 'border-[#94a3b8] bg-[#e2e8f0] text-[#334155]';
         },
         cardStyle: function (card) {
             var start = this.minutes(this.grid.workFrom);
