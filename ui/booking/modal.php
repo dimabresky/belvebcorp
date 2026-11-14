@@ -5,29 +5,24 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="booking-participants">
-<div>
+<div class="relative">
     <div class="flex items-center justify-between">
         <span class="text-[16px] font-medium text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
         <span class="text-[14px] font-medium" :class="fits ? 'text-muted' : 'text-[#e25b5b]'">{{ ratio }}</span>
     </div>
-    <ul class="mt-2 flex flex-col gap-2">
-        <li v-for="person in selected" :key="person.id" class="flex items-center justify-between rounded-[12px] bg-canvas px-3 py-2 text-[16px]">
+    <ul class="mt-2 flex flex-wrap gap-2">
+        <li v-for="person in selected" :key="person.id" class="inline-flex items-center gap-2 rounded-[12px] bg-canvas px-3 py-2 text-[16px]">
             <span>{{ person.name }}</span>
-            <button type="button" class="text-muted" @click="$emit('remove', person.id)">×</button>
+            <button type="button" class="text-muted" :aria-label="removeLabel" @click="$emit('remove', person)">×</button>
         </li>
     </ul>
     <button type="button" class="mt-2 text-[16px] font-medium text-primary" @click="open = !open"><?= GetMessage('BELVEB_BOOKING_ADD') ?></button>
-    <ul v-if="open" class="mt-2 rounded-[12px] border border-border p-2">
-        <li v-for="person in people" :key="person.id">
-            <button type="button" class="w-full px-2 py-1 text-left text-[16px]" :disabled="picked(person.id)" @click="$emit('add', person.id); open = false">{{ person.name }}</button>
-        </li>
-    </ul>
+    <booking-people-picker v-if="open" :selected="selected" @toggle="toggle" @close="open = false"></booking-people-picker>
 </div>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('booking-participants', {
     props: {
-        people: {type: Array, required: true},
         selected: {type: Array, required: true},
         ratio: {type: String, required: true},
         fits: {type: Boolean, default: true},
@@ -35,11 +30,17 @@ BX.Vue3.BitrixVue.mutableComponent('booking-participants', {
     data: function () {
         return {open: false};
     },
+    computed: {
+        removeLabel: function () {
+            return BX.message('BELVEB_BOOKING_PEOPLE_REMOVE');
+        },
+    },
     methods: {
-        picked: function (id) {
-            return this.selected.some(function (person) {
-                return person.id === id;
+        toggle: function (person) {
+            var picked = this.selected.some(function (item) {
+                return item.id === person.id;
             });
+            this.$emit(picked ? 'remove' : 'add', person);
         },
     },
     template: '#booking-participants',
@@ -273,7 +274,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
             </div>
             <p v-else-if="mode === 'rebook' && draft.conflict" class="text-[14px] text-[#e25b5b]" role="alert">{{ draft.conflict.message }}</p>
             <p v-else-if="mode === 'rebook' && draft.analysis && draft.analysis.kind === 'free'" class="text-[14px] font-medium text-success">{{ freeLabel }}</p>
-            <booking-participants :people="people" :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(id) => $emit('add', id)" @remove="(id) => $emit('remove', id)"></booking-participants>
+            <booking-participants :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(person) => $emit('add', person)" @remove="(person) => $emit('remove', person)"></booking-participants>
             <booking-repeat v-if="mode !== 'edit'" :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
             <label class="flex flex-col gap-2 text-[16px] font-medium text-muted">
                 <?= GetMessage('BELVEB_BOOKING_DESCRIPTION') ?>
@@ -293,7 +294,6 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         mode: {type: String, required: true},
         draft: {type: Object, required: true},
         rooms: {type: Array, default: function () { return []; }},
-        people: {type: Array, default: function () { return []; }},
         slots: {type: Array, default: function () { return []; }},
         grid: {type: Object, required: true},
         notice: {type: String, default: ''},

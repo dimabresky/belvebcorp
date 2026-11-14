@@ -27,4 +27,5 @@ include __DIR__ . '/bits.php';
 include __DIR__ . '/room-card.php';
 include __DIR__ . '/filters.php';
 include __DIR__ . '/timeline.php';
+include __DIR__ . '/people-picker.php';
 include __DIR__ . '/modal.php';

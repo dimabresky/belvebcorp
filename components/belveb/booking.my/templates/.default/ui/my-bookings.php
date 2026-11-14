@@ -136,7 +136,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :mode="modalView.mode"
         :draft="modalView.draft"
         :rooms="payload.rooms"
-        :people="payload.people"
         :slots="modalView.slots"
         :grid="modalView.draft.room.grid"
         :notice="modalView.notice"
@@ -683,16 +682,13 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             var Domain = BX.Booking.Domain;
             this.patchDraft(this.modal.draft.withSeries(new Domain.SeriesRule(rule, this.modal.draft.draftDate, Domain.rules.horizonDays)));
         },
-        onAdd: function (id) {
-            var person = this.model.people.find(function (item) {
-                return item.id() === id;
-            });
+        // Found people may not be in model.people, so the domain person is built from {id, name}.
+        onAdd: function (row) {
+            var person = new BX.Booking.Domain.Person(row.id, row.name);
             this.patchDraft(this.modal.draft.withParticipants(this.modal.draft.draftParticipants.with(person)));
         },
-        onRemove: function (id) {
-            var person = this.model.people.find(function (item) {
-                return item.id() === id;
-            });
+        onRemove: function (row) {
+            var person = new BX.Booking.Domain.Person(row.id, row.name);
             this.patchDraft(this.modal.draft.withParticipants(this.modal.draft.draftParticipants.without(person)));
         },
         onRoom: function (code) {
