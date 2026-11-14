@@ -47,5 +47,4 @@ jobs:
             --exclude='.env.example' \
             --exclude='README.md' \
             --exclude='AGENTS.md' \
-            --exclude='tools/' \
             "$REPO_DIR/" "$WEB_DIR/"
