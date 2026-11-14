@@ -85,13 +85,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-meta-item', {
         <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
         <path d="M12 11v5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
     </svg>
-    <span>{{ text }}</span>
+    <span>{{ text }} <strong v-if="strong" class="font-bold">{{ strong }}</strong></span>
 </p>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('booking-info-banner', {
     props: {
         text: {type: String, required: true},
+        strong: {type: String, default: ''},
         tone: {type: String, default: 'info'}, // info | warn
     },
     template: '#booking-info-banner',
