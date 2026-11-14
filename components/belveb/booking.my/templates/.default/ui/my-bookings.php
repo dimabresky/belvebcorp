@@ -610,6 +610,10 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 if (before !== 'past' && self.modal.draft.view().analysis.kind === 'past') {
                     BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_PAST_TOAST'));
                 }
+                // Other visible days may have filled up since the strip was loaded.
+                if (self.dayWindow) {
+                    self.onWindow(self.dayWindow.from, self.dayWindow.count);
+                }
             });
         },
         patchDraft: function (next) {
