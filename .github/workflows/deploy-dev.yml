@@ -75,3 +75,6 @@ jobs:
             --exclude='README.md' \
             --exclude='AGENTS.md' \
             "$REPO_DIR/" "$WEB_DIR/"
+
+          # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)
+          rsync -a --delete "$REPO_DIR/vendor/" "$WEB_DIR/vendor/"
