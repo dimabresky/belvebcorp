@@ -18,14 +18,27 @@ jobs:
           set -euo pipefail
           REPO_DIR="/home/bitrix/belvebcorp-repo"
           WEB_DIR="/home/bitrix/www/local"
+          REPO_SSH_URL="git@github.com:dimabresky/belvebcorp.git"
           
-          # First run: clone if missing
+          # Test SSH access to GitHub
+          if ! ssh -T git@github.com 2>&1 | grep -q "successfully authenticated"; then
+            echo "ERROR: SSH authentication to github.com failed."
+            echo "Please ensure the deploy key is configured for user bitrix:"
+            echo "  1. Generate key: ssh-keygen -t ed25519 -C 'belvebcorp-dev-deploy'"
+            echo "  2. Add public key to GitHub: Settings → Deploy keys"
+            echo "  3. Configure ~/.ssh/config if needed"
+            exit 1
+          fi
+          
+          # First run: clone over SSH if missing
           if [ ! -d "$REPO_DIR" ]; then
-            echo "Cloning repository for the first time..."
-            git clone --branch dev "${{ github.server_url }}/${{ github.repository }}.git" "$REPO_DIR"
+            echo "Cloning repository for the first time over SSH..."
+            git clone --branch dev "$REPO_SSH_URL" "$REPO_DIR"
           else
-            # Subsequent runs: fetch and pull
+            # Subsequent runs: ensure origin uses SSH, then fetch and pull
             test -d "$REPO_DIR"
+            echo "Setting remote origin to SSH URL..."
+            git -C "$REPO_DIR" remote set-url origin "$REPO_SSH_URL"
             git -C "$REPO_DIR" fetch origin dev
             git -C "$REPO_DIR" checkout dev
             git -C "$REPO_DIR" pull --ff-only origin dev
