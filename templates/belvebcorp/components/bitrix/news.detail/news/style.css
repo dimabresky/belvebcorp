@@ -99,6 +99,10 @@
     line-height: 1.15;
 }
 
+.belveb-news-detail__text img {
+    max-width: 100%;
+    height: auto;
+}
 .belveb-news-detail__text p,
 .belveb-news-detail__text ul {
     margin: 16px 0 0;
