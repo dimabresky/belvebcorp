@@ -40,7 +40,6 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `search` | 07-search.md | Глобальный поиск | `templates/belvebcorp/header.php` |
 | `404-page` | 08-404-page.md | Страница 404 | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `*.php` |
 | `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php` |
-| `responsive-desktop` | 10-responsive-mobile.md | Адаптивность десктопа | `templates/belvebcorp/header.php`, `templates/belvebcorp/**/*.css`, `templates/belvebcorp/**/*.js` |
 
 ## Формат YAML frontmatter
 

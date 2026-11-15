@@ -16,6 +16,7 @@
     "@browserbasehq/stagehand": "^4.0.0",
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.0.0",
+    "dotenv": "^18.0.10",
     "minimatch": "^11.0.8",
     "playwright": "^1.49.0",
     "tsx": "^4.19.0",

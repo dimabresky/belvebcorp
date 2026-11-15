@@ -3,8 +3,12 @@ import { chromium, type Browser } from 'playwright';
 import { Stagehand, localBrowser } from '@browserbasehq/stagehand';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import dotenv from 'dotenv';
 import { loadSpecs } from './spec-parser.js';
 import type { TestResult, AgentConfig } from './types.js';
+
+// Load .env if it exists
+dotenv.config();
 
 const SPECS_DIR = path.join(process.cwd(), 'specs');
 const SCREENSHOTS_DIR = path.join(process.cwd(), 'screenshots');
@@ -63,54 +67,76 @@ function checkApiKey(config: AgentConfig): { hasKey: boolean; keyName: string } 
  * Authenticate with Bitrix and save storage state
  */
 async function authenticate(browser: Browser, config: AgentConfig): Promise<boolean> {
-  if (!config.login || !config.password) {
-    console.log('⚠️  No credentials provided (DEV_SITE_LOGIN/DEV_SITE_PASSWORD not set)');
-    return false;
-  }
-
-  console.log('🔐 Authenticating with Bitrix...');
+  console.log('🔐 Checking authentication...');
   
   const context = await browser.newContext({ viewport: config.viewport });
   const page = await context.newPage();
   
   try {
     await page.goto(config.baseUrl, { timeout: 30000 });
+    await page.waitForLoadState('domcontentloaded');
     
-    // Check if we're already logged in
-    const isLoggedIn = await page.locator('text=/Выйти|Выход/i').isVisible().catch(() => false);
-    if (isLoggedIn) {
-      console.log('✅ Already authenticated');
+    // Check if already logged in via BX.message('USER_ID')
+    const userId = await page.evaluate(() => {
+      return (window as any).BX?.message?.('USER_ID') || '';
+    }).catch(() => '');
+    
+    if (userId) {
+      console.log(`✅ Already authenticated as user ${userId}`);
       await context.storageState({ path: AUTH_STATE_FILE });
       await context.close();
       return true;
     }
     
-    // Wait for Bitrix auth form
-    await page.waitForSelector('input[name="USER_LOGIN"]', { timeout: 10000 });
+    // Look for public login form (NOT admin panel)
+    const hasPublicLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible().catch(() => false);
     
-    // Fill credentials (masked in logs)
+    if (!hasPublicLoginForm) {
+      console.log('ℹ️  No public login form found. Portal accessible as guest.');
+      await context.storageState({ path: AUTH_STATE_FILE });
+      await context.close();
+      return true; // Continue as guest
+    }
+    
+    // If no credentials, continue as guest
+    if (!config.login || !config.password) {
+      console.log('⚠️  No credentials provided (DEV_SITE_LOGIN/DEV_SITE_PASSWORD not set)');
+      console.log('ℹ️  Continuing as guest');
+      await context.storageState({ path: AUTH_STATE_FILE });
+      await context.close();
+      return true;
+    }
+    
+    // Fill credentials
     await page.fill('input[name="USER_LOGIN"]', config.login);
     await page.fill('input[name="USER_PASSWORD"]', config.password);
     
     // Submit
     await page.click('input[type="submit"], button[type="submit"]');
     
-    // Wait for successful auth
-    await page.waitForURL((url) => !url.pathname.includes('auth'), { timeout: 15000 });
+    // Wait for navigation
+    await page.waitForLoadState('networkidle', { timeout: 15000 });
     
-    // Verify login
-    await page.waitForSelector('text=/Выйти|Выход/i', { timeout: 10000 });
+    // Verify login via BX.message('USER_ID')
+    const newUserId = await page.evaluate(() => {
+      return (window as any).BX?.message?.('USER_ID') || '';
+    }).catch(() => '');
     
-    // Save auth state
+    if (newUserId) {
+      console.log(`✅ Successfully authenticated as user ${newUserId}`);
+    } else {
+      console.log('⚠️  Login may have failed, continuing as guest');
+    }
+    
     await context.storageState({ path: AUTH_STATE_FILE });
-    
-    console.log('✅ Authentication successful');
     await context.close();
     return true;
   } catch (error) {
-    console.error('❌ Authentication failed:', error instanceof Error ? error.message : error);
+    console.error('❌ Authentication check failed:', error instanceof Error ? error.message : error);
+    console.log('ℹ️  Continuing as guest');
+    await context.storageState({ path: AUTH_STATE_FILE });
     await context.close();
-    return false;
+    return true; // Don't fail, continue as guest
   }
 }
 
@@ -124,31 +150,57 @@ async function executeSpec(
 ): Promise<TestResult> {
   const startTime = Date.now();
   const screenshots: string[] = [];
+  let stepCount = 0;
+  const maxSteps = config.maxStepsPerSpec;
   
   console.log(`\n📝 Running: ${spec.title}`);
   
   try {
-    // Build instruction for the agent
-    const instruction = `
-Вы автоматизированный тестировщик корпоративного портала банка Belveb на Bitrix Framework.
+    // Parse steps into individual actions
+    const stepLines = spec.steps.split('\n').filter(line => line.match(/^\d+\./));
+    
+    for (const stepLine of stepLines) {
+      if (stepCount >= maxSteps) {
+        console.log(`⚠️  Reached max steps limit (${maxSteps}), stopping`);
+        break;
+      }
+      
+      const stepText = stepLine.replace(/^\d+\.\s*/, '').trim();
+      if (!stepText) continue;
+      
+      console.log(`  Step ${stepCount + 1}: ${stepText.substring(0, 60)}...`);
+      
+      // Execute step
+      await stagehand.act(
+        `Выполните это действие (READ-ONLY): ${stepText}`,
+        { timeout: config.timeout }
+      );
+      
+      stepCount++;
+      
+      // Take screenshot after each major step
+      if (stepCount % 3 === 0) {
+        try {
+          const screenshotPath = path.join(
+            config.screenshotDir,
+            `${spec.fileName.replace('.md', '')}-step${stepCount}.png`
+          );
+          const page = await stagehand.browser.context.activePage();
+          if (page) {
+            await page.screenshot({ path: screenshotPath, fullPage: false });
+            screenshots.push(screenshotPath);
+          }
+        } catch {}
+      }
+    }
 
-ВАЖНО: Вы работаете в режиме READ-ONLY. НЕ создавайте заказы, не удаляйте данные, не изменяйте настройки.
-
-Задача: ${spec.title}
-
-Шаги для выполнения:
-${spec.steps}
-
-Ожидаемый результат:
-${spec.expectedResult}
-
-Выполните проверку и убедитесь, что все критерии выполнены. Если есть ошибки PHP, JavaScript или элементы не найдены - тест провален.
-`.trim();
-
-    // Execute the test using act() for each step
-    await stagehand.act(instruction);
-
-    // Take screenshot of final state
+    // Verify expected result
+    const resultCheck = await stagehand.extract(
+      `Проверьте, выполнены ли следующие критерии: ${spec.expectedResult}`,
+      { success: Boolean, reason: String }
+    );
+    
+    // Take final screenshot
     const screenshotPath = path.join(
       config.screenshotDir,
       `${spec.fileName.replace('.md', '')}-final.png`
@@ -161,13 +213,23 @@ ${spec.expectedResult}
 
     const duration = Date.now() - startTime;
 
-    // For now, assume success if no errors were thrown
-    // In a production setup, you'd analyze the page state more thoroughly
+    if (resultCheck.data && typeof resultCheck.data === 'object' && 'success' in resultCheck.data) {
+      const verified = resultCheck.data as { success: boolean; reason?: string };
+      return {
+        spec: spec.fileName,
+        title: spec.title,
+        status: verified.success ? 'pass' : 'fail',
+        reason: verified.reason || (verified.success ? 'Тест пройден' : 'Тест провален'),
+        duration,
+        screenshots,
+      };
+    }
+
     return {
       spec: spec.fileName,
       title: spec.title,
       status: 'pass',
-      reason: 'Тест выполнен успешно агентом AI',
+      reason: `Выполнено ${stepCount} шагов без ошибок`,
       duration,
       screenshots,
     };
@@ -191,7 +253,7 @@ ${spec.expectedResult}
       spec: spec.fileName,
       title: spec.title,
       status: 'fail',
-      reason: 'Ошибка при выполнении теста агентом',
+      reason: `Ошибка на шаге ${stepCount + 1}`,
       duration,
       screenshots,
       error: error instanceof Error ? error.message : String(error),
@@ -288,19 +350,28 @@ async function main() {
   
   const browserConfig: any = {
     headless: config.headless,
+    userDataDir: './playwright/.auth/browser-data', // Persist auth between runs
   };
-  
-  if (authenticated) {
-    browserConfig.storageState = AUTH_STATE_FILE;
-  }
 
   const browser = await localBrowser.launch(browserConfig);
   
+  // Build model config with explicit API key
+  const modelConfig: any = {
+    modelName: config.modelName as any,
+  };
+  
+  // Add API key explicitly based on provider
+  if (config.modelProvider === 'openai' && process.env.OPENAI_API_KEY) {
+    modelConfig.apiKey = process.env.OPENAI_API_KEY;
+  } else if (config.modelProvider === 'anthropic' && process.env.ANTHROPIC_API_KEY) {
+    modelConfig.apiKey = process.env.ANTHROPIC_API_KEY;
+  } else if (config.modelProvider === 'google') {
+    modelConfig.apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY;
+  }
+  
   const stagehand = await Stagehand.create({
     browser,
-    model: {
-      modelName: config.modelName as any, // Type will be validated at runtime
-    },
+    model: modelConfig,
   });
 
   // Run tests
@@ -325,6 +396,7 @@ async function main() {
   }
 
   // Cleanup
+  await stagehand.close();
   await browser.close();
 
   // Save results

@@ -8,6 +8,9 @@ test.describe('Deterministic health checks', () => {
     
     const content = await page.content();
     
+    // Check page is not empty
+    expect(content.trim().length).toBeGreaterThan(100);
+    
     // Check for PHP errors
     expect(content).not.toMatch(/Fatal error/i);
     expect(content).not.toMatch(/Parse error/i);
@@ -53,6 +56,7 @@ test.describe('Deterministic health checks', () => {
     expect(response?.status()).toBe(200);
     
     const content = await page.content();
+    expect(content.trim().length).toBeGreaterThan(100);
     expect(content).not.toMatch(/Fatal error/i);
     expect(content).not.toMatch(/Warning:/);
   });
@@ -63,6 +67,7 @@ test.describe('Deterministic health checks', () => {
     expect(response?.status()).toBe(200);
     
     const content = await page.content();
+    expect(content.trim().length).toBeGreaterThan(100);
     expect(content).not.toMatch(/Fatal error/i);
     expect(content).not.toMatch(/Warning:/);
   });
@@ -73,6 +78,7 @@ test.describe('Deterministic health checks', () => {
     expect(response?.status()).toBe(200);
     
     const content = await page.content();
+    expect(content.trim().length).toBeGreaterThan(100);
     expect(content).not.toMatch(/Fatal error/i);
     expect(content).not.toMatch(/Warning:/);
   });
@@ -82,9 +88,19 @@ test.describe('Deterministic health checks', () => {
       waitUntil: 'domcontentloaded'
     });
     
-    expect(response?.status()).toBe(404);
-    
+    const status = response?.status();
     const content = await page.content();
+    
+    // Bug found: site returns 200 with empty body instead of 404
+    if (status === 200 && content.trim().length < 100) {
+      throw new Error(
+        'SITE BUG: несуществующая страница отдаёт HTTP 200 с пустым телом вместо 404. ' +
+        `URL: /this-page-does-not-exist-12345/, Status: ${status}, Body length: ${content.trim().length}`
+      );
+    }
+    
+    expect(status).toBe(404);
+    
     // Should have 404 content but no PHP errors
     expect(content).not.toMatch(/Fatal error/i);
     expect(content).not.toMatch(/Warning:/);

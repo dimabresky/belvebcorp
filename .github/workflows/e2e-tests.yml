@@ -5,15 +5,7 @@ on:
     workflows: ["Deploy Dev"]
     types:
       - completed
-    branches:
-      - dev
   workflow_dispatch:
-    inputs:
-      run_ai_tests:
-        description: 'Run AI-driven tests (requires API key)'
-        required: false
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -26,8 +18,10 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     
     steps:
-      - name: Checkout code
+      - name: Checkout deployed code
         uses: actions/checkout@v4
+        with:
+          ref: dev
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -78,6 +72,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: dev
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
