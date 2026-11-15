@@ -36,11 +36,12 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `news-listing` | 03-news-listing.md | Список новостей | `templates/belvebcorp/pages/news.php`, `templates/belvebcorp/components/bitrix/news/**/*`, `templates/belvebcorp/components/bitrix/system.pagenavigation/**/*`, `templates/belvebcorp/lang/ru/pages/news.php`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
 | `news-detail` | 04-news-detail.md | Детальная страница новости | `templates/belvebcorp/components/bitrix/news/news/**/*`, `templates/belvebcorp/lang/ru/components/bitrix/news/**/*`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
 | `resources` | 05-resources.md | Страница ресурсов | `templates/belvebcorp/pages/resources.php`, `templates/belvebcorp/components/bitrix/news.list/resources/**/*`, `templates/belvebcorp/lang/ru/pages/resources.php`, `ajax/resources_*.php`, `components/belveb/resource.*/**/*`, `php_interface/include/classes/Resources*.php` |
-| `booking-page` | 06-booking-page.md | Бронирование переговорных | `components/belveb/booking/**/*`, `modules/belveb.booking/**/*`, `ui/booking/**/*`, `php_interface/include/classes/Booking/**/*` |
+| `booking-page` | 06-booking-page.md | Бронирование переговорных | `components/belveb/booking/**/*`, `modules/belveb.booking/**/*`, `ui/booking/**/*`, `ui/people-picker.php`, `php_interface/include/classes/Booking/**/*`, `php_interface/include/classes/People/**/*` |
 | `search` | 07-search.md | Глобальный поиск | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
 | `404-page` | 08-404-page.md | Страница 404 | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `urlrewrite.php`, `.htaccess`, `404.php`, `php_interface/include/404_include.php` |
 | `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
 | `job-instruction` | 10-job-instruction.md | Попап должностной инструкции | `templates/.default/snippets/**/*`, `templates/belvebcorp/src/app.css`, `templates/belvebcorp/styles.css`, `templates/belvebcorp/template_styles.css`, `components/belveb/profile.header/**/*`, `php_interface/include/classes/RichText.php`, `php_interface/include/classes/JobInstructions*.php` |
+| `absences` | 11-absences.md | Отсутствия в профиле | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `ui/booking/**/*`, `php_interface/include/classes/Booking/BookingService.php` |
 
 ## Формат YAML frontmatter
 

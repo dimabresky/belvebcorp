@@ -4,6 +4,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Absence\AbsenceException;
+use Belveb\Absence\AbsenceService;
+use Belveb\People\Search;
 use Belveb\JobInstructionsIblockInstaller;
 use Belveb\RichText;
 use Bitrix\Iblock\IblockTable;
@@ -168,10 +171,103 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         ];
     }
 
+    /**
+     * Own absences, newest start date first. Today is the site date.
+     *
+     * @return array{items: list<array<string, mixed>>, today: string}|null
+     */
+    public function listAction(): ?array
+    {
+        return $this->absence(static fn (int $userId): array => AbsenceService::listFor($userId));
+    }
+
+    /**
+     * A sick leave for the current user. Type and source from the client are ignored.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function createAction(
+        string $start = '',
+        string $end = '',
+        string $open = 'N',
+        string $num = '',
+        int $substitute = 0,
+        string $notify = 'Y',
+    ): ?array {
+        return $this->absence(fn (int $userId): array => AbsenceService::create(
+            $userId,
+            $start,
+            $end,
+            $this->flag($open),
+            $num,
+            $substitute,
+            $this->flag($notify, true),
+        ));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function updateAction(
+        int $id = 0,
+        string $start = '',
+        string $end = '',
+        string $open = 'N',
+        string $num = '',
+        int $substitute = 0,
+        string $notify = 'Y',
+    ): ?array {
+        return $this->absence(fn (int $userId): array => AbsenceService::update(
+            $userId,
+            $id,
+            $start,
+            $end,
+            $this->flag($open),
+            $num,
+            $substitute,
+            $this->flag($notify, true),
+        ));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function deleteAction(int $id = 0): ?array
+    {
+        return $this->absence(static fn (int $userId): array => AbsenceService::delete($userId, $id));
+    }
+
+    /**
+     * The owner closes their own sick leave, or drops one that has not started.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function markReturnedAction(int $id = 0): ?array
+    {
+        return $this->absence(static fn (int $userId): array => AbsenceService::markReturned($userId, $id));
+    }
+
+    /**
+     * Employees and bosses for the substitute field. An empty query returns the first 100 by surname.
+     *
+     * @return array{people: list<array{id: int, name: string}>}|null
+     */
+    public function peopleAction(string $query = ''): ?array
+    {
+        if ($this->userId() < 1) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        return ['people' => Search::find($query)];
+    }
+
     public function executeComponent(): void
     {
         $card = $this->card();
         $card['CAN_EDIT'] = $this->userId() > 0;
+        $card['USER_ID'] = $this->userId();
         $card['COMPONENT'] = $this->getName();
         $card['SIGNED_PARAMETERS'] = $this->getSignedParameters();
         $card['SAVE_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'save');
@@ -382,6 +478,39 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'old_file' => $oldId,
             'del' => '',
         ];
+    }
+
+    private function flag(string $value, bool $default = false): bool
+    {
+        $value = strtolower(trim($value));
+        if ($value === '') {
+            return $default;
+        }
+
+        return in_array($value, ['1', 'y', 'true', 'yes'], true);
+    }
+
+    /**
+     * @param callable(int): array<string, mixed> $call
+     * @return array<string, mixed>|null
+     */
+    private function absence(callable $call): ?array
+    {
+        $userId = $this->userId();
+        if ($userId < 1) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        try {
+            return $call($userId);
+        } catch (AbsenceException $exception) {
+            $message = $exception->getMessage();
+            $this->errors->setError(new Error($message !== '' ? $message : (string) Loc::getMessage('BELVEB_PROFILE_ERROR_ABSENCE'), 'absence'));
+
+            return null;
+        }
     }
 
     private function fail(string $code): void

@@ -2,6 +2,7 @@
 
 namespace Belveb\Booking;
 
+use Belveb\People\Search;
 use Bitrix\Iblock\Iblock;
 use Bitrix\Iblock\ORM\ValueStorage;
 use Bitrix\Iblock\PropertyEnumerationTable;
@@ -12,7 +13,6 @@ use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
 use Bitrix\Main\UserTable;
-use Bitrix\Main\UserUtils;
 use RuntimeException;
 
 Loc::loadMessages(__FILE__);
@@ -43,8 +43,6 @@ final class BookingService
     private const GRID_TO = '20:00';
 
     private const GRID_STEP = 10;
-
-    private const PEOPLE_LIMIT = 100;
 
     /** @var list<string> */
     private const STAFF_GROUPS = ['employer', 'boss'];
@@ -1341,17 +1339,7 @@ final class BookingService
             return [];
         }
 
-        $query = mb_substr(trim($query), 0, self::PEOPLE_LIMIT);
-        $extra = [];
-        if ($query !== '') {
-            $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
-            if ($search === []) {
-                return [];
-            }
-            $extra[] = $search;
-        }
-
-        return array_values(self::staff($extra, self::PEOPLE_LIMIT));
+        return Search::find($query);
     }
 
     /**

@@ -10,6 +10,10 @@ if (is_file($constants)) {
 }
 
 Loader::registerAutoLoadClasses(null, [
+    'Belveb\Absence\AbsenceException' => '/local/php_interface/include/classes/Absence/AbsenceException.php',
+    'Belveb\Absence\AbsenceService' => '/local/php_interface/include/classes/Absence/AbsenceService.php',
+    'Belveb\Absence\AbsenceTable' => '/local/php_interface/include/classes/Absence/AbsenceTable.php',
+    'Belveb\AbsenceInstaller' => '/local/php_interface/include/classes/AbsenceInstaller.php',
     'Belveb\AjaxAccessEvents' => '/local/php_interface/include/classes/AjaxAccessEvents.php',
     'Belveb\AssociationsCatalogSeeder' => '/local/php_interface/include/classes/AssociationsCatalogSeeder.php',
     'Belveb\AssociationsIblockInstaller' => '/local/php_interface/include/classes/AssociationsIblockInstaller.php',
@@ -37,6 +41,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\News\ViewTable' => '/local/php_interface/include/classes/News/ViewTable.php',
     'Belveb\NewsCatalogSeeder' => '/local/php_interface/include/classes/NewsCatalogSeeder.php',
     'Belveb\NewsIblockInstaller' => '/local/php_interface/include/classes/NewsIblockInstaller.php',
+    'Belveb\People\Search' => '/local/php_interface/include/classes/People/Search.php',
     'Belveb\ResourcesCatalogSeeder' => '/local/php_interface/include/classes/ResourcesCatalogSeeder.php',
     'Belveb\ResourcesFavorites' => '/local/php_interface/include/classes/ResourcesFavorites.php',
     'Belveb\ResourcesIblockInstaller' => '/local/php_interface/include/classes/ResourcesIblockInstaller.php',
