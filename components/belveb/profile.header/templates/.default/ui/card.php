@@ -107,10 +107,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
                         <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.inner }}</p>
                     </div>
-                    <div v-if="saved.tg" class="flex flex-col">
-                        <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary">{{ msg('BELVEB_PROFILE_TELEGRAM') }}</p>
-                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">@{{ saved.tg }}</p>
-                    </div>
                 </div>
                 <div v-else class="flex flex-col gap-[15px]">
                     <div>
@@ -126,15 +122,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     <div>
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
                         <button type="button" class="<?= $lock ?>" @click="openLock($event, 'BELVEB_PROFILE_LOCK_INNER', '')"><span>{{ saved.inner }}</span><span class="inline-flex shrink-0 text-muted" v-html="lockSvg"></span></button>
-                    </div>
-                    <div>
-                        <label class="text-[15px] font-medium leading-[18px] text-primary" for="profile-tg">{{ msg('BELVEB_PROFILE_TELEGRAM') }}</label>
-                        <div class="mt-1 flex h-[42px] items-center rounded-[12px] border border-border bg-white px-3 focus-within:border-primary" :class="tgError ? '!border-[var(--color-toast-error)]' : ''">
-                            <span class="text-muted" aria-hidden="true">@</span>
-                            <input id="profile-tg" class="min-w-0 flex-1 bg-transparent px-1 text-body text-foreground outline-none" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" :value="draft.tg" @input="onTg">
-                        </div>
-                        <p class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_TELEGRAM_HINT') }}</p>
-                        <p v-if="tgError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_TELEGRAM_INVALID') }}</p>
                     </div>
                 </div>
             </div>
@@ -161,17 +148,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.office" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_OFFICE') }}</p>
                         <button v-if="editing" type="button" class="<?= $lock ?>" @click="openLock($event, 'BELVEB_PROFILE_LOCK_OFFICE', 'office')"><span>{{ saved.address }}</span><span class="inline-flex shrink-0 text-muted" v-html="lockSvg"></span></button>
                         <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.address }}</p>
-                    </div>
-                    <div v-if="editing" class="rounded-[12px] bg-canvas p-3 text-body text-foreground">
-                        <template v-if="hr">
-                            <p class="font-medium">{{ msg('BELVEB_PROFILE_HR_STATUS') }}</p>
-                            <p class="mt-1">{{ hrLabel(hr.field) }}: {{ hr.value }}</p>
-                            <button type="button" class="mt-2 font-medium text-primary underline" @click="withdrawHr">{{ msg('BELVEB_PROFILE_HR_WITHDRAW') }}</button>
-                        </template>
-                        <template v-else>
-                            <p><b class="font-medium">{{ msg('BELVEB_PROFILE_HR_NEED') }}</b> {{ msg('BELVEB_PROFILE_HR_NEED_TEXT') }}</p>
-                            <button type="button" class="mt-2 font-medium text-primary underline" @click="openHr('')">{{ msg('BELVEB_PROFILE_HR_ASK') }}</button>
-                        </template>
                     </div>
                 </div>
             </div>
@@ -206,19 +182,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             </div>
         </div>
 
-        <div v-if="editing || saved.about" class="border-t border-[#e7e7f0] px-4 py-6 xl:px-8">
-            <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
-                <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
-                    <img :src="assets.person" width="15" height="17" alt="">
-                </span>
-                <label for="profile-about">{{ msg('BELVEB_PROFILE_ABOUT') }}</label>
-            </h2>
-            <p v-if="!editing" class="mt-3 text-body text-foreground">{{ saved.about }}</p>
-            <div v-else class="mt-3">
-                <textarea id="profile-about" class="<?= $field ?> h-auto min-h-[84px] py-3" maxlength="200" rows="3" :placeholder="msg('BELVEB_PROFILE_ABOUT_PLACEHOLDER')" :value="draft.about" @input="draft.about = $event.target.value.slice(0, 200)"></textarea>
-                <p class="mt-1 text-right text-caption">{{ draft.about.length }} / 200</p>
-            </div>
-        </div>
     </section>
 
     <section v-if="editing" class="rounded-[16px] border border-[#e7e7f0] bg-white px-4 py-6 xl:px-8" aria-labelledby="profile-absences">
@@ -437,7 +400,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 <ul class="flex flex-col gap-2 text-body text-foreground">
                     <li>{{ msg('BELVEB_PROFILE_WHAT_PHOTO') }}</li>
                     <li>{{ msg('BELVEB_PROFILE_WHAT_PHONE') }}</li>
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_ABOUT') }}</li>
                     <li>{{ msg('BELVEB_PROFILE_WHAT_SICK') }}</li>
                 </ul>
                 <p class="text-[15px] font-medium text-heading">{{ msg('BELVEB_PROFILE_WHAT_HR') }}</p>
@@ -504,14 +466,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         }
 
         return phoneDigits(value).length === 9;
-    }
-
-    function cleanTg(value) {
-        return String(value || '').replace(/^@+/, '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32);
-    }
-
-    function tgOk(value) {
-        return value === '' || /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(value);
     }
 
     function imageProblem(file, maxBytes) {
@@ -584,8 +538,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 phone: manager.PHONE || '',
                 phoneHref: manager.PHONE_HREF || '',
             } : null,
-            tg: '',
-            about: '',
             cover: 'art',
             coverUrl: '',
             pv: {cover: true, phone: true, birth: true},
@@ -645,7 +597,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 photoPreview: '',
                 saving: false,
                 phoneError: false,
-                tgError: false,
                 modal: '',
                 pop: null,
                 slotReady: false,
@@ -724,12 +675,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     return [];
                 }
                 var list = [];
-                if (this.draft.tg !== this.saved.tg) {
-                    list.push(msg('BELVEB_PROFILE_DIRTY_TELEGRAM'));
-                }
-                if (this.draft.about !== this.saved.about) {
-                    list.push(msg('BELVEB_PROFILE_DIRTY_ABOUT'));
-                }
                 if (this.draft.cover !== this.saved.cover || this.draft.coverUrl !== this.saved.coverUrl) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_COVER'));
                 }
@@ -809,9 +754,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         },
         methods: {
             msg: msg,
-            hrLabel: function (field) {
-                return msg(HR_KEYS[field] || 'BELVEB_PROFILE_HR_OTHER');
-            },
             toast: function (kind, key) {
                 if (window.BX && BX.BelvebToast) {
                     BX.BelvebToast.show(kind, msg(key));
@@ -828,8 +770,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 }
                 this.draft = {
                     phone: this.saved.phone,
-                    tg: this.saved.tg,
-                    about: this.saved.about,
                     cover: this.saved.cover,
                     coverUrl: this.saved.coverUrl,
                     pv: copyPv(this.saved.pv),
@@ -838,7 +778,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.photoRemoved = false;
                 this.photoPreview = this.saved.photo;
                 this.phoneError = false;
-                this.tgError = false;
                 this.editing = true;
                 markLower(true);
             },
@@ -896,11 +835,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.draft.phone = digits.length ? formatPhone(digits) : '';
                 event.target.value = this.draft.phone;
                 this.phoneError = false;
-            },
-            onTg: function (event) {
-                this.draft.tg = cleanTg(event.target.value);
-                event.target.value = this.draft.tg;
-                this.tgError = false;
             },
             toggleVis: function (key) {
                 if (!this.draft) {
@@ -1025,10 +959,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.modal = '';
                 this.toast('success', 'BELVEB_PROFILE_HR_SENT');
             },
-            withdrawHr: function () {
-                this.hr = null;
-                this.toast('success', 'BELVEB_PROFILE_HR_GONE');
-            },
             onAbsOpen: function () {
                 if (this.absForm.open) {
                     this.absForm.end = '';
@@ -1100,8 +1030,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 if (this.saved.coverUrl && this.saved.coverUrl !== this.draft.coverUrl) {
                     revoke(this.saved.coverUrl);
                 }
-                this.saved.tg = this.draft.tg;
-                this.saved.about = this.draft.about;
                 this.saved.cover = this.draft.cover;
                 this.saved.coverUrl = this.draft.coverUrl;
                 this.saved.pv = copyPv(this.draft.pv);
@@ -1111,8 +1039,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     return;
                 }
                 this.phoneError = !phoneOk(this.draft.phone, this.saved.phone);
-                this.tgError = !tgOk(this.draft.tg);
-                if (this.phoneError || this.tgError) {
+                if (this.phoneError) {
                     return;
                 }
                 var phoneChanged = this.draft.phone !== this.saved.phone;
@@ -1150,9 +1077,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         if (self.draft) {
                             var pv = self.draft.pv;
                             var savedPv = self.saved.pv;
-                            localToo = self.draft.tg !== self.saved.tg
-                                || self.draft.about !== self.saved.about
-                                || self.draft.cover !== self.saved.cover
+                            localToo = self.draft.cover !== self.saved.cover
                                 || self.draft.coverUrl !== self.saved.coverUrl
                                 || pv.cover !== savedPv.cover
                                 || pv.phone !== savedPv.phone
