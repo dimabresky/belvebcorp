@@ -197,7 +197,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             <div>
                 <p class="text-[15px] font-medium leading-[18px] text-primary">{{ msg('BELVEB_PROFILE_ABS_TYPE') }}</p>
                 <div class="mt-2 flex flex-wrap gap-2" role="group" :aria-label="msg('BELVEB_PROFILE_ABS_TYPE')">
-                    <span class="btn btn-primary-sm gap-2"><span class="inline-flex" v-html="icon('thermo')"></span>{{ msg('BELVEB_PROFILE_ABS_SICK') }}</span>
+                    <span class="btn btn-primary-sm h-10 gap-2"><span class="inline-flex" v-html="icon('thermo')"></span>{{ msg('BELVEB_PROFILE_ABS_SICK') }}</span>
                     <button type="button" class="btn btn-ghost gap-2" @click="openLock($event, 'BELVEB_PROFILE_LOCK_VACATION', '')"><span class="inline-flex" v-html="icon('sun')"></span>{{ msg('BELVEB_PROFILE_ABS_VACATION') }}<span class="inline-flex" v-html="lockSvg"></span></button>
                     <button type="button" class="btn btn-ghost gap-2" @click="openLock($event, 'BELVEB_PROFILE_LOCK_TRIP', '')"><span class="inline-flex" v-html="icon('brief')"></span>{{ msg('BELVEB_PROFILE_ABS_TRIP') }}<span class="inline-flex" v-html="lockSvg"></span></button>
                 </div>
@@ -212,7 +212,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-body text-muted">{{ msg('BELVEB_PROFILE_ABS_DAYS') }}</span>
-                <button v-for="chip in [3, 5, 7, 14]" :key="chip" type="button" class="btn" :class="daysMatch(chip) ? 'btn-primary-sm' : 'btn-ghost'" @click="setDays(chip)">{{ msg('BELVEB_PROFILE_ABS_D' + chip) }}</button>
+                <button v-for="chip in [3, 5, 7, 14]" :key="chip" type="button" class="btn h-10" :class="daysMatch(chip) ? 'btn-primary-sm' : 'btn-ghost'" @click="setDays(chip)">{{ msg('BELVEB_PROFILE_ABS_D' + chip) }}</button>
             </div>
             <label class="flex items-start gap-2 text-body text-foreground"><input type="checkbox" v-model="absForm.open" @change="onAbsOpen">{{ msg('BELVEB_PROFILE_ABS_OPEN') }}</label>
             <p v-if="absSummary" class="text-body text-foreground" aria-live="polite">{{ absSummary }}</p>
@@ -237,7 +237,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             </div>
             <p v-if="absError" class="text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ absError }}</p>
             <div class="flex flex-wrap gap-3">
-                <button type="submit" class="btn btn-primary-sm" :disabled="absBusy">{{ absForm.id ? msg('BELVEB_PROFILE_ABS_SAVE') : msg('BELVEB_PROFILE_ABS_ADD') }}</button>
+                <button type="submit" class="btn btn-primary-sm h-10" :disabled="absBusy">{{ absForm.id ? msg('BELVEB_PROFILE_ABS_SAVE') : msg('BELVEB_PROFILE_ABS_ADD') }}</button>
                 <button type="button" class="btn btn-ghost" @click="cancelAbsence">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
             </div>
         </form>
