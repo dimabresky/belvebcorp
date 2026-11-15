@@ -6,16 +6,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 ?>
 <?php include __DIR__ . '/format.php'; ?>
 <template id="booking-time-picker">
-<div class="w-full min-w-0" :class="plain ? '' : (modal ? 'rounded-[16px] border border-bk-line bg-white p-5' : 'rounded-[16px] bg-white p-5 shadow')">
+<div class="w-full min-w-0" :class="plain ? '' : 'rounded-[16px] border border-bk-line bg-white p-5'">
     <div v-if="!plain" class="flex items-center justify-between">
         <h2 class="font-bold text-foreground" style="font-size:25px;line-height:28px"><?= GetMessage('BELVEB_BOOKING_PICK_TIME') ?></h2>
-        <span class="inline-flex items-center gap-[6px]" :class="modal ? 'text-bk-ok' : 'text-[#059669]'" style="font-size:15px;line-height:16px">
-            <span class="h-2 w-2 rounded-full" :class="modal ? 'bg-bk-ok' : 'bg-[#10b981]'"></span>
+        <span class="inline-flex items-center gap-[6px] text-bk-ok" style="font-size:15px;line-height:16px">
+            <span class="h-2 w-2 rounded-full bg-bk-ok"></span>
             <?= GetMessage('BELVEB_BOOKING_UPDATED_AT') ?> {{ updatedAt || clock.time }}
         </span>
     </div>
     <div v-if="!plain" class="mt-4 flex items-center gap-2">
-        <button type="button" class="shrink-0 rounded-lg border p-2" :class="[modal ? 'border-bk-line' : 'border-border', canPrev ? '' : 'opacity-40']" :style="{cursor: canPrev ? 'pointer' : 'not-allowed'}" :disabled="!canPrev" @click="shift(-1)">
+        <button type="button" class="shrink-0 rounded-lg border border-bk-line p-2" :class="canPrev ? '' : 'opacity-40'" :style="{cursor: canPrev ? 'pointer' : 'not-allowed'}" :disabled="!canPrev" @click="shift(-1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(90deg)">
         </button>
         <div ref="dayStrip" class="flex min-w-0 flex-1 overflow-x-auto" style="gap:10px">
@@ -25,24 +25,24 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 type="button"
                 class="w-[100px] shrink-0 rounded-xl border text-center"
                 style="cursor:pointer"
-                :class="[modal ? 'h-[80px]' : 'h-[65px]', day.selected ? (modal ? 'bk-glow border-bk-accent bg-bk-accent text-white' : 'border-primary bg-primary text-white') : (modal ? 'border-bk-line bg-white hover:border-bk-accent' : 'border-border bg-white')]"
+                :class="[modal ? 'h-[80px]' : 'h-[65px]', day.selected ? 'bk-glow border-bk-accent bg-bk-accent text-white' : 'border-bk-line bg-white hover:border-bk-accent']"
                 @click="$emit('day', day.date)"
             >
-                <span class="block" style="font-size:15px;line-height:16px" :class="day.selected ? 'text-white' : (modal ? 'text-bk-muted' : (day.weekend ? 'text-[#fb7185]' : 'text-muted'))">{{ day.weekday }}</span>
+                <span class="block" style="font-size:15px;line-height:16px" :class="day.selected ? 'text-white' : 'text-bk-muted'">{{ day.weekday }}</span>
                 <span class="block font-medium" style="font-size:18px;line-height:20px">{{ day.caption }}</span>
                 <span v-if="day.full" class="block text-[11px] leading-[14px] font-semibold" :class="day.selected ? 'text-white' : 'text-bk-danger'"><?= GetMessage('BELVEB_BOOKING_NO_SPOTS') ?></span>
             </button>
         </div>
-        <button type="button" class="shrink-0 rounded-lg border p-2" :class="[modal ? 'border-bk-line' : 'border-border', canNext ? '' : 'opacity-40']" :style="{cursor: canNext ? 'pointer' : 'not-allowed'}" :disabled="!canNext" @click="shift(1)">
+        <button type="button" class="shrink-0 rounded-lg border border-bk-line p-2" :class="canNext ? '' : 'opacity-40'" :style="{cursor: canNext ? 'pointer' : 'not-allowed'}" :disabled="!canNext" @click="shift(1)">
             <img :src="assets.chevronSm" width="16" height="16" alt="" style="transform:rotate(-90deg)">
         </button>
     </div>
-    <div class="max-w-full overflow-x-auto rounded-xl border" :class="[modal ? 'border-bk-line' : 'border-border', plain ? 'mt-2' : 'mt-5']" style="cursor:pointer" @mouseup="stopDrag" @mouseleave="stopDrag">
+    <div class="max-w-full overflow-x-auto rounded-xl border border-bk-line" :class="plain ? 'mt-2' : 'mt-5'" style="cursor:pointer" @mouseup="stopDrag" @mouseleave="stopDrag">
         <div :style="{width: trackWidth}">
-            <div class="flex items-start border-b" :class="modal ? 'border-bk-line bg-bk-panel' : 'border-border bg-[#f8fafc]'" :style="{height: modal ? '30px' : '29px'}">
-                <span v-for="column in columns" :key="'h-' + column.from" class="shrink-0 overflow-hidden whitespace-nowrap" :class="modal ? 'font-medium text-bk-muted' : 'text-muted'" :style="{flex: '0 0 56px', height: modal ? '30px' : '29px', borderLeft: modal ? '1px solid #e2e5f0' : '1px solid #e2e8f0', padding: '6px 0 0 4px', fontSize: '15px', lineHeight: '16px'}">{{ hourLabel(column) }}</span>
+            <div class="flex items-start border-b border-bk-line bg-bk-panel" style="height:30px">
+                <span v-for="column in columns" :key="'h-' + column.from" class="shrink-0 overflow-hidden whitespace-nowrap font-medium text-bk-muted" style="flex:0 0 56px;height:30px;border-left:1px solid #e2e5f0;padding:6px 0 0 4px;font-size:15px;line-height:16px">{{ hourLabel(column) }}</span>
             </div>
-            <div class="relative flex" :class="modal ? 'h-[98px]' : 'h-[96px]'">
+            <div class="relative flex h-[98px]">
                 <button
                     v-for="column in columns"
                     :key="column.from"
@@ -59,7 +59,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     :class="cardClass(card)"
                     :style="cardStyle(card)"
                 >
-                    <span class="truncate text-[12px] leading-4" :class="modal ? 'font-semibold' : 'font-medium'">{{ cardTitle(card) }}</span>
+                    <span class="truncate text-[12px] leading-4 font-semibold">{{ cardTitle(card) }}</span>
                     <span v-if="card.state !== 'selected'" class="truncate text-[12px] leading-4 opacity-75">{{ card.from }}–{{ card.to }}</span>
                     <span class="truncate text-[12px] leading-4 opacity-75">{{ cardNote(card) }}</span>
                 </div>
@@ -73,54 +73,46 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     </div>
                 </div>
                 <span v-for="strip in overlapStrips" :key="'o-' + strip.from + '-' + strip.to" class="bk-overlap pointer-events-none absolute top-0 z-[3] h-full" :style="cardStyle(strip)"></span>
-                <span v-if="nowLeft" class="pointer-events-none absolute top-0 z-[5] h-full w-0.5" :class="modal ? 'bg-bk-danger' : 'bg-[#f43f5e]'" :style="{left: nowLeft}">
-                    <span class="absolute -top-1 left-[-4px] h-[10px] w-[10px] rounded-full" :class="modal ? 'bg-bk-danger' : 'bg-[#f43f5e]'"></span>
+                <span v-if="nowLeft" class="pointer-events-none absolute top-0 z-[5] h-full w-0.5 bg-bk-danger" :style="{left: nowLeft}">
+                    <span class="absolute -top-1 left-[-4px] h-[10px] w-[10px] rounded-full bg-bk-danger"></span>
                 </span>
             </div>
         </div>
     </div>
-    <div v-if="!plain && modal" class="mt-3 flex flex-wrap items-center gap-x-[18px] gap-y-2 text-bk-muted">
+    <div v-if="!plain" class="mt-3 flex flex-wrap items-center gap-x-[18px] gap-y-2 text-bk-muted">
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] border border-bk-line bg-white"></i><?= GetMessage('BELVEB_BOOKING_FREE') ?></span>
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] border-l-[3px] border-bk-busy-edge bg-bk-busy"></i><?= GetMessage('BELVEB_BOOKING_BUSY') ?></span>
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] border-l-[3px] border-bk-mine-edge bg-bk-mine"></i><?= GetMessage('BELVEB_BOOKING_MINE') ?></span>
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] bg-bk-accent"></i><?= GetMessage('BELVEB_BOOKING_SELECTED') ?></span>
-        <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="bk-overlap-sw h-4 w-4 flex-none rounded-[5px]"></i><?= GetMessage('BELVEB_BOOKING_INTERSECTION') ?></span>
+        <span v-if="modal" class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="bk-overlap-sw h-4 w-4 flex-none rounded-[5px]"></i><?= GetMessage('BELVEB_BOOKING_INTERSECTION') ?></span>
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-[3px] flex-none rounded-[2px] bg-bk-danger"></i><?= GetMessage('BELVEB_BOOKING_NOW') ?></span>
         <span class="ml-auto" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
     </div>
-    <div v-else-if="!plain" class="mt-2 flex flex-wrap items-center gap-4 text-muted">
-        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded border border-border"></span><?= GetMessage('BELVEB_BOOKING_FREE') ?></span>
-        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-[#cbd5e1]"></span><?= GetMessage('BELVEB_BOOKING_BUSY') ?></span>
-        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-[#6ee7b7]"></span><?= GetMessage('BELVEB_BOOKING_MINE') ?></span>
-        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-3 rounded bg-primary"></span><?= GetMessage('BELVEB_BOOKING_SELECTED') ?></span>
-        <span class="inline-flex items-center gap-[6px]" style="font-size:18px;line-height:16px"><span class="h-3 w-0.5 bg-[#f43f5e]"></span><?= GetMessage('BELVEB_BOOKING_NOW') ?></span>
-        <span class="ml-auto" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
-    </div>
-    <div v-if="!plain" class="flex w-full flex-wrap items-end gap-4 rounded-xl" :class="modal ? 'mt-4 bg-bk-panel p-[14px]' : 'mt-5 bg-canvas p-4'">
-        <label class="flex flex-col gap-1" :class="modal ? 'text-bk-muted' : 'text-muted'" :style="{width: modal ? '110px' : '85px', fontSize: '15px', lineHeight: '16px'}">
+    <div v-if="!plain" class="mt-4 flex w-full flex-wrap items-end gap-4 rounded-xl bg-bk-panel p-[14px]">
+        <label class="flex flex-col gap-1 text-bk-muted" :style="{width: modal ? '110px' : '85px', fontSize: '15px', lineHeight: '16px'}">
             <?= GetMessage('BELVEB_BOOKING_START') ?>
             <select v-if="modal" class="bk-ctl h-10 w-full cursor-pointer rounded-[8px] border px-2 text-[18px] tabular-nums" :class="fieldClass" :aria-invalid="fieldInvalid" :value="timeFrom" @change="$emit('from', $event.target.value)">
                 <option v-for="time in startTimes" :key="'from-' + time" :value="time">{{ time }}</option>
             </select>
-            <span v-else class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeFrom }}</span>
+            <span v-else class="flex h-10 items-center rounded-[8px] border border-bk-line bg-white px-2 text-[18px] leading-5 text-bk-fg tabular-nums">{{ timeFrom }}</span>
         </label>
-        <label class="flex flex-col gap-1" :class="modal ? 'text-bk-muted' : 'text-muted'" :style="{width: modal ? '110px' : '85px', fontSize: '15px', lineHeight: '16px'}">
+        <label class="flex flex-col gap-1 text-bk-muted" :style="{width: modal ? '110px' : '85px', fontSize: '15px', lineHeight: '16px'}">
             <?= GetMessage('BELVEB_BOOKING_END') ?>
             <select v-if="modal" class="bk-ctl h-10 w-full cursor-pointer rounded-[8px] border px-2 text-[18px] tabular-nums" :class="fieldClass" :aria-invalid="fieldInvalid" :value="timeTo" @change="$emit('to', $event.target.value)">
                 <option v-for="time in endTimes" :key="'to-' + time" :value="time">{{ time }}</option>
             </select>
-            <span v-else class="flex items-center border border-border bg-white text-foreground" style="height:38px;padding:0 8px;font-size:18px;line-height:20px;border-radius:8px">{{ timeTo }}</span>
+            <span v-else class="flex h-10 items-center rounded-[8px] border border-bk-line bg-white px-2 text-[18px] leading-5 text-bk-fg tabular-nums">{{ timeTo }}</span>
         </label>
         <div class="flex flex-col gap-1">
-            <span :class="modal ? 'text-bk-muted' : 'text-muted'" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
+            <span class="text-bk-muted" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DURATION') ?></span>
             <div class="flex flex-wrap gap-1">
                 <button
                     v-for="duration in durations"
                     :key="duration"
                     type="button"
-                    class="border px-3"
+                    class="h-10 border px-3 font-medium"
                     style="font-size:18px;line-height:20px;border-radius:8px"
-                    :class="[modal ? 'h-10 font-medium' : 'py-2', duration === activeDuration ? (modal ? 'border-bk-accent bg-bk-accent text-white' : 'border-primary bg-primary text-white') : (modal ? 'border-bk-line bg-white text-bk-fg hover:border-bk-accent' : 'border-border bg-white text-foreground')]"
+                    :class="duration === activeDuration ? 'border-bk-accent bg-bk-accent text-white' : 'border-bk-line bg-white text-bk-fg hover:border-bk-accent'"
                     @click="$emit('duration', duration)"
                 >{{ durationLabel(duration) }}</button>
             </div>
@@ -389,29 +381,21 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         columnStyle: function (slot) {
             var hour = slot.from.slice(3) === '00';
             var past = this.mark && slot.from < this.mark;
-            if (this.modal) {
-                return {
-                    flex: '0 0 56px',
-                    borderLeft: hour ? '1px solid #e2e5f0' : '1px solid #eef0f7',
-                    background: past ? 'repeating-linear-gradient(135deg,transparent 0 8px,#e2e5f0 8px 9px)' : '#fff',
-                    cursor: 'pointer',
-                };
-            }
             return {
                 flex: '0 0 56px',
-                borderLeft: hour ? '1px solid #e2e8f0' : '1px dashed #f1f5f9',
-                background: past ? '#f1f5f9' : '#fff',
+                borderLeft: hour ? '1px solid #e2e5f0' : '1px solid #eef0f7',
+                background: past ? 'repeating-linear-gradient(135deg,transparent 0 8px,#e2e5f0 8px 9px)' : '#fff',
                 cursor: 'pointer',
             };
         },
         cardClass: function (card) {
             if (card.state === 'selected') {
-                return 'border-tint bg-primary text-white';
+                return 'bk-glow border-bk-accent bg-bk-accent text-white';
             }
             if (card.state === 'mine') {
-                return this.modal ? 'border-bk-mine-edge bg-bk-mine text-bk-mine-ink' : 'border-[#10b981] bg-[#d1fae5] text-[#065f46]';
+                return 'border-bk-mine-edge bg-bk-mine text-bk-mine-ink';
             }
-            return this.modal ? 'border-bk-busy-edge bg-bk-busy text-bk-busy-ink' : 'border-[#94a3b8] bg-[#e2e8f0] text-[#334155]';
+            return 'border-bk-busy-edge bg-bk-busy text-bk-busy-ink';
         },
         cardStyle: function (card) {
             var start = this.minutes(this.grid.workFrom);
