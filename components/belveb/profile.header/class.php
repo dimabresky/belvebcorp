@@ -48,7 +48,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         'UF_INNER_PHONE',
         'UF_ADDRESS',
         'UF_BOSS_ID',
-        'UF_POS_INSTURCTION',
+        'UF_JOB_INSTRUCTION',
     ];
 
     private ErrorCollection $errors;
@@ -228,7 +228,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     private function person(array $row): array
     {
         $phone = $this->text($row['WORK_PHONE'] ?? '');
-        $instruction = $this->instruction($row['UF_POS_INSTURCTION'] ?? null);
+        $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
         $item = $instruction['item'];
 
         return [
@@ -426,7 +426,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * UF_POS_INSTURCTION stores an element id of the job-instructions iblock.
+     * UF_JOB_INSTRUCTION stores an element id of the job-instructions iblock.
      *
      * @return array{missing: bool, item: array{NAME: string, TEXT: string, VERSION: string, APPROVED: string, APPROVED_BY: string, ACKNOWLEDGED: string, FILE: string, META: string}|null}
      */
