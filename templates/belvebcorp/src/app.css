@@ -1401,8 +1401,9 @@ body.menu-open .site-menu-icon-close {
   .job-instruction p + h2,
   .job-instruction ul + h2,
   .job-instruction h2 + p,
-  .job-instruction h2 + ul {
-    margin-top: 32px;
+  .job-instruction h2 + ul,
+  .job-instruction > * + h3 {
+    margin-top: 21px;
   }
 
   .job-instruction h3 + ul {
