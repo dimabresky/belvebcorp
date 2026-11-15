@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="flutter-tabs">
-<div class="inline-flex items-end gap-[46px] border-b border-border" role="tablist">
+<div class="mt-[30px] inline-flex items-end gap-[46px] border-b border-border" role="tablist">
     <a
         v-for="tab in tabs"
         :key="tab.id"
