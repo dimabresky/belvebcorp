@@ -7,6 +7,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 import { loadSpecs } from './spec-parser.js';
+import { loadAllSpecs, isWriteSpec } from './select-specs.js';
 import type { TestResult, AgentConfig } from './types.js';
 
 // Load .env if it exists
@@ -339,9 +340,22 @@ async function main() {
   await mkdir(config.screenshotDir, { recursive: true });
   await mkdir(path.dirname(AUTH_STATE_FILE), { recursive: true });
 
-  // Load specs
+  // Load specs (skip write/restore specs in CI — they mutate data and need supervised restore)
   console.log('📚 Loading test specifications...');
-  const specs = await loadSpecs(SPECS_DIR);
+  let specs = await loadSpecs(SPECS_DIR);
+  if (process.env.CI === 'true') {
+    const meta = await loadAllSpecs(SPECS_DIR);
+    const writeFiles = new Set(meta.filter(isWriteSpec).map((s) => s.fileName));
+    const skipped = specs.filter((s) => writeFiles.has(s.fileName));
+    specs = specs.filter((s) => !writeFiles.has(s.fileName));
+    if (skipped.length > 0) {
+      console.log(`⏭️  Skipping ${skipped.length} write/restore spec(s) in CI:`);
+      for (const s of skipped) {
+        console.log(`   - ${s.fileName}`);
+      }
+      console.log('');
+    }
+  }
   console.log(`Found ${specs.length} test specs\n`);
 
   // Authenticate if credentials provided
