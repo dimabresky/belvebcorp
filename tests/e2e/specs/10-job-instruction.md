@@ -2,7 +2,7 @@
 id: job-instruction
 title: Должностная инструкция
 paths:
-  - templates/belvebcorp/snippets/**/*
+  - templates/.default/snippets/**/*
   - templates/belvebcorp/src/app.css
   - templates/belvebcorp/styles.css
   - templates/belvebcorp/template_styles.css
