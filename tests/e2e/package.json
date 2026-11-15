@@ -1,0 +1,33 @@
+{
+  "name": "belvebcorp-e2e-tests",
+  "version": "1.0.0",
+  "description": "AI-driven and deterministic E2E tests for belvebcorp portal",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:deterministic && npm run test:ai",
+    "test:deterministic": "playwright test tests/deterministic",
+    "test:ai": "tsx src/runner.ts",
+    "test:local": "SITE_URL=http://localhost npm run test",
+    "test:select": "tsx src/select-specs.test.ts",
+    "select": "tsx src/select-specs.ts",
+    "typecheck": "tsc --noEmit",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@browserbasehq/stagehand": "^4.0.0",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0",
+    "dotenv": "^18.0.10",
+    "minimatch": "^11.0.8",
+    "playwright": "^1.49.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.6"
+  }
+}

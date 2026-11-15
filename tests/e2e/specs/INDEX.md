@@ -1,0 +1,103 @@
+# Индекс тестовых спецификаций
+
+Этот файл описывает все E2E-тесты и помогает выбрать релевантные при изменениях в коде.
+
+## Как использовать
+
+### Выбор тестов по изменённым файлам
+
+```bash
+npm run select -- templates/belvebcorp/header.php components/belveb/booking/class.php
+```
+
+Скрипт анализирует изменённые файлы и выбирает релевантные спецификации на основе поля `paths` в YAML frontmatter каждого теста.
+
+### Fallback на smoke-тесты
+
+Если ни один тест не соответствует изменённым файлам, скрипт выбирает все тесты с `priority: smoke`:
+- `01-home-page.md` — базовая проверка главной страницы
+- `02-navigation.md` — навигация между разделами
+
+Smoke-тесты гарантируют, что сайт жив и доступен даже при неизвестных изменениях.
+
+## Список тестов
+
+### Smoke (приоритетные)
+
+| ID | Файл | Описание | Затрагиваемые файлы |
+|----|------|----------|---------------------|
+| `home-page` | 01-home-page.md | Загрузка главной страницы | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `templates/belvebcorp/pages/home.php`, `templates/belvebcorp/lang/ru/pages/home.php`, `php_interface/init.php`, `php_interface/include/*.php`, `php_interface/include/classes/Landing/**/*.php` |
+| `navigation` | 02-navigation.md | Навигация по разделам | `templates/belvebcorp/header.php`, `templates/belvebcorp/components/bitrix/menu/**/*`, `templates/belvebcorp/components/bitrix/breadcrumb/**/*` |
+
+### Normal (обычные)
+
+| ID | Файл | Описание | Затрагиваемые файлы |
+|----|------|----------|---------------------|
+| `news-listing` | 03-news-listing.md | Список новостей | `templates/belvebcorp/pages/news.php`, `templates/belvebcorp/components/bitrix/news/**/*`, `templates/belvebcorp/components/bitrix/system.pagenavigation/**/*`, `templates/belvebcorp/lang/ru/pages/news.php`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
+| `news-detail` | 04-news-detail.md | Детальная страница новости | `templates/belvebcorp/components/bitrix/news/news/**/*`, `templates/belvebcorp/lang/ru/components/bitrix/news/**/*`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
+| `resources` | 05-resources.md | Страница ресурсов | `templates/belvebcorp/pages/resources.php`, `templates/belvebcorp/components/bitrix/news.list/resources/**/*`, `templates/belvebcorp/lang/ru/pages/resources.php`, `ajax/resources_*.php`, `components/belveb/resource.*/**/*`, `php_interface/include/classes/Resources*.php` |
+| `booking-page` | 06-booking-page.md | Бронирование переговорных | `components/belveb/booking/**/*`, `modules/belveb.booking/**/*`, `ui/booking/**/*`, `php_interface/include/classes/Booking/**/*` |
+| `search` | 07-search.md | Глобальный поиск | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
+| `404-page` | 08-404-page.md | Страница 404 | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `urlrewrite.php`, `.htaccess`, `404.php`, `php_interface/include/404_include.php` |
+| `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
+
+## Формат YAML frontmatter
+
+Каждая спецификация начинается с YAML блока:
+
+```yaml
+---
+id: unique-id              # Уникальный идентификатор
+title: Название теста      # Человекочитаемое название
+paths:                     # Глобы файлов, при изменении которых тест актуален
+  - templates/belvebcorp/header.php
+  - components/belveb/booking/**/*
+urls:                      # URL-ы, которые тест посещает
+  - /
+  - /booking/
+priority: smoke|normal     # Приоритет (smoke — критичные)
+readonly: true             # Тест READ-ONLY, не изменяет данные
+---
+```
+
+## Поддержка paths актуальными
+
+При добавлении новых функций:
+
+1. **Новая страница**: создайте новый spec с paths на шаблон и компоненты
+2. **Изменение существующей функции**: обновите paths в соответствующем spec
+3. **Новый модуль**: добавьте `modules/vendor.module/**/*` в paths
+4. **Общие изменения** (header, footer): затрагивают smoke-тесты
+
+### Примеры
+
+```bash
+# Изменили header.php → smoke тесты
+npm run select -- templates/belvebcorp/header.php
+
+# Изменили booking → тест бронирования
+npm run select -- components/belveb/booking/class.php
+
+# Изменили новости → тесты новостей
+npm run select -- templates/belvebcorp/components/bitrix/news/news/detail.php
+
+# Неизвестный файл → smoke тесты
+npm run select -- some/unknown/file.php
+```
+
+## Рекомендации для внешнего AI-агента
+
+1. **После каждого merge в dev**: запустить `npm run select` с изменёнными файлами
+2. **Еженедельно**: запустить все тесты (все spec-файлы)
+3. **При багах**: запустить smoke + релевантный spec
+4. **Обновление paths**: если тест не сработал, проверьте актуальность paths
+
+## Расширение набора тестов
+
+Для добавления нового теста:
+
+1. Создайте файл `specs/NN-название.md`
+2. Добавьте YAML frontmatter с paths и urls
+3. Опишите предусловия, шаги и ожидаемый результат максимально явно
+4. Обновите эту таблицу в INDEX.md
+5. Smoke тесты добавляйте редко — только критичные проверки
