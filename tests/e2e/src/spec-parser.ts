@@ -90,7 +90,7 @@ export function parseSpec(fileName: string, content: string): TestSpec {
  */
 export async function loadSpecs(specsDir: string): Promise<TestSpec[]> {
   const files = await readdir(specsDir);
-  const mdFiles = files.filter(f => f.endsWith('.md')).sort();
+  const mdFiles = files.filter(f => f.endsWith('.md') && f !== 'INDEX.md').sort();
   
   const specs: TestSpec[] = [];
   

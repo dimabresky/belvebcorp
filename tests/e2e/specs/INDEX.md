@@ -42,6 +42,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
 | `job-instruction` | 10-job-instruction.md | Попап должностной инструкции | `templates/.default/snippets/**/*`, `templates/belvebcorp/src/app.css`, `templates/belvebcorp/styles.css`, `templates/belvebcorp/template_styles.css`, `components/belveb/profile.header/**/*`, `php_interface/include/classes/RichText.php`, `php_interface/include/classes/JobInstructions*.php` |
 | `absences` | 11-absences.md | Отсутствия в профиле | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `ui/booking/**/*`, `php_interface/include/classes/Booking/BookingService.php` |
+| `profile-edit` | 12-profile-edit.md | Редактирование профиля (запись + restore) | `components/belveb/profile.header/**/*` |
 
 ## Формат YAML frontmatter
 
@@ -59,8 +60,17 @@ urls:                      # URL-ы, которые тест посещает
   - /booking/
 priority: smoke|normal     # Приоритет (smoke — критичные)
 readonly: true             # Тест READ-ONLY, не изменяет данные
+restore: true              # Опционально: тест пишет данные и обязан восстановить исходные;
+                           # runner/агент выполняет такие specs последовательно (не параллельно)
 ---
 ```
+
+### Ключ `restore`
+
+- `restore: true` — спецификация **изменяет данные** на стенде и в финальном шаге обязана вернуть исходные значения через тот же UI.
+- Такие specs идут с `readonly: false`.
+- Внешний AI-агент и любой runner запускают specs с `restore: true` **последовательно** (один за другим), чтобы два прогона не перетирали одни и те же поля.
+- В CI (`npm run test:ai` / Stagehand) specs с `restore: true` или `readonly: false` **пропускаются**: запись под `admin` допускается только в assistant-driven режиме с явным контролем восстановления.
 
 ## Поддержка paths актуальными
 

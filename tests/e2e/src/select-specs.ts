@@ -14,6 +14,8 @@ interface SpecMetadata {
   urls: string[];
   priority: 'smoke' | 'normal';
   readonly: boolean;
+  /** Spec writes data and must restore originals; run sequentially, not in CI AI-runner */
+  restore: boolean;
   fileName: string;
 }
 
@@ -79,7 +81,7 @@ function parseFrontmatter(content: string): Record<string, any> | null {
 /**
  * Load all spec metadata
  */
-async function loadAllSpecs(specsDir: string): Promise<SpecMetadata[]> {
+export async function loadAllSpecs(specsDir: string): Promise<SpecMetadata[]> {
   const files = await readdir(specsDir);
   const mdFiles = files.filter(f => f.endsWith('.md') && f !== 'INDEX.md').sort();
 
@@ -102,11 +104,19 @@ async function loadAllSpecs(specsDir: string): Promise<SpecMetadata[]> {
       urls: Array.isArray(frontmatter.urls) ? frontmatter.urls : [],
       priority: frontmatter.priority || 'normal',
       readonly: frontmatter.readonly !== false,
+      restore: frontmatter.restore === true,
       fileName: file,
     });
   }
 
   return specs;
+}
+
+/**
+ * Specs that write data (must restore originals). Agent/runner runs them one at a time.
+ */
+export function isWriteSpec(spec: SpecMetadata): boolean {
+  return spec.restore === true || spec.readonly === false;
 }
 
 /**
@@ -118,7 +128,8 @@ function matchSpecs(changedFiles: string[], specs: SpecMetadata[]): SpecMetadata
   for (const file of changedFiles) {
     for (const spec of specs) {
       for (const pattern of spec.paths) {
-        if (minimatch(file, pattern, { matchBase: true })) {
+        // Bitrix keeps templates in `.default`; without `dot: true` those paths never match
+        if (minimatch(file, pattern, { matchBase: true, dot: true })) {
           matched.add(spec.id);
           break;
         }
@@ -189,6 +200,10 @@ async function main() {
     console.log(`- ${spec.fileName} (${spec.id})`);
     console.log(`  Title: ${spec.title}`);
     console.log(`  Priority: ${spec.priority}`);
+    console.log(`  Readonly: ${spec.readonly}`);
+    if (spec.restore) {
+      console.log(`  Restore: true (run sequentially; skip in CI AI-runner)`);
+    }
     console.log(`  URLs: ${spec.urls.join(', ')}`);
     console.log('');
   }

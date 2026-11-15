@@ -37,6 +37,16 @@ const tests: TestCase[] = [
     name: 'urlrewrite.php triggers 404 spec',
     files: ['urlrewrite.php'],
     expectedIds: ['404-page']
+  },
+  {
+    name: 'profile.header triggers profile, absences and instruction specs',
+    files: ['components/belveb/profile.header/class.php'],
+    expectedIds: ['absences', 'job-instruction', 'profile-edit']
+  },
+  {
+    name: 'profile.header card UI triggers profile-edit among profile specs',
+    files: ['components/belveb/profile.header/templates/.default/ui/card.php'],
+    expectedIds: ['absences', 'job-instruction', 'profile-edit']
   }
 ];
 
