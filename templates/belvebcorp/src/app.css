@@ -1335,11 +1335,6 @@ body.menu-open .site-menu-icon-close {
 
 /* Rebook modal: hatches and shadows that Tailwind utilities cannot express */
 @layer components {
-  .bk-past {
-    background: repeating-linear-gradient(135deg, transparent 0 8px, #e2e5f0 8px 9px);
-    opacity: 0.9;
-  }
-
   .bk-hatch-bad {
     background: repeating-linear-gradient(135deg, #fdeaec 0 9px, #f6c4c9 9px 11px);
   }
