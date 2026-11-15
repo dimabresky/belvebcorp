@@ -10,6 +10,8 @@ if (is_file($constants)) {
 }
 
 Loader::registerAutoLoadClasses(null, [
+    'Belveb\Absence\AbsenceTable' => '/local/php_interface/include/classes/Absence/AbsenceTable.php',
+    'Belveb\AbsenceInstaller' => '/local/php_interface/include/classes/AbsenceInstaller.php',
     'Belveb\AjaxAccessEvents' => '/local/php_interface/include/classes/AjaxAccessEvents.php',
     'Belveb\AssociationsCatalogSeeder' => '/local/php_interface/include/classes/AssociationsCatalogSeeder.php',
     'Belveb\AssociationsIblockInstaller' => '/local/php_interface/include/classes/AssociationsIblockInstaller.php',
