@@ -20,10 +20,10 @@ setup('authenticate', async ({ page }) => {
   // The public portal is accessible as guest - no login form on /, /?login=yes, or /auth/
   // Only admin panel has USER_LOGIN/USER_PASSWORD form, which we must NOT use in tests
   
-  // Check if already logged in via BX.message('USER_ID')
-  const userId = await page.evaluate(() => {
-    return window.BX?.message?.('USER_ID') || '';
-  }).catch(() => '');
+    // Check if already logged in via BX.message('USER_ID')
+    const userId = await page.evaluate(() => {
+      return (window as any).BX?.message?.('USER_ID') || '';
+    }).catch(() => '');
 
   if (userId) {
     console.log('Already logged in as user', userId);
@@ -62,10 +62,10 @@ setup('authenticate', async ({ page }) => {
   // Wait for navigation
   await page.waitForLoadState('networkidle', { timeout: 15000 });
 
-  // Verify login via BX.message('USER_ID')
-  const newUserId = await page.evaluate(() => {
-    return window.BX?.message?.('USER_ID') || '';
-  }).catch(() => '');
+    // Verify login via BX.message('USER_ID')
+    const newUserId = await page.evaluate(() => {
+      return (window as any).BX?.message?.('USER_ID') || '';
+    }).catch(() => '');
 
   if (newUserId) {
     console.log('Successfully logged in as user', newUserId);

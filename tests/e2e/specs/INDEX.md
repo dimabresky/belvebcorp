@@ -26,20 +26,20 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 
 | ID | Файл | Описание | Затрагиваемые файлы |
 |----|------|----------|---------------------|
-| `home-page` | 01-home-page.md | Загрузка главной страницы | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `templates/belvebcorp/pages/home.php`, `php_interface/**/*.php` |
+| `home-page` | 01-home-page.md | Загрузка главной страницы | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `templates/belvebcorp/pages/home.php`, `templates/belvebcorp/lang/ru/pages/home.php`, `php_interface/init.php`, `php_interface/include/*.php`, `php_interface/include/classes/Landing/**/*.php` |
 | `navigation` | 02-navigation.md | Навигация по разделам | `templates/belvebcorp/header.php`, `templates/belvebcorp/components/bitrix/menu/**/*`, `templates/belvebcorp/components/bitrix/breadcrumb/**/*` |
 
 ### Normal (обычные)
 
 | ID | Файл | Описание | Затрагиваемые файлы |
 |----|------|----------|---------------------|
-| `news-listing` | 03-news-listing.md | Список новостей | `templates/belvebcorp/pages/news.php`, `templates/belvebcorp/components/bitrix/news/**/*`, `php_interface/include/classes/News*.php` |
-| `news-detail` | 04-news-detail.md | Детальная страница новости | `templates/belvebcorp/components/bitrix/news/news/**/*`, `php_interface/include/classes/News*.php` |
-| `resources` | 05-resources.md | Страница ресурсов | `templates/belvebcorp/pages/resources.php`, `templates/belvebcorp/components/bitrix/news.list/resources/**/*`, `ajax/resources_*.php`, `components/belveb/resource.*/**/*` |
+| `news-listing` | 03-news-listing.md | Список новостей | `templates/belvebcorp/pages/news.php`, `templates/belvebcorp/components/bitrix/news/**/*`, `templates/belvebcorp/components/bitrix/system.pagenavigation/**/*`, `templates/belvebcorp/lang/ru/pages/news.php`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
+| `news-detail` | 04-news-detail.md | Детальная страница новости | `templates/belvebcorp/components/bitrix/news/news/**/*`, `templates/belvebcorp/lang/ru/components/bitrix/news/**/*`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
+| `resources` | 05-resources.md | Страница ресурсов | `templates/belvebcorp/pages/resources.php`, `templates/belvebcorp/components/bitrix/news.list/resources/**/*`, `templates/belvebcorp/lang/ru/pages/resources.php`, `ajax/resources_*.php`, `components/belveb/resource.*/**/*`, `php_interface/include/classes/Resources*.php` |
 | `booking-page` | 06-booking-page.md | Бронирование переговорных | `components/belveb/booking/**/*`, `modules/belveb.booking/**/*`, `ui/booking/**/*`, `php_interface/include/classes/Booking/**/*` |
-| `search` | 07-search.md | Глобальный поиск | `templates/belvebcorp/header.php` |
-| `404-page` | 08-404-page.md | Страница 404 | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `*.php` |
-| `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php` |
+| `search` | 07-search.md | Глобальный поиск | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
+| `404-page` | 08-404-page.md | Страница 404 | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `urlrewrite.php`, `.htaccess`, `404.php`, `php_interface/include/404_include.php` |
+| `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
 
 ## Формат YAML frontmatter
 

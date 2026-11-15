@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/**
+ * Unit tests for select-specs.ts
+ * Run with: npm run test:select
+ */
+
+import { selectSpecsByFiles } from './select-specs.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const specsDir = path.join(__dirname, '../specs');
+
+interface TestCase {
+  name: string;
+  files: string[];
+  expectedIds: string[];
+}
+
+const tests: TestCase[] = [
+  {
+    name: 'RichText.php triggers news specs',
+    files: ['php_interface/include/classes/RichText.php'],
+    expectedIds: ['news-listing', 'news-detail']
+  },
+  {
+    name: 'News template triggers news specs',
+    files: ['templates/belvebcorp/components/bitrix/news/news/detail.php'],
+    expectedIds: ['news-listing', 'news-detail']
+  },
+  {
+    name: 'composer.json triggers smoke tests',
+    files: ['composer.json'],
+    expectedIds: ['home-page', 'navigation']
+  },
+  {
+    name: 'urlrewrite.php triggers 404 spec',
+    files: ['urlrewrite.php'],
+    expectedIds: ['404-page']
+  }
+];
+
+async function runTests() {
+  let passed = 0;
+  let failed = 0;
+
+  console.log('🧪 Running select-specs unit tests\n');
+
+  for (const test of tests) {
+    try {
+      const result = await selectSpecsByFiles(test.files, specsDir);
+      const actualIds = result.map(r => r.id).sort();
+      const expectedIds = test.expectedIds.sort();
+
+      const match = JSON.stringify(actualIds) === JSON.stringify(expectedIds);
+
+      if (match) {
+        console.log(`✅ ${test.name}`);
+        passed++;
+      } else {
+        console.log(`❌ ${test.name}`);
+        console.log(`   Expected: ${expectedIds.join(', ')}`);
+        console.log(`   Got:      ${actualIds.join(', ')}`);
+        failed++;
+      }
+    } catch (error) {
+      console.log(`❌ ${test.name}`);
+      console.log(`   Error: ${error instanceof Error ? error.message : error}`);
+      failed++;
+    }
+  }
+
+  console.log(`\n📊 ${passed}/${tests.length} tests passed\n`);
+
+  if (failed > 0) {
+    process.exit(1);
+  }
+}
+
+runTests().catch(error => {
+  console.error('Fatal error:', error);
+  process.exit(1);
+});

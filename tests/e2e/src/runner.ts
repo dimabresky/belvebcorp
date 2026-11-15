@@ -220,23 +220,25 @@ async function executeSpec(
 
     const duration = Date.now() - startTime;
 
-    if (resultCheck.data) {
-      const verified = resultCheck.data;
+    // If extract returns no data or doesn't match schema, mark as FAILED
+    if (!resultCheck.data || typeof resultCheck.data.success !== 'boolean') {
       return {
         spec: spec.fileName,
         title: spec.title,
-        status: verified.success ? 'pass' : 'fail',
-        reason: verified.reason || (verified.success ? 'Тест пройден' : 'Тест провален'),
+        status: 'fail',
+        reason: 'Верификация не вернула валидные данные',
         duration,
         screenshots,
+        error: 'extract() returned no data or invalid schema'
       };
     }
 
+    const verified = resultCheck.data;
     return {
       spec: spec.fileName,
       title: spec.title,
-      status: 'pass',
-      reason: `Выполнено ${stepCount} шагов без ошибок`,
+      status: verified.success ? 'pass' : 'fail',
+      reason: verified.reason || (verified.success ? 'Тест пройден' : 'Тест провален'),
       duration,
       screenshots,
     };
