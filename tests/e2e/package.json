@@ -9,12 +9,14 @@
     "test:deterministic": "playwright test tests/deterministic",
     "test:ai": "tsx src/runner.ts",
     "test:local": "SITE_URL=http://localhost npm run test",
+    "select": "tsx src/select-specs.ts",
     "install:browsers": "playwright install chromium"
   },
   "devDependencies": {
     "@browserbasehq/stagehand": "^4.0.0",
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.0.0",
+    "minimatch": "^11.0.8",
     "playwright": "^1.49.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",

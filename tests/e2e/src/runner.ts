@@ -15,12 +15,13 @@ const AUTH_STATE_FILE = path.join(process.cwd(), 'playwright/.auth/user.json');
  * Get configuration from environment
  */
 function getConfig(): AgentConfig {
-  const modelProvider = (process.env.AI_MODEL_PROVIDER || 'openai') as 'openai' | 'anthropic';
+  const modelProvider = (process.env.AI_MODEL_PROVIDER || 'openai') as 'openai' | 'anthropic' | 'google';
   
   // Default models
   const defaultModels = {
     openai: 'openai/gpt-4o',
     anthropic: 'anthropic/claude-sonnet-4-5-20250929',
+    google: 'google/gemini-2.5-flash',
   };
 
   return {
@@ -40,13 +41,22 @@ function getConfig(): AgentConfig {
 /**
  * Check if we have API key for the selected provider
  */
-function checkApiKey(config: AgentConfig): boolean {
+function checkApiKey(config: AgentConfig): { hasKey: boolean; keyName: string } {
+  let hasKey = false;
+  let keyName = '';
+
   if (config.modelProvider === 'openai') {
-    return !!process.env.OPENAI_API_KEY;
+    keyName = 'OPENAI_API_KEY';
+    hasKey = !!process.env.OPENAI_API_KEY;
   } else if (config.modelProvider === 'anthropic') {
-    return !!process.env.ANTHROPIC_API_KEY;
+    keyName = 'ANTHROPIC_API_KEY';
+    hasKey = !!process.env.ANTHROPIC_API_KEY;
+  } else if (config.modelProvider === 'google') {
+    keyName = 'GOOGLE_GENERATIVE_AI_API_KEY';
+    hasKey = !!process.env.GOOGLE_GENERATIVE_AI_API_KEY || !!process.env.GEMINI_API_KEY;
   }
-  return false;
+
+  return { hasKey, keyName };
 }
 
 /**
@@ -237,11 +247,16 @@ async function main() {
   const config = getConfig();
   
   // Check for API key
-  if (!checkApiKey(config)) {
-    const keyName = config.modelProvider === 'openai' ? 'OPENAI_API_KEY' : 'ANTHROPIC_API_KEY';
-    console.error(`❌ ${keyName} not found. Skipping AI tests.`);
-    console.log('\nTo enable AI tests, set the required API key as a GitHub secret.');
-    console.log('See README.md for instructions.\n');
+  const { hasKey, keyName } = checkApiKey(config);
+  if (!hasKey) {
+    console.log(`ℹ️  ${keyName} not found. Skipping AI tests.\n`);
+    console.log(`AI tests require an LLM API key to run.`);
+    console.log(`Supported providers: OpenAI, Anthropic, Google Gemini`);
+    console.log(`\nTo enable AI tests:`);
+    console.log(`1. Set ${keyName} as a GitHub secret (Settings → Secrets → Actions)`);
+    console.log(`2. Or set AI_MODEL_PROVIDER to 'openai', 'anthropic', or 'google'`);
+    console.log(`3. See tests/e2e/README.md for detailed instructions\n`);
+    console.log(`Deterministic Playwright tests will still run.\n`);
     process.exit(0); // Exit gracefully, not failure
   }
 

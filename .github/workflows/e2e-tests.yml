@@ -97,7 +97,7 @@ jobs:
       - name: Check for AI API key
         id: check_key
         run: |
-          if [ -n "${{ secrets.OPENAI_API_KEY }}" ] || [ -n "${{ secrets.ANTHROPIC_API_KEY }}" ]; then
+          if [ -n "${{ secrets.OPENAI_API_KEY }}" ] || [ -n "${{ secrets.ANTHROPIC_API_KEY }}" ] || [ -n "${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}" ]; then
             echo "has_key=true" >> $GITHUB_OUTPUT
           else
             echo "has_key=false" >> $GITHUB_OUTPUT
@@ -112,6 +112,7 @@ jobs:
           DEV_SITE_PASSWORD: ${{ secrets.DEV_SITE_PASSWORD }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
           AI_MODEL_PROVIDER: ${{ vars.AI_MODEL_PROVIDER || 'openai' }}
           AI_MODEL_NAME: ${{ vars.AI_MODEL_NAME }}
           CI: true
@@ -121,13 +122,18 @@ jobs:
       - name: Skip AI tests (no API key)
         if: steps.check_key.outputs.has_key == 'false'
         run: |
-          echo "⚠️ Skipping AI tests: No OPENAI_API_KEY or ANTHROPIC_API_KEY secret found."
+          echo "ℹ️ Skipping AI tests: No LLM API key found"
           echo ""
-          echo "To enable AI-driven tests:"
-          echo "1. Add OPENAI_API_KEY or ANTHROPIC_API_KEY to repository secrets"
-          echo "2. Optionally set AI_MODEL_PROVIDER variable ('openai' or 'anthropic')"
+          echo "AI tests are designed to run in assistant-driven mode (external AI agent)"
+          echo "after each merge, not in CI. This is intentional and not an error."
           echo ""
-          echo "See tests/e2e/README.md for details."
+          echo "To enable AI tests in CI (optional):"
+          echo "1. Add one of these secrets: OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY"
+          echo "2. Set AI_MODEL_PROVIDER variable: 'openai', 'anthropic', or 'google'"
+          echo ""
+          echo "See tests/e2e/README.md → Assistant-driven режим for details."
+          echo ""
+          echo "Deterministic Playwright tests will still run and verify basic health."
 
       - name: Upload AI test screenshots
         if: always() && steps.check_key.outputs.has_key == 'true'

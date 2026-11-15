@@ -48,6 +48,6 @@ export interface AgentConfig {
   screenshotDir: string;
   maxStepsPerSpec: number;
   timeout: number;
-  modelProvider: 'openai' | 'anthropic';
+  modelProvider: 'openai' | 'anthropic' | 'google';
   modelName: string;
 }
