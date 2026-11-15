@@ -255,18 +255,31 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
 
     <section class="rounded-[16px] border border-[#e7e7f0] bg-white px-[13px] py-[30px] shadow-[0_1px_1px_rgba(0,0,0,0.05)]" aria-labelledby="profile-duties">
         <div class="flex flex-col gap-[19px]">
-            <div class="flex items-start gap-3">
-                <span class="inline-flex size-[35px] shrink-0 items-center justify-center rounded-full bg-[#eef2ff]">
-                    <img :src="assets.duties" width="21" height="21" alt="">
-                </span>
-                <h2 id="profile-duties" class="text-[20px] font-medium leading-5 text-[#1f2937]">
-                    {{ msg('BELVEB_PROFILE_DUTIES') }}
-                    <button v-if="editing" type="button" class="ml-2 inline-flex items-center gap-1 align-middle text-[15px] font-medium text-muted" @click="openLock($event, 'BELVEB_PROFILE_LOCK_DUTIES', '')">
-                        <span class="inline-flex" v-html="lockSvg"></span>{{ msg('BELVEB_PROFILE_LOCK_READ') }}
-                    </button>
-                </h2>
+            <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex min-w-0 items-start gap-3">
+                    <span class="inline-flex size-[35px] shrink-0 items-center justify-center rounded-full bg-[#eef2ff]">
+                        <img :src="assets.duties" width="21" height="21" alt="">
+                    </span>
+                    <div class="min-w-0">
+                        <h2 id="profile-duties" class="text-[20px] font-medium leading-5 text-[#1f2937]">
+                            {{ msg('BELVEB_PROFILE_DUTIES') }}
+                            <button v-if="editing" type="button" class="ml-2 inline-flex items-center gap-1 align-middle text-[15px] font-medium text-muted" @click="openLock($event, 'BELVEB_PROFILE_LOCK_DUTIES', '')">
+                                <span class="inline-flex" v-html="lockSvg"></span>{{ msg('BELVEB_PROFILE_LOCK_READ') }}
+                            </button>
+                        </h2>
+                        <p v-if="saved.instruction && saved.instruction.meta" class="flex items-center gap-1 text-[15px] leading-5 text-[#9ca3af]">
+                            <img :src="assets.instructionMark" width="15" height="15" alt="">
+                            <span class="min-w-0">{{ saved.instruction.meta }}</span>
+                        </p>
+                    </div>
+                </div>
+                <button v-if="saved.instruction" type="button" class="inline-flex h-10 w-fit shrink-0 items-center gap-1 rounded-[10px] bg-[#6366f1] px-3 text-[15px] font-medium leading-4 text-white hover:bg-[#4f46e5]" @click="pop = null; modal = 'instruction'">
+                    <img :src="assets.instruction" width="18" height="18" alt="">
+                    {{ msg('BELVEB_PROFILE_INSTRUCTION') }}
+                </button>
             </div>
             <p v-if="saved.dutiesEmpty" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_EMPTY') }}</p>
+            <p v-else-if="saved.instruction && saved.instruction.text" class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
         </div>
     </section>
 
@@ -289,6 +302,33 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         <p class="mt-1">{{ pop.text }}</p>
         <button v-if="pop.hr" type="button" class="mt-2 font-medium text-primary underline" @click="openHr(pop.hr)">{{ msg('BELVEB_PROFILE_LOCK_ASK') }}</button>
     </div>
+
+    <ui-modal v-if="payload.modal && modal === 'instruction' && saved.instruction" panel-class="w-full max-w-[672px]" labelled-by="profile-instruction-title" initial-focus="#profile-instruction-close" @close="modal = ''">
+        <div class="flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-y-auto rounded-[16px] bg-white">
+            <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+                <h2 id="profile-instruction-title" class="min-w-0 text-[15px] font-medium leading-5 text-[#111827]">{{ saved.instruction.name }}</h2>
+                <button type="button" class="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full bg-tint hover:bg-canvas" :aria-label="msg('BELVEB_PROFILE_INSTRUCTION_CLOSE')" @click="modal = ''">
+                    <img :src="assets.close" width="16" height="16" alt="">
+                </button>
+            </div>
+            <div class="flex flex-col gap-4 p-5">
+                <div v-if="instructionTiles.length" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div v-for="tile in instructionTiles" :key="tile.label" class="rounded-[8px] bg-tint p-2">
+                        <p class="text-[13px] leading-4 text-muted">{{ msg(tile.label) }}</p>
+                        <p class="text-[13px] leading-4 text-foreground">{{ tile.value }}</p>
+                    </div>
+                </div>
+                <p v-if="saved.instruction.text" class="whitespace-pre-line text-[13px] leading-4 text-foreground">{{ saved.instruction.text }}</p>
+                <div class="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+                    <button id="profile-instruction-close" type="button" class="inline-flex h-11 items-center rounded-[8px] border border-border bg-white px-4 text-[15px] leading-4 text-foreground hover:bg-tint" @click="modal = ''">{{ msg('BELVEB_PROFILE_INSTRUCTION_CLOSE') }}</button>
+                    <a v-if="saved.instruction.file" class="inline-flex h-11 items-center gap-1 rounded-[8px] bg-primary px-4 text-[15px] font-medium leading-4 text-white hover:bg-[#4f62d6]" :href="saved.instruction.file" target="_blank" rel="noopener noreferrer">
+                        <img :src="assets.download" width="13" height="13" alt="">
+                        {{ msg('BELVEB_PROFILE_INSTRUCTION_DOWNLOAD') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </ui-modal>
 
     <ui-modal v-if="payload.modal && modal === 'photo'" panel-class="w-full max-w-[640px]" labelled-by="profile-photo-title" initial-focus="#profile-photo-file" @close="modal = ''">
         <div class="w-full rounded-[16px] bg-white p-6">
@@ -515,6 +555,23 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         return {cover: !!(pv && pv.cover), phone: !!(pv && pv.phone), birth: !!(pv && pv.birth)};
     }
 
+    function instructionCard(raw) {
+        if (!raw || typeof raw !== 'object') {
+            return null;
+        }
+
+        return {
+            name: raw.NAME || '',
+            text: raw.TEXT || '',
+            version: raw.VERSION || '',
+            approved: raw.APPROVED || '',
+            approvedBy: raw.APPROVED_BY || '',
+            acknowledged: raw.ACKNOWLEDGED || '',
+            file: raw.FILE || '',
+            meta: raw.META || '',
+        };
+    }
+
     function seed(card) {
         var manager = card.MANAGER && typeof card.MANAGER === 'object' ? card.MANAGER : null;
 
@@ -530,6 +587,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             department: card.DEPARTMENT || '',
             address: card.ADDRESS || '',
             dutiesEmpty: !!card.DUTIES_EMPTY,
+            instruction: instructionCard(card.INSTRUCTION),
             manager: manager ? {
                 name: manager.NAME || '',
                 position: manager.POSITION || '',
@@ -698,6 +756,27 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             },
             pageNames: function () {
                 return this.pageList.join(', ');
+            },
+            instructionTiles: function () {
+                var item = this.saved.instruction;
+                if (!item) {
+                    return [];
+                }
+                var tiles = [];
+                if (item.version) {
+                    tiles.push({label: 'BELVEB_PROFILE_INSTRUCTION_VERSION', value: item.version});
+                }
+                if (item.approved) {
+                    tiles.push({label: 'BELVEB_PROFILE_INSTRUCTION_APPROVED', value: item.approved});
+                }
+                if (item.approvedBy) {
+                    tiles.push({label: 'BELVEB_PROFILE_INSTRUCTION_APPROVED_BY', value: item.approvedBy});
+                }
+                if (item.acknowledged) {
+                    tiles.push({label: 'BELVEB_PROFILE_INSTRUCTION_ACK', value: item.acknowledged});
+                }
+
+                return tiles;
             },
             absSummary: function () {
                 var form = this.absForm;

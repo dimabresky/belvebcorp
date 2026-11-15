@@ -41,6 +41,10 @@ $payload = [
         'contacts' => belvebTemplateImage('profile/icon-contacts.svg'),
         'pin' => belvebTemplateImage('profile/icon-pin.svg'),
         'duties' => belvebTemplateImage('profile/icon-duties.svg'),
+        'instruction' => belvebTemplateImage('profile/icon-instruction.svg'),
+        'instructionMark' => belvebTemplateImage('profile/icon-instruction-mark.svg'),
+        'download' => belvebTemplateImage('profile/icon-download.svg'),
+        'close' => belvebTemplateImage('booking/icon-close.svg'),
     ],
 ];
 
