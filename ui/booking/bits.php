@@ -141,13 +141,20 @@ BX.Vue3.BitrixVue.mutableComponent('booking-pagination', {
                 }
                 return rows;
             }
-            if (page <= 3) {
-                return [1, 2, 3, '...', pages];
+            var start = Math.max(2, page - 1);
+            var end = Math.min(pages - 1, page + 1);
+            rows.push(1);
+            if (start > 2) {
+                rows.push(start === 3 ? 2 : '...');
             }
-            if (page >= pages - 2) {
-                return [1, '...', pages - 2, pages - 1, pages];
+            for (number = start; number <= end; number++) {
+                rows.push(number);
             }
-            return [1, '...', page - 1, page, page + 1, '...', pages];
+            if (end < pages - 1) {
+                rows.push(end === pages - 2 ? pages - 1 : '...');
+            }
+            rows.push(pages);
+            return rows;
         },
     },
     template: '#booking-pagination',
