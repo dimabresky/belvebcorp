@@ -189,19 +189,19 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     public function createAction(
         string $start = '',
         string $end = '',
-        bool $open = false,
+        string $open = 'N',
         string $num = '',
         int $substitute = 0,
-        bool $notify = true,
+        string $notify = 'Y',
     ): ?array {
-        return $this->absence(static fn (int $userId): array => AbsenceService::create(
+        return $this->absence(fn (int $userId): array => AbsenceService::create(
             $userId,
             $start,
             $end,
-            $open,
+            $this->flag($open),
             $num,
             $substitute,
-            $notify,
+            $this->flag($notify, true),
         ));
     }
 
@@ -212,20 +212,20 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         int $id = 0,
         string $start = '',
         string $end = '',
-        bool $open = false,
+        string $open = 'N',
         string $num = '',
         int $substitute = 0,
-        bool $notify = true,
+        string $notify = 'Y',
     ): ?array {
-        return $this->absence(static fn (int $userId): array => AbsenceService::update(
+        return $this->absence(fn (int $userId): array => AbsenceService::update(
             $userId,
             $id,
             $start,
             $end,
-            $open,
+            $this->flag($open),
             $num,
             $substitute,
-            $notify,
+            $this->flag($notify, true),
         ));
     }
 
@@ -267,6 +267,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     {
         $card = $this->card();
         $card['CAN_EDIT'] = $this->userId() > 0;
+        $card['USER_ID'] = $this->userId();
         $card['COMPONENT'] = $this->getName();
         $card['SIGNED_PARAMETERS'] = $this->getSignedParameters();
         $card['SAVE_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'save');
@@ -477,6 +478,16 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'old_file' => $oldId,
             'del' => '',
         ];
+    }
+
+    private function flag(string $value, bool $default = false): bool
+    {
+        $value = strtolower(trim($value));
+        if ($value === '') {
+            return $default;
+        }
+
+        return in_array($value, ['1', 'y', 'true', 'yes'], true);
     }
 
     /**
