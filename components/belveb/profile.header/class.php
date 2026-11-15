@@ -6,6 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\Absence\AbsenceException;
 use Belveb\Absence\AbsenceService;
+use Belveb\People\Search;
 use Belveb\JobInstructionsIblockInstaller;
 use Belveb\RichText;
 use Bitrix\Iblock\IblockTable;
@@ -244,6 +245,22 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     public function markReturnedAction(int $id = 0): ?array
     {
         return $this->absence(static fn (int $userId): array => AbsenceService::markReturned($userId, $id));
+    }
+
+    /**
+     * Employees and bosses for the substitute field. An empty query returns the first 100 by surname.
+     *
+     * @return array{people: list<array{id: int, name: string}>}|null
+     */
+    public function peopleAction(string $query = ''): ?array
+    {
+        if ($this->userId() < 1) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        return ['people' => Search::find($query)];
     }
 
     public function executeComponent(): void

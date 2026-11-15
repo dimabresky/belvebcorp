@@ -2,6 +2,7 @@
 
 namespace Belveb\Absence;
 
+use Belveb\People\Search;
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Main\DB\SqlQueryException;
 use Bitrix\Main\Loader;
@@ -18,9 +19,6 @@ Loc::loadMessages(__FILE__);
 final class AbsenceService
 {
     private const NUM_MAX = 20;
-
-    /** @var list<string> */
-    private const STAFF_GROUPS = ['employer', 'boss'];
 
     /** @var array{byXml: array<string, array<string, int>>, byId: array<int, array{xml: string, value: string}>}|null */
     private static ?array $enums = null;
@@ -247,21 +245,7 @@ final class AbsenceService
         if ($substituteId < 1) {
             return null;
         }
-        if ($substituteId === $ownerId) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SUBSTITUTE'));
-        }
-
-        $row = UserTable::getList([
-            'filter' => [
-                '=ID' => $substituteId,
-                '=ACTIVE' => 'Y',
-                '@GROUPS.GROUP.STRING_ID' => self::STAFF_GROUPS,
-            ],
-            'select' => ['ID'],
-            'limit' => 1,
-            'data_doubling' => false,
-        ])->fetch();
-        if (!is_array($row)) {
+        if ($substituteId === $ownerId || !Search::isStaff($substituteId)) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SUBSTITUTE'));
         }
 

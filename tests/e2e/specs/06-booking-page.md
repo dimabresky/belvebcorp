@@ -5,7 +5,9 @@ paths:
   - components/belveb/booking/**/*
   - modules/belveb.booking/**/*
   - ui/booking/**/*
+  - ui/people-picker.php
   - php_interface/include/classes/Booking/**/*
+  - php_interface/include/classes/People/**/*
 urls:
   - /booking/
 priority: normal
