@@ -19,9 +19,9 @@ interface TestCase {
 
 const tests: TestCase[] = [
   {
-    name: 'RichText.php triggers news specs',
+    name: 'RichText.php triggers news and instruction specs',
     files: ['php_interface/include/classes/RichText.php'],
-    expectedIds: ['news-listing', 'news-detail']
+    expectedIds: ['job-instruction', 'news-listing', 'news-detail']
   },
   {
     name: 'News template triggers news specs',

@@ -279,8 +279,8 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 </button>
             </div>
             <p v-if="saved.instructionMissing" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_MISSING') }}</p>
-            <p v-else-if="!saved.instruction || !saved.instruction.text" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_EMPTY') }}</p>
-            <p v-else class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
+            <p v-else-if="!saved.instruction || (!saved.instruction.text && !saved.instruction.html)" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_EMPTY') }}</p>
+            <p v-else-if="saved.instruction.text" class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
         </div>
     </section>
 
@@ -304,29 +304,22 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         <button v-if="pop.hr" type="button" class="mt-2 font-medium text-primary underline" @click="openHr(pop.hr)">{{ msg('BELVEB_PROFILE_LOCK_ASK') }}</button>
     </div>
 
-    <ui-modal v-if="payload.modal && modal === 'instruction' && saved.instruction" panel-class="w-full max-w-[672px]" labelled-by="profile-instruction-title" initial-focus="#profile-instruction-close" @close="modal = ''">
-        <div class="flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-y-auto rounded-[16px] bg-white">
-            <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h2 id="profile-instruction-title" class="min-w-0 text-[15px] font-medium leading-5 text-[#111827]">{{ saved.instruction.name }}</h2>
-                <button type="button" class="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full bg-tint hover:bg-canvas" :aria-label="msg('BELVEB_PROFILE_INSTRUCTION_CLOSE')" @click="modal = ''">
-                    <img :src="assets.close" width="16" height="16" alt="">
-                </button>
+    <ui-modal v-if="payload.modal && modal === 'instruction' && saved.instruction" panel-class="w-full max-w-[1280px]" labelled-by="profile-instruction-title" initial-focus="#profile-instruction-close" @close="modal = ''">
+        <div class="flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-y-auto rounded-[16px] bg-white p-10">
+            <h2 id="profile-instruction-title" class="sr-only">{{ saved.instruction.name }}</h2>
+            <div v-if="instructionTiles.length" class="grid grid-cols-4 gap-[23px]">
+                <div v-for="tile in instructionTiles" :key="tile.label" class="min-h-[91px] rounded-[10px] bg-tint px-5 py-4">
+                    <p class="text-[15px] leading-5 text-muted">{{ msg(tile.label) }}</p>
+                    <p class="mt-2 text-[18px] font-medium leading-[22px] text-[#1f2836]">{{ tile.value }}</p>
+                </div>
             </div>
-            <div class="flex flex-col gap-4 p-5">
-                <div v-if="instructionTiles.length" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div v-for="tile in instructionTiles" :key="tile.label" class="rounded-[8px] bg-tint p-2">
-                        <p class="text-[13px] leading-4 text-muted">{{ msg(tile.label) }}</p>
-                        <p class="text-[13px] leading-4 text-foreground">{{ tile.value }}</p>
-                    </div>
-                </div>
-                <p v-if="saved.instruction.text" class="whitespace-pre-line text-[13px] leading-4 text-foreground">{{ saved.instruction.text }}</p>
-                <div class="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-                    <button id="profile-instruction-close" type="button" class="inline-flex h-11 items-center rounded-[8px] border border-border bg-white px-4 text-[15px] leading-4 text-foreground hover:bg-tint" @click="modal = ''">{{ msg('BELVEB_PROFILE_INSTRUCTION_CLOSE') }}</button>
-                    <a v-if="saved.instruction.file" class="inline-flex h-11 items-center gap-1 rounded-[8px] bg-primary px-4 text-[15px] font-medium leading-4 text-white hover:bg-[#4f62d6]" :href="saved.instruction.file" target="_blank" rel="noopener noreferrer">
-                        <img :src="assets.download" width="13" height="13" alt="">
-                        {{ msg('BELVEB_PROFILE_INSTRUCTION_DOWNLOAD') }}
-                    </a>
-                </div>
+            <div v-if="saved.instruction.html" class="job-instruction mt-9" v-html="saved.instruction.html"></div>
+            <div class="mt-9 flex flex-wrap justify-end gap-3 border-t border-border pt-6">
+                <button id="profile-instruction-close" type="button" class="btn btn-ghost" @click="modal = ''">{{ msg('BELVEB_PROFILE_INSTRUCTION_CLOSE') }}</button>
+                <a v-if="saved.instruction.file" class="btn btn-primary gap-2" :href="saved.instruction.file" target="_blank" rel="noopener noreferrer">
+                    <img :src="assets.download" width="13" height="13" alt="">
+                    {{ msg('BELVEB_PROFILE_INSTRUCTION_DOWNLOAD') }}
+                </a>
             </div>
         </div>
     </ui-modal>
@@ -564,6 +557,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         return {
             name: raw.NAME || '',
             text: raw.TEXT || '',
+            html: raw.HTML || '',
             version: raw.VERSION || '',
             approved: raw.APPROVED || '',
             approvedBy: raw.APPROVED_BY || '',

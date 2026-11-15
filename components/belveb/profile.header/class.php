@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\JobInstructionsIblockInstaller;
+use Belveb\RichText;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Engine\UrlManager;
@@ -242,7 +243,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'INNER_PHONE' => $this->text($row['UF_INNER_PHONE'] ?? ''),
             'DEPARTMENT' => $this->text($row['WORK_DEPARTMENT'] ?? ''),
             'ADDRESS' => $this->text($row['UF_ADDRESS'] ?? ''),
-            'DUTIES_EMPTY' => $item === null || $item['TEXT'] === '',
+            'DUTIES_EMPTY' => $item === null || ($item['TEXT'] === '' && $item['HTML'] === ''),
             'INSTRUCTION_MISSING' => $instruction['missing'],
             'INSTRUCTION' => $item,
             'MANAGER' => null,
@@ -428,7 +429,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     /**
      * UF_JOB_INSTRUCTION stores an element id of the job-instructions iblock.
      *
-     * @return array{missing: bool, item: array{NAME: string, TEXT: string, VERSION: string, APPROVED: string, APPROVED_BY: string, ACKNOWLEDGED: string, FILE: string, META: string}|null}
+     * @return array{missing: bool, item: array{NAME: string, TEXT: string, HTML: string, VERSION: string, APPROVED: string, APPROVED_BY: string, ACKNOWLEDGED: string, FILE: string, META: string}|null}
      */
     private function instruction(mixed $link): array
     {
@@ -455,6 +456,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 'ID',
                 'NAME',
                 'PREVIEW_TEXT',
+                'DETAIL_TEXT',
                 'PROPERTY_' . JobInstructionsIblockInstaller::VERSION_CODE,
                 'PROPERTY_' . JobInstructionsIblockInstaller::APPROVED_DATE_CODE,
                 'PROPERTY_' . JobInstructionsIblockInstaller::APPROVED_BY_CODE,
@@ -477,6 +479,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'item' => [
                 'NAME' => $name,
                 'TEXT' => $this->text($row['PREVIEW_TEXT'] ?? ''),
+                'HTML' => RichText::clean((string) ($row['DETAIL_TEXT'] ?? '')),
                 'VERSION' => $version,
                 'APPROVED' => $approved,
                 'APPROVED_BY' => $this->propertyText($row, JobInstructionsIblockInstaller::APPROVED_BY_CODE),
