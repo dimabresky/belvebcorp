@@ -249,7 +249,7 @@ $openLabel = static function (string $name): string {
             </div>
             <div>
                 <p class="text-[15px] font-medium leading-5 text-[#1f2937]"><?= GetMessage('BELVEB_EMPLOYERS_DUTIES') ?></p>
-                <?php // shortcut: UF_JOB_INSTURCTION is the job-instructions element, this drawer still shows the empty line ?>
+                <?php // shortcut: UF_POS_INSTURCTION is the job-instructions element, this drawer still shows the empty line ?>
                 <p class="mt-[9px] rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]"><?= GetMessage('BELVEB_EMPLOYERS_DUTIES_EMPTY') ?></p>
             </div>
         </div>
