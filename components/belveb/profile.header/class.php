@@ -4,6 +4,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Absence\AbsenceException;
+use Belveb\Absence\AbsenceService;
 use Belveb\JobInstructionsIblockInstaller;
 use Belveb\RichText;
 use Bitrix\Iblock\IblockTable;
@@ -166,6 +168,82 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE_HREF' => $person['PHONE_HREF'],
             'PHOTO' => $person['PHOTO'],
         ];
+    }
+
+    /**
+     * Own absences, newest start date first. Today is the site date.
+     *
+     * @return array{items: list<array<string, mixed>>, today: string}|null
+     */
+    public function listAction(): ?array
+    {
+        return $this->absence(static fn (int $userId): array => AbsenceService::listFor($userId));
+    }
+
+    /**
+     * A sick leave for the current user. Type and source from the client are ignored.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function createAction(
+        string $start = '',
+        string $end = '',
+        bool $open = false,
+        string $num = '',
+        int $substitute = 0,
+        bool $notify = true,
+    ): ?array {
+        return $this->absence(static fn (int $userId): array => AbsenceService::create(
+            $userId,
+            $start,
+            $end,
+            $open,
+            $num,
+            $substitute,
+            $notify,
+        ));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function updateAction(
+        int $id = 0,
+        string $start = '',
+        string $end = '',
+        bool $open = false,
+        string $num = '',
+        int $substitute = 0,
+        bool $notify = true,
+    ): ?array {
+        return $this->absence(static fn (int $userId): array => AbsenceService::update(
+            $userId,
+            $id,
+            $start,
+            $end,
+            $open,
+            $num,
+            $substitute,
+            $notify,
+        ));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function deleteAction(int $id = 0): ?array
+    {
+        return $this->absence(static fn (int $userId): array => AbsenceService::delete($userId, $id));
+    }
+
+    /**
+     * The owner closes their own sick leave, or drops one that has not started.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function markReturnedAction(int $id = 0): ?array
+    {
+        return $this->absence(static fn (int $userId): array => AbsenceService::markReturned($userId, $id));
     }
 
     public function executeComponent(): void
@@ -382,6 +460,29 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'old_file' => $oldId,
             'del' => '',
         ];
+    }
+
+    /**
+     * @param callable(int): array<string, mixed> $call
+     * @return array<string, mixed>|null
+     */
+    private function absence(callable $call): ?array
+    {
+        $userId = $this->userId();
+        if ($userId < 1) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        try {
+            return $call($userId);
+        } catch (AbsenceException $exception) {
+            $message = $exception->getMessage();
+            $this->errors->setError(new Error($message !== '' ? $message : (string) Loc::getMessage('BELVEB_PROFILE_ERROR_ABSENCE'), 'absence'));
+
+            return null;
+        }
     }
 
     private function fail(string $code): void
