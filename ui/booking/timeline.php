@@ -234,7 +234,6 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                         ? BX.message('BELVEB_BOOKING_TODAY')
                         : BX.message('BELVEB_BOOKING_WEEKDAY_' + date.weekday()),
                     caption: String(Number(parts[0])) + ' ' + (months[Number(parts[1]) - 1] || ''),
-                    weekend: date.weekday() >= 6,
                     selected: date.text() === this.selected,
                     full: this.modal && !!this.fullDays[date.text()],
                 });
