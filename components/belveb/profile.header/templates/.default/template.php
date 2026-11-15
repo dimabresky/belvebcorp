@@ -44,7 +44,6 @@ $payload = [
         'instruction' => belvebTemplateImage('profile/icon-instruction.svg'),
         'instructionMark' => belvebTemplateImage('profile/icon-instruction-mark.svg'),
         'download' => belvebTemplateImage('profile/icon-download.svg'),
-        'close' => belvebTemplateImage('booking/icon-close.svg'),
     ],
 ];
 
