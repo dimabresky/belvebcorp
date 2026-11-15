@@ -25,6 +25,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\DocLibraryInstaller' => '/local/php_interface/include/classes/DocLibraryInstaller.php',
     'Belveb\EdiCatalogSeeder' => '/local/php_interface/include/classes/EdiCatalogSeeder.php',
     'Belveb\EdiIblockInstaller' => '/local/php_interface/include/classes/EdiIblockInstaller.php',
+    'Belveb\JobInstructionsCatalogSeeder' => '/local/php_interface/include/classes/JobInstructionsCatalogSeeder.php',
+    'Belveb\JobInstructionsIblockInstaller' => '/local/php_interface/include/classes/JobInstructionsIblockInstaller.php',
     'Belveb\Landing\FieldBuilder' => '/local/php_interface/include/classes/Landing/FieldBuilder.php',
     'Belveb\Landing\Form' => '/local/php_interface/include/classes/Landing/Form.php',
     'Belveb\Landing\Parameters' => '/local/php_interface/include/classes/Landing/Parameters.php',
