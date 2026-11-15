@@ -48,7 +48,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         'UF_INNER_PHONE',
         'UF_ADDRESS',
         'UF_BOSS_ID',
-        'UF_POS_INSTURCTION',
+        'UF_JOB_INSTURCTION',
     ];
 
     private ErrorCollection $errors;
@@ -215,6 +215,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'DEPARTMENT' => '',
             'ADDRESS' => '',
             'DUTIES_EMPTY' => true,
+            'INSTRUCTION_MISSING' => false,
             'INSTRUCTION' => null,
             'MANAGER' => null,
         ];
@@ -227,7 +228,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     private function person(array $row): array
     {
         $phone = $this->text($row['WORK_PHONE'] ?? '');
-        $instruction = $this->instruction($row['UF_POS_INSTURCTION'] ?? null);
+        $instruction = $this->instruction($row['UF_JOB_INSTURCTION'] ?? null);
+        $item = $instruction['item'];
 
         return [
             'NAME' => $this->fullName($row),
@@ -240,8 +242,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'INNER_PHONE' => $this->text($row['UF_INNER_PHONE'] ?? ''),
             'DEPARTMENT' => $this->text($row['WORK_DEPARTMENT'] ?? ''),
             'ADDRESS' => $this->text($row['UF_ADDRESS'] ?? ''),
-            'DUTIES_EMPTY' => $instruction === null,
-            'INSTRUCTION' => $instruction,
+            'DUTIES_EMPTY' => $item === null || $item['TEXT'] === '',
+            'INSTRUCTION_MISSING' => $instruction['missing'],
+            'INSTRUCTION' => $item,
             'MANAGER' => null,
         ];
     }
@@ -423,17 +426,19 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * @return array{NAME: string, TEXT: string, VERSION: string, APPROVED: string, APPROVED_BY: string, ACKNOWLEDGED: string, FILE: string, META: string}|null
+     * UF_JOB_INSTURCTION stores an element id of the job-instructions iblock.
+     *
+     * @return array{missing: bool, item: array{NAME: string, TEXT: string, VERSION: string, APPROVED: string, APPROVED_BY: string, ACKNOWLEDGED: string, FILE: string, META: string}|null}
      */
-    private function instruction(mixed $link): ?array
+    private function instruction(mixed $link): array
     {
         $id = $this->instructionId($link);
         if ($id < 1) {
-            return null;
+            return ['missing' => false, 'item' => null];
         }
         $iblockId = $this->instructionIblockId();
         if ($iblockId < 1) {
-            return null;
+            return ['missing' => true, 'item' => null];
         }
 
         $result = \CIBlockElement::GetList(
@@ -442,7 +447,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 'ID' => $id,
                 'IBLOCK_ID' => $iblockId,
                 'ACTIVE' => 'Y',
-                'CHECK_PERMISSIONS' => 'N',
+                'CHECK_PERMISSIONS' => 'Y',
             ],
             false,
             ['nTopCount' => 1],
@@ -459,7 +464,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         );
         $row = is_object($result) ? $result->Fetch() : false;
         if (!is_array($row)) {
-            return null;
+            return ['missing' => true, 'item' => null];
         }
 
         $name = $this->text($row['NAME'] ?? '');
@@ -468,14 +473,17 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $acknowledged = $this->instructionDate($this->propertyText($row, JobInstructionsIblockInstaller::ACKNOWLEDGED_DATE_CODE));
 
         return [
-            'NAME' => $name,
-            'TEXT' => $this->text($row['PREVIEW_TEXT'] ?? ''),
-            'VERSION' => $version,
-            'APPROVED' => $approved,
-            'APPROVED_BY' => $this->propertyText($row, JobInstructionsIblockInstaller::APPROVED_BY_CODE),
-            'ACKNOWLEDGED' => $acknowledged,
-            'FILE' => $this->instructionFile($row),
-            'META' => $this->instructionMeta($name, $version, $approved),
+            'missing' => false,
+            'item' => [
+                'NAME' => $name,
+                'TEXT' => $this->text($row['PREVIEW_TEXT'] ?? ''),
+                'VERSION' => $version,
+                'APPROVED' => $approved,
+                'APPROVED_BY' => $this->propertyText($row, JobInstructionsIblockInstaller::APPROVED_BY_CODE),
+                'ACKNOWLEDGED' => $acknowledged,
+                'FILE' => $this->instructionFile($row),
+                'META' => $this->instructionMeta($name, $version, $approved),
+            ],
         ];
     }
 

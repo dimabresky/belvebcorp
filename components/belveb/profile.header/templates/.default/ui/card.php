@@ -278,8 +278,9 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     {{ msg('BELVEB_PROFILE_INSTRUCTION') }}
                 </button>
             </div>
-            <p v-if="saved.dutiesEmpty" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_EMPTY') }}</p>
-            <p v-else-if="saved.instruction && saved.instruction.text" class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
+            <p v-if="saved.instructionMissing" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_MISSING') }}</p>
+            <p v-else-if="!saved.instruction || !saved.instruction.text" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_EMPTY') }}</p>
+            <p v-else class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
         </div>
     </section>
 
@@ -587,6 +588,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             department: card.DEPARTMENT || '',
             address: card.ADDRESS || '',
             dutiesEmpty: !!card.DUTIES_EMPTY,
+            instructionMissing: !!card.INSTRUCTION_MISSING,
             instruction: instructionCard(card.INSTRUCTION),
             manager: manager ? {
                 name: manager.NAME || '',

@@ -15,6 +15,7 @@ $MESS['BELVEB_PROFILE_OFFICE'] = 'Офис';
 $MESS['BELVEB_PROFILE_MANAGER'] = 'Руководитель';
 $MESS['BELVEB_PROFILE_DUTIES'] = 'Должностные обязанности';
 $MESS['BELVEB_PROFILE_DUTIES_EMPTY'] = 'Информация не заполнена';
+$MESS['BELVEB_PROFILE_DUTIES_MISSING'] = 'Должностная инструкция не найдена';
 $MESS['BELVEB_PROFILE_INSTRUCTION'] = 'Должностная инструкция';
 $MESS['BELVEB_PROFILE_INSTRUCTION_VERSION'] = 'Версия';
 $MESS['BELVEB_PROFILE_INSTRUCTION_APPROVED'] = 'Утверждена';
