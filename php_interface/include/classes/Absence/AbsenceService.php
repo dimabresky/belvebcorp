@@ -28,9 +28,24 @@ final class AbsenceService
      */
     public static function listFor(int $userId): array
     {
-        self::guardUser($userId);
+        if ($userId < 1) {
+            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
+        }
 
-        return self::payload($userId);
+        try {
+            self::enumId('UF_TYPE', 'sick');
+
+            return self::payload($userId);
+        } catch (AbsenceException $exception) {
+            if (!$exception->storage) {
+                throw $exception;
+            }
+
+            return [
+                'items' => [],
+                'today' => self::iso(self::today()),
+            ];
+        }
     }
 
     /**
@@ -95,7 +110,8 @@ final class AbsenceService
     }
 
     /**
-     * Close an ongoing sick leave, or drop one that has not started.
+     * Close a sick leave that has started. One that starts later is dropped.
+     * A leave that started today ends today: yesterday would be before the start.
      *
      * @return array{items: list<array<string, mixed>>, today: string, deleted?: true, id?: int, item?: array<string, mixed>}
      */
@@ -112,14 +128,15 @@ final class AbsenceService
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
         }
 
-        if ($start->getTimestamp() >= $today->getTimestamp()) {
+        if ($start->getTimestamp() > $today->getTimestamp()) {
             self::remove($id);
 
             return self::payload($userId) + ['deleted' => true, 'id' => $id];
         }
 
+        $end = $start->getTimestamp() === $today->getTimestamp() ? $today : self::yesterday();
         self::write($id, [
-            'UF_DATE_TO' => self::yesterday(),
+            'UF_DATE_TO' => $end,
             'UF_UPDATED_BY' => $userId,
             'UF_DATE_UPDATE' => new DateTime(),
         ]);
@@ -215,7 +232,7 @@ final class AbsenceService
         try {
             $row = AbsenceTable::getByPrimary($id)->fetch();
         } catch (SqlQueryException) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'));
+            throw self::missing();
         }
 
         return is_array($row) ? $row : null;
@@ -325,7 +342,7 @@ final class AbsenceService
                 'order' => ['UF_DATE_FROM' => 'DESC', 'ID' => 'DESC'],
             ])->fetchAll();
         } catch (SqlQueryException) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'));
+            throw self::missing();
         }
     }
 
@@ -442,7 +459,7 @@ final class AbsenceService
     {
         $id = self::enums()['byXml'][$field][$xmlId] ?? 0;
         if ($id < 1) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'));
+            throw self::missing();
         }
 
         return $id;
@@ -470,7 +487,7 @@ final class AbsenceService
         }
 
         if (!Loader::includeModule('highloadblock')) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'));
+            throw self::missing();
         }
 
         $block = HighloadBlockTable::getList([
@@ -480,7 +497,7 @@ final class AbsenceService
         ])->fetch();
         $blockId = is_array($block) ? (int) $block['ID'] : 0;
         if ($blockId < 1) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'));
+            throw self::missing();
         }
 
         $byXml = [];
@@ -492,7 +509,7 @@ final class AbsenceService
                 'FIELD_NAME' => $name,
             ])->Fetch();
             if (!is_array($field)) {
-                throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'));
+                throw self::missing();
             }
             $list = \CUserFieldEnum::GetList([], ['USER_FIELD_ID' => (int) $field['ID']]);
             while ($row = $list->Fetch()) {
@@ -592,6 +609,11 @@ final class AbsenceService
         }
 
         return $name;
+    }
+
+    private static function missing(): AbsenceException
+    {
+        return new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'), true);
     }
 
     /**

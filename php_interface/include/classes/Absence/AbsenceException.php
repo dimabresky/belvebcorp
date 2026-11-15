@@ -7,4 +7,8 @@ namespace Belveb\Absence;
  */
 final class AbsenceException extends \RuntimeException
 {
+    public function __construct(string $message, public readonly bool $storage = false)
+    {
+        parent::__construct($message);
+    }
 }
