@@ -7,6 +7,7 @@ paths:
   - templates/belvebcorp/components/bitrix/system.pagenavigation/**/*
   - templates/belvebcorp/lang/ru/pages/news.php
   - php_interface/include/classes/News*.php
+  - php_interface/include/classes/RichText.php
 urls:
   - /news/
 priority: normal

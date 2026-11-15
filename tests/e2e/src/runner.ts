@@ -2,8 +2,10 @@
 import { chromium, type Browser } from 'playwright';
 import { Stagehand, localBrowser } from '@browserbasehq/stagehand';
 import { writeFile, mkdir } from 'fs/promises';
+import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
+import { z } from 'zod';
 import { loadSpecs } from './spec-parser.js';
 import type { TestResult, AgentConfig } from './types.js';
 
@@ -194,10 +196,15 @@ async function executeSpec(
       }
     }
 
-    // Verify expected result
+    // Verify expected result with proper Zod schema
+    const verificationSchema = z.object({
+      success: z.boolean(),
+      reason: z.string()
+    });
+    
     const resultCheck = await stagehand.extract(
-      `Проверьте, выполнены ли следующие критерии: ${spec.expectedResult}`,
-      { success: Boolean, reason: String }
+      `Проверьте, выполнены ли следующие критерии: ${spec.expectedResult}. Верните JSON с полями success (boolean) и reason (string).`,
+      verificationSchema
     );
     
     // Take final screenshot
@@ -213,8 +220,8 @@ async function executeSpec(
 
     const duration = Date.now() - startTime;
 
-    if (resultCheck.data && typeof resultCheck.data === 'object' && 'success' in resultCheck.data) {
-      const verified = resultCheck.data as { success: boolean; reason?: string };
+    if (resultCheck.data) {
+      const verified = resultCheck.data;
       return {
         spec: spec.fileName,
         title: spec.title,
@@ -373,6 +380,20 @@ async function main() {
     browser,
     model: modelConfig,
   });
+
+  // Load cookies from Playwright storageState into Stagehand context if authenticated
+  if (authenticated && fs.existsSync(AUTH_STATE_FILE)) {
+    try {
+      const storageState = JSON.parse(fs.readFileSync(AUTH_STATE_FILE, 'utf-8'));
+      if (storageState.cookies && Array.isArray(storageState.cookies)) {
+        const context = await stagehand.browser.context;
+        await context.addCookies(storageState.cookies);
+        console.log('✅ Loaded auth cookies into Stagehand context');
+      }
+    } catch (error) {
+      console.warn('⚠️  Failed to load auth cookies:', error instanceof Error ? error.message : error);
+    }
+  }
 
   // Run tests
   const results: TestResult[] = [];

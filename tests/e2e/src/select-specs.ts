@@ -137,44 +137,53 @@ function getSmokeSpecs(specs: SpecMetadata[]): SpecMetadata[] {
 }
 
 /**
+ * Select specs by changed files (exported for testing)
+ */
+export async function selectSpecsByFiles(
+  changedFiles: string[],
+  specsDir: string
+): Promise<SpecMetadata[]> {
+  const allSpecs = await loadAllSpecs(specsDir);
+  let selectedSpecs = matchSpecs(changedFiles, allSpecs);
+
+  if (selectedSpecs.length === 0) {
+    selectedSpecs = getSmokeSpecs(allSpecs);
+  }
+
+  return selectedSpecs;
+}
+
+/**
  * Main
  */
 async function main() {
   const changedFiles = process.argv.slice(2);
   const specsDir = path.join(process.cwd(), 'specs');
 
-  const allSpecs = await loadAllSpecs(specsDir);
-
-  if (allSpecs.length === 0) {
-    console.error('Error: No specs found in specs/');
+  if (changedFiles.length === 0) {
+    console.log('Usage: npm run select -- file1.php file2.js ...');
+    console.log('');
+    console.log('Example:');
+    console.log('  npm run select -- templates/belvebcorp/header.php');
+    console.log('');
     process.exit(1);
   }
 
-  let selectedSpecs: SpecMetadata[];
-
-  if (changedFiles.length === 0) {
-    // No files specified: run smoke tests
-    console.log('No changed files specified, selecting smoke tests');
-    selectedSpecs = getSmokeSpecs(allSpecs);
-  } else {
-    // Match changed files to specs
-    console.log(`Changed files: ${changedFiles.join(', ')}`);
-    selectedSpecs = matchSpecs(changedFiles, allSpecs);
-
-    if (selectedSpecs.length === 0) {
-      // No matches: fall back to smoke tests
-      console.log('No matching specs found, falling back to smoke tests');
-      selectedSpecs = getSmokeSpecs(allSpecs);
-    }
+  console.log(`Changed files (${changedFiles.length}):`);
+  for (const file of changedFiles) {
+    console.log(`  ${file}`);
   }
+  console.log('');
+
+  const selectedSpecs = await selectSpecsByFiles(changedFiles, specsDir);
 
   if (selectedSpecs.length === 0) {
-    console.error('Error: No specs selected (not even smoke tests)');
-    process.exit(1);
+    console.log('⚠️  No specs found.');
+    console.log('');
   }
 
-  // Output results
-  console.log(`\nSelected ${selectedSpecs.length} spec(s):\n`);
+  console.log(`Selected ${selectedSpecs.length} spec(s):`);
+  console.log('');
 
   for (const spec of selectedSpecs) {
     console.log(`- ${spec.fileName} (${spec.id})`);

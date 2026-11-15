@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
+
+// Load .env if it exists
+dotenv.config();
 
 /**
  * Playwright configuration for belvebcorp E2E tests
