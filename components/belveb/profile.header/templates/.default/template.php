@@ -14,6 +14,9 @@ use Bitrix\Main\Web\Json;
 
 Extension::load('ui.vue3');
 Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
+Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker.min.css');
+Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-full.min.js');
+Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-ru.js');
 
 $phrases = Loc::loadLanguageFile(__FILE__);
 if (is_array($phrases) && $phrases !== []) {

@@ -203,11 +203,11 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 </div>
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
-                <label class="text-[15px] font-medium leading-[18px] text-primary" for="profile-abs-start">{{ msg('BELVEB_PROFILE_ABS_START') }}
-                    <input id="profile-abs-start" class="<?= $field ?>" type="date" v-model="absForm.start" :max="absToday" @change="absError = ''">
+                <label class="booking-date relative text-[15px] font-medium leading-[18px] text-primary" for="profile-abs-start">{{ msg('BELVEB_PROFILE_ABS_START') }}
+                    <input id="profile-abs-start" ref="absStart" class="<?= $field ?> cursor-pointer" type="text" readonly autocomplete="off" placeholder="дд.мм.гггг">
                 </label>
-                <label class="text-[15px] font-medium leading-[18px] text-primary" for="profile-abs-end">{{ msg('BELVEB_PROFILE_ABS_END') }}
-                    <input id="profile-abs-end" class="<?= $field ?> disabled:bg-canvas disabled:text-muted" type="date" v-model="absForm.end" :min="absForm.start" :disabled="absForm.open" @change="absError = ''">
+                <label class="booking-date relative text-[15px] font-medium leading-[18px] text-primary" for="profile-abs-end">{{ msg('BELVEB_PROFILE_ABS_END') }}
+                    <input id="profile-abs-end" ref="absEnd" class="<?= $field ?> cursor-pointer disabled:bg-canvas disabled:text-muted" type="text" readonly autocomplete="off" placeholder="дд.мм.гггг" :disabled="absForm.open">
                 </label>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -641,6 +641,10 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         return date;
     }
 
+    function isoFromDate(date) {
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+
     function calendarDays(start, end) {
         var from = parseIso(start);
         var to = parseIso(end);
@@ -909,6 +913,31 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 return msg('BELVEB_PROFILE_ABS_VIS_DATE').replace('#DATE#', showDate(form.end));
             },
         },
+        watch: {
+            absOpen: function (open) {
+                if (!open) {
+                    this.destroyAbsDates();
+                    return;
+                }
+                var self = this;
+                this.$nextTick(function () {
+                    self.mountAbsDates();
+                });
+            },
+            absToday: function (value) {
+                var date = parseIso(value);
+                if (this.absStartPicker && date) {
+                    this.absStartPicker.setOptions({maxDate: date});
+                }
+            },
+            'absForm.start': function (value) {
+                this.paintAbsDate(this.absStartPicker, value);
+                this.boundAbsEnd(value);
+            },
+            'absForm.end': function (value) {
+                this.paintAbsDate(this.absEndPicker, value);
+            },
+        },
         mounted: function () {
             this.slotReady = !!document.getElementById('profile-sidebar-edit');
             this.onDocClick = function (event) {
@@ -941,6 +970,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             window.addEventListener('beforeunload', this.onBeforeUnload);
         },
         beforeUnmount: function () {
+            this.destroyAbsDates();
             document.removeEventListener('click', this.onDocClick);
             document.removeEventListener('keydown', this.onKey);
             window.removeEventListener('scroll', this.onScroll, true);
@@ -1159,6 +1189,98 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             },
             icon: function (name) {
                 return ABS_ICONS[name] || '';
+            },
+            mountAbsDates: function () {
+                if (typeof Datepicker !== 'function' || !this.$refs.absStart || !this.$refs.absEnd) {
+                    return;
+                }
+                this.destroyAbsDates();
+                var today = parseIso(this.absToday);
+                var startOpts = {
+                    language: 'ru',
+                    format: 'dd.mm.yyyy',
+                    autohide: true,
+                    weekStart: 1,
+                    todayHighlight: true,
+                };
+                if (today) {
+                    startOpts.maxDate = today;
+                }
+                var endOpts = {
+                    language: 'ru',
+                    format: 'dd.mm.yyyy',
+                    autohide: true,
+                    weekStart: 1,
+                    todayHighlight: true,
+                };
+                var min = parseIso(this.absForm.start);
+                if (min) {
+                    endOpts.minDate = min;
+                }
+                this.absStartPicker = new Datepicker(this.$refs.absStart, startOpts);
+                this.absEndPicker = new Datepicker(this.$refs.absEnd, endOpts);
+                var self = this;
+                this.onAbsStart = function (event) {
+                    self.applyAbsDate('start', event);
+                };
+                this.onAbsEnd = function (event) {
+                    self.applyAbsDate('end', event);
+                };
+                this.$refs.absStart.addEventListener('changeDate', this.onAbsStart);
+                this.$refs.absEnd.addEventListener('changeDate', this.onAbsEnd);
+                this.paintAbsDate(this.absStartPicker, this.absForm.start);
+                this.paintAbsDate(this.absEndPicker, this.absForm.end);
+            },
+            destroyAbsDates: function () {
+                if (this.$refs.absStart && this.onAbsStart) {
+                    this.$refs.absStart.removeEventListener('changeDate', this.onAbsStart);
+                }
+                if (this.$refs.absEnd && this.onAbsEnd) {
+                    this.$refs.absEnd.removeEventListener('changeDate', this.onAbsEnd);
+                }
+                if (this.absStartPicker) {
+                    this.absStartPicker.destroy();
+                    this.absStartPicker = null;
+                }
+                if (this.absEndPicker) {
+                    this.absEndPicker.destroy();
+                    this.absEndPicker = null;
+                }
+            },
+            paintAbsDate: function (picker, iso) {
+                if (!picker) {
+                    return;
+                }
+                var next = parseIso(iso);
+                var current = picker.getDate();
+                if (!next) {
+                    if (current) {
+                        picker.setDate({clear: true});
+                    }
+                    return;
+                }
+                if (current && isoFromDate(current) === iso) {
+                    return;
+                }
+                picker.setDate(next, {autohide: false});
+            },
+            applyAbsDate: function (key, event) {
+                var date = event.detail && event.detail.date;
+                var iso = date ? isoFromDate(date) : '';
+                if (this.absForm[key] === iso) {
+                    return;
+                }
+                this.absForm[key] = iso;
+                this.absError = '';
+            },
+            boundAbsEnd: function (iso) {
+                if (!this.absEndPicker) {
+                    return;
+                }
+                var min = parseIso(iso);
+                if (min) {
+                    this.absEndPicker.setOptions({minDate: min});
+                }
             },
             onAbsOpen: function () {
                 if (this.absForm.open) {
