@@ -16,7 +16,8 @@ include __DIR__ . '/../choice-chips.php';
 include __DIR__ . '/../modal.php';
 ?>
 <template id="birthday-congratulate">
-<ui-modal panel-class="max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-y-auto rounded-[20px] bg-surface p-8" labelled-by="birthday-congratulate-title" initial-focus="#birthday-congratulate-text" @close="$emit('close')">
+<ui-modal panel-class="relative max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface" labelled-by="birthday-congratulate-title" initial-focus="#birthday-congratulate-text" @close="$emit('close')">
+    <div class="max-h-[calc(100vh-32px)] overflow-y-auto p-8" :inert="confirming ? true : undefined">
     <div class="flex items-start justify-between gap-4">
         <h2 id="birthday-congratulate-title" class="text-[30px] font-bold text-heading">{{ text('BELVEB_BIRTHDAY_MODAL_TITLE') }}</h2>
         <button type="button" class="flex size-11 items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_BIRTHDAY_MODAL_CLOSE')" @click="$emit('close')">
@@ -53,10 +54,31 @@ include __DIR__ . '/../modal.php';
         </button>
     </div>
     <div class="mt-8 flex items-center gap-4">
-        <button type="button" class="btn h-[65px] w-[217px] cursor-pointer rounded-[10px] border border-muted-soft bg-border text-[20px] font-medium text-muted" @click="$emit('close')">{{ text('BELVEB_BIRTHDAY_CANCEL') }}</button>
+        <button id="birthday-congratulate-cancel" type="button" class="btn h-[65px] w-[217px] cursor-pointer rounded-[10px] border border-muted-soft bg-border text-[20px] font-medium text-muted" @click="askCancel">{{ text('BELVEB_BIRTHDAY_CANCEL') }}</button>
         <button type="button" class="btn btn-primary h-[65px] flex-1 cursor-pointer rounded-[10px] text-[20px] font-medium disabled:border disabled:border-muted-soft disabled:bg-border disabled:text-muted disabled:hover:border-muted-soft disabled:hover:bg-border disabled:hover:text-muted" :disabled="sending || !message.trim()" @click="send">{{ sending ? text('BELVEB_BIRTHDAY_SENDING') : text('BELVEB_BIRTHDAY_SEND') }}</button>
     </div>
     <p v-if="error" class="mt-3 text-[15px] text-toast-error" role="alert">{{ error }}</p>
+    </div>
+    <div v-if="confirming" class="absolute inset-0 z-10 flex items-center justify-center bg-heading/20 p-4 backdrop-blur-sm" @click.self="dismissConfirm">
+        <div class="w-max max-w-full rounded-[20px] bg-surface px-7 pb-7 pt-[17px]" role="dialog" aria-modal="true" aria-labelledby="birthday-congratulate-discard-title" @click.stop>
+            <div class="max-w-[324px]">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex size-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#ffd9dd]">
+                        <img :src="cancelIcon" width="30" height="30" alt="">
+                    </div>
+                    <button type="button" class="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_BIRTHDAY_DISCARD_BACK')" @click="dismissConfirm">
+                        <img :src="cross" width="18" height="18" alt="">
+                    </button>
+                </div>
+                <h2 id="birthday-congratulate-discard-title" class="mt-[15px] text-[20px] font-bold leading-[22px] text-heading">{{ text('BELVEB_BIRTHDAY_DISCARD_TITLE') }}</h2>
+                <p class="mt-[5px] text-[15px] leading-4 text-foreground">{{ text('BELVEB_BIRTHDAY_DISCARD_TEXT') }}</p>
+            </div>
+            <div class="mt-[15px] flex items-center gap-2.5">
+                <button id="birthday-congratulate-back" type="button" class="btn h-10 shrink-0 whitespace-nowrap rounded-[10px] bg-border px-4 text-[15px] font-normal leading-4 text-muted" @click="dismissConfirm">{{ text('BELVEB_BIRTHDAY_DISCARD_BACK') }}</button>
+                <button type="button" class="btn h-10 shrink-0 whitespace-nowrap rounded-[10px] bg-[#eb4254] px-7 text-[15px] font-normal leading-4 text-white" @click="$emit('close')">{{ text('BELVEB_BIRTHDAY_MODAL_CLOSE') }}</button>
+            </div>
+        </div>
+    </div>
 </ui-modal>
 </template>
 <script>
@@ -75,16 +97,38 @@ BX.Vue3.BitrixVue.mutableComponent('birthday-congratulate', {
             sticker: (this.stickers[0] && this.stickers[0].code) || '',
             sending: false,
             error: '',
+            confirming: false,
         };
     },
     computed: {
         cross: function () {
             return BX.message('BELVEB_BIRTHDAY_CROSS') || '';
         },
+        cancelIcon: function () {
+            return BX.message('BELVEB_BIRTHDAY_CANCEL_ICON') || '';
+        },
     },
     methods: {
         text: function (key) {
             return BX.message(key) || '';
+        },
+        askCancel: function () {
+            this.confirming = true;
+            this.$nextTick(function () {
+                var back = document.getElementById('birthday-congratulate-back');
+                if (back) {
+                    back.focus();
+                }
+            });
+        },
+        dismissConfirm: function () {
+            this.confirming = false;
+            this.$nextTick(function () {
+                var cancel = document.getElementById('birthday-congratulate-cancel');
+                if (cancel) {
+                    cancel.focus();
+                }
+            });
         },
         onMessage: function (value) {
             this.message = value;
