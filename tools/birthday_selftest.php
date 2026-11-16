@@ -29,6 +29,7 @@ use Belveb\Birthday\Calendar;
 use Belveb\Birthday\CongratException;
 use Belveb\Birthday\CongratTable;
 use Belveb\Birthday\Congratulations;
+use Belveb\People\Employees;
 use Bitrix\Main\Application;
 use Bitrix\Main\Event;
 use Bitrix\Main\EventManager;
@@ -107,15 +108,7 @@ if (!Congratulations::storageReady()) {
 }
 
 $staff = UserTable::getList([
-    'filter' => [
-        '=ACTIVE' => 'Y',
-        '@GROUPS.GROUP.STRING_ID' => ['employer', 'boss'],
-        [
-            'LOGIC' => 'OR',
-            '!=NAME' => '',
-            '!=LAST_NAME' => '',
-        ],
-    ],
+    'filter' => Employees::baseFilter(),
     'select' => ['ID', 'PERSONAL_BIRTHDAY'],
     'limit' => 3,
     'data_doubling' => false,

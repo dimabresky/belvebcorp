@@ -8,6 +8,7 @@ use Bitrix\Main\Event;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
+use Belveb\People\Employees;
 use Bitrix\Main\UserTable;
 
 /**
@@ -141,17 +142,10 @@ final class Congratulations
             throw new CongratException('recipient');
         }
 
+        $filter = Employees::baseFilter();
+        $filter['=ID'] = $toId;
         $row = UserTable::getList([
-            'filter' => [
-                '=ID' => $toId,
-                '=ACTIVE' => 'Y',
-                '@GROUPS.GROUP.STRING_ID' => ['employer', 'boss'],
-                [
-                    'LOGIC' => 'OR',
-                    '!=NAME' => '',
-                    '!=LAST_NAME' => '',
-                ],
-            ],
+            'filter' => $filter,
             'select' => ['ID', 'PERSONAL_BIRTHDAY'],
             'limit' => 1,
             'data_doubling' => false,
