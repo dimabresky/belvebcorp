@@ -629,19 +629,22 @@
 
   .belveb-avatar-frame__decor {
     position: absolute;
-    width: calc(var(--avatar-size) * 0.42);
     height: auto;
     pointer-events: none;
   }
 
   .belveb-avatar-frame__decor--tr {
-    top: -8%;
-    right: -10%;
+    width: 47%;
+    left: 75.3%;
+    top: 17.1%;
+    transform: translate(-50%, -50%) rotate(15.45deg);
   }
 
   .belveb-avatar-frame__decor--bl {
-    bottom: -6%;
-    left: -10%;
+    width: 39.8%;
+    left: 17.8%;
+    top: 80.9%;
+    transform: translate(-50%, -50%) rotate(-18.52deg);
   }
 
   .ui-status-chip__party {
