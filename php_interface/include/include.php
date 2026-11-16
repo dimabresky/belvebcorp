@@ -42,6 +42,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\NewsCatalogSeeder' => '/local/php_interface/include/classes/NewsCatalogSeeder.php',
     'Belveb\NewsIblockInstaller' => '/local/php_interface/include/classes/NewsIblockInstaller.php',
     'Belveb\People\Search' => '/local/php_interface/include/classes/People/Search.php',
+    'Belveb\Profile\CoverThemeTable' => '/local/php_interface/include/classes/Profile/CoverThemeTable.php',
+    'Belveb\ProfileCoverInstaller' => '/local/php_interface/include/classes/ProfileCoverInstaller.php',
     'Belveb\ResourcesCatalogSeeder' => '/local/php_interface/include/classes/ResourcesCatalogSeeder.php',
     'Belveb\ResourcesFavorites' => '/local/php_interface/include/classes/ResourcesFavorites.php',
     'Belveb\ResourcesIblockInstaller' => '/local/php_interface/include/classes/ResourcesIblockInstaller.php',
