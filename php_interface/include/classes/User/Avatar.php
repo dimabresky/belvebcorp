@@ -158,7 +158,7 @@ final class Avatar
         if (is_bool($ready)) {
             return $ready;
         }
-        if (!class_exists(\CUserTypeEntity::class, false)) {
+        if (!class_exists(\CUserTypeEntity::class)) {
             return false;
         }
 
