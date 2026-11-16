@@ -72,7 +72,7 @@ $openLabel = static function (string $name): string {
                         $name = (string) ($row['name'] ?? '');
                         $position = (string) ($row['position'] ?? '');
                         $department = (string) ($row['department'] ?? '');
-                        $photo = (string) ($row['photo'] ?? '');
+                        $avatar = is_array($row['avatar'] ?? null) ? $row['avatar'] : [];
                         $email = (string) ($row['email'] ?? '');
                         $emailHref = (string) ($row['emailHref'] ?? '');
                         $inner = (string) ($row['inner'] ?? '');
@@ -81,7 +81,7 @@ $openLabel = static function (string $name): string {
                         <tr class="border-t border-border hover:bg-tint">
                             <td class="py-3.5 pr-4 pl-[15px] align-middle">
                                 <div class="flex items-center gap-[19px]">
-                                    <img class="size-[50px] shrink-0 rounded-full object-cover" src="<?= htmlspecialcharsbx($photo) ?>" width="50" height="50" alt="">
+                                    <?php belvebAvatar($avatar, 50); ?>
                                     <div class="min-w-0">
                                         <p class="text-[18px] font-medium leading-5 text-foreground"><?= htmlspecialcharsbx($name) ?></p>
                                         <?php if ($position !== '') { ?>
@@ -172,7 +172,7 @@ $openLabel = static function (string $name): string {
             <img src="<?= belvebTemplateImage('booking/icon-close.svg') ?>" width="16" height="16" alt="">
         </button>
         <div class="flex items-center gap-6 pr-16">
-            <img class="size-[115px] shrink-0 rounded-full object-cover" :src="person.photo" :alt="person.name" width="115" height="115">
+            <belveb-avatar :view="person.avatar" :size="115"></belveb-avatar>
             <div class="min-w-0">
                 <p class="text-[25px] font-bold leading-7 text-foreground">{{ person.name }}</p>
                 <p v-if="person.position" class="mt-2.5 text-[20px] leading-[18px] text-muted">{{ person.position }}</p>
@@ -256,6 +256,7 @@ $openLabel = static function (string $name): string {
     </div>
 </vue-final-modal>
 </template>
+<?php include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php'; ?>
 <div id="employers-drawer"></div>
 <script>
 BX.ready(function () {

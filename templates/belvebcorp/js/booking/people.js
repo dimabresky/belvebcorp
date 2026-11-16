@@ -1,12 +1,13 @@
 BX.namespace('Booking.Domain');
 
 (function (Domain) {
-    Domain.Person = function (id, name) {
+    Domain.Person = function (id, name, avatar) {
         if (id < 1 || !name) {
             throw new Error('Person id and name are required');
         }
         this.personId = id;
         this.personName = name;
+        this.personAvatar = avatar && typeof avatar === 'object' ? avatar : null;
     };
 
     Domain.Person.prototype.id = function () {
@@ -26,7 +27,11 @@ BX.namespace('Booking.Domain');
     };
 
     Domain.Person.prototype.view = function () {
-        return {id: this.personId, name: this.personName};
+        var row = {id: this.personId, name: this.personName};
+        if (this.personAvatar) {
+            row.avatar = this.personAvatar;
+        }
+        return row;
     };
 
     Domain.Nobody = function () {

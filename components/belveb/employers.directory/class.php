@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\User\Avatar;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
 use Bitrix\Main\UserUtils;
@@ -46,7 +47,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
         $filter = $this->filter($query);
         $listQuery = [
             'filter' => $filter ?? [],
-            'select' => self::FIELDS,
+            'select' => array_values(array_unique(array_merge(self::FIELDS, Avatar::select()))),
             'order' => [
                 'LAST_NAME' => $direction,
                 'NAME' => $direction,
@@ -59,15 +60,16 @@ class EmployersDirectoryComponent extends CBitrixComponent
             $listQuery['limit'] = self::LIMIT;
         }
 
-        $rows = [];
+        $users = [];
         if ($filter !== null) {
             $list = UserTable::getList($listQuery);
             while ($user = $list->fetch()) {
                 if (is_array($user)) {
-                    $rows[] = $this->row($user);
+                    $users[] = $user;
                 }
             }
         }
+        $rows = $this->rows($users);
 
         $this->arResult = [
             'QUERY' => $query,
@@ -136,22 +138,38 @@ class EmployersDirectoryComponent extends CBitrixComponent
     }
 
     /**
-     * @param array<string, mixed> $user
-     * @return array<string, mixed>
+     * @param list<array<string, mixed>> $users
+     * @return list<array<string, mixed>>
      */
-    private function row(array $user): array
+    private function rows(array $users): array
     {
-        $photo = $this->photo($user['PERSONAL_PHOTO'] ?? 0);
-        if ($photo === '') {
-            $photo = SITE_TEMPLATE_PATH . '/images/avatar.png';
+        $views = [];
+        foreach (Avatar::viewMany($users, 50) as $view) {
+            $views[$view['id']] = $view;
         }
 
+        $rows = [];
+        foreach ($users as $user) {
+            $id = (int) ($user['ID'] ?? 0);
+            $rows[] = $this->row($user, $views[$id] ?? Avatar::unnamed($id, $this->fullName($user), 50));
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     * @param array<string, mixed> $avatar
+     * @return array<string, mixed>
+     */
+    private function row(array $user, array $avatar): array
+    {
         return [
             'id' => (int) ($user['ID'] ?? 0),
             'name' => $this->fullName($user),
             'position' => $this->text($user['WORK_POSITION'] ?? ''),
             'department' => $this->text($user['WORK_DEPARTMENT'] ?? ''),
-            'photo' => $photo,
+            'avatar' => $avatar,
             'email' => $this->text($user['EMAIL'] ?? ''),
             'emailHref' => $this->mailHref($this->text($user['EMAIL'] ?? '')),
             'phones' => $this->phones($user),
@@ -224,28 +242,6 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
 
         return $value->format('d.m');
-    }
-
-    private function photo(mixed $fileId): string
-    {
-        $id = (int) $fileId;
-        if ($id < 1) {
-            return '';
-        }
-        $resized = \CFile::ResizeImageGet(
-            $id,
-            ['width' => 230, 'height' => 230],
-            BX_RESIZE_IMAGE_EXACT
-        );
-        if (!is_array($resized)) {
-            return '';
-        }
-        $src = (string) ($resized['src'] ?? '');
-        if ($src === '' || str_contains($src, '..')) {
-            return '';
-        }
-
-        return $src;
     }
 
     private function phoneHref(string $phone): string

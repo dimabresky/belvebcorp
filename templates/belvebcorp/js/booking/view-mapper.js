@@ -12,10 +12,10 @@ BX.namespace('Booking.Domain');
             return new Domain.Room(row);
         });
         var people = payload.people.map(function (row) {
-            return row.id ? new Domain.Person(row.id, row.name) : new Domain.Nobody();
+            return row.id ? new Domain.Person(row.id, row.name, row.avatar) : new Domain.Nobody();
         });
         var user = payload.user && payload.user.id > 0 && payload.user.name
-            ? new Domain.Person(payload.user.id, payload.user.name)
+            ? new Domain.Person(payload.user.id, payload.user.name, payload.user.avatar)
             : new Domain.Nobody();
         user.canManage = !!(payload.user && payload.user.canManage);
         var bookings = payload.bookings.map(function (row) {
@@ -59,10 +59,15 @@ BX.namespace('Booking.Domain');
         var room = rooms.find(function (item) {
             return item.code() === row.room.code;
         });
-        var organizer = people.find(function (person) {
-            return person.id() === row.organizer.id;
-        }) || new Domain.Person(row.organizer.id, row.organizer.name);
+        var organizer = row.organizer && row.organizer.avatar
+            ? new Domain.Person(row.organizer.id, row.organizer.name, row.organizer.avatar)
+            : people.find(function (person) {
+                return person.id() === row.organizer.id;
+            }) || new Domain.Person(row.organizer.id, row.organizer.name);
         var participants = new Domain.ParticipantList(row.participants.map(function (item) {
+            if (item.avatar) {
+                return new Domain.Person(item.id, item.name, item.avatar);
+            }
             var known = people.find(function (person) {
                 return person.id() === item.id;
             });

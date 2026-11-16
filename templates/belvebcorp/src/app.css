@@ -531,6 +531,42 @@
     height: 110px;
   }
 
+  .belveb-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    flex: none;
+    border-radius: 9999px;
+    overflow: hidden;
+    font-family: 'Cera Pro', sans-serif;
+    font-weight: 500;
+    line-height: 1;
+    user-select: none;
+    font-size: max(10px, calc(var(--avatar-size) / 3));
+  }
+
+  .belveb-avatar > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .belveb-avatar > .belveb-avatar__mark {
+    position: static;
+    width: 46%;
+    height: 46%;
+    object-fit: contain;
+  }
+
+  .belveb-avatar--ring {
+    border: 2px solid #fff;
+  }
+
   .badge {
     display: inline-flex;
     align-items: center;

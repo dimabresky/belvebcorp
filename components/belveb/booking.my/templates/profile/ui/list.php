@@ -353,7 +353,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-profile-list', {
             var known = this.model.people.find(function (item) {
                 return item.id() === person.id;
             });
-            var entity = known || new Domain.Person(person.id, person.name);
+            var entity = known || new Domain.Person(person.id, person.name, person.avatar);
             var list = this.modal.draft.draftParticipants;
             this.patchDraft(this.modal.draft.withParticipants(list.has(entity) ? list.without(entity) : list.with(entity)));
         },

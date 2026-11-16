@@ -7,6 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 $icon = static function (string $file): string {
     return htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/' . $file);
 };
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';
 ?>
 <template id="booking-details-modal">
 <ui-modal panel-class="w-full max-w-[768px]" labelled-by="booking-details-heading" @close="$emit('close')">
@@ -83,7 +84,7 @@ $icon = static function (string $file): string {
                 </p>
                 <ul class="mt-3 overflow-hidden rounded-[12px] border border-tint">
                     <li v-for="(person, index) in shown" :key="person.id" class="flex items-center gap-3 px-3 py-[10px]" :class="index ? 'border-t border-tint' : ''">
-                        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[12px] font-medium leading-4" :class="tone(index)">{{ letters(person.name) }}</span>
+                        <belveb-avatar :view="person.avatar" :size="36"></belveb-avatar>
                         <span class="min-w-0">
                             <span class="flex items-center gap-[6px]">
                                 <span class="truncate text-[14px] leading-5 text-foreground">{{ person.name }}</span>
@@ -175,18 +176,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-details-modal', {
                 .replace('#CAPACITY#', String(this.booking.room.capacity || 0));
         },
     },
-    methods: {
-        letters: bookingInitials,
-        tone: function (index) {
-            var tones = [
-                'bg-[#d1fae5] text-[#047857]',
-                'bg-[#fef3c7] text-[#b45309]',
-                'bg-[#ffe4e6] text-[#be123c]',
-                'bg-[#e0f2fe] text-[#0369a1]',
-            ];
-            return tones[index % tones.length];
-        },
-    },
+    methods: {},
     template: '#booking-details-modal',
 });
 </script>

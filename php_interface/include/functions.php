@@ -69,3 +69,44 @@ if (!function_exists('belvebEnv')) {
         return $map[$name] ?? '';
     }
 }
+
+if (!function_exists('belvebAvatar')) {
+    /**
+     * Circle with a photo, or initials on a palette color when the photo is missing.
+     *
+     * @param array<string, mixed> $view
+     */
+    function belvebAvatar(array $view, int $size, string $class = ''): void
+    {
+        $size = max(1, $size);
+        $bg = belvebAvatarHex((string) ($view['bg'] ?? ''));
+        $text = belvebAvatarHex((string) ($view['text'] ?? ''));
+        $photo = (string) ($view['photo'] ?? '');
+        $initials = (string) ($view['initials'] ?? '');
+        $alt = (string) ($view['alt'] ?? '');
+        $color = (string) ($view['color'] ?? '');
+        $classes = trim('belveb-avatar ' . $class);
+        $style = '--avatar-size:' . $size . 'px';
+        if ($bg !== '' && $text !== '') {
+            $style .= ';background:' . $bg . ';color:' . $text;
+        }
+        $role = $photo === '' ? ' role="img" aria-label="' . htmlspecialcharsbx($alt) . '"' : '';
+        echo '<span class="' . htmlspecialcharsbx($classes) . '" style="' . htmlspecialcharsbx($style) . '" data-avatar data-avatar-color="' . htmlspecialcharsbx($color) . '" data-avatar-initials="' . htmlspecialcharsbx($initials) . '"' . $role . '>';
+        if ($photo !== '' && !str_contains($photo, '..')) {
+            echo '<img src="' . htmlspecialcharsbx($photo) . '" alt="' . htmlspecialcharsbx($alt) . '" loading="lazy" onerror="this.remove()">';
+        }
+        if ($initials !== '') {
+            echo '<span aria-hidden="true">' . htmlspecialcharsbx($initials) . '</span>';
+        } else {
+            echo '<img class="belveb-avatar__mark" src="' . belvebTemplateImage('icon-user.svg') . '" alt="">';
+        }
+        echo '</span>';
+    }
+}
+
+if (!function_exists('belvebAvatarHex')) {
+    function belvebAvatarHex(string $value): string
+    {
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $value) === 1 ? $value : '';
+    }
+}

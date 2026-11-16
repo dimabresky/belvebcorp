@@ -7,65 +7,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var array $arResult */
 
 $initials = static function (string $name): string {
-    $parts = preg_split('/\s+/u', $name) ?: [];
-    $letters = '';
-    foreach (array_slice($parts, 0, 2) as $part) {
-        $letters .= mb_strtoupper(mb_substr($part, 0, 1));
-    }
+    $parts = preg_split('/\s+/u', trim($name)) ?: [];
 
-    return $letters;
-};
-
-$avatarColor = static function (string $name): string {
-    $hue = crc32(mb_strtolower($name)) % 360;
-    $saturation = 0.58;
-    $lightness = 0.46;
-    $hsl = static function (float $h, float $s, float $l): array {
-        $c = (1 - abs(2 * $l - 1)) * $s;
-        $x = $c * (1 - abs(fmod($h / 60, 2) - 1));
-        $m = $l - $c / 2;
-        $h = fmod($h, 360);
-        if ($h < 60) {
-            [$r, $g, $b] = [$c, $x, 0.0];
-        } elseif ($h < 120) {
-            [$r, $g, $b] = [$x, $c, 0.0];
-        } elseif ($h < 180) {
-            [$r, $g, $b] = [0.0, $c, $x];
-        } elseif ($h < 240) {
-            [$r, $g, $b] = [0.0, $x, $c];
-        } elseif ($h < 300) {
-            [$r, $g, $b] = [$x, 0.0, $c];
-        } else {
-            [$r, $g, $b] = [$c, 0.0, $x];
-        }
-
-        return [$r + $m, $g + $m, $b + $m];
-    };
-    $luminance = static function (array $rgb): float {
-        $channels = [];
-        foreach ($rgb as $channel) {
-            $channels[] = $channel <= 0.03928
-                ? $channel / 12.92
-                : (($channel + 0.055) / 1.055) ** 2.4;
-        }
-
-        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
-    };
-    $color = [0.16, 0.16, 0.16];
-    for ($step = 0; $step < 14; $step++) {
-        $color = $hsl((float) $hue, $saturation, $lightness);
-        if (1.05 / ($luminance($color) + 0.05) >= 4.5) {
-            break;
-        }
-        $lightness = max(0.16, $lightness - 0.03);
-    }
-
-    return sprintf(
-        'rgb(%d, %d, %d)',
-        (int) round($color[0] * 255),
-        (int) round($color[1] * 255),
-        (int) round($color[2] * 255)
-    );
+    return \Belveb\User\Avatar::initials((string) ($parts[0] ?? ''), (string) ($parts[1] ?? ''));
 };
 
 $title = \Belveb\Landing\Values::text($arResult['DATA']['title'] ?? '', 160);
@@ -83,13 +27,15 @@ foreach (\Belveb\Landing\Values::rows($arResult['DATA']['items'] ?? [], 12) as $
         continue;
     }
     $mark = $photo === '' ? $initials($name) : '';
+    $pair = $mark !== '' ? \Belveb\User\Avatar::colorForName($name) : ['bg' => '', 'text' => ''];
     $cards[] = [
         'TITLE' => $cardTitle,
         'CAPTION' => $caption,
         'NAME' => $name,
         'PHOTO' => $photo,
         'MARK' => $mark,
-        'COLOR' => $mark !== '' ? $avatarColor($name) : '',
+        'COLOR' => $pair['bg'],
+        'TEXT_COLOR' => $pair['text'],
         'POSITION' => $position,
         'PLACE' => $place,
         'TEXT' => $text,
@@ -126,7 +72,7 @@ if ($title === '' && $cards === []) {
                                                 </span>
                                             <?php } elseif ($card['MARK'] !== '') { ?>
                                                 <span class="belveb-team__avatar"
-                                                    style="background-color: <?= htmlspecialcharsbx($card['COLOR']) ?>"><?= htmlspecialcharsbx($card['MARK']) ?></span>
+                                                    style="background-color: <?= htmlspecialcharsbx($card['COLOR']) ?>;color: <?= htmlspecialcharsbx($card['TEXT_COLOR']) ?>"><?= htmlspecialcharsbx($card['MARK']) ?></span>
                                             <?php } ?>
                                             <div>
                                                 <?php if ($card['NAME'] !== '') { ?>

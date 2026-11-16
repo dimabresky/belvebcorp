@@ -34,8 +34,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             </div>
             <div class="relative z-[1] flex flex-col gap-4 py-4 pl-4 pr-16 sm:flex-row sm:items-center sm:gap-8 sm:py-[18px] sm:pl-8" :class="editing ? 'pt-16 sm:pt-[18px]' : ''">
                 <div class="relative w-fit shrink-0">
-                    <img v-if="avatarSrc" class="size-[110px] rounded-full border-2 border-white object-cover xl:size-[130px]" :src="avatarSrc" width="130" height="130" :alt="saved.name">
-                    <span v-else class="inline-flex size-[110px] rounded-full border-2 border-white bg-white/15 xl:size-[130px]" aria-hidden="true"></span>
+                    <belveb-avatar class="[--avatar-size:110px] xl:[--avatar-size:130px]" ring :view="profileAvatar"></belveb-avatar>
                     <button v-if="editing" type="button" class="icon-button absolute right-0 bottom-0 size-10 bg-white" :aria-label="msg('BELVEB_PROFILE_EDIT_PHOTO')" @click="openPhoto">
                         <img :src="assets.editDark" width="16" height="16" alt="">
                     </button>
@@ -155,8 +154,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     {{ msg('BELVEB_PROFILE_MANAGER') }}
                 </h2>
                 <div class="relative flex items-start gap-5" :class="editing ? 'rounded-[12px] border border-border bg-canvas p-3' : ''">
-                    <img v-if="saved.manager.photo" class="size-[60px] shrink-0 rounded-full object-cover" :src="saved.manager.photo" width="60" height="60" :alt="saved.manager.name">
-                    <span v-else class="inline-flex size-[60px] shrink-0 rounded-full bg-[#e7e7f0]" aria-hidden="true"></span>
+                    <belveb-avatar :view="saved.manager.avatar" :size="60"></belveb-avatar>
                     <div class="min-w-0">
                         <p v-if="saved.manager.name" class="text-[18px] font-bold leading-[22px] text-foreground">{{ saved.manager.name }}</p>
                         <p v-if="saved.manager.position" class="mt-[5px] text-[13px] leading-[15px] text-muted">{{ saved.manager.position }}</p>
@@ -374,8 +372,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 <div v-else-if="coverPreview.css" class="absolute inset-0" :style="{backgroundImage: coverPreview.css}"></div>
                 <div class="absolute inset-0" :style="{background: 'rgba(16,17,49,' + (coverModal.dim / 100) + ')'}"></div>
                 <div class="relative z-[1] flex h-full items-center gap-3 px-4">
-                    <img v-if="saved.photo" class="size-12 rounded-full border-2 border-white object-cover" :src="saved.photo" width="48" height="48" alt="">
-                    <span v-else class="inline-flex size-12 rounded-full border-2 border-white bg-white/15" aria-hidden="true"></span>
+                    <belveb-avatar ring :view="profileAvatar" :size="48"></belveb-avatar>
                     <span class="min-w-0">
                         <span class="block truncate text-[16px] font-medium leading-5 text-white">{{ saved.name }}</span>
                         <span v-if="saved.position" class="mt-1 block truncate text-[14px] leading-4 text-white/80">{{ saved.position }}</span>
@@ -630,6 +627,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             position: card.POSITION || '',
             tabel: card.TABEL || '',
             photo: card.PHOTO || '',
+            avatar: card.AVATAR || {},
             email: card.EMAIL || '',
             phone: card.PHONE || '',
             phoneHref: card.PHONE_HREF || '',
@@ -643,6 +641,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 name: manager.NAME || '',
                 position: manager.POSITION || '',
                 photo: manager.PHOTO || '',
+                avatar: manager.AVATAR || {},
                 email: manager.EMAIL || '',
                 phone: manager.PHONE || '',
                 phoneHref: manager.PHONE_HREF || '',
@@ -881,6 +880,12 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             },
             ownPicked: function () {
                 return this.coverModal.theme === 'custom';
+            },
+            profileAvatar: function () {
+                var view = Object.assign({}, this.saved.avatar || {});
+                view.photo = this.avatarSrc || '';
+
+                return view;
             },
             avatarSrc: function () {
                 if (!this.editing) {
