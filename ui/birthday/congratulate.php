@@ -42,8 +42,8 @@ include __DIR__ . '/../modal.php';
             :key="item.code"
             type="button"
             role="radio"
-            class="aspect-square rounded-[10px] border"
-            :class="item.code === sticker ? 'border-[#b9c3fa] bg-tint' : 'border-[#f3f3f8]'"
+            class="aspect-square cursor-pointer rounded-[10px] border bg-transparent hover:bg-tint"
+            :class="item.code === sticker ? 'border-[#95a3f5]' : 'border-border'"
             :aria-checked="item.code === sticker ? 'true' : 'false'"
             :aria-label="item.label"
             @click="sticker = item.code"
@@ -53,8 +53,8 @@ include __DIR__ . '/../modal.php';
         </button>
     </div>
     <div class="mt-8 flex items-center gap-4">
-        <button type="button" class="btn h-[60px] w-[208px] bg-border text-muted-strong" @click="$emit('close')">{{ text('BELVEB_BIRTHDAY_CANCEL') }}</button>
-        <button type="button" class="btn btn-primary h-[60px] flex-1" :disabled="sending || !message.trim()" @click="send">{{ sending ? text('BELVEB_BIRTHDAY_SENDING') : text('BELVEB_BIRTHDAY_SEND') }}</button>
+        <button type="button" class="btn h-[65px] w-[217px] cursor-pointer rounded-[10px] border border-muted-soft bg-border text-[20px] font-medium text-muted" @click="$emit('close')">{{ text('BELVEB_BIRTHDAY_CANCEL') }}</button>
+        <button type="button" class="btn btn-primary h-[65px] flex-1 cursor-pointer rounded-[10px] text-[20px] font-medium disabled:border disabled:border-muted-soft disabled:bg-border disabled:text-muted disabled:hover:border-muted-soft disabled:hover:bg-border disabled:hover:text-muted" :disabled="sending || !message.trim()" @click="send">{{ sending ? text('BELVEB_BIRTHDAY_SENDING') : text('BELVEB_BIRTHDAY_SEND') }}</button>
     </div>
     <p v-if="error" class="mt-3 text-[15px] text-toast-error" role="alert">{{ error }}</p>
 </ui-modal>

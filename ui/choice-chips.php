@@ -17,7 +17,7 @@ define('BELVEB_CHOICE_CHIPS_UI', true);
         :key="option.code"
         type="button"
         role="radio"
-        class="inline-flex h-[39px] items-center rounded-full border px-4 text-[15px]"
+        class="inline-flex h-[39px] cursor-pointer items-center rounded-full border px-4 text-[15px]"
         :class="option.code === modelValue ? 'border-[#abb7fc] bg-[#c3ccff] text-heading' : 'border-border text-muted-strong'"
         :aria-checked="option.code === modelValue ? 'true' : 'false'"
         @click="pick(option)"
