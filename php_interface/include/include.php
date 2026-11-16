@@ -18,6 +18,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\AssociationsCatalogSeeder' => '/local/php_interface/include/classes/AssociationsCatalogSeeder.php',
     'Belveb\AssociationsIblockInstaller' => '/local/php_interface/include/classes/AssociationsIblockInstaller.php',
     'Belveb\Birthday\BirthdayInstaller' => '/local/php_interface/include/classes/Birthday/BirthdayInstaller.php',
+    'Belveb\Birthday\Birthdays' => '/local/php_interface/include/classes/Birthday/Birthdays.php',
     'Belveb\Birthday\Calendar' => '/local/php_interface/include/classes/Birthday/Calendar.php',
     'Belveb\Birthday\CongratException' => '/local/php_interface/include/classes/Birthday/CongratException.php',
     'Belveb\Birthday\CongratTable' => '/local/php_interface/include/classes/Birthday/CongratTable.php',
