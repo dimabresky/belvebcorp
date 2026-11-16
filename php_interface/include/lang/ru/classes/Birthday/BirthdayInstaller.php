@@ -1,0 +1,11 @@
+<?php
+
+$MESS['BELVEB_BIRTHDAY_UF_FROM_USER'] = 'Кто поздравил';
+$MESS['BELVEB_BIRTHDAY_UF_TO_USER'] = 'Именинник';
+$MESS['BELVEB_BIRTHDAY_UF_CELEBRATED'] = 'Дата празднования';
+$MESS['BELVEB_BIRTHDAY_UF_MESSAGE'] = 'Текст';
+$MESS['BELVEB_BIRTHDAY_UF_STICKER'] = 'Стикер';
+$MESS['BELVEB_BIRTHDAY_UF_PRESET'] = 'Готовый вариант';
+$MESS['BELVEB_BIRTHDAY_UF_CREATED'] = 'Создано';
+$MESS['BELVEB_BIRTHDAY_UF_NOTIFY_STATUS'] = 'Статус уведомления';
+$MESS['BELVEB_BIRTHDAY_UF_NOTIFIED_AT'] = 'Уведомлено';

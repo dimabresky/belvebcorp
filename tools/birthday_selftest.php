@@ -26,7 +26,14 @@ define('DisableEventsCheck', true);
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
 use Belveb\Birthday\Calendar;
+use Belveb\Birthday\CongratException;
+use Belveb\Birthday\CongratTable;
+use Belveb\Birthday\Congratulations;
+use Bitrix\Main\Application;
+use Bitrix\Main\Event;
+use Bitrix\Main\EventManager;
 use Bitrix\Main\Type\Date;
+use Bitrix\Main\UserTable;
 
 $failed = false;
 
@@ -84,5 +91,144 @@ foreach ($forms as $count => $form) {
 $check('isToday on the day', Calendar::isToday($day('1991-11-16'), $day('2026-11-16')) === true);
 $check('isToday skips 29 February', Calendar::isToday($leapBirthday, $day('2027-02-28')) === false);
 $check('isToday leap day', Calendar::isToday($leapBirthday, $day('2028-02-29')) === true);
+
+$expect = static function (string $name, string $code, callable $call) use ($check): void {
+    try {
+        $call();
+        $check($name, false);
+    } catch (CongratException $exception) {
+        $check($name, $exception->error === $code);
+    }
+};
+
+if (!Congratulations::storageReady()) {
+    $check('storage is installed', false);
+    exit(1);
+}
+
+$staff = UserTable::getList([
+    'filter' => [
+        '=ACTIVE' => 'Y',
+        '@GROUPS.GROUP.STRING_ID' => ['employer', 'boss'],
+        [
+            'LOGIC' => 'OR',
+            '!=NAME' => '',
+            '!=LAST_NAME' => '',
+        ],
+    ],
+    'select' => ['ID', 'PERSONAL_BIRTHDAY'],
+    'limit' => 3,
+    'data_doubling' => false,
+])->fetchAll();
+$check('three employees for the storage check', count($staff) === 3);
+if (count($staff) !== 3) {
+    exit(1);
+}
+
+$author = (int) $staff[0]['ID'];
+$celebrant = (int) $staff[1]['ID'];
+$later = (int) $staff[2]['ID'];
+$original = [];
+foreach ($staff as $row) {
+    $original[(int) $row['ID']] = $row['PERSONAL_BIRTHDAY'] ?? null;
+}
+
+$before = (int) CongratTable::getCount();
+$createdIds = [];
+$connection = Application::getConnection();
+$connection->startTransaction();
+try {
+    $today = new Date();
+    $todayBirthday = new Date('1990-' . $today->format('m-d'), 'Y-m-d');
+    $laterBirthday = new Date('1990-' . Calendar::shift($today, 10)->format('m-d'), 'Y-m-d');
+    UserTable::update($celebrant, ['PERSONAL_BIRTHDAY' => $todayBirthday]);
+    UserTable::update($later, ['PERSONAL_BIRTHDAY' => $laterBirthday]);
+
+    $fired = 0;
+    $events = EventManager::getInstance();
+    $countKey = $events->addEventHandler('', Congratulations::EVENT, static function (Event $event) use (&$fired): void {
+        $fired++;
+    });
+
+    $expect('empty message', 'message', static function () use ($author, $celebrant): void {
+        Congratulations::congratulate($author, $celebrant, '   ', 'gift');
+    });
+    $expect('long message', 'message', static function () use ($author, $celebrant): void {
+        Congratulations::congratulate($author, $celebrant, str_repeat('а', 2501), 'gift');
+    });
+    $expect('unknown sticker', 'sticker', static function () use ($author, $celebrant): void {
+        Congratulations::congratulate($author, $celebrant, 'selftest', 'missing');
+    });
+    $expect('unknown preset', 'preset', static function () use ($author, $celebrant): void {
+        Congratulations::congratulate($author, $celebrant, 'selftest', 'gift', 'missing');
+    });
+    $expect('self', 'self', static function () use ($author): void {
+        Congratulations::congratulate($author, $author, 'selftest', 'gift');
+    });
+    $expect('window', 'window', static function () use ($author, $later): void {
+        Congratulations::congratulate($author, $later, 'selftest', 'gift');
+    });
+
+    $saved = Congratulations::congratulate($author, $celebrant, "selftest\n\n\nline", 'gift', 'birthday');
+    $createdIds[] = $saved['id'];
+    $check('saved once', $saved['id'] > 0 && $saved['celebrated'] === $today->format('Y-m-d') && $fired === 1);
+    $row = CongratTable::getList([
+        'filter' => ['=ID' => $saved['id']],
+        'select' => ['UF_MESSAGE', 'UF_NOTIFY_STATUS'],
+    ])->fetch();
+    $check(
+        'message collapsed and pending',
+        is_array($row) && ($row['UF_MESSAGE'] ?? '') === "selftest\n\nline" && ($row['UF_NOTIFY_STATUS'] ?? '') === 'pending'
+    );
+    $expect('already', 'already', static function () use ($author, $celebrant): void {
+        Congratulations::congratulate($author, $celebrant, 'selftest', 'gift');
+    });
+    $check('event fired once', $fired === 1);
+
+    CongratTable::delete($saved['id']);
+    $events->removeEventHandler('', Congratulations::EVENT, $countKey);
+    $events->addEventHandler('', Congratulations::EVENT, static function (Event $event): void {
+        throw new RuntimeException('handler failed');
+    });
+    $again = Congratulations::congratulate($author, $celebrant, 'selftest', 'cake');
+    $createdIds[] = $again['id'];
+    $check('handler error keeps the row', $again['id'] > 0);
+} catch (\Throwable $exception) {
+    $check('storage checks threw ' . $exception::class, false);
+} finally {
+    $connection->rollbackTransaction();
+}
+
+foreach ($original as $id => $birthday) {
+    $current = UserTable::getList([
+        'filter' => ['=ID' => $id],
+        'select' => ['PERSONAL_BIRTHDAY'],
+        'limit' => 1,
+    ])->fetch();
+    $now = is_array($current) ? ($current['PERSONAL_BIRTHDAY'] ?? null) : null;
+    $same = ($birthday instanceof Date && $now instanceof Date && $birthday->format('Y-m-d') === $now->format('Y-m-d'))
+        || ($birthday === null && $now === null);
+    if (!$same) {
+        UserTable::update($id, ['PERSONAL_BIRTHDAY' => $birthday instanceof Date ? $birthday : null]);
+    }
+}
+foreach ($createdIds as $id) {
+    $left = CongratTable::getList([
+        'filter' => ['=ID' => $id, '=UF_MESSAGE' => 'selftest'],
+        'select' => ['ID'],
+        'limit' => 1,
+    ])->fetch();
+    if (!is_array($left)) {
+        $left = CongratTable::getList([
+            'filter' => ['=ID' => $id, '=UF_MESSAGE' => "selftest\n\nline"],
+            'select' => ['ID'],
+            'limit' => 1,
+        ])->fetch();
+    }
+    if (is_array($left)) {
+        CongratTable::delete($id);
+    }
+}
+$check('table unchanged', (int) CongratTable::getCount() === $before);
 
 exit($failed ? 1 : 0);
