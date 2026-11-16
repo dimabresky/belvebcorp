@@ -13,6 +13,8 @@ use Bitrix\Main\Web\Json;
 Extension::load('ui.vue3');
 $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
 
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';
+
 $query = (string) ($arResult['QUERY'] ?? '');
 $order = (string) ($arResult['ORDER'] ?? 'asc');
 $rows = is_array($arResult['ROWS'] ?? null) ? $arResult['ROWS'] : [];
@@ -256,7 +258,6 @@ $openLabel = static function (string $name): string {
     </div>
 </vue-final-modal>
 </template>
-<?php include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php'; ?>
 <div id="employers-drawer"></div>
 <script>
 BX.ready(function () {
