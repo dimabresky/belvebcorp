@@ -242,7 +242,8 @@
 .belveb-home-news__count {
     display: flex;
     align-items: center;
-    height: 11px;
+    height: 14px;
+    font-size: 14px;
     line-height: 1;
 }
 
