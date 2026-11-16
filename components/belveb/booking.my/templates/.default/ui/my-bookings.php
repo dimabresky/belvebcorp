@@ -131,6 +131,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </li>
     </ul>
     <booking-pagination :page="page" :pages="pages" @change="(next) => page = next"></booking-pagination>
+    <booking-details-modal
+        v-if="modal && modal.mode === 'view' && viewRow"
+        :booking="viewRow"
+        :assets="payload.assets"
+        :can-edit="allowed(viewRow.id)"
+        @close="modal = null"
+        @edit="openEdit"
+        @cancel="cancel"
+        @cancel-series="(id) => cancel(id, 1)"
+    ></booking-details-modal>
     <booking-modal
         v-if="modalView"
         :mode="modalView.mode"
@@ -264,8 +274,15 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 ? [draft.room().code(), draft.draftDate.text(), draft.range().label()].join('|')
                 : '';
         },
+        viewRow: function () {
+            if (!this.modal || this.modal.mode !== 'view') {
+                return null;
+            }
+            var booking = this.find(this.modal.id);
+            return booking ? booking.view(this.model.user, this.model.clock) : null;
+        },
         modalView: function () {
-            if (!this.modal) {
+            if (!this.modal || !this.modal.draft) {
                 return null;
             }
             return {
@@ -448,10 +465,20 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
             });
         },
         details: function (id) {
+            if (!this.find(id)) {
+                return;
+            }
+            this.modal = {mode: 'view', id: id};
+        },
+        allowed: function (id) {
             var booking = this.find(id);
             var user = this.model.user;
+            return !!(booking && (user.canManage || booking.organizer().same(user)));
+        },
+        openEdit: function (id) {
+            var booking = this.find(id);
             var self = this;
-            if (!booking || !(user.canManage || booking.organizer().same(user))) {
+            if (!booking || !this.allowed(id)) {
                 BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_EDIT_DENIED'));
                 return;
             }
@@ -532,6 +559,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 ids.forEach(function (cancelId) {
                     self.hidden[cancelId] = true;
                 });
+                self.modal = null;
                 self.refreshLists();
                 BX.BelvebToast.show('success', BX.message('BELVEB_BOOKING_CANCELLED_TOAST'));
             }, function (response) {
