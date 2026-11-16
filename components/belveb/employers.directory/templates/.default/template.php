@@ -384,6 +384,9 @@ BX.ready(function () {
             },
             template: '#employers-drawer-root',
         });
+        Object.keys(bitrixVue.components).forEach(function (name) {
+            app.component(name, bitrixVue.getMutableComponent(name));
+        });
         if (!BX.BelvebModal) {
             return;
         }
