@@ -1,0 +1,220 @@
+.belveb-home-unions {
+    padding: 22px 18px 24px 35px;
+}
+
+.belveb-home-unions__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 20px;
+}
+
+.belveb-home-unions__heading {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 20px;
+}
+
+.belveb-home-unions__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    background-color: #e9ecff;
+}
+
+.belveb-home-unions__heading h2 {
+    min-width: 0;
+    margin: 0;
+    color: #0d0c54;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.belveb-home-unions__all {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 45px;
+    padding: 6px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 16px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.belveb-home-unions__all:hover {
+    border-color: #5b78fb;
+    color: #5b78fb;
+}
+
+.belveb-home-unions__empty {
+    margin: 16px 0 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 20px;
+}
+
+.belveb-home-unions__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px 17px;
+    margin-top: 13px;
+}
+
+.belveb-home-unions__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 85px;
+    padding: 12px;
+    border: 1px solid #f1f5f9;
+    border-radius: 12px;
+    background-color: #fff;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.belveb-home-unions__item:hover {
+    border-color: #5b78fb;
+}
+
+.belveb-home-unions__mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.belveb-home-unions__mark img {
+    max-width: 47px;
+    max-height: 47px;
+    object-fit: contain;
+}
+
+.belveb-home-unions__copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.belveb-home-unions__name {
+    overflow: hidden;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: .3s;
+}
+
+.belveb-home-unions__item:hover .belveb-home-unions__name {
+    color: #5b78fb;
+}
+
+.belveb-home-unions__text {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 16px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.belveb-home-unions__chevron {
+    flex-shrink: 0;
+    color: #cbd5e1;
+    transition: .3s;
+}
+
+.belveb-home-unions__item:hover .belveb-home-unions__chevron {
+    color: #5b78fb;
+}
+
+.belveb-home-unions__event {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 80px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #6177f3;
+}
+
+.belveb-home-unions__event-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.belveb-home-unions__event-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.belveb-home-unions__event-meta,
+.belveb-home-unions__event-date {
+    color: #e0e7ff;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.belveb-home-unions__event-title {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.belveb-home-unions__event-more {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #4f46e5;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+@media (min-width: 64rem) {
+    .belveb-home-unions__grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}

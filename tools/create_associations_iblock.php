@@ -38,4 +38,4 @@ fwrite(STDOUT, 'CODE=associations' . PHP_EOL);
 fwrite(STDOUT, 'ID=' . $result['id'] . PHP_EOL);
 fwrite(STDOUT, $seed['message'] . PHP_EOL);
 fwrite(STDOUT, 'CREATED=' . $seed['created'] . PHP_EOL);
-fwrite(STDOUT, 'SKIPPED=' . $seed['skipped'] . PHP_EOL);
+fwrite(STDOUT, 'UPDATED=' . $seed['updated'] . PHP_EOL);

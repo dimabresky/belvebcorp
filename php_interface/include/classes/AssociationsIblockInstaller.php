@@ -52,6 +52,12 @@ final class AssociationsIblockInstaller
         $this->ensureProperty($id, $this->stringProperty('CHAIR_PHONE', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_PHONE', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_PHONE_HINT', 700));
         $this->ensureProperty($id, $this->textProperty('JOIN_TEXT', 'BELVEB_ASSOCIATIONS_PROP_JOIN_TEXT', 'BELVEB_ASSOCIATIONS_PROP_JOIN_TEXT_HINT', 800));
         $this->ensureProperty($id, $this->stringProperty('APPLY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_EMAIL_HINT', 900));
+        $this->ensureProperty($id, $this->stringProperty('APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL_HINT', 950));
+        $this->ensureProperty($id, $this->fileProperty('DEPUTY_PHOTO', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHOTO', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHOTO_HINT', 'jpg,jpeg,png,webp', 1000));
+        $this->ensureProperty($id, $this->stringProperty('DEPUTY_NAME', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_NAME', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_NAME_HINT', 1100));
+        $this->ensureProperty($id, $this->stringProperty('DEPUTY_POSITION', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_POSITION', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_POSITION_HINT', 1200));
+        $this->ensureProperty($id, $this->stringProperty('DEPUTY_PHONE', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHONE', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHONE_HINT', 1300));
+        $this->ensureProperty($id, $this->stringProperty('DEPUTY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_EMAIL_HINT', 1400));
 
         return [
             'id' => $id,
@@ -174,6 +180,18 @@ final class AssociationsIblockInstaller
                 'DEFAULT_VALUE' => 'N',
             ],
             'PREVIEW_TEXT' => [
+                'IS_REQUIRED' => 'N',
+                'DEFAULT_VALUE' => '',
+            ],
+            'DETAIL_TEXT_TYPE' => [
+                'IS_REQUIRED' => 'N',
+                'DEFAULT_VALUE' => 'text',
+            ],
+            'DETAIL_TEXT_TYPE_ALLOW_CHANGE' => [
+                'IS_REQUIRED' => 'N',
+                'DEFAULT_VALUE' => 'N',
+            ],
+            'DETAIL_TEXT' => [
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => '',
             ],

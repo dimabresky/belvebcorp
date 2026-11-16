@@ -10,6 +10,7 @@ use Bitrix\Main\Loader;
 /** @global CMain $APPLICATION */
 
 $code = '';
+$elementName = '';
 $missing = false;
 $requested = $_REQUEST['ELEMENT_CODE'] ?? '';
 if (is_string($requested) && $requested !== '') {
@@ -30,14 +31,23 @@ if ($code !== '' && $iblockId > 0 && Loader::includeModule('iblock')) {
             '=CODE' => $code,
             '=ACTIVE' => 'Y',
         ],
-        'select' => ['ID'],
+        'select' => ['ID', 'NAME'],
         'limit' => 1,
     ])->fetch();
     if (!is_array($element)) {
         $missing = true;
     } else {
+        $elementName = trim((string) ($element['NAME'] ?? ''));
         $GLOBALS['belvebAssociationsFilter'] = ['=CODE' => $code];
     }
+}
+
+$APPLICATION->AddChainItem((string) GetMessage('BELVEB_ASSOCIATIONS_PARENT'), '/resources/');
+if ($code !== '' && $elementName !== '') {
+    $APPLICATION->AddChainItem((string) GetMessage('BELVEB_ASSOCIATIONS_BANNER_TITLE'), '/resources/obedineniya/');
+    $APPLICATION->AddChainItem($elementName);
+} else {
+    $APPLICATION->AddChainItem((string) GetMessage('BELVEB_ASSOCIATIONS_BANNER_TITLE'));
 }
 
 if ($missing) {
@@ -62,6 +72,9 @@ if ($missing) {
         ?>
     </div>
     <?php
+    if ($code !== '') {
+        $APPLICATION->SetTitle(GetMessage('BELVEB_ASSOCIATIONS_BANNER_TITLE'));
+    } else {
     $APPLICATION->IncludeComponent(
         'belveb:resource.banner',
         '',
@@ -76,6 +89,7 @@ if ($missing) {
         ],
         false
     );
+    }
 
     if ($missing) {
         echo '<p class="text-[15px] text-muted">' . GetMessage('BELVEB_ASSOCIATIONS_NOT_FOUND') . '</p>';
@@ -94,7 +108,7 @@ if ($missing) {
                 'SORT_BY2' => 'ID',
                 'SORT_ORDER2' => 'ASC',
                 'FILTER_NAME' => $code === '' ? '' : 'belvebAssociationsFilter',
-                'FIELD_CODE' => ['PREVIEW_TEXT', 'CODE'],
+                'FIELD_CODE' => ['PREVIEW_TEXT', 'DETAIL_TEXT', 'CODE'],
                 'PROPERTY_CODE' => [
                     'SHORT_NAME',
                     'BADGE_BG',
@@ -103,9 +117,16 @@ if ($missing) {
                     'CHAIR_NAME',
                     'CHAIR_POSITION',
                     'CHAIR_PHONE',
+                    'DEPUTY_PHOTO',
+                    'DEPUTY_NAME',
+                    'DEPUTY_POSITION',
+                    'DEPUTY_PHONE',
+                    'DEPUTY_EMAIL',
                     'JOIN_TEXT',
                     'APPLY_EMAIL',
+                    'APPLY_URL',
                 ],
+                'DETAIL' => $code !== '' ? 'Y' : 'N',
                 'CHECK_DATES' => 'N',
                 'DETAIL_URL' => '/resources/obedineniya/#ELEMENT_CODE#/',
                 'CACHE_TYPE' => 'A',
