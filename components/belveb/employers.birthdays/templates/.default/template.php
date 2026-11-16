@@ -53,12 +53,18 @@ $keys = [
     'BELVEB_BIRTHDAY_PRESETS_LABEL',
     'BELVEB_BIRTHDAY_STICKERS_LABEL',
     'BELVEB_BIRTHDAY_CANCEL',
+    'BELVEB_BIRTHDAY_DISCARD_TITLE',
+    'BELVEB_BIRTHDAY_DISCARD_TEXT',
+    'BELVEB_BIRTHDAY_DISCARD_BACK',
     'BELVEB_BIRTHDAY_SEND',
     'BELVEB_BIRTHDAY_SENDING',
     'BELVEB_BIRTHDAY_SENT',
     'BELVEB_BIRTHDAY_ERROR_INTERNAL',
 ];
-$messages = ['BELVEB_BIRTHDAY_CROSS' => SITE_TEMPLATE_PATH . '/images/icon-cross.svg'];
+$messages = [
+    'BELVEB_BIRTHDAY_CROSS' => SITE_TEMPLATE_PATH . '/images/icon-cross.svg',
+    'BELVEB_BIRTHDAY_CANCEL_ICON' => SITE_TEMPLATE_PATH . '/images/birthday/icon-cancel.svg',
+];
 foreach ($keys as $key) {
     $messages[$key] = (string) GetMessage($key);
 }
