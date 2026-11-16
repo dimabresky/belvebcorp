@@ -6,44 +6,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @global CMain $APPLICATION */
 
-$newsCategories = [
-    GetMessage('BELVEB_HOME_NEWS_ALL'),
-    GetMessage('BELVEB_HOME_SECURITY'),
-    GetMessage('BELVEB_HOME_MARKETING'),
-    GetMessage('BELVEB_HOME_FINANCE'),
-];
-
-$newsCards = [
-    [
-        'image' => 'news-security.png',
-        'tag' => GetMessage('BELVEB_HOME_SECURITY'),
-        'date' => GetMessage('BELVEB_HOME_NEWS_1_DATE'),
-        'title' => GetMessage('BELVEB_HOME_NEWS_1_TITLE'),
-        'author' => GetMessage('BELVEB_HOME_NEWS_1_AUTHOR'),
-        'avatar' => 'avatar-elena.png',
-        'likes' => '84',
-        'comments' => '4',
-        'views' => '127',
-    ],
-    [
-        'image' => 'news-marketing.png',
-        'tag' => GetMessage('BELVEB_HOME_MARKETING'),
-        'date' => GetMessage('BELVEB_HOME_NEWS_2_DATE'),
-        'title' => GetMessage('BELVEB_HOME_NEWS_2_TITLE'),
-        'author' => GetMessage('BELVEB_HOME_NEWS_2_AUTHOR'),
-        'avatar' => 'avatar-andrey.png',
-        'likes' => '84',
-        'comments' => '4',
-        'views' => '127',
-    ],
-];
-
-$popularNews = [
-    ['title' => GetMessage('BELVEB_HOME_POPULAR_1_TITLE'), 'date' => GetMessage('BELVEB_HOME_POPULAR_1_DATE')],
-    ['title' => GetMessage('BELVEB_HOME_POPULAR_2_TITLE'), 'date' => GetMessage('BELVEB_HOME_POPULAR_2_DATE')],
-    ['title' => GetMessage('BELVEB_HOME_POPULAR_2_TITLE'), 'date' => GetMessage('BELVEB_HOME_POPULAR_2_DATE')],
-];
-
 $departments = [
     ['icon' => 'icon-dept-hr.svg', 'width' => '32', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_DEPT_HR'), 'count' => GetMessage('BELVEB_HOME_DEPT_HR_COUNT')],
     ['icon' => 'icon-dept-it.svg', 'width' => '30', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_DEPT_IT'), 'count' => GetMessage('BELVEB_HOME_DEPT_IT_COUNT')],
@@ -172,56 +134,22 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     }
     ?>
 
-    <section class="card flex flex-col gap-[25px] px-[21px] pt-[27px] pb-[29px] xl:flex-row" aria-labelledby="news-title">
-        <div class="min-w-0 flex-1">
-            <div class="flex min-w-0 flex-wrap items-center gap-[50px]">
-                <h2 id="news-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_NEWS_TITLE') ?></h2>
-                <div class="flex min-w-0 flex-wrap items-center gap-[10px]">
-                    <?php foreach ($newsCategories as $index => $category) { ?>
-                        <a class="chip<?= $index === 0 ? ' chip-active h-[35px] min-h-[35px]' : ' min-h-0 px-0 py-0' ?>" href="#"><?= $category ?></a>
-                    <?php } ?>
-                </div>
-            </div>
-            <div class="mt-[18px] grid grid-cols-1 gap-[15px] md:grid-cols-2">
-                <?php foreach ($newsCards as $card) { ?>
-                    <article class="news-card">
-                        <img src="<?= belvebTemplateImage($card['image']) ?>" alt="">
-                        <span class="absolute top-[9px] right-3 z-[1] inline-flex h-[30px] items-center rounded-md bg-white px-4 text-[15px] leading-5 tracking-[-0.8px] text-[var(--color-accent)]"><?= $card['tag'] ?></span>
-                        <div class="news-card-body">
-                            <p class="text-[20px] font-medium leading-5 tracking-[-0.8px] text-white/60"><?= $card['date'] ?></p>
-                            <h4 class="mt-[5px] text-[25px] font-bold leading-[22px] tracking-[-0.8px]"><?= $card['title'] ?></h4>
-                            <div class="mt-[15px] flex items-center justify-between gap-3">
-                                <p class="flex items-center gap-[10px] text-[20px] font-medium leading-5 tracking-[-0.8px]">
-                                    <img class="size-[25px] rounded-full object-cover" src="<?= belvebTemplateImage($card['avatar']) ?>" width="25" height="25" alt="">
-                                    <?= $card['author'] ?>
-                                </p>
-                                <p class="flex items-center gap-[3px] text-[15px] font-medium leading-5 tracking-[-0.8px] text-[var(--color-border)]">
-                                    <img src="<?= belvebTemplateImage('icon-like.svg') ?>" width="15" height="15" alt="">
-                                    <?= htmlspecialcharsbx($card['likes']) ?>
-                                    <img src="<?= belvebTemplateImage('icon-comment.svg') ?>" width="15" height="15" alt="">
-                                    <?= htmlspecialcharsbx($card['comments']) ?>
-                                    <img src="<?= belvebTemplateImage('icon-eye.svg') ?>" width="15" height="15" alt="">
-                                    <?= htmlspecialcharsbx($card['views']) ?>
-                                </p>
-                            </div>
-                        </div>
-                    </article>
-                <?php } ?>
-            </div>
-        </div>
-        <div class="flex w-full shrink-0 flex-col border-t border-[var(--color-border-soft)] pt-5 xl:w-[285px] xl:border-t-0 xl:border-l xl:pt-0 xl:pl-[25px]">
-            <h3 class="text-[30px] font-bold leading-[32px] tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HOME_NEWS_POPULAR') ?></h3>
-            <div class="mt-[15px] flex flex-col gap-[15px]">
-                <?php foreach ($popularNews as $item) { ?>
-                    <a href="#">
-                        <p class="text-[20px] font-medium leading-[21px] tracking-[-0.8px] text-[var(--color-heading)]"><?= $item['title'] ?></p>
-                        <p class="mt-[5px] text-[15px] font-medium leading-5 tracking-[-0.8px] text-[var(--color-muted)]"><?= $item['date'] ?></p>
-                    </a>
-                <?php } ?>
-            </div>
-            <a class="<?= $outlineButton ?> mt-4 w-[222px] text-[var(--color-foreground)]!" href="#"><?= GetMessage('BELVEB_HOME_NEWS_ALL') ?></a>
-        </div>
-    </section>
+    <?php
+    $APPLICATION->IncludeComponent(
+	"belveb:news.home", 
+	".default", 
+	[
+		"SECTION_1" => "11",
+		"SECTION_1_SORT" => "100",
+		"SECTION_2" => "9",
+		"SECTION_2_SORT" => "200",
+		"SECTION_3" => "7",
+		"SECTION_3_SORT" => "300",
+		"COMPONENT_TEMPLATE" => ".default"
+	],
+	false
+);
+    ?>
 
     <section class="card pt-[26px] pr-[41px] pb-[22px] pl-7" aria-labelledby="departments-title">
         <div class="flex min-w-0 flex-wrap items-center gap-5 xl:flex-nowrap xl:gap-[95px]">
