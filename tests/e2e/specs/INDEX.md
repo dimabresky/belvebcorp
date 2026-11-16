@@ -44,6 +44,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `absences` | 11-absences.md | Отсутствия в профиле (read-only UI) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `ui/booking/**/*`, `php_interface/include/classes/Booking/BookingService.php` |
 | `profile-edit` | 12-profile-edit.md | Редактирование профиля (запись + restore) | `components/belveb/profile.header/**/*` |
 | `absences-crud` | 13-absences-crud.md | CRUD больничного в профиле (запись + restore) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/lang/ru/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `tools/create_absence_hlblock.php` |
+| `profile-cover` | 14-profile-cover.md | Обложка профиля (запись + restore) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/Profile/**/*`, `php_interface/include/classes/ProfileCoverInstaller.php`, `php_interface/include/lang/ru/classes/ProfileCoverInstaller.php`, `php_interface/include/events.php`, `tools/create_profile_cover.php` |
 
 ## Формат YAML frontmatter
 
