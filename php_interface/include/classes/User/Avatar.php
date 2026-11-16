@@ -2,6 +2,9 @@
 
 namespace Belveb\User;
 
+use Belveb\Birthday\Calendar;
+use Bitrix\Main\Type\Date;
+
 /**
  * Initials and a stable palette color for one user.
  * The stored value is a palette code. Pages never print a color that is not in PALETTE.
@@ -26,6 +29,7 @@ final class Avatar
         'LOGIN',
         'EMAIL',
         'PERSONAL_PHOTO',
+        'PERSONAL_BIRTHDAY',
         'UF_AVATAR_COLOR',
     ];
 
@@ -99,7 +103,7 @@ final class Avatar
 
     /**
      * @param array<string, mixed> $user
-     * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string}
+     * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}
      */
     public static function view(array $user, int $size): array
     {
@@ -110,11 +114,12 @@ final class Avatar
 
     /**
      * @param list<array<string, mixed>> $users
-     * @return list<array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string}>
+     * @return list<array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}>
      */
     public static function viewMany(array $users, int $size): array
     {
         $ready = self::storageReady();
+        $today = new Date();
         $writes = 0;
         $views = [];
         foreach ($users as $user) {
@@ -131,7 +136,7 @@ final class Avatar
             } else {
                 $code = self::stableCode($id > 0 ? $id : (string) ($user['NAME'] ?? '') . (string) ($user['LAST_NAME'] ?? ''));
             }
-            $views[] = self::pack($user, $code, $size);
+            $views[] = self::pack($user, $code, $size, $today);
         }
 
         return $views;
@@ -140,7 +145,7 @@ final class Avatar
     /**
      * Circle for a participant who has no user row. Nothing is stored.
      *
-     * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string}
+     * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}
      */
     public static function unnamed(int $id, string $name, int $size): array
     {
@@ -175,9 +180,9 @@ final class Avatar
 
     /**
      * @param array<string, mixed> $user
-     * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string}
+     * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}
      */
-    private static function pack(array $user, string $code, int $size): array
+    private static function pack(array $user, string $code, int $size, ?Date $today = null): array
     {
         $pair = self::PALETTE[$code];
         $last = trim((string) ($user['LAST_NAME'] ?? ''));
@@ -189,6 +194,8 @@ final class Avatar
             $alt = trim((string) ($user['LOGIN'] ?? ''));
         }
 
+        $personal = $user['PERSONAL_BIRTHDAY'] ?? null;
+
         return [
             'id' => (int) ($user['ID'] ?? 0),
             'photo' => self::photo((int) ($user['PERSONAL_PHOTO'] ?? 0), $size),
@@ -197,6 +204,7 @@ final class Avatar
             'bg' => $pair['bg'],
             'text' => $pair['text'],
             'alt' => $alt,
+            'birthday' => $personal instanceof Date && Calendar::isToday($personal, $today ?? new Date()),
         ];
     }
 

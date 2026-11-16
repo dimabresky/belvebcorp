@@ -67,6 +67,8 @@
   --color-search: #efefef;
   --color-placeholder: #c0c0c0;
   --color-success: #74d184;
+  --color-success-soft: #d5f6e4;
+  --color-success-ink: #46be87;
   --color-success-border: #a2eac3;
   --color-toast-success: #059669;
   --color-toast-error: #f43f5e;
@@ -244,6 +246,37 @@
     height: 30px;
     padding-inline: 16px;
     border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  .btn-primary-sm:disabled,
+  .btn-primary-sm:disabled:hover,
+  .btn-primary-sm:disabled:focus-visible {
+    background-color: color-mix(in srgb, var(--color-primary) 45%, white);
+    color: var(--color-surface);
+  }
+
+  .pill,
+  .pill-active {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding-inline: 18px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .pill {
+    background-color: var(--color-tint);
+    color: var(--color-heading);
+  }
+
+  .pill-active {
     background-color: var(--color-primary);
     color: var(--color-surface);
   }
@@ -565,6 +598,59 @@
 
   .belveb-avatar--ring {
     border: 2px solid #fff;
+  }
+
+  .belveb-avatar-frame {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    --frame-gap: max(3px, calc(var(--avatar-size) * 0.075));
+    --frame-line: 2px;
+  }
+
+  .belveb-avatar-frame--birthday {
+    padding: calc(var(--frame-gap) + var(--frame-line));
+    border-radius: 9999px;
+  }
+
+  .belveb-avatar-frame--birthday::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--frame-line);
+    background: linear-gradient(135deg, var(--color-primary), #9fadfc);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .belveb-avatar-frame__decor {
+    position: absolute;
+    width: calc(var(--avatar-size) * 0.42);
+    height: auto;
+    pointer-events: none;
+  }
+
+  .belveb-avatar-frame__decor--tr {
+    top: -8%;
+    right: -10%;
+  }
+
+  .belveb-avatar-frame__decor--bl {
+    bottom: -6%;
+    left: -10%;
+  }
+
+  .ui-status-chip__party {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask: url("images/icon-party.svg") center / contain no-repeat;
+    mask: url("images/icon-party.svg") center / contain no-repeat;
   }
 
   .badge {

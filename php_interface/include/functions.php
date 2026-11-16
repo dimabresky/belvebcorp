@@ -109,6 +109,35 @@ if (!function_exists('belvebAvatar')) {
     }
 }
 
+if (!function_exists('belvebAvatarFrame')) {
+    /**
+     * Avatar with an optional birthday ring. Decorations sit outside the photo.
+     *
+     * @param array<string, mixed> $view
+     */
+    function belvebAvatarFrame(array $view, int $size, string $kind = '', string $class = ''): void
+    {
+        $size = max(1, $size);
+        if ($kind === 'auto') {
+            $kind = !empty($view['birthday']) ? 'birthday' : '';
+        }
+        $classes = 'belveb-avatar-frame';
+        if ($kind === 'birthday') {
+            $classes .= ' belveb-avatar-frame--birthday';
+        }
+        if ($class !== '') {
+            $classes .= ' ' . $class;
+        }
+        echo '<span class="' . htmlspecialcharsbx($classes) . '" style="' . htmlspecialcharsbx('--avatar-size:' . $size . 'px') . '" data-avatar-frame="' . htmlspecialcharsbx($kind) . '">';
+        belvebAvatar($view, $size);
+        if ($kind === 'birthday' && $size >= 48) {
+            echo '<img class="belveb-avatar-frame__decor belveb-avatar-frame__decor--tr" src="' . belvebTemplateImage('birthday/decor-gift.webp') . '" alt="" aria-hidden="true">';
+            echo '<img class="belveb-avatar-frame__decor belveb-avatar-frame__decor--bl" src="' . belvebTemplateImage('birthday/decor-cake.webp') . '" alt="" aria-hidden="true">';
+        }
+        echo '</span>';
+    }
+}
+
 if (!function_exists('belvebAvatarHex')) {
     function belvebAvatarHex(string $value): string
     {

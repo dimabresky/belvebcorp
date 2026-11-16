@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\People\Employees;
 use Belveb\User\Avatar;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
@@ -99,15 +100,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
      */
     private function filter(string $query): ?array
     {
-        $filter = [
-            '=ACTIVE' => 'Y',
-            '@GROUPS.GROUP.STRING_ID' => ['employer', 'boss'],
-            [
-                'LOGIC' => 'OR',
-                '!=NAME' => '',
-                '!=LAST_NAME' => '',
-            ],
-        ];
+        $filter = Employees::baseFilter();
         if ($query === '') {
             return $filter;
         }

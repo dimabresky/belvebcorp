@@ -13,7 +13,7 @@ use Bitrix\Main\Web\Json;
 Extension::load('ui.vue3');
 $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
 
-include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar-frame.php';
 
 $query = (string) ($arResult['QUERY'] ?? '');
 $order = (string) ($arResult['ORDER'] ?? 'asc');
@@ -174,7 +174,7 @@ $openLabel = static function (string $name): string {
             <img src="<?= belvebTemplateImage('booking/icon-close.svg') ?>" width="16" height="16" alt="">
         </button>
         <div class="flex items-center gap-6 pr-16">
-            <belveb-avatar :view="person.avatar" :size="115"></belveb-avatar>
+            <belveb-avatar-frame :view="person.avatar" :size="115" kind="auto"></belveb-avatar-frame>
             <div class="min-w-0">
                 <p class="text-[25px] font-bold leading-7 text-foreground">{{ person.name }}</p>
                 <p v-if="person.position" class="mt-2.5 text-[20px] leading-[18px] text-muted">{{ person.position }}</p>
