@@ -264,6 +264,22 @@ $asset->addString('<script>BX.namespace(\'Booking\');</script>', true);
 
 Логика без разметки — файлы `local/templates/belvebcorp/js/booking`. Это не Vue-компонент. PHP-логика — `Belveb\Booking` в `php_interface`.
 
+## Общие UI-компоненты
+
+Общий кусок интерфейса — пара «PHP-partial + Vue» с одной и той же разметкой, если вывод нужен и с сервера. Компонент сам данные не грузит: всё приходит props. Каждое новое Vue-приложение копирует `mutableComponent` в `app.component` после `createApp`.
+
+| Слой | Где |
+|------|-----|
+| Загрузчик | `local/ui/<имя>.php`, защита `if (defined('BELVEB_<ИМЯ>_UI')) return;` |
+| Vue | `<template id>` и `BX.Vue3.BitrixVue.mutableComponent` в том же файле, крупный JS — `templates/belvebcorp/js/ui/` |
+| PHP-вывод | хелпер в `php_interface/include/functions.php`, если нужен серверный рендер |
+| Стили | `@layer components` в `templates/belvebcorp/src/app.css`, класс `.belveb-<имя>` |
+| Фразы | `lang/ru` по пути partial или props из компонента |
+
+Тег `belveb-*` — доменный элемент, `ui-*` — общий контрол.
+
+Сейчас так устроены: `belveb-avatar`, `belveb-avatar-frame`, `belveb-person-card`, `ui-segmented`, `ui-choice-chips`, `ui-status-chip`, `ui-textarea`, `ui-modal`.
+
 ## Модальные окна и тосты
 
 Оба слоя — готовые библиотеки, собранные в IIFE рядом с шаблоном сайта. Своего Vue в сборке нет: esbuild подменяет импорт `vue` на [`js/modal/vue-shim.js`](templates/belvebcorp/js/modal/vue-shim.js), а шим в момент выполнения читает `BX.Vue3`. Поэтому бандл грузится после `ui.vue3`. Зависимости и команды сборки — в [`templates/belvebcorp/package.json`](templates/belvebcorp/package.json). `node_modules` в git не входит, собранные `js` и `css` коммитятся.
