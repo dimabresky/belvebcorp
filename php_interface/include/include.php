@@ -17,6 +17,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\AjaxAccessEvents' => '/local/php_interface/include/classes/AjaxAccessEvents.php',
     'Belveb\AssociationsCatalogSeeder' => '/local/php_interface/include/classes/AssociationsCatalogSeeder.php',
     'Belveb\AssociationsIblockInstaller' => '/local/php_interface/include/classes/AssociationsIblockInstaller.php',
+    'Belveb\Birthday\Calendar' => '/local/php_interface/include/classes/Birthday/Calendar.php',
     'Belveb\Booking\AmenityTable' => '/local/php_interface/include/classes/Booking/AmenityTable.php',
     'Belveb\Booking\BookingService' => '/local/php_interface/include/classes/Booking/BookingService.php',
     'Belveb\Booking\ReportXlsx' => '/local/php_interface/include/classes/Booking/ReportXlsx.php',
