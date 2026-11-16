@@ -17,12 +17,13 @@ include __DIR__ . '/../modal.php';
 ?>
 <template id="birthday-congratulate">
 <ui-modal panel-class="relative max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface" labelled-by="birthday-congratulate-title" initial-focus="#birthday-congratulate-text" @close="$emit('close')">
+    <button type="button" class="absolute top-8 right-8 z-20 flex size-11 items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_BIRTHDAY_MODAL_CLOSE')" @click="$emit('close')">
+        <img :src="cross" width="16" height="16" alt="">
+    </button>
     <div class="max-h-[calc(100vh-32px)] overflow-y-auto p-8" :inert="confirming ? true : undefined">
     <div class="flex items-start justify-between gap-4">
         <h2 id="birthday-congratulate-title" class="text-[30px] font-bold text-heading">{{ text('BELVEB_BIRTHDAY_MODAL_TITLE') }}</h2>
-        <button type="button" class="flex size-11 items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_BIRTHDAY_MODAL_CLOSE')" @click="$emit('close')">
-            <img :src="cross" width="16" height="16" alt="">
-        </button>
+        <span class="size-11 shrink-0" aria-hidden="true"></span>
     </div>
     <div class="mt-6 flex items-center gap-5 rounded-[16px] bg-tint p-4">
         <belveb-avatar-frame :view="person.avatar || {}" :size="80" kind="birthday"></belveb-avatar-frame>
