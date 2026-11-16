@@ -15,13 +15,6 @@ $logoutUrl = htmlspecialcharsbx($APPLICATION->GetCurPageParam(
     ['logout', 'sessid']
 ));
 
-$resources = [
-    GetMessage('BELVEB_HEADER_RESOURCE_1'),
-    GetMessage('BELVEB_HEADER_RESOURCE_2'),
-    GetMessage('BELVEB_HEADER_RESOURCE_3'),
-    GetMessage('BELVEB_HEADER_RESOURCE_4'),
-];
-
 $actions = [
     [
         'icon' => 'icon-office.svg',
@@ -194,34 +187,7 @@ $dishes = [
 <div class="page-shell">
     <aside class="page-sidebar" aria-label="<?= GetMessage('BELVEB_HEADER_WIDGETS_LABEL') ?>">
         <div class="page-sidebar-scale">
-        <section class="page-sidebar-view sidebar-block card flex flex-col gap-8 pt-5 pr-[27px] pb-[18px] pl-[21px]">
-            <h2 class="text-heading">
-                <button type="button" class="sidebar-block-toggle" aria-expanded="false" aria-controls="sidebar-resources">
-                    <span><?= GetMessage('BELVEB_HEADER_POPULAR_RESOURCES') ?></span>
-                    <img class="sidebar-block-chevron" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
-                </button>
-            </h2>
-            <div id="sidebar-resources" class="sidebar-block-panel gap-8">
-            <div class="flex flex-col gap-[13px]">
-                <ul class="flex flex-col gap-5">
-                    <?php foreach ($resources as $resourceName) { ?>
-                        <li>
-                            <a class="flex min-w-0 items-center gap-[15px]" href="#">
-                                <span class="icon-tile">
-                                    <img src="<?= belvebTemplateImage('icon-link.svg') ?>" width="21.5018" height="21.501" alt="">
-                                </span>
-                                <span class="min-w-0 text-[15px] font-medium leading-7 tracking-[-0.8px] text-[var(--color-heading)]"><?= $resourceName ?></span>
-                            </a>
-                        </li>
-                    <?php } ?>
-                </ul>
-            </div>
-            <div class="flex flex-col gap-[7px]">
-                <a class="btn h-10 w-full rounded-md border border-accent/60 text-[15px] font-medium tracking-[-0.8px] text-[var(--color-heading)]" href="#"><?= GetMessage('BELVEB_HEADER_ADD_RESOURCE') ?></a>
-                <a class="btn h-10 w-full rounded-md border border-accent/60 bg-accent text-[15px] font-medium tracking-[-0.8px] text-white" href="/resources/"><?= GetMessage('BELVEB_HEADER_ALL_RESOURCES') ?></a>
-            </div>
-            </div>
-        </section>
+        <?php $APPLICATION->IncludeComponent('belveb:resources.sidebar', '', [], false); ?>
         <section class="page-sidebar-view sidebar-block card px-[21px] pt-6 pb-[45px]">
             <h2 class="text-heading">
                 <button type="button" class="sidebar-block-toggle" aria-expanded="false" aria-controls="sidebar-actions">

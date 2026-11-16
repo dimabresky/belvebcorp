@@ -21,6 +21,8 @@ $externalWhite = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon
 $closeIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-close.svg');
 $openIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-open.svg');
 $visible = 0;
+$picker = ($arParams['PICKER'] ?? '') === 'Y';
+$idPrefix = $picker ? 'resource-picker-' : 'resource-';
 
 foreach ($sections as $section) {
     $visible += count($section['ITEMS']);
@@ -39,6 +41,7 @@ foreach ($sections as $section) {
     data-star-off="<?= $starIcon ?>"
     data-star-on="<?= $starActive ?>"
 >
+    <?php if (!$picker) { ?>
     <div class="mb-[35px]">
         <h1 class="text-[35px] font-bold leading-[22.5px] text-foreground"><?= GetMessage('BELVEB_RESOURCES_PAGE_TITLE') ?></h1>
         <?php
@@ -69,7 +72,9 @@ foreach ($sections as $section) {
         </button>
     </form>
     <p class="mb-4 hidden text-[15px] text-muted" data-resource-search-error><?= GetMessage('BELVEB_RESOURCES_SEARCH_ERROR') ?></p>
+    <?php } ?>
     <p class="mb-4 hidden text-[15px] text-muted" data-resource-favorite-error></p>
+    <?php if (!$picker) { ?>
     <div class="mb-[45px] flex max-w-[800px] flex-wrap gap-x-3 gap-y-[15px]" data-resource-tabs>
         <button class="inline-flex h-10 cursor-pointer items-center gap-[5px] rounded-[15px] bg-primary px-[13px] text-[15px] leading-[15px] font-medium text-white" type="button" data-section="0" aria-pressed="true">
             <span><?= GetMessage('BELVEB_RESOURCES_ALL') ?></span>
@@ -82,18 +87,19 @@ foreach ($sections as $section) {
             </button>
         <?php } ?>
     </div>
+    <?php } ?>
     <p class="<?= $visible === 0 ? '' : 'hidden' ?> text-[15px] text-muted" data-resource-empty><?= GetMessage('BELVEB_RESOURCES_EMPTY') ?></p>
     <?php foreach ($sections as $section) {
         if ($section['ITEMS'] === []) {
             continue;
         }
         ?>
-        <section class="mb-6 flex flex-col gap-3" data-section-id="<?= (int) $section['ID'] ?>" aria-labelledby="resource-section-<?= (int) $section['ID'] ?>">
+        <section class="mb-6 flex flex-col gap-3" data-section-id="<?= (int) $section['ID'] ?>" aria-labelledby="<?= $idPrefix ?>section-<?= (int) $section['ID'] ?>">
             <div class="flex items-center gap-2">
                 <?php if ($section['PICTURE'] !== '') { ?>
                     <img class="size-[25px] object-contain" src="<?= htmlspecialcharsbx($section['PICTURE']) ?>" width="25" height="25" alt="">
                 <?php } ?>
-                <h2 id="resource-section-<?= (int) $section['ID'] ?>" class="text-[20px] font-medium leading-6 tracking-[-0.4px] text-heading"><?= htmlspecialcharsbx($section['NAME']) ?></h2>
+                <h2 id="<?= $idPrefix ?>section-<?= (int) $section['ID'] ?>" class="text-[20px] font-medium leading-6 tracking-[-0.4px] text-heading"><?= htmlspecialcharsbx($section['NAME']) ?></h2>
                 <span class="text-[16px] leading-6 text-muted" data-section-count><?= (int) $section['COUNT'] ?></span>
             </div>
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -142,16 +148,13 @@ foreach ($sections as $section) {
                     $marker = trim((string) ($item['PROPERTIES']['MARKER']['VALUE'] ?? ''));
                     $short = trim((string) ($item['PREVIEW_TEXT'] ?? ''));
                     $externalAttr = $portal ? '' : ' data-resource-external';
-                    $cardAttr = '';
-                    if (!$portal) {
-                        $cardAttr = ' data-name="' . htmlspecialcharsbx((string) $item['NAME']) . '"'
-                            . ' data-short="' . htmlspecialcharsbx($short) . '"'
-                            . ' data-bg="' . htmlspecialcharsbx($section['BG']) . '"'
-                            . ' data-text="' . htmlspecialcharsbx($section['TEXT']) . '"'
-                            . ' data-href="' . htmlspecialcharsbx($href) . '"';
-                    }
+                    $cardAttr = ' data-name="' . htmlspecialcharsbx((string) $item['NAME']) . '"'
+                        . ' data-short="' . htmlspecialcharsbx($short) . '"'
+                        . ' data-bg="' . htmlspecialcharsbx($section['BG']) . '"'
+                        . ' data-text="' . htmlspecialcharsbx($section['TEXT']) . '"'
+                        . ' data-href="' . htmlspecialcharsbx($href) . '"';
                     ?>
-                    <article class="flex min-h-[165px] flex-col rounded-[12px] border border-border bg-white p-4" id="<?= $this->GetEditAreaId($item['ID']) ?>" data-element-id="<?= (int) $item['ID'] ?>"<?= $cardAttr ?>>
+                    <article class="flex <?= $picker ? '' : 'min-h-[165px] ' ?>flex-col rounded-[12px] border border-border bg-white p-4" id="<?= $this->GetEditAreaId($item['ID']) ?>" data-element-id="<?= (int) $item['ID'] ?>"<?= $cardAttr ?>>
                         <div class="mb-3 flex h-[40px] items-start justify-between">
                             <span
                                 class="flex size-10 shrink-0 items-center justify-center rounded-[8px] text-[12px] leading-4 font-bold"
@@ -161,6 +164,14 @@ foreach ($sections as $section) {
                                 <img src="<?= $starIcon ?>" width="18" height="18" alt="">
                             </button>
                         </div>
+                        <?php if ($picker) { ?>
+                            <p class="text-[15px] leading-[1.4] font-medium text-foreground">
+                                <?= htmlspecialcharsbx((string) $item['NAME']) ?>
+                                <?php if ($marker !== '') { ?>
+                                    <span class="ml-1 inline-flex h-5 items-center rounded bg-[#10B981] px-1.5 text-[11px] leading-4 font-bold text-white"><?= htmlspecialcharsbx($marker) ?></span>
+                                <?php } ?>
+                            </p>
+                        <?php } else { ?>
                         <a class="mb-1 text-[15px] leading-[18px] font-medium text-foreground" href="<?= htmlspecialcharsbx($href) ?>"<?= $externalAttr ?><?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                             <?= htmlspecialcharsbx((string) $item['NAME']) ?>
                             <?php if ($marker !== '') { ?>
@@ -176,18 +187,20 @@ foreach ($sections as $section) {
                                 <img src="<?= $openIcon ?>" width="16" height="16" alt="">
                             </a>
                         </div>
+                        <?php } ?>
                     </article>
                 <?php } ?>
             </div>
         </section>
     <?php } ?>
+    <?php if (!$picker) { ?>
     <div class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4" data-resource-popup>
-        <div class="relative w-full max-w-[512px] rounded-[16px] bg-white p-6 shadow-[0_20px_12.5px_rgba(0,0,0,0.1),0_8px_5px_rgba(0,0,0,0.1)]" role="dialog" aria-modal="true" aria-labelledby="resource-popup-title">
+        <div class="relative w-full max-w-[512px] rounded-[16px] bg-white p-6 shadow-[0_20px_12.5px_rgba(0,0,0,0.1),0_8px_5px_rgba(0,0,0,0.1)]" role="dialog" aria-modal="true" aria-labelledby="<?= $idPrefix ?>popup-title">
             <button class="absolute top-4 right-4 cursor-pointer" type="button" data-resource-popup-close aria-label="<?= GetMessage('BELVEB_RESOURCES_POPUP_CLOSE') ?>">
                 <img src="<?= $closeIcon ?>" width="20" height="20" alt="">
             </button>
             <div class="flex size-12 items-center justify-center rounded-[12px] text-[14px] leading-5 font-bold" data-resource-popup-badge></div>
-            <h3 id="resource-popup-title" class="mt-4 pr-6 text-[20px] font-medium leading-[23px] text-heading" data-resource-popup-title></h3>
+            <h3 id="<?= $idPrefix ?>popup-title" class="mt-4 pr-6 text-[20px] font-medium leading-[23px] text-heading" data-resource-popup-title></h3>
             <div class="mt-4 flex items-start gap-3 rounded-[12px] bg-[#f3f5ff] p-3">
                 <img src="<?= $noticeIcon ?>" width="18" height="18" alt="">
                 <p class="text-[15px] leading-[18px] text-foreground"><?= GetMessage('BELVEB_RESOURCES_POPUP_NOTICE') ?></p>
@@ -205,4 +218,5 @@ foreach ($sections as $section) {
             <p class="mt-3 hidden text-[15px] leading-[18px] text-muted" data-resource-popup-error></p>
         </div>
     </div>
+    <?php } ?>
 </div>
