@@ -21,6 +21,7 @@ if (is_array($phrases) && $phrases !== []) {
     echo '<script>BX.message(' . Json::encode($phrases) . ')</script>';
 }
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/shared.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/details.php';
 include __DIR__ . '/ui/my-bookings.php';
 ?>
 <template id="booking-my-root">
