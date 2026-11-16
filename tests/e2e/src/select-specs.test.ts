@@ -41,12 +41,12 @@ const tests: TestCase[] = [
   {
     name: 'profile.header triggers profile, absences and instruction specs',
     files: ['components/belveb/profile.header/class.php'],
-    expectedIds: ['absences', 'absences-crud', 'job-instruction', 'profile-edit']
+    expectedIds: ['absences', 'absences-crud', 'job-instruction', 'profile-cover', 'profile-edit']
   },
   {
     name: 'profile.header card UI triggers profile-edit among profile specs',
     files: ['components/belveb/profile.header/templates/.default/ui/card.php'],
-    expectedIds: ['absences', 'absences-crud', 'job-instruction', 'profile-edit']
+    expectedIds: ['absences', 'absences-crud', 'job-instruction', 'profile-cover', 'profile-edit']
   },
   {
     name: 'AbsenceService triggers absences read-only and CRUD specs',

@@ -19,11 +19,9 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
 
     <section class="overflow-hidden rounded-[16px] border border-[#e7e7f0] bg-white" aria-labelledby="profile-name">
         <div class="relative min-h-[170px] bg-[#333740] text-white">
-            <img v-if="shownCover === 'art'" class="profile-cover absolute inset-0 h-full w-full max-w-none object-cover" :src="assets.cover" alt="">
-            <img v-else-if="shownCover === 'file'" class="profile-cover absolute inset-0 h-full w-full max-w-none object-cover" :src="shownCoverUrl" alt="">
-            <div v-else-if="shownCover === 'blue'" class="absolute inset-0 bg-[linear-gradient(120deg,var(--color-header),var(--color-accent))]"></div>
-            <div v-else-if="shownCover === 'teal'" class="absolute inset-0 bg-[linear-gradient(120deg,var(--color-header),var(--color-success))]"></div>
-            <div v-else class="absolute inset-0 bg-[linear-gradient(120deg,var(--color-heading),var(--color-muted))]"></div>
+            <img v-if="shownCover.url && !shownCover.css" class="absolute inset-0 h-full w-full max-w-none object-cover" :class="shownCover.kind === 'default' ? 'profile-cover' : ''" :style="shownCover.kind === 'default' ? null : {objectPosition: 'center'}" :src="shownCover.url" alt="">
+            <div v-else-if="shownCover.css" class="absolute inset-0" :style="{backgroundImage: shownCover.css}"></div>
+            <div class="absolute inset-0" :style="{background: 'rgba(16,17,49,' + (shownCover.dim / 100) + ')'}"></div>
             <p v-if="!editing && !saved.pv.cover" class="absolute bottom-3 left-4 z-[1] text-[15px] leading-[18px] text-white/80">{{ msg('BELVEB_PROFILE_COVER_HIDDEN') }}</p>
             <button v-if="canEdit && !editing" type="button" class="icon-button absolute top-[11px] right-[11px] z-[1] bg-white/20 backdrop-blur" :aria-label="msg('BELVEB_PROFILE_EDIT')" @click="enter">
                 <img :src="assets.edit" width="24" height="24" alt="">
@@ -365,30 +363,64 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         </div>
     </ui-modal>
 
-    <ui-modal v-if="payload.modal && modal === 'cover'" panel-class="w-full max-w-[640px]" labelled-by="profile-cover-title" initial-focus="#profile-cover-art" @close="modal = ''">
+    <ui-modal v-if="payload.modal && modal === 'cover'" panel-class="w-full max-w-[672px]" labelled-by="profile-cover-title" :initial-focus="coverThemes.length ? '#profile-cover-theme-0' : '#profile-cover-file'" @close="closeCover">
         <div class="w-full rounded-[16px] bg-white p-6">
-            <h2 id="profile-cover-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_COVER_TITLE') }}</h2>
-            <div class="relative mt-4 h-[120px] overflow-hidden rounded-[12px] bg-[#333740]">
-                <img v-if="coverModal.kind === 'art' || (coverModal.kind === 'file' && !coverModal.url)" class="h-full w-full object-cover" :src="assets.cover" alt="">
-                <img v-else-if="coverModal.kind === 'file'" class="h-full w-full object-cover" :src="coverModal.url" alt="">
-                <div v-else-if="coverModal.kind === 'blue'" class="h-full bg-[linear-gradient(120deg,var(--color-header),var(--color-accent))]"></div>
-                <div v-else-if="coverModal.kind === 'teal'" class="h-full bg-[linear-gradient(120deg,var(--color-header),var(--color-success))]"></div>
-                <div v-else class="h-full bg-[linear-gradient(120deg,var(--color-heading),var(--color-muted))]"></div>
+            <div class="flex items-start justify-between gap-3 border-b border-border pb-4">
+                <h2 id="profile-cover-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_COVER_TITLE') }}</h2>
+                <button type="button" class="icon-button shrink-0 bg-tint" :aria-label="msg('BELVEB_PROFILE_CANCEL')" @click="closeCover">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
             </div>
-            <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5" role="radiogroup" :aria-label="msg('BELVEB_PROFILE_COVER_TITLE')">
-                <button id="profile-cover-art" type="button" class="h-16 rounded-[12px] bg-cover bg-center" :style="{backgroundImage: 'url(' + assets.cover + ')'}" role="radio" :aria-checked="coverModal.kind === 'art' ? 'true' : 'false'" @click="pickCover('art')">{{ msg('BELVEB_PROFILE_COVER_ART') }}</button>
-                <button type="button" class="h-16 rounded-[12px] bg-[linear-gradient(120deg,var(--color-header),var(--color-accent))] text-white" role="radio" :aria-checked="coverModal.kind === 'blue' ? 'true' : 'false'" @click="pickCover('blue')">{{ msg('BELVEB_PROFILE_COVER_BLUE') }}</button>
-                <button type="button" class="h-16 rounded-[12px] bg-[linear-gradient(120deg,var(--color-header),var(--color-success))] text-white" role="radio" :aria-checked="coverModal.kind === 'teal' ? 'true' : 'false'" @click="pickCover('teal')">{{ msg('BELVEB_PROFILE_COVER_TEAL') }}</button>
-                <button type="button" class="h-16 rounded-[12px] bg-[linear-gradient(120deg,var(--color-heading),var(--color-muted))] text-white" role="radio" :aria-checked="coverModal.kind === 'graphite' ? 'true' : 'false'" @click="pickCover('graphite')">{{ msg('BELVEB_PROFILE_COVER_GRAPHITE') }}</button>
-                <label class="flex h-16 cursor-pointer items-center justify-center rounded-[12px] border border-border text-center text-[12px] text-heading">{{ msg('BELVEB_PROFILE_COVER_UPLOAD') }}
+            <p class="mt-4 text-caption text-muted">{{ msg('BELVEB_PROFILE_COVER_PREVIEW') }}</p>
+            <div class="relative mt-2 h-[132px] overflow-hidden rounded-[12px] bg-[#333740]">
+                <img v-if="coverPreview.url && !coverPreview.css" class="absolute inset-0 h-full w-full object-cover" :class="coverPreview.kind === 'default' ? 'profile-cover' : ''" :style="coverPreview.kind === 'default' ? null : {objectPosition: 'center'}" :src="coverPreview.url" alt="">
+                <div v-else-if="coverPreview.css" class="absolute inset-0" :style="{backgroundImage: coverPreview.css}"></div>
+                <div class="absolute inset-0" :style="{background: 'rgba(16,17,49,' + (coverModal.dim / 100) + ')'}"></div>
+                <div class="relative z-[1] flex h-full items-center gap-3 px-4">
+                    <img v-if="saved.photo" class="size-12 rounded-full border-2 border-white object-cover" :src="saved.photo" width="48" height="48" alt="">
+                    <span v-else class="inline-flex size-12 rounded-full border-2 border-white bg-white/15" aria-hidden="true"></span>
+                    <span class="min-w-0">
+                        <span class="block truncate text-[16px] font-medium leading-5 text-white">{{ saved.name }}</span>
+                        <span v-if="saved.position" class="mt-1 block truncate text-[14px] leading-4 text-white/80">{{ saved.position }}</span>
+                    </span>
+                </div>
+            </div>
+            <div v-if="coverThemes.length" class="mt-4">
+                <p class="text-caption text-muted">{{ msg('BELVEB_PROFILE_COVER_THEMES') }}</p>
+                <div class="mt-2 grid grid-cols-4 gap-2" role="radiogroup" :aria-label="msg('BELVEB_PROFILE_COVER_THEMES')">
+                    <button v-for="(theme, index) in coverThemes" :key="theme.code" :id="index === 0 ? 'profile-cover-theme-0' : null" type="button" class="relative text-center" role="radio" :aria-checked="themePicked(theme) ? 'true' : 'false'" @click="pickTheme(theme)">
+                        <span class="block h-16 overflow-hidden rounded-[12px] border-2" :class="themePicked(theme) ? 'border-primary' : 'border-transparent'" :style="themeStyle(theme)"></span>
+                        <span class="mt-1 block text-[12px] leading-4 text-foreground">{{ theme.name }}</span>
+                        <span v-if="themePicked(theme)" class="absolute top-1 right-1 inline-flex size-5 items-center justify-center rounded-full bg-primary text-white">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-caption text-muted">{{ msg('BELVEB_PROFILE_COVER_OWN') }}</p>
+                <label id="profile-cover-file" class="mt-2 flex cursor-pointer flex-col items-center gap-1 rounded-[12px] border border-dashed px-4 py-5 text-center" :class="ownPicked ? 'border-primary' : 'border-border'">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-primary" aria-hidden="true"><path d="M12 16V6M8 9l4-4 4 4"></path><path d="M5 18h14"></path></svg>
+                    <span class="text-[15px] font-medium text-heading">{{ ownPicked && coverModal.fileName ? coverModal.fileName : msg('BELVEB_PROFILE_COVER_UPLOAD') }}</span>
+                    <span v-if="ownPicked" class="text-[14px] font-medium text-primary">{{ msg('BELVEB_PROFILE_COVER_REPLACE') }}</span>
+                    <span v-else class="text-[12px] leading-4 text-muted">{{ msg('BELVEB_PROFILE_COVER_HINT') }}</span>
                     <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" @change="onCoverFile">
                 </label>
             </div>
-            <p class="mt-3 text-caption">{{ msg('BELVEB_PROFILE_COVER_HINT') }}</p>
+            <div class="mt-4">
+                <div class="flex items-center justify-between gap-3">
+                    <p id="profile-cover-dim" class="text-[15px] font-medium text-heading">{{ msg('BELVEB_PROFILE_COVER_DIM') }}</p>
+                    <p class="text-[15px] text-muted">{{ coverModal.dim }}%</p>
+                </div>
+                <input class="cover-range mt-3" type="range" min="0" max="80" step="5" :value="coverModal.dim" :style="{'--cover-fill': (coverModal.dim / 80 * 100) + '%'}" aria-labelledby="profile-cover-dim" :aria-valuetext="coverModal.dim + '%'" @input="coverModal.dim = Number($event.target.value); coverModal.error = ''">
+            </div>
             <p v-if="coverModal.error" class="mt-2 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ coverModal.error }}</p>
-            <div class="mt-6 flex flex-wrap justify-end gap-3">
-                <button type="button" class="btn btn-ghost" @click="modal = ''">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
-                <button type="button" class="btn btn-primary" @click="applyCover">{{ msg('BELVEB_PROFILE_APPLY') }}</button>
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" class="text-[15px] font-medium text-muted" @click="resetCover">{{ msg('BELVEB_PROFILE_COVER_RESET') }}</button>
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" class="btn btn-ghost" @click="closeCover">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
+                    <button type="button" class="btn btn-primary" :disabled="coverModal.busy" @click="saveCover">{{ msg('BELVEB_PROFILE_COVER_SAVE') }}</button>
+                </div>
             </div>
         </div>
     </ui-modal>
@@ -618,9 +650,25 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 phone: manager.PHONE || '',
                 phoneHref: manager.PHONE_HREF || '',
             } : null,
-            cover: 'art',
-            coverUrl: '',
+            cover: coverCard(card.COVER),
             pv: {cover: true, phone: true, birth: true},
+        };
+    }
+
+    function coverCard(raw) {
+        raw = raw && typeof raw === 'object' ? raw : {};
+        var dim = Number(raw.dim);
+        if (!isFinite(dim) || dim < 0 || dim > 80) {
+            dim = 40;
+        }
+
+        return {
+            theme: raw.theme || '',
+            kind: raw.kind || 'default',
+            css: raw.css || '',
+            url: raw.url || '',
+            dim: dim,
+            isDefault: !!raw.isDefault || (raw.kind || 'default') === 'default',
         };
     }
 
@@ -757,7 +805,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 slotReady: false,
                 lockSvg: LOCK_SVG,
                 photoModal: {file: null, removed: false, preview: '', error: ''},
-                coverModal: {kind: 'art', url: '', error: ''},
+                coverModal: {theme: '', file: null, previewUrl: '', fileName: '', dim: 40, reset: false, error: '', busy: false},
                 hr: null,
                 hrField: 'department',
                 hrValue: '',
@@ -785,23 +833,53 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 return this.payload.assets || {};
             },
             shownCover: function () {
-                var source = this.editing && this.draft ? this.draft : this.saved;
-                if (!this.editing && source.pv && !source.pv.cover) {
-                    return 'art';
+                if (!this.editing && this.saved.pv && !this.saved.pv.cover) {
+                    return {kind: 'default', url: this.assets.cover, css: '', dim: 40};
                 }
-                if (source.cover === 'file' && source.coverUrl) {
-                    return 'file';
-                }
-                if (source.cover === 'blue' || source.cover === 'teal' || source.cover === 'graphite') {
-                    return source.cover;
+                var cover = this.saved.cover || {};
+                var url = cover.url || '';
+                if (!url && !cover.css) {
+                    url = this.assets.cover;
                 }
 
-                return 'art';
+                return {
+                    kind: cover.kind || 'default',
+                    url: url,
+                    css: cover.css || '',
+                    dim: typeof cover.dim === 'number' ? cover.dim : 40,
+                };
             },
-            shownCoverUrl: function () {
-                var source = this.editing && this.draft ? this.draft : this.saved;
+            coverThemes: function () {
+                return this.payload.coverThemes || [];
+            },
+            coverPreview: function () {
+                var modal = this.coverModal;
+                if (modal.theme === 'custom') {
+                    return {kind: 'file', url: modal.previewUrl || '', css: ''};
+                }
+                if (!modal.theme) {
+                    return {kind: 'default', url: this.assets.cover, css: ''};
+                }
+                var theme = null;
+                this.coverThemes.some(function (item) {
+                    if (item.code === modal.theme) {
+                        theme = item;
+                        return true;
+                    }
 
-                return source.coverUrl || '';
+                    return false;
+                });
+                if (!theme) {
+                    return {kind: 'default', url: this.assets.cover, css: ''};
+                }
+                if (theme.type === 'gradient') {
+                    return {kind: 'theme', url: '', css: theme.css || ''};
+                }
+
+                return {kind: 'theme', url: theme.image || '', css: ''};
+            },
+            ownPicked: function () {
+                return this.coverModal.theme === 'custom';
             },
             avatarSrc: function () {
                 if (!this.editing) {
@@ -832,9 +910,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     return [];
                 }
                 var list = [];
-                if (this.draft.cover !== this.saved.cover || this.draft.coverUrl !== this.saved.coverUrl) {
-                    list.push(msg('BELVEB_PROFILE_DIRTY_COVER'));
-                }
                 if (this.draft.pv.cover !== this.saved.pv.cover) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_COVER_VIS'));
                 }
@@ -965,8 +1040,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 }
                 this.draft = {
                     phone: this.saved.phone,
-                    cover: this.saved.cover,
-                    coverUrl: this.saved.coverUrl,
                     pv: copyPv(this.saved.pv),
                 };
                 this.photoFile = null;
@@ -978,16 +1051,10 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.loadAbsences();
             },
             leave: function () {
-                var keepCover = this.saved.coverUrl;
                 if (this.photoPreview && this.photoPreview !== this.saved.photo) {
                     revoke(this.photoPreview);
                 }
-                if (this.draft && this.draft.coverUrl && this.draft.coverUrl !== keepCover) {
-                    revoke(this.draft.coverUrl);
-                }
-                if (this.coverModal.url && this.coverModal.url !== keepCover && !(this.draft && this.coverModal.url === this.draft.coverUrl)) {
-                    revoke(this.coverModal.url);
-                }
+                this.revokeCoverBlob();
                 this.editing = false;
                 this.draft = null;
                 this.photoFile = null;
@@ -1089,25 +1156,44 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.photoPreview = this.photoModal.preview;
                 this.modal = '';
             },
-            coverUrlIsDraftOnly: function (url) {
-                if (!url || url === this.saved.coverUrl) {
-                    return false;
-                }
-
-                return !(this.draft && url === this.draft.coverUrl);
-            },
             openCover: function () {
-                var source = this.draft || this.saved;
-                this.coverModal = {kind: source.cover, url: source.coverUrl, error: ''};
+                this.revokeCoverBlob();
+                var cover = this.saved.cover || {};
+                var custom = cover.kind === 'file';
+                this.coverModal = {
+                    theme: custom ? 'custom' : (cover.theme || ''),
+                    file: null,
+                    previewUrl: custom ? (cover.url || '') : '',
+                    fileName: '',
+                    dim: typeof cover.dim === 'number' ? cover.dim : 40,
+                    reset: false,
+                    error: '',
+                    busy: false,
+                };
                 this.pop = null;
                 this.modal = 'cover';
             },
-            pickCover: function (kind) {
-                if (this.coverModal.kind === 'file' && this.coverUrlIsDraftOnly(this.coverModal.url)) {
-                    revoke(this.coverModal.url);
+            themePicked: function (theme) {
+                return this.coverModal.theme === theme.code && !this.coverModal.file;
+            },
+            themeStyle: function (theme) {
+                if (theme.type === 'gradient') {
+                    return {backgroundImage: theme.css || 'none'};
                 }
-                this.coverModal.kind = kind;
-                this.coverModal.url = '';
+
+                return {
+                    backgroundImage: theme.image ? 'url(' + theme.image + ')' : 'none',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                };
+            },
+            pickTheme: function (theme) {
+                this.revokeCoverBlob();
+                this.coverModal.theme = theme.code;
+                this.coverModal.file = null;
+                this.coverModal.previewUrl = '';
+                this.coverModal.fileName = '';
+                this.coverModal.reset = false;
                 this.coverModal.error = '';
             },
             onCoverFile: function (event) {
@@ -1117,26 +1203,125 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     return;
                 }
                 if (imageProblem(file, this.payload.maxBytes)) {
-                    this.coverModal.error = msg('BELVEB_PROFILE_PHOTO_BAD');
+                    this.coverModal.error = msg('BELVEB_PROFILE_COVER_BAD');
                     return;
                 }
-                if (this.coverModal.kind === 'file' && this.coverUrlIsDraftOnly(this.coverModal.url)) {
-                    revoke(this.coverModal.url);
-                }
-                this.coverModal.kind = 'file';
-                this.coverModal.url = URL.createObjectURL(file);
+                var self = this;
+                var url = URL.createObjectURL(file);
+                var image = new Image();
+                image.onload = function () {
+                    if (self.modal !== 'cover') {
+                        revoke(url);
+                        return;
+                    }
+                    if (image.naturalWidth < 800 || image.naturalHeight < 150) {
+                        revoke(url);
+                        self.coverModal.error = msg('BELVEB_PROFILE_COVER_SMALL');
+                        return;
+                    }
+                    if (image.naturalWidth > 8000 || image.naturalHeight > 8000) {
+                        revoke(url);
+                        self.coverModal.error = msg('BELVEB_PROFILE_COVER_HUGE');
+                        return;
+                    }
+                    self.revokeCoverBlob();
+                    self.coverModal.file = file;
+                    self.coverModal.previewUrl = url;
+                    self.coverModal.fileName = file.name;
+                    self.coverModal.theme = 'custom';
+                    self.coverModal.reset = false;
+                    self.coverModal.error = '';
+                };
+                image.onerror = function () {
+                    revoke(url);
+                    self.coverModal.error = msg('BELVEB_PROFILE_COVER_BAD');
+                };
+                image.src = url;
+            },
+            resetCover: function () {
+                this.revokeCoverBlob();
+                this.coverModal.theme = '';
+                this.coverModal.file = null;
+                this.coverModal.previewUrl = '';
+                this.coverModal.fileName = '';
+                this.coverModal.dim = 40;
+                this.coverModal.reset = true;
                 this.coverModal.error = '';
             },
-            applyCover: function () {
-                if (!this.draft) {
+            closeCover: function () {
+                this.revokeCoverBlob();
+                this.modal = '';
+            },
+            revokeCoverBlob: function () {
+                var url = this.coverModal && this.coverModal.previewUrl;
+                if (url && String(url).indexOf('blob:') === 0) {
+                    revoke(url);
+                    this.coverModal.previewUrl = '';
+                }
+            },
+            coverDirty: function () {
+                var cover = this.saved.cover || {};
+                var modal = this.coverModal;
+                var dim = typeof cover.dim === 'number' ? cover.dim : 40;
+                if (modal.file) {
+                    return true;
+                }
+                if (modal.reset) {
+                    return !cover.isDefault || dim !== 40;
+                }
+                var theme = cover.kind === 'file' ? 'custom' : (cover.theme || '');
+
+                return modal.theme !== theme || Number(modal.dim) !== dim;
+            },
+            saveCover: function () {
+                if (this.coverModal.busy) {
                     return;
                 }
-                if (this.draft.cover === 'file' && this.draft.coverUrl && this.draft.coverUrl !== this.saved.coverUrl && this.draft.coverUrl !== this.coverModal.url) {
-                    revoke(this.draft.coverUrl);
+                if (!this.coverDirty()) {
+                    this.closeCover();
+                    return;
                 }
-                this.draft.cover = this.coverModal.kind;
-                this.draft.coverUrl = this.coverModal.kind === 'file' ? this.coverModal.url : '';
-                this.modal = '';
+                var self = this;
+                var modal = this.coverModal;
+                var cleared = modal.reset && !modal.file;
+                var data = new FormData();
+                data.append('sessid', BX.bitrix_sessid());
+                data.append('signedParameters', this.payload.signedParameters || '');
+                data.append('theme', cleared ? '' : modal.theme);
+                data.append('dim', String(modal.dim));
+                data.append('reset', cleared && Number(modal.dim) === 40 ? 'Y' : 'N');
+                if (modal.file) {
+                    data.append('file', modal.file);
+                }
+                modal.busy = true;
+                modal.error = '';
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', withSession(this.payload.coverUrl));
+                xhr.withCredentials = true;
+                xhr.onload = function () {
+                    modal.busy = false;
+                    var body = {};
+                    try {
+                        body = JSON.parse(xhr.responseText || '{}');
+                    } catch (error) {
+                        body = {};
+                    }
+                    if (body.status === 'success' && body.data) {
+                        self.saved.cover = coverCard(body.data);
+                        self.closeCover();
+                        self.toast('success', 'BELVEB_PROFILE_COVER_SAVED');
+                        return;
+                    }
+                    var errorText = body.errors && body.errors[0] && body.errors[0].message;
+                    modal.error = errorText || msg('BELVEB_PROFILE_COVER_FAIL');
+                    self.toastText('error', modal.error);
+                };
+                xhr.onerror = function () {
+                    modal.busy = false;
+                    modal.error = msg('BELVEB_PROFILE_COVER_FAIL');
+                    self.toast('error', 'BELVEB_PROFILE_COVER_FAIL');
+                };
+                xhr.send(data);
             },
             openHr: function (field) {
                 this.hrField = HR_KEYS[field] ? field : 'department';
@@ -1403,11 +1588,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 return msg('BELVEB_PROFILE_ABS_NUM_LINE').replace('#NUM#', num);
             },
             keepPrototype: function () {
-                if (this.saved.coverUrl && this.saved.coverUrl !== this.draft.coverUrl) {
-                    revoke(this.saved.coverUrl);
-                }
-                this.saved.cover = this.draft.cover;
-                this.saved.coverUrl = this.draft.coverUrl;
                 this.saved.pv = copyPv(this.draft.pv);
             },
             save: function () {
@@ -1453,9 +1633,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         if (self.draft) {
                             var pv = self.draft.pv;
                             var savedPv = self.saved.pv;
-                            localToo = self.draft.cover !== self.saved.cover
-                                || self.draft.coverUrl !== self.saved.coverUrl
-                                || pv.cover !== savedPv.cover
+                            localToo = pv.cover !== savedPv.cover
                                 || pv.phone !== savedPv.phone
                                 || pv.birth !== savedPv.birth;
                             self.keepPrototype();
