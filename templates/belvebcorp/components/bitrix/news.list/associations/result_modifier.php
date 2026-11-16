@@ -181,6 +181,24 @@ if (!function_exists('belvebAssociationMail')) {
     }
 }
 
+if (!function_exists('belvebAssociationUrl')) {
+    function belvebAssociationUrl(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '' || str_contains($value, '..') || str_contains($value, '\\')) {
+            return '';
+        }
+        if (preg_match('#^https://[A-Za-z0-9._~:/?#\[\]@!$&\'()*+,;=%-]{1,500}$#', $value) === 1) {
+            return $value;
+        }
+        if (str_starts_with($value, '/') && !str_contains($value, '//') && preg_match('#^/[\p{L}\p{N}._~/%+-]*$#u', $value) === 1) {
+            return $value;
+        }
+
+        return '';
+    }
+}
+
 if (!function_exists('belvebAssociationPhone')) {
     /**
      * @return array{label: string, tel: string}
@@ -215,9 +233,11 @@ foreach ($items as $index => $item) {
         $background = '#EEF2FF';
     }
     $phone = belvebAssociationPhone(belvebAssociationText($item, 'CHAIR_PHONE'));
+    $deputyPhone = belvebAssociationPhone(belvebAssociationText($item, 'DEPUTY_PHONE'));
     $arResult['ITEMS'][$index]['ASSOCIATION'] = [
         'NAME' => trim((string) ($item['~NAME'] ?? $item['NAME'] ?? '')),
         'PREVIEW' => trim((string) ($item['~PREVIEW_TEXT'] ?? '')),
+        'DETAIL' => trim((string) ($item['~DETAIL_TEXT'] ?? '')),
         'SHORT_NAME' => belvebAssociationText($item, 'SHORT_NAME'),
         'BADGE_BG' => $background,
         'BADGE_TEXT' => belvebAssociationBadgeText($background),
@@ -228,8 +248,16 @@ foreach ($items as $index => $item) {
         'CHAIR_POSITION' => belvebAssociationText($item, 'CHAIR_POSITION'),
         'CHAIR_PHONE' => $phone['label'],
         'CHAIR_TEL' => $phone['tel'],
+        'DEPUTY_PHOTO' => belvebAssociationFile($item, 'DEPUTY_PHOTO'),
+        'DEPUTY_NAME' => belvebAssociationText($item, 'DEPUTY_NAME'),
+        'DEPUTY_INITIALS' => belvebAssociationInitials(belvebAssociationText($item, 'DEPUTY_NAME')),
+        'DEPUTY_POSITION' => belvebAssociationText($item, 'DEPUTY_POSITION'),
+        'DEPUTY_PHONE' => $deputyPhone['label'],
+        'DEPUTY_TEL' => $deputyPhone['tel'],
+        'DEPUTY_EMAIL' => belvebAssociationMail(belvebAssociationText($item, 'DEPUTY_EMAIL')),
         'JOIN_TEXT' => belvebAssociationText($item, 'JOIN_TEXT'),
         'EMAIL' => belvebAssociationMail(belvebAssociationText($item, 'APPLY_EMAIL')),
+        'APPLY_URL' => belvebAssociationUrl(belvebAssociationText($item, 'APPLY_URL')),
         'DETAIL_URL' => $detail,
     ];
 }

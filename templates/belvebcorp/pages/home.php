@@ -30,14 +30,6 @@ $events = [
     ['icon' => 'icon-palm.svg', 'width' => '20', 'height' => '20', 'title' => GetMessage('BELVEB_HOME_EVENT_VACATION'), 'meta' => GetMessage('BELVEB_HOME_EVENT_VACATION_META')],
 ];
 
-$unions = [
-    ['logo' => '', 'icon' => 'icon-heart-hands.svg', 'name' => GetMessage('BELVEB_HOME_UNION_1_NAME'), 'text' => GetMessage('BELVEB_HOME_UNION_1_TEXT')],
-    ['logo' => 'union-brsm.png', 'icon' => '', 'name' => GetMessage('BELVEB_HOME_UNION_2_NAME'), 'text' => GetMessage('BELVEB_HOME_UNION_2_TEXT')],
-    ['logo' => 'union-belaya-rus.png', 'icon' => '', 'name' => GetMessage('BELVEB_HOME_UNION_3_NAME'), 'text' => GetMessage('BELVEB_HOME_UNION_3_TEXT')],
-    ['logo' => 'union-bszh.png', 'icon' => '', 'name' => GetMessage('BELVEB_HOME_UNION_4_NAME'), 'text' => GetMessage('BELVEB_HOME_UNION_4_TEXT')],
-    ['logo' => 'union-boov.png', 'icon' => '', 'name' => GetMessage('BELVEB_HOME_UNION_5_NAME'), 'text' => GetMessage('BELVEB_HOME_UNION_5_TEXT')],
-];
-
 $leisure = [
     ['image' => 'leisure-play.png', 'tag' => GetMessage('BELVEB_HOME_PLAY'), 'title' => GetMessage('BELVEB_HOME_LEISURE_1_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_1_PLACE')],
     ['image' => 'leisure-tour.png', 'tag' => GetMessage('BELVEB_HOME_TOUR'), 'title' => GetMessage('BELVEB_HOME_LEISURE_2_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_2_PLACE')],
@@ -231,37 +223,21 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
         </section>
     </div>
 
-    <section class="card border-[var(--color-border)] pt-[22px] pr-5 pb-[38px] pl-[35px]" aria-labelledby="unions-title">
-        <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
-            <div class="flex min-w-0 items-center gap-5">
-                <span class="section-icon rounded-[8px]"><img src="<?= belvebTemplateImage('icon-union.svg') ?>" width="21" height="21" alt=""></span>
-                <h2 id="unions-title" class="section-title min-w-0 text-[25px] leading-[24px]"><?= GetMessage('BELVEB_HOME_UNIONS') ?></h2>
-            </div>
-            <a class="btn h-[45px] shrink-0 gap-[6px] rounded-[8px] border border-[#e2e8f0] px-3 py-1 text-[18px] font-medium leading-5 text-[#6366f1]" href="#">
-                <img src="<?= belvebTemplateImage('icon-help-circle.svg') ?>" width="15" height="15" alt="">
-                <?= GetMessage('BELVEB_HOME_HOW_TO_JOIN') ?>
-            </a>
-        </div>
-        <div class="mt-[25px] grid grid-cols-1 gap-[15px] md:grid-cols-2 xl:grid-cols-5">
-            <?php foreach ($unions as $union) { ?>
-                <a class="flex h-[200px] min-w-0 flex-1 flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4" href="#">
-                    <span class="inline-flex size-[55px] items-center justify-center overflow-hidden rounded-xl bg-white">
-                        <?php if ($union['logo'] !== '') { ?>
-                            <img src="<?= belvebTemplateImage($union['logo']) ?>" width="47" height="47" alt="">
-                        <?php } else { ?>
-                            <img src="<?= belvebTemplateImage($union['icon']) ?>" width="33" height="33" alt="">
-                        <?php } ?>
-                    </span>
-                    <span class="mt-3 text-[20px] font-medium leading-5 text-[var(--color-foreground)]"><?= $union['name'] ?></span>
-                    <span class="mt-1 text-[15px] leading-[17px] text-[var(--color-muted)]"><?= $union['text'] ?></span>
-                    <span class="mt-auto flex items-center gap-0.5 pt-3 text-[12px] font-medium leading-4 text-[#6366f1] opacity-70">
-                        <?= GetMessage('BELVEB_HOME_DETAILS') ?>
-                        <img src="<?= belvebTemplateImage('icon-chevron-right.svg') ?>" width="13" height="13" alt="">
-                    </span>
-                </a>
-            <?php } ?>
-        </div>
-    </section>
+    <?php
+    $APPLICATION->IncludeComponent(
+        'belveb:unions.home',
+        '',
+        [
+            'LIST_URL' => '/resources/obedineniya/',
+            'CODE_1' => 'profsoyuz',
+            'CODE_2' => 'brsm',
+            'CODE_3' => 'belaya-rus',
+            'CODE_4' => 'bszh',
+            'CODE_5' => 'veterany',
+        ],
+        false
+    );
+    ?>
 
     <section class="card pt-[23px] pr-[41px] pb-[35px] pl-[35px]" aria-labelledby="leisure-title">
         <div class="flex items-center gap-[25px]">
