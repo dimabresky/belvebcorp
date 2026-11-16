@@ -22,6 +22,7 @@ final class Avatar
         'ID',
         'NAME',
         'LAST_NAME',
+        'SECOND_NAME',
         'LOGIN',
         'EMAIL',
         'PERSONAL_PHOTO',
@@ -181,7 +182,9 @@ final class Avatar
         $pair = self::PALETTE[$code];
         $last = trim((string) ($user['LAST_NAME'] ?? ''));
         $name = trim((string) ($user['NAME'] ?? ''));
-        $alt = trim($last . ' ' . $name);
+        $second = trim((string) ($user['SECOND_NAME'] ?? ''));
+        $parts = array_filter([$last, $name, $second], static fn($v) => $v !== '');
+        $alt = implode(' ', $parts);
         if ($alt === '') {
             $alt = trim((string) ($user['LOGIN'] ?? ''));
         }
