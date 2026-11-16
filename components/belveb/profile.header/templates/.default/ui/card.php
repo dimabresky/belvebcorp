@@ -23,9 +23,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             <div v-else-if="shownCover.css" class="absolute inset-0" :style="{backgroundImage: shownCover.css}"></div>
             <div class="absolute inset-0" :style="{background: 'rgba(16,17,49,' + (shownCover.dim / 100) + ')'}"></div>
             <p v-if="!editing && !saved.pv.cover" class="absolute bottom-3 left-4 z-[1] text-[15px] leading-[18px] text-white/80">{{ msg('BELVEB_PROFILE_COVER_HIDDEN') }}</p>
-            <button v-if="canEdit && !editing" type="button" class="icon-button absolute top-[11px] right-[11px] z-[2] bg-white/20 backdrop-blur" :aria-label="msg('BELVEB_PROFILE_EDIT')" @click="enter">
-                <img :src="assets.edit" width="24" height="24" alt="">
-            </button>
             <div v-if="editing" class="absolute top-[11px] right-[11px] z-[2] flex flex-wrap justify-end gap-2">
                 <span class="inline-flex h-10 items-center gap-2 rounded-[24px] border border-white/40 bg-black/30 px-3 text-[15px] font-medium text-white">
                     <span class="badge-online"></span>
