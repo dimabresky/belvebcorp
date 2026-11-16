@@ -3,6 +3,7 @@
 namespace Belveb\Booking;
 
 use Belveb\People\Search;
+use Belveb\User\Avatar;
 use Bitrix\Iblock\Iblock;
 use Bitrix\Iblock\ORM\ValueStorage;
 use Bitrix\Iblock\PropertyEnumerationTable;
@@ -1141,7 +1142,12 @@ final class BookingService
         $organizerId = (int) self::scalar($element, 'ORGANIZER');
         $organizer = $users[$organizerId] ?? null;
         if ($organizer === null && $organizerId > 0) {
-            $organizer = ['id' => $organizerId, 'name' => (string) Loc::getMessage('BELVEB_BOOKING_UNKNOWN_USER')];
+            $unknown = (string) Loc::getMessage('BELVEB_BOOKING_UNKNOWN_USER');
+            $organizer = [
+                'id' => $organizerId,
+                'name' => $unknown,
+                'avatar' => Avatar::unnamed($organizerId, $unknown, 36),
+            ];
         }
         if ($room === null || $from === null || $to === null || $title === '' || $organizer === null) {
             return null;
@@ -1165,7 +1171,12 @@ final class BookingService
             $participantId = (int) $participantId;
             $person = $users[$participantId] ?? null;
             if ($person === null && $participantId > 0 && $participantId !== $organizer['id']) {
-                $person = ['id' => $participantId, 'name' => (string) Loc::getMessage('BELVEB_BOOKING_UNKNOWN_USER')];
+                $unknown = (string) Loc::getMessage('BELVEB_BOOKING_UNKNOWN_USER');
+                $person = [
+                    'id' => $participantId,
+                    'name' => $unknown,
+                    'avatar' => Avatar::unnamed($participantId, $unknown, 36),
+                ];
             }
             if ($person !== null && $person['id'] !== $organizer['id']) {
                 $people[] = $person;
@@ -1316,12 +1327,21 @@ final class BookingService
 
         $rows = UserTable::getList([
             'filter' => ['@ID' => $ids],
-            'select' => ['ID', 'NAME', 'LAST_NAME', 'LOGIN'],
+            'select' => Avatar::select(),
         ])->fetchAll();
+        $views = [];
+        foreach (Avatar::viewMany($rows, 36) as $view) {
+            $views[$view['id']] = $view;
+        }
         $users = [];
         foreach ($rows as $row) {
             $id = (int) $row['ID'];
-            $users[$id] = ['id' => $id, 'name' => self::personName($row)];
+            $name = self::personName($row);
+            $users[$id] = [
+                'id' => $id,
+                'name' => $name,
+                'avatar' => $views[$id] ?? Avatar::unnamed($id, $name, 36),
+            ];
         }
 
         return $users;

@@ -4,7 +4,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\User\Avatar;
 use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\UserTable;
 
 /** @global CMain $APPLICATION */
 
@@ -37,6 +39,19 @@ $actions = [
         'labelClass' => 'min-w-0 flex-1 text-[15px] font-medium leading-[15px] tracking-[-0.8px] text-[var(--color-heading)]',
     ],
 ];
+
+$headerAvatar = null;
+global $USER;
+if (is_object($USER) && $USER->IsAuthorized() === true) {
+    $headerRow = UserTable::getList([
+        'filter' => ['=ID' => (int) $USER->GetID()],
+        'select' => Avatar::select(),
+        'limit' => 1,
+    ])->fetch();
+    if (is_array($headerRow)) {
+        $headerAvatar = Avatar::view($headerRow, 40);
+    }
+}
 
 $topMenu = [
     'ROOT_MENU_TYPE' => 'top',
@@ -128,6 +143,9 @@ $dishes = [
             <span class="badge absolute top-[-1.5px] left-[26px]">4</span>
         </button>
         <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
+            <?php if (is_array($headerAvatar)) { ?>
+                <?php belvebAvatar($headerAvatar, 40); ?>
+            <?php } else { ?>
             <span class="avatar-md relative block overflow-hidden">
                 <img class="avatar-md" src="<?= belvebTemplateImage('avatar.png') ?>" width="40" height="40" alt="">
                 <img
@@ -138,6 +156,7 @@ $dishes = [
                     alt=""
                 >
             </span>
+            <?php } ?>
             <span class="badge-online absolute top-[31.5px] left-[30px]"></span>
         </a>
     </div>

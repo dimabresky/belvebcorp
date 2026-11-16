@@ -69,15 +69,17 @@ function bookingShortName(name) {
     }).join('');
 }
 
+// shortcut: browser copy of Avatar::initials, update both when the letter rule changes
 function bookingInitials(name) {
     var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) {
-        return '';
+    function letter(part) {
+        var match = String(part || '').match(/\p{L}/u);
+        return match ? match[0].toLocaleUpperCase() : '';
     }
-    if (parts.length === 1) {
-        return parts[0].slice(0, 2).toUpperCase();
+    if (parts.length < 2) {
+        return letter(parts[0]);
     }
-    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    return letter(parts[0]) + letter(parts[1]);
 }
 
 function bookingWeekIndex(text) {

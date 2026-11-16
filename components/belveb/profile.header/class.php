@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Absence\AbsenceException;
+use Belveb\User\Avatar;
 use Belveb\Absence\AbsenceService;
 use Belveb\People\Search;
 use Belveb\Profile\CoverException;
@@ -354,6 +355,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'POSITION' => '',
             'TABEL' => '',
             'PHOTO' => '',
+            'AVATAR' => Avatar::view(['ID' => 0], 130),
             'EMAIL' => '',
             'PHONE' => '',
             'PHONE_HREF' => '',
@@ -383,6 +385,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'POSITION' => $this->text($row['WORK_POSITION'] ?? ''),
             'TABEL' => $this->text($row['UF_TABEL_NUM'] ?? ''),
             'PHOTO' => $this->photo($row['PERSONAL_PHOTO'] ?? 0),
+            'AVATAR' => Avatar::view($row, 130),
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
@@ -399,7 +402,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
     /**
      * @param array<string, mixed> $row
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     private function manager(array $row): array
     {
@@ -409,6 +412,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'NAME' => $this->fullName($row),
             'POSITION' => $this->text($row['WORK_POSITION'] ?? ''),
             'PHOTO' => $this->photo($row['PERSONAL_PHOTO'] ?? 0),
+            'AVATAR' => Avatar::view($row, 60),
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
@@ -429,7 +433,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             $filter['=ACTIVE'] = 'Y';
         }
 
-        $select = self::FIELDS;
+        $select = array_values(array_unique(array_merge(self::FIELDS, Avatar::select())));
         if (!CoverService::storageReady()) {
             $select = array_values(array_diff($select, self::COVER_FIELDS));
         }
