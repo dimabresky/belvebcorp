@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="85" height="85" viewBox="0 0 85 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="24 / calendar" clip-path="url(#clip0_0_15)">
+<g id="Vector">
+</g>
+<path id="Line 31" d="M13.6822 46.0356L36.2967 66.9826L75.9347 26.5816" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint0_linear_0_15)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_15" x1="54.5354" y1="5.18234" x2="76.1241" y2="48.3148" gradientUnits="userSpaceOnUse">
+<stop offset="0.228092" stop-color="#AAB7FF"/>
+<stop offset="0.946844" stop-color="#6177F3"/>
+</linearGradient>
+<clipPath id="clip0_0_15">
+<rect width="85" height="85" fill="white"/>
+</clipPath>
+</defs>
+</svg>
