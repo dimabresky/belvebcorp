@@ -95,8 +95,8 @@ BX.message(<?= Json::encode($messages) ?>);
                         </span>
                     </template>
                     <template #actions>
-                        <button v-if="person.state === 'open'" type="button" class="btn btn-primary-sm" :data-birthday-congratulate="person.id" @click="active = person">{{ text('BELVEB_BIRTHDAYS_CONGRATULATE') }}</button>
-                        <span v-else-if="person.state === 'done'" data-birthday-done>
+                        <button v-if="period === 'today' && person.state === 'open'" type="button" class="btn btn-primary-sm" :data-birthday-congratulate="person.id" @click="active = person">{{ text('BELVEB_BIRTHDAYS_CONGRATULATE') }}</button>
+                        <span v-else-if="period === 'today' && person.state === 'done'" data-birthday-done>
                             <ui-status-chip kind="success" icon="party">{{ text('BELVEB_BIRTHDAYS_DONE') }}</ui-status-chip>
                         </span>
                     </template>
