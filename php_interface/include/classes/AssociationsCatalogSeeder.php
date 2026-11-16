@@ -105,7 +105,7 @@ final class AssociationsCatalogSeeder
         }
         \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, $properties);
         if ((string) $card['icon'] === '') {
-            \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, ['ICON' => ['del' => 'Y']]);
+            $this->dropInheritedIcon($iblockId, $elementId);
 
             return;
         }
@@ -144,6 +144,20 @@ final class AssociationsCatalogSeeder
         }
 
         return (int) $found['ID'];
+    }
+
+    private function dropInheritedIcon(int $iblockId, int $elementId): void
+    {
+        $fileId = (int) $this->propertyValue($iblockId, $elementId, 'ICON');
+        if ($fileId <= 0) {
+            return;
+        }
+        $file = \CFile::GetFileArray($fileId);
+        if (!is_array($file) || (string) ($file['ORIGINAL_NAME'] ?? '') !== 'boov.png') {
+            return;
+        }
+
+        \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, ['ICON' => ['del' => 'Y']]);
     }
 
     private function fillIcon(int $iblockId, int $elementId, string $name): void
