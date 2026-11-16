@@ -5,6 +5,7 @@ namespace Belveb;
 use Belveb\Profile\CoverThemeTable;
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Main\Application;
+use Bitrix\Main\DB\Connection;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 use RuntimeException;
@@ -164,7 +165,14 @@ final class ProfileCoverInstaller
             return;
         }
 
-        $connection->createIndex($table, 'ix_belveb_profile_cover_theme_code', $columns, true);
+        // String user fields are TEXT. MySQL needs a prefix, and unique is the fifth argument.
+        $connection->createIndex(
+            $table,
+            'ix_belveb_profile_cover_theme_code',
+            $columns,
+            ['UF_CODE' => 30],
+            Connection::INDEX_UNIQUE
+        );
     }
 
     /**
