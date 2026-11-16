@@ -613,6 +613,10 @@
     border-radius: 9999px;
   }
 
+  .belveb-avatar-frame--birthday > .belveb-avatar {
+    z-index: 1;
+  }
+
   .belveb-avatar-frame--birthday::before {
     content: "";
     position: absolute;
@@ -629,18 +633,19 @@
 
   .belveb-avatar-frame__decor {
     position: absolute;
-    z-index: 1;
     height: auto;
     pointer-events: none;
   }
 
   .belveb-avatar-frame__decor--tr {
+    z-index: 0;
     width: 57.2%;
     left: 46.7%;
     top: -10.5%;
   }
 
   .belveb-avatar-frame__decor--bl {
+    z-index: 2;
     width: 52.4%;
     left: -8.3%;
     top: 53%;
