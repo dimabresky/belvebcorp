@@ -1,5 +1,18 @@
 (function () {
     var markReady = function () {
+        if (window.Swiper && document.querySelector('.hero-swiper')) {
+            new Swiper('.hero-swiper', {
+                slidesPerView: 1,
+                pagination: {
+                    el: '.hero-pagination',
+                    clickable: true,
+                },
+                observer: true,
+                observeParents: true,
+                resizeObserver: true,
+            });
+        }
+
         document.querySelectorAll('.hero-slide-video video').forEach(function (video) {
             var slide = video.closest('.hero-slide-video');
             if (!slide) {

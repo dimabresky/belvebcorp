@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+/** @var CBitrixComponentTemplate $this */
 /** @var array $arResult */
 
 $slides = [];
@@ -41,6 +42,9 @@ foreach (is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [] as $item
 if ($slides === []) {
     return;
 }
+
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/js/swiper/swiper-bundle.min.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/swiper/swiper-bundle.min.js');
 ?>
 <section class="swiper hero-swiper" aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_HOME_HERO_LABEL')) ?>">
     <div class="swiper-wrapper">
