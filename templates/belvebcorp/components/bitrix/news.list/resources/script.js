@@ -55,10 +55,10 @@ var postJson = function (url, data, onsuccess, onfailure) {
 };
 
 onReady(function () {
-    var board = document.querySelector('[data-resource-board]');
-    if (!board) {
-        return;
-    }
+    document.querySelectorAll('[data-resource-board]').forEach(bindResourceBoard);
+});
+
+function bindResourceBoard(board) {
 
     var tabs = board.querySelectorAll('[data-section]');
     var sections = board.querySelectorAll('[data-section-id]');
@@ -220,24 +220,45 @@ onReady(function () {
     var pending = {};
     var lastFocus = null;
 
-    var paintFavorite = function (id, active) {
+    var paintFavorite = function (id, active, notify) {
         if (!/^[1-9][0-9]{0,9}$/.test(id)) {
             return;
         }
-        board.querySelectorAll('[data-resource-favorite][data-element-id="' + id + '"]').forEach(function (button) {
+        document.querySelectorAll('[data-resource-favorite][data-element-id="' + id + '"]').forEach(function (button) {
+            var owner = button.closest('[data-resource-board]') || board;
+            var addLabel = owner.getAttribute('data-favorite-add') || labelAdd;
+            var removeLabel = owner.getAttribute('data-favorite-remove') || labelRemove;
+            var offLabel = owner.getAttribute('data-favorite-off') || labelOff;
+            var iconOff = owner.getAttribute('data-star-off') || starOff;
+            var iconOn = owner.getAttribute('data-star-on') || starOn;
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
             var caption = button.querySelector('span');
             if (caption) {
-                caption.textContent = active ? labelOff : labelAdd;
-                button.setAttribute('aria-label', active ? labelOff : labelAdd);
+                caption.textContent = active ? offLabel : addLabel;
+                button.setAttribute('aria-label', active ? offLabel : addLabel);
             } else {
-                button.setAttribute('aria-label', active ? labelRemove : labelAdd);
+                button.setAttribute('aria-label', active ? removeLabel : addLabel);
             }
             var icon = button.querySelector('img');
             if (icon) {
-                icon.setAttribute('src', active ? starOn : starOff);
+                icon.setAttribute('src', active ? iconOn : iconOff);
             }
         });
+        if (notify === false) {
+            return;
+        }
+        var card = document.querySelector('article[data-element-id="' + id + '"]');
+        document.dispatchEvent(new CustomEvent('belveb-resource-favorite', {
+            detail: {
+                id: id,
+                active: active,
+                name: card ? card.getAttribute('data-name') || '' : '',
+                short: card ? card.getAttribute('data-short') || '' : '',
+                bg: card ? card.getAttribute('data-bg') || '' : '',
+                color: card ? card.getAttribute('data-text') || '' : '',
+                href: card ? card.getAttribute('data-href') || '' : ''
+            }
+        }));
     };
 
     var favoritesNode = document.querySelector('[data-resource-favorites]');
@@ -246,7 +267,7 @@ onReady(function () {
             var saved = JSON.parse(favoritesNode.textContent || '[]');
             if (Array.isArray(saved)) {
                 saved.forEach(function (id) {
-                    paintFavorite(String(id), true);
+                    paintFavorite(String(id), true, false);
                 });
             }
         } catch (error) {
@@ -398,4 +419,4 @@ onReady(function () {
             closePopup();
         }
     });
-});
+}
