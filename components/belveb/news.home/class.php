@@ -88,20 +88,19 @@ class BelvebNewsHome extends CBitrixComponent
 
         $found = [];
         $rows = SectionTable::getList([
-            'filter' => ['=IBLOCK_ID' => $iblockId, '=ACTIVE' => 'Y', '@ID' => array_keys($picked)],
+            'filter' => ['=IBLOCK_ID' => $iblockId, '=ACTIVE' => 'Y', '@CODE' => array_keys($picked)],
             'select' => ['ID', 'NAME', 'CODE'],
         ]);
         while ($row = $rows->fetch()) {
             $code = (string) ($row['CODE'] ?? '');
-            if (preg_match('/^[a-z0-9-]+$/', $code) !== 1) {
+            if (!isset($picked[$code])) {
                 continue;
             }
-            $id = (int) $row['ID'];
             $found[] = [
-                'ID' => $id,
+                'ID' => (int) $row['ID'],
                 'CODE' => $code,
                 'NAME' => (string) ($row['NAME'] ?? ''),
-                'SORT' => $picked[$id],
+                'SORT' => $picked[$code],
             ];
         }
         usort($found, static function (array $left, array $right): int {
@@ -112,42 +111,18 @@ class BelvebNewsHome extends CBitrixComponent
     }
 
     /**
-     * @return array<int, int>
+     * @return array<string, int>
      */
     private function pickedSections(): array
     {
         $picked = [];
-        $numbered = false;
         for ($index = 1; $index <= self::SECTION_LIMIT; $index++) {
-            $id = (int) ($this->arParams['SECTION_' . $index] ?? 0);
-            if ($id <= 0) {
+            $code = strtolower(trim((string) ($this->arParams['SECTION_' . $index] ?? '')));
+            if (preg_match('/^[a-z0-9-]+$/', $code) !== 1 || isset($picked[$code])) {
                 continue;
             }
-            $numbered = true;
-            if (isset($picked[$id])) {
-                continue;
-            }
-            $picked[$id] = (int) ($this->arParams['SECTION_' . $index . '_SORT'] ?? 500);
-        }
-        if ($numbered) {
-            return $picked;
-        }
-
-        $raw = $this->arParams['SECTION_IDS'] ?? [];
-        if (!is_array($raw)) {
-            $raw = $raw === '' || $raw === null ? [] : [$raw];
-        }
-        $sort = 100;
-        foreach ($raw as $id) {
-            $id = (int) $id;
-            if ($id <= 0 || isset($picked[$id])) {
-                continue;
-            }
-            $picked[$id] = $sort;
-            $sort += 100;
-            if (count($picked) >= self::SECTION_LIMIT) {
-                break;
-            }
+            $sort = trim((string) ($this->arParams['SECTION_' . $index . '_SORT'] ?? ''));
+            $picked[$code] = $sort === '' ? 500 : (int) $sort;
         }
 
         return $picked;

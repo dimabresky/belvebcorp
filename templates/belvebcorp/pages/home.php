@@ -139,11 +139,11 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
 	"belveb:news.home", 
 	".default", 
 	[
-		"SECTION_1" => "11",
+		"SECTION_1" => "security",
 		"SECTION_1_SORT" => "100",
-		"SECTION_2" => "9",
+		"SECTION_2" => "staff",
 		"SECTION_2_SORT" => "200",
-		"SECTION_3" => "7",
+		"SECTION_3" => "bank",
 		"SECTION_3_SORT" => "300",
 		"COMPONENT_TEMPLATE" => ".default"
 	],
