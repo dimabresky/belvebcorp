@@ -7,6 +7,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 use Belveb\Absence\AbsenceException;
 use Belveb\Absence\AbsenceService;
 use Belveb\People\Search;
+use Belveb\Profile\CoverException;
+use Belveb\Profile\CoverService;
+use Belveb\Profile\ImageException;
+use Belveb\Profile\ImageUpload;
 use Belveb\JobInstructionsIblockInstaller;
 use Belveb\RichText;
 use Bitrix\Iblock\IblockTable;
@@ -23,16 +27,13 @@ Loc::loadMessages(__FILE__);
 
 class ProfileHeaderComponent extends CBitrixComponent implements Controllerable, Errorable
 {
-    private const PHOTO_BYTES = 5242880;
-
     /**
-     * @var array<string, list<string>>
+     * @var list<string>
      */
-    private const PHOTO_TYPES = [
-        'jpg' => ['image/jpeg', 'image/pjpeg'],
-        'jpeg' => ['image/jpeg', 'image/pjpeg'],
-        'png' => ['image/png'],
-        'webp' => ['image/webp'],
+    private const COVER_FIELDS = [
+        'UF_COVER_THEME',
+        'UF_COVER_FILE',
+        'UF_COVER_DIM',
     ];
 
     /**
@@ -53,6 +54,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         'UF_ADDRESS',
         'UF_BOSS_ID',
         'UF_JOB_INSTRUCTION',
+        'UF_COVER_THEME',
+        'UF_COVER_FILE',
+        'UF_COVER_DIM',
     ];
 
     private ErrorCollection $errors;
@@ -172,6 +176,49 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
+     * Stores the current user's cover. A guest and any other user id are refused.
+     *
+     * @return array{theme: string, kind: string, css: string, url: string, dim: int, isDefault: bool}|null
+     */
+    public function saveCoverAction(string $theme = '', string $dim = '', string $reset = 'N'): ?array
+    {
+        $userId = $this->userId();
+        if ($userId < 1) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+        if ($dim !== '' && preg_match('/^\d+$/', $dim) !== 1) {
+            $this->coverFail('BELVEB_PROFILE_ERROR_COVER_DIM');
+
+            return null;
+        }
+
+        $upload = $this->request->getFile('file');
+        $file = is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE
+            ? $upload
+            : null;
+
+        try {
+            return CoverService::save($userId, $theme, (int) $dim, $file, $reset === 'Y');
+        } catch (CoverException $exception) {
+            $message = $exception->getMessage();
+            $this->errors->setError(new Error($message !== '' ? $message : (string) Loc::getMessage('BELVEB_PROFILE_ERROR_COVER'), 'cover'));
+
+            return null;
+        } catch (ImageException $exception) {
+            $this->coverFail(match ($exception->reason) {
+                'size' => 'BELVEB_PROFILE_ERROR_COVER_SIZE',
+                'small' => 'BELVEB_PROFILE_ERROR_COVER_SMALL',
+                'huge' => 'BELVEB_PROFILE_ERROR_COVER_HUGE',
+                default => 'BELVEB_PROFILE_ERROR_COVER_TYPE',
+            });
+
+            return null;
+        }
+    }
+
+    /**
      * Own absences, newest start date first. Today is the site date.
      *
      * @return array{items: list<array<string, mixed>>, today: string}|null
@@ -271,6 +318,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $card['COMPONENT'] = $this->getName();
         $card['SIGNED_PARAMETERS'] = $this->getSignedParameters();
         $card['SAVE_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'save');
+        $card['COVER_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'saveCover');
+        $card['COVER_THEMES'] = CoverService::themesForClient();
         $this->arResult = $card;
         $this->includeComponentTemplate();
     }
@@ -315,6 +364,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'INSTRUCTION_MISSING' => false,
             'INSTRUCTION' => null,
             'MANAGER' => null,
+            'COVER' => CoverService::fallback(),
         ];
     }
 
@@ -343,6 +393,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'INSTRUCTION_MISSING' => $instruction['missing'],
             'INSTRUCTION' => $item,
             'MANAGER' => null,
+            'COVER' => CoverService::read($row),
         ];
     }
 
@@ -378,9 +429,14 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             $filter['=ACTIVE'] = 'Y';
         }
 
+        $select = self::FIELDS;
+        if (!CoverService::storageReady()) {
+            $select = array_values(array_diff($select, self::COVER_FIELDS));
+        }
+
         $row = UserTable::getList([
             'filter' => $filter,
-            'select' => self::FIELDS,
+            'select' => $select,
             'limit' => 1,
         ])->fetch();
 
@@ -431,53 +487,24 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      */
     private function photoUpload(array $file, int $oldId): ?array
     {
-        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
-        $size = (int) ($file['size'] ?? 0);
-        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || $size > self::PHOTO_BYTES) {
+        try {
+            $prepared = ImageUpload::prepare($file);
+        } catch (ImageException) {
             $this->fail('photo');
 
             return null;
         }
-        if ($error !== UPLOAD_ERR_OK) {
-            $this->fail('photo');
-
-            return null;
+        if ($oldId > 0) {
+            $prepared['old_file'] = $oldId;
         }
 
-        $tmp = (string) ($file['tmp_name'] ?? '');
-        if ($tmp === '' || !is_uploaded_file($tmp) || $size < 1) {
-            $this->fail('photo');
+        return $prepared;
+    }
 
-            return null;
-        }
-
-        $name = basename(str_replace('\\', '/', (string) ($file['name'] ?? '')));
-        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        $types = self::PHOTO_TYPES[$extension] ?? null;
-        if ($name === '' || $types === null || str_contains($name, '..')) {
-            $this->fail('photo');
-
-            return null;
-        }
-
-        $info = @getimagesize($tmp);
-        $imageMime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
-        $mime = function_exists('mime_content_type') ? (string) mime_content_type($tmp) : '';
-        if ($imageMime === '' || !in_array($imageMime, $types, true) || ($mime !== '' && !in_array($mime, $types, true))) {
-            $this->fail('photo');
-
-            return null;
-        }
-
-        return [
-            'name' => $name,
-            'size' => $size,
-            'tmp_name' => $tmp,
-            'type' => $types[0],
-            'MODULE_ID' => 'main',
-            'old_file' => $oldId,
-            'del' => '',
-        ];
+    private function coverFail(string $key): void
+    {
+        $message = (string) Loc::getMessage($key);
+        $this->errors->setError(new Error($message !== '' ? $message : $key, 'cover'));
     }
 
     private function flag(string $value, bool $default = false): bool
