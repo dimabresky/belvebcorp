@@ -102,8 +102,12 @@ final class CoverService
                     $file['old_id'] = $oldFile;
                 }
                 $fields['UF_COVER_FILE'] = $file;
-            } elseif ($oldFile < 1) {
-                throw new CoverException('theme', self::phrase('BELVEB_PROFILE_ERROR_COVER_THEME'));
+            } elseif (self::resize($oldFile, 1920, 640) === '') {
+                if ($oldFile < 1) {
+                    throw new CoverException('theme', self::phrase('BELVEB_PROFILE_ERROR_COVER_THEME'));
+                }
+                $fields['UF_COVER_THEME'] = '';
+                $fields['UF_COVER_FILE'] = self::removeFile($oldFile);
             }
         } else {
             $found = CoverThemes::find($theme);
