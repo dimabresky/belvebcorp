@@ -54,6 +54,9 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\ResourcesIblockInstaller' => '/local/php_interface/include/classes/ResourcesIblockInstaller.php',
     'Belveb\ResourcesSearch' => '/local/php_interface/include/classes/ResourcesSearch.php',
     'Belveb\RichText' => '/local/php_interface/include/classes/RichText.php',
+    'Belveb\User\Avatar' => '/local/php_interface/include/classes/User/Avatar.php',
+    'Belveb\User\AvatarColorInstaller' => '/local/php_interface/include/classes/User/AvatarColorInstaller.php',
+    'Belveb\UserEvents' => '/local/php_interface/include/classes/UserEvents.php',
 ]);
 
 $events = __DIR__ . '/events.php';
