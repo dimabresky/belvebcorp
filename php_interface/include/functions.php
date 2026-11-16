@@ -90,10 +90,15 @@ if (!function_exists('belvebAvatar')) {
         if ($bg !== '' && $text !== '') {
             $style .= ';background:' . $bg . ';color:' . $text;
         }
-        $role = $photo === '' ? ' role="img" aria-label="' . htmlspecialcharsbx($alt) . '"' : '';
-        echo '<span class="' . htmlspecialcharsbx($classes) . '" style="' . htmlspecialcharsbx($style) . '" data-avatar data-avatar-color="' . htmlspecialcharsbx($color) . '" data-avatar-initials="' . htmlspecialcharsbx($initials) . '"' . $role . '>';
+        $altAttr = htmlspecialcharsbx($alt);
+        $role = $photo === '' ? ' role="img" aria-label="' . $altAttr . '"' : '';
+        if (!defined('BELVEB_AVATAR_FALLBACK')) {
+            define('BELVEB_AVATAR_FALLBACK', true);
+            echo '<script>function belvebAvatarFallback(img){var root=img.parentNode;if(!root){return;}img.remove();root.setAttribute("role","img");root.setAttribute("aria-label",root.getAttribute("data-avatar-alt")||"");}</script>';
+        }
+        echo '<span class="' . htmlspecialcharsbx($classes) . '" style="' . htmlspecialcharsbx($style) . '" data-avatar data-avatar-color="' . htmlspecialcharsbx($color) . '" data-avatar-initials="' . htmlspecialcharsbx($initials) . '" data-avatar-alt="' . $altAttr . '"' . $role . '>';
         if ($photo !== '' && !str_contains($photo, '..')) {
-            echo '<img src="' . htmlspecialcharsbx($photo) . '" alt="' . htmlspecialcharsbx($alt) . '" loading="lazy" onerror="this.remove()">';
+            echo '<img src="' . htmlspecialcharsbx($photo) . '" alt="' . $altAttr . '" loading="lazy" onerror="belvebAvatarFallback(this)">';
         }
         if ($initials !== '') {
             echo '<span aria-hidden="true">' . htmlspecialcharsbx($initials) . '</span>';

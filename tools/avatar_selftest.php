@@ -26,6 +26,9 @@ $checks = [
     isset(Avatar::PALETTE[Avatar::colorCode(0, '')]),
     isset(Avatar::PALETTE[Avatar::colorCode(0, 'nope')]),
     Avatar::colorCode(0, 'nope') === Avatar::colorCode(0, 'nope'),
+    Avatar::colorCode(15, '') === Avatar::colorCode(15, ''),
+    isset(Avatar::PALETTE[Avatar::colorCode(15, '')]),
+    Avatar::colorCode(15, 'emerald') === 'emerald',
 ];
 
 foreach ($checks as $index => $passed) {

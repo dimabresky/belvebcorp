@@ -69,6 +69,7 @@ function bookingShortName(name) {
     }).join('');
 }
 
+// shortcut: browser copy of Avatar::initials, update both when the letter rule changes
 function bookingInitials(name) {
     var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
     function letter(part) {

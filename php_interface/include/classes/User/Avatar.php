@@ -61,8 +61,8 @@ final class Avatar
     }
 
     /**
-     * A known palette code is returned as stored. Anything else is replaced and saved.
-     * No user id, or the field not installed yet: a stable code, and nothing is written.
+     * A known palette code is returned as stored. Anything else is the same crc32 code
+     * whether or not this request manages to save it, so the circle does not change later.
      */
     public static function colorCode(int $userId, ?string $stored): string
     {
@@ -70,12 +70,12 @@ final class Avatar
         if (isset(self::PALETTE[$stored])) {
             return $stored;
         }
+
+        $code = self::stableCode($userId > 0 ? $userId : $stored);
         if ($userId < 1 || !self::storageReady()) {
-            return self::stableCode($userId > 0 ? $userId : $stored);
+            return $code;
         }
 
-        $codes = array_keys(self::PALETTE);
-        $code = $codes[random_int(0, count($codes) - 1)];
         global $USER_FIELD_MANAGER;
         if (is_object($USER_FIELD_MANAGER)) {
             $USER_FIELD_MANAGER->Update('USER', $userId, ['UF_AVATAR_COLOR' => $code]);
@@ -157,6 +157,9 @@ final class Avatar
         static $ready = null;
         if (is_bool($ready)) {
             return $ready;
+        }
+        if (!class_exists(\CUserTypeEntity::class, false)) {
+            return false;
         }
 
         $found = false;
