@@ -336,7 +336,7 @@ class MediaUploaderComponent extends CBitrixComponent implements Controllerable,
             'closeConfirm', 'processed', 'skipped', 'report', 'copy', 'continueAsk',
             'resumeFile', 'otherFile', 'takeover', 'busy', 'wait', 'empty', 'uploading', 'left',
             'deleteAsk', 'deleteAll', 'deleteSelected', 'selectAll', 'clearSelection', 'templateAction',
-            'templateTitle', 'templateStart', 'templateSelected', 'templateAll', 'retry',
+            'templateTitle', 'templateStart', 'templateSelected', 'templateAll', 'templateEmpty', 'retry',
             'retrySelected', 'moveStart', 'moveEnd', 'movePosition', 'positionAsk',
             'sortName', 'sortCreated', 'sortLabel',
         ];

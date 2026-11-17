@@ -64,6 +64,8 @@ BX.BelvebMediaUploader.open = function () {
                 items: [],
                 total: 0,
                 offset: 0,
+                loading: false,
+                listDone: false,
                 report: [],
                 showReport: false,
                 busy: false,
@@ -200,15 +202,19 @@ BX.BelvebMediaUploader.open = function () {
                 }
             },
             loadMore: async function () {
-                if (this.loading || (this.total && this.items.length >= this.total)) {
+                if (this.loading || this.listDone) {
                     return;
                 }
                 this.loading = true;
                 try {
                     var page = await this.request('list', { offset: this.offset, limit: 60 });
+                    var rows = page.items || [];
                     this.total = page.total;
-                    this.items = this.items.concat(page.items || []);
-                    this.offset += (page.items || []).length;
+                    this.items = this.items.concat(rows);
+                    this.offset += rows.length;
+                    if (rows.length === 0 || this.items.length >= this.total) {
+                        this.listDone = true;
+                    }
                 } finally {
                     this.loading = false;
                 }
@@ -482,6 +488,7 @@ BX.BelvebMediaUploader.open = function () {
                 this.offset = 0;
                 this.total = 0;
                 this.selected = [];
+                this.listDone = false;
                 await this.loadMore();
             },
             toggle: function (item, index, event) {
@@ -543,9 +550,13 @@ BX.BelvebMediaUploader.open = function () {
                 }
                 var ids = this.selected.slice();
                 var counts = this.album.counts;
-                while (ids.length) {
-                    var result = await this.request('delete', { ids: ids.splice(0, 500) });
-                    counts = result.counts;
+                try {
+                    while (ids.length) {
+                        var result = await this.request('delete', { ids: ids.splice(0, 500) });
+                        counts = result.counts;
+                    }
+                } catch (error) {
+                    this.notify(this.errorText(error));
                 }
                 this.album.counts = counts;
                 await this.resetList();
@@ -555,9 +566,17 @@ BX.BelvebMediaUploader.open = function () {
                     return;
                 }
                 var left = 1;
-                while (left > 0) {
-                    var result = await this.request('deleteAll', {});
-                    left = Number(result.left || 0);
+                try {
+                    while (left > 0) {
+                        var result = await this.request('deleteAll', {});
+                        var removed = Number(result.deleted || 0);
+                        left = Number(result.left || 0);
+                        if (removed < 1) {
+                            break;
+                        }
+                    }
+                } catch (error) {
+                    this.notify(this.errorText(error));
                 }
                 var fresh = await this.request('state', {});
                 this.album = fresh.album;
@@ -607,11 +626,16 @@ BX.BelvebMediaUploader.open = function () {
                 var before = this.items[event.newIndex - 1];
                 var after = this.items[event.newIndex + 1];
                 try {
-                    var result = await this.request('move', {
-                        id: moved.id,
-                        beforeId: before ? before.id : 0,
-                        afterId: after ? after.id : 0,
-                    });
+                    var result;
+                    if (!after && this.listDone) {
+                        result = await this.request('move', { id: moved.id, place: 'end' });
+                    } else {
+                        result = await this.request('move', {
+                            id: moved.id,
+                            beforeId: before ? before.id : 0,
+                            afterId: after ? after.id : 0,
+                        });
+                    }
                     if (result.renumbered) {
                         await this.resetList();
                     } else if (result.item) {
@@ -648,6 +672,10 @@ BX.BelvebMediaUploader.open = function () {
                 this.templateOpen = true;
             },
             applyTemplate: async function (all) {
+                if (!all && !this.selected.length) {
+                    this.notify(this.messages.templateEmpty);
+                    return;
+                }
                 try {
                     await this.request('renameByTemplate', {
                         template: this.templateText,

@@ -93,6 +93,9 @@ final class GalleryEditService
         if ($beforeId === null && $afterId === null) {
             return ['item' => self::card($albumId, $id), 'renumbered' => false];
         }
+        if ($afterId === null && $beforeId !== null) {
+            $afterId = self::nextId($albumId, $beforeId, $id);
+        }
 
         return self::place($albumId, $id, $beforeId, $afterId);
     }
@@ -283,6 +286,22 @@ final class GalleryEditService
                 $sort += 1000;
             }
         }
+    }
+
+    private static function nextId(int $albumId, int $beforeId, int $id): ?int
+    {
+        $ids = MediaFileRepository::idsOrdered($albumId, 'UF_SORT', 'ASC');
+        $at = array_search($beforeId, $ids, true);
+        if ($at === false) {
+            return null;
+        }
+        for ($index = $at + 1, $count = count($ids); $index < $count; $index++) {
+            if ($ids[$index] !== $id) {
+                return $ids[$index];
+            }
+        }
+
+        return null;
     }
 
     private static function sortOf(int $albumId, ?int $id): ?int
