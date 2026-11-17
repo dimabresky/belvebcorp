@@ -84,4 +84,96 @@ final class Birthdays
 
         return $rows;
     }
+
+    /**
+     * Nearest celebrations from $from, the current user removed before the limit.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function upcoming(Date $from, int $limit, int $excludeId = 0, int $horizonDays = 366): array
+    {
+        if ($limit < 1 || $horizonDays < 1) {
+            return [];
+        }
+
+        $rows = self::between($from, Calendar::shift($from, $horizonDays - 1));
+        if ($excludeId > 0) {
+            $rows = array_values(array_filter(
+                $rows,
+                static fn (array $row): bool => (int) ($row['ID'] ?? 0) !== $excludeId
+            ));
+        }
+
+        return array_slice(self::ordered($rows), 0, $limit);
+    }
+
+    /**
+     * Date, then surname, name and patronymic. Does not change Birthdays::between().
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    public static function ordered(array $rows): array
+    {
+        usort($rows, [self::class, 'byCelebration']);
+
+        return $rows;
+    }
+
+    /**
+     * @param array<string, mixed> $left
+     * @param array<string, mixed> $right
+     */
+    private static function byCelebration(array $left, array $right): int
+    {
+        $byDate = Calendar::compare($left['CELEBRATED'], $right['CELEBRATED']);
+        if ($byDate !== 0) {
+            return $byDate;
+        }
+
+        $collator = self::collator();
+        $byName = $collator instanceof \Collator
+            ? (int) $collator->compare(self::sortName($left), self::sortName($right))
+            : strcmp(self::fold($left), self::fold($right));
+        if ($byName !== 0) {
+            return $byName;
+        }
+
+        return ((int) ($left['ID'] ?? 0)) <=> ((int) ($right['ID'] ?? 0));
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function sortName(array $row): string
+    {
+        return trim(implode(' ', [
+            (string) ($row['LAST_NAME'] ?? ''),
+            (string) ($row['NAME'] ?? ''),
+            (string) ($row['SECOND_NAME'] ?? ''),
+        ]));
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function fold(array $row): string
+    {
+        $name = mb_strtolower(self::sortName($row));
+
+        return strtr($name, ['ё' => 'е', 'Ё' => 'е']);
+    }
+
+    private static function collator(): ?\Collator
+    {
+        static $collator = false;
+        if ($collator === false) {
+            $collator = class_exists(\Collator::class) ? new \Collator('ru_RU') : null;
+            if ($collator instanceof \Collator) {
+                $collator->setStrength(\Collator::PRIMARY);
+            }
+        }
+
+        return $collator instanceof \Collator ? $collator : null;
+    }
 }
