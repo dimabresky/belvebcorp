@@ -101,27 +101,73 @@ $this->AddDeleteAction(
 </article>
 <script>
 (function () {
-    var root = document.currentScript && document.currentScript.previousElementSibling;
-    if (!root) {
-        return;
-    }
-    var button = root.querySelector('[data-discount-copy]');
-    var code = root.querySelector('[data-discount-promo]');
-    if (!button || !code || !navigator.clipboard) {
-        return;
-    }
-    var label = button.querySelector('span');
-    var initial = label ? label.textContent : '';
-    button.addEventListener('click', function () {
-        navigator.clipboard.writeText(code.textContent || '').then(function () {
-            if (!label) {
+    function fallbackCopy(text) {
+        return new Promise(function (resolve, reject) {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.top = '0';
+            area.style.left = '-9999px';
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            area.setSelectionRange(0, area.value.length);
+            var copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (error) {
+                copied = false;
+            }
+            document.body.removeChild(area);
+            if (copied) {
+                resolve();
                 return;
             }
-            label.textContent = button.getAttribute('data-copied') || initial;
-            window.setTimeout(function () {
-                label.textContent = initial;
-            }, 1600);
+            reject(new Error('copy'));
         });
-    });
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).catch(function () {
+                return fallbackCopy(text);
+            });
+        }
+
+        return fallbackCopy(text);
+    }
+
+    function boot() {
+        document.querySelectorAll('[data-discount-copy]').forEach(function (button) {
+            if (button.getAttribute('data-discount-bound') === 'Y') {
+                return;
+            }
+            var root = button.closest('.belveb-discount-detail');
+            var code = root && root.querySelector('[data-discount-promo]');
+            if (!code) {
+                return;
+            }
+            button.setAttribute('data-discount-bound', 'Y');
+            var label = button.querySelector('span');
+            var initial = label ? label.textContent : '';
+            button.addEventListener('click', function () {
+                copyText((code.textContent || '').trim()).then(function () {
+                    if (!label) {
+                        return;
+                    }
+                    label.textContent = button.getAttribute('data-copied') || initial;
+                    window.setTimeout(function () {
+                        label.textContent = initial;
+                    }, 1600);
+                }).catch(function () {});
+            });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
 })();
 </script>
