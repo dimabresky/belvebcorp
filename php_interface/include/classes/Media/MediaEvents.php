@@ -45,12 +45,29 @@ final class MediaEvents
             return;
         }
 
-        $ids = MediaFileRepository::idsByAlbum($id, UploadLimits::SYNC_DELETE_FILES);
-        while ($ids !== []) {
-            foreach (MediaFileRepository::getMany($id, $ids) as $row) {
-                MediaStorage::deleteItem($row);
-            }
+        while (true) {
             $ids = MediaFileRepository::idsByAlbum($id, UploadLimits::SYNC_DELETE_FILES);
+            if ($ids === []) {
+                break;
+            }
+            $progress = false;
+            foreach (MediaFileRepository::getMany($id, $ids) as $row) {
+                try {
+                    MediaStorage::deleteItem($row);
+                    $progress = true;
+                } catch (MediaException $exception) {
+                    \CEventLog::Add([
+                        'SEVERITY' => 'WARNING',
+                        'AUDIT_TYPE_ID' => 'BELVEB_MEDIA_STORAGE',
+                        'MODULE_ID' => 'main',
+                        'ITEM_ID' => (string) $id,
+                        'DESCRIPTION' => 'Row ' . (int) ($row['ID'] ?? 0) . ' was not deleted: ' . $exception->error,
+                    ]);
+                }
+            }
+            if (!$progress) {
+                break;
+            }
         }
 
         self::purgeAlbumTmp($id);
@@ -100,7 +117,7 @@ final class MediaEvents
             $raw = file_get_contents($path);
             $job = is_string($raw) ? json_decode($raw, true) : null;
             if (!is_array($job)) {
-                return true;
+                continue;
             }
             $phase = (string) ($job['phase'] ?? '');
             if ($phase !== 'done' && $phase !== 'cancelled') {
