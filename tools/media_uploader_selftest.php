@@ -192,5 +192,73 @@ if ($free !== false && $free < 21474836480) {
 }
 $ok('tmp ' . $tmp);
 
-$ok('synthetic zip skipped until the extractor lands');
+synthetic($fail, $ok);
 exit(0);
+
+/**
+ * Three GD images, a zip-slip name and a compressible 11MB entry. Nothing is written to the highload.
+ *
+ * @param callable(string): void $fail
+ * @param callable(string): void $ok
+ */
+function synthetic(callable $fail, callable $ok): void
+{
+    $dir = sys_get_temp_dir() . '/belveb-media-selftest-' . getmypid();
+    if (!mkdir($dir) && !is_dir($dir)) {
+        $fail('synthetic dir');
+    }
+
+    $zipPath = $dir . '/sample.zip';
+    $zip = new ZipArchive();
+    if ($zip->open($zipPath, ZipArchive::CREATE) !== true) {
+        $fail('synthetic zip');
+    }
+    for ($i = 1; $i <= 3; $i++) {
+        $image = imagecreatetruecolor(32, 32);
+        if ($image === false) {
+            $fail('synthetic gd');
+        }
+        $path = $dir . '/photo-' . $i . '.png';
+        imagepng($image, $path);
+        unset($image);
+        $zip->addFile($path, 'photo-' . $i . '.png');
+    }
+    $zip->addFromString('../evil.txt', '<?php echo 1;');
+    $zip->addFromString('bomb.jpg', str_repeat("\0", 11 * 1024 * 1024));
+    $zip->close();
+
+    $plan = \Belveb\Media\ArchiveExtractor::plan($zipPath);
+    if ($plan['error'] !== null) {
+        $fail('synthetic plan ' . $plan['error']);
+    }
+    $names = array_column($plan['entries'], 'name');
+    if (!in_array('photo-1.png', $names, true) || count($plan['entries']) !== 3) {
+        $fail('synthetic photos');
+    }
+    $evil = false;
+    $bomb = false;
+    foreach ($plan['skipped'] as $row) {
+        if (str_contains((string) $row['name'], 'evil')) {
+            $evil = true;
+        }
+        if ($row['reason'] === 'bomb') {
+            $bomb = true;
+        }
+    }
+    if (!$evil || !$bomb) {
+        $fail('synthetic skips');
+    }
+
+    $dest = $dir . '/out.png';
+    \Belveb\Media\ArchiveExtractor::extract(
+        $zipPath,
+        (int) $plan['entries'][0]['index'],
+        (int) $plan['entries'][0]['size'],
+        $dest
+    );
+    if (!is_file($dest) || is_file(dirname($dir) . '/evil.txt')) {
+        $fail('synthetic extract');
+    }
+
+    $ok('synthetic zip');
+}

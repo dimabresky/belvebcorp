@@ -78,18 +78,39 @@ final class MediaFileRepository
         ])->fetchAll();
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function item(int $albumId, int $id): ?array
+    {
+        $slice = self::slice([
+            '=UF_ALBUM_ID' => $albumId,
+            '=ID' => $id,
+        ], 0, 1, true);
+
+        return $slice['items'][0] ?? null;
+    }
+
     public static function existsHash(int $albumId, string $hash): bool
     {
+        return self::findByHash($albumId, $hash) !== null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function findByHash(int $albumId, string $hash): ?array
+    {
         if ($albumId <= 0 || $hash === '') {
-            return false;
+            return null;
         }
 
         $row = MediaFileTable::getRow([
             'filter' => ['=UF_ALBUM_ID' => $albumId, '=UF_HASH' => $hash],
-            'select' => ['ID'],
+            'select' => ['ID', 'UF_TITLE'],
         ]);
 
-        return is_array($row);
+        return is_array($row) ? $row : null;
     }
 
     public static function maxSort(int $albumId): int
