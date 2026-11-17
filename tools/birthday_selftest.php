@@ -143,8 +143,8 @@ try {
         $fired++;
     });
 
-    $expect('empty message', 'message', static function () use ($author, $celebrant): void {
-        Congratulations::congratulate($author, $celebrant, '   ', 'gift');
+    $expect('nothing', 'message', static function () use ($author, $celebrant): void {
+        Congratulations::congratulate($author, $celebrant, '   ', '');
     });
     $expect('long message', 'message', static function () use ($author, $celebrant): void {
         Congratulations::congratulate($author, $celebrant, str_repeat('а', 2501), 'gift');
@@ -161,6 +161,40 @@ try {
     $expect('window', 'window', static function () use ($author, $later): void {
         Congratulations::congratulate($author, $later, 'selftest', 'gift');
     });
+
+    $onlySticker = Congratulations::congratulate($author, $celebrant, '   ', 'gift');
+    $createdIds[] = $onlySticker['id'];
+    $stickerRow = CongratTable::getList([
+        'filter' => ['=ID' => $onlySticker['id']],
+        'select' => ['UF_MESSAGE', 'UF_STICKER'],
+    ])->fetch();
+    $check(
+        'sticker without text',
+        $onlySticker['id'] > 0
+            && is_array($stickerRow)
+            && ($stickerRow['UF_MESSAGE'] ?? '') === ''
+            && ($stickerRow['UF_STICKER'] ?? '') === 'gift'
+            && $fired === 1
+    );
+    CongratTable::delete($onlySticker['id']);
+    $fired = 0;
+
+    $onlyText = Congratulations::congratulate($author, $celebrant, 'selftest', '');
+    $createdIds[] = $onlyText['id'];
+    $textRow = CongratTable::getList([
+        'filter' => ['=ID' => $onlyText['id']],
+        'select' => ['UF_MESSAGE', 'UF_STICKER'],
+    ])->fetch();
+    $check(
+        'text without sticker',
+        $onlyText['id'] > 0
+            && is_array($textRow)
+            && ($textRow['UF_MESSAGE'] ?? '') === 'selftest'
+            && ($textRow['UF_STICKER'] ?? '') === ''
+            && $fired === 1
+    );
+    CongratTable::delete($onlyText['id']);
+    $fired = 0;
 
     $saved = Congratulations::congratulate($author, $celebrant, "selftest\n\n\nline", 'gift', 'birthday');
     $createdIds[] = $saved['id'];
@@ -219,6 +253,15 @@ foreach ($createdIds as $id) {
         ])->fetch();
     }
     if (is_array($left)) {
+        CongratTable::delete($id);
+        continue;
+    }
+    $empty = CongratTable::getList([
+        'filter' => ['=ID' => $id, '=UF_MESSAGE' => '', '=UF_STICKER' => 'gift'],
+        'select' => ['ID'],
+        'limit' => 1,
+    ])->fetch();
+    if (is_array($empty)) {
         CongratTable::delete($id);
     }
 }

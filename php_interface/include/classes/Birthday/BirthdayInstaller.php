@@ -13,7 +13,7 @@ Loc::loadMessages(__FILE__);
 
 /**
  * Creates the congratulations highload, its fields and indexes.
- * A second run changes nothing.
+ * A second run only clears the required flag on the message and the sticker.
  */
 final class BirthdayInstaller
 {
@@ -95,7 +95,16 @@ final class BirthdayInstaller
             'FIELD_NAME' => $field['FIELD_NAME'],
         ])->Fetch();
         if (is_array($found)) {
-            return false;
+            $wanted = (string) ($field['MANDATORY'] ?? 'N');
+            if ((string) ($found['MANDATORY'] ?? 'N') === $wanted) {
+                return false;
+            }
+            $updated = $userField->Update((int) $found['ID'], ['MANDATORY' => $wanted]);
+            if (!$updated) {
+                throw new RuntimeException($field['FIELD_NAME'] . ' was not updated. ' . $this->lastError());
+            }
+
+            return true;
         }
 
         $field['ENTITY_ID'] = $entityId;
@@ -168,8 +177,8 @@ final class BirthdayInstaller
             $this->userField('UF_FROM_USER', 'integer', 'BELVEB_BIRTHDAY_UF_FROM_USER', true, 100, $this->integerSettings()),
             $this->userField('UF_TO_USER', 'integer', 'BELVEB_BIRTHDAY_UF_TO_USER', true, 200, $this->integerSettings()),
             $this->userField('UF_CELEBRATED', 'date', 'BELVEB_BIRTHDAY_UF_CELEBRATED', true, 300, $this->daySettings()),
-            $this->userField('UF_MESSAGE', 'string', 'BELVEB_BIRTHDAY_UF_MESSAGE', true, 400, $this->messageSettings()),
-            $this->userField('UF_STICKER', 'string', 'BELVEB_BIRTHDAY_UF_STICKER', true, 500, $this->stringSettings(32, 60)),
+            $this->userField('UF_MESSAGE', 'string', 'BELVEB_BIRTHDAY_UF_MESSAGE', false, 400, $this->messageSettings()),
+            $this->userField('UF_STICKER', 'string', 'BELVEB_BIRTHDAY_UF_STICKER', false, 500, $this->stringSettings(32, 60)),
             $this->userField('UF_PRESET', 'string', 'BELVEB_BIRTHDAY_UF_PRESET', false, 600, $this->stringSettings(32, 60)),
             $this->userField('UF_CREATED', 'datetime', 'BELVEB_BIRTHDAY_UF_CREATED', true, 700, $this->dateSettings()),
             $this->userField('UF_NOTIFY_STATUS', 'string', 'BELVEB_BIRTHDAY_UF_NOTIFY_STATUS', true, 800, $this->stringSettings(16, 16, 'pending')),

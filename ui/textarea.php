@@ -18,10 +18,11 @@ define('BELVEB_TEXTAREA_UI', true);
         :maxlength="max"
         :placeholder="placeholder"
         :value="modelValue"
-        class="w-full resize-none rounded-[12px] border border-border px-3 pt-3 pb-7 text-[15px] text-foreground outline-none focus:border-primary"
+        :disabled="disabled"
+        class="w-full resize-none rounded-[12px] border border-border px-3 pt-3 pb-7 text-[15px] text-foreground outline-none focus:border-primary disabled:cursor-default disabled:bg-canvas"
         @input="onInput"
     ></textarea>
-    <span class="pointer-events-none absolute right-3 bottom-2 text-[13px] text-muted-soft">{{ length }}/{{ max }}</span>
+    <span class="pointer-events-none absolute right-3 bottom-2 text-[13px]" :class="flash ? 'belveb-count-flash' : 'text-muted-soft'">{{ length }}/{{ max }}</span>
 </div>
 </template>
 <script>
@@ -32,6 +33,8 @@ BX.Vue3.BitrixVue.mutableComponent('ui-textarea', {
         rows: {type: Number, default: 5},
         placeholder: {type: String, default: ''},
         id: {type: String, default: ''},
+        disabled: {type: Boolean, default: false},
+        flash: {type: Boolean, default: false},
     },
     emits: ['update:modelValue'],
     computed: {
@@ -41,6 +44,9 @@ BX.Vue3.BitrixVue.mutableComponent('ui-textarea', {
     },
     methods: {
         onInput: function (event) {
+            if (this.disabled) {
+                return;
+            }
             this.$emit('update:modelValue', event.target.value);
         },
     },
