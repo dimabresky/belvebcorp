@@ -38,17 +38,17 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 0;
 }
 
 .belveb-home-news__chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 25px;
+    height: 30px;
     margin: 0;
-    padding: 0;
-    border: 0;
+    padding: 0 16px;
+    border: 1px solid transparent;
     border-radius: 10px;
     background: transparent;
     color: #0d0c54;
@@ -67,9 +67,7 @@
 }
 
 .belveb-home-news__chip.is-active {
-    height: 30px;
-    padding: 0 16px;
-    border: 1px solid #5b78fb;
+    border-color: #5b78fb;
     background: #5b78fb;
     color: #fff;
 }

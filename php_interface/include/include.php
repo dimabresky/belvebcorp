@@ -31,6 +31,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Booking\ReportXlsx' => '/local/php_interface/include/classes/Booking/ReportXlsx.php',
     'Belveb\Booking\RoomTypeTable' => '/local/php_interface/include/classes/Booking/RoomTypeTable.php',
     'Belveb\CharityCatalogSeeder' => '/local/php_interface/include/classes/CharityCatalogSeeder.php',
+    'Belveb\DiscountCatalogSeeder' => '/local/php_interface/include/classes/DiscountCatalogSeeder.php',
+    'Belveb\DiscountIblockInstaller' => '/local/php_interface/include/classes/DiscountIblockInstaller.php',
     'Belveb\CharityIblockInstaller' => '/local/php_interface/include/classes/CharityIblockInstaller.php',
     'Belveb\Doc\FileTable' => '/local/php_interface/include/classes/Doc/FileTable.php',
     'Belveb\Doc\FolderTable' => '/local/php_interface/include/classes/Doc/FolderTable.php',
