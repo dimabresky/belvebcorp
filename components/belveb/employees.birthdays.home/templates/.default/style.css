@@ -9,10 +9,6 @@
     animation: employees-home-pulse 1.2s ease-in-out infinite;
 }
 
-.employees-home-lock {
-    animation: employees-home-wobble 1.6s ease-in-out infinite;
-}
-
 @keyframes employees-home-pulse {
     0%,
     100% {
@@ -23,22 +19,8 @@
     }
 }
 
-@keyframes employees-home-wobble {
-    0%,
-    100% {
-        transform: rotate(0deg);
-    }
-    25% {
-        transform: rotate(-8deg);
-    }
-    75% {
-        transform: rotate(8deg);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .employees-home-pulse,
-    .employees-home-lock {
+    .employees-home-pulse {
         animation: none;
     }
 }

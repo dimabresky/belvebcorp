@@ -17,12 +17,6 @@ $departments = [
     ['icon' => 'icon-dept-marketing.svg', 'width' => '30', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_MARKETING'), 'count' => GetMessage('BELVEB_HOME_DEPT_MARKETING_COUNT')],
 ];
 
-$events = [
-    ['icon' => 'icon-birthday.svg', 'width' => '19', 'height' => '19', 'title' => GetMessage('BELVEB_HOME_EVENT_BIRTHDAY'), 'meta' => GetMessage('BELVEB_HOME_EVENT_BIRTHDAY_META')],
-    ['icon' => 'icon-person.svg', 'width' => '19', 'height' => '19', 'title' => GetMessage('BELVEB_HOME_EVENT_NEW'), 'meta' => GetMessage('BELVEB_HOME_EVENT_NEW_META')],
-    ['icon' => 'icon-palm.svg', 'width' => '20', 'height' => '20', 'title' => GetMessage('BELVEB_HOME_EVENT_VACATION'), 'meta' => GetMessage('BELVEB_HOME_EVENT_VACATION_META')],
-];
-
 $leisure = [
     ['image' => 'leisure-play.png', 'tag' => GetMessage('BELVEB_HOME_PLAY'), 'title' => GetMessage('BELVEB_HOME_LEISURE_1_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_1_PLACE')],
     ['image' => 'leisure-tour.png', 'tag' => GetMessage('BELVEB_HOME_TOUR'), 'title' => GetMessage('BELVEB_HOME_LEISURE_2_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_2_PLACE')],
@@ -150,41 +144,18 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
         </div>
     </section>
 
-    <div class="flex flex-col items-stretch gap-[17px] xl:flex-row xl:items-start">
-        <?php
-        $APPLICATION->IncludeComponent(
-            'belveb:employees.birthdays.home',
-            '',
-            [
-                'LIMIT' => '4',
-                'LIST_URL' => '/employers/birthdays/',
-                'AUTH_URL' => '',
-            ],
-            false
-        );
-        ?>
-        <section class="card flex h-[382px] w-full shrink-0 flex-col pt-[26px] pr-[13px] pb-[21px] pl-[17px] xl:w-[310px]" aria-labelledby="events-title">
-            <div class="flex items-center gap-10 text-[25px] font-medium leading-[20px] tracking-[-0.8px] text-[var(--color-heading)]">
-                <h2 id="events-title"><?= GetMessage('BELVEB_HOME_EVENTS') ?></h2>
-                <a href="#"><?= GetMessage('BELVEB_HOME_CALENDAR') ?></a>
-            </div>
-            <div class="mt-[9px] h-px bg-[var(--color-border)]">
-                <span class="block h-0.5 w-[118px] bg-[var(--color-accent)]"></span>
-            </div>
-            <ul class="mt-5 flex flex-col gap-5">
-                <?php foreach ($events as $event) { ?>
-                    <li class="flex items-center gap-[10px]">
-                        <span class="inline-flex size-[30px] shrink-0 items-center justify-center rounded-sm bg-[var(--color-border-soft)]">
-                            <img src="<?= belvebTemplateImage($event['icon']) ?>" width="<?= htmlspecialcharsbx($event['width']) ?>" height="<?= htmlspecialcharsbx($event['height']) ?>" alt="">
-                        </span>
-                        <span class="min-w-0 flex-1 text-[18px] font-medium leading-5 tracking-[-0.18px] text-[var(--color-heading)]"><?= $event['title'] ?></span>
-                        <span class="shrink-0 text-[15px] font-medium leading-5 tracking-[-0.18px] text-[var(--color-accent)]"><?= $event['meta'] ?></span>
-                    </li>
-                <?php } ?>
-            </ul>
-            <a class="<?= $outlineButton ?> mt-auto w-full" href="#"><?= GetMessage('BELVEB_HOME_EVENTS_ALL') ?></a>
-        </section>
-    </div>
+    <?php
+    $APPLICATION->IncludeComponent(
+        'belveb:home.employees',
+        '',
+        [
+            'BIRTHDAYS_LIMIT' => 4,
+            'BIRTHDAYS_URL' => '/employers/birthdays/',
+            'AUTH_URL' => '',
+        ],
+        false
+    );
+    ?>
 
     <?php
     $APPLICATION->IncludeComponent(

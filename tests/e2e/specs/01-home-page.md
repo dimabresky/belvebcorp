@@ -4,8 +4,12 @@ title: Загрузка главной страницы
 paths:
   - templates/belvebcorp/header.php
   - templates/belvebcorp/footer.php
+  - templates/belvebcorp/pages/home.php
+  - templates/belvebcorp/lang/ru/pages/home.php
   - php_interface/init.php
   - components/belveb/employees.birthdays.home/**/*
+  - components/belveb/home.employees/**/*
+  - components/belveb/home.events/**/*
   - php_interface/include/*.php
   - php_interface/include/classes/Landing/**/*.php
 urls:
