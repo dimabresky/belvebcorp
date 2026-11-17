@@ -1,8 +1,8 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="21" height="21" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Icon">
-<path id="Vector" d="M14 18.375V16.625C14 15.6967 13.6313 14.8065 12.9749 14.1501C12.3185 13.4937 11.4283 13.125 10.5 13.125H5.25C4.32174 13.125 3.4315 13.4937 2.77513 14.1501C2.11875 14.8065 1.75 15.6967 1.75 16.625V18.375" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
-<path id="Vector_2" d="M14 2.737C14.7505 2.93157 15.4152 3.36986 15.8897 3.98305C16.3642 4.59625 16.6217 5.34965 16.6217 6.125C16.6217 6.90035 16.3642 7.65375 15.8897 8.26695C15.4152 8.88014 14.7505 9.31843 14 9.513" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
-<path id="Vector_3" d="M19.25 18.375V16.625C19.2494 15.8495 18.9913 15.0962 18.5162 14.4833C18.0411 13.8704 17.3759 13.4326 16.625 13.2388" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
-<path id="Vector_4" d="M11.375 6.125C11.375 8.058 9.808 9.625 7.875 9.625C5.942 9.625 4.375 8.058 4.375 6.125C4.375 4.192 5.942 2.625 7.875 2.625C9.808 2.625 11.375 4.192 11.375 6.125Z" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
+<path id="Vector" d="M16 21V19C16 17.9391 15.5786 16.9217 14.8284 16.1716C14.0783 15.4214 13.0609 15 12 15H6C4.93913 15 3.92172 15.4214 3.17157 16.1716C2.42143 16.9217 2 17.9391 2 19V21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
+<path id="Vector_2" d="M16 3.128C16.8578 3.35037 17.6174 3.85126 18.1597 4.55206C18.702 5.25286 18.9962 6.11389 18.9962 7C18.9962 7.88611 18.702 8.74714 18.1597 9.44794C17.6174 10.1487 16.8578 10.6496 16 10.872" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
+<path id="Vector_3" d="M22 21V19C21.9993 18.1137 21.7044 17.2528 21.1614 16.5523C20.6184 15.8519 19.8581 15.3516 19 15.13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
+<path id="Vector_4" d="M13 7C13 9.20914 11.2091 11 9 11C6.79086 11 5 9.20914 5 7C5 4.79086 6.79086 3 9 3C11.2091 3 13 4.79086 13 7Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
 </g>
 </svg>
