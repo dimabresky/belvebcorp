@@ -32,7 +32,8 @@
     top: 18px;
     right: 18px;
     z-index: 1;
-    display: flex;
+    /* display: flex; */
+    display: none;
     align-items: center;
     justify-content: center;
     width: 95px;
@@ -125,7 +126,7 @@
 }
 
 .belveb-discount-detail__text {
-    max-width: 948px;
+    max-width: 100%;
     margin-top: 31px;
     color: #333740;
     font-size: 20px;
@@ -155,7 +156,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    max-width: 948px;
+    max-width: 600px;
     margin-top: 28px;
     padding: 15px;
     border-radius: 10px;
