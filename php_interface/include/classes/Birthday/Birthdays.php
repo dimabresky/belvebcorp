@@ -86,6 +86,24 @@ final class Birthdays
     }
 
     /**
+     * Today's celebrations without $viewerId. 29 February in a common year is already skipped.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function todayFor(int $viewerId, Date $today): array
+    {
+        $rows = self::between($today, $today);
+        if ($viewerId > 0) {
+            $rows = array_values(array_filter(
+                $rows,
+                static fn (array $row): bool => (int) ($row['ID'] ?? 0) !== $viewerId
+            ));
+        }
+
+        return self::ordered($rows);
+    }
+
+    /**
      * Nearest celebrations from $from, the current user removed before the limit.
      *
      * @return list<array<string, mixed>>

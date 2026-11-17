@@ -8,7 +8,4 @@ $MESS['BELVEB_EMPLOYEES_HOME_ALL'] = 'Все именинники';
 $MESS['BELVEB_EMPLOYEES_HOME_ERROR_TITLE'] = 'Не удалось загрузить';
 $MESS['BELVEB_EMPLOYEES_HOME_ERROR_TEXT'] = 'Проверьте соединение и попробуйте ещё раз';
 $MESS['BELVEB_EMPLOYEES_HOME_RETRY'] = 'Обновить';
-$MESS['BELVEB_EMPLOYEES_HOME_LOCK_TITLE'] = 'У вас нет доступа к этому разделу';
-$MESS['BELVEB_EMPLOYEES_HOME_LOCK_TEXT'] = 'Доступ к разделу Сотрудники открыт только авторизованным пользователям. Авторизуйтесь на сайте.';
-$MESS['BELVEB_EMPLOYEES_HOME_LOGIN'] = 'Войти';
 $MESS['BELVEB_EMPLOYEES_HOME_EMPTY'] = 'Ближайших дней рождения нет';

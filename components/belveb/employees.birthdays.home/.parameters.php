@@ -18,11 +18,5 @@ $arComponentParameters = [
             'TYPE' => 'STRING',
             'DEFAULT' => '/employers/birthdays/',
         ],
-        'AUTH_URL' => [
-            'PARENT' => 'BASE',
-            'NAME' => GetMessage('BELVEB_EMPLOYEES_HOME_AUTH_URL'),
-            'TYPE' => 'STRING',
-            'DEFAULT' => '',
-        ],
     ],
 ];

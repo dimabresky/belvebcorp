@@ -26,7 +26,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 
 | ID | Файл | Описание | Затрагиваемые файлы |
 |----|------|----------|---------------------|
-| `home-page` | 01-home-page.md | Загрузка главной страницы | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `templates/belvebcorp/pages/home.php`, `templates/belvebcorp/lang/ru/pages/home.php`, `php_interface/init.php`, `php_interface/include/*.php`, `php_interface/include/classes/Landing/**/*.php` |
+| `home-page` | 01-home-page.md | Загрузка главной страницы | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `templates/belvebcorp/pages/home.php`, `templates/belvebcorp/lang/ru/pages/home.php`, `php_interface/init.php`, `php_interface/include/*.php`, `php_interface/include/classes/Landing/**/*.php`, `components/belveb/home.employees/**/*`, `components/belveb/home.events/**/*` |
 | `navigation` | 02-navigation.md | Навигация по разделам | `templates/belvebcorp/header.php`, `templates/belvebcorp/components/bitrix/menu/**/*`, `templates/belvebcorp/components/bitrix/breadcrumb/**/*` |
 
 ### Normal (обычные)
@@ -47,6 +47,8 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `profile-cover` | 14-profile-cover.md | Обложка профиля (запись + restore) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/Profile/**/*`, `php_interface/include/classes/ProfileCoverInstaller.php`, `php_interface/include/lang/ru/classes/ProfileCoverInstaller.php`, `php_interface/include/events.php`, `tools/create_profile_cover.php` |
 | `avatar-initials` | 15-avatar-initials.md | Аватар с инициалами (read-only) | `ui/avatar.php`, `templates/belvebcorp/js/ui/avatar.js`, `php_interface/include/classes/User/**/*`, `components/belveb/employers.directory/**/*`, `components/belveb/profile.header/**/*`, `ui/booking/details.php`, `templates/belvebcorp/header.php` |
 | `birthdays-congratulate` | 16-birthdays-congratulate.md | Поздравление коллеги (запись + restore) | `components/belveb/employers.birthdays/**/*`, `php_interface/include/classes/Birthday/**/*`, `ui/birthday/**/*`, `ui/avatar-frame.php`, `templates/belvebcorp/js/ui/avatar-frame.js` |
+| `home-employees` | 17-home-employees.md | Блок «Сотрудники» на главной | `components/belveb/home.employees/**/*`, `components/belveb/employees.birthdays.home/**/*`, `components/belveb/birthday.congratulate/**/*`, `php_interface/include/classes/Birthday/**/*`, `php_interface/include/classes/People/**/*` |
+| `home-events` | 18-home-events.md | Строка «Сотрудники + События» | `components/belveb/home.employees/**/*`, `components/belveb/home.events/**/*`, `components/belveb/employees.birthdays.home/**/*`, `php_interface/include/classes/Home/**/*`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `templates/belvebcorp/pages/home.php` |
 
 ## Формат YAML frontmatter
 
