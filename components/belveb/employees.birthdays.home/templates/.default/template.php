@@ -28,7 +28,7 @@ $listUrl = (string) ($arResult['LIST_URL'] ?? '/employers/birthdays/');
 ?>
 <section class="card flex min-h-[382px] min-w-0 flex-1 flex-col pt-[14px] pr-4 pb-[27px] pl-8" aria-labelledby="employees-title">
 <?php if ($guest) { ?>
-    <div class="flex items-center gap-5">
+    <div class="flex items-center gap-[25px]">
         <span class="section-icon rounded-sm"><img src="<?= htmlspecialcharsbx($userIcon) ?>" width="22" height="22" alt=""></span>
         <h2 id="employees-title" class="text-[25px] font-medium leading-[48px] tracking-[-0.8px] text-heading"><?= GetMessage('BELVEB_EMPLOYEES_HOME_TITLE') ?></h2>
     </div>
@@ -97,13 +97,13 @@ $listUrl = (string) ($arResult['LIST_URL'] ?? '/employers/birthdays/');
     <script type="application/json" id="employees-birthdays-home-data"><?= Json::encode($payload) ?></script>
     <template id="employees-birthdays-home">
     <div class="flex min-h-[340px] flex-1 flex-col">
-        <div class="flex items-center gap-5">
+        <div class="flex items-center gap-[25px]">
             <span class="section-icon rounded-sm"><img src="<?= htmlspecialcharsbx($userIcon) ?>" width="22" height="22" alt=""></span>
             <h2 id="employees-title" class="text-[25px] font-medium leading-[48px] tracking-[-0.8px] text-heading">{{ text('BELVEB_EMPLOYEES_HOME_TITLE') }}</h2>
         </div>
         <p class="mt-[6px] text-[20px] leading-[18px] tracking-[-0.8px] text-heading/70">{{ text('BELVEB_EMPLOYEES_HOME_NOTE') }}</p>
         <?php include __DIR__ . '/ui/states.php'; ?>
-        <a v-if="status === 'ready' && mode !== 'empty'" class="btn mt-auto h-10 w-[225px] rounded-[10px] border border-accent/60 text-[20px] font-medium text-heading" :href="listHref">{{ text('BELVEB_EMPLOYEES_HOME_ALL') }}</a>
+        <a v-if="status === 'ready' && mode !== 'empty'" class="btn mt-5 h-10 w-[225px] rounded-[10px] border border-accent/60 text-[20px] font-medium text-heading" :href="listHref">{{ text('BELVEB_EMPLOYEES_HOME_ALL') }}</a>
         <birthday-congratulate v-if="active" :person="active" @close="active = null" @done="markDone" @blocked="markBlocked"></birthday-congratulate>
     </div>
     </template>
