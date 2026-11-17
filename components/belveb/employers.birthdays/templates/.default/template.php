@@ -16,10 +16,8 @@ $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/segmented.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/status-chip.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/people/person-card.php';
-include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/birthday/congratulate.php';
 
 $app = is_array($arResult['APP'] ?? null) ? $arResult['APP'] : [];
-$modalJs = SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js';
 $calendar = belvebTemplateImage('icon-calendar-sm.svg');
 
 $keys = [
@@ -46,30 +44,8 @@ $keys = [
     'BELVEB_BIRTHDAYS_EMPTY_MONTH',
     'BELVEB_BIRTHDAYS_EMPTY_DONE',
     'BELVEB_BIRTHDAYS_EMPTY_TODO',
-    'BELVEB_BIRTHDAY_MODAL_TITLE',
-    'BELVEB_BIRTHDAY_MODAL_CLOSE',
-    'BELVEB_BIRTHDAY_MESSAGE_LABEL',
-    'BELVEB_BIRTHDAY_MESSAGE_PLACEHOLDER',
-    'BELVEB_BIRTHDAY_PRESETS_LABEL',
-    'BELVEB_BIRTHDAY_STICKERS_LABEL',
-    'BELVEB_BIRTHDAY_CANCEL',
-    'BELVEB_BIRTHDAY_DISCARD_TITLE',
-    'BELVEB_BIRTHDAY_DISCARD_TEXT',
-    'BELVEB_BIRTHDAY_DISCARD_BACK',
-    'BELVEB_BIRTHDAY_SEND',
-    'BELVEB_BIRTHDAY_SENDING',
-    'BELVEB_BIRTHDAY_SENT',
-    'BELVEB_BIRTHDAY_SENT_TEXT',
-    'BELVEB_BIRTHDAY_SENT_DONE',
-    'BELVEB_BIRTHDAY_SENT_TIMER',
-    'BELVEB_BIRTHDAY_ERROR_INTERNAL',
 ];
-$messages = [
-    'BELVEB_BIRTHDAY_CROSS' => SITE_TEMPLATE_PATH . '/images/icon-cross.svg',
-    'BELVEB_BIRTHDAY_CANCEL_ICON' => SITE_TEMPLATE_PATH . '/images/birthday/icon-cancel.svg',
-    'BELVEB_BIRTHDAY_SPIN' => SITE_TEMPLATE_PATH . '/images/birthday/icon-send-spin.png',
-    'BELVEB_BIRTHDAY_SENT_ICON' => SITE_TEMPLATE_PATH . '/images/birthday/icon-sent-check.svg',
-];
+$messages = [];
 foreach ($keys as $key) {
     $messages[$key] = (string) GetMessage($key);
 }
@@ -115,13 +91,21 @@ BX.message(<?= Json::encode($messages) ?>);
             </div>
         </section>
     </div>
-    <birthday-congratulate v-if="active" :person="active" :stickers="stickers" :presets="presets" :component="componentName" @close="active = null" @done="markDone" @blocked="markBlocked"></birthday-congratulate>
+    <birthday-congratulate v-if="active" :person="active" @close="active = null" @done="markDone" @blocked="markBlocked"></birthday-congratulate>
 </div>
 </template>
+<?php
+$APPLICATION->IncludeComponent(
+    'belveb:birthday.congratulate',
+    '',
+    [],
+    $component,
+    ['HIDE_ICONS' => 'Y']
+);
+?>
 <script>
 BX.ready(function () {
     var payload = JSON.parse(document.getElementById('birthdays-data').textContent);
-    var modalJs = <?= Json::encode($modalJs) ?>;
     var weekdays = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
     var start = function () {
         if (!BX.BelvebModal) {
@@ -138,9 +122,6 @@ BX.ready(function () {
                     period: payload.period || 'today',
                     status: payload.status || 'all',
                     people: payload.people || [],
-                    stickers: payload.stickers || [],
-                    presets: payload.presets || [],
-                    componentName: payload.component,
                     active: null,
                 };
             },
@@ -366,10 +347,6 @@ BX.ready(function () {
         BX.BelvebModal.install(app);
         app.mount('#employers-birthdays');
     };
-    if (BX.BelvebModal) {
-        start();
-        return;
-    }
-    BX.load([modalJs], start, document, start);
+    BX.BelvebModal.ready(start);
 });
 </script>

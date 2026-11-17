@@ -6,67 +6,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\Birthday\Birthdays;
 use Belveb\Birthday\Calendar;
-use Belveb\Birthday\CongratException;
+use Belveb\Birthday\Card;
 use Belveb\Birthday\Congratulations;
-use Belveb\Birthday\Presets;
-use Belveb\Birthday\Stickers;
 use Belveb\User\Avatar;
-use Bitrix\Main\Engine\ActionFilter\Authentication;
-use Bitrix\Main\Engine\ActionFilter\Csrf;
-use Bitrix\Main\Engine\ActionFilter\HttpMethod;
-use Bitrix\Main\Engine\Contract\Controllerable;
-use Bitrix\Main\Error;
-use Bitrix\Main\Errorable;
-use Bitrix\Main\ErrorCollection;
-use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\Date;
 
-Loc::loadMessages(__FILE__);
-
-class EmployersBirthdaysComponent extends CBitrixComponent implements Controllerable, Errorable
+class EmployersBirthdaysComponent extends CBitrixComponent
 {
-    private ErrorCollection $errors;
-
-    public function __construct($component = null)
-    {
-        parent::__construct($component);
-        $this->errors = new ErrorCollection();
-    }
-
-    public function configureActions(): array
-    {
-        return [
-            'congratulate' => [
-                'prefilters' => [
-                    new Authentication(),
-                    new HttpMethod([HttpMethod::METHOD_POST]),
-                    new Csrf(),
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * @return list<Error>
-     */
-    public function getErrors(): array
-    {
-        return $this->errors->toArray();
-    }
-
-    public function getErrorByCode($code): ?Error
-    {
-        return $this->errors->getErrorByCode($code);
-    }
-
-    /**
-     * @return list<string>
-     */
-    protected function listKeysSignedParameters(): array
-    {
-        return [];
-    }
-
     public function executeComponent(): void
     {
         global $USER;
@@ -99,22 +45,16 @@ class EmployersBirthdaysComponent extends CBitrixComponent implements Controller
             if (!$celebrated instanceof Date) {
                 continue;
             }
-            $date = $celebrated->format('Y-m-d');
-            $state = '';
-            if ($date === $todayIso) {
-                $state = isset($done[$id . '|' . $date]) ? 'done' : 'open';
+            $card = Card::fromRow($row, $views[$id] ?? null, 80);
+            if ($card['date'] === '') {
+                continue;
             }
-            $people[] = [
-                'id' => $id,
-                'name' => $this->fullName($row),
-                'first' => trim((string) ($row['NAME'] ?? '')),
-                'position' => trim((string) ($row['WORK_POSITION'] ?? '')),
-                'department' => trim((string) ($row['WORK_DEPARTMENT'] ?? '')),
-                'avatar' => $views[$id] ?? Avatar::unnamed($id, $this->fullName($row), 80),
-                'date' => $date,
-                'dateLabel' => FormatDate('j F', $celebrated->getTimestamp()),
-                'state' => $state,
-            ];
+            $state = '';
+            if ($card['date'] === $todayIso) {
+                $state = isset($done[$id . '|' . $card['date']]) ? 'done' : 'open';
+            }
+            $card['state'] = $state;
+            $people[] = $card;
         }
 
         $this->arResult['APP'] = [
@@ -126,39 +66,8 @@ class EmployersBirthdaysComponent extends CBitrixComponent implements Controller
             'status' => $this->choice('status', ['all', 'todo', 'done'], 'all'),
             'me' => $me,
             'people' => $people,
-            'stickers' => Stickers::forClient(),
-            'presets' => Presets::forClient(),
-            'component' => 'belveb:employers.birthdays',
         ];
         $this->includeComponentTemplate();
-    }
-
-    /**
-     * @return array{id: int, userId: int, state: string}|null
-     */
-    public function congratulateAction(int $userId = 0, string $message = '', string $sticker = '', string $preset = ''): ?array
-    {
-        global $USER;
-
-        $fromId = is_object($USER) ? (int) $USER->GetID() : 0;
-        try {
-            $saved = Congratulations::congratulate($fromId, $userId, $message, $sticker, $preset);
-        } catch (CongratException $exception) {
-            $this->fail($exception->error);
-
-            return null;
-        } catch (\Throwable $exception) {
-            AddMessage2Log($exception->getMessage(), 'belveb.birthday');
-            $this->fail('internal');
-
-            return null;
-        }
-
-        return [
-            'id' => $saved['id'],
-            'userId' => $userId,
-            'state' => 'done',
-        ];
     }
 
     private function choice(string $name, array $allowed, string $default): string
@@ -166,29 +75,5 @@ class EmployersBirthdaysComponent extends CBitrixComponent implements Controller
         $value = (string) ($this->request[$name] ?? '');
 
         return in_array($value, $allowed, true) ? $value : $default;
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function fullName(array $row): string
-    {
-        $parts = array_filter([
-            trim((string) ($row['LAST_NAME'] ?? '')),
-            trim((string) ($row['NAME'] ?? '')),
-            trim((string) ($row['SECOND_NAME'] ?? '')),
-        ], static fn(string $part): bool => $part !== '');
-
-        return implode(' ', $parts);
-    }
-
-    private function fail(string $code): void
-    {
-        $key = 'BELVEB_BIRTHDAY_ERROR_' . strtoupper($code);
-        $message = (string) Loc::getMessage($key);
-        if ($message === '') {
-            $message = (string) Loc::getMessage('BELVEB_BIRTHDAY_ERROR_INTERNAL');
-        }
-        $this->errors->setError(new Error($message !== '' ? $message : $key, $code));
     }
 }

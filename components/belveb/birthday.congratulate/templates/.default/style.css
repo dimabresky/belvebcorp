@@ -1,0 +1,66 @@
+.birthday-fade-enter-active,
+.birthday-fade-leave-active {
+    transition: opacity 250ms ease;
+}
+
+.birthday-fade-enter-from,
+.birthday-fade-leave-to {
+    opacity: 0;
+}
+
+.birthday-sent-check {
+    animation: birthday-check-pop 400ms ease-out;
+}
+
+.birthday-confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.birthday-confetti i {
+    position: absolute;
+    top: 28%;
+    left: 50%;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--x-color, var(--color-primary));
+    animation: birthday-confetti-fall 900ms ease-out forwards;
+}
+
+@keyframes birthday-check-pop {
+    0% {
+        transform: scale(0.4);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes birthday-confetti-fall {
+    to {
+        transform: translate(var(--x), 110px) rotate(var(--r));
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .birthday-fade-enter-active,
+    .birthday-fade-leave-active,
+    .birthday-sent-check,
+    .birthday-confetti i {
+        animation: none;
+        transition: none;
+    }
+
+    .birthday-confetti {
+        display: none;
+    }
+}

@@ -16,9 +16,11 @@ use Bitrix\Main\UserTable;
  *
  * After a successful insert the service sends OnBelvebBirthdayCongratulated
  * (empty module id) with ID, FROM_USER_ID, TO_USER_ID, CELEBRATED (Date),
- * MESSAGE (plain text), STICKER, STICKER_SRC and PRESET.
+ * MESSAGE (plain text, or an empty string when the greeting is only a sticker),
+ * STICKER, STICKER_SRC and PRESET.
  * A listener that throws does not roll the row back and does not change the result.
  * Only a future notification mechanism may change UF_NOTIFY_STATUS and UF_NOTIFIED_AT.
+ * That listener also builds the default notification line. This class does not.
  */
 final class Congratulations
 {
@@ -44,8 +46,14 @@ final class Congratulations
         }
 
         $message = self::plain($message);
-        if (!isset(Stickers::LIST[$sticker])) {
+        if (mb_strlen($message) > 2500) {
+            throw new CongratException('message');
+        }
+        if ($sticker !== '' && !isset(Stickers::LIST[$sticker])) {
             throw new CongratException('sticker');
+        }
+        if ($message === '' && $sticker === '') {
+            throw new CongratException('message');
         }
         if ($preset !== '' && !in_array($preset, Presets::LIST, true)) {
             throw new CongratException('preset');
@@ -166,12 +174,7 @@ final class Congratulations
         if (!is_string($text)) {
             $text = '';
         }
-        $text = trim($text);
-        if ($text === '' || mb_strlen($text) > 2500) {
-            throw new CongratException('message');
-        }
-
-        return $text;
+        return trim($text);
     }
 
     private static function exists(int $fromId, int $toId, Date $occurrence): bool

@@ -11,15 +11,17 @@ if (defined('BELVEB_CHOICE_CHIPS_UI')) {
 define('BELVEB_CHOICE_CHIPS_UI', true);
 ?>
 <template id="ui-choice-chips">
-<div class="flex flex-wrap gap-2.5" role="radiogroup" :aria-label="label">
+<div class="flex flex-wrap gap-2.5" :role="multiple ? 'group' : 'radiogroup'" :aria-label="label">
     <button
         v-for="(option, index) in options"
         :key="option.code"
         type="button"
-        role="radio"
-        class="inline-flex h-[39px] cursor-pointer items-center rounded-full border px-4 text-[15px]"
-        :class="option.code === modelValue ? 'border-[#abb7fc] bg-[#c3ccff] text-heading' : 'border-border text-muted-strong'"
-        :aria-checked="option.code === modelValue ? 'true' : 'false'"
+        :role="multiple ? 'button' : 'radio'"
+        class="inline-flex h-[39px] cursor-pointer items-center rounded-full border px-4 text-[15px] disabled:cursor-default disabled:opacity-60"
+        :class="chosen(option) ? 'border-[#abb7fc] bg-[#c3ccff] text-heading' : 'border-border text-muted-strong'"
+        :aria-checked="multiple ? undefined : (chosen(option) ? 'true' : 'false')"
+        :aria-pressed="multiple ? (chosen(option) ? 'true' : 'false') : undefined"
+        :disabled="disabled"
         @click="pick(option)"
         @keydown="onKey($event, index)"
     >{{ option.label }}</button>
@@ -30,16 +32,30 @@ BX.Vue3.BitrixVue.mutableComponent('ui-choice-chips', {
     props: {
         options: {type: Array, default: function () { return []; }},
         modelValue: {type: String, default: ''},
+        activeCodes: {type: Array, default: function () { return []; }},
+        multiple: {type: Boolean, default: false},
+        disabled: {type: Boolean, default: false},
         label: {type: String, default: ''},
     },
     emits: ['update:modelValue', 'pick'],
     methods: {
+        chosen: function (option) {
+            if (this.multiple) {
+                return this.activeCodes.indexOf(option.code) !== -1;
+            }
+            return option.code === this.modelValue;
+        },
         pick: function (option) {
-            this.$emit('update:modelValue', option.code);
+            if (this.disabled) {
+                return;
+            }
+            if (!this.multiple) {
+                this.$emit('update:modelValue', option.code);
+            }
             this.$emit('pick', option);
         },
         onKey: function (event, index) {
-            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
+            if (this.disabled || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) {
                 return;
             }
             event.preventDefault();
@@ -51,12 +67,15 @@ BX.Vue3.BitrixVue.mutableComponent('ui-choice-chips', {
             if (next >= this.options.length) {
                 next = 0;
             }
-            if (this.options[next]) {
+            var button = event.currentTarget.parentNode.children[next];
+            if (!this.options[next]) {
+                return;
+            }
+            if (!this.multiple) {
                 this.pick(this.options[next]);
-                var button = event.currentTarget.parentNode.children[next];
-                if (button) {
-                    button.focus();
-                }
+            }
+            if (button) {
+                button.focus();
             }
         },
     },

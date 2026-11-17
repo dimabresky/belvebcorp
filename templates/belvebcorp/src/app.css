@@ -219,6 +219,27 @@
     cursor: default;
   }
 
+  .belveb-count-flash {
+    color: var(--color-toast-error);
+    animation: belveb-count-flash 200ms ease-in-out 3;
+  }
+
+  @keyframes belveb-count-flash {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .belveb-count-flash {
+      animation: none;
+    }
+  }
+
   .btn-primary {
     @apply text-button-lg;
     height: 45px;
