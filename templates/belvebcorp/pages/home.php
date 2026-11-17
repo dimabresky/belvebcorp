@@ -44,20 +44,6 @@ $photos = [
     ['image' => 'photo-party.png', 'tag' => GetMessage('BELVEB_HOME_PHOTO_PARTY'), 'title' => GetMessage('BELVEB_HOME_PHOTO_4_TITLE'), 'date' => GetMessage('BELVEB_HOME_PHOTO_4_DATE'), 'place' => GetMessage('BELVEB_HOME_PHOTO_4_PLACE')],
 ];
 
-$discountCategories = [
-    GetMessage('BELVEB_HOME_DISCOUNTS_ALL'),
-    GetMessage('BELVEB_HOME_FOOD'),
-    GetMessage('BELVEB_HOME_SPORT'),
-    GetMessage('BELVEB_HOME_ENTERTAINMENT'),
-];
-
-$discounts = [
-    ['image' => 'discount-burger.png', 'name' => GetMessage('BELVEB_HOME_DISCOUNT_1_NAME'), 'offer' => GetMessage('BELVEB_HOME_DISCOUNT_1_OFFER'), 'until' => GetMessage('BELVEB_HOME_DISCOUNT_UNTIL_AUG_31')],
-    ['image' => 'discount-ozon.png', 'name' => GetMessage('BELVEB_HOME_DISCOUNT_2_NAME'), 'offer' => GetMessage('BELVEB_HOME_DISCOUNT_2_OFFER'), 'until' => GetMessage('BELVEB_HOME_DISCOUNT_UNTIL_AUG_31')],
-    ['image' => 'discount-sport.png', 'name' => GetMessage('BELVEB_HOME_DISCOUNT_3_NAME'), 'offer' => GetMessage('BELVEB_HOME_DISCOUNT_3_OFFER'), 'until' => GetMessage('BELVEB_HOME_DISCOUNT_3_UNTIL')],
-    ['image' => 'discount-gym.png', 'name' => GetMessage('BELVEB_HOME_DISCOUNT_4_NAME'), 'offer' => GetMessage('BELVEB_HOME_DISCOUNT_2_OFFER'), 'until' => GetMessage('BELVEB_HOME_DISCOUNT_4_UNTIL')],
-];
-
 $shopCategories = [
     GetMessage('BELVEB_HOME_SHOP_ALL'),
     GetMessage('BELVEB_HOME_SHOP_STATIONERY'),
@@ -315,34 +301,21 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
         </div>
     </section>
 
-    <section class="card px-8 py-[30px]" aria-labelledby="discounts-title">
-        <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
-            <div class="flex min-w-0 flex-wrap items-center gap-[22px]">
-                <div class="flex items-center gap-[25px]">
-                    <span class="section-icon"><img src="<?= belvebTemplateImage('icon-sale.svg') ?>" width="24" height="24" alt=""></span>
-                    <h2 id="discounts-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_DISCOUNTS') ?></h2>
-                </div>
-                <div class="flex min-w-0 flex-wrap items-center gap-[10px]">
-                    <?php foreach ($discountCategories as $index => $category) { ?>
-                        <a class="chip<?= $index === 0 ? ' chip-active' : '' ?>" href="#"><?= $category ?></a>
-                    <?php } ?>
-                </div>
-            </div>
-            <a class="<?= $outlineButton ?> shrink-0" href="#"><?= GetMessage('BELVEB_HOME_DISCOUNTS_ALL_LINK') ?></a>
-        </div>
-        <div class="mt-[25px] grid grid-cols-1 gap-[15px] md:grid-cols-2 xl:grid-cols-4">
-            <?php foreach ($discounts as $discount) { ?>
-                <a class="flex min-h-[90px] min-w-0 flex-1 items-center gap-4 rounded-sm border border-[var(--color-border-soft)] px-5 py-3" href="#">
-                    <img class="size-[60px] shrink-0 rounded-sm object-contain" src="<?= belvebTemplateImage($discount['image']) ?>" width="60" height="60" alt="">
-                    <span class="min-w-0">
-                        <span class="block text-[20px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]"><?= $discount['name'] ?></span>
-                        <span class="block text-[18px] font-medium leading-5 tracking-[-0.18px] text-[var(--color-accent)]"><?= $discount['offer'] ?></span>
-                        <span class="block text-[15px] leading-[12px] tracking-[-0.18px] text-[var(--color-caption)]"><?= $discount['until'] ?></span>
-                    </span>
-                </a>
-            <?php } ?>
-        </div>
-    </section>
+    <?php
+    $APPLICATION->IncludeComponent(
+        'belveb:discount.home',
+        '',
+        [
+            'SECTION_1' => 'fitness',
+            'SECTION_1_SORT' => '100',
+            'SECTION_2' => 'food',
+            'SECTION_2_SORT' => '200',
+            'SECTION_3' => 'fun',
+            'SECTION_3_SORT' => '300',
+        ],
+        false
+    );
+    ?>
 
     <section class="card px-8 pt-5 pb-[30px]" aria-labelledby="shop-title">
         <div class="flex min-w-0 flex-wrap items-center justify-between gap-5">
