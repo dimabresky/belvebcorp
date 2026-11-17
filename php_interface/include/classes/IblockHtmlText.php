@@ -80,7 +80,7 @@ final class IblockHtmlText
             $update[$part . '_TEXT_TYPE'] = 'html';
             $text = (string) ($row[$part . '_TEXT'] ?? '');
             if (trim($text) !== '') {
-                $update[$part . '_TEXT'] = nl2br(htmlspecialcharsbx($text), false);
+                $update[$part . '_TEXT'] = '<p>' . nl2br(htmlspecialcharsbx($text), false) . '</p>';
             }
         }
 

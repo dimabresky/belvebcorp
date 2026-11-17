@@ -258,12 +258,22 @@ foreach ($items as $index => $item) {
     }
     $phone = belvebAssociationPhone(belvebAssociationText($item, 'CHAIR_PHONE'));
     $deputyPhone = belvebAssociationPhone(belvebAssociationText($item, 'DEPUTY_PHONE'));
+    $preview = trim((string) ($item['~PREVIEW_TEXT'] ?? ''));
+    $previewHtml = belvebAssociationRich($preview);
+    if ($previewHtml === '' && strtolower((string) ($item['PREVIEW_TEXT_TYPE'] ?? '')) === 'html') {
+        $preview = html_entity_decode($preview, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    $detailText = trim((string) ($item['~DETAIL_TEXT'] ?? ''));
+    $detailHtml = belvebAssociationRich($detailText);
+    if ($detailHtml === '' && strtolower((string) ($item['DETAIL_TEXT_TYPE'] ?? '')) === 'html') {
+        $detailText = html_entity_decode($detailText, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
     $arResult['ITEMS'][$index]['ASSOCIATION'] = [
         'NAME' => trim((string) ($item['~NAME'] ?? $item['NAME'] ?? '')),
-        'PREVIEW' => trim((string) ($item['~PREVIEW_TEXT'] ?? '')),
-        'PREVIEW_HTML' => belvebAssociationRich((string) ($item['~PREVIEW_TEXT'] ?? '')),
-        'DETAIL' => trim((string) ($item['~DETAIL_TEXT'] ?? '')),
-        'DETAIL_HTML' => belvebAssociationRich((string) ($item['~DETAIL_TEXT'] ?? '')),
+        'PREVIEW' => $preview,
+        'PREVIEW_HTML' => $previewHtml,
+        'DETAIL' => $detailText,
+        'DETAIL_HTML' => $detailHtml,
         'SHORT_NAME' => belvebAssociationText($item, 'SHORT_NAME'),
         'BADGE_BG' => $background,
         'BADGE_TEXT' => belvebAssociationBadgeText($background),

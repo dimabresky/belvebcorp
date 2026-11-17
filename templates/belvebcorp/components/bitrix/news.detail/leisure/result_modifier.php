@@ -66,6 +66,9 @@ if ($type === 'html' && !$tagged && str_contains($detail, '&lt;')) {
 if ($type === 'html' && $tagged) {
     $html = \Belveb\RichText::clean($detail);
 } elseif ($detail !== '') {
+    if ($type === 'html') {
+        $detail = html_entity_decode($detail, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
     foreach (preg_split("/\r\n|\n|\r/", $detail) as $line) {
         $line = trim((string) $line);
         if ($line === '') {
