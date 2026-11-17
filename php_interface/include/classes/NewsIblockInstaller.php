@@ -166,11 +166,8 @@ final class NewsIblockInstaller
                     'TRANS_EAT' => 'Y',
                 ],
             ],
-            'DETAIL_TEXT_TYPE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'html',
-            ],
         ]));
+        IblockHtmlText::ensure($iblockId);
     }
 
     private function ensureCombinedList(int $iblockId): void

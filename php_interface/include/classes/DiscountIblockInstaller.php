@@ -144,19 +144,12 @@ final class DiscountIblockInstaller
                     'USE_GOOGLE' => 'N',
                 ],
             ],
-            'DETAIL_TEXT_TYPE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'text',
-            ],
-            'DETAIL_TEXT_TYPE_ALLOW_CHANGE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'N',
-            ],
             'DETAIL_TEXT' => [
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => '',
             ],
         ]);
+        IblockHtmlText::ensure($iblockId);
     }
 
     /**

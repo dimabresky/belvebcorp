@@ -41,6 +41,7 @@ final class EdiIblockInstaller
             $id = $found;
         }
 
+        IblockHtmlText::ensure($id);
         $this->ensureProperty($id, [
             'NAME' => $this->phrase('BELVEB_EDI_PROP_DOCUMENTS'),
             'CODE' => 'DOCUMENTS',

@@ -5,7 +5,7 @@
     min-width: 0;
     max-width: 100%;
     box-sizing: border-box;
-    padding: 20px 21px 24px;
+    padding: 20px;
     background: var(--color-surface, #fff);
     border: 1px solid var(--color-border-soft, #e7e7f0);
     border-radius: var(--radius-lg, 20px);
@@ -351,5 +351,11 @@
 @media (max-width: 760px) {
     .belveb-home-news__cards {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .belveb-home-news {
+        padding: 22px 16px 16px;
     }
 }

@@ -171,31 +171,16 @@ final class AssociationsIblockInstaller
                     'USE_GOOGLE' => 'N',
                 ],
             ],
-            'PREVIEW_TEXT_TYPE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'text',
-            ],
-            'PREVIEW_TEXT_TYPE_ALLOW_CHANGE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'N',
-            ],
             'PREVIEW_TEXT' => [
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => '',
-            ],
-            'DETAIL_TEXT_TYPE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'text',
-            ],
-            'DETAIL_TEXT_TYPE_ALLOW_CHANGE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'N',
             ],
             'DETAIL_TEXT' => [
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => '',
             ],
         ]);
+        IblockHtmlText::ensure($iblockId);
     }
 
     /**

@@ -193,6 +193,6 @@ body.belveb-fav-resources-open {
 
 @media (width >= 64rem) {
     .belveb-fav-resources.card {
-        padding: 20px 27px 18px 21px;
+        padding: 20px;
     }
 }

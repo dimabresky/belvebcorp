@@ -61,9 +61,9 @@ final class AssociationsCatalogSeeder
             'ACTIVE' => 'Y',
             'SORT' => $card['sort'],
             'PREVIEW_TEXT' => $card['preview'],
-            'PREVIEW_TEXT_TYPE' => 'text',
+            'PREVIEW_TEXT_TYPE' => 'html',
             'DETAIL_TEXT' => $card['detail'],
-            'DETAIL_TEXT_TYPE' => 'text',
+            'DETAIL_TEXT_TYPE' => 'html',
         ];
         $properties = [
             'SHORT_NAME' => $card['shortName'],

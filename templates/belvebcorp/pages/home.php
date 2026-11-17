@@ -23,13 +23,6 @@ $events = [
     ['icon' => 'icon-palm.svg', 'width' => '20', 'height' => '20', 'title' => GetMessage('BELVEB_HOME_EVENT_VACATION'), 'meta' => GetMessage('BELVEB_HOME_EVENT_VACATION_META')],
 ];
 
-$leisure = [
-    ['image' => 'leisure-play.png', 'tag' => GetMessage('BELVEB_HOME_PLAY'), 'title' => GetMessage('BELVEB_HOME_LEISURE_1_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_1_PLACE')],
-    ['image' => 'leisure-tour.png', 'tag' => GetMessage('BELVEB_HOME_TOUR'), 'title' => GetMessage('BELVEB_HOME_LEISURE_2_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_2_PLACE')],
-    ['image' => 'leisure-sport.png', 'tag' => GetMessage('BELVEB_HOME_SPORT'), 'title' => GetMessage('BELVEB_HOME_LEISURE_3_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_3_PLACE')],
-    ['image' => 'leisure-love.png', 'tag' => GetMessage('BELVEB_HOME_PLAY'), 'title' => GetMessage('BELVEB_HOME_LEISURE_4_TITLE'), 'date' => GetMessage('BELVEB_HOME_LEISURE_DATE'), 'place' => GetMessage('BELVEB_HOME_LEISURE_4_PLACE')],
-];
-
 $photos = [
     ['image' => 'photo-training.png', 'tag' => GetMessage('BELVEB_HOME_PHOTO_TRAINING'), 'title' => GetMessage('BELVEB_HOME_PHOTO_1_TITLE'), 'date' => GetMessage('BELVEB_HOME_PHOTO_1_DATE'), 'place' => GetMessage('BELVEB_HOME_PHOTO_1_PLACE')],
     ['image' => 'photo-team.png', 'tag' => GetMessage('BELVEB_HOME_PHOTO_TEAM'), 'title' => GetMessage('BELVEB_HOME_PHOTO_2_TITLE'), 'date' => GetMessage('BELVEB_HOME_PHOTO_2_DATE'), 'place' => GetMessage('BELVEB_HOME_PHOTO_2_PLACE')],
@@ -202,34 +195,18 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
     );
     ?>
 
-    <section class="card pt-[23px] pr-[41px] pb-[35px] pl-[35px]" aria-labelledby="leisure-title">
-        <div class="flex items-center gap-[25px]">
-            <span class="section-icon rounded-sm"><img src="<?= belvebTemplateImage('icon-mask.svg') ?>" width="24" height="24" alt=""></span>
-            <h2 id="leisure-title" class="section-title text-[25px]"><?= GetMessage('BELVEB_HOME_LEISURE') ?></h2>
-        </div>
-        <div class="mt-[15px] grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
-            <?php foreach ($leisure as $item) { ?>
-                <article class="event-card">
-                    <div class="event-card-media">
-                        <img src="<?= belvebTemplateImage($item['image']) ?>" alt="">
-                        <span class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-3 py-0.5 text-[13px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]"><?= $item['tag'] ?></span>
-                    </div>
-                    <div class="event-card-body min-h-[160px] px-[15px] py-[10px]">
-                        <h3 class="text-[15px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]"><?= $item['title'] ?></h3>
-                        <p class="mt-[10px] flex items-center gap-1 text-[15px] leading-[12px] tracking-[-0.18px] text-[#40406a]">
-                            <img src="<?= belvebTemplateImage('icon-calendar-sm.svg') ?>" width="15" height="15" alt="">
-                            <?= $item['date'] ?>
-                        </p>
-                        <p class="mt-[10px] flex items-start gap-1 text-[15px] leading-[17px] tracking-[-0.18px] text-[#40406a]">
-                            <img class="mt-px shrink-0" src="<?= belvebTemplateImage('icon-pin.svg') ?>" width="16" height="13" alt="">
-                            <?= $item['place'] ?>
-                        </p>
-                        <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] py-2 text-[20px] font-medium leading-5 tracking-[-0.8px] text-white" href="#"><?= GetMessage('BELVEB_HOME_DETAILS') ?></a>
-                    </div>
-                </article>
-            <?php } ?>
-        </div>
-    </section>
+    <?php
+    $APPLICATION->IncludeComponent(
+        'belveb:leisure.home',
+        '',
+        [
+            'LIST_URL' => '/leisure/',
+            'CACHE_TIME' => '3600',
+            'CACHE_GROUPS' => 'Y',
+        ],
+        false
+    );
+    ?>
 
     <section class="card py-[23px] pl-[31px] pr-[31px]" aria-labelledby="photos-title">
         <div class="flex items-center gap-[25px]">

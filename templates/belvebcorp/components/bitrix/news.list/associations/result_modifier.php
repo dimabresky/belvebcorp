@@ -6,6 +6,30 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @var array $arResult */
 
+if (!function_exists('belvebAssociationRich')) {
+    function belvebAssociationRich(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+        $hasTag = static function (string $html): bool {
+            return preg_match('/<\/?[a-z][\w:-]*(?:\s[^>]*)?>/i', $html) === 1;
+        };
+        if (!$hasTag($value) && str_contains($value, '&lt;')) {
+            $decoded = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($hasTag($decoded)) {
+                $value = $decoded;
+            }
+        }
+        if (!$hasTag($value)) {
+            return '';
+        }
+
+        return \Belveb\RichText::clean($value);
+    }
+}
+
 if (!function_exists('belvebAssociationText')) {
     function belvebAssociationText(array $item, string $code): string
     {
@@ -237,7 +261,9 @@ foreach ($items as $index => $item) {
     $arResult['ITEMS'][$index]['ASSOCIATION'] = [
         'NAME' => trim((string) ($item['~NAME'] ?? $item['NAME'] ?? '')),
         'PREVIEW' => trim((string) ($item['~PREVIEW_TEXT'] ?? '')),
+        'PREVIEW_HTML' => belvebAssociationRich((string) ($item['~PREVIEW_TEXT'] ?? '')),
         'DETAIL' => trim((string) ($item['~DETAIL_TEXT'] ?? '')),
+        'DETAIL_HTML' => belvebAssociationRich((string) ($item['~DETAIL_TEXT'] ?? '')),
         'SHORT_NAME' => belvebAssociationText($item, 'SHORT_NAME'),
         'BADGE_BG' => $background,
         'BADGE_TEXT' => belvebAssociationBadgeText($background),

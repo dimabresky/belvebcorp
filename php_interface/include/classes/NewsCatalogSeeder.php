@@ -56,7 +56,7 @@ final class NewsCatalogSeeder
                 'PREVIEW_PICTURE' => $preview,
                 'DETAIL_PICTURE' => $detail,
                 'PREVIEW_TEXT' => $story['lead'],
-                'PREVIEW_TEXT_TYPE' => 'text',
+                'PREVIEW_TEXT_TYPE' => 'html',
                 'DETAIL_TEXT' => $story['html'],
                 'DETAIL_TEXT_TYPE' => 'html',
                 'PROPERTY_VALUES' => [
