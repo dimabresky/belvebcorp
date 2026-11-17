@@ -33,6 +33,7 @@ $MESS['BELVEB_MEDIA_UI_EMPTY'] = 'В галерее пока нет файлов
 $MESS['BELVEB_MEDIA_UI_UPLOADING'] = 'Загружено #DONE# из #TOTAL#';
 $MESS['BELVEB_MEDIA_UI_LEFT'] = 'осталось ~#MIN# мин';
 $MESS['BELVEB_MEDIA_UI_DELETEASK'] = 'Удалить файл?';
+$MESS['BELVEB_MEDIA_UI_DELETEALL'] = 'Удалить все';
 $MESS['BELVEB_MEDIA_UI_DELETESELECTED'] = 'Удалить выбранные (#COUNT#)';
 $MESS['BELVEB_MEDIA_UI_SELECTALL'] = 'Выбрать все загруженные';
 $MESS['BELVEB_MEDIA_UI_CLEARSELECTION'] = 'Снять выбор';

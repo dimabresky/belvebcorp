@@ -541,8 +541,26 @@ BX.BelvebMediaUploader.open = function () {
                 if (!this.selected.length || !window.confirm(this.messages.deleteAsk)) {
                     return;
                 }
-                var result = await this.request('delete', { ids: this.selected.slice(0, 500) });
-                this.album.counts = result.counts;
+                var ids = this.selected.slice();
+                var counts = this.album.counts;
+                while (ids.length) {
+                    var result = await this.request('delete', { ids: ids.splice(0, 500) });
+                    counts = result.counts;
+                }
+                this.album.counts = counts;
+                await this.resetList();
+            },
+            removeAll: async function () {
+                if (!window.confirm(this.messages.deleteAll + '?')) {
+                    return;
+                }
+                var left = 1;
+                while (left > 0) {
+                    var result = await this.request('deleteAll', {});
+                    left = Number(result.left || 0);
+                }
+                var fresh = await this.request('state', {});
+                this.album = fresh.album;
                 await this.resetList();
             },
             replaceItems: function (items) {

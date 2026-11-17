@@ -32,6 +32,7 @@ $json = json_encode($config, JSON_UNESCAPED_UNICODE);
             <button type="button" class="adm-btn" v-if="job && job.phase !== 'done'" @click="cancel">{{ messages.cancel }}</button>
             <span v-if="progressText" class="text-sm">{{ progressText }}</span>
             <button type="button" class="adm-btn" v-if="report.length" @click="showReport = true">{{ messages.skipped.replace('#COUNT#', report.length) }}</button>
+            <button type="button" class="adm-btn" @click="removeAll">{{ messages.deleteAll }}</button>
             <button type="button" class="adm-btn" @click="sortBy('name')">{{ messages.sortName }}</button>
             <button type="button" class="adm-btn" @click="sortBy('created')">{{ messages.sortCreated }}</button>
         </div>
