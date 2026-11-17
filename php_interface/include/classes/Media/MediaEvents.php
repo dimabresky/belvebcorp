@@ -18,7 +18,7 @@ final class MediaEvents
         if (!self::isAlbum($id)) {
             return true;
         }
-        if (self::hasActiveJob($id)) {
+        if (UploadJob::hasActive($id)) {
             self::stop(Loc::getMessage('BELVEB_MEDIA_DELETE_BUSY'));
 
             return false;
@@ -70,7 +70,7 @@ final class MediaEvents
             }
         }
 
-        self::purgeAlbumTmp($id);
+        ChunkStore::purgeAlbum($id);
         MediaStorage::deleteAlbumDir($id);
     }
 
@@ -100,53 +100,6 @@ final class MediaEvents
         ]);
 
         return is_array($row) && MediaIblock::isMedia((int) $row['IBLOCK_ID']);
-    }
-
-    private static function hasActiveJob(int $albumId): bool
-    {
-        $dir = UploadLimits::tmpDir() . '/' . $albumId;
-        if (!is_dir($dir)) {
-            return false;
-        }
-
-        $jobs = glob($dir . '/*/job.json');
-        if (!is_array($jobs)) {
-            return false;
-        }
-        foreach ($jobs as $path) {
-            $raw = file_get_contents($path);
-            $job = is_string($raw) ? json_decode($raw, true) : null;
-            if (!is_array($job)) {
-                continue;
-            }
-            $phase = (string) ($job['phase'] ?? '');
-            if ($phase !== 'done' && $phase !== 'cancelled') {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static function purgeAlbumTmp(int $albumId): void
-    {
-        $root = UploadLimits::tmpDir();
-        $dir = $root . '/' . $albumId;
-        if (!is_dir($dir)) {
-            return;
-        }
-
-        $realRoot = realpath($root);
-        $realDir = realpath($dir);
-        if ($realRoot === false || $realDir === false) {
-            return;
-        }
-        $prefix = rtrim($realRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-        if (!str_starts_with($realDir, $prefix)) {
-            return;
-        }
-
-        \Bitrix\Main\IO\Directory::deleteDirectory($realDir);
     }
 
     private static function stop(?string $message): void

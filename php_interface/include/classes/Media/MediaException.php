@@ -7,7 +7,7 @@ namespace Belveb\Media;
  */
 final class MediaException extends \RuntimeException
 {
-    public function __construct(public readonly string $error)
+    public function __construct(public readonly string $error, public readonly string $detail = '')
     {
         parent::__construct($error);
     }
