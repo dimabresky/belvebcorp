@@ -61,6 +61,7 @@ final class ResourcesIblockInstaller
         ));
         // Favorite ids live on the user, not on the element. Re-run does not clear them.
         ResourcesFavorites::ensureField($id);
+        IblockHtmlText::ensure($id);
 
         return [
             'id' => $id,
@@ -152,14 +153,6 @@ final class ResourcesIblockInstaller
                     'TRANS_EAT' => 'Y',
                     'USE_GOOGLE' => 'N',
                 ],
-            ],
-            'PREVIEW_TEXT_TYPE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'text',
-            ],
-            'PREVIEW_TEXT_TYPE_ALLOW_CHANGE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'N',
             ],
             'PREVIEW_TEXT' => [
                 'IS_REQUIRED' => 'N',

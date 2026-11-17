@@ -67,6 +67,7 @@ final class CharityIblockInstaller
             'BELVEB_CHARITY_PROP_INFO_LINK_HINT',
             700
         ));
+        IblockHtmlText::ensure($id);
 
         return [
             'id' => $id,
@@ -158,14 +159,6 @@ final class CharityIblockInstaller
                     'TRANS_EAT' => 'Y',
                     'USE_GOOGLE' => 'N',
                 ],
-            ],
-            'PREVIEW_TEXT_TYPE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'text',
-            ],
-            'PREVIEW_TEXT_TYPE_ALLOW_CHANGE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'N',
             ],
             'PREVIEW_TEXT' => [
                 'IS_REQUIRED' => 'N',

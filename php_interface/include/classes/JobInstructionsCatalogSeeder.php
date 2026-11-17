@@ -45,7 +45,8 @@ final class JobInstructionsCatalogSeeder
             'ACTIVE' => 'Y',
             'SORT' => 100,
             'PREVIEW_TEXT' => 'Руководит отделом аналитики Финансового департамента: организует подготовку управленческой и регуляторной отчётности, финансовое планирование и контроль качества данных. Подчиняется директору финансового департамента.',
-            'PREVIEW_TEXT_TYPE' => 'text',
+            'PREVIEW_TEXT_TYPE' => 'html',
+            'DETAIL_TEXT_TYPE' => 'html',
             'PROPERTY_VALUES' => [
                 JobInstructionsIblockInstaller::VERSION_CODE => '3.2',
                 JobInstructionsIblockInstaller::APPROVED_DATE_CODE => '02.03.2026',

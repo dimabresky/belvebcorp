@@ -59,7 +59,9 @@ if ($items === []) {
                     ><?= htmlspecialcharsbx($card['SHORT_NAME']) ?></span>
                 <?php } ?>
                 <h2 class="mt-1.5 break-words text-[20px] font-medium leading-[22px] text-[#333740]"><?= htmlspecialcharsbx($card['NAME']) ?></h2>
-                <?php if ($card['PREVIEW'] !== '') { ?>
+                <?php if (($card['PREVIEW_HTML'] ?? '') !== '') { ?>
+                    <div class="belveb-association-html mt-1.5 text-[15px] leading-[18px] text-[#9799b1]"><?= $card['PREVIEW_HTML'] ?></div>
+                <?php } elseif ($card['PREVIEW'] !== '') { ?>
                     <p class="mt-1.5 text-[15px] leading-[18px] text-[#9799b1]"><?= nl2br(htmlspecialcharsbx($card['PREVIEW'])) ?></p>
                 <?php } ?>
             </div>
@@ -164,7 +166,9 @@ if ($items === []) {
             <?php } ?>
         </div>
         <?php if ($detailPage) { ?>
-            <?php if ($card['DETAIL'] !== '') { ?>
+            <?php if (($card['DETAIL_HTML'] ?? '') !== '') { ?>
+                <div class="belveb-association-html border-t border-[#f1f5f9] px-5 py-5 text-[20px] leading-[23px] text-[#333740]"><?= $card['DETAIL_HTML'] ?></div>
+            <?php } elseif ($card['DETAIL'] !== '') { ?>
                 <div class="border-t border-[#f1f5f9] px-5 py-5 whitespace-pre-line text-[20px] leading-[23px] text-[#333740]"><?= htmlspecialcharsbx($card['DETAIL']) ?></div>
             <?php } ?>
             <?php if ($card['JOIN_TEXT'] !== '' || $card['EMAIL'] !== '' || $card['APPLY_URL'] !== '') { ?>

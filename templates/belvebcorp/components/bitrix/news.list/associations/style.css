@@ -1,0 +1,23 @@
+.belveb-association-html p,
+.belveb-association-html ul,
+.belveb-association-html ol {
+    margin: 12px 0 0;
+}
+
+.belveb-association-html > :first-child {
+    margin-top: 0;
+}
+
+.belveb-association-html ul,
+.belveb-association-html ol {
+    padding-left: 22px;
+}
+
+.belveb-association-html a {
+    color: #6177f3;
+}
+
+.belveb-association-html img {
+    max-width: 100%;
+    height: auto;
+}

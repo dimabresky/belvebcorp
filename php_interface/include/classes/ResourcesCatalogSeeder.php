@@ -56,7 +56,8 @@ final class ResourcesCatalogSeeder
                 'ACTIVE' => 'Y',
                 'SORT' => $sort[$sectionName],
                 'PREVIEW_TEXT' => $card['short'],
-                'PREVIEW_TEXT_TYPE' => 'text',
+                'PREVIEW_TEXT_TYPE' => 'html',
+                'DETAIL_TEXT_TYPE' => 'html',
                 'PROPERTY_VALUES' => [],
             ];
             if ($card['code'] !== '') {

@@ -49,7 +49,8 @@ final class CharityCatalogSeeder
                 'ACTIVE_TO' => $collection['end'],
                 'SORT' => $collection['sort'],
                 'PREVIEW_TEXT' => $collection['purpose'],
-                'PREVIEW_TEXT_TYPE' => 'text',
+                'PREVIEW_TEXT_TYPE' => 'html',
+                'DETAIL_TEXT_TYPE' => 'html',
                 'PROPERTY_VALUES' => [
                     'STATUS' => $this->statusValue($iblockId, $collection['status']),
                     'INFO_LINK' => self::INFO_URL,

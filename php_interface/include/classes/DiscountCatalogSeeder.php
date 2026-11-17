@@ -63,7 +63,8 @@ final class DiscountCatalogSeeder
             'IBLOCK_SECTION_ID' => $sectionId,
             'ACTIVE_FROM' => $card['activeFrom'],
             'DETAIL_TEXT' => $card['detail'],
-            'DETAIL_TEXT_TYPE' => 'text',
+            'PREVIEW_TEXT_TYPE' => 'html',
+            'DETAIL_TEXT_TYPE' => 'html',
         ];
         $properties = [
             'DISCOUNT' => $card['discount'],

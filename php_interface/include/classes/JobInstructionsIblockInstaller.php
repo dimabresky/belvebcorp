@@ -90,7 +90,7 @@ final class JobInstructionsIblockInstaller
             'FILTRABLE' => 'N',
             'SORT' => 500,
         ]);
-        $this->ensureHtmlDetail($id);
+        IblockHtmlText::ensure($id);
 
         return [
             'id' => $id,
@@ -187,51 +187,6 @@ final class JobInstructionsIblockInstaller
         }
 
         return (int) $id;
-    }
-
-    /**
-     * Visual-editor snippets only appear when the detail field is HTML.
-     * Empty plain-text elements are switched; filled text is left as stored.
-     */
-    private function ensureHtmlDetail(int $iblockId): void
-    {
-        $current = \CIBlock::GetFields($iblockId);
-        if (!is_array($current)) {
-            $current = [];
-        }
-
-        \CIBlock::SetFields($iblockId, array_replace_recursive($current, [
-            'DETAIL_TEXT_TYPE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => 'html',
-            ],
-        ]));
-
-        $result = \CIBlockElement::GetList(
-            ['ID' => 'ASC'],
-            [
-                'IBLOCK_ID' => $iblockId,
-                'DETAIL_TEXT_TYPE' => 'text',
-                'CHECK_PERMISSIONS' => 'N',
-            ],
-            false,
-            false,
-            ['ID', 'DETAIL_TEXT']
-        );
-        if (!is_object($result)) {
-            return;
-        }
-
-        $element = new \CIBlockElement();
-        while ($row = $result->Fetch()) {
-            if (!is_array($row) || trim((string) ($row['DETAIL_TEXT'] ?? '')) !== '') {
-                continue;
-            }
-            $updated = $element->Update((int) $row['ID'], ['DETAIL_TEXT_TYPE' => 'html']);
-            if (!$updated) {
-                throw new RuntimeException('Detail text type was not updated. ' . $element->LAST_ERROR);
-            }
-        }
     }
 
     /**

@@ -1,5 +1,5 @@
 .belveb-home-unions {
-    padding: 22px 20px 38px 35px;
+    padding: 20px;
     border-color: #e7e7f0;
 }
 
@@ -159,7 +159,7 @@
 
 @media (max-width: 720px) {
     .belveb-home-unions {
-        padding: 22px 16px 28px;
+        padding: 22px 16px 16px;
     }
 
     .belveb-home-unions__grid {
