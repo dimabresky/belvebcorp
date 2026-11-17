@@ -166,6 +166,21 @@
     margin-bottom: 0;
 }
 
+.belveb-leisure-detail__text ul,
+.belveb-leisure-detail__text ol {
+    margin: 0 0 8px;
+    padding-left: 22px;
+}
+
+.belveb-leisure-detail__text a {
+    color: #6177f3;
+}
+
+.belveb-leisure-detail__text img {
+    max-width: 100%;
+    height: auto;
+}
+
 .belveb-leisure-detail__expand {
     display: inline-flex;
     align-items: center;

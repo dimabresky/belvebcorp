@@ -3,9 +3,7 @@
 namespace Belveb\Absence;
 
 use Belveb\People\Search;
-use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Main\DB\SqlQueryException;
-use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
@@ -20,9 +18,6 @@ final class AbsenceService
 {
     private const NUM_MAX = 20;
 
-    /** @var array{byXml: array<string, array<string, int>>, byId: array<int, array{xml: string, value: string}>}|null */
-    private static ?array $enums = null;
-
     /**
      * @return array{items: list<array<string, mixed>>, today: string}
      */
@@ -33,7 +28,7 @@ final class AbsenceService
         }
 
         try {
-            self::enumId('UF_TYPE', 'sick');
+            Enums::id('UF_TYPE', 'sick');
 
             return self::payload($userId);
         } catch (AbsenceException $exception) {
@@ -63,8 +58,8 @@ final class AbsenceService
         self::guardUser($userId);
         $fields = self::fields($userId, 0, $start, $end, $open, $num, $substitute, $notify);
         $fields['UF_USER_ID'] = $userId;
-        $fields['UF_TYPE'] = self::enumId('UF_TYPE', 'sick');
-        $fields['UF_SOURCE'] = self::enumId('UF_SOURCE', 'self');
+        $fields['UF_TYPE'] = Enums::id('UF_TYPE', 'sick');
+        $fields['UF_SOURCE'] = Enums::id('UF_SOURCE', 'self');
         $fields['UF_CREATED_BY'] = $userId;
         $fields['UF_DATE_CREATE'] = new DateTime();
 
@@ -197,7 +192,7 @@ final class AbsenceService
         if ($userId < 1) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
         }
-        self::enumId('UF_TYPE', 'sick');
+        Enums::id('UF_TYPE', 'sick');
     }
 
     /**
@@ -211,8 +206,8 @@ final class AbsenceService
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_NOT_FOUND'));
         }
 
-        $type = self::xml((int) ($row['UF_TYPE'] ?? 0));
-        $source = self::xml((int) ($row['UF_SOURCE'] ?? 0));
+        $type = Enums::xml((int) ($row['UF_TYPE'] ?? 0));
+        $source = Enums::xml((int) ($row['UF_SOURCE'] ?? 0));
         if ($type !== 'sick' || $source !== 'self') {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
         }
@@ -284,9 +279,9 @@ final class AbsenceService
                 continue;
             }
 
-            $source = self::xml((int) ($row['UF_SOURCE'] ?? 0));
+            $source = Enums::xml((int) ($row['UF_SOURCE'] ?? 0));
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_OVERLAP', [
-                '#TYPE#' => self::typeLabel((int) ($row['UF_TYPE'] ?? 0)),
+                '#TYPE#' => Enums::label((int) ($row['UF_TYPE'] ?? 0)),
                 '#DATES#' => self::period($otherFrom, $otherTo),
                 '#HR#' => $source === 'hr' ? self::phrase('BELVEB_ABSENCE_ERR_HR') : '',
             ]));
@@ -388,8 +383,8 @@ final class AbsenceService
         $open = $to === null;
         $typeId = (int) ($row['UF_TYPE'] ?? 0);
         $sourceId = (int) ($row['UF_SOURCE'] ?? 0);
-        $type = self::xml($typeId);
-        $source = self::xml($sourceId);
+        $type = Enums::xml($typeId);
+        $source = Enums::xml($sourceId);
         $status = $from === null ? 'now' : self::status($from, $to, $today);
         $ownSick = $type === 'sick' && $source === 'self';
         $substituteId = (int) ($row['UF_SUBSTITUTE'] ?? 0);
@@ -404,7 +399,7 @@ final class AbsenceService
         return [
             'id' => (int) $row['ID'],
             'type' => $type,
-            'typeLabel' => self::typeLabel($typeId),
+            'typeLabel' => Enums::label($typeId),
             'source' => $source,
             'start' => $from === null ? '' : self::iso($from),
             'end' => $to === null ? '' : self::iso($to),
@@ -453,76 +448,6 @@ final class AbsenceService
         }
 
         return $from->format('d.m.Y') . ' — ' . $to->format('d.m.Y');
-    }
-
-    private static function enumId(string $field, string $xmlId): int
-    {
-        $id = self::enums()['byXml'][$field][$xmlId] ?? 0;
-        if ($id < 1) {
-            throw self::missing();
-        }
-
-        return $id;
-    }
-
-    private static function xml(int $id): string
-    {
-        return self::enums()['byId'][$id]['xml'] ?? '';
-    }
-
-    private static function typeLabel(int $id): string
-    {
-        $label = self::enums()['byId'][$id]['value'] ?? '';
-
-        return $label !== '' ? $label : self::phrase('BELVEB_ABSENCE_ERR_STORAGE');
-    }
-
-    /**
-     * @return array{byXml: array<string, array<string, int>>, byId: array<int, array{xml: string, value: string}>}
-     */
-    private static function enums(): array
-    {
-        if (self::$enums !== null) {
-            return self::$enums;
-        }
-
-        if (!Loader::includeModule('highloadblock')) {
-            throw self::missing();
-        }
-
-        $block = HighloadBlockTable::getList([
-            'filter' => ['=TABLE_NAME' => AbsenceTable::getTableName()],
-            'select' => ['ID'],
-            'limit' => 1,
-        ])->fetch();
-        $blockId = is_array($block) ? (int) $block['ID'] : 0;
-        if ($blockId < 1) {
-            throw self::missing();
-        }
-
-        $byXml = [];
-        $byId = [];
-        $userField = new \CUserTypeEntity();
-        foreach (['UF_TYPE', 'UF_SOURCE'] as $name) {
-            $field = $userField->GetList([], [
-                'ENTITY_ID' => 'HLBLOCK_' . $blockId,
-                'FIELD_NAME' => $name,
-            ])->Fetch();
-            if (!is_array($field)) {
-                throw self::missing();
-            }
-            $list = \CUserFieldEnum::GetList([], ['USER_FIELD_ID' => (int) $field['ID']]);
-            while ($row = $list->Fetch()) {
-                $xml = (string) $row['XML_ID'];
-                $id = (int) $row['ID'];
-                $byXml[$name][$xml] = $id;
-                $byId[$id] = ['xml' => $xml, 'value' => (string) $row['VALUE']];
-            }
-        }
-
-        self::$enums = ['byXml' => $byXml, 'byId' => $byId];
-
-        return self::$enums;
     }
 
     private static function parseDate(string $value): ?Date

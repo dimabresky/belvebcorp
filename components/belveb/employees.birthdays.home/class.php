@@ -40,7 +40,6 @@ class EmployeesBirthdaysHomeComponent extends CBitrixComponent implements Contro
         $params['LIMIT'] = $limit > 0 ? $limit : 4;
         $list = trim((string) ($params['LIST_URL'] ?? ''));
         $params['LIST_URL'] = $list !== '' ? $list : '/employers/birthdays/';
-        $params['AUTH_URL'] = trim((string) ($params['AUTH_URL'] ?? ''));
 
         return $params;
     }
@@ -83,13 +82,14 @@ class EmployeesBirthdaysHomeComponent extends CBitrixComponent implements Contro
     {
         global $USER;
 
-        $guest = !is_object($USER) || $USER->IsAuthorized() !== true;
+        if (!is_object($USER) || $USER->IsAuthorized() !== true) {
+            return;
+        }
+
         $this->arResult = [
-            'GUEST' => $guest,
             'COMPONENT' => 'belveb:employees.birthdays.home',
-            'SIGNED' => $guest ? '' : $this->getSignedParameters(),
+            'SIGNED' => $this->getSignedParameters(),
             'LIST_URL' => (string) $this->arParams['LIST_URL'],
-            'AUTH_URL' => (string) $this->arParams['AUTH_URL'],
         ];
         $this->includeComponentTemplate();
     }
@@ -124,11 +124,7 @@ class EmployeesBirthdaysHomeComponent extends CBitrixComponent implements Contro
             $limit = 4;
         }
 
-        $todayRows = array_values(array_filter(
-            Birthdays::between($today, $today),
-            static fn (array $row): bool => (int) ($row['ID'] ?? 0) !== $me
-        ));
-        $todayRows = array_slice(Birthdays::ordered($todayRows), 0, $limit);
+        $todayRows = array_slice(Birthdays::todayFor($me, $today), 0, $limit);
         if ($todayRows !== []) {
             $done = Congratulations::doneFor($me, $today, $today);
 

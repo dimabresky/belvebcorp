@@ -61,10 +61,14 @@ $this->AddDeleteAction(
                 </p>
             <?php } ?>
         </div>
-        <?php if (($card['BLOCKS'] ?? []) !== []) { ?>
+        <?php if (($card['HTML'] ?? '') !== '' || ($card['BLOCKS'] ?? []) !== []) { ?>
             <div class="belveb-leisure-detail__text" data-leisure-text>
-                <?php foreach ($card['BLOCKS'] as $block) { ?>
-                    <p><?= htmlspecialcharsbx($block) ?></p>
+                <?php if (($card['HTML'] ?? '') !== '') { ?>
+                    <?= $card['HTML'] ?>
+                <?php } else { ?>
+                    <?php foreach ($card['BLOCKS'] as $block) { ?>
+                        <p><?= htmlspecialcharsbx($block) ?></p>
+                    <?php } ?>
                 <?php } ?>
             </div>
             <button class="belveb-leisure-detail__expand" type="button" data-leisure-expand data-expand="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LEISURE_EXPAND')) ?>" data-collapse="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LEISURE_COLLAPSE')) ?>" hidden>

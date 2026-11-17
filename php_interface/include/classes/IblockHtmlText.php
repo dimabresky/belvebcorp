@@ -11,7 +11,11 @@ final class IblockHtmlText
 {
     public static function ensure(int $iblockId): void
     {
-        \CIBlock::SetFields($iblockId, [
+        $fields = \CIBlock::GetFields($iblockId);
+        if (!is_array($fields)) {
+            throw new RuntimeException('Iblock fields were not loaded.');
+        }
+        \CIBlock::SetFields($iblockId, array_replace_recursive($fields, [
             'PREVIEW_TEXT_TYPE' => [
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => 'html',
@@ -28,7 +32,7 @@ final class IblockHtmlText
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => 'Y',
             ],
-        ]);
+        ]));
 
         $result = \CIBlockElement::GetList(
             ['ID' => 'ASC'],
@@ -38,7 +42,7 @@ final class IblockHtmlText
             ],
             false,
             false,
-            ['ID', 'PREVIEW_TEXT_TYPE', 'DETAIL_TEXT_TYPE']
+            ['ID', 'PREVIEW_TEXT', 'PREVIEW_TEXT_TYPE', 'DETAIL_TEXT', 'DETAIL_TEXT_TYPE']
         );
         if (!is_object($result)) {
             return;
@@ -49,16 +53,37 @@ final class IblockHtmlText
             if (!is_array($row)) {
                 continue;
             }
-            if ((string) ($row['PREVIEW_TEXT_TYPE'] ?? '') === 'html' && (string) ($row['DETAIL_TEXT_TYPE'] ?? '') === 'html') {
+            $update = self::htmlFields($row);
+            if ($update === []) {
                 continue;
             }
-            $updated = $element->Update((int) $row['ID'], [
-                'PREVIEW_TEXT_TYPE' => 'html',
-                'DETAIL_TEXT_TYPE' => 'html',
-            ]);
+            $updated = $element->Update((int) $row['ID'], $update);
             if (!$updated) {
                 throw new RuntimeException('Text type was not updated. ' . $element->LAST_ERROR);
             }
         }
+    }
+
+    /**
+     * Plain text becomes escaped HTML with line breaks. Empty fields only change type.
+     *
+     * @param array<string, mixed> $row
+     * @return array<string, string>
+     */
+    private static function htmlFields(array $row): array
+    {
+        $update = [];
+        foreach (['PREVIEW', 'DETAIL'] as $part) {
+            if ((string) ($row[$part . '_TEXT_TYPE'] ?? '') === 'html') {
+                continue;
+            }
+            $update[$part . '_TEXT_TYPE'] = 'html';
+            $text = (string) ($row[$part . '_TEXT'] ?? '');
+            if (trim($text) !== '') {
+                $update[$part . '_TEXT'] = nl2br(htmlspecialcharsbx($text), false);
+            }
+        }
+
+        return $update;
     }
 }
