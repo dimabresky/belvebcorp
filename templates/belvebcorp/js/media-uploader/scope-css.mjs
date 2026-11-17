@@ -38,7 +38,7 @@ function scope(body) {
                     i = inner.end;
                     continue;
                 }
-                result += selector.split(',').map(function (part) {
+                result += splitSelectors(selector).map(function (part) {
                     return '.belveb-uploader ' + part.trim();
                 }).join(',') + '{';
             } else {
@@ -60,6 +60,31 @@ function scope(body) {
     }
 
     return result + buffer;
+}
+
+function splitSelectors(selector) {
+    const parts = [];
+    let current = '';
+    let depth = 0;
+    for (let i = 0; i < selector.length; i++) {
+        const char = selector[i];
+        if (char === '[') {
+            depth++;
+        } else if (char === ']') {
+            depth = Math.max(0, depth - 1);
+        }
+        if (char === ',' && depth === 0) {
+            parts.push(current);
+            current = '';
+            continue;
+        }
+        current += char;
+    }
+    if (current.trim() !== '') {
+        parts.push(current);
+    }
+
+    return parts;
 }
 
 function strip(css, marker) {

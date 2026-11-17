@@ -214,7 +214,7 @@ class MediaUploaderComponent extends CBitrixComponent implements Controllerable,
         $codes = [
             'title', 'drop', 'pickZip', 'pickFiles', 'pause', 'resume', 'cancel', 'close',
             'closeConfirm', 'processed', 'skipped', 'report', 'copy', 'continueAsk',
-            'resumeFile', 'otherFile', 'takeover', 'busy', 'empty', 'uploading', 'left',
+            'resumeFile', 'otherFile', 'takeover', 'busy', 'wait', 'empty', 'uploading', 'left',
         ];
         $messages = [];
         foreach ($codes as $code) {

@@ -47,6 +47,10 @@ final class GalleryUploadService
             $age = time() - (int) ($current['updatedAt'] ?? 0);
             $owner = (int) ($current['ownerId'] ?? 0);
             $mine = $owner === self::userId();
+            $phase = (string) ($current['phase'] ?? '');
+            if ($mine && ($phase === 'extract' || $phase === 'process')) {
+                throw new MediaException('busy');
+            }
             if (!$mine && $age < 600) {
                 throw new MediaException('busy', UploadJob::ownerName($owner));
             }

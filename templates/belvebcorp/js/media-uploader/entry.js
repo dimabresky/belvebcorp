@@ -262,6 +262,10 @@ BX.BelvebMediaUploader.open = function () {
                     this.showReport = rejected.length > 0;
                     return;
                 }
+                if (this.job && (this.job.phase === 'extract' || this.job.phase === 'process')) {
+                    this.notify(this.messages.wait);
+                    return;
+                }
                 if (this.job && this.job.phase === 'upload') {
                     var same = this.matchUploads(accepted);
                     if (!same) {
@@ -391,8 +395,9 @@ BX.BelvebMediaUploader.open = function () {
                             }
                         }, this);
                         this.report = this.report.concat(step.skipped || []);
-                        if (step.album) {
-                            this.album = step.album;
+                        if (this.job && this.job.phase === 'done') {
+                            var fresh = await this.request('state', {});
+                            this.album = fresh.album;
                         }
                     }
                 } catch (error) {

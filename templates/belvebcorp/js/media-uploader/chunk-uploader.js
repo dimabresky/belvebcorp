@@ -6,15 +6,23 @@ function wait(ms) {
     });
 }
 
-async function sendChunk(options, attempt) {
+function errorCode(error) {
+    return error && error.errors && error.errors[0] && error.errors[0].code;
+}
+
+async function sendChunk(options, attempt, busyAttempt) {
     try {
         return await postChunk(options.component, options.signed, options.fields, options.blob, options.onProgress);
     } catch (error) {
+        if (errorCode(error) === 'busy' && busyAttempt < 9) {
+            await wait(2000);
+            return sendChunk(options, attempt, busyAttempt + 1);
+        }
         if (attempt >= 5) {
             throw error;
         }
         await wait(1000 * Math.pow(2, attempt));
-        return sendChunk(options, attempt + 1);
+        return sendChunk(options, attempt + 1, 0);
     }
 }
 
@@ -37,7 +45,7 @@ async function uploadOne(file, upload, context) {
             onProgress: function (loaded) {
                 context.onBytes(upload.id, offset + loaded);
             },
-        }, 0);
+        }, 0, 0);
         var received = Number(data.received);
         if (!Number.isFinite(received)) {
             throw new Error('network');

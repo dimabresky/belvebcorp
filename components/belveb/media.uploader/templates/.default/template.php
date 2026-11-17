@@ -25,8 +25,8 @@ $json = json_encode($config, JSON_UNESCAPED_UNICODE);
             <button type="button" class="adm-btn" @click="askClose">{{ messages.close }}</button>
         </div>
         <div class="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
-            <button type="button" class="adm-btn" @click="pick('zip')" :disabled="busy">{{ messages.pickZip }}</button>
-            <button type="button" class="adm-btn" @click="pick('files')" :disabled="busy">{{ messages.pickFiles }}</button>
+            <button type="button" class="adm-btn" @click="pick('zip')" :disabled="uploading || processing">{{ messages.pickZip }}</button>
+            <button type="button" class="adm-btn" @click="pick('files')" :disabled="uploading || processing">{{ messages.pickFiles }}</button>
             <button type="button" class="adm-btn" v-if="processing" @click="paused = true">{{ messages.pause }}</button>
             <button type="button" class="adm-btn" v-if="paused && job" @click="resume">{{ messages.resume }}</button>
             <button type="button" class="adm-btn" v-if="job && job.phase !== 'done'" @click="cancel">{{ messages.cancel }}</button>

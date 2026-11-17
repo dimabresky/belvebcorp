@@ -28,6 +28,7 @@ $MESS['BELVEB_MEDIA_UI_RESUMEFILE'] = 'Загрузка прервана. Выб
 $MESS['BELVEB_MEDIA_UI_OTHERFILE'] = 'Это другой файл. Отменить прежнюю загрузку?';
 $MESS['BELVEB_MEDIA_UI_TAKEOVER'] = 'Перехватить';
 $MESS['BELVEB_MEDIA_UI_BUSY'] = 'Загрузку выполняет #NAME#';
+$MESS['BELVEB_MEDIA_UI_WAIT'] = 'Дождитесь окончания текущей загрузки';
 $MESS['BELVEB_MEDIA_UI_EMPTY'] = 'В галерее пока нет файлов';
 $MESS['BELVEB_MEDIA_UI_UPLOADING'] = 'Загружено #DONE# из #TOTAL#';
 $MESS['BELVEB_MEDIA_UI_LEFT'] = 'осталось ~#MIN# мин';
