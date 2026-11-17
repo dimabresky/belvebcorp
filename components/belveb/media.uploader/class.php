@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Media\GalleryEditService;
 use Belveb\Media\GalleryUploadService;
 use Belveb\Media\MediaAccess;
 use Belveb\Media\MediaException;
@@ -40,7 +41,10 @@ class MediaUploaderComponent extends CBitrixComponent implements Controllerable,
             ],
         ];
         $actions = [];
-        foreach (['state', 'startUpload', 'uploadChunk', 'uploadStatus', 'finishUpload', 'process', 'cancel', 'list'] as $name) {
+        foreach ([
+            'state', 'startUpload', 'uploadChunk', 'uploadStatus', 'finishUpload', 'process', 'cancel', 'list',
+            'rename', 'delete', 'deleteAll', 'move', 'sortAll', 'renameByTemplate', 'retry',
+        ] as $name) {
             $actions[$name] = $rules;
         }
 
@@ -186,6 +190,122 @@ class MediaUploaderComponent extends CBitrixComponent implements Controllerable,
         }, false);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function renameAction(): ?array
+    {
+        $id = (int) $this->request['id'];
+        $title = (string) $this->request['title'];
+
+        return $this->run(static function (int $albumId) use ($id, $title): array {
+            return GalleryEditService::rename($albumId, $id, $title);
+        });
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function deleteAction(): ?array
+    {
+        $ids = $this->request['ids'];
+
+        return $this->run(static function (int $albumId) use ($ids): array {
+            if (!is_array($ids)) {
+                throw new MediaException('invalid');
+            }
+
+            return GalleryEditService::delete($albumId, $ids);
+        });
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function deleteAllAction(): ?array
+    {
+        return $this->run(static function (int $albumId): array {
+            return GalleryEditService::deleteAll($albumId);
+        });
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function moveAction(): ?array
+    {
+        $id = (int) $this->request['id'];
+        $beforeId = (int) $this->request['beforeId'];
+        $afterId = (int) $this->request['afterId'];
+        $position = $this->request['position'];
+        $place = (string) $this->request['place'];
+
+        return $this->run(static function (int $albumId) use ($id, $beforeId, $afterId, $position, $place): array {
+            $index = is_numeric($position) ? (int) $position : null;
+
+            return GalleryEditService::move(
+                $albumId,
+                $id,
+                $beforeId > 0 ? $beforeId : null,
+                $afterId > 0 ? $afterId : null,
+                $index,
+                $place
+            );
+        });
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function sortAllAction(): ?array
+    {
+        $by = (string) $this->request['by'];
+        $direction = (string) $this->request['dir'];
+
+        return $this->run(static function (int $albumId) use ($by, $direction): array {
+            if ($by !== 'name' && $by !== 'created') {
+                throw new MediaException('invalid');
+            }
+
+            return GalleryEditService::sortAll($albumId, $by, $direction);
+        });
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function renameByTemplateAction(): ?array
+    {
+        $template = (string) $this->request['template'];
+        $ids = $this->request['ids'];
+        $all = (string) $this->request['all'] === '1' || $this->request['all'] === true;
+        $start = (int) $this->request['start'];
+
+        return $this->run(static function (int $albumId) use ($template, $ids, $all, $start): array {
+            if (!$all && !is_array($ids)) {
+                throw new MediaException('invalid');
+            }
+
+            return GalleryEditService::renameByTemplate($albumId, $template, is_array($ids) ? $ids : [], $all, $start);
+        });
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function retryAction(): ?array
+    {
+        $ids = $this->request['ids'];
+
+        return $this->run(static function (int $albumId) use ($ids): array {
+            if (!is_array($ids)) {
+                throw new MediaException('invalid');
+            }
+
+            return GalleryEditService::retry($albumId, $ids);
+        });
+    }
+
     public function executeComponent(): void
     {
         $elementId = (int) ($this->arParams['ELEMENT_ID'] ?? 0);
@@ -215,6 +335,10 @@ class MediaUploaderComponent extends CBitrixComponent implements Controllerable,
             'title', 'drop', 'pickZip', 'pickFiles', 'pause', 'resume', 'cancel', 'close',
             'closeConfirm', 'processed', 'skipped', 'report', 'copy', 'continueAsk',
             'resumeFile', 'otherFile', 'takeover', 'busy', 'wait', 'empty', 'uploading', 'left',
+            'deleteAsk', 'deleteAll', 'deleteSelected', 'selectAll', 'clearSelection', 'templateAction',
+            'templateTitle', 'templateStart', 'templateSelected', 'templateAll', 'templateEmpty', 'retry',
+            'retrySelected', 'moveStart', 'moveEnd', 'movePosition', 'positionAsk',
+            'sortName', 'sortCreated', 'sortLabel',
         ];
         $messages = [];
         foreach ($codes as $code) {
