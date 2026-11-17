@@ -1,0 +1,25 @@
+<?php
+
+$MESS['BELVEB_MEDIA_UF_ALBUM_ID'] = 'Альбом';
+$MESS['BELVEB_MEDIA_UF_FILE_ID'] = 'Оригинал';
+$MESS['BELVEB_MEDIA_UF_STATUS'] = 'Статус';
+$MESS['BELVEB_MEDIA_UF_ERROR'] = 'Ошибка';
+$MESS['BELVEB_MEDIA_UF_SORT'] = 'Сортировка';
+$MESS['BELVEB_MEDIA_UF_TITLE'] = 'Название';
+$MESS['BELVEB_MEDIA_UF_ORIGINAL_NAME'] = 'Исходное имя';
+$MESS['BELVEB_MEDIA_UF_MIME'] = 'MIME';
+$MESS['BELVEB_MEDIA_UF_SIZE'] = 'Размер';
+$MESS['BELVEB_MEDIA_UF_WIDTH'] = 'Ширина копии';
+$MESS['BELVEB_MEDIA_UF_HEIGHT'] = 'Высота копии';
+$MESS['BELVEB_MEDIA_UF_ORIG_WIDTH'] = 'Ширина оригинала';
+$MESS['BELVEB_MEDIA_UF_ORIG_HEIGHT'] = 'Высота оригинала';
+$MESS['BELVEB_MEDIA_UF_PREVIEW_ID'] = 'Превью';
+$MESS['BELVEB_MEDIA_UF_LARGE_ID'] = 'Копия 1920';
+$MESS['BELVEB_MEDIA_UF_HASH'] = 'Хеш';
+$MESS['BELVEB_MEDIA_UF_JOB_ID'] = 'Загрузка';
+$MESS['BELVEB_MEDIA_UF_CREATED_AT'] = 'Создано';
+$MESS['BELVEB_MEDIA_UF_UPDATED_AT'] = 'Изменено';
+$MESS['BELVEB_MEDIA_UF_CREATED_BY'] = 'Кто добавил';
+$MESS['BELVEB_MEDIA_PROP_GALLERY'] = 'Галерея';
+$MESS['BELVEB_MEDIA_PROP_FILES_COUNT_PHOTO'] = 'Число фото';
+$MESS['BELVEB_MEDIA_PROP_FILES_SIZE'] = 'Объём файлов';
