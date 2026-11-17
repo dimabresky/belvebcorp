@@ -1,5 +1,8 @@
 <?php
 
+use Bitrix\Main\Page\Asset;
+use Bitrix\Main\Web\Json;
+
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
@@ -9,10 +12,11 @@ if (defined('BELVEB_AVATAR_UI')) {
 }
 
 define('BELVEB_AVATAR_UI', true);
+
+Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/ui/avatar.js');
 ?>
 <script>
-BX.message(<?= \Bitrix\Main\Web\Json::encode([
+BX.message(<?= Json::encode([
     'BELVEB_AVATAR_ICON' => SITE_TEMPLATE_PATH . '/images/icon-user.svg',
 ]) ?>);
 </script>
-<script src="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/js/ui/avatar.js') ?>"></script>
