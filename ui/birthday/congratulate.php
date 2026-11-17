@@ -16,7 +16,7 @@ include __DIR__ . '/../choice-chips.php';
 include __DIR__ . '/../modal.php';
 ?>
 <template id="birthday-congratulate">
-<ui-modal panel-class="relative max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface" labelled-by="birthday-congratulate-title" initial-focus="#birthday-congratulate-text" @close="$emit('close')">
+<ui-modal v-if="!sent" panel-class="relative max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface" labelled-by="birthday-congratulate-title" initial-focus="#birthday-congratulate-text" @close="$emit('close')">
     <button type="button" class="absolute top-8 right-8 z-20 flex size-11 items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_BIRTHDAY_MODAL_CLOSE')" @click="$emit('close')">
         <img :src="cross" width="16" height="16" alt="">
     </button>
@@ -56,7 +56,7 @@ include __DIR__ . '/../modal.php';
     </div>
     <div class="mt-8 flex items-center gap-4">
         <button id="birthday-congratulate-cancel" type="button" class="btn h-[65px] w-[217px] cursor-pointer rounded-[10px] border border-muted-soft bg-border text-[20px] font-medium text-muted" @click="askCancel">{{ text('BELVEB_BIRTHDAY_CANCEL') }}</button>
-        <button type="button" class="btn btn-primary h-[65px] flex-1 cursor-pointer rounded-[10px] text-[20px] font-medium disabled:border disabled:border-muted-soft disabled:bg-border disabled:text-muted disabled:hover:border-muted-soft disabled:hover:bg-border disabled:hover:text-muted" :disabled="sending || !message.trim()" @click="send">{{ sending ? text('BELVEB_BIRTHDAY_SENDING') : text('BELVEB_BIRTHDAY_SEND') }}</button>
+        <button type="button" class="btn h-[65px] flex-1 gap-2.5 rounded-[10px] text-[20px] font-medium" :class="sendClass" :disabled="sending || !message.trim()" @click="send"><img v-if="sending" class="animate-spin" :src="spin" width="35" height="35" alt="">{{ sending ? text('BELVEB_BIRTHDAY_SENDING') : text('BELVEB_BIRTHDAY_SEND') }}</button>
     </div>
     <p v-if="error" class="mt-3 text-[15px] text-toast-error" role="alert">{{ error }}</p>
     </div>
@@ -81,6 +81,20 @@ include __DIR__ . '/../modal.php';
         </div>
     </div>
 </ui-modal>
+<ui-modal v-else panel-class="relative w-full max-w-[630px] rounded-[20px] bg-surface px-8 pb-8 pt-8" labelled-by="birthday-sent-title" initial-focus="#birthday-sent-done" @close="finish">
+    <button type="button" class="absolute top-8 right-8 z-20 flex size-11 items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_BIRTHDAY_MODAL_CLOSE')" @click="finish">
+        <img :src="cross" width="16" height="16" alt="">
+    </button>
+    <div class="flex flex-col items-center px-4 pt-8 text-center">
+        <div class="flex size-[155px] items-center justify-center rounded-full bg-tint">
+            <img :src="sentIcon" width="85" height="85" alt="">
+        </div>
+        <h2 id="birthday-sent-title" class="mt-[15px] text-[30px] font-bold leading-8 text-heading">{{ text('BELVEB_BIRTHDAY_SENT') }}</h2>
+        <p class="mt-[15px] max-w-[447px] text-[25px] leading-[27px] text-foreground">{{ sentText }}</p>
+        <button id="birthday-sent-done" type="button" class="btn btn-primary mt-6 h-[65px] w-[288px] cursor-pointer rounded-[10px] text-[20px] font-medium" @click="finish">{{ text('BELVEB_BIRTHDAY_SENT_DONE') }}</button>
+        <p class="mt-6 text-[18px] leading-[27px] text-muted">{{ timerText }}</p>
+    </div>
+</ui-modal>
 </template>
 <script>
 BX.Vue3.BitrixVue.mutableComponent('birthday-congratulate', {
@@ -99,6 +113,9 @@ BX.Vue3.BitrixVue.mutableComponent('birthday-congratulate', {
             sending: false,
             error: '',
             confirming: false,
+            sent: false,
+            left: 5,
+            timer: 0,
         };
     },
     computed: {
@@ -108,6 +125,34 @@ BX.Vue3.BitrixVue.mutableComponent('birthday-congratulate', {
         cancelIcon: function () {
             return BX.message('BELVEB_BIRTHDAY_CANCEL_ICON') || '';
         },
+        spin: function () {
+            return BX.message('BELVEB_BIRTHDAY_SPIN') || '';
+        },
+        sentIcon: function () {
+            return BX.message('BELVEB_BIRTHDAY_SENT_ICON') || '';
+        },
+        sendClass: function () {
+            if (this.sending) {
+                return 'cursor-default border border-[rgba(91,120,251,0.6)] bg-[rgba(91,120,251,0.6)] text-white';
+            }
+            if (!this.message.trim()) {
+                return 'cursor-default border border-muted-soft bg-border text-muted';
+            }
+            return 'btn-primary cursor-pointer hover:border-[rgba(91,120,251,0.6)] hover:bg-[#a4acff] focus-visible:border-[rgba(91,120,251,0.6)] focus-visible:bg-[#a4acff]';
+        },
+        sentText: function () {
+            var name = ((this.person && (this.person.first || this.person.name)) || '').trim();
+            return this.text('BELVEB_BIRTHDAY_SENT_TEXT').replace('#NAME#', name);
+        },
+        timerText: function () {
+            return this.text('BELVEB_BIRTHDAY_SENT_TIMER').replace('#N#', String(this.left));
+        },
+    },
+    beforeUnmount: function () {
+        if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = 0;
+        }
     },
     methods: {
         text: function (key) {
@@ -206,11 +251,8 @@ BX.Vue3.BitrixVue.mutableComponent('birthday-congratulate', {
                 },
             }).then(function () {
                 self.sending = false;
-                if (BX.BelvebToast) {
-                    BX.BelvebToast.show('success', self.text('BELVEB_BIRTHDAY_SENT'));
-                }
-                self.$emit('done');
-                self.$emit('close');
+                self.sent = true;
+                self.armTimer();
             }, function (response) {
                 self.sending = false;
                 var error = response && response.errors && response.errors[0] ? response.errors[0] : {};
@@ -234,6 +276,24 @@ BX.Vue3.BitrixVue.mutableComponent('birthday-congratulate', {
                 }
                 self.error = message;
             });
+        },
+        armTimer: function () {
+            var self = this;
+            this.left = 5;
+            this.timer = setInterval(function () {
+                self.left -= 1;
+                if (self.left <= 0) {
+                    self.finish();
+                }
+            }, 1000);
+        },
+        finish: function () {
+            if (this.timer) {
+                clearInterval(this.timer);
+                this.timer = 0;
+            }
+            this.$emit('done');
+            this.$emit('close');
         },
     },
     template: '#birthday-congratulate',

@@ -107,6 +107,7 @@ class EmployersBirthdaysComponent extends CBitrixComponent implements Controller
             $people[] = [
                 'id' => $id,
                 'name' => $this->fullName($row),
+                'first' => trim((string) ($row['NAME'] ?? '')),
                 'position' => trim((string) ($row['WORK_POSITION'] ?? '')),
                 'department' => trim((string) ($row['WORK_DEPARTMENT'] ?? '')),
                 'avatar' => $views[$id] ?? Avatar::unnamed($id, $this->fullName($row), 80),
