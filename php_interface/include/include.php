@@ -57,6 +57,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Media\ArchiveExtractor' => '/local/php_interface/include/classes/Media/ArchiveExtractor.php',
     'Belveb\Media\ChunkStore' => '/local/php_interface/include/classes/Media/ChunkStore.php',
     'Belveb\Media\FileNameCodec' => '/local/php_interface/include/classes/Media/FileNameCodec.php',
+    'Belveb\Media\GalleryEditService' => '/local/php_interface/include/classes/Media/GalleryEditService.php',
     'Belveb\Media\GalleryPropertyType' => '/local/php_interface/include/classes/Media/GalleryPropertyType.php',
     'Belveb\Media\GalleryUploadService' => '/local/php_interface/include/classes/Media/GalleryUploadService.php',
     'Belveb\Media\ImageProcessor' => '/local/php_interface/include/classes/Media/ImageProcessor.php',

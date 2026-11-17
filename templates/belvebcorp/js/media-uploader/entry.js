@@ -1,3 +1,4 @@
+import Sortable from 'sortablejs';
 import { call } from './api.js';
 import { uploadAll } from './chunk-uploader.js';
 
@@ -16,6 +17,19 @@ function bytes(value) {
         number /= 1024;
     });
     return String(Math.round(number * 10) / 10).replace('.', ',') + ' ' + unit;
+}
+
+function fillTemplate(template, number) {
+    return String(template || '').replace(/\{n(?::(\d+))?\}/g, function (_, width) {
+        var value = String(number);
+        var size = Number(width || 0);
+        if (size > 1) {
+            while (value.length < size) {
+                value = '0' + value;
+            }
+        }
+        return value;
+    });
 }
 
 function fill(template, map) {
@@ -59,6 +73,12 @@ BX.BelvebMediaUploader.open = function () {
                 loaded: 0,
                 expected: 0,
                 speed: 0,
+                selected: [],
+                anchor: -1,
+                templateOpen: false,
+                templateText: 'Сабантуй-{n:3}',
+                templateStart: 1,
+                sortable: null,
             };
         },
         computed: {
@@ -78,6 +98,14 @@ BX.BelvebMediaUploader.open = function () {
                 }
                 return '';
             },
+            templatePreview: function () {
+                var names = [];
+                var start = Number(this.templateStart) || 1;
+                for (var i = 0; i < 3; i++) {
+                    names.push(fillTemplate(this.templateText, start + i));
+                }
+                return names;
+            },
         },
         mounted: function () {
             var self = this;
@@ -90,6 +118,19 @@ BX.BelvebMediaUploader.open = function () {
             this.$nextTick(function () {
                 if (self.$refs.sentinel) {
                     self.observer.observe(self.$refs.sentinel);
+                }
+                if (self.$refs.grid) {
+                    self.sortable = Sortable.create(self.$refs.grid, {
+                        animation: 150,
+                        draggable: '.tile',
+                        filter: 'input, button, label',
+                        preventOnFilter: false,
+                        scroll: true,
+                        bubbleScroll: true,
+                        onEnd: function (event) {
+                            self.onSort(event);
+                        },
+                    });
                 }
                 var dialog = self.$el.querySelector('[role="dialog"]') || self.$el;
                 if (dialog && dialog.focus) {
@@ -110,6 +151,10 @@ BX.BelvebMediaUploader.open = function () {
             window.removeEventListener('beforeunload', this.onLeave);
             if (this.observer) {
                 this.observer.disconnect();
+            }
+            if (this.sortable) {
+                this.sortable.destroy();
+                this.sortable = null;
             }
         },
         methods: {
@@ -431,6 +476,172 @@ BX.BelvebMediaUploader.open = function () {
                 app.unmount();
                 host.remove();
                 root.dataset.mounted = '0';
+            },
+            resetList: async function () {
+                this.items = [];
+                this.offset = 0;
+                this.total = 0;
+                this.selected = [];
+                await this.loadMore();
+            },
+            toggle: function (item, index, event) {
+                event.preventDefault();
+                if (event.shiftKey && this.anchor >= 0) {
+                    var from = Math.min(this.anchor, index);
+                    var to = Math.max(this.anchor, index);
+                    var next = this.selected.slice();
+                    for (var i = from; i <= to; i++) {
+                        if (next.indexOf(this.items[i].id) < 0) {
+                            next.push(this.items[i].id);
+                        }
+                    }
+                    this.selected = next;
+                    return;
+                }
+                this.anchor = index;
+                var pos = this.selected.indexOf(item.id);
+                if (pos >= 0) {
+                    this.selected.splice(pos, 1);
+                } else {
+                    this.selected.push(item.id);
+                }
+            },
+            selectLoaded: function () {
+                this.selected = this.items.map(function (item) {
+                    return item.id;
+                });
+            },
+            saveTitle: async function (item, event) {
+                var next = event.target.value.trim();
+                if (next === '' || next === item.title) {
+                    event.target.value = item.title;
+                    return;
+                }
+                try {
+                    var result = await this.request('rename', { id: item.id, title: next });
+                    item.title = result.item.title;
+                } catch (error) {
+                    event.target.value = item.title;
+                    this.notify(this.errorText(error));
+                }
+            },
+            revertTitle: function (item, event) {
+                event.target.value = item.title;
+                event.target.blur();
+            },
+            removeOne: async function (item) {
+                if (!window.confirm(this.messages.deleteAsk)) {
+                    return;
+                }
+                var result = await this.request('delete', { ids: [item.id] });
+                this.album.counts = result.counts;
+                await this.resetList();
+            },
+            removeSelected: async function () {
+                if (!this.selected.length || !window.confirm(this.messages.deleteAsk)) {
+                    return;
+                }
+                var result = await this.request('delete', { ids: this.selected.slice(0, 500) });
+                this.album.counts = result.counts;
+                await this.resetList();
+            },
+            replaceItems: function (items) {
+                var self = this;
+                items.forEach(function (next) {
+                    var index = self.items.findIndex(function (row) {
+                        return row.id === next.id;
+                    });
+                    if (index >= 0) {
+                        self.items.splice(index, 1, next);
+                    }
+                });
+            },
+            retryOne: async function (item) {
+                var result = await this.request('retry', { ids: [item.id] });
+                this.replaceItems(result.items || []);
+                var fresh = await this.request('state', {});
+                this.album = fresh.album;
+            },
+            retrySelected: async function () {
+                var ids = this.items.filter(function (item) {
+                    return item.status === 'error' && this.selected.indexOf(item.id) >= 0;
+                }, this).map(function (item) {
+                    return item.id;
+                });
+                if (!ids.length) {
+                    return;
+                }
+                var result = await this.request('retry', { ids: ids });
+                this.replaceItems(result.items || []);
+                var fresh = await this.request('state', {});
+                this.album = fresh.album;
+            },
+            onSort: async function (event) {
+                if (event.oldIndex === event.newIndex || !this.items[event.oldIndex]) {
+                    return;
+                }
+                var parent = event.from;
+                if (parent && event.item) {
+                    parent.insertBefore(event.item, parent.children[event.oldIndex] || null);
+                }
+                var moved = this.items.splice(event.oldIndex, 1)[0];
+                this.items.splice(event.newIndex, 0, moved);
+                var before = this.items[event.newIndex - 1];
+                var after = this.items[event.newIndex + 1];
+                try {
+                    var result = await this.request('move', {
+                        id: moved.id,
+                        beforeId: before ? before.id : 0,
+                        afterId: after ? after.id : 0,
+                    });
+                    if (result.renumbered) {
+                        await this.resetList();
+                    } else if (result.item) {
+                        moved.sort = result.item.sort;
+                    }
+                } catch (error) {
+                    this.notify(this.errorText(error));
+                    await this.resetList();
+                }
+            },
+            movePlace: async function (item, place) {
+                item.menu = false;
+                await this.request('move', { id: item.id, place: place });
+                await this.resetList();
+            },
+            moveToPosition: async function (item) {
+                item.menu = false;
+                var raw = window.prompt(this.messages.positionAsk, '1');
+                if (raw === null) {
+                    return;
+                }
+                var position = parseInt(raw, 10);
+                if (!position || position < 1) {
+                    return;
+                }
+                await this.request('move', { id: item.id, position: position });
+                await this.resetList();
+            },
+            sortBy: async function (by) {
+                await this.request('sortAll', { by: by, dir: 'asc' });
+                await this.resetList();
+            },
+            openTemplate: function () {
+                this.templateOpen = true;
+            },
+            applyTemplate: async function (all) {
+                try {
+                    await this.request('renameByTemplate', {
+                        template: this.templateText,
+                        ids: all ? [] : this.selected,
+                        all: all ? '1' : '0',
+                        start: Number(this.templateStart) || 1,
+                    });
+                    this.templateOpen = false;
+                    await this.resetList();
+                } catch (error) {
+                    this.notify(this.errorText(error));
+                }
             },
             skipText: function (reason) {
                 return this.messages['skip_' + reason] || reason;

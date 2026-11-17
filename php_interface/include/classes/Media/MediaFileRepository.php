@@ -249,6 +249,33 @@ final class MediaFileRepository
     }
 
     /**
+     * Every row of the album in the requested order. The album cap is 5000.
+     *
+     * @return list<int>
+     */
+    public static function idsOrdered(int $albumId, string $field, string $direction): array
+    {
+        if ($albumId <= 0) {
+            return [];
+        }
+        if (!in_array($field, ['UF_SORT', 'UF_TITLE', 'UF_CREATED_AT'], true)) {
+            $field = 'UF_SORT';
+        }
+        $direction = $direction === 'DESC' ? 'DESC' : 'ASC';
+        $rows = MediaFileTable::getList([
+            'filter' => ['=UF_ALBUM_ID' => $albumId],
+            'select' => ['ID'],
+            'order' => [$field => $direction, 'ID' => 'ASC'],
+        ]);
+        $ids = [];
+        while ($row = $rows->fetch()) {
+            $ids[] = (int) $row['ID'];
+        }
+
+        return $ids;
+    }
+
+    /**
      * Ready files for the public album page.
      *
      * @return list<array{id: int, title: string, preview: ?string, large: array{src: string, width: int, height: int}, size: int}>
