@@ -50,6 +50,16 @@ for ($index = 1; $index <= 3; $index++) {
     ];
 }
 
+$parameters['CACHE_TIME'] = [
+    'DEFAULT' => 3600,
+];
+$parameters['CACHE_GROUPS'] = [
+    'PARENT' => 'CACHE_SETTINGS',
+    'NAME' => GetMessage('BELVEB_DISCOUNT_HOME_CACHE_GROUPS'),
+    'TYPE' => 'CHECKBOX',
+    'DEFAULT' => 'Y',
+];
+
 $arComponentParameters = [
     'PARAMETERS' => $parameters,
 ];

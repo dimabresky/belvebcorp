@@ -35,7 +35,7 @@ $this->AddDeleteAction(
             <?php if (($card['SECTION'] ?? '') !== '') { ?>
                 <span class="belveb-discount-detail__badge"><?= htmlspecialcharsbx($card['SECTION']) ?></span>
             <?php } ?>
-            <h2 class="belveb-discount-detail__title"><?= htmlspecialcharsbx((string) $arResult['NAME']) ?></h2>
+            <h2 class="belveb-discount-detail__title"><?= htmlspecialcharsbx((string) ($arResult['~NAME'] ?? '')) ?></h2>
             <div class="belveb-discount-detail__facts">
                 <?php if (($card['DISCOUNT'] ?? '') !== '') { ?>
                     <div class="belveb-discount-detail__fact">

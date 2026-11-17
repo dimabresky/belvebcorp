@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\DiscountIblockInstaller;
+use Bitrix\Main\Application;
 use Bitrix\Main\Loader;
 
 class BelvebDiscountHome extends CBitrixComponent
@@ -13,13 +14,31 @@ class BelvebDiscountHome extends CBitrixComponent
 
     private const SECTION_LIMIT = 3;
 
+    /**
+     * @param array<string, mixed> $arParams
+     * @return array<string, mixed>
+     */
+    public function onPrepareComponentParams($arParams): array
+    {
+        $arParams['CACHE_TIME'] = max(0, (int) ($arParams['CACHE_TIME'] ?? 3600));
+        $arParams['CACHE_TYPE'] = ($arParams['CACHE_TYPE'] ?? 'A') === 'N' ? 'N' : 'A';
+        $arParams['CACHE_GROUPS'] = ($arParams['CACHE_GROUPS'] ?? 'Y') === 'N' ? 'N' : 'Y';
+
+        return $arParams;
+    }
+
     public function executeComponent(): void
     {
+        if (!$this->startResultCache()) {
+            return;
+        }
+
         $this->arResult = [
             'SECTIONS' => [],
             'GROUPS' => ['' => []],
         ];
         if (!Loader::includeModule('iblock')) {
+            $this->abortResultCache();
             $this->includeComponentTemplate();
 
             return;
@@ -27,49 +46,25 @@ class BelvebDiscountHome extends CBitrixComponent
 
         $iblockId = $this->iblockId();
         if ($iblockId <= 0) {
+            $this->abortResultCache();
             $this->includeComponentTemplate();
 
             return;
         }
 
         $sections = $this->sections($iblockId);
-        $groups = ['' => []];
+        $groups = ['' => $this->cards($iblockId, 0)];
         foreach ($sections as $section) {
-            $groups[$section['CODE']] = [];
-        }
-        $rows = \CIBlockElement::GetList(
-            ['ACTIVE_FROM' => 'DESC', 'ID' => 'DESC'],
-            [
-                'IBLOCK_ID' => $iblockId,
-                'ACTIVE' => 'Y',
-                'ACTIVE_DATE' => 'Y',
-                'CHECK_PERMISSIONS' => 'Y',
-            ],
-            false,
-            false,
-            ['ID', 'IBLOCK_SECTION_ID', 'PREVIEW_PICTURE', 'DETAIL_PAGE_URL', 'PROPERTY_ORGANIZATION', 'PROPERTY_DISCOUNT', 'PROPERTY_VALID_TO']
-        );
-        while ($row = $rows->GetNext()) {
-            $card = $this->card($row);
-            if ($card === null) {
-                continue;
-            }
-            if (count($groups['']) < self::CARD_LIMIT) {
-                $groups[''][] = $card;
-            }
-            $code = (string) ($row['IBLOCK_SECTION_ID'] ?? '');
-            foreach ($sections as $section) {
-                if ((string) $section['ID'] !== $code || count($groups[$section['CODE']]) >= self::CARD_LIMIT) {
-                    continue;
-                }
-                $groups[$section['CODE']][] = $card;
-            }
+            $groups[$section['CODE']] = $this->cards($iblockId, $section['ID']);
         }
 
         $this->arResult = [
             'SECTIONS' => $sections,
             'GROUPS' => $groups,
         ];
+        if (defined('BX_COMP_MANAGED_CACHE')) {
+            Application::getInstance()->getTaggedCache()->registerTag('iblock_id_' . $iblockId);
+        }
         $this->includeComponentTemplate();
     }
 
@@ -140,16 +135,55 @@ class BelvebDiscountHome extends CBitrixComponent
     }
 
     /**
+     * @return list<array{URL: string, LOGO: string, ORGANIZATION: string, DISCOUNT: string, UNTIL: string}>
+     */
+    private function cards(int $iblockId, int $sectionId): array
+    {
+        $filter = [
+            'IBLOCK_ID' => $iblockId,
+            'ACTIVE' => 'Y',
+            'ACTIVE_DATE' => 'Y',
+            'CHECK_PERMISSIONS' => 'Y',
+        ];
+        if ($sectionId > 0) {
+            $filter['SECTION_ID'] = $sectionId;
+            $filter['INCLUDE_SUBSECTIONS'] = 'N';
+        }
+
+        $rows = \CIBlockElement::GetList(
+            ['ACTIVE_FROM' => 'DESC', 'ID' => 'DESC'],
+            $filter,
+            false,
+            ['nTopCount' => self::CARD_LIMIT],
+            ['ID', 'PREVIEW_PICTURE', 'DETAIL_PAGE_URL', 'PROPERTY_ORGANIZATION', 'PROPERTY_DISCOUNT', 'PROPERTY_VALID_TO']
+        );
+        $cards = [];
+        while ($row = $rows->GetNext()) {
+            $card = $this->card($row);
+            if ($card === null) {
+                continue;
+            }
+            $cards[] = $card;
+        }
+
+        return $cards;
+    }
+
+    /**
      * @param array<string, mixed> $row
      * @return array{URL: string, LOGO: string, ORGANIZATION: string, DISCOUNT: string, UNTIL: string}|null
      */
     private function card(array $row): ?array
     {
-        $organization = trim((string) ($row['PROPERTY_ORGANIZATION_VALUE'] ?? ''));
-        $discount = trim((string) ($row['PROPERTY_DISCOUNT_VALUE'] ?? ''));
-        $until = trim((string) ($row['PROPERTY_VALID_TO_VALUE'] ?? ''));
+        $organization = trim((string) ($row['~PROPERTY_ORGANIZATION_VALUE'] ?? ''));
+        $discount = trim((string) ($row['~PROPERTY_DISCOUNT_VALUE'] ?? ''));
+        $until = trim((string) ($row['~PROPERTY_VALID_TO_VALUE'] ?? ''));
         if ($organization === '' && $discount === '') {
             return null;
+        }
+        $url = (string) ($row['~DETAIL_PAGE_URL'] ?? '');
+        if (!str_starts_with($url, '/discount/') || str_contains($url, '..')) {
+            $url = '';
         }
         $logo = '';
         $fileId = (int) ($row['PREVIEW_PICTURE'] ?? 0);
@@ -162,7 +196,7 @@ class BelvebDiscountHome extends CBitrixComponent
         }
 
         return [
-            'URL' => (string) ($row['DETAIL_PAGE_URL'] ?? ''),
+            'URL' => $url,
             'LOGO' => $logo,
             'ORGANIZATION' => $organization,
             'DISCOUNT' => $discount,

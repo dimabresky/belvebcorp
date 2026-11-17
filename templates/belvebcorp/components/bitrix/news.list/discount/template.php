@@ -36,7 +36,7 @@ ob_start();
                 ['CONFIRM' => GetMessage('BELVEB_DISCOUNT_DELETE_CONFIRM')]
             );
             $card = is_array($item['DISCOUNT_CARD'] ?? null) ? $item['DISCOUNT_CARD'] : [];
-            $url = (string) ($item['DETAIL_PAGE_URL'] ?? '');
+            $url = (string) ($item['~DETAIL_PAGE_URL'] ?? '');
             ?>
             <article class="belveb-discount__card" id="<?= $this->GetEditAreaId($item['ID']) ?>">
                 <a class="belveb-discount__media" href="<?= htmlspecialcharsbx($url) ?>">
@@ -61,7 +61,7 @@ ob_start();
                             <span><?= htmlspecialcharsbx($card['SECTION_NAME']) ?></span>
                         <?php } ?>
                     </p>
-                    <a class="belveb-discount__name" href="<?= htmlspecialcharsbx($url) ?>"><?= htmlspecialcharsbx((string) $item['NAME']) ?></a>
+                    <a class="belveb-discount__name" href="<?= htmlspecialcharsbx($url) ?>"><?= htmlspecialcharsbx((string) ($item['~NAME'] ?? '')) ?></a>
                     <a class="belveb-discount__button" href="<?= htmlspecialcharsbx($url) ?>"><?= GetMessage('BELVEB_DISCOUNT_MORE') ?></a>
                 </div>
             </article>

@@ -312,6 +312,8 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
             'SECTION_2_SORT' => '200',
             'SECTION_3' => 'fun',
             'SECTION_3_SORT' => '300',
+            'CACHE_TIME' => '3600',
+            'CACHE_GROUPS' => 'Y',
         ],
         false
     );
