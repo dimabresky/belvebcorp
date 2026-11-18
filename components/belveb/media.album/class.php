@@ -9,12 +9,18 @@ use Belveb\Media\ArchiveNames;
 use Belveb\Media\Catalog;
 use Belveb\Media\FileGuard;
 use Belveb\Media\MediaFileRepository;
+use Belveb\Media\Selection;
+use Belveb\Media\ZipArchiveService;
+use Belveb\Media\ZipException;
+use Belveb\Media\ZipResponse;
 use Bitrix\Iblock\Component\Tools;
 use Bitrix\Main\Engine\Contract\Controllerable;
+use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Engine\Response\File;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
 use Bitrix\Main\ErrorCollection;
+use Bitrix\Main\HttpResponse;
 use Bitrix\Main\Localization\Loc;
 
 Loc::loadMessages(__FILE__);
@@ -97,6 +103,50 @@ class MediaAlbumComponent extends CBitrixComponent implements Controllerable, Er
         return $response;
     }
 
+    /**
+     * What the archive of the request would hold, before the download starts. Takes no locks.
+     *
+     * @return array{count: int, bytes: int, name: string, confirm: bool}|null
+     */
+    public function archiveInfoAction(int $elementId = 0): ?array
+    {
+        try {
+            $plan = $this->archivePlan($elementId);
+        } catch (ZipException $exception) {
+            return $this->failZip($exception);
+        }
+
+        return ['count' => $plan['count'], 'bytes' => $plan['bytes'], 'name' => $plan['name'], 'confirm' => $plan['confirm']];
+    }
+
+    /**
+     * The ZIP of the whole album (all = Y) or of the photos in ids[], written while it is built.
+     * The request is checked again here, the client is not trusted.
+     */
+    public function archiveAction(int $elementId = 0): ?HttpResponse
+    {
+        $locks = [];
+        try {
+            $plan = $this->archivePlan($elementId);
+            $locks = ZipArchiveService::acquire((int) CurrentUser::get()->getId());
+            $resolved = ZipArchiveService::resolve($plan);
+        } catch (ZipException $exception) {
+            ZipArchiveService::release($locks);
+            $this->failZip($exception);
+
+            return null;
+        } catch (\Throwable $throwable) {
+            ZipArchiveService::release($locks);
+
+            throw $throwable;
+        }
+
+        $token = (string) $this->request->getPost('token');
+        $token = preg_match('/^[A-Za-z0-9_-]{8,64}$/', $token) === 1 ? $token : '';
+
+        return new ZipResponse($plan, $resolved, $locks, (int) CurrentUser::get()->getId(), $token);
+    }
+
     public function executeComponent(): void
     {
         $album = Catalog::album((string) ($this->arParams['ELEMENT_CODE'] ?? ''));
@@ -120,10 +170,46 @@ class MediaAlbumComponent extends CBitrixComponent implements Controllerable, Er
         $this->includeComponentTemplate();
     }
 
-    private function fail(string $code): ?array
+    /**
+     * @param array<string, string> $replace
+     */
+    private function fail(string $code, array $replace = []): ?array
     {
-        $this->errors->setError(new Error((string) Loc::getMessage('BELVEB_MEDIA_ALBUM_ERR_' . strtoupper($code)), $code));
+        $this->errors->setError(new Error((string) Loc::getMessage('BELVEB_MEDIA_ALBUM_ERR_' . strtoupper($code), $replace), $code));
 
         return null;
+    }
+
+    private function failZip(ZipException $exception): ?array
+    {
+        $replace = match ($exception->reason) {
+            'too_many' => ['#N#' => (string) $exception->limit],
+            'too_big' => ['#SIZE#' => $this->gigabytes($exception->limit)],
+            default => [],
+        };
+
+        return $this->fail($exception->reason, $replace);
+    }
+
+    private function gigabytes(int $bytes): string
+    {
+        $value = rtrim(rtrim(number_format($bytes / 1073741824, 1, ',', ''), '0'), ',');
+
+        return $value . ' ' . Loc::getMessage('BELVEB_MEDIA_ALBUM_GB');
+    }
+
+    /**
+     * @return array{albumId: int, code: string, name: string, all: bool, count: int, bytes: int, confirm: bool, items: list<array<string, mixed>>|null}
+     * @throws ZipException
+     */
+    private function archivePlan(int $elementId): array
+    {
+        $album = Catalog::albumById($elementId);
+        if ($album === null) {
+            throw new ZipException('forbidden');
+        }
+        $input = ['all' => (string) $this->request->getPost('all'), 'ids' => $this->request->getPost('ids')];
+
+        return ZipArchiveService::plan($album, Selection::fromInput($input));
     }
 }

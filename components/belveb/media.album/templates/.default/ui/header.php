@@ -40,5 +40,6 @@ $cover = is_array($header['cover']) ? $header['cover'] : null;
                 <?php } ?>
             </ul>
         </div>
+        <div id="media-album-actions" class="shrink-0"></div>
     </div>
 </header>

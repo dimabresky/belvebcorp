@@ -8,16 +8,13 @@ namespace Belveb\Media;
 final class AlbumPage
 {
     public const PAGE_SIZE = 20;
-    private const DEFAULT_MAX_SELECT = 1000;
 
     /**
-     * How many photos one selection may hold: BELVEB_MEDIA_ZIP_MAX_FILES, 1000 when it is not set.
+     * How many photos one selection may hold: the limit of one archive.
      */
     public static function maxSelect(): int
     {
-        $limit = defined('BELVEB_MEDIA_ZIP_MAX_FILES') ? (int) BELVEB_MEDIA_ZIP_MAX_FILES : 0;
-
-        return $limit > 0 ? $limit : self::DEFAULT_MAX_SELECT;
+        return ZipArchiveService::maxFiles();
     }
 
     /**
