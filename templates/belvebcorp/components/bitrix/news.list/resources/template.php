@@ -157,7 +157,11 @@ foreach ($sections as $section) {
                         . ' data-href="' . htmlspecialcharsbx($href) . '"';
                     ?>
                     <article class="belveb-resources__card<?= $picker ? ' belveb-resources__card--picker' : '' ?>" id="<?= $this->GetEditAreaId($item['ID']) ?>" data-element-id="<?= (int) $item['ID'] ?>"<?= $cardAttr ?>>
+                        <?php if ($picker) { ?>
+                        <div class="belveb-resources__link">
+                        <?php } else { ?>
                         <a class="belveb-resources__link" href="<?= htmlspecialcharsbx($href) ?>"<?= $externalAttr ?><?= $blank ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+                        <?php } ?>
                             <span class="belveb-resources__card-top">
                                 <?php if ($icon !== '') { ?>
                                     <span class="belveb-resources__icon-box" style="background-color: <?= htmlspecialcharsbx($section['BG']) ?>">
@@ -184,7 +188,11 @@ foreach ($sections as $section) {
                                 </span>
                             </span>
                             <?php } ?>
+                        <?php if ($picker) { ?>
+                        </div>
+                        <?php } else { ?>
                         </a>
+                        <?php } ?>
                         <button class="belveb-resources__star" type="button" data-resource-favorite data-element-id="<?= (int) $item['ID'] ?>" aria-pressed="false" aria-label="<?= GetMessage('BELVEB_RESOURCES_FAVORITE') ?>">
                             <img src="<?= $starIcon ?>" width="18" height="18" alt="">
                         </button>

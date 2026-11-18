@@ -15,7 +15,7 @@
         if (typeof value !== 'string' || value.indexOf('..') !== -1) {
             return '';
         }
-        return /^\/upload\/[A-Za-z0-9/_-]+\.(svg|png|jpe?g|gif|webp)$/.test(value) ? value : '';
+        return /^\/upload\/(?:[A-Za-z0-9_-]+\/)+[^/\\]+\.(?:svg|png|jpe?g|gif|webp)$/iu.test(value) ? value : '';
     };
 
     var safeHref = function (value) {

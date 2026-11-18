@@ -16,6 +16,7 @@ final class ResourcesIconEvents
      */
     public static function onStartAdd(array &$fields): void
     {
+        self::scrubIcon($fields);
         self::capture($fields, 0);
     }
 
@@ -24,6 +25,7 @@ final class ResourcesIconEvents
      */
     public static function onStartUpdate(array &$fields): void
     {
+        self::scrubIcon($fields);
         self::capture($fields, (int) ($fields['ID'] ?? 0));
     }
 
@@ -32,7 +34,7 @@ final class ResourcesIconEvents
      */
     public static function onAfterAdd(array &$fields): void
     {
-        self::store((int) ($fields['ID'] ?? 0), (int) ($fields['IBLOCK_ID'] ?? 0), 0);
+        self::store($fields, 0);
     }
 
     /**
@@ -40,8 +42,7 @@ final class ResourcesIconEvents
      */
     public static function onAfterUpdate(array &$fields): void
     {
-        $id = (int) ($fields['ID'] ?? 0);
-        self::store($id, (int) ($fields['IBLOCK_ID'] ?? 0), $id);
+        self::store($fields, (int) ($fields['ID'] ?? 0));
     }
 
     /**
@@ -70,14 +71,80 @@ final class ResourcesIconEvents
         }
     }
 
-    private static function store(int $elementId, int $iblockId, int $key): void
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function store(array $fields, int $key): void
     {
         $fileId = self::$pending[$key] ?? 0;
         unset(self::$pending[$key]);
-        if ($elementId <= 0 || $iblockId <= 0 || $fileId <= 0) {
+        if ($fileId <= 0) {
+            return;
+        }
+        $elementId = (int) ($fields['ID'] ?? 0);
+        $iblockId = (int) ($fields['IBLOCK_ID'] ?? 0);
+        if (empty($fields['RESULT']) || $elementId <= 0 || $iblockId <= 0) {
+            \CFile::Delete($fileId);
+
             return;
         }
         \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, ['ICON' => $fileId]);
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function scrubIcon(array &$fields): void
+    {
+        $iblockId = (int) ($fields['IBLOCK_ID'] ?? 0);
+        if (!isset($fields['PROPERTY_VALUES']) || !is_array($fields['PROPERTY_VALUES']) || !self::isResources($iblockId)) {
+            return;
+        }
+        $propertyId = self::iconPropertyId($iblockId);
+        foreach ($fields['PROPERTY_VALUES'] as $code => &$value) {
+            if ($code !== 'ICON' && (int) $code !== $propertyId) {
+                continue;
+            }
+            self::scrubSvg($value);
+        }
+        unset($value);
+    }
+
+    private static function scrubSvg(mixed &$node): void
+    {
+        if (!is_array($node)) {
+            return;
+        }
+        if (isset($node['tmp_name'], $node['name']) && is_string($node['tmp_name'])) {
+            $extension = strtolower((string) pathinfo((string) $node['name'], PATHINFO_EXTENSION));
+            $tmp = (string) $node['tmp_name'];
+            if ($extension === 'svg' && ($tmp === '' || !is_file($tmp) || !self::svgAllowed($tmp))) {
+                $node = ['del' => 'Y'];
+            }
+
+            return;
+        }
+        foreach ($node as &$child) {
+            if (is_array($child)) {
+                self::scrubSvg($child);
+            }
+        }
+        unset($child);
+    }
+
+    private static function iconPropertyId(int $iblockId): int
+    {
+        static $ids = [];
+        if (array_key_exists($iblockId, $ids)) {
+            return $ids[$iblockId];
+        }
+        $row = \CIBlockProperty::GetList([], [
+            'IBLOCK_ID' => $iblockId,
+            'CODE' => 'ICON',
+        ])->Fetch();
+        $ids[$iblockId] = is_array($row) ? (int) $row['ID'] : 0;
+
+        return $ids[$iblockId];
     }
 
     private static function isResources(int $iblockId): bool
@@ -104,7 +171,10 @@ final class ResourcesIconEvents
         if (!is_string($body) || stripos($body, '<svg') === false) {
             return false;
         }
+        $decoded = html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $decoded = html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $decoded = preg_replace('/<!--.*?-->/s', '', $decoded) ?? $decoded;
 
-        return preg_match('/<script|javascript:|on[a-z]+\s*=|<foreignObject|<iframe/i', $body) !== 1;
+        return preg_match('/<script|<foreignObject|<iframe|<use[\s>]|<image[\s>]|<animate|<set[\s>]|<style|javascript:|data:\s*|on[a-z]+\s*=/i', $decoded) !== 1;
     }
 }

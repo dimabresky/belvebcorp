@@ -304,7 +304,7 @@ function bindResourceBoard(board) {
             popupBadge.replaceChildren();
             popupBadge.style.backgroundColor = /^#[0-9A-Fa-f]{6}$/.test(bg) ? bg : '';
             popupBadge.style.color = /^#[0-9A-Fa-f]{6}$/.test(color) ? color : '';
-            if (/^\/upload\/[A-Za-z0-9/_-]+\.(svg|png|jpe?g|gif|webp)$/.test(icon) && icon.indexOf('..') === -1) {
+            if (/^\/upload\/(?:[A-Za-z0-9_-]+\/)+[^/\\]+\.(?:svg|png|jpe?g|gif|webp)$/iu.test(icon) && icon.indexOf('..') === -1) {
                 var image = document.createElement('img');
                 image.src = icon;
                 image.width = 30;

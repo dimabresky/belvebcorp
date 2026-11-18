@@ -27,7 +27,7 @@ final class ResourceIcon
         if (str_contains($src, '..') || str_contains($src, '\\')) {
             return '';
         }
-        if (preg_match('#^/upload/[A-Za-z0-9/_-]+\.(svg|png|jpe?g|gif|webp)$#', $src) !== 1) {
+        if (preg_match('#^/upload/(?:[A-Za-z0-9_-]+/)+[^/\\\\]+\.(?:svg|png|jpe?g|gif|webp)$#iu', $src) !== 1) {
             return '';
         }
 
