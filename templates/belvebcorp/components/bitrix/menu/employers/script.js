@@ -24,10 +24,18 @@
                 new ResizeObserver(update).observe(row);
             }
             var current = row.querySelector('[aria-current="page"]');
-            if (current && typeof current.scrollIntoView === 'function') {
-                current.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-            }
-            update();
+            var place = function () {
+                if (current && typeof current.scrollIntoView === 'function') {
+                    current.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+                }
+                update();
+            };
+            var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+            ready.then(function () {
+                window.requestAnimationFrame(function () {
+                    window.requestAnimationFrame(place);
+                });
+            });
         });
     });
 })();

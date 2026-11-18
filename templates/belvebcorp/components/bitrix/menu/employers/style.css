@@ -1,7 +1,15 @@
+.employers-menu {
+    min-width: 0;
+    max-width: 100%;
+}
+
 .employers-menu__row {
     display: flex;
     flex-wrap: nowrap;
     align-items: flex-end;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
 }

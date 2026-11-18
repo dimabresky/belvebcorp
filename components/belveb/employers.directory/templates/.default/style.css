@@ -1,4 +1,13 @@
+#employers-list {
+    overflow-x: auto;
+}
+
 @media (min-width: 64rem) {
+    #employers-list th:nth-child(1),
+    #employers-list td:nth-child(1) {
+        min-width: 280px;
+    }
+
     #employers-list th:nth-child(2),
     #employers-list td:nth-child(2) {
         min-width: 240px;
