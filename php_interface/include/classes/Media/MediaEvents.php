@@ -79,13 +79,29 @@ final class MediaEvents
      */
     public static function onAfterIBlockElementUpdate(array $fields): void
     {
+        self::recalc($fields);
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    public static function onAfterIBlockElementAdd(array $fields): void
+    {
+        self::recalc($fields);
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function recalc(array $fields): void
+    {
         $iblockId = (int) ($fields['IBLOCK_ID'] ?? 0);
         $id = (int) ($fields['ID'] ?? 0);
         if (!MediaIblock::isMedia($iblockId) || $id <= 0) {
             return;
         }
 
-        MediaCounters::recalc($id);
+        AlbumCounters::recalc($id);
     }
 
     private static function isAlbum(int $id): bool

@@ -42,7 +42,7 @@ final class GalleryEditService
 
         return [
             'deleted' => $deleted,
-            'counts' => MediaCounters::recalc($albumId),
+            'counts' => AlbumCounters::recalc($albumId) ?? MediaFileRepository::counts($albumId),
         ];
     }
 
@@ -59,7 +59,7 @@ final class GalleryEditService
             $deleted++;
         }
 
-        MediaCounters::recalc($albumId);
+        AlbumCounters::recalc($albumId);
 
         return [
             'deleted' => $deleted,
@@ -196,7 +196,7 @@ final class GalleryEditService
             }
             $items[] = self::card($albumId, (int) $row['ID']);
         }
-        MediaCounters::recalc($albumId);
+        AlbumCounters::recalc($albumId);
 
         return ['items' => $items];
     }

@@ -217,7 +217,7 @@ final class GalleryUploadService
             }
         }
 
-        MediaCounters::recalc($albumId);
+        AlbumCounters::recalc($albumId);
         if ($finished) {
             $job['phase'] = 'done';
             self::log('finished', $albumId, $job);
@@ -247,7 +247,7 @@ final class GalleryUploadService
             foreach (MediaFileRepository::getMany($albumId, $ids) as $row) {
                 MediaStorage::deleteItem($row);
             }
-            MediaCounters::recalc($albumId);
+            AlbumCounters::recalc($albumId);
         }
         $job['phase'] = 'cancelled';
         self::log('cancelled', $albumId, $job);

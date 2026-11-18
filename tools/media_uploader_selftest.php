@@ -74,6 +74,11 @@ foreach ($properties as $code => $expect) {
 }
 $ok('properties');
 
+if (\Belveb\Media\AlbumCounters::recalc(0) !== null) {
+    $fail('AlbumCounters invalid album');
+}
+$ok('album counters guard');
+
 $hlId = MediaHl::id();
 if ($hlId < 1) {
     $fail('highload BelvebMediaFile');
