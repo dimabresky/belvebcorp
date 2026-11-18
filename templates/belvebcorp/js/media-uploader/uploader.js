@@ -46,11 +46,11 @@
                     <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="removeOne(item)">\xD7</button>
                     <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="item.menu = !item.menu">\u2026</button>
                 </span>
-            </div>
-            <div v-if="item.menu" class="belveb-mu-menu">
-                <button type="button" @click="movePlace(item, 'start')">{{ messages.moveStart }}</button>
-                <button type="button" @click="movePlace(item, 'end')">{{ messages.moveEnd }}</button>
-                <button type="button" @click="moveToPosition(item)">{{ messages.movePosition }}</button>
+                <div v-if="item.menu" class="belveb-mu-menu">
+                    <button type="button" @click="movePlace(item, 'start')">{{ messages.moveStart }}</button>
+                    <button type="button" @click="movePlace(item, 'end')">{{ messages.moveEnd }}</button>
+                    <button type="button" @click="moveToPosition(item)">{{ messages.movePosition }}</button>
+                </div>
             </div>
             <div v-if="item.status === 'error'" class="belveb-mu-tile-error-row">
                 <span class="ui-label ui-label-danger ui-label-fill"><span class="ui-label-inner">{{ item.error }}</span></span>
