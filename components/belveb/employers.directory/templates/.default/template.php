@@ -61,7 +61,7 @@ $openLabel = static function (string $name): string {
                                 <img src="<?= belvebTemplateImage('employers/sort.svg') ?>" width="21" height="16" alt="">
                             </a>
                         </th>
-                        <th class="w-[180px] pb-3 pr-4 font-medium" scope="col"><?= GetMessage('BELVEB_EMPLOYERS_COL_PHONE') ?></th>
+                        <th class="pb-3 pr-4 font-medium" scope="col"><?= GetMessage('BELVEB_EMPLOYERS_COL_PHONE') ?></th>
                         <th class="pb-3 pr-4 font-medium" scope="col"><?= GetMessage('BELVEB_EMPLOYERS_COL_EMAIL') ?></th>
                         <th class="w-[46px] pb-3 font-medium" scope="col"><span class="sr-only"><?= GetMessage('BELVEB_EMPLOYERS_OPEN_COL') ?></span></th>
                     </tr>
@@ -110,16 +110,16 @@ $openLabel = static function (string $name): string {
                                         <div class="flex items-center gap-[5px]">
                                             <img src="<?= belvebTemplateImage('profile/icon-phone.svg') ?>" width="17" height="17" alt="">
                                             <?php if ($phoneHref !== '') { ?>
-                                                <a class="text-[15px] leading-5 text-foreground" href="<?= htmlspecialcharsbx($phoneHref) ?>"><?= htmlspecialcharsbx($phoneText) ?></a>
+                                                <a class="whitespace-nowrap text-[15px] leading-5 text-foreground" href="<?= htmlspecialcharsbx($phoneHref) ?>"><?= htmlspecialcharsbx($phoneText) ?></a>
                                             <?php } else { ?>
-                                                <span class="text-[15px] leading-5 text-foreground"><?= htmlspecialcharsbx($phoneText) ?></span>
+                                                <span class="whitespace-nowrap text-[15px] leading-5 text-foreground"><?= htmlspecialcharsbx($phoneText) ?></span>
                                             <?php } ?>
                                         </div>
                                     <?php } ?>
                                     <?php if ($inner !== '') { ?>
                                         <div class="flex items-center gap-[5px]">
                                             <img src="<?= belvebTemplateImage('profile/icon-phone.svg') ?>" width="17" height="17" alt="">
-                                            <span class="text-[15px] leading-5 text-foreground"><?= GetMessage('BELVEB_EMPLOYERS_INNER') ?> <?= htmlspecialcharsbx($inner) ?></span>
+                                            <span class="whitespace-nowrap text-[15px] leading-5 text-foreground"><?= GetMessage('BELVEB_EMPLOYERS_INNER') ?> <?= htmlspecialcharsbx($inner) ?></span>
                                         </div>
                                     <?php } ?>
                                 </div>
@@ -129,9 +129,9 @@ $openLabel = static function (string $name): string {
                                     <div class="flex items-center gap-[5px]">
                                         <img src="<?= belvebTemplateImage('profile/icon-mail.svg') ?>" width="17" height="17" alt="">
                                         <?php if ($emailHref !== '') { ?>
-                                            <a class="break-words text-[15px] leading-5 text-foreground" href="<?= htmlspecialcharsbx($emailHref) ?>"><?= htmlspecialcharsbx($email) ?></a>
+                                            <a class="whitespace-nowrap text-[15px] leading-5 text-foreground" href="<?= htmlspecialcharsbx($emailHref) ?>"><?= htmlspecialcharsbx($email) ?></a>
                                         <?php } else { ?>
-                                            <span class="break-words text-[15px] leading-5 text-foreground"><?= htmlspecialcharsbx($email) ?></span>
+                                            <span class="whitespace-nowrap text-[15px] leading-5 text-foreground"><?= htmlspecialcharsbx($email) ?></span>
                                         <?php } ?>
                                     </div>
                                 <?php } ?>
