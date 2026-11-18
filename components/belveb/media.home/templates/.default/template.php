@@ -60,7 +60,7 @@ $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
         <div class="mt-[10px] flex flex-wrap items-end gap-[19px]">
             <label class="block">
                 <span class="text-[20px] font-medium leading-normal text-[var(--color-heading)]"><?= htmlspecialcharsbx((string) GetMessage('BELVEB_MEDIA_HOME_DATE_LABEL')) ?></span>
-                <span class="mt-1 flex h-[45px] w-[230px] shrink-0 items-center justify-between rounded-md border border-[var(--color-border)] px-3 text-[18px] leading-5 tracking-[-0.144px] text-[var(--color-muted)]">
+                <span class="mt-1 flex h-[45px] w-[340px] shrink-0 items-center justify-between rounded-md border border-[var(--color-border)] px-3 text-[18px] leading-5 tracking-[-0.144px] text-[var(--color-muted)]">
                     <?= htmlspecialcharsbx((string) GetMessage('BELVEB_MEDIA_HOME_DATE_PLACEHOLDER')) ?>
                     <img src="<?= $iconCalendar ?>" width="20" height="20" alt="">
                 </span>
@@ -106,7 +106,7 @@ $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
                     </span>
                 </label>
                 <button
-                    class="btn h-[45px] w-[140px] shrink-0 rounded-md border border-[var(--color-primary)] px-3 text-[20px] font-medium leading-5 text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    class="btn h-[45px] w-[140px] shrink-0 rounded-md border border-[var(--color-primary)] px-3 text-[20px] font-medium leading-5 text-[var(--color-primary)] hover:bg-tint focus-visible:bg-tint disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                     type="submit"
                     :disabled="!canApply"
                 >{{ text('BELVEB_MEDIA_HOME_APPLY') }}</button>

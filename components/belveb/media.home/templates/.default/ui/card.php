@@ -18,7 +18,7 @@ $iconPlaceholder = belvebTemplateImage('icon-gallery.svg');
             <span v-if="card.badge" class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-2 py-0.5 text-[10px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]">{{ card.badge }}</span>
         </div>
         <div class="event-card-body min-h-[160px] px-[15px] py-[10px]">
-            <h3 class="text-[15px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]">{{ card.title }}</h3>
+            <h3 class="line-clamp-2 text-[15px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]">{{ card.title }}</h3>
             <p v-if="card.date" class="mt-[10px] flex items-center gap-1 text-[11px] leading-[12px] tracking-[-0.18px] text-[#40406a]">
                 <img src="<?= $iconCalendar ?>" width="15" height="15" alt="">
                 {{ card.date }}
