@@ -64,10 +64,11 @@
 .doc-folder-open:hover,
 .doc-folder-open:focus-visible {
     display: block;
-    width: 150px;
-    height: 134px;
+    width: 125px;
+    height: 125px;
     padding: 0;
     border: 0;
+    overflow: hidden;
     background: transparent;
     cursor: pointer;
     line-height: 0;
@@ -84,6 +85,8 @@
     height: 134px;
     flex-shrink: 0;
     overflow: visible;
+    transform: scale(calc(125 / 150));
+    transform-origin: top left;
 }
 
 .doc-folder-empty {

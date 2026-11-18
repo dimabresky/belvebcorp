@@ -304,7 +304,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 <p v-if="pageNames"><b class="font-medium">{{ msg('BELVEB_PROFILE_SAVE_PAGE') }}</b> {{ pageNames }}</p>
             </div>
             <div class="flex flex-wrap gap-3">
-                <button type="button" class="btn btn-ghost h-[45px]" :disabled="saving" @click="cancel">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
+                <button type="button" class="btn btn-ghost h-[45px] text-[20px] leading-5 tracking-[-0.8px]" :disabled="saving" @click="cancel">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
                 <button type="button" class="btn btn-primary" :disabled="!isDirty || saving" @click="save">{{ storedNames ? msg('BELVEB_PROFILE_SAVE') : msg('BELVEB_PROFILE_KEEP') }}</button>
             </div>
         </div>
@@ -412,7 +412,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
                 <button type="button" class="text-[15px] font-medium text-muted" @click="resetCover">{{ msg('BELVEB_PROFILE_COVER_RESET') }}</button>
                 <div class="flex flex-wrap gap-3">
-                    <button type="button" class="btn btn-ghost" @click="closeCover">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
+                    <button type="button" class="btn btn-ghost h-[45px] text-[20px] leading-5 tracking-[-0.8px]" @click="closeCover">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
                     <button type="button" class="btn btn-primary" :disabled="coverModal.busy" @click="saveCover">{{ msg('BELVEB_PROFILE_COVER_SAVE') }}</button>
                 </div>
             </div>
