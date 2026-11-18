@@ -8,6 +8,75 @@ namespace Belveb;
  */
 final class ResourcesIconEvents
 {
+    private const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    private const XLINK_NS = 'http://www.w3.org/1999/xlink';
+
+    private const XMLNS_NS = 'http://www.w3.org/2000/xmlns/';
+
+    /** @var array<string, true> */
+    private const ELEMENTS = [
+        'svg' => true,
+        'g' => true,
+        'path' => true,
+        'rect' => true,
+        'circle' => true,
+        'ellipse' => true,
+        'line' => true,
+        'polyline' => true,
+        'polygon' => true,
+        'defs' => true,
+        'clipPath' => true,
+        'linearGradient' => true,
+        'radialGradient' => true,
+        'stop' => true,
+        'title' => true,
+        'desc' => true,
+    ];
+
+    /** @var array<string, true> */
+    private const ATTRIBUTES = [
+        'id' => true,
+        'fill' => true,
+        'fill-rule' => true,
+        'fill-opacity' => true,
+        'stroke' => true,
+        'stroke-width' => true,
+        'stroke-linecap' => true,
+        'stroke-linejoin' => true,
+        'stroke-miterlimit' => true,
+        'stroke-dasharray' => true,
+        'stroke-dashoffset' => true,
+        'stroke-opacity' => true,
+        'opacity' => true,
+        'd' => true,
+        'points' => true,
+        'viewBox' => true,
+        'x' => true,
+        'y' => true,
+        'x1' => true,
+        'y1' => true,
+        'x2' => true,
+        'y2' => true,
+        'cx' => true,
+        'cy' => true,
+        'r' => true,
+        'rx' => true,
+        'ry' => true,
+        'width' => true,
+        'height' => true,
+        'transform' => true,
+        'clip-rule' => true,
+        'clip-path' => true,
+        'offset' => true,
+        'stop-color' => true,
+        'stop-opacity' => true,
+        'gradientUnits' => true,
+        'gradientTransform' => true,
+        'spreadMethod' => true,
+        'preserveAspectRatio' => true,
+    ];
+
     /** @var array<int, int> */
     private static array $pending = [];
 
@@ -168,16 +237,110 @@ final class ResourcesIconEvents
             return false;
         }
         $body = file_get_contents($path);
-        if (!is_string($body) || stripos($body, '<svg') === false) {
+        if (!is_string($body) || $body === '' || preg_match('/<!(?!-)/', $body) === 1) {
             return false;
         }
-        $decoded = html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $decoded = html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $compact = preg_replace('/[\x00-\x20]+/', '', $decoded) ?? $decoded;
-        if (preg_match('/<(?:[^\s<>:\/]+:)?(?:script|foreignObject|iframe|style|animate)|<(?:[^\s<>:\/]+:)?(?:use|image|set|a)[\s>]|href\s*=\s*(?!["\']?#)|(?:[^\s<>:\/]+:)?on[a-z]+\s*=/i', $decoded) === 1) {
+        $errors = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument();
+        $dom->resolveExternals = false;
+        $dom->substituteEntities = false;
+        $loaded = $dom->loadXML($body, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($errors);
+        if ($loaded !== true || $dom->doctype !== null) {
+            return false;
+        }
+        $root = $dom->documentElement;
+        if (!$root instanceof \DOMElement || $root->localName !== 'svg' || $root->namespaceURI !== self::SVG_NS) {
+            return false;
+        }
+        foreach ($dom->childNodes as $child) {
+            if ($child instanceof \DOMElement || $child instanceof \DOMComment) {
+                continue;
+            }
+            if ($child instanceof \DOMProcessingInstruction && $child->target === 'xml') {
+                continue;
+            }
+            if (!$child instanceof \DOMText || trim($child->textContent) !== '') {
+                return false;
+            }
+        }
+
+        return self::nodeAllowed($root, true);
+    }
+
+    private static function nodeAllowed(\DOMNode $node, bool $root): bool
+    {
+        if ($node instanceof \DOMCdataSection || $node instanceof \DOMEntityReference || $node instanceof \DOMProcessingInstruction || $node instanceof \DOMDocumentType) {
+            return false;
+        }
+        if ($node instanceof \DOMText || $node instanceof \DOMComment) {
+            return true;
+        }
+        if (!$node instanceof \DOMElement || $node->namespaceURI !== self::SVG_NS || !isset(self::ELEMENTS[$node->localName])) {
+            return false;
+        }
+        if (!$root && $node->localName === 'svg') {
+            return false;
+        }
+        if ($node->attributes !== null) {
+            foreach ($node->attributes as $attr) {
+                if (!$attr instanceof \DOMAttr || !self::attributeAllowed($attr)) {
+                    return false;
+                }
+            }
+        }
+        foreach ($node->childNodes as $child) {
+            if (!self::nodeAllowed($child, false)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function attributeAllowed(\DOMAttr $attr): bool
+    {
+        $name = $attr->localName;
+        $ns = $attr->namespaceURI;
+        if ($ns === self::XMLNS_NS || $name === 'xmlns') {
+            if ($name === 'xmlns') {
+                return $attr->value === self::SVG_NS;
+            }
+            if ($name === 'xlink') {
+                return $attr->value === self::XLINK_NS;
+            }
+
+            return false;
+        }
+        if ($ns === self::XLINK_NS) {
+            return $name === 'href' && self::fragment($attr->value);
+        }
+        if (is_string($ns) && $ns !== '') {
+            return false;
+        }
+        if (!isset(self::ATTRIBUTES[$name])) {
             return false;
         }
 
-        return preg_match('/javascript:|data:/i', $compact) !== 1;
+        return self::valueAllowed($name, $attr->value);
+    }
+
+    private static function valueAllowed(string $name, string $value): bool
+    {
+        if ($name === 'href') {
+            return self::fragment($value);
+        }
+        $compact = preg_replace('/[\x00-\x20]+/', '', $value) ?? $value;
+        if (preg_match('/javascript:|data:|vbscript:/i', $compact) === 1) {
+            return false;
+        }
+
+        return preg_match('/url\s*\(/i', $compact) !== 1 || preg_match('/url\((?!#)/i', $compact) !== 1;
+    }
+
+    private static function fragment(string $value): bool
+    {
+        return preg_match('/^#[A-Za-z_][\w:.-]*$/', $value) === 1;
     }
 }
