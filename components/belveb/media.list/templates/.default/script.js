@@ -220,7 +220,7 @@
                         language: 'ru',
                         format: 'dd.mm.yyyy',
                         weekStart: 1,
-                        autohide: true,
+                        autohide: false,
                         container: box,
                         maxDate: toDisplay(payload.today),
                     });
@@ -250,6 +250,11 @@
                     }
                     this.dateError = false;
                     this.apply({from: from, to: to});
+                    if (from && to && from !== to) {
+                        this.rangePicker.datepickers.forEach(function (picker) {
+                            picker.hide();
+                        });
+                    }
                 },
                 onType: function (event) {
                     this.apply({type: event.target.value});
