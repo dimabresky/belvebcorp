@@ -60,6 +60,22 @@ final class Catalog
     }
 
     /**
+     * The album by id for the album actions. Null for an inactive, hidden or unreadable album.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function albumById(int $id): ?array
+    {
+        foreach (self::entries() as $entry) {
+            if ($entry['kind'] === 'album' && $entry['id'] === $id) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Every visible entry. Keys: kind, id, name, code, sort, date (Y-m-d or ''), location, typeKey,
      * typeLabel, photos, cover (b_file id), folderId, folderCode; folders also have empty.
      *

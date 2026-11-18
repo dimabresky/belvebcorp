@@ -11,7 +11,7 @@ if (defined('BELVEB_PAGER_UI')) {
 define('BELVEB_PAGER_UI', true);
 ?>
 <template id="ui-pager">
-<nav v-if="pages > 1" class="mt-5 flex flex-wrap items-center justify-center gap-2" :aria-label="labels.nav">
+<nav v-if="pages > 1" class="mt-5 flex flex-wrap items-center gap-2" :aria-label="labels.nav">
     <button type="button" class="inline-flex size-[35px] items-center justify-center rounded-full text-primary disabled:text-muted-soft" :disabled="page <= 1" :aria-label="labels.prev" @click="go(page - 1)">
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M8.125 9.75 4.875 6.5l3.25-3.25" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>

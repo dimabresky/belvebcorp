@@ -1636,4 +1636,11 @@ body.menu-open .site-menu-icon-close {
   .job-instruction li + li {
     margin-top: 8px;
   }
+
+  /* Photo checkbox of the media album: a white frame, a filled box with a tick when marked. */
+  .belveb-photo-check:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-size: 100%;
+  }
 }
