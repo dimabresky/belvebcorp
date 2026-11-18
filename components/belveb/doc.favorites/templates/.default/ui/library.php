@@ -53,8 +53,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div v-if="!showZone && !current && folders.length" class="flex flex-wrap gap-[30px]">
             <div v-for="folder in folders" :key="folder.id" class="doc-folder flex flex-col items-center gap-[15px]">
                 <button type="button" class="doc-folder-open" :disabled="renaming" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
-                    <img class="doc-folder-idle" :src="filled(folder) ? payload.assets.folderFull : payload.assets.folderEmpty" width="125" height="125" alt="">
-                    <img class="doc-folder-hover" :src="filled(folder) ? payload.assets.folderFullHover : payload.assets.folderEmptyHover" width="125" height="125" alt="">
+                    <img class="doc-folder-idle" :src="filled(folder) ? payload.assets.folderFull : payload.assets.folderEmpty" width="100" height="100" alt="">
+                    <img class="doc-folder-hover" :src="filled(folder) ? payload.assets.folderFullHover : payload.assets.folderEmptyHover" width="100" height="100" alt="">
                 </button>
                 <div v-if="editingKind !== 'folder' || editingId !== folder.id" class="doc-folder-name">
                     <button type="button" class="doc-folder-label" @click="beginRename(folder)">{{ folder.name }}</button>
