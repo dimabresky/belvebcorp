@@ -84,13 +84,18 @@
     width: 125px;
     height: 125px;
     object-fit: contain;
+    transition: opacity 0.2s ease;
 }
 
 .doc-folder-hover {
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 0.2s ease;
+}
+
+.doc-folder-open:hover:not(:disabled) .doc-folder-idle,
+.doc-folder-open:focus-visible .doc-folder-idle {
+    opacity: 0;
 }
 
 .doc-folder-open:hover:not(:disabled) .doc-folder-hover,
@@ -99,7 +104,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .doc-folder-hover {
+    .doc-folder-open img {
         transition: none;
     }
 }
