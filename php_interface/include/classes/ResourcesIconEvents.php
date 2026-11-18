@@ -2,6 +2,8 @@
 
 namespace Belveb;
 
+use Bitrix\Main\Localization\Loc;
+
 /**
  * The standard preview picture field rejects SVG. A valid SVG from that field
  * is stored in the ICON property instead, and the preview field is left unchanged.
@@ -13,6 +15,8 @@ final class ResourcesIconEvents
     private const XLINK_NS = 'http://www.w3.org/1999/xlink';
 
     private const XMLNS_NS = 'http://www.w3.org/2000/xmlns/';
+
+    private const XML_NS = 'http://www.w3.org/XML/1998/namespace';
 
     /** @var array<string, true> */
     private const ELEMENTS = [
@@ -32,11 +36,17 @@ final class ResourcesIconEvents
         'stop' => true,
         'title' => true,
         'desc' => true,
+        'mask' => true,
+        'symbol' => true,
+        'metadata' => true,
     ];
 
     /** @var array<string, true> */
     private const ATTRIBUTES = [
         'id' => true,
+        'class' => true,
+        'version' => true,
+        'style' => true,
         'fill' => true,
         'fill-rule' => true,
         'fill-opacity' => true,
@@ -68,6 +78,7 @@ final class ResourcesIconEvents
         'transform' => true,
         'clip-rule' => true,
         'clip-path' => true,
+        'mask' => true,
         'offset' => true,
         'stop-color' => true,
         'stop-opacity' => true,
@@ -77,14 +88,49 @@ final class ResourcesIconEvents
         'preserveAspectRatio' => true,
     ];
 
+    /** @var array<string, true> */
+    private const BLOCKED = [
+        'script' => true,
+        'style' => true,
+        'foreignobject' => true,
+        'iframe' => true,
+        'handler' => true,
+        'a' => true,
+        'image' => true,
+        'use' => true,
+        'animate' => true,
+        'animatetransform' => true,
+        'animatemotion' => true,
+        'animatecolor' => true,
+        'set' => true,
+        'object' => true,
+        'embed' => true,
+        'audio' => true,
+        'video' => true,
+        'canvas' => true,
+        'form' => true,
+        'input' => true,
+        'button' => true,
+        'textarea' => true,
+        'select' => true,
+        'link' => true,
+        'meta' => true,
+        'frame' => true,
+        'frameset' => true,
+        'applet' => true,
+    ];
+
     /** @var array<int, int> */
     private static array $pending = [];
+
+    private static bool $rejected = false;
 
     /**
      * @param array<string, mixed> $fields
      */
     public static function onStartAdd(array &$fields): void
     {
+        self::$rejected = false;
         self::scrubIcon($fields);
         self::capture($fields, 0);
     }
@@ -94,8 +140,25 @@ final class ResourcesIconEvents
      */
     public static function onStartUpdate(array &$fields): void
     {
+        self::$rejected = false;
         self::scrubIcon($fields);
         self::capture($fields, (int) ($fields['ID'] ?? 0));
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    public static function onBeforeAdd(array &$fields): bool
+    {
+        return self::guard();
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    public static function onBeforeUpdate(array &$fields): bool
+    {
+        return self::guard();
     }
 
     /**
@@ -128,7 +191,12 @@ final class ResourcesIconEvents
             return;
         }
         $tmp = (string) ($picture['tmp_name'] ?? '');
-        if ($tmp === '' || (!is_uploaded_file($tmp) && !is_file($tmp)) || !self::svgAllowed($tmp)) {
+        if ($tmp === '' || (!is_uploaded_file($tmp) && !is_file($tmp))) {
+            return;
+        }
+        if (!self::svgAllowed($tmp)) {
+            self::$rejected = true;
+
             return;
         }
         $picture['MODULE_ID'] = 'iblock';
@@ -187,8 +255,8 @@ final class ResourcesIconEvents
         if (isset($node['tmp_name'], $node['name']) && is_string($node['tmp_name'])) {
             $extension = strtolower((string) pathinfo((string) $node['name'], PATHINFO_EXTENSION));
             $tmp = (string) $node['tmp_name'];
-            if ($extension === 'svg' && ($tmp === '' || !is_file($tmp) || !self::svgAllowed($tmp))) {
-                $node = ['del' => 'Y'];
+            if ($extension === 'svg' && $tmp !== '' && is_file($tmp) && !self::svgAllowed($tmp)) {
+                self::$rejected = true;
             }
 
             return;
@@ -230,6 +298,26 @@ final class ResourcesIconEvents
         return is_array($row);
     }
 
+    private static function guard(): bool
+    {
+        if (!self::$rejected) {
+            return true;
+        }
+        self::$rejected = false;
+        Loc::loadMessages(__FILE__);
+        self::stop((string) Loc::getMessage('BELVEB_RESOURCES_ICON_REJECTED'));
+
+        return false;
+    }
+
+    private static function stop(string $message): void
+    {
+        global $APPLICATION;
+        if (is_object($APPLICATION)) {
+            $APPLICATION->ThrowException($message !== '' ? $message : 'BELVEB_RESOURCES_ICON_REJECTED');
+        }
+    }
+
     private static function svgAllowed(string $path): bool
     {
         $size = filesize($path);
@@ -266,10 +354,10 @@ final class ResourcesIconEvents
             }
         }
 
-        return self::nodeAllowed($root, true);
+        return self::nodeAllowed($root, true, false);
     }
 
-    private static function nodeAllowed(\DOMNode $node, bool $root): bool
+    private static function nodeAllowed(\DOMNode $node, bool $root, bool $inMetadata): bool
     {
         if ($node instanceof \DOMCdataSection || $node instanceof \DOMEntityReference || $node instanceof \DOMProcessingInstruction || $node instanceof \DOMDocumentType) {
             return false;
@@ -277,21 +365,29 @@ final class ResourcesIconEvents
         if ($node instanceof \DOMText || $node instanceof \DOMComment) {
             return true;
         }
-        if (!$node instanceof \DOMElement || $node->namespaceURI !== self::SVG_NS || !isset(self::ELEMENTS[$node->localName])) {
+        if (!$node instanceof \DOMElement || isset(self::BLOCKED[strtolower($node->localName)])) {
             return false;
         }
-        if (!$root && $node->localName === 'svg') {
+        $metadata = $inMetadata || $node->localName === 'metadata';
+        if (!$inMetadata) {
+            if ($node->namespaceURI !== self::SVG_NS || !isset(self::ELEMENTS[$node->localName])) {
+                return false;
+            }
+            if (!$root && $node->localName === 'svg') {
+                return false;
+            }
+        } elseif (strtolower($node->localName) === 'svg') {
             return false;
         }
         if ($node->attributes !== null) {
             foreach ($node->attributes as $attr) {
-                if (!$attr instanceof \DOMAttr || !self::attributeAllowed($attr)) {
+                if (!$attr instanceof \DOMAttr || !self::attributeAllowed($attr, $inMetadata)) {
                     return false;
                 }
             }
         }
         foreach ($node->childNodes as $child) {
-            if (!self::nodeAllowed($child, false)) {
+            if (!self::nodeAllowed($child, false, $metadata)) {
                 return false;
             }
         }
@@ -299,10 +395,20 @@ final class ResourcesIconEvents
         return true;
     }
 
-    private static function attributeAllowed(\DOMAttr $attr): bool
+    private static function attributeAllowed(\DOMAttr $attr, bool $inMetadata): bool
     {
         $name = $attr->localName;
         $ns = $attr->namespaceURI;
+        if ($inMetadata) {
+            if (preg_match('/^on/i', $name) === 1 && strcasecmp($name, 'orientation') !== 0) {
+                return false;
+            }
+            if ($ns === self::XLINK_NS || $name === 'href') {
+                return $name === 'href' && self::fragment($attr->value);
+            }
+
+            return self::valueAllowed($name, $attr->value);
+        }
         if ($ns === self::XMLNS_NS || $name === 'xmlns') {
             if ($name === 'xmlns') {
                 return $attr->value === self::SVG_NS;
@@ -316,10 +422,13 @@ final class ResourcesIconEvents
         if ($ns === self::XLINK_NS) {
             return $name === 'href' && self::fragment($attr->value);
         }
+        if ($ns === self::XML_NS) {
+            return $name === 'space' && ($attr->value === 'preserve' || $attr->value === 'default');
+        }
         if (is_string($ns) && $ns !== '') {
             return false;
         }
-        if (!isset(self::ATTRIBUTES[$name])) {
+        if (!isset(self::ATTRIBUTES[$name]) && preg_match('/^data-[A-Za-z_][\w:.-]*$/', $name) !== 1) {
             return false;
         }
 
@@ -333,6 +442,9 @@ final class ResourcesIconEvents
         }
         $compact = preg_replace('/[\x00-\x20]+/', '', $value) ?? $value;
         if (preg_match('/javascript:|data:|vbscript:/i', $compact) === 1) {
+            return false;
+        }
+        if (strcasecmp($name, 'style') === 0 && preg_match('/expression\s*\(|@import|-moz-binding|behavior\s*:/i', $compact) === 1) {
             return false;
         }
 
