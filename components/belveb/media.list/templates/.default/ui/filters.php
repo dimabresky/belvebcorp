@@ -6,7 +6,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 $iconSearch = belvebTemplateImage('icon-search.svg');
 $iconCross = belvebTemplateImage('icon-cross.svg');
-$iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
 ?>
 <div class="mt-5 flex items-start gap-2.5">
     <div class="w-[435px]">
@@ -30,41 +29,17 @@ $iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
         </label>
         <p v-if="searchError" class="mt-1 text-[14px] leading-[17px] text-toast-error">{{ text('BELVEB_MEDIA_LIST_SEARCH_ERROR') }}</p>
     </div>
-    <div ref="dateBox" class="media-date relative w-[240px]">
-        <div
-            class="flex h-[52px] items-center gap-2.5 rounded-[10px] border px-3"
-            :class="dateError ? 'border-toast-error bg-surface' : (filter.from ? 'border-primary bg-tint' : 'border-border bg-surface')"
-        >
-            <img src="<?= $iconCalendar ?>" width="24" height="24" alt="">
-            <span class="flex min-w-0 flex-1 flex-col">
-                <span class="text-[11px] leading-[13px] text-muted">{{ text('BELVEB_MEDIA_LIST_DATE_LABEL') }}</span>
-                <span class="flex items-center gap-1">
-                    <input
-                        ref="dateFrom"
-                        type="text"
-                        inputmode="numeric"
-                        maxlength="10"
-                        autocomplete="off"
-                        class="w-[78px] bg-transparent text-[14px] leading-[17px] font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted-soft"
-                        :placeholder="text('BELVEB_MEDIA_LIST_DATE_PLACEHOLDER')"
-                        :aria-label="text('BELVEB_MEDIA_LIST_DATE_FROM')"
-                    >
-                    <span class="text-[14px] leading-[17px] text-muted" aria-hidden="true">–</span>
-                    <input
-                        ref="dateTo"
-                        type="text"
-                        inputmode="numeric"
-                        maxlength="10"
-                        autocomplete="off"
-                        class="w-[78px] bg-transparent text-[14px] leading-[17px] font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted-soft"
-                        :placeholder="text('BELVEB_MEDIA_LIST_DATE_PLACEHOLDER')"
-                        :aria-label="text('BELVEB_MEDIA_LIST_DATE_TO')"
-                    >
-                </span>
-            </span>
-        </div>
-        <p v-if="dateError" class="mt-1 text-[14px] leading-[17px] text-toast-error">{{ text('BELVEB_MEDIA_LIST_DATE_ERROR') }}</p>
-    </div>
+    <ui-date-range
+        ref="dates"
+        variant="split"
+        :from="filter.from"
+        :to="filter.to"
+        :max="today"
+        :error="dateError"
+        :labels="dateLabels"
+        @change="onDates"
+        @clear="onDatesClear"
+    ></ui-date-range>
     <label class="relative block h-[52px] w-[220px] rounded-[10px] border bg-surface" :class="filter.type ? 'border-primary bg-tint' : 'border-border'">
         <span class="absolute top-2 left-3 text-[11px] leading-[13px] text-muted">{{ text('BELVEB_MEDIA_LIST_TYPE_LABEL') }}</span>
         <select

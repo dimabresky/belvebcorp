@@ -17,6 +17,7 @@ $this->addExternalJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-full.min.js
 $this->addExternalJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-ru.js');
 
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/pager.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/date-range.php';
 include __DIR__ . '/ui/card.php';
 
 $messages = [];

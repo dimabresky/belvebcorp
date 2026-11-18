@@ -5,11 +5,6 @@
     var DEBOUNCE = 400;
     var BACK_KEY = 'belveb.media.back';
 
-    // 2026-01-12 -> 12.01.2026
-    function toDisplay(iso) {
-        return iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : '';
-    }
-
     function paramsOf(filter) {
         var params = {};
         ['q', 'from', 'to', 'type'].forEach(function (key) {
@@ -105,17 +100,22 @@
                         next: this.text('BELVEB_MEDIA_LIST_PAGER_NEXT'),
                     };
                 },
+                dateLabels: function () {
+                    return {
+                        label: this.text('BELVEB_MEDIA_LIST_DATE_LABEL'),
+                        placeholder: this.text('BELVEB_MEDIA_LIST_DATE_PLACEHOLDER'),
+                        from: this.text('BELVEB_MEDIA_LIST_DATE_FROM'),
+                        to: this.text('BELVEB_MEDIA_LIST_DATE_TO'),
+                        error: this.text('BELVEB_MEDIA_LIST_DATE_ERROR'),
+                    };
+                },
             },
             mounted: function () {
                 remember();
                 window.addEventListener('popstate', this.onPopState);
-                this.initDates();
             },
             beforeUnmount: function () {
                 window.removeEventListener('popstate', this.onPopState);
-                if (this.rangePicker) {
-                    this.rangePicker.destroy();
-                }
             },
             methods: {
                 text: function (key) {
@@ -175,7 +175,7 @@
                     this.searchError = false;
                     this.dateError = false;
                     this.apply({q: '', from: '', to: '', type: ''});
-                    this.paintDates('', '');
+                    this.$refs.dates.set('', '');
                 },
                 goPage: function (page) {
                     this.apply({page: page});
@@ -211,50 +211,12 @@
                     this.searchError = false;
                     this.applySearch();
                 },
-                // The range of the date field. The library parses and checks what is typed and keeps from <= to.
-                initDates: function () {
-                    var self = this;
-                    var box = this.$refs.dateBox;
-                    // maxDate is the format of the field, not ISO.
-                    this.rangePicker = new DateRangePicker(box, {
-                        language: 'ru',
-                        format: 'dd.mm.yyyy',
-                        weekStart: 1,
-                        autohide: false,
-                        container: box,
-                        maxDate: toDisplay(payload.today),
-                    });
-                    this.rangePicker.inputs.forEach(function (input) {
-                        input.addEventListener('changeDate', self.onDates);
-                    });
-                    this.paintDates(this.filter.from, this.filter.to);
-                },
-                // Puts a period into the fields; changeDate then fires only when the dates differ from what is shown.
-                paintDates: function (from, to) {
-                    if (!this.rangePicker) {
-                        return;
-                    }
-                    if (from) {
-                        this.rangePicker.setDates(toDisplay(from), toDisplay(to || from));
-                    } else {
-                        this.rangePicker.datepickers[0].setDate({clear: true});
-                    }
-                },
-                onDates: function () {
-                    var dates = this.rangePicker.getDates('yyyy-mm-dd');
-                    var from = dates[0] || '';
-                    var to = dates[1] || '';
-                    // One side alone is a state in between: the library copies it to the other field.
-                    if (!from !== !to || (from === this.filter.from && to === this.filter.to)) {
-                        return;
-                    }
+                onDates: function (range) {
                     this.dateError = false;
-                    this.apply({from: from, to: to});
-                    if (from && to && from !== to) {
-                        this.rangePicker.datepickers.forEach(function (picker) {
-                            picker.hide();
-                        });
-                    }
+                    this.apply({from: range.from, to: range.to});
+                },
+                onDatesClear: function () {
+                    this.apply({from: '', to: ''});
                 },
                 onType: function (event) {
                     this.apply({type: event.target.value});
@@ -265,7 +227,7 @@
                     this.searchError = false;
                     this.dateError = false;
                     this.load(next, false);
-                    this.paintDates(next.from, next.to);
+                    this.$refs.dates.set(next.from, next.to);
                 },
             },
         });

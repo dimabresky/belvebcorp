@@ -1,0 +1,13 @@
+.media-home-track .event-card {
+    flex: 0 0 230px;
+    width: 230px;
+}
+
+.media-home-track.swiper {
+    overflow: hidden;
+}
+
+.media-home-track .swiper-slide {
+    width: 230px;
+    height: auto;
+}
