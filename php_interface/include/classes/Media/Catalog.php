@@ -44,6 +44,28 @@ final class Catalog
     }
 
     /**
+     * Albums for the home block: latest N, or every album of the period.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function galleries(Query $query, int $limit): array
+    {
+        $limit = max(1, min(12, $limit));
+        $albums = array_values(array_filter(
+            self::entries(),
+            static fn (array $entry): bool => $entry['kind'] === 'album' && self::matches($entry, $query)
+        ));
+        usort($albums, [self::class, 'compare']);
+        $total = count($albums);
+        $slice = $query->from !== '' ? $albums : array_slice($albums, 0, $limit);
+
+        return [
+            'items' => array_map([Card::class, 'build'], $slice),
+            'total' => $total,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public static function folder(string $code): ?array
