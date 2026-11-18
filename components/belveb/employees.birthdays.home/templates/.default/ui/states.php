@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @var string $errorIcon */
 ?>
-<div v-if="status === 'loading'" class="employees-home-pulse mt-[15px] grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2" aria-hidden="true">
+<div v-if="status === 'loading'" class="employees-home-pulse mt-6 grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2" aria-hidden="true">
     <div v-for="item in 4" :key="item" class="flex items-center gap-[21px]">
         <span class="size-[85px] shrink-0 rounded-full bg-border"></span>
         <span class="min-w-0 flex-1">
@@ -26,6 +26,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <button type="button" class="btn btn-primary mt-6 h-[35px] rounded-[10px] px-6 text-[18px]" @click="reload">{{ text('BELVEB_EMPLOYEES_HOME_RETRY') }}</button>
 </div>
 <p v-else-if="mode === 'empty'" class="mt-8 text-[17px] text-heading">{{ text('BELVEB_EMPLOYEES_HOME_EMPTY') }}</p>
-<div v-else class="mt-[15px] grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2">
+<div v-else class="mt-6 grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2">
     <belveb-birthday-home-card v-for="person in people" :key="person.id + person.date" :person="person" :mode="mode" :busy="active && active.id === person.id" @congratulate="active = person"></belveb-birthday-home-card>
 </div>

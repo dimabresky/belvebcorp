@@ -1106,8 +1106,9 @@
       grid-row: 1;
       position: sticky;
       top: 25px;
-      max-height: none;
-      overflow: visible;
+      max-height: calc(100dvh - 50px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .page-sidebar-scale {
