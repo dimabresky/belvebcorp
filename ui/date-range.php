@@ -13,7 +13,7 @@ define('BELVEB_DATE_RANGE_UI', true);
 $iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
 ?>
 <template id="ui-date-range">
-<div ref="box" class="ui-date-range relative" :class="variant === 'field' ? 'w-[230px]' : 'w-[240px]'">
+<div ref="box" class="ui-date-range relative" :class="variant === 'field' ? 'w-[340px]' : 'w-[240px]'">
     <div
         v-if="variant === 'field'"
         class="relative flex h-[45px] items-center rounded-md border px-3 pr-10"
