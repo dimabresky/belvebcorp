@@ -12,7 +12,7 @@ define('BELVEB_PAGINATION_UI', true);
 ?>
 <template id="ui-pagination">
 <nav class="mt-5 flex items-center justify-center gap-4" :aria-label="label">
-    <button type="button" class="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-foreground disabled:cursor-default disabled:opacity-30" :disabled="page <= 1" @click="$emit('change', page - 1)">
+    <button type="button" class="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-foreground disabled:cursor-default disabled:opacity-30" :disabled="page <= 1" @click="go(page - 1)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
@@ -24,10 +24,10 @@ define('BELVEB_PAGINATION_UI', true);
             type="button"
             class="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-[16px] font-medium"
             :class="item === page ? 'text-primary' : 'text-foreground'"
-            @click="$emit('change', item)"
+            @click="go(item)"
         >{{ item }}</button>
     </template>
-    <button type="button" class="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-foreground disabled:cursor-default disabled:opacity-30" :disabled="page >= pages" @click="$emit('change', page + 1)">
+    <button type="button" class="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-foreground disabled:cursor-default disabled:opacity-30" :disabled="page >= pages" @click="go(page + 1)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="m9.5 6.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
@@ -68,6 +68,13 @@ BX.Vue3.BitrixVue.mutableComponent('ui-pagination', {
             rows.push(pages);
 
             return rows;
+        },
+    },
+    methods: {
+        go: function (number) {
+            if (number >= 1 && number <= this.pages && number !== this.page) {
+                this.$emit('change', number);
+            }
         },
     },
     template: '#ui-pagination',
