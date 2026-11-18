@@ -52,6 +52,7 @@ $MESS['BELVEB_MEDIA_UI_POSITIONASK'] = 'Номер позиции';
 $MESS['BELVEB_MEDIA_UI_SORTNAME'] = 'По имени';
 $MESS['BELVEB_MEDIA_UI_SORTCREATED'] = 'По дате загрузки';
 $MESS['BELVEB_MEDIA_UI_SORTLABEL'] = 'Упорядочить';
+$MESS['BELVEB_MEDIA_UI_NETWORK'] = 'Не удалось выполнить запрос. Проверьте соединение и повторите.';
 $MESS['BELVEB_MEDIA_SKIP_TYPE'] = 'формат не поддерживается';
 $MESS['BELVEB_MEDIA_SKIP_DUPLICATE'] = 'уже есть в галерее';
 $MESS['BELVEB_MEDIA_SKIP_SIZE'] = 'слишком большой';

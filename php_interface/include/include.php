@@ -74,6 +74,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Media\MediaStorage' => '/local/php_interface/include/classes/Media/MediaStorage.php',
     'Belveb\Media\UploadJob' => '/local/php_interface/include/classes/Media/UploadJob.php',
     'Belveb\Media\UploadLimits' => '/local/php_interface/include/classes/Media/UploadLimits.php',
+    'Belveb\Media\UploaderAssets' => '/local/php_interface/include/classes/Media/UploaderAssets.php',
     'Belveb\News\Period' => '/local/php_interface/include/classes/News/Period.php',
     'Belveb\News\Views' => '/local/php_interface/include/classes/News/Views.php',
     'Belveb\News\ViewTable' => '/local/php_interface/include/classes/News/ViewTable.php',

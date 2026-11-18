@@ -1,6 +1,7 @@
 import Sortable from 'sortablejs';
 import { call } from './api.js';
 import { uploadAll } from './chunk-uploader.js';
+import template from './app.html';
 
 function bytes(value) {
     if (value < 1024) {
@@ -42,19 +43,19 @@ BX.namespace('BelvebMediaUploader');
 
 BX.BelvebMediaUploader.open = function () {
     var root = document.getElementById('belveb-media-uploader');
-    var source = document.getElementById('belveb-media-uploader-app');
-    if (!root || !source || !BX.Vue3 || !BX.Vue3.BitrixVue || root.dataset.mounted === '1') {
+    if (!root || !BX.Vue3 || !BX.Vue3.BitrixVue || !BX.SidePanel || root.dataset.mounted === '1') {
         return;
     }
     var config = JSON.parse(root.dataset.config || '{}');
     root.dataset.mounted = '1';
     var host = document.createElement('div');
-    root.appendChild(host);
+    var slider = null;
+    var vm = null;
     var startedAt = 0;
     var sentAtStart = 0;
 
     var app = BX.Vue3.BitrixVue.createApp({
-        template: source.innerHTML,
+        template: template,
         data: function () {
             return {
                 messages: config.messages || {},
@@ -81,6 +82,8 @@ BX.BelvebMediaUploader.open = function () {
                 templateText: 'Сабантуй-{n:3}',
                 templateStart: 1,
                 sortable: null,
+                alert: '',
+                bar: null,
             };
         },
         computed: {
@@ -100,6 +103,15 @@ BX.BelvebMediaUploader.open = function () {
                 }
                 return '';
             },
+            progress: function () {
+                if (this.uploading && this.expected > 0) {
+                    return { visible: true, value: Math.round((this.loaded / this.expected) * 100) };
+                }
+                if (this.job && (this.processing || this.paused) && this.job.total > 0) {
+                    return { visible: true, value: Math.round((this.job.done / this.job.total) * 100) };
+                }
+                return { visible: false, value: 0 };
+            },
             templatePreview: function () {
                 var names = [];
                 var start = Number(this.templateStart) || 1;
@@ -109,9 +121,26 @@ BX.BelvebMediaUploader.open = function () {
                 return names;
             },
         },
+        watch: {
+            progress: function () {
+                this.syncBar();
+            },
+            progressText: function () {
+                this.syncBar();
+            },
+        },
         mounted: function () {
             var self = this;
-            this.reload();
+            if (BX.UI && BX.UI.ProgressBar && this.$refs.progress) {
+                this.bar = new BX.UI.ProgressBar({
+                    maxValue: 100,
+                    value: 0,
+                    statusType: BX.UI.ProgressBar.Status.PERCENT,
+                    size: BX.UI.ProgressBar.Size.MEDIUM,
+                });
+                this.bar.renderTo(this.$refs.progress);
+            }
+            this.start();
             this.observer = new IntersectionObserver(function (entries) {
                 if (entries[0] && entries[0].isIntersecting) {
                     self.loadMore();
@@ -160,6 +189,34 @@ BX.BelvebMediaUploader.open = function () {
             }
         },
         methods: {
+            syncBar: function () {
+                if (!this.bar) {
+                    return;
+                }
+                this.bar.setTextBefore(this.progressText);
+                this.bar.update(this.progress.value);
+            },
+            ask: function (text, ok, cancel) {
+                return new Promise(function (resolve) {
+                    BX.UI.Dialogs.MessageBox.confirm(
+                        text,
+                        '',
+                        function (box) {
+                            box.close();
+                            resolve(true);
+                        },
+                        ok || '',
+                        function (box) {
+                            box.close();
+                            resolve(false);
+                        },
+                        cancel || ''
+                    );
+                });
+            },
+            fail: function (error) {
+                this.alert = this.errorText(error);
+            },
             notify: function (text) {
                 if (BX.UI && BX.UI.Notification && BX.UI.Notification.Center) {
                     BX.UI.Notification.Center.notify({ content: text });
@@ -167,7 +224,7 @@ BX.BelvebMediaUploader.open = function () {
             },
             errorText: function (error) {
                 var item = error && error.errors && error.errors[0];
-                return item && item.message ? item.message : this.messages.busy;
+                return item && item.message ? item.message : this.messages.network;
             },
             request: async function (action, data) {
                 var last;
@@ -187,6 +244,14 @@ BX.BelvebMediaUploader.open = function () {
                 }
                 throw last;
             },
+            start: async function () {
+                try {
+                    await this.reload();
+                } catch (error) {
+                    this.fail(error);
+                }
+                await this.loadMore();
+            },
             reload: async function () {
                 var state = await this.request('state', {});
                 this.album = state.album;
@@ -194,7 +259,7 @@ BX.BelvebMediaUploader.open = function () {
                 this.report = state.report || [];
                 if (this.job && (this.job.phase === 'extract' || this.job.phase === 'process')) {
                     var ask = fill(this.messages.continueAsk, { DONE: this.job.done, TOTAL: this.job.total });
-                    if (window.confirm(ask)) {
+                    if (await this.ask(ask)) {
                         this.resume();
                     }
                 } else if (this.job && this.job.phase === 'upload') {
@@ -215,6 +280,9 @@ BX.BelvebMediaUploader.open = function () {
                     if (rows.length === 0 || this.items.length >= this.total) {
                         this.listDone = true;
                     }
+                } catch (error) {
+                    this.fail(error);
+                    this.listDone = true;
                 } finally {
                     this.loading = false;
                 }
@@ -320,7 +388,7 @@ BX.BelvebMediaUploader.open = function () {
                 if (this.job && this.job.phase === 'upload') {
                     var same = this.matchUploads(accepted);
                     if (!same) {
-                        if (window.confirm(this.messages.otherFile)) {
+                        if (await this.ask(this.messages.otherFile)) {
                             await this.request('cancel', { jobId: this.job.id, rollback: '1' });
                             this.job = null;
                         } else {
@@ -349,7 +417,7 @@ BX.BelvebMediaUploader.open = function () {
                     await this.send(accepted, this.matchUploads(accepted));
                 } catch (error) {
                     var code = error && error.errors && error.errors[0] && error.errors[0].code;
-                    if (code === 'takeover' && window.confirm(this.errorText(error))) {
+                    if (code === 'takeover' && (await this.ask(this.errorText(error), this.messages.takeover))) {
                         var again = await this.request('startUpload', {
                             kind: kind,
                             takeover: '1',
@@ -361,7 +429,7 @@ BX.BelvebMediaUploader.open = function () {
                         await this.send(accepted, this.matchUploads(accepted));
                         return;
                     }
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                 } finally {
                     this.busy = false;
                 }
@@ -426,7 +494,7 @@ BX.BelvebMediaUploader.open = function () {
                 } catch (error) {
                     this.uploading = false;
                     this.paused = true;
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                 }
             },
             resume: async function () {
@@ -452,7 +520,7 @@ BX.BelvebMediaUploader.open = function () {
                         }
                     }
                 } catch (error) {
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                 } finally {
                     this.processing = false;
                 }
@@ -461,7 +529,7 @@ BX.BelvebMediaUploader.open = function () {
                 if (!this.job) {
                     return;
                 }
-                var keep = window.confirm('Оставить уже добавленные ' + (this.job.done || 0) + ' файлов?');
+                var keep = await this.ask('Оставить уже добавленные ' + (this.job.done || 0) + ' файлов?', 'Оставить', 'Удалить');
                 this.uploading = false;
                 this.paused = true;
                 var result = await this.request('cancel', { jobId: this.job.id, rollback: keep ? '0' : '1' });
@@ -474,14 +542,9 @@ BX.BelvebMediaUploader.open = function () {
                 }
             },
             askClose: function () {
-                if (this.uploading && !window.confirm(this.messages.closeConfirm)) {
-                    return;
+                if (slider) {
+                    slider.close();
                 }
-                this.uploading = false;
-                this.paused = true;
-                app.unmount();
-                host.remove();
-                root.dataset.mounted = '0';
             },
             resetList: async function () {
                 this.items = [];
@@ -529,7 +592,7 @@ BX.BelvebMediaUploader.open = function () {
                     item.title = result.item.title;
                 } catch (error) {
                     event.target.value = item.title;
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                 }
             },
             revertTitle: function (item, event) {
@@ -537,7 +600,7 @@ BX.BelvebMediaUploader.open = function () {
                 event.target.blur();
             },
             removeOne: async function (item) {
-                if (!window.confirm(this.messages.deleteAsk)) {
+                if (!(await this.ask(this.messages.deleteAsk))) {
                     return;
                 }
                 var result = await this.request('delete', { ids: [item.id] });
@@ -545,7 +608,7 @@ BX.BelvebMediaUploader.open = function () {
                 await this.resetList();
             },
             removeSelected: async function () {
-                if (!this.selected.length || !window.confirm(this.messages.deleteAsk)) {
+                if (!this.selected.length || !(await this.ask(this.messages.deleteAsk))) {
                     return;
                 }
                 var ids = this.selected.slice();
@@ -556,13 +619,13 @@ BX.BelvebMediaUploader.open = function () {
                         counts = result.counts;
                     }
                 } catch (error) {
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                 }
                 this.album.counts = counts;
                 await this.resetList();
             },
             removeAll: async function () {
-                if (!window.confirm(this.messages.deleteAll + '?')) {
+                if (!(await this.ask(this.messages.deleteAll + '?'))) {
                     return;
                 }
                 var left = 1;
@@ -576,7 +639,7 @@ BX.BelvebMediaUploader.open = function () {
                         }
                     }
                 } catch (error) {
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                 }
                 var fresh = await this.request('state', {});
                 this.album = fresh.album;
@@ -642,7 +705,7 @@ BX.BelvebMediaUploader.open = function () {
                         moved.sort = result.item.sort;
                     }
                 } catch (error) {
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                     await this.resetList();
                 }
             },
@@ -686,7 +749,7 @@ BX.BelvebMediaUploader.open = function () {
                     this.templateOpen = false;
                     await this.resetList();
                 } catch (error) {
-                    this.notify(this.errorText(error));
+                    this.fail(error);
                 }
             },
             skipText: function (reason) {
@@ -702,5 +765,46 @@ BX.BelvebMediaUploader.open = function () {
             },
         },
     });
-    app.mount(host);
+    app.config.errorHandler = function (error) {
+        if (vm) {
+            vm.fail(error);
+        }
+    };
+    vm = app.mount(host);
+
+    BX.SidePanel.Instance.open('belveb-media-uploader-' + config.elementId, {
+        contentCallback: function (panel) {
+            slider = panel;
+
+            return Promise.resolve(host);
+        },
+        width: window.innerWidth,
+        customLeftBoundary: 0,
+        cacheable: false,
+        allowChangeHistory: false,
+        closeByEsc: false,
+        events: {
+            onClose: function (event) {
+                if (!vm.uploading) {
+                    return;
+                }
+                event.denyAction();
+                vm.ask(vm.messages.closeConfirm).then(function (yes) {
+                    if (yes) {
+                        vm.uploading = false;
+                        vm.paused = true;
+                        slider.close(true);
+                    }
+                });
+            },
+            onCloseComplete: function () {
+                document.querySelectorAll('[data-belveb-media-summary]').forEach(function (node) {
+                    node.textContent = vm.summary;
+                });
+                app.unmount();
+                host.remove();
+                root.dataset.mounted = '0';
+            },
+        },
+    });
 };

@@ -1,0 +1,92 @@
+<div class="belveb-mu" role="dialog" aria-modal="true" @keydown.esc.prevent="askClose">
+    <div class="belveb-mu-head">
+        <div>
+            <div class="belveb-mu-title">{{ messages.title }}<span v-if="album.name"> — {{ album.name }}</span></div>
+            <div class="belveb-mu-sub">{{ summary }}</div>
+        </div>
+        <button type="button" class="ui-btn ui-btn-light-border" @click="askClose">{{ messages.close }}</button>
+    </div>
+    <div v-if="alert" class="ui-alert ui-alert-danger belveb-mu-alert">
+        <span class="ui-alert-message">{{ alert }}</span>
+        <span class="ui-alert-close-btn" @click="alert = ''"></span>
+    </div>
+    <div class="belveb-mu-bar">
+        <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" :class="{ 'ui-btn-disabled': uploading || processing }" :disabled="uploading || processing" @click="pick('zip')">{{ messages.pickZip }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" :class="{ 'ui-btn-disabled': uploading || processing }" :disabled="uploading || processing" @click="pick('files')">{{ messages.pickFiles }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" v-if="processing" @click="paused = true">{{ messages.pause }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" v-if="paused && job" @click="resume">{{ messages.resume }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" v-if="job && job.phase !== 'done'" @click="cancel">{{ messages.cancel }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" v-if="report.length" @click="showReport = true">{{ messages.skipped.replace('#COUNT#', report.length) }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="sortBy('name')">{{ messages.sortName }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="sortBy('created')">{{ messages.sortCreated }}</button>
+        <button type="button" class="ui-btn ui-btn-danger-light ui-btn-sm belveb-mu-push" @click="removeAll">{{ messages.deleteAll }}</button>
+    </div>
+    <div v-if="selected.length" class="belveb-mu-bar">
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="selectLoaded">{{ messages.selectAll }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="selected = []">{{ messages.clearSelection }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="openTemplate(false)">{{ messages.templateAction }}</button>
+        <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="retrySelected">{{ messages.retrySelected }}</button>
+        <button type="button" class="ui-btn ui-btn-danger-light ui-btn-sm" @click="removeSelected">{{ messages.deleteSelected.replace('#COUNT#', selected.length) }}</button>
+    </div>
+    <div v-show="progress.visible" ref="progress" class="belveb-mu-progress"></div>
+    <div class="belveb-mu-drop" @dragover.prevent @drop.prevent="onDrop">{{ messages.drop }}</div>
+    <input ref="zip" type="file" accept=".zip,application/zip" class="belveb-mu-hidden" @change="onPick('zip', $event)">
+    <input ref="files" type="file" multiple class="belveb-mu-hidden" @change="onPick('files', $event)">
+    <div class="belveb-mu-grid" ref="grid">
+        <div v-for="(item, index) in items" :key="item.id" :data-id="item.id" class="tile belveb-mu-tile" :class="{ 'belveb-mu-tile-error': item.status === 'error' }">
+            <label class="belveb-mu-check ui-ctl ui-ctl-checkbox">
+                <input type="checkbox" class="ui-ctl-element" :checked="selected.indexOf(item.id) >= 0" @click="toggle(item, index, $event)">
+            </label>
+            <div class="belveb-mu-thumb">
+                <img v-if="item.preview" :src="item.preview" :alt="item.title" loading="lazy">
+            </div>
+            <div class="ui-ctl ui-ctl-textbox ui-ctl-w100 ui-ctl-sm belveb-mu-name">
+                <input class="ui-ctl-element" :value="item.title" @blur="saveTitle(item, $event)" @keydown.enter.prevent="saveTitle(item, $event)" @keydown.esc.stop="revertTitle(item, $event)">
+            </div>
+            <div class="belveb-mu-tile-actions">
+                <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="removeOne(item)">×</button>
+                <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="item.menu = !item.menu">…</button>
+            </div>
+            <div v-if="item.menu" class="belveb-mu-menu">
+                <button type="button" @click="movePlace(item, 'start')">{{ messages.moveStart }}</button>
+                <button type="button" @click="movePlace(item, 'end')">{{ messages.moveEnd }}</button>
+                <button type="button" @click="moveToPosition(item)">{{ messages.movePosition }}</button>
+            </div>
+            <div v-if="item.status === 'error'" class="belveb-mu-tile-error-row">
+                <span class="ui-label ui-label-danger ui-label-fill"><span class="ui-label-inner">{{ item.error }}</span></span>
+                <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="retryOne(item)">{{ messages.retry }}</button>
+            </div>
+        </div>
+        <div ref="sentinel" data-sentinel="1" class="belveb-mu-sentinel"></div>
+    </div>
+    <div v-if="showReport" class="belveb-mu-overlay" @click.self="showReport = false">
+        <div class="belveb-mu-modal">
+            <div class="belveb-mu-modal-title">{{ messages.report }}</div>
+            <table class="belveb-mu-report">
+                <tr v-for="(row, index) in report" :key="index">
+                    <td>{{ row.name }}</td>
+                    <td>{{ skipText(row.reason) }}</td>
+                </tr>
+            </table>
+            <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="copyReport">{{ messages.copy }}</button>
+            <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="showReport = false">{{ messages.close }}</button>
+        </div>
+    </div>
+    <div v-if="templateOpen" class="belveb-mu-overlay" @click.self="templateOpen = false">
+        <div class="belveb-mu-modal">
+            <div class="belveb-mu-modal-title">{{ messages.templateAction }}</div>
+            <label class="belveb-mu-field">{{ messages.templateTitle }}
+                <span class="ui-ctl ui-ctl-textbox ui-ctl-w100"><input class="ui-ctl-element" v-model="templateText"></span>
+            </label>
+            <label class="belveb-mu-field">{{ messages.templateStart }}
+                <span class="ui-ctl ui-ctl-textbox ui-ctl-w100"><input class="ui-ctl-element" type="number" v-model.number="templateStart"></span>
+            </label>
+            <div class="belveb-mu-preview">
+                <div v-for="(name, index) in templatePreview" :key="index">{{ name }}</div>
+            </div>
+            <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" @click="applyTemplate(false)">{{ messages.templateSelected }}</button>
+            <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="applyTemplate(true)">{{ messages.templateAll }}</button>
+            <button type="button" class="ui-btn ui-btn-light-border ui-btn-sm" @click="templateOpen = false">{{ messages.close }}</button>
+        </div>
+    </div>
+</div>
