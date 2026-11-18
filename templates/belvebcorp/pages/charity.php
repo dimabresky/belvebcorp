@@ -8,13 +8,30 @@ use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 
 /** @global CMain $APPLICATION */
+
+\Bitrix\Main\Localization\Loc::loadMessages(__FILE__);
+
+$sectionName = '';
+$sectionFile = $_SERVER['DOCUMENT_ROOT'] . '/resources/blagotvoritelnost/.section.php';
+if (is_file($sectionFile)) {
+    $sSectionName = '';
+    include $sectionFile;
+    $sectionName = trim((string) $sSectionName);
+}
+
+$APPLICATION->AddChainItem((string) GetMessage('BELVEB_CHARITY_PARENT'), '/resources/');
+if ($sectionName !== '') {
+    $APPLICATION->AddChainItem($sectionName);
+} else {
+    $APPLICATION->AddChainItem((string) GetMessage('BELVEB_CHARITY_BANNER_TITLE'));
+}
 ?>
 <div class="flex w-full flex-col gap-6">
     <div>
         <h1 class="break-words text-[28px] font-bold leading-8 text-foreground xl:text-[35px] xl:leading-[22.5px]"><?php $APPLICATION->ShowTitle(false); ?></h1>
         <?php
         echo $APPLICATION->GetNavChain(
-            false,
+            '/',
             0,
             SITE_TEMPLATE_PATH . '/components/bitrix/breadcrumb/.default/template.php',
             true,
@@ -80,6 +97,7 @@ use Bitrix\Main\Loader;
         $GLOBALS['belvebCharityFilter'] = $charityEnumId > 0
             ? ['PROPERTY_STATUS' => $charityEnumId]
             : ['ID' => 0];
+        $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH . '/components/bitrix/news.list/charity/script.js');
 
         // Closed collections keep a past activity date, so the list must not drop them.
         $APPLICATION->IncludeComponent(
@@ -94,6 +112,7 @@ use Bitrix\Main\Loader;
                 'SORT_BY2' => 'ID',
                 'SORT_ORDER2' => 'ASC',
                 'FILTER_NAME' => 'belvebCharityFilter',
+                'CHARITY_STATUS' => $charityStatus,
                 'FIELD_CODE' => ['PREVIEW_TEXT', 'ACTIVE_FROM', 'ACTIVE_TO'],
                 'PROPERTY_CODE' => ['STATUS', 'APPEAL', 'LEAFLET', 'INFO_LINK'],
                 'CHECK_DATES' => 'N',

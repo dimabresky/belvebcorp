@@ -1107,12 +1107,13 @@
       position: sticky;
       top: 25px;
       max-height: calc(100dvh - 50px);
+      overflow-x: clip;
       overflow-y: auto;
       overscroll-behavior: contain;
     }
 
     .page-sidebar-scale {
-      width: var(--layout-sidebar);
+      width: 100%;
     }
 
     .hero-copy {
