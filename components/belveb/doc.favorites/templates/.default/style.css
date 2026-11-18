@@ -63,6 +63,7 @@
 .doc-folder-open,
 .doc-folder-open:hover,
 .doc-folder-open:focus-visible {
+    position: relative;
     display: block;
     width: 125px;
     height: 125px;
@@ -86,17 +87,21 @@
 }
 
 .doc-folder-hover {
-    display: none;
-}
-
-.doc-folder-open:hover:not(:disabled) .doc-folder-idle,
-.doc-folder-open:focus-visible .doc-folder-idle {
-    display: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
 .doc-folder-open:hover:not(:disabled) .doc-folder-hover,
 .doc-folder-open:focus-visible .doc-folder-hover {
-    display: block;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .doc-folder-hover {
+        transition: none;
+    }
 }
 
 .doc-folder-name {
