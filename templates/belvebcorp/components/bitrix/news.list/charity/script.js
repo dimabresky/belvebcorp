@@ -64,6 +64,11 @@
             if ((error && error.name === 'AbortError') || request !== controller) {
                 return;
             }
+            if (push) {
+                window.location.assign(url);
+                return;
+            }
+            window.location.reload();
         }).finally(function () {
             if (request === controller) {
                 root.removeAttribute('aria-busy');
