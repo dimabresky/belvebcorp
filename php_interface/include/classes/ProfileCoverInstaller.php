@@ -3,6 +3,7 @@
 namespace Belveb;
 
 use Belveb\Profile\CoverThemeTable;
+use Belveb\Profile\CoverThemes;
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\DB\Connection;
@@ -13,7 +14,7 @@ use RuntimeException;
 Loc::loadMessages(__FILE__);
 
 /**
- * Creates the cover-theme highload, seeds the four themes, and adds the user fields.
+ * Creates the cover-theme highload, seeds the three gradients, and adds the user fields.
  * A second run keeps rows an admin has changed.
  */
 final class ProfileCoverInstaller
@@ -217,6 +218,18 @@ final class ProfileCoverInstaller
             $created[] = $theme['code'];
         }
 
+        foreach (['neon', 'ocean', 'sunset', 'forest'] as $code) {
+            $found = CoverThemeTable::getList([
+                'filter' => ['=UF_CODE' => $code, '=UF_ACTIVE' => 1],
+                'select' => ['ID'],
+                'limit' => 1,
+            ])->fetch();
+            if (!is_array($found)) {
+                continue;
+            }
+            CoverThemeTable::update((int) $found['ID'], ['UF_ACTIVE' => 0]);
+        }
+
         return $created;
     }
 
@@ -256,12 +269,7 @@ final class ProfileCoverInstaller
      */
     private function themes(): array
     {
-        return [
-            ['code' => 'neon', 'name' => 'Фиолетовый неон', 'css' => 'linear-gradient(120deg, #3a1c8e 0%, #a42ae2 50%, #1e1b4b 100%)', 'sort' => 100],
-            ['code' => 'ocean', 'name' => 'Океан', 'css' => 'linear-gradient(120deg, #0c4a6e 0%, #1dc5e7 50%, #082f49 100%)', 'sort' => 200],
-            ['code' => 'sunset', 'name' => 'Закат', 'css' => 'linear-gradient(120deg, #7d2e12 0%, #ed603c 40%, #f26e9c 60%, #4c1d95 100%)', 'sort' => 300],
-            ['code' => 'forest', 'name' => 'Лес', 'css' => 'linear-gradient(120deg, #042e16 0%, #3ac26c 50%, #064e3b 100%)', 'sort' => 400],
-        ];
+        return CoverThemes::presets();
     }
 
     /**
