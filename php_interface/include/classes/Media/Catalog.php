@@ -17,6 +17,7 @@ use Bitrix\Main\Loader;
 final class Catalog
 {
     public const LATEST = 3;
+    public const HOME_MAX = 20;
     private const CACHE_DIR = '/belveb/media';
     private const CACHE_TTL = 3600;
     private const RESERVED_CODE = 'album';
@@ -44,7 +45,7 @@ final class Catalog
     }
 
     /**
-     * Albums for the home block: latest N, or every album of the period.
+     * Albums for the home block: latest N, or the period capped at HOME_MAX.
      *
      * @return array{items: list<array<string, mixed>>, total: int}
      */
@@ -57,11 +58,14 @@ final class Catalog
         ));
         usort($albums, [self::class, 'compare']);
         $total = count($albums);
-        $slice = $query->from !== '' ? $albums : array_slice($albums, 0, $limit);
+        // shortcut: cap the home period at 20, add a pager if the block must list the rest
+        $slice = $query->from !== ''
+            ? array_slice($albums, 0, self::HOME_MAX)
+            : array_slice($albums, 0, $limit);
 
         return [
             'items' => array_map([Card::class, 'build'], $slice),
-            'total' => $total,
+            'total' => $query->from !== '' ? count($slice) : $total,
         ];
     }
 
