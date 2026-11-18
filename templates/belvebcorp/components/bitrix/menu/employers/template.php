@@ -38,8 +38,8 @@ if ($items === []) {
     <?php foreach ($items as $item) { ?>
         <a
             class="<?= $item['current']
-                ? 'inline-flex items-center justify-center gap-1 border-b-[1.333px] border-[#1a68ff] p-3 text-[12px] font-medium leading-[15px] text-foreground'
-                : 'inline-flex items-center justify-center gap-1 border-b-[1.333px] border-heading p-3 text-[12px] font-medium leading-[15px] text-muted' ?>"
+                ? 'inline-flex items-center justify-center gap-1 border-b-[1.333px] border-[#1a68ff] p-3 text-[15px] font-medium leading-[18px] text-foreground'
+                : 'inline-flex items-center justify-center gap-1 border-b-[1.333px] border-heading p-3 text-[15px] font-medium leading-[18px] text-muted' ?>"
             href="<?= htmlspecialcharsbx($item['link']) ?>"
             <?= $item['current'] ? 'aria-current="page"' : '' ?>
         >
