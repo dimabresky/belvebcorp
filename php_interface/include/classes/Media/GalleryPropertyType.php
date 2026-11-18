@@ -60,7 +60,8 @@ final class GalleryPropertyType
         }
 
         $name = (string) ($controlName['VALUE'] ?? '');
-        $html = '<span>' . $summary . '</span> '
+        $html = UploaderAssets::tags()
+            . '<span data-belveb-media-summary="1">' . $summary . '</span> '
             . '<button type="button" class="adm-btn" onclick="BX.BelvebMediaUploader&amp;&amp;BX.BelvebMediaUploader.open()">'
             . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_MEDIA_PROP_EDIT'))
             . '</button>'

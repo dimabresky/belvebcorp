@@ -16,7 +16,6 @@ use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
 use Bitrix\Main\ErrorCollection;
 use Bitrix\Main\Localization\Loc;
-use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UI\Extension;
 
 Loc::loadMessages(__FILE__);
@@ -313,9 +312,11 @@ class MediaUploaderComponent extends CBitrixComponent implements Controllerable,
             return;
         }
 
-        Extension::load(['ui.vue3', 'ui.notification']);
-        Asset::getInstance()->addJs('/local/templates/belvebcorp/js/media-uploader/uploader.js');
-        Asset::getInstance()->addCss('/local/templates/belvebcorp/js/media-uploader/uploader.css');
+        // The uploader own CSS and JS are printed as tags by UploaderAssets (see GalleryPropertyType).
+        Extension::load([
+            'ui.vue3', 'ui.notification', 'ui.buttons', 'ui.alerts', 'ui.progressbar',
+            'ui.forms', 'ui.label', 'ui.dialogs.messagebox', 'sidepanel',
+        ]);
         $this->arResult = [
             'ELEMENT_ID' => $elementId,
             'COMPONENT' => $this->getName(),
@@ -338,7 +339,7 @@ class MediaUploaderComponent extends CBitrixComponent implements Controllerable,
             'deleteAsk', 'deleteAll', 'deleteSelected', 'selectAll', 'clearSelection', 'templateAction',
             'templateTitle', 'templateStart', 'templateSelected', 'templateAll', 'templateEmpty', 'retry',
             'retrySelected', 'moveStart', 'moveEnd', 'movePosition', 'positionAsk',
-            'sortName', 'sortCreated', 'sortLabel',
+            'sortName', 'sortCreated', 'sortLabel', 'network',
         ];
         $messages = [];
         foreach ($codes as $code) {

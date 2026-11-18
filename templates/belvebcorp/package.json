@@ -6,8 +6,7 @@
     "build:modal": "esbuild js/modal/entry.js --bundle --format=iife --alias:vue=./js/modal/vue-shim.js --outfile=js/modal/vue-final-modal.js",
     "build:toast": "esbuild js/toast/entry.js --bundle --format=iife --alias:vue=./js/modal/vue-shim.js --outfile=js/toast/vue-sonner.js && cp node_modules/vue-sonner/lib/index.css js/toast/vue-sonner.css",
     "build:docs": "esbuild js/docs/entry.js --bundle --format=iife --alias:vue=./js/modal/vue-shim.js --outfile=js/docs/library.js",
-    "build:media-uploader": "esbuild js/media-uploader/entry.js --bundle --format=iife --minify --alias:vue=./js/modal/vue-shim.js --outfile=js/media-uploader/uploader.js",
-    "build:media-uploader-css": "tailwindcss -i ./src/media-uploader.css -o ./js/media-uploader/uploader.css --minify && node js/media-uploader/scope-css.mjs"
+    "build:media-uploader": "esbuild js/media-uploader/entry.js --bundle --format=iife --minify --loader:.html=text --alias:vue=./js/modal/vue-shim.js --outfile=js/media-uploader/uploader.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4",
