@@ -1,8 +1,10 @@
 <?php
 
-// Access: CLI only. Copies PHOTO file ids into the media highload. Files stay in b_file.
-// php tools/migrate_media_photo.php --album=123 [--dry-run] [--clear-property]
-// php tools/migrate_media_photo.php --all [--dry-run] [--clear-property]
+// Access: CLI only. Copies PHOTO files into /upload/media/<album>/ and adds them to the media highload.
+// The PHOTO property file is never reused: --clear-property deletes b_file rows of the property,
+// so it runs only when every file of the album has a readable copy.
+// php tools/migrate_media_photo.php --album=123 [--dry-run] [--clear-property] [--user=ID]
+// php tools/migrate_media_photo.php --all [--dry-run] [--clear-property] [--user=ID]
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -21,6 +23,7 @@ $album = 0;
 $all = false;
 $dry = false;
 $clear = false;
+$user = 0;
 foreach ($argv as $arg) {
     if (str_starts_with($arg, '--album=')) {
         $album = (int) substr($arg, 8);
@@ -30,6 +33,8 @@ foreach ($argv as $arg) {
         $dry = true;
     } elseif ($arg === '--clear-property') {
         $clear = true;
+    } elseif (str_starts_with($arg, '--user=')) {
+        $user = (int) substr($arg, 7);
     }
 }
 if (($album <= 0 && !$all) || ($album > 0 && $all)) {
@@ -47,18 +52,30 @@ define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
+use Belveb\Media\AlbumCounters;
 use Belveb\Media\ImageProcessor;
+use Belveb\Media\MediaException;
 use Belveb\Media\MediaFileRepository;
 use Belveb\Media\MediaFileTable;
 use Belveb\Media\MediaIblock;
+use Belveb\Media\MediaStorage;
 use Belveb\Media\UploadLimits;
 use Bitrix\Main\Loader;
+use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\DateTime;
 
 if (!Loader::includeModule('iblock')) {
     fwrite(STDERR, "Module iblock is required\n");
     exit(1);
 }
+
+// Skip reasons ("decode", "too_large_pixels") as readable text.
+Loc::loadMessages($documentRoot . '/local/components/belveb/media.uploader/class.php');
+$reason = static function (MediaException $exception): string {
+    $text = (string) Loc::getMessage('BELVEB_MEDIA_SKIP_' . strtoupper($exception->error));
+
+    return $text !== '' ? $text . ' (' . $exception->error . ')' : $exception->error;
+};
 
 $iblockId = MediaIblock::id();
 if ($iblockId < 1) {
@@ -72,20 +89,25 @@ if ($album > 0) {
 }
 $result = \CIBlockElement::GetList(['ID' => 'ASC'], $filter, false, false, ['ID']);
 $added = 0;
+$recalculated = 0;
 while ($element = $result->Fetch()) {
     $elementId = (int) $element['ID'];
     $ready = true;
-    $sort = 0;
-    $props = \CIBlockElement::GetProperty($iblockId, $elementId, ['sort' => 'asc'], ['CODE' => 'PHOTO']);
+    $wouldPhotos = 0;
+    $wouldBytes = 0;
+    $plan = [];
+    $props = \CIBlockElement::GetProperty($iblockId, $elementId, [], ['CODE' => 'PHOTO']);
     while ($prop = $props->Fetch()) {
-        $fileId = (int) ($prop['VALUE'] ?? 0);
-        if ($fileId <= 0) {
-            continue;
+        if ((int) ($prop['VALUE'] ?? 0) > 0) {
+            $plan[] = $prop;
         }
-        $sort = (int) ($prop['VALUE_SORT'] ?? $prop['SORT'] ?? 0);
-        if ($sort <= 0) {
-            $sort += 1000;
-        }
+    }
+    // Bitrix keeps multiple values in PROPERTY_VALUE_ID order.
+    usort($plan, static fn (array $a, array $b): int => (int) $a['PROPERTY_VALUE_ID'] <=> (int) $b['PROPERTY_VALUE_ID']);
+
+    foreach ($plan as $index => $prop) {
+        $fileId = (int) $prop['VALUE'];
+        $sort = 10 * ($index + 1);
         $file = \CFile::GetFileArray($fileId);
         if (!is_array($file)) {
             fwrite(STDOUT, "skip {$elementId} {$fileId} missing\n");
@@ -110,19 +132,29 @@ while ($element = $result->Fetch()) {
             $ready = false;
             continue;
         }
-        if (MediaFileRepository::existsHash($elementId, $hash)) {
-            fwrite(STDOUT, "exists {$elementId} {$name}\n");
+        $existing = MediaFileRepository::findByHash($elementId, $hash);
+        if ($existing !== null) {
+            // Already imported: the copy must still be readable before the property can be cleared.
+            $copy = \CFile::GetFileArray((int) ($existing['UF_FILE_ID'] ?? 0));
+            $readable = is_array($copy) && is_file(rtrim((string) $_SERVER['DOCUMENT_ROOT'], '/') . (string) $copy['SRC']);
+            if (!$readable || (int) $existing['UF_FILE_ID'] === $fileId) {
+                $ready = false;
+            }
+            fwrite(STDOUT, ($readable ? 'exists' : 'broken-copy') . " {$elementId} {$name}\n");
             continue;
         }
         if ($dry) {
+            $wouldPhotos++;
+            $wouldBytes += (int) $file['FILE_SIZE'];
             fwrite(STDOUT, "would {$elementId} {$name}\n");
             continue;
         }
         try {
-            $derived = ImageProcessor::derive($elementId, $fileId);
+            $copyId = MediaStorage::saveOriginal($elementId, $path, $name, $mime);
+            $derived = ImageProcessor::derive($elementId, $copyId);
             MediaFileRepository::add([
                 'UF_ALBUM_ID' => $elementId,
-                'UF_FILE_ID' => $fileId,
+                'UF_FILE_ID' => $copyId,
                 'UF_STATUS' => MediaFileTable::STATUS_READY,
                 'UF_SORT' => $sort,
                 'UF_TITLE' => \Belveb\Media\FileNameCodec::title($name),
@@ -136,19 +168,40 @@ while ($element = $result->Fetch()) {
                 'UF_PREVIEW_ID' => $derived['previewId'],
                 'UF_LARGE_ID' => $derived['largeId'],
                 'UF_HASH' => $hash,
+                'UF_CREATED_BY' => $user,
                 'UF_CREATED_AT' => new DateTime(),
+                'UF_UPDATED_AT' => new DateTime(),
             ]);
             $added++;
             fwrite(STDOUT, "added {$elementId} {$name}\n");
-        } catch (RuntimeException $exception) {
+        } catch (MediaException $exception) {
             $ready = false;
-            fwrite(STDOUT, "error {$elementId} {$name} {$exception->getMessage()}\n");
+            fwrite(STDOUT, "error {$elementId} {$name} {$reason($exception)}\n");
         }
     }
-    if ($clear && !$dry && $ready) {
+
+    if ($dry) {
+        $old = AlbumCounters::current($elementId);
+        $new = MediaFileRepository::counts($elementId);
+        fwrite(STDOUT, sprintf(
+            "expected %d photos %d→%d bytes %d→%d\n",
+            $elementId,
+            $old['photos'],
+            $new['photos'] + $wouldPhotos,
+            $old['bytes'],
+            $new['bytes'] + $wouldBytes
+        ));
+        continue;
+    }
+    AlbumCounters::recalc($elementId);
+    $recalculated++;
+    if ($clear && $ready) {
+        fwrite(STDOUT, "clearing {$elementId}: all copies are readable\n");
         \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, ['PHOTO' => false]);
         fwrite(STDOUT, "cleared {$elementId}\n");
+    } elseif ($clear) {
+        fwrite(STDOUT, "keep {$elementId}: not every file has a readable copy\n");
     }
 }
 
-fwrite(STDOUT, "added={$added}\n");
+fwrite(STDOUT, "added={$added}, recalculated={$recalculated}\n");
