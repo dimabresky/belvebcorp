@@ -32,6 +32,14 @@
 
 Изменение начинается с ветки от `dev` (`feat/…`, `fix/…`, `docs/…`). В `dev` и `main` код попадает только через pull request: рабочая ветка → `dev` → `main`.
 
+## Медиатека: счётчики альбомов
+
+`FILES_COUNT_PHOTO` и `FILES_SIZE` альбома считает только `Belveb\Media\AlbumCounters` по HL `BelvebMediaFile` (`UF_STATUS = ready`). В форме элемента поля только для чтения (тип `belveb_media_counter`).
+
+- Пересчёт: `php tools/media_recalc_counters.php --album=<ID>|--all [--dry-run]`.
+- Один раз на стенде: `php tools/media_counter_type.php`, он переводит свойства в тип «только чтение».
+- Значения пишутся через `CIBlockElement::SetPropertyValuesEx` и только при изменении. Но ядро всё равно двигает дату «Изменён» (`TIMESTAMP_X`) при реальной записи, поэтому альбомы нельзя сортировать или фильтровать по ней: для этого есть свойство `DATE`.
+
 ## Автоматическое развёртывание на dev
 
 При merge pull request в ветку `dev` код автоматически разворачивается на dev-сервер через GitHub Actions.

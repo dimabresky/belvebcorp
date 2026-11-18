@@ -53,8 +53,8 @@ final class GalleryPropertyType
                 . '</span>';
         }
 
-        $counts = self::counters($elementId);
-        $summary = htmlspecialcharsbx(self::summary($counts[0], $counts[1]));
+        $counts = MediaFileRepository::counts($elementId);
+        $summary = htmlspecialcharsbx(self::summary($counts['photos'], $counts['bytes']));
         if (!MediaAccess::canEdit($elementId)) {
             return '<span>' . $summary . '</span>';
         }
@@ -88,10 +88,10 @@ final class GalleryPropertyType
         if (preg_match('/^media\/(\d+)$/', $raw, $match) !== 1) {
             return '';
         }
-        $counts = self::counters((int) $match[1]);
+        $counts = MediaFileRepository::counts((int) $match[1]);
 
         return htmlspecialcharsbx((string) Loc::getMessage('BELVEB_MEDIA_PROP_PHOTOS', [
-            '#COUNT#' => $counts[0],
+            '#COUNT#' => $counts['photos'],
         ]));
     }
 
@@ -123,25 +123,6 @@ final class GalleryPropertyType
         ];
 
         return '';
-    }
-
-    /**
-     * @return array{0: int, 1: int}
-     */
-    private static function counters(int $elementId): array
-    {
-        $photos = 0;
-        $bytes = 0;
-        $photo = \CIBlockElement::GetProperty(MediaIblock::id(), $elementId, [], ['CODE' => 'FILES_COUNT_PHOTO'])->Fetch();
-        $size = \CIBlockElement::GetProperty(MediaIblock::id(), $elementId, [], ['CODE' => 'FILES_SIZE'])->Fetch();
-        if (is_array($photo)) {
-            $photos = (int) $photo['VALUE'];
-        }
-        if (is_array($size)) {
-            $bytes = (int) $size['VALUE'];
-        }
-
-        return [$photos, $bytes];
     }
 
     private static function summary(int $photos, int $bytes): string
