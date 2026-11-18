@@ -8,3 +8,7 @@ AddEventHandler('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Media\\MediaE
 AddEventHandler('iblock', 'OnAfterIBlockElementDelete', ['Belveb\\Media\\MediaEvents', 'onAfterIBlockElementDelete']);
 AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Media\\MediaEvents', 'onAfterIBlockElementUpdate']);
 AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\Media\\MediaEvents', 'onAfterIBlockElementAdd']);
+AddEventHandler('iblock', 'OnStartIBlockElementAdd', ['Belveb\\ResourcesIconEvents', 'onStartAdd']);
+AddEventHandler('iblock', 'OnStartIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onStartUpdate']);
+AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\ResourcesIconEvents', 'onAfterAdd']);
+AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onAfterUpdate']);

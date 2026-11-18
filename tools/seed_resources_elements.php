@@ -36,3 +36,4 @@ try {
 fwrite(STDOUT, $result['message'] . PHP_EOL);
 fwrite(STDOUT, 'CREATED=' . $result['created'] . PHP_EOL);
 fwrite(STDOUT, 'SKIPPED=' . $result['skipped'] . PHP_EOL);
+fwrite(STDOUT, 'ICONS=' . $result['icons'] . PHP_EOL);

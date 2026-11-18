@@ -11,6 +11,13 @@
         return /^#[0-9A-Fa-f]{6}$/.test(value) ? value : '';
     };
 
+    var safeIcon = function (value) {
+        if (typeof value !== 'string' || value.indexOf('..') !== -1) {
+            return '';
+        }
+        return /^\/upload\/[A-Za-z0-9/_-]+\.(svg|png|jpe?g|gif|webp)$/.test(value) ? value : '';
+    };
+
     var safeHref = function (value) {
         if (typeof value !== 'string' || value.indexOf('..') !== -1) {
             return '';
@@ -77,17 +84,35 @@
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
             }
-            var badge = document.createElement('span');
-            badge.className = 'flex size-10 shrink-0 items-center justify-center rounded-[8px] text-[12px] leading-4 font-bold';
-            var background = hexColor(detail.bg);
-            var color = hexColor(detail.color);
-            if (background !== '') {
-                badge.style.backgroundColor = background;
+            var icon = safeIcon(detail.icon);
+            var badge;
+            if (icon !== '') {
+                badge = document.createElement('span');
+                badge.className = 'belveb-fav-resources__icon-box';
+                var iconBackground = hexColor(detail.bg);
+                if (iconBackground !== '') {
+                    badge.style.backgroundColor = iconBackground;
+                }
+                var image = document.createElement('img');
+                image.className = 'belveb-fav-resources__icon';
+                image.src = icon;
+                image.width = 30;
+                image.height = 30;
+                image.alt = '';
+                badge.appendChild(image);
+            } else {
+                badge = document.createElement('span');
+                badge.className = 'belveb-fav-resources__badge';
+                var background = hexColor(detail.bg);
+                var color = hexColor(detail.color);
+                if (background !== '') {
+                    badge.style.backgroundColor = background;
+                }
+                if (color !== '') {
+                    badge.style.color = color;
+                }
+                badge.textContent = String(detail.short || '').slice(0, 8);
             }
-            if (color !== '') {
-                badge.style.color = color;
-            }
-            badge.textContent = String(detail.short || '').slice(0, 8);
             var name = document.createElement('span');
             name.className = 'belveb-fav-resources__name';
             name.textContent = String(detail.name || '');
