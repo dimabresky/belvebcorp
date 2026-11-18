@@ -1529,6 +1529,59 @@ body.menu-open .site-menu-icon-close {
   color: var(--color-muted-soft);
 }
 
+/* Date range of the media list filter: the library picker in the site colours. */
+.media-date .datepicker {
+  font-family: var(--font-sans);
+  color: var(--color-foreground);
+}
+
+.media-date .datepicker-dropdown .datepicker-picker {
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  box-shadow: 0 4px 9px rgba(154, 154, 154, 0.12);
+  padding: 8px;
+}
+
+.media-date .datepicker-header .datepicker-controls .button {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--color-foreground);
+  font-weight: 500;
+}
+
+.media-date .datepicker-header .datepicker-controls .button:hover {
+  background-color: var(--color-canvas);
+}
+
+.media-date .datepicker .dow {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.media-date .datepicker-cell {
+  border-radius: 10px;
+}
+
+.media-date .datepicker-cell:not(.disabled):hover,
+.media-date .datepicker-cell.focused:not(.selected) {
+  background-color: var(--color-canvas);
+}
+
+.media-date .datepicker-cell.range:not(.disabled) {
+  background-color: var(--color-tint);
+  color: var(--color-heading);
+}
+
+.media-date .datepicker-cell.selected,
+.media-date .datepicker-cell.selected:hover {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.media-date .datepicker-cell.disabled {
+  color: var(--color-muted-soft);
+}
+
 /* Rebook modal: hatches and shadows that Tailwind utilities cannot express */
 @layer components {
   .bk-hatch-bad {
