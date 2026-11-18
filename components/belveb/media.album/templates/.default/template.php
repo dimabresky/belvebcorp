@@ -8,6 +8,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var array $arResult */
 /** @var string $templateFolder */
 
+use Belveb\Media\AlbumPage;
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
@@ -31,6 +32,7 @@ $payload = [
     'elementId' => (int) $header['id'],
     'backUrl' => (string) $header['backUrl'],
     'maxSelect' => (int) $arResult['MAX_SELECT'],
+    'pageSize' => AlbumPage::PAGE_SIZE,
     'view' => $arResult['VIEW'],
 ];
 ?>

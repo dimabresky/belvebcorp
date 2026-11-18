@@ -3,7 +3,6 @@
 
     var BACK_KEY = 'belveb.media.back';
     var AJAX_URL = '/bitrix/services/main/ajax.php';
-    var PAGE_SIZE = 20;
 
     // 1 -> 0, 2..4 -> 1, 5.. -> 2: the index of the Russian plural form.
     function pluralIndex(count) {
@@ -113,7 +112,7 @@
                 },
                 // Number of the photo in the album, for the checkbox label.
                 photoNumber: function (index) {
-                    return (this.page - 1) * PAGE_SIZE + index + 1;
+                    return (this.page - 1) * payload.pageSize + index + 1;
                 },
                 saveSelection: function () {
                     storageSet(selectionKey, JSON.stringify(Array.from(this.selected)));
@@ -173,6 +172,11 @@
                             return;
                         }
                         var data = response.data;
+                        if (!data || !Array.isArray(data.photos)) {
+                            self.status = 'error';
+
+                            return;
+                        }
                         self.photos = data.photos;
                         self.page = data.page;
                         self.pages = data.pages;
