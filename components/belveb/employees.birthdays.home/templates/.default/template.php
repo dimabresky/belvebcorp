@@ -60,7 +60,9 @@ $payload = [
         </div>
         <p class="mt-[6px] text-[20px] leading-[18px] tracking-[-0.8px] text-heading/70">{{ text('BELVEB_EMPLOYEES_HOME_NOTE') }}</p>
         <?php include __DIR__ . '/ui/states.php'; ?>
-        <a v-if="status === 'ready' && mode !== 'empty'" class="btn mt-auto h-10 w-[225px] rounded-[10px] border border-accent/60 text-[20px] font-medium text-heading" :href="listHref">{{ text('BELVEB_EMPLOYEES_HOME_ALL') }}</a>
+        <div v-if="status === 'ready' && mode !== 'empty'" class="mt-auto pt-6">
+            <a class="btn h-10 w-[225px] rounded-[10px] border border-accent/60 text-[20px] font-medium text-heading" :href="listHref">{{ text('BELVEB_EMPLOYEES_HOME_ALL') }}</a>
+        </div>
         <birthday-congratulate v-if="active" :person="active" @close="active = null" @done="markDone" @blocked="markBlocked"></birthday-congratulate>
     </div>
     </template>

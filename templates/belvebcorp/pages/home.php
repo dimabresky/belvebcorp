@@ -122,7 +122,7 @@ $outlineButton = 'btn h-auto min-h-10 rounded-md border border-accent/60 px-3 py
                     </button>
                 </form>
             </div>
-            <a class="<?= $outlineButton ?> h-[50px]! w-[257px] shrink-0 text-[25px]! text-[var(--color-foreground)]!" href="#"><?= GetMessage('BELVEB_HOME_DEPARTMENTS_ALL') ?></a>
+            <a class="<?= $outlineButton ?> ml-auto h-[50px]! w-[257px] shrink-0 text-[25px]! text-[var(--color-foreground)]!" href="#"><?= GetMessage('BELVEB_HOME_DEPARTMENTS_ALL') ?></a>
         </div>
         <div class="mt-[17px] grid grid-cols-1 gap-x-[10px] gap-y-[15px] sm:grid-cols-2 xl:grid-cols-4">
             <?php foreach ($departments as $department) { ?>
