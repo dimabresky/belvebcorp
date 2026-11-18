@@ -132,11 +132,7 @@
                         : this.text('BELVEB_MEDIA_ALBUM_DL_ALBUM');
                 },
                 pagerLabels: function () {
-                    return {
-                        nav: this.text('BELVEB_MEDIA_ALBUM_PAGER_NAV'),
-                        prev: this.text('BELVEB_MEDIA_ALBUM_PAGER_PREV'),
-                        next: this.text('BELVEB_MEDIA_ALBUM_PAGER_NEXT'),
-                    };
+                    return {nav: this.text('BELVEB_MEDIA_ALBUM_PAGER_NAV')};
                 },
                 pswpOptions: function () {
                     return {

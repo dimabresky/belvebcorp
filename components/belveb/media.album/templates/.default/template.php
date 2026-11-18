@@ -18,7 +18,8 @@ $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
 $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.css');
 $this->addExternalJs(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.js');
 
-include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/pager.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/pagination.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/loader.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/photoswipe.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/modal.php';
 
@@ -26,7 +27,7 @@ $header = $arResult['HEADER'];
 $messages = [];
 foreach ([
     'SELECTED_PLURAL_0', 'SELECTED_PLURAL_1', 'SELECTED_PLURAL_2', 'CLEAR', 'SELECT_PHOTO', 'LIMIT', 'EMPTY_TITLE', 'EMPTY_TEXT',
-    'ERROR_TITLE', 'ERROR_TEXT', 'RETRY', 'GRID_LABEL', 'PAGER_NAV', 'PAGER_PREV', 'PAGER_NEXT',
+    'ERROR_TITLE', 'ERROR_TEXT', 'RETRY', 'LOADING', 'GRID_LABEL', 'PAGER_NAV',
     'PSWP_CLOSE', 'PSWP_ZOOM', 'PSWP_PREV', 'PSWP_NEXT', 'PSWP_ERROR', 'PSWP_DOWNLOAD',
     'DL_ALBUM', 'DL_SELECTED', 'DL_PREPARING', 'DL_STARTED_PLURAL_0', 'DL_STARTED_PLURAL_1', 'DL_STARTED_PLURAL_2', 'DL_FAILED', 'DL_ERROR',
     'MODAL_TITLE', 'MODAL_TEXT', 'MODAL_CLOSE', 'MODAL_CLOSE_X', 'MODAL_DOWNLOAD', 'MODAL_DOWNLOADING', 'UNIT_GB', 'UNIT_MB', 'UNIT_KB',
@@ -61,7 +62,7 @@ $payload = [
             <div v-else>
                 <?php include __DIR__ . '/ui/grid.php'; ?>
             </div>
-            <ui-pager v-if="total > 0" :page="page" :pages="pages" :labels="pagerLabels" @change="goPage"></ui-pager>
+            <ui-pagination v-if="pages > 1" :page="page" :pages="pages" :label="pagerLabels.nav" @change="goPage"></ui-pagination>
         </div>
     </template>
 </section>

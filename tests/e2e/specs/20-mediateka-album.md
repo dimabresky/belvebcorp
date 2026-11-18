@@ -5,7 +5,8 @@ paths:
   - components/belveb/media/**/*
   - components/belveb/media.album/**/*
   - php_interface/include/classes/Media/**/*
-  - ui/pager.php
+  - ui/pagination.php
+  - ui/loader.php
   - ui/photoswipe.php
   - templates/belvebcorp/js/photoswipe/**/*
 urls:
@@ -32,7 +33,7 @@ readonly: true
 
 2. Сетка: `getComputedStyle(grid).gridTemplateColumns` из 5 значений, 20 плиток, квадратные (разница ширины и высоты не больше 1px). `src` плитки начинается с `/upload/media/<ID альбома>/`, `naturalWidth = naturalHeight = 480`; `src` не равен `href` ссылки. У каждой плитки есть чекбокс.
 
-3. Пагинация: 8 страниц (150 / 20). Кнопка «2» отправляет `page` (200), плитки другие, в адресе `page=2`, «‹» активна. На последней странице 10 плиток и «›» `disabled`.
+3. Пагинация: 8 страниц (150 / 20). Кнопка «2» отправляет ajax `page` (200) без перезагрузки документа, на время запроса виден `.ui-loader`, плитки другие, в адресе `page=2`, «‹» активна. Прямой заход на `/employers/media/album/e2e-big/?page=2` сразу открывает вторую страницу. На последней странице 10 плиток и «›» `disabled`.
 
 4. Порядок: плитки на страницах 1 и 2 идут в порядке `UF_SORT` сидера (`alt` photo-0001 … photo-0020, photo-0021 … photo-0040).
 

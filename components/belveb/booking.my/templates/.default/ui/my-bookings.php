@@ -130,7 +130,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </li>
     </ul>
-    <booking-pagination :page="page" :pages="pages" @change="(next) => page = next"></booking-pagination>
+    <ui-pagination :page="page" :pages="pages" label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_BOOKING_PAGES')) ?>" @change="(next) => page = next"></ui-pagination>
     <booking-details-modal
         v-if="modal && modal.mode === 'view' && viewRow"
         :booking="viewRow"

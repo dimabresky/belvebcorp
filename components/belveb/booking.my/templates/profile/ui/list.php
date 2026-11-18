@@ -69,7 +69,7 @@ $icon = static function (string $file): string {
             </div>
         </li>
     </ul>
-    <booking-pagination v-if="pages > 1" :page="page" :pages="pages" @change="setPage"></booking-pagination>
+    <ui-pagination v-if="pages > 1" :page="page" :pages="pages" label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_BOOKING_PAGES')) ?>" @change="setPage"></ui-pagination>
     <booking-details-modal
         v-if="modal && modal.mode === 'view' && viewRow"
         :booking="viewRow"
