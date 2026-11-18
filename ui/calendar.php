@@ -120,6 +120,7 @@ BX.Vue3.BitrixVue.mutableComponent('ui-calendar', {
             this.$emit('change', {from: first, to: last});
         },
         show: function (from, to) {
+            to = to > this.max ? this.max : to;
             this.start = '';
             this.year = parseInt(from.slice(0, 4), 10);
             this.month = parseInt(from.slice(5, 7), 10) - 1;

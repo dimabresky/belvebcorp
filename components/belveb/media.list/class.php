@@ -103,10 +103,13 @@ class MediaListComponent extends CBitrixComponent implements Controllerable, Err
         $folder = $folderCode !== '' ? Catalog::folder($folderCode) : null;
         $available = Catalog::isAvailable();
 
+        $fieldError = '';
         try {
             $query = $this->query();
-        } catch (MediaException) {
+        } catch (MediaException $exception) {
+            // The list shows without the broken filter, the field shows why.
             $query = new Query($folderCode);
+            $fieldError = $exception->error;
         }
 
         $this->arResult = [
@@ -115,6 +118,8 @@ class MediaListComponent extends CBitrixComponent implements Controllerable, Err
             'TITLE' => $folder !== null ? (string) $folder['name'] : '',
             'TYPES' => EventTypes::all(),
             'TODAY' => date('Y-m-d'),
+            'FIELD_ERROR' => $fieldError,
+            'RAW' => ['q' => (string) $this->request['q'], 'from' => (string) $this->request['from'], 'to' => (string) $this->request['to']],
             'VIEW' => $available ? $this->view($query) : ['status' => 'error'],
         ];
         $this->includeComponentTemplate();

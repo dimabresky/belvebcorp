@@ -61,7 +61,7 @@ final class Catalog
 
     /**
      * Every visible entry. Keys: kind, id, name, code, sort, date (Y-m-d or ''), location, typeKey,
-     * typeLabel, photos, cover (b_file id), folderId, folderCode.
+     * typeLabel, photos, cover (b_file id), folderId, folderCode; folders also have empty.
      *
      * @return list<array<string, mixed>>
      */
@@ -128,7 +128,8 @@ final class Catalog
      */
     private static function scope(Query $query): array
     {
-        $entries = self::entries();
+        // A folder without visible albums stays reachable by its address but is not listed.
+        $entries = array_values(array_filter(self::entries(), static fn (array $e): bool => empty($e['empty'])));
         if ($query->folder !== '') {
             return array_values(array_filter($entries, static fn (array $e): bool => $e['kind'] === 'album' && $e['folderCode'] === $query->folder));
         }
@@ -183,13 +184,13 @@ final class Catalog
         $entries = $albums;
         foreach ($folders as $folderId => $folder) {
             $children = array_filter($albums, static fn (array $a): bool => $a['folderId'] === $folderId);
-            if ($children === []) {
-                continue;
+            $folder['empty'] = $children === [];
+            if ($children !== []) {
+                usort($children, [self::class, 'compare']);
+                $first = $children[array_key_first($children)];
+                $folder['date'] = $folder['date'] !== '' ? $folder['date'] : (string) max(array_column($children, 'date'));
+                $folder['cover'] = $folder['cover'] > 0 ? $folder['cover'] : (int) $first['cover'];
             }
-            usort($children, [self::class, 'compare']);
-            $first = $children[array_key_first($children)];
-            $folder['date'] = $folder['date'] !== '' ? $folder['date'] : (string) max(array_column($children, 'date'));
-            $folder['cover'] = $folder['cover'] > 0 ? $folder['cover'] : (int) $first['cover'];
             $entries[] = $folder;
         }
 
@@ -228,6 +229,7 @@ final class Catalog
                 'cover' => (int) $row['PICTURE'],
                 'folderId' => 0,
                 'folderCode' => '',
+                'empty' => true,
             ];
         }
 

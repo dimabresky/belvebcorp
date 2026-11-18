@@ -49,6 +49,8 @@ $payload = [
     'isFolder' => $arResult['TITLE'] !== '',
     'types' => $arResult['TYPES'],
     'today' => (string) $arResult['TODAY'],
+    'fieldError' => (string) $arResult['FIELD_ERROR'],
+    'raw' => $arResult['RAW'],
     'labels' => $labels,
     'view' => $view + ['latest' => [], 'items' => [], 'total' => 0, 'page' => 1, 'pages' => 1, 'filtered' => false, 'foundWord' => '', 'filter' => ['q' => '', 'from' => '', 'to' => '', 'type' => '', 'page' => 1]],
 ];
