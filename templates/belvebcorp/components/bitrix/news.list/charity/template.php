@@ -27,38 +27,36 @@ $thanksIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/charity/icon-than
 $appealIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/charity/icon-file-appeal.svg');
 $leafletIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/charity/icon-file-leaflet.svg');
 $externalIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/charity/icon-external.svg');
-$filterOn = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-full bg-white px-3 text-[15px] font-medium text-[#0d0c54]';
-$filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-full px-3 text-[15px] text-[#9799b1]';
 ?>
-<div data-charity-board>
-    <form method="get" action="<?= htmlspecialcharsbx($APPLICATION->GetCurPage(false)) ?>" class="mb-6 inline-flex items-center rounded-full bg-[#e7e7f0] py-[5px] pr-1.5 pl-[7px]">
+<div class="belveb-charity-board" data-charity-board data-charity-status="<?= htmlspecialcharsbx($charityStatus) ?>">
+    <div class="belveb-charity__filters" role="tablist">
         <button
-            type="submit"
-            name="status"
-            value="active"
-            class="<?= $charityStatus === 'active' ? $filterOn : $filterOff ?>"
+            class="belveb-charity__filter<?= $charityStatus === 'active' ? ' is-active' : '' ?>"
+            type="button"
+            role="tab"
+            data-charity-status="active"
             aria-pressed="<?= $charityStatus === 'active' ? 'true' : 'false' ?>"
-        ><span><?= htmlspecialcharsbx((string) GetMessage('BELVEB_CHARITY_ACTIVE')) ?></span> <span class="text-[#9799b1]">(<?= $activeCount ?>)</span></button>
+        ><span><?= htmlspecialcharsbx((string) GetMessage('BELVEB_CHARITY_ACTIVE')) ?></span> <span class="belveb-charity__count">(<?= $activeCount ?>)</span></button>
         <button
-            type="submit"
-            name="status"
-            value="closed"
-            class="<?= $charityStatus === 'closed' ? $filterOn : $filterOff ?>"
+            class="belveb-charity__filter<?= $charityStatus === 'closed' ? ' is-active' : '' ?>"
+            type="button"
+            role="tab"
+            data-charity-status="closed"
             aria-pressed="<?= $charityStatus === 'closed' ? 'true' : 'false' ?>"
-        ><span><?= htmlspecialcharsbx((string) GetMessage('BELVEB_CHARITY_CLOSED')) ?></span> <span class="text-[#9799b1]">(<?= $closedCount ?>)</span></button>
-    </form>
-    <section class="flex w-full max-w-full flex-col items-start rounded-[16px] border border-[#e7e7f0] bg-white p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] xl:max-w-[995px] xl:p-6">
-    <h2 class="text-[25px] font-bold leading-[28px] text-[#333740]"><?= GetMessage('BELVEB_CHARITY_LIST') ?></h2>
+        ><span><?= htmlspecialcharsbx((string) GetMessage('BELVEB_CHARITY_CLOSED')) ?></span> <span class="belveb-charity__count">(<?= $closedCount ?>)</span></button>
+    </div>
+    <section class="belveb-charity">
+    <h2 class="belveb-charity__title"><?= GetMessage('BELVEB_CHARITY_LIST') ?></h2>
     <?php if ($charityStatus === 'closed' && $items !== []) { ?>
-        <p class="mt-5 flex w-full items-center gap-2 rounded-[12px] bg-[#ecfdf5] px-4 py-3 text-[15px] leading-5 text-[#047857]">
+        <p class="belveb-charity__thanks">
             <img src="<?= $thanksIcon ?>" width="16" height="16" alt="">
             <span><?= GetMessage('BELVEB_CHARITY_THANKS') ?></span>
         </p>
     <?php } ?>
     <?php if ($items === []) { ?>
-        <p class="mt-5 text-[15px] text-muted"><?= GetMessage('BELVEB_CHARITY_EMPTY') ?></p>
+        <p class="belveb-charity__empty"><?= GetMessage('BELVEB_CHARITY_EMPTY') ?></p>
     <?php } ?>
-    <div class="mt-5 grid w-full grid-cols-1 gap-4 md:grid-cols-2">
+    <div class="belveb-charity__grid">
         <?php foreach ($items as $item) {
             $this->AddEditAction(
                 $item['ID'],
@@ -83,9 +81,7 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
                     'meta' => (string) ($item['CHARITY_APPEAL']['SIZE'] ?? ''),
                     'meta_is_size' => true,
                     'icon' => $appealIcon,
-                    'box' => 'bg-[#fff1f2]',
-                    'label_class' => 'text-[13px] text-[#e11d48]',
-                    'meta_class' => 'text-[13px] text-[#fb7185]',
+                    'modifier' => 'appeal',
                 ],
                 [
                     'href' => (string) ($item['CHARITY_LEAFLET']['SRC'] ?? ''),
@@ -93,9 +89,7 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
                     'meta' => (string) ($item['CHARITY_LEAFLET']['SIZE'] ?? ''),
                     'meta_is_size' => true,
                     'icon' => $leafletIcon,
-                    'box' => 'bg-[#fffbeb]',
-                    'label_class' => 'text-[13px] text-[#b45309]',
-                    'meta_class' => 'text-[13px] text-[#f59e0b]',
+                    'modifier' => 'leaflet',
                 ],
                 [
                     'href' => (string) ($item['CHARITY_INFO'] ?? ''),
@@ -103,67 +97,58 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
                     'meta' => (string) GetMessage('BELVEB_CHARITY_EXTERNAL'),
                     'meta_is_size' => false,
                     'icon' => $externalIcon,
-                    'box' => 'bg-[#eef2ff]',
-                    'label_class' => 'text-[13px] text-[#6177f3]',
-                    'meta_class' => 'text-[13px] text-[#818cf8]',
+                    'modifier' => 'info',
                 ],
             ];
             ?>
-            <article
-                class="flex flex-col rounded-[16px] border border-[#e9ecff] bg-[#f8fafc] p-5"
-                id="<?= $this->GetEditAreaId($item['ID']) ?>"
-            >
-                <p class="<?= $open
-                    ? 'mb-3 inline-flex w-fit items-center gap-1 rounded-full bg-[#ecfdf5] px-2 py-1 text-[13px] leading-4 text-[#047857]'
-                    : 'mb-3 inline-flex w-fit items-center gap-1 rounded-full bg-[#e9ecff] px-2 py-1 text-[13px] leading-4 text-[#64748b]' ?>">
+            <article class="belveb-charity__card" id="<?= $this->GetEditAreaId($item['ID']) ?>">
+                <p class="belveb-charity__status belveb-charity__status--<?= $open ? 'open' : 'closed' ?>">
                     <?php if ($open) { ?>
-                        <span class="size-2 rounded-full bg-[#10b981]"></span>
+                        <span class="belveb-charity__dot"></span>
                     <?php } else { ?>
                         <img src="<?= $closedIcon ?>" width="12" height="12" alt="">
                     <?php } ?>
                     <?= htmlspecialcharsbx((string) GetMessage($open ? 'BELVEB_CHARITY_STATUS_ACTIVE' : 'BELVEB_CHARITY_STATUS_CLOSED')) ?>
                 </p>
-                <h3 class="text-[15px] font-medium leading-[18px] text-[#333740]"><?= htmlspecialcharsbx((string) ($item['~NAME'] ?? $item['NAME'] ?? '')) ?></h3>
+                <h3 class="belveb-charity__name"><?= htmlspecialcharsbx((string) ($item['~NAME'] ?? $item['NAME'] ?? '')) ?></h3>
                 <?php
                 $purpose = (string) ($item['~PREVIEW_TEXT'] ?? '');
                 if (trim($purpose) !== '') { ?>
-                    <p class="mt-2 text-[13px] leading-[15px] text-[#9799b1]"><?= htmlspecialcharsbx($purpose) ?></p>
+                    <p class="belveb-charity__purpose"><?= htmlspecialcharsbx($purpose) ?></p>
                 <?php } ?>
-                <?php if ($period !== '' || ($open && (string) ($item['CHARITY_COUNTDOWN'] ?? '') !== '')) { ?>
-                    <p class="mt-3 flex items-center gap-1 text-[13px] leading-4 text-[#9799b1]">
-                        <?php if ($period !== '') { ?>
-                            <img src="<?= $calendar ?>" width="14" height="14" alt="">
-                            <span><?= htmlspecialcharsbx($period) ?></span>
-                        <?php } ?>
-                        <?php if ($open && (string) ($item['CHARITY_COUNTDOWN'] ?? '') !== '') { ?>
-                            <img class="ml-2" src="<?= $clock ?>" width="12" height="12" alt="">
-                            <span class="text-[#d97706]"><?= htmlspecialcharsbx((string) $item['CHARITY_COUNTDOWN']) ?></span>
-                        <?php } ?>
-                    </p>
-                <?php } ?>
+                <p class="belveb-charity__period">
+                    <?php if ($period !== '') { ?>
+                        <img src="<?= $calendar ?>" width="14" height="14" alt="">
+                        <span><?= htmlspecialcharsbx($period) ?></span>
+                    <?php } ?>
+                    <?php if ($open && (string) ($item['CHARITY_COUNTDOWN'] ?? '') !== '') { ?>
+                        <img class="belveb-charity__clock" src="<?= $clock ?>" width="12" height="12" alt="">
+                        <span class="belveb-charity__countdown"><?= htmlspecialcharsbx((string) $item['CHARITY_COUNTDOWN']) ?></span>
+                    <?php } ?>
+                </p>
                 <?php
                 $visibleTiles = array_values(array_filter($tiles, static function (array $tile): bool {
                     return $tile['href'] !== '';
                 }));
                 if ($visibleTiles !== []) {
                     ?>
-                    <div class="mt-4 flex flex-col gap-2 border-t border-[#e7e7f0] pt-4 sm:flex-row">
+                    <div class="belveb-charity__files">
                         <?php foreach ($visibleTiles as $tile) {
                             $meta = $tile['meta_is_size'] && $tile['meta'] !== ''
                                 ? (string) GetMessage('BELVEB_CHARITY_PDF', ['#SIZE#' => $tile['meta']])
                                 : ($tile['meta_is_size'] ? '' : $tile['meta']);
                             ?>
                             <a
-                                class="<?= htmlspecialcharsbx($tile['box']) ?> flex w-full flex-row items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-left sm:min-w-0 sm:flex-1 sm:flex-col sm:items-center sm:justify-start sm:gap-1 sm:px-1 sm:text-center"
+                                class="belveb-charity__file belveb-charity__file--<?= htmlspecialcharsbx($tile['modifier']) ?>"
                                 href="<?= htmlspecialcharsbx($tile['href']) ?>"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                <img class="shrink-0" src="<?= $tile['icon'] ?>" width="18" height="18" alt="">
-                                <span class="flex min-w-0 flex-row flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-center sm:gap-1">
-                                    <span class="<?= htmlspecialcharsbx($tile['label_class']) ?> leading-4"><?= htmlspecialcharsbx($tile['label']) ?></span>
+                                <img src="<?= $tile['icon'] ?>" width="18" height="18" alt="">
+                                <span class="belveb-charity__file-text">
+                                    <span class="belveb-charity__file-label"><?= htmlspecialcharsbx($tile['label']) ?></span>
                                     <?php if ($meta !== '') { ?>
-                                        <span class="<?= htmlspecialcharsbx($tile['meta_class']) ?> leading-4"><?= htmlspecialcharsbx($meta) ?></span>
+                                        <span class="belveb-charity__file-meta"><?= htmlspecialcharsbx($meta) ?></span>
                                     <?php } ?>
                                 </span>
                             </a>
@@ -174,7 +159,7 @@ $filterOff = 'inline-flex h-[35px] cursor-pointer items-center gap-2.5 rounded-f
         <?php } ?>
     </div>
     <?php if ((string) ($arResult['NAV_STRING'] ?? '') !== '') { ?>
-        <div class="mt-5 w-full"><?= $arResult['NAV_STRING'] ?></div>
+        <div class="belveb-charity__pager"><?= $arResult['NAV_STRING'] ?></div>
     <?php } ?>
     </section>
 </div>

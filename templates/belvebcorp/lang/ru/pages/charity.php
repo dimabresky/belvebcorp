@@ -1,5 +1,6 @@
 <?php
 
+$MESS['BELVEB_CHARITY_PARENT'] = 'Ресурсы';
 $MESS['BELVEB_CHARITY_UNAVAILABLE'] = 'Список сборов ещё не создан.';
 $MESS['BELVEB_CHARITY_BADGE'] = 'Добрые дела вместе';
 $MESS['BELVEB_CHARITY_BANNER_TITLE'] = 'Благотворительность';

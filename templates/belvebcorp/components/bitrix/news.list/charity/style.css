@@ -1,0 +1,266 @@
+.belveb-charity__filters {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 5px 6px 5px 7px;
+    border-radius: 999px;
+    background: #e7e7f0;
+}
+
+.belveb-charity__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 35px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #9799b1;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.belveb-charity__filter.is-active {
+    background: #fff;
+    color: #0d0c54;
+    font-weight: 500;
+}
+
+.belveb-charity__count {
+    color: #9799b1;
+}
+
+.belveb-charity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+    border: 1px solid #e7e7f0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.belveb-charity__title {
+    margin: 0;
+    color: #333740;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.belveb-charity__thanks {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 20px 0 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 15px;
+    line-height: 20px;
+}
+
+.belveb-charity__empty {
+    margin: 20px 0 0;
+    color: #9799b1;
+    font-size: 15px;
+}
+
+.belveb-charity__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.belveb-charity__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+    border: 1px solid #e9ecff;
+    border-radius: 16px;
+    background: #f8fafc;
+}
+
+.belveb-charity__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    margin: 0 0 12px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 16px;
+}
+
+.belveb-charity__status--open {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.belveb-charity__status--closed {
+    background: #e9ecff;
+    color: #64748b;
+}
+
+.belveb-charity__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #10b981;
+}
+
+.belveb-charity__name {
+    margin: 0;
+    color: #333740;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.belveb-charity__purpose {
+    margin: 8px 0 0;
+    color: #9799b1;
+    font-size: 13px;
+    line-height: 15px;
+}
+
+.belveb-charity__period {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 12px 0 0;
+    min-height: 16px;
+    color: #9799b1;
+    font-size: 13px;
+    line-height: 16px;
+}
+
+.belveb-charity__clock {
+    margin-left: 8px;
+}
+
+.belveb-charity__countdown {
+    color: #d97706;
+}
+
+.belveb-charity__files {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e7e7f0;
+}
+
+.belveb-charity__file {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    text-align: left;
+    text-decoration: none;
+}
+
+.belveb-charity__file--appeal {
+    background: #E5FFF1;
+}
+
+.belveb-charity__file--leaflet {
+    background: #FFFBEB;
+}
+
+.belveb-charity__file--info {
+    background: #EEF2FF;
+}
+
+.belveb-charity__file img {
+    flex-shrink: 0;
+}
+
+.belveb-charity__file-text {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    min-width: 0;
+}
+
+.belveb-charity__file-label,
+.belveb-charity__file-meta {
+    font-size: 13px;
+    line-height: 16px;
+}
+
+.belveb-charity__file--appeal .belveb-charity__file-label,
+.belveb-charity__file--appeal .belveb-charity__file-meta {
+    color: #047857;
+}
+
+.belveb-charity__file--leaflet .belveb-charity__file-label,
+.belveb-charity__file--leaflet .belveb-charity__file-meta {
+    color: #b45309;
+}
+
+.belveb-charity__file--info .belveb-charity__file-label,
+.belveb-charity__file--info .belveb-charity__file-meta {
+    color: #818cf8;
+}
+
+.belveb-charity__pager {
+    width: 100%;
+    margin-top: 20px;
+}
+
+@media (min-width: 40rem) {
+    .belveb-charity__files {
+        flex-direction: row;
+    }
+
+    .belveb-charity__file {
+        min-width: 0;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 8px 4px;
+        text-align: center;
+    }
+
+    .belveb-charity__file-text {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+}
+
+@media (min-width: 48rem) {
+    .belveb-charity__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 80rem) {
+    .belveb-charity {
+        max-width: 995px;
+        padding: 24px;
+    }
+}
