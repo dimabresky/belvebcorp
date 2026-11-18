@@ -9,13 +9,6 @@ namespace Belveb\Profile;
 final class CoverThemes
 {
     /**
-     * HL add/update/delete still calls this. The popup reads presets(), not that table.
-     */
-    public static function clearCache(): void
-    {
-    }
-
-    /**
      * @return list<array{code: string, name: string, css: string, sort: int}>
      */
     public static function presets(): array
