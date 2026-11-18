@@ -13,15 +13,15 @@ final class EventTypes
     private static ?array $maps = null;
 
     /**
+     * Album property EVENT_TYPE values for the list filter. Section UF_EVENT_TYPE is not mixed in.
+     *
      * @return list<array{key: string, label: string}>
      */
     public static function all(): array
     {
         $result = [];
-        foreach ([self::maps()['property'], self::maps()['section']] as $map) {
-            foreach ($map as $item) {
-                $result[$item['key']] ??= $item;
-            }
+        foreach (self::maps()['property'] as $item) {
+            $result[$item['key']] ??= $item;
         }
 
         return array_values($result);
