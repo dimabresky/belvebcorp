@@ -557,8 +557,9 @@ BX.BelvebMediaUploader.open = function () {
                 await this.loadMore();
             },
             toggle: function (item, index, event) {
-                event.preventDefault();
+                // No preventDefault: it makes the browser undo the check after Vue has rendered it.
                 if (event.shiftKey && this.anchor >= 0) {
+                    event.target.checked = true;
                     var from = Math.min(this.anchor, index);
                     var to = Math.max(this.anchor, index);
                     var next = this.selected.slice();
