@@ -117,12 +117,14 @@ while ($element = $result->Fetch()) {
         $mime = (string) ($file['CONTENT_TYPE'] ?? '');
         if (str_starts_with($mime, 'video/')) {
             fwrite(STDOUT, "skip {$elementId} {$file['ORIGINAL_NAME']} video\n");
+            $ready = false; // the value stays in PHOTO, --clear-property would delete the file
             continue;
         }
         $name = (string) ($file['ORIGINAL_NAME'] ?: $file['FILE_NAME']);
         $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         if (!in_array($extension, UploadLimits::PHOTO_EXT, true)) {
             fwrite(STDOUT, "skip {$elementId} {$name} type\n");
+            $ready = false;
             continue;
         }
         $path = rtrim((string) $_SERVER['DOCUMENT_ROOT'], '/') . (string) $file['SRC'];
@@ -132,7 +134,9 @@ while ($element = $result->Fetch()) {
             $ready = false;
             continue;
         }
-        $existing = MediaFileRepository::findByHash($elementId, $hash);
+        $found = MediaFileRepository::findByHash($elementId, $hash);
+        // findByHash() selects only ID and UF_TITLE, the file id needs the full row.
+        $existing = $found !== null ? MediaFileRepository::get($elementId, (int) $found['ID']) : null;
         if ($existing !== null) {
             // Already imported: the copy must still be readable before the property can be cleared.
             $copy = \CFile::GetFileArray((int) ($existing['UF_FILE_ID'] ?? 0));
@@ -149,6 +153,8 @@ while ($element = $result->Fetch()) {
             fwrite(STDOUT, "would {$elementId} {$name}\n");
             continue;
         }
+        $copyId = 0;
+        $derived = [];
         try {
             $copyId = MediaStorage::saveOriginal($elementId, $path, $name, $mime);
             $derived = ImageProcessor::derive($elementId, $copyId);
@@ -175,6 +181,13 @@ while ($element = $result->Fetch()) {
             $added++;
             fwrite(STDOUT, "added {$elementId} {$name}\n");
         } catch (MediaException $exception) {
+            // No highload row points at these files, so remove them.
+            // shortcut: a derive() failure after the preview was saved leaves that preview, delete it by hand if it shows up.
+            foreach ([$copyId, (int) ($derived['previewId'] ?? 0), (int) ($derived['largeId'] ?? 0)] as $orphanId) {
+                if ($orphanId > 0) {
+                    \CFile::Delete($orphanId);
+                }
+            }
             $ready = false;
             fwrite(STDOUT, "error {$elementId} {$name} {$reason($exception)}\n");
         }

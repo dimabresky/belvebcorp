@@ -37,6 +37,7 @@
 `FILES_COUNT_PHOTO` и `FILES_SIZE` альбома считает только `Belveb\Media\AlbumCounters` по HL `BelvebMediaFile` (`UF_STATUS = ready`). В форме элемента поля только для чтения (тип `belveb_media_counter`).
 
 - Пересчёт: `php tools/media_recalc_counters.php --album=<ID>|--all [--dry-run]`.
+- Импорт из старого свойства `PHOTO`: `php tools/migrate_media_photo.php --album=<ID>|--all [--dry-run] [--clear-property] [--user=<ID>]`. Оригинал копируется в `/upload/media/<ID>/`, порядок берётся по `PROPERTY_VALUE_ID`, `--clear-property` срабатывает только если у всех файлов альбома есть читаемая копия и нет пропущенных значений.
 - Один раз на стенде: `php tools/media_counter_type.php`, он переводит свойства в тип «только чтение».
 - Значения пишутся через `CIBlockElement::SetPropertyValuesEx` и только при изменении. Но ядро всё равно двигает дату «Изменён» (`TIMESTAMP_X`) при реальной записи, поэтому альбомы нельзя сортировать или фильтровать по ней: для этого есть свойство `DATE`.
 
