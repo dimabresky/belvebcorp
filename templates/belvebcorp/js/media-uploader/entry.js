@@ -10,13 +10,13 @@ function bytes(value) {
     var units = ['КБ', 'МБ', 'ГБ', 'ТБ'];
     var number = value / 1024;
     var unit = units[0];
-    units.forEach(function (name) {
-        unit = name;
-        if (number < 1024) {
-            return;
+    for (var i = 0; i < units.length; i++) {
+        unit = units[i];
+        if (number < 1024 || i === units.length - 1) {
+            break;
         }
         number /= 1024;
-    });
+    }
     return String(Math.round(number * 10) / 10).replace('.', ',') + ' ' + unit;
 }
 
@@ -261,6 +261,8 @@ BX.BelvebMediaUploader.open = function () {
                     var ask = fill(this.messages.continueAsk, { DONE: this.job.done, TOTAL: this.job.total });
                     if (await this.ask(ask)) {
                         this.resume();
+                    } else {
+                        this.paused = true;
                     }
                 } else if (this.job && this.job.phase === 'upload') {
                     this.notify(this.messages.resumeFile);
@@ -798,6 +800,7 @@ BX.BelvebMediaUploader.open = function () {
                 });
             },
             onCloseComplete: function () {
+                vm.paused = true; // stops the client process loop, the job resumes on reopen
                 document.querySelectorAll('[data-belveb-media-summary]').forEach(function (node) {
                     node.textContent = vm.summary;
                 });
