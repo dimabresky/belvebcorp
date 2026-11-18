@@ -174,7 +174,7 @@ final class ResourcesIconEvents
         $decoded = html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $decoded = html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $compact = preg_replace('/[\x00-\x20]+/', '', $decoded) ?? $decoded;
-        if (preg_match('/<(?:[\w.-]+:)?(?:script|foreignObject|iframe|style|animate)|<(?:[\w.-]+:)?(?:use|image|set|a)[\s>]|href\s*=\s*(?!["\']?#)|(?:[\w.-]+:)?on[a-z]+\s*=/i', $decoded) === 1) {
+        if (preg_match('/<(?:[^\s<>:\/]+:)?(?:script|foreignObject|iframe|style|animate)|<(?:[^\s<>:\/]+:)?(?:use|image|set|a)[\s>]|href\s*=\s*(?!["\']?#)|(?:[^\s<>:\/]+:)?on[a-z]+\s*=/i', $decoded) === 1) {
             return false;
         }
 
