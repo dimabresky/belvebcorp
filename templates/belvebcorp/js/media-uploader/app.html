@@ -34,23 +34,23 @@
     <input ref="files" type="file" multiple class="belveb-mu-hidden" @change="onPick('files', $event)">
     <div class="belveb-mu-grid" ref="grid">
         <div v-for="(item, index) in items" :key="item.id" :data-id="item.id" class="tile belveb-mu-tile" :class="{ 'belveb-mu-tile-error': item.status === 'error' }">
-            <label class="belveb-mu-check ui-ctl ui-ctl-checkbox">
-                <input type="checkbox" class="ui-ctl-element" :checked="selected.indexOf(item.id) >= 0" @click="toggle(item, index, $event)">
-            </label>
             <div class="belveb-mu-thumb">
                 <img v-if="item.preview" :src="item.preview" :alt="item.title" loading="lazy">
             </div>
-            <div class="ui-ctl ui-ctl-textbox ui-ctl-w100 ui-ctl-sm belveb-mu-name">
-                <input class="ui-ctl-element" :value="item.title" @blur="saveTitle(item, $event)" @keydown.enter.prevent="saveTitle(item, $event)" @keydown.esc.stop="revertTitle(item, $event)">
-            </div>
-            <div class="belveb-mu-tile-actions">
-                <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="removeOne(item)">×</button>
-                <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="item.menu = !item.menu">…</button>
-            </div>
-            <div v-if="item.menu" class="belveb-mu-menu">
-                <button type="button" @click="movePlace(item, 'start')">{{ messages.moveStart }}</button>
-                <button type="button" @click="movePlace(item, 'end')">{{ messages.moveEnd }}</button>
-                <button type="button" @click="moveToPosition(item)">{{ messages.movePosition }}</button>
+            <input class="belveb-mu-name" :value="item.title" @blur="saveTitle(item, $event)" @keydown.enter.prevent="saveTitle(item, $event)" @keydown.esc.stop="revertTitle(item, $event)">
+            <div class="belveb-mu-tile-bar">
+                <label class="belveb-mu-check">
+                    <input type="checkbox" :checked="selected.indexOf(item.id) >= 0" @click="toggle(item, index, $event)">
+                </label>
+                <span class="belveb-mu-tile-actions">
+                    <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="removeOne(item)">×</button>
+                    <button type="button" class="ui-btn ui-btn-xs ui-btn-light-border" @click="item.menu = !item.menu">…</button>
+                </span>
+                <div v-if="item.menu" class="belveb-mu-menu">
+                    <button type="button" @click="movePlace(item, 'start')">{{ messages.moveStart }}</button>
+                    <button type="button" @click="movePlace(item, 'end')">{{ messages.moveEnd }}</button>
+                    <button type="button" @click="moveToPosition(item)">{{ messages.movePosition }}</button>
+                </div>
             </div>
             <div v-if="item.status === 'error'" class="belveb-mu-tile-error-row">
                 <span class="ui-label ui-label-danger ui-label-fill"><span class="ui-label-inner">{{ item.error }}</span></span>
