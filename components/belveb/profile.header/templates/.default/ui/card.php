@@ -352,7 +352,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             <p class="mt-3 text-center text-caption">{{ msg('BELVEB_PROFILE_PHOTO_HINT') }}</p>
             <p v-if="photoModal.error" class="mt-2 text-center text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ photoModal.error }}</p>
             <div class="mt-6 flex flex-wrap justify-end gap-3">
-                <button type="button" class="btn btn-ghost" @click="modal = ''">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
+                <button type="button" class="btn btn-ghost h-[45px] text-[20px] leading-5 tracking-[-0.8px]" @click="modal = ''">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
                 <button type="button" class="btn btn-primary" @click="applyPhoto">{{ msg('BELVEB_PROFILE_APPLY') }}</button>
             </div>
         </div>
