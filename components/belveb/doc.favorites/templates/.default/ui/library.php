@@ -51,27 +51,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <p class="text-[20px] font-medium leading-[22px] text-heading">{{ current.name }}</p>
         </div>
         <div v-if="!showZone && !current && folders.length" class="flex flex-wrap gap-[30px]">
-            <div v-for="folder in folders" :key="folder.id" class="doc-folder flex flex-col items-center gap-[15px]" :class="{ 'is-filled': filled(folder) }">
+            <div v-for="folder in folders" :key="folder.id" class="doc-folder flex flex-col items-center gap-[15px]">
                 <button type="button" class="doc-folder-open" :disabled="renaming" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
-                    <span class="doc-folder-art" aria-hidden="true">
-                        <img v-if="!filled(folder)" class="doc-folder-empty" :src="payload.assets.folder" width="150" height="134" alt="">
-                        <template v-else>
-                            <img class="doc-folder-back" :src="payload.assets.folderBack" alt="">
-                            <span class="doc-folder-sheet doc-folder-sheet-xls">
-                                <span class="doc-folder-sheet-file">
-                                    <img :src="payload.assets.file" alt="">
-                                    <span class="doc-folder-sheet-badge">xls</span>
-                                </span>
-                            </span>
-                            <span class="doc-folder-sheet doc-folder-sheet-doc">
-                                <span class="doc-folder-sheet-file">
-                                    <img :src="payload.assets.file" alt="">
-                                    <span class="doc-folder-sheet-badge">doc</span>
-                                </span>
-                            </span>
-                            <img class="doc-folder-front" :src="payload.assets.folderFront" width="150" height="101" alt="">
-                        </template>
-                    </span>
+                    <img class="doc-folder-idle" :src="filled(folder) ? payload.assets.folderFull : payload.assets.folderEmpty" width="125" height="125" alt="">
+                    <img class="doc-folder-hover" :src="filled(folder) ? payload.assets.folderFullHover : payload.assets.folderEmptyHover" width="125" height="125" alt="">
                 </button>
                 <div v-if="editingKind !== 'folder' || editingId !== folder.id" class="doc-folder-name">
                     <button type="button" class="doc-folder-label" @click="beginRename(folder)">{{ folder.name }}</button>
