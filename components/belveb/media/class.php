@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\Media\Card;
 use Belveb\Media\Catalog;
-use Bitrix\Iblock\Component\Tools;
+use Belveb\Media\NotFound;
 use Bitrix\Main\Localization\Loc;
 
 Loc::loadMessages(__FILE__);
@@ -36,8 +36,14 @@ class MediaComponent extends CBitrixComponent
         global $APPLICATION;
 
         $variables = [];
+        $folderUrl = (string) $this->arParams['SEF_FOLDER'];
+        // The folder root is a physical index.php: the core gives it as /folder/index.php, not as /folder/.
+        $requested = (string) $this->request->getRequestedPage();
+        if (rtrim($requested, '/') === $folderUrl . 'index.php') {
+            $requested = $folderUrl;
+        }
         $engine = new CComponentEngine($this);
-        $page = $engine->guessComponentPath((string) $this->arParams['SEF_FOLDER'], self::TEMPLATES, $variables);
+        $page = $engine->guessComponentPath($folderUrl, self::TEMPLATES, $variables, $requested);
 
         $root = (string) Loc::getMessage('BELVEB_MEDIA_TITLE');
         $folder = null;
@@ -56,17 +62,13 @@ class MediaComponent extends CBitrixComponent
         }
 
         if ($title === '') {
-            Tools::process404('', true, true, true);
+            NotFound::show((string) Loc::getMessage('BELVEB_MEDIA_NOT_FOUND'));
 
             return;
         }
 
+        // The «Медиатека» crumb is already given by the site structure; H1 stays the section title.
         $APPLICATION->SetPageProperty('title', $title);
-        if ($page !== 'list') {
-            $APPLICATION->AddChainItem($root, (string) $this->arParams['SEF_FOLDER']);
-        } else {
-            $APPLICATION->AddChainItem($root);
-        }
         if ($folder !== null) {
             $APPLICATION->AddChainItem((string) $folder['name'], $album !== null ? Card::url(true, (string) $folder['code']) : '');
         }
