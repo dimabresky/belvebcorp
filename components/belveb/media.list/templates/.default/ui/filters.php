@@ -30,32 +30,40 @@ $iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
         </label>
         <p v-if="searchError" class="mt-1 text-[14px] leading-[17px] text-toast-error">{{ text('BELVEB_MEDIA_LIST_SEARCH_ERROR') }}</p>
     </div>
-    <div ref="dateBox" class="relative w-[200px]">
-        <label
+    <div ref="dateBox" class="media-date relative w-[240px]">
+        <div
             class="flex h-[52px] items-center gap-2.5 rounded-[10px] border px-3"
-            :class="dateError ? 'border-toast-error bg-surface' : (dateText ? 'border-primary bg-tint' : 'border-border bg-surface')"
+            :class="dateError ? 'border-toast-error bg-surface' : (filter.from ? 'border-primary bg-tint' : 'border-border bg-surface')"
         >
             <img src="<?= $iconCalendar ?>" width="24" height="24" alt="">
             <span class="flex min-w-0 flex-1 flex-col">
                 <span class="text-[11px] leading-[13px] text-muted">{{ text('BELVEB_MEDIA_LIST_DATE_LABEL') }}</span>
-                <input
-                    :value="dateText"
-                    type="text"
-                    inputmode="numeric"
-                    maxlength="23"
-                    class="w-full bg-transparent text-[14px] leading-[17px] font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted-soft"
-                    :placeholder="text('BELVEB_MEDIA_LIST_DATE_PLACEHOLDER')"
-                    @focus="calendarOpen = true"
-                    @input="onDateInput"
-                    @keydown.enter.prevent="commitDate"
-                    @keydown.esc="calendarOpen = false"
-                >
+                <span class="flex items-center gap-1">
+                    <input
+                        ref="dateFrom"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="10"
+                        autocomplete="off"
+                        class="w-[78px] bg-transparent text-[14px] leading-[17px] font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted-soft"
+                        :placeholder="text('BELVEB_MEDIA_LIST_DATE_PLACEHOLDER')"
+                        :aria-label="text('BELVEB_MEDIA_LIST_DATE_FROM')"
+                    >
+                    <span class="text-[14px] leading-[17px] text-muted" aria-hidden="true">–</span>
+                    <input
+                        ref="dateTo"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="10"
+                        autocomplete="off"
+                        class="w-[78px] bg-transparent text-[14px] leading-[17px] font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted-soft"
+                        :placeholder="text('BELVEB_MEDIA_LIST_DATE_PLACEHOLDER')"
+                        :aria-label="text('BELVEB_MEDIA_LIST_DATE_TO')"
+                    >
+                </span>
             </span>
-        </label>
-        <p v-if="dateError" class="mt-1 text-[14px] leading-[17px] text-toast-error">{{ text('BELVEB_MEDIA_LIST_DATE_ERROR') }}</p>
-        <div v-if="calendarOpen" class="absolute top-[58px] left-0 z-30">
-            <ui-calendar :from="filter.from" :to="filter.to" :max="today" :labels="calendarLabels" @change="onCalendar"></ui-calendar>
         </div>
+        <p v-if="dateError" class="mt-1 text-[14px] leading-[17px] text-toast-error">{{ text('BELVEB_MEDIA_LIST_DATE_ERROR') }}</p>
     </div>
     <label class="relative block h-[52px] w-[220px] rounded-[10px] border bg-surface" :class="filter.type ? 'border-primary bg-tint' : 'border-border'">
         <span class="absolute top-2 left-3 text-[11px] leading-[13px] text-muted">{{ text('BELVEB_MEDIA_LIST_TYPE_LABEL') }}</span>

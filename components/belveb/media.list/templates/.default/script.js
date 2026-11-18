@@ -4,54 +4,10 @@
     var SEARCH_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N}\s\-.,«»"'№()]*$/u;
     var DEBOUNCE = 400;
     var BACK_KEY = 'belveb.media.back';
-    var DASH = ' – ';
 
     // 2026-01-12 -> 12.01.2026
     function toDisplay(iso) {
         return iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : '';
-    }
-
-    function periodText(from, to) {
-        if (!from) {
-            return '';
-        }
-
-        return from === to ? toDisplay(from) : toDisplay(from) + DASH + toDisplay(to);
-    }
-
-    // Digits only, shaped as dd.mm.yyyy or dd.mm.yyyy – dd.mm.yyyy while typing.
-    function mask(raw) {
-        var digits = raw.replace(/\D/g, '').slice(0, 16);
-        var part = function (value) {
-            return [value.slice(0, 2), value.slice(2, 4), value.slice(4, 8)].filter(Boolean).join('.');
-        };
-
-        return digits.length <= 8 ? part(digits) : part(digits.slice(0, 8)) + DASH + part(digits.slice(8));
-    }
-
-    function parseDay(text) {
-        var match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(text);
-        if (!match) {
-            return '';
-        }
-        var date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
-        if (date.getDate() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1) {
-            return '';
-        }
-
-        return match[3] + '-' + match[2] + '-' + match[1];
-    }
-
-    // The text of the date field -> {from, to}, or null for an unreadable, future or reversed period.
-    function parsePeriod(text, today) {
-        var parts = text.split(DASH);
-        var from = parseDay(parts[0]);
-        var to = parts.length > 1 ? parseDay(parts[1]) : from;
-        if (parts.length > 2 || !from || !to || from > to || to > today) {
-            return null;
-        }
-
-        return {from: from, to: to};
     }
 
     function paramsOf(filter) {
@@ -107,10 +63,8 @@
                     types: payload.types,
                     today: payload.today,
                     searchText: payload.fieldError === 'query' ? payload.raw.q : payload.view.filter.q,
-                    dateText: payload.fieldError === 'date' ? periodText(payload.raw.from, payload.raw.to || payload.raw.from) : periodText(payload.view.filter.from, payload.view.filter.to),
                     searchError: payload.fieldError === 'query',
                     dateError: payload.fieldError === 'date',
-                    calendarOpen: false,
                     token: 0,
                     controller: null,
                     timer: 0,
@@ -144,9 +98,6 @@
 
                     return this.text(this.view.filter && this.view.filter.from ? 'BELVEB_MEDIA_LIST_NODAY_TEXT' : 'BELVEB_MEDIA_LIST_NOTHING_TEXT');
                 },
-                calendarLabels: function () {
-                    return payload.labels;
-                },
                 pagerLabels: function () {
                     return {
                         nav: this.text('BELVEB_MEDIA_LIST_PAGER_NAV'),
@@ -158,11 +109,13 @@
             mounted: function () {
                 remember();
                 window.addEventListener('popstate', this.onPopState);
-                document.addEventListener('click', this.onDocumentClick);
+                this.initDates();
             },
             beforeUnmount: function () {
                 window.removeEventListener('popstate', this.onPopState);
-                document.removeEventListener('click', this.onDocumentClick);
+                if (this.rangePicker) {
+                    this.rangePicker.destroy();
+                }
             },
             methods: {
                 text: function (key) {
@@ -219,10 +172,10 @@
                 },
                 reset: function () {
                     this.searchText = '';
-                    this.dateText = '';
                     this.searchError = false;
                     this.dateError = false;
                     this.apply({q: '', from: '', to: '', type: ''});
+                    this.paintDates('', '');
                 },
                 goPage: function (page) {
                     this.apply({page: page});
@@ -258,39 +211,45 @@
                     this.searchError = false;
                     this.applySearch();
                 },
-                onDateInput: function (event) {
-                    window.clearTimeout(this.timer);
-                    this.dateText = mask(event.target.value);
-                    event.target.value = this.dateText;
-                    this.dateError = false;
-                    if (this.dateText === '') {
-                        this.timer = window.setTimeout(this.commitDate, DEBOUNCE);
-                    } else if (this.dateText.length === 10 || this.dateText.length === 23) {
-                        this.timer = window.setTimeout(this.commitDate, DEBOUNCE);
-                    }
+                // The range of the date field. The library parses and checks what is typed and keeps from <= to.
+                initDates: function () {
+                    var self = this;
+                    var box = this.$refs.dateBox;
+                    // maxDate is the format of the field, not ISO.
+                    this.rangePicker = new DateRangePicker(box, {
+                        language: 'ru',
+                        format: 'dd.mm.yyyy',
+                        weekStart: 1,
+                        autohide: true,
+                        container: box,
+                        maxDate: toDisplay(payload.today),
+                    });
+                    this.rangePicker.inputs.forEach(function (input) {
+                        input.addEventListener('changeDate', self.onDates);
+                    });
+                    this.paintDates(this.filter.from, this.filter.to);
                 },
-                commitDate: function () {
-                    window.clearTimeout(this.timer);
-                    if (this.dateText === '') {
-                        this.dateError = false;
-                        if (this.filter.from) {
-                            this.apply({from: '', to: ''});
-                        }
-
+                // Puts a period into the fields; changeDate then fires only when the dates differ from what is shown.
+                paintDates: function (from, to) {
+                    if (!this.rangePicker) {
                         return;
                     }
-                    var period = parsePeriod(this.dateText, this.today);
-                    this.dateError = period === null;
-                    if (period !== null) {
-                        this.calendarOpen = false;
-                        this.apply(period);
+                    if (from) {
+                        this.rangePicker.setDates(toDisplay(from), toDisplay(to || from));
+                    } else {
+                        this.rangePicker.datepickers[0].setDate({clear: true});
                     }
                 },
-                onCalendar: function (period) {
-                    this.dateText = periodText(period.from, period.to);
+                onDates: function () {
+                    var dates = this.rangePicker.getDates('yyyy-mm-dd');
+                    var from = dates[0] || '';
+                    var to = dates[1] || '';
+                    // One side alone is a state in between: the library copies it to the other field.
+                    if (!from !== !to || (from === this.filter.from && to === this.filter.to)) {
+                        return;
+                    }
                     this.dateError = false;
-                    this.calendarOpen = false;
-                    this.apply(period);
+                    this.apply({from: from, to: to});
                 },
                 onType: function (event) {
                     this.apply({type: event.target.value});
@@ -298,16 +257,10 @@
                 onPopState: function () {
                     var next = filterFromUrl();
                     this.searchText = next.q;
-                    this.dateText = periodText(next.from, next.to);
                     this.searchError = false;
                     this.dateError = false;
                     this.load(next, false);
-                },
-                onDocumentClick: function (event) {
-                    var box = this.$refs.dateBox;
-                    if (this.calendarOpen && box && !box.contains(event.target)) {
-                        this.calendarOpen = false;
-                    }
+                    this.paintDates(next.from, next.to);
                 },
             },
         });
