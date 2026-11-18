@@ -13,8 +13,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="flex min-w-0 flex-1 items-start gap-[40px]">
         <div class="flex min-w-0 flex-1 flex-col gap-[25px]">
             <div class="flex w-full flex-col gap-px">
-                <p class="min-w-0 text-[25px] font-medium leading-[43px] text-muted">{{ room.label }}</p>
-                <h3 class="text-[30px] font-bold leading-[43px] text-foreground">{{ room.title }}</h3>
+                <p class="min-w-0 text-[20px] font-medium leading-[28px] text-muted">{{ room.label }}</p>
+                <h3 class="text-[25px] font-bold leading-[32px] text-foreground">{{ room.title }}</h3>
             </div>
             <div v-if="booking" class="flex flex-col gap-[15px]">
                 <booking-meta-item :icon="assets.people" :text="booking.participantsLabel" width="25" height="25"></booking-meta-item>
@@ -39,10 +39,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="flex min-w-0 flex-1 flex-col gap-6">
         <div class="flex w-full flex-col gap-px">
             <div class="flex items-center justify-between gap-4">
-                <p class="min-w-0 text-[25px] font-medium leading-[43px] text-muted">{{ room.label }}</p>
+                <p class="min-w-0 text-[20px] font-medium leading-[28px] text-muted">{{ room.label }}</p>
                 <booking-status-badge v-if="badge" class="shrink-0 !h-[35px] !px-[22px] !text-[15px] !leading-[22px]" :status="badge"></booking-status-badge>
             </div>
-            <h3 class="text-[30px] font-bold leading-[43px] text-foreground">{{ room.title }}</h3>
+            <h3 class="text-[25px] font-bold leading-[32px] text-foreground">{{ room.title }}</h3>
         </div>
         <ul class="flex max-w-[555px] flex-wrap gap-x-[10px] gap-y-[15px]">
             <booking-amenity-tag v-for="amenity in room.amenities" :key="amenity.name" :amenity="amenity"></booking-amenity-tag>

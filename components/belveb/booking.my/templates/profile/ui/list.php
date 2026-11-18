@@ -43,8 +43,8 @@ $icon = static function (string $file): string {
             <div class="flex min-w-0 flex-1 flex-col gap-[10px] xl:items-end">
                 <div class="flex w-full flex-col gap-6 xl:flex-row xl:items-center xl:justify-between xl:gap-10">
                     <div class="min-w-0 xl:w-[374px]">
-                        <p class="text-[25px] font-medium leading-[43px] text-muted">{{ row.room.label }}</p>
-                        <p class="text-[30px] font-bold leading-[43px] text-foreground">{{ row.room.title }}</p>
+                        <p class="text-[20px] font-medium leading-[28px] text-muted">{{ row.room.label }}</p>
+                        <p class="text-[25px] font-bold leading-[32px] text-foreground">{{ row.room.title }}</p>
                         <div class="mt-[25px] flex flex-col gap-[15px]">
                             <booking-meta-item :icon="payload.assets.people" :text="row.participantsLabel" width="25" height="25"></booking-meta-item>
                             <span class="flex flex-wrap items-center gap-[15px]">

@@ -84,8 +84,7 @@ $icon = static function (string $file): string {
                     <span class="min-w-0 flex-1 truncate text-[14px] leading-5 text-foreground">{{ names }}</span>
                     <span class="shrink-0 text-[14px] leading-5" :class="draft.fits ? 'text-muted' : 'text-[#e25b5b]'">{{ draft.ratio }}</span>
                     <button type="button" class="relative h-6 w-6 shrink-0" @click.stop="openPeople" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
-                        <img class="absolute top-0.5 left-0.5" src="<?= $icon('icon-plus-circle.svg') ?>" width="20" height="20" alt="">
-                        <img src="<?= $icon('icon-plus.svg') ?>" width="24" height="24" alt="">
+                        <img src="<?= $icon('icon-plus-circle.svg') ?>" width="24" height="24" alt="">
                     </button>
                 </div>
                 <div v-if="open" class="absolute top-full right-0 left-0 z-10 mt-1 rounded-[12px] border border-border bg-white shadow">

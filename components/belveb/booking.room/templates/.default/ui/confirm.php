@@ -5,7 +5,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 $confirmClose = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/icon-close.svg');
-$confirmPlus = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/icon-plus.svg');
 $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/icon-plus-circle.svg');
 ?>
 <template id="booking-confirm">
@@ -31,10 +30,7 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
                     <span class="truncate text-[16px] leading-[22px] text-foreground">{{ names }}</span>
                 </div>
                 <button type="button" class="absolute top-1/2 right-[6px] -translate-y-1/2 cursor-pointer" @click.stop="open = !open" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
-                    <span class="relative block h-6 w-6">
-                        <img class="absolute top-0.5 left-0.5" src="<?= $confirmPlusCircle ?>" width="20" height="20" alt="">
-                        <img src="<?= $confirmPlus ?>" width="24" height="24" alt="">
-                    </span>
+                    <img src="<?= $confirmPlusCircle ?>" width="24" height="24" alt="">
                 </button>
                 <div v-if="open" class="absolute top-full right-0 left-0 z-10 mt-1 cursor-pointer rounded-[8px] border border-border bg-white shadow">
                     <input ref="lookup" class="h-10 w-full cursor-text border-b border-border px-3 text-[16px] leading-[22px] text-foreground outline-none" type="text" :value="query" placeholder="<?= GetMessage('BELVEB_BOOKING_PEOPLE_SEARCH') ?>" @input="onQuery($event.target.value)">
