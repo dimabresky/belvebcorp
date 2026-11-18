@@ -31,6 +31,41 @@
         }
     }
 
+    function readCookie(name) {
+        var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+
+        return match ? decodeURIComponent(match[1]) : null;
+    }
+
+    // A fresh random token for one download.
+    function downloadToken() {
+        var bytes = new Uint8Array(12);
+        if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(bytes);
+        } else {
+            bytes = bytes.map(function () {
+                return Math.floor(Math.random() * 256);
+            });
+        }
+
+        return Array.from(bytes, function (byte) {
+            return ('0' + byte.toString(16)).slice(-2);
+        }).join('');
+    }
+
+    function formatBytes(bytes) {
+        var units = [['GB', 1073741824], ['MB', 1048576], ['KB', 1024]];
+        for (var i = 0; i < units.length; i++) {
+            if (bytes >= units[i][1] || i === units.length - 1) {
+                var value = Math.round(bytes / units[i][1] * 10) / 10;
+
+                return String(value).replace('.', ',') + ' ' + BX.message('BELVEB_MEDIA_ALBUM_UNIT_' + units[i][0]);
+            }
+        }
+
+        return '';
+    }
+
     function pageFromUrl() {
         return Math.max(1, parseInt(new URLSearchParams(window.location.search).get('page'), 10) || 1);
     }
@@ -71,6 +106,10 @@
                     lastIndex: -1,
                     token: 0,
                     controller: null,
+                    dlStatus: 'idle',
+                    confirmOpen: false,
+                    pending: null,
+                    icons: {gallery: payload.iconGallery, cross: payload.iconCross},
                 };
             },
             computed: {
@@ -79,6 +118,18 @@
                 },
                 selectedText: function () {
                     return this.text('BELVEB_MEDIA_ALBUM_SELECTED_PLURAL_' + pluralIndex(this.selected.size)).replace('#N#', String(this.selected.size));
+                },
+                canDownload: function () {
+                    return this.total > 0 && this.dlStatus === 'idle';
+                },
+                downloadLabel: function () {
+                    if (this.dlStatus !== 'idle') {
+                        return this.text('BELVEB_MEDIA_ALBUM_DL_PREPARING');
+                    }
+
+                    return this.selected.size > 0
+                        ? this.text('BELVEB_MEDIA_ALBUM_DL_SELECTED').replace('#N#', String(this.selected.size))
+                        : this.text('BELVEB_MEDIA_ALBUM_DL_ALBUM');
                 },
                 pagerLabels: function () {
                     return {
@@ -204,6 +255,129 @@
                 onPopState: function () {
                     this.load(pageFromUrl(), false);
                 },
+                // The archive of the selection, or of the whole album when nothing is marked.
+                // archiveInfo checks the request first; a big album asks the user in a dialog.
+                download: function () {
+                    if (this.dlStatus !== 'idle') {
+                        return;
+                    }
+                    var self = this;
+                    var request = this.selected.size > 0 ? {ids: Array.from(this.selected).join(',')} : {all: 'Y'};
+                    this.dlStatus = 'checking';
+                    BX.ajax.runComponentAction(payload.component, 'archiveInfo', {
+                        mode: 'class',
+                        signedParameters: payload.signed,
+                        data: Object.assign({elementId: payload.elementId}, request),
+                    }).then(function (response) {
+                        var info = response.data;
+                        if (info && info.confirm && BX.BelvebModal) {
+                            self.pending = {request: request, info: info};
+                            self.confirmOpen = true;
+                            self.dlStatus = 'idle';
+
+                            return;
+                        }
+                        self.startDownload(request, info || {});
+                    }, function (response) {
+                        self.dlStatus = 'idle';
+                        self.fail(response && response.errors && response.errors[0] ? response.errors[0].message : '');
+                    });
+                },
+                confirmDownload: function () {
+                    if (this.pending && this.dlStatus === 'idle') {
+                        this.startDownload(this.pending.request, this.pending.info);
+                    }
+                },
+                closeConfirm: function () {
+                    if (this.dlStatus === 'downloading') {
+                        return;
+                    }
+                    this.confirmOpen = false;
+                    this.pending = null;
+                },
+                fail: function (message) {
+                    BX.BelvebToast.show('error', message || this.text('BELVEB_MEDIA_ALBUM_DL_ERROR'));
+                },
+                // The browser gets the archive through a hidden form posted into a hidden frame, so the page stays.
+                // The server sets the cookie with our token in the response headers: that is how we know it began.
+                startDownload: function (request, info) {
+                    var self = this;
+                    var token = downloadToken();
+                    var name = 'media-album-dl-' + token;
+                    var frame = document.createElement('iframe');
+                    frame.name = name;
+                    frame.hidden = true;
+                    document.body.appendChild(frame);
+
+                    var form = document.createElement('form');
+                    form.method = 'post';
+                    form.target = name;
+                    form.hidden = true;
+                    form.action = AJAX_URL + '?' + new URLSearchParams({mode: 'class', c: payload.component, action: 'archive'}).toString();
+                    var fields = Object.assign({
+                        sessid: BX.bitrix_sessid(),
+                        signedParameters: payload.signed,
+                        elementId: String(payload.elementId),
+                        token: token,
+                    }, request);
+                    Object.keys(fields).forEach(function (key) {
+                        var input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = key;
+                        input.value = fields[key];
+                        form.appendChild(input);
+                    });
+
+                    var timer = null;
+                    var finish = function (ok, message) {
+                        window.clearInterval(timer);
+                        frame.onload = null;
+                        document.cookie = payload.cookie + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+                        self.dlStatus = 'idle';
+                        self.confirmOpen = false;
+                        self.pending = null;
+                        if (ok) {
+                            BX.BelvebToast.show('success', self.startedText(info));
+                        } else {
+                            self.fail(message);
+                        }
+                    };
+                    // A download from the frame never fires load. A page does: that is the error of the server.
+                    frame.onload = function () {
+                        var message = '';
+                        try {
+                            if (frame.contentWindow.location.href === 'about:blank') {
+                                return;
+                            }
+                            var answer = JSON.parse(frame.contentDocument.body.textContent);
+                            message = answer.errors && answer.errors[0] ? answer.errors[0].message : '';
+                        } catch (error) {
+                            message = '';
+                        }
+                        finish(false, message);
+                    };
+                    var waited = 0;
+                    timer = window.setInterval(function () {
+                        waited += 500;
+                        if (readCookie(payload.cookie) === token) {
+                            finish(true);
+                        } else if (waited >= 60000) {
+                            finish(false, self.text('BELVEB_MEDIA_ALBUM_DL_FAILED'));
+                        }
+                    }, 500);
+
+                    this.dlStatus = 'downloading';
+                    document.body.appendChild(form);
+                    form.submit();
+                    form.remove();
+                },
+                startedText: function (info) {
+                    var count = info.count || 0;
+
+                    return this.text('BELVEB_MEDIA_ALBUM_DL_STARTED_PLURAL_' + pluralIndex(count))
+                        .replace('#N#', String(count))
+                        .replace('#SIZE#', formatBytes(info.bytes || 0));
+                },
                 // The original of a photo of the opened page; sessid is read at the moment of use.
                 fileUrl: function (id) {
                     var query = new URLSearchParams({
@@ -251,6 +425,17 @@
         Object.keys(bitrixVue.components).forEach(function (name) {
             app.component(name, bitrixVue.getMutableComponent(name));
         });
-        app.mount('#media-album-root');
+        // The dialog library comes first, so that the dialog tag exists in the app. Without it the page still works.
+        var start = function () {
+            if (BX.BelvebModal) {
+                BX.BelvebModal.install(app);
+            }
+            app.mount('#media-album-root');
+        };
+        if (BX.BelvebModal) {
+            start();
+        } else {
+            BX.load([payload.modalJs], start, document, start);
+        }
     });
 }());
