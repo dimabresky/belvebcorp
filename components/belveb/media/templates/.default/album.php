@@ -4,4 +4,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-// The album page is added by the next stage (belveb:media.album).
+/** @var CBitrixComponentTemplate $this */
+/** @var array $arResult */
+/** @var CMain $APPLICATION */
+
+$APPLICATION->IncludeComponent('belveb:media.album', '', ['ELEMENT_CODE' => (string) $arResult['ALBUM_CODE']], $this->getComponent());

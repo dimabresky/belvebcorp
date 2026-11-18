@@ -282,12 +282,20 @@ final class MediaFileRepository
      */
     public static function page(int $albumId, int $offset, int $limit): array
     {
-        $slice = self::slice([
+        return self::publicSlice($albumId, $offset, $limit)['items'];
+    }
+
+    /**
+     * The same ready files as page() plus the number of all ready files, for the pager.
+     *
+     * @return array{items: list<array{id: int, title: string, preview: ?string, large: array{src: string, width: int, height: int}, size: int}>, total: int}
+     */
+    public static function publicSlice(int $albumId, int $offset, int $limit): array
+    {
+        return self::slice([
             '=UF_ALBUM_ID' => $albumId,
             '=UF_STATUS' => MediaFileTable::STATUS_READY,
         ], $offset, $limit, false);
-
-        return $slice['items'];
     }
 
     /**

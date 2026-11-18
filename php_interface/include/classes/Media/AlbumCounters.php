@@ -39,6 +39,17 @@ final class AlbumCounters
     }
 
     /**
+     * Drops the site cache of the media iblock after an edit that leaves the counters as they were
+     * (new title, new order), so the site does not keep the old ones.
+     */
+    public static function touch(int $albumId): void
+    {
+        if ($albumId > 0 && MediaIblock::id() > 0) {
+            \CIBlock::clearIblockTagCache(MediaIblock::id());
+        }
+    }
+
+    /**
      * Batch variant: one cache reset at the end.
      *
      * @param int[] $albumIds

@@ -19,6 +19,7 @@ final class GalleryEditService
             'UF_TITLE' => self::title($title),
             'UF_UPDATED_AT' => new DateTime(),
         ]);
+        AlbumCounters::touch($albumId);
 
         return ['item' => self::card($albumId, $id)];
     }
@@ -72,6 +73,17 @@ final class GalleryEditService
      */
     public static function move(int $albumId, int $id, ?int $beforeId, ?int $afterId, ?int $position, string $place): array
     {
+        $result = self::moveRow($albumId, $id, $beforeId, $afterId, $position, $place);
+        AlbumCounters::touch($albumId);
+
+        return $result;
+    }
+
+    /**
+     * @return array{item: array<string, mixed>, renumbered: bool}
+     */
+    private static function moveRow(int $albumId, int $id, ?int $beforeId, ?int $afterId, ?int $position, string $place): array
+    {
         self::requireRow($albumId, $id);
         if ($position !== null) {
             return self::moveToPosition($albumId, $id, $position);
@@ -109,6 +121,7 @@ final class GalleryEditService
         $direction = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
         $ids = MediaFileRepository::idsOrdered($albumId, $field, $direction);
         self::writeSorts($ids);
+        AlbumCounters::touch($albumId);
 
         return ['total' => count($ids)];
     }
@@ -141,6 +154,7 @@ final class GalleryEditService
                 ]);
             }
         }
+        AlbumCounters::touch($albumId);
 
         return ['renamed' => count($ordered)];
     }
