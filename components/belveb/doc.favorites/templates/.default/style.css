@@ -65,8 +65,8 @@
 .doc-folder-open:focus-visible {
     position: relative;
     display: block;
-    width: 125px;
-    height: 125px;
+    width: 100px;
+    height: 100px;
     padding: 0;
     border: 0;
     overflow: hidden;
@@ -81,8 +81,8 @@
 
 .doc-folder-open img {
     display: block;
-    width: 125px;
-    height: 125px;
+    width: 100px;
+    height: 100px;
     object-fit: contain;
     transition: opacity 0.2s ease;
 }
