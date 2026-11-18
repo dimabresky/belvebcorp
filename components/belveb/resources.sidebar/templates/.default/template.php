@@ -26,7 +26,13 @@ $closeIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-clo
             <?php foreach ($items as $item) { ?>
                 <li data-element-id="<?= (int) $item['ID'] ?>">
                     <a class="belveb-fav-resources__item" href="<?= htmlspecialcharsbx($item['HREF']) ?>"<?= $item['BLANK'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-[8px] text-[12px] leading-4 font-bold" style="background-color: <?= htmlspecialcharsbx($item['BG']) ?>; color: <?= htmlspecialcharsbx($item['TEXT']) ?>"><?= htmlspecialcharsbx($item['SHORT']) ?></span>
+                        <?php if ($item['ICON'] !== '') { ?>
+                            <span class="belveb-fav-resources__icon-box" style="background-color: <?= htmlspecialcharsbx($item['BG']) ?>">
+                                <img class="belveb-fav-resources__icon" src="<?= htmlspecialcharsbx($item['ICON']) ?>" width="30" height="30" alt="">
+                            </span>
+                        <?php } else { ?>
+                            <span class="belveb-fav-resources__badge" style="background-color: <?= htmlspecialcharsbx($item['BG']) ?>; color: <?= htmlspecialcharsbx($item['TEXT']) ?>"><?= htmlspecialcharsbx($item['SHORT']) ?></span>
+                        <?php } ?>
                         <span class="belveb-fav-resources__name" title="<?= htmlspecialcharsbx($item['NAME']) ?>"><?= htmlspecialcharsbx($item['NAME']) ?></span>
                     </a>
                 </li>
@@ -60,8 +66,8 @@ $closeIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/resources/icon-clo
                             'SORT_BY2' => 'ID',
                             'SORT_ORDER2' => 'ASC',
                             'FILTER_NAME' => '',
-                            'FIELD_CODE' => ['PREVIEW_TEXT', 'CODE'],
-                            'PROPERTY_CODE' => ['LINK', 'AUTH_REQUIRED', 'MARKER'],
+                            'FIELD_CODE' => ['PREVIEW_TEXT', 'PREVIEW_PICTURE', 'CODE'],
+                            'PROPERTY_CODE' => ['LINK', 'AUTH_REQUIRED', 'MARKER', 'ICON'],
                             'CHECK_DATES' => 'N',
                             'DETAIL_URL' => '/resources/#ELEMENT_CODE#/',
                             'CACHE_TYPE' => 'A',

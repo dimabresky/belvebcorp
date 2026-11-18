@@ -13,13 +13,22 @@ final class ResourcesCatalogSeeder
 {
     private const IBLOCK_CODE = 'belveb_resources';
 
+    private const SECTION_DIRS = [
+        'Операционная деятельность' => 'operatsionnaya-deyatelnost',
+        'Кредиты и клиенты' => 'kredity-i-klienty',
+        'Финансы и аналитика' => 'finansy-i-analitika',
+        'Совместная работа и поддержка' => 'sovmestnaya-rabota-i-podderzhka',
+        'HR и корпоративная жизнь' => 'hr-i-korporativnaya-zhizn',
+        'Прочее' => 'prochee',
+    ];
+
     public function __construct()
     {
         Loc::loadMessages(__FILE__);
     }
 
     /**
-     * @return array{created: int, skipped: int, message: string}
+     * @return array{created: int, skipped: int, icons: int, message: string}
      */
     public function seed(): array
     {
@@ -32,6 +41,7 @@ final class ResourcesCatalogSeeder
         $authValue = $this->authValue($iblockId);
         $created = 0;
         $skipped = 0;
+        $icons = 0;
         $sort = [];
 
         foreach ($this->cards() as $card) {
@@ -44,6 +54,9 @@ final class ResourcesCatalogSeeder
             if ($elementId = $this->elementId($iblockId, $card['xmlId'])) {
                 $this->fillMarker($iblockId, $card['xmlId'], $card['marker']);
                 $this->refreshName($elementId, $card['name']);
+                if ($this->fillIcon($iblockId, $elementId, $sectionName, $card['xmlId'])) {
+                    $icons++;
+                }
                 $skipped++;
                 continue;
             }
@@ -80,12 +93,16 @@ final class ResourcesCatalogSeeder
                     $this->phrase('BELVEB_RESOURCES_SEED_NOT_ADDED') . ': ' . $card['xmlId'] . '. ' . $element->LAST_ERROR
                 );
             }
+            if ($this->fillIcon($iblockId, (int) $id, $sectionName, $card['xmlId'])) {
+                $icons++;
+            }
             $created++;
         }
 
         return [
             'created' => $created,
             'skipped' => $skipped,
+            'icons' => $icons,
             'message' => $this->phrase('BELVEB_RESOURCES_SEED_DONE'),
         ];
     }
@@ -291,6 +308,88 @@ final class ResourcesCatalogSeeder
         }
 
         \CIBlockElement::SetPropertyValuesEx((int) $found['ID'], $iblockId, ['MARKER' => $marker]);
+    }
+
+    private function fillIcon(int $iblockId, int $elementId, string $section, string $xmlId): bool
+    {
+        $dir = self::SECTION_DIRS[$section] ?? '';
+        $code = str_starts_with($xmlId, 'resource-') ? substr($xmlId, strlen('resource-')) : '';
+        if ($dir === '' || preg_match('/^[a-z0-9-]{1,80}$/', $code) !== 1) {
+            return false;
+        }
+        if (in_array($code, ['associations', 'album'], true)) {
+            return false;
+        }
+
+        $source = $this->cardIconPath($dir, $code);
+        $previous = (int) $this->propertyValue($iblockId, $elementId, 'ICON');
+        if ($previous > 0 && $this->sameFile($previous, $source)) {
+            return false;
+        }
+
+        \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, [
+            'ICON' => $this->cardIconFile($source),
+        ]);
+        $current = (int) $this->propertyValue($iblockId, $elementId, 'ICON');
+        if ($current <= 0 || !$this->sameFile($current, $source)) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_ICON_NOT_FOUND') . ': ' . $dir . '/' . $code . '.svg');
+        }
+        if ($previous > 0 && $previous !== $current) {
+            \CFile::Delete($previous);
+        }
+
+        return true;
+    }
+
+    private function sameFile(int $fileId, string $source): bool
+    {
+        $row = \CFile::GetFileArray($fileId);
+        if (!is_array($row)) {
+            return false;
+        }
+        $stored = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '') . (string) ($row['SRC'] ?? '');
+        if ($stored === '' || !is_file($stored) || !is_file($source)) {
+            return false;
+        }
+
+        return hash_file('sha256', $stored) === hash_file('sha256', $source);
+    }
+
+    private function propertyValue(int $iblockId, int $elementId, string $code): string
+    {
+        $row = \CIBlockElement::GetProperty($iblockId, $elementId, [], ['CODE' => $code])->Fetch();
+        if (!is_array($row)) {
+            return '';
+        }
+
+        return trim((string) ($row['VALUE'] ?? ''));
+    }
+
+    private function cardIconPath(string $dir, string $code): string
+    {
+        $name = ($code === 'everest' ? 'everest-3' : $code) . '.svg';
+        $root = realpath(dirname(__DIR__, 3) . '/templates/belvebcorp/images/resources/icons/' . $dir);
+        $real = $root === false ? false : realpath($root . DIRECTORY_SEPARATOR . $name);
+        if ($real === false || $root === false || !is_file($real) || !str_starts_with($real, $root . DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_ICON_NOT_FOUND') . ': ' . $dir . '/' . $name);
+        }
+
+        return $real;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function cardIconFile(string $real): array
+    {
+        $file = \CFile::MakeFileArray($real);
+        if (!is_array($file)) {
+            throw new RuntimeException($this->phrase('BELVEB_RESOURCES_SEED_ICON_NOT_FOUND') . ': ' . basename($real));
+        }
+        $file['MODULE_ID'] = 'iblock';
+        $file['type'] = 'image/svg+xml';
+
+        return $file;
     }
 
     /**

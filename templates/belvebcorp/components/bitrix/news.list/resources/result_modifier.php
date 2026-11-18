@@ -30,6 +30,11 @@ foreach ($arResult['ITEMS'] as $index => $item) {
     );
     $item['EDIT_LINK'] = (string) ($buttons['edit']['edit_element']['ACTION_URL'] ?? '');
     $item['DELETE_LINK'] = (string) ($buttons['edit']['delete_element']['ACTION_URL'] ?? '');
+    $icon = \Belveb\ResourceIcon::path($item['PROPERTIES']['ICON']['VALUE'] ?? null);
+    if ($icon === '') {
+        $icon = \Belveb\ResourceIcon::path($item['PREVIEW_PICTURE'] ?? null);
+    }
+    $item['RESOURCE_ICON'] = $icon;
     $arResult['ITEMS'][$index] = $item;
     $itemsBySection[(int) $item['IBLOCK_SECTION_ID']][] = $item;
 }

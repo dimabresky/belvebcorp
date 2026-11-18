@@ -45,6 +45,7 @@ final class ResourcesIblockInstaller
         $this->ensureProperty($id, $this->linkProperty());
         $this->ensureProperty($id, $this->authProperty());
         $this->ensureProperty($id, $this->markerProperty());
+        $this->ensureProperty($id, $this->iconProperty());
         $this->ensureSectionField($id, $this->colorField(
             'UF_BADGE_BG',
             $this->phrase('BELVEB_RESOURCES_UF_BADGE_BG'),
@@ -261,6 +262,24 @@ final class ResourcesIblockInstaller
                     'SORT' => 100,
                 ],
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function iconProperty(): array
+    {
+        return [
+            'NAME' => $this->phrase('BELVEB_RESOURCES_PROP_ICON'),
+            'CODE' => 'ICON',
+            'HINT' => $this->phrase('BELVEB_RESOURCES_PROP_ICON_HINT'),
+            'PROPERTY_TYPE' => 'F',
+            'FILE_TYPE' => 'svg,png,jpg,jpeg,webp,gif',
+            'IS_REQUIRED' => 'N',
+            'MULTIPLE' => 'N',
+            'FILTRABLE' => 'N',
+            'SORT' => 400,
         ];
     }
 

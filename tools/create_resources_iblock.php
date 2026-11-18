@@ -39,3 +39,4 @@ fwrite(STDOUT, 'ID=' . $result['id'] . PHP_EOL);
 fwrite(STDOUT, $seed['message'] . PHP_EOL);
 fwrite(STDOUT, 'CREATED=' . $seed['created'] . PHP_EOL);
 fwrite(STDOUT, 'SKIPPED=' . $seed['skipped'] . PHP_EOL);
+fwrite(STDOUT, 'ICONS=' . $seed['icons'] . PHP_EOL);

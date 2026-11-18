@@ -72,18 +72,8 @@ function bindResourceBoard(board) {
     var timer = 0;
 
     var paint = function (tab, active) {
-        tab.classList.toggle('bg-primary', active);
-        tab.classList.toggle('text-white', active);
-        tab.classList.toggle('bg-tint', !active);
-        tab.classList.toggle('text-[var(--color-heading)]', !active);
+        tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-pressed', active ? 'true' : 'false');
-
-        var count = tab.querySelector('[data-count]');
-        if (!count) {
-            return;
-        }
-        count.classList.toggle('text-white/60', active);
-        count.classList.toggle('text-[rgba(13,12,84,0.6)]', !active);
     };
 
     var render = function () {
@@ -103,7 +93,7 @@ function bindResourceBoard(board) {
                     foundCards += 1;
                 }
                 var visible = sectionMatch && found;
-                card.classList.toggle('hidden', !visible);
+                card.classList.toggle('is-hidden', !visible);
                 if (visible) {
                     visibleCards += 1;
                 }
@@ -115,13 +105,13 @@ function bindResourceBoard(board) {
                 sectionCount.textContent = String(foundCards);
             }
             var showSection = sectionMatch && visibleCards > 0;
-            section.classList.toggle('hidden', !showSection);
+            section.classList.toggle('is-hidden', !showSection);
             if (showSection) {
                 shown += 1;
             }
         });
         if (empty) {
-            empty.classList.toggle('hidden', shown > 0);
+            empty.classList.toggle('is-hidden', shown > 0);
         }
         tabs.forEach(function (tab) {
             var id = tab.getAttribute('data-section');
@@ -146,7 +136,7 @@ function bindResourceBoard(board) {
         if (query === '') {
             matched = null;
             if (searchError) {
-                searchError.classList.add('hidden');
+                searchError.classList.add('is-hidden');
             }
             render();
             return;
@@ -154,7 +144,7 @@ function bindResourceBoard(board) {
         var showSearchError = function () {
             matched = null;
             if (searchError) {
-                searchError.classList.remove('hidden');
+                searchError.classList.remove('is-hidden');
             }
             render();
         };
@@ -172,7 +162,7 @@ function bindResourceBoard(board) {
                     return String(id);
                 }));
                 if (searchError) {
-                    searchError.classList.add('hidden');
+                    searchError.classList.add('is-hidden');
                 }
                 render();
             }, function () {
@@ -256,7 +246,8 @@ function bindResourceBoard(board) {
                 short: card ? card.getAttribute('data-short') || '' : '',
                 bg: card ? card.getAttribute('data-bg') || '' : '',
                 color: card ? card.getAttribute('data-text') || '' : '',
-                href: card ? card.getAttribute('data-href') || '' : ''
+                href: card ? card.getAttribute('data-href') || '' : '',
+                icon: card ? card.getAttribute('data-icon') || '' : ''
             }
         }));
     };
@@ -279,10 +270,9 @@ function bindResourceBoard(board) {
         if (!popup) {
             return;
         }
-        popup.classList.remove('flex');
-        popup.classList.add('hidden');
+        popup.classList.remove('is-open');
         if (popupError) {
-            popupError.classList.add('hidden');
+            popupError.classList.add('is-hidden');
         }
         if (popupFavorite) {
             popupFavorite.setAttribute('data-element-id', '');
@@ -298,7 +288,7 @@ function bindResourceBoard(board) {
             return;
         }
         if (popupError) {
-            popupError.classList.add('hidden');
+            popupError.classList.add('is-hidden');
         }
         var id = card.getAttribute('data-element-id') || '';
         if (!/^[1-9][0-9]{0,9}$/.test(id)) {
@@ -310,9 +300,20 @@ function bindResourceBoard(board) {
         var color = card.getAttribute('data-text') || '';
         var href = card.getAttribute('data-href') || '';
         if (popupBadge) {
-            popupBadge.textContent = shortName;
+            var icon = card.getAttribute('data-icon') || '';
+            popupBadge.replaceChildren();
             popupBadge.style.backgroundColor = /^#[0-9A-Fa-f]{6}$/.test(bg) ? bg : '';
             popupBadge.style.color = /^#[0-9A-Fa-f]{6}$/.test(color) ? color : '';
+            if (/^\/upload\/(?:[A-Za-z0-9_-]+\/)+[^/\\]+\.(?:svg|png|jpe?g|gif|webp)$/iu.test(icon) && icon.indexOf('..') === -1) {
+                var image = document.createElement('img');
+                image.src = icon;
+                image.width = 30;
+                image.height = 30;
+                image.alt = '';
+                popupBadge.appendChild(image);
+            } else {
+                popupBadge.textContent = shortName;
+            }
         }
         if (popupTitle) {
             popupTitle.textContent = name;
@@ -326,15 +327,14 @@ function bindResourceBoard(board) {
             var allowed = /^https?:\/\//i.test(href);
             if (allowed) {
                 popupGo.setAttribute('href', href);
-                popupGo.classList.remove('pointer-events-none', 'opacity-60');
+                popupGo.classList.remove('is-disabled');
             } else {
                 popupGo.removeAttribute('href');
-                popupGo.classList.add('pointer-events-none', 'opacity-60');
+                popupGo.classList.add('is-disabled');
             }
         }
         lastFocus = opener || cardButton;
-        popup.classList.add('flex');
-        popup.classList.remove('hidden');
+        popup.classList.add('is-open');
         var closeButton = popup.querySelector('[data-resource-popup-close]');
         if (closeButton) {
             closeButton.focus();
@@ -343,10 +343,10 @@ function bindResourceBoard(board) {
 
     var hideFavoriteError = function () {
         if (favoriteError) {
-            favoriteError.classList.add('hidden');
+            favoriteError.classList.add('is-hidden');
         }
         if (popupError) {
-            popupError.classList.add('hidden');
+            popupError.classList.add('is-hidden');
         }
     };
 
@@ -357,14 +357,14 @@ function bindResourceBoard(board) {
         } else if (code === 'unavailable') {
             text = board.getAttribute('data-favorite-error-unavailable') || text;
         }
-        var popupOpen = popup && !popup.classList.contains('hidden');
+        var popupOpen = popup && popup.classList.contains('is-open');
         var target = popupOpen ? popupError : favoriteError;
         hideFavoriteError();
         if (!target) {
             return;
         }
         target.textContent = text;
-        target.classList.remove('hidden');
+        target.classList.remove('is-hidden');
     };
 
     var toggleFavorite = function (id) {
@@ -415,7 +415,7 @@ function bindResourceBoard(board) {
     }
 
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && popup && !popup.classList.contains('hidden')) {
+        if (event.key === 'Escape' && popup && popup.classList.contains('is-open')) {
             closePopup();
         }
     });

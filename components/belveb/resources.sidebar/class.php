@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\ResourceIcon;
 use Belveb\ResourcesFavorites;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Iblock\Model\Section;
@@ -55,7 +56,7 @@ class BelvebResourcesSidebar extends CBitrixComponent
      * Newest star first: the field appends an id, the sidebar shows that id at the top.
      *
      * @param list<int> $ids
-     * @return list<array{ID: int, NAME: string, SHORT: string, HREF: string, BLANK: bool, BG: string, TEXT: string}>
+     * @return list<array{ID: int, NAME: string, SHORT: string, ICON: string, HREF: string, BLANK: bool, BG: string, TEXT: string}>
      */
     private function items(int $iblockId, array $ids): array
     {
@@ -74,7 +75,7 @@ class BelvebResourcesSidebar extends CBitrixComponent
             ],
             false,
             false,
-            ['ID', 'NAME', 'CODE', 'PREVIEW_TEXT', 'IBLOCK_SECTION_ID', 'PROPERTY_LINK']
+            ['ID', 'NAME', 'CODE', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'IBLOCK_SECTION_ID', 'PROPERTY_LINK', 'PROPERTY_ICON']
         );
         while ($row = $rows->Fetch()) {
             $byId[(int) $row['ID']] = $row;
@@ -95,7 +96,7 @@ class BelvebResourcesSidebar extends CBitrixComponent
     /**
      * @param array<string, mixed> $row
      * @param array<int, array{BG: string, TEXT: string}> $colors
-     * @return array{ID: int, NAME: string, SHORT: string, HREF: string, BLANK: bool, BG: string, TEXT: string}
+     * @return array{ID: int, NAME: string, SHORT: string, ICON: string, HREF: string, BLANK: bool, BG: string, TEXT: string}
      */
     private function item(array $row, array $colors): array
     {
@@ -119,10 +120,16 @@ class BelvebResourcesSidebar extends CBitrixComponent
             $short = mb_substr($short, 0, 8);
         }
 
+        $icon = ResourceIcon::path($row['PROPERTY_ICON_VALUE'] ?? null);
+        if ($icon === '') {
+            $icon = ResourceIcon::path($row['PREVIEW_PICTURE'] ?? null);
+        }
+
         return [
             'ID' => (int) $row['ID'],
             'NAME' => (string) ($row['NAME'] ?? ''),
             'SHORT' => $short,
+            'ICON' => $icon,
             'HREF' => $href,
             'BLANK' => $blank,
             'BG' => $color['BG'],
