@@ -1,0 +1,26 @@
+.employers-menu__row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.employers-menu__row::-webkit-scrollbar {
+    display: none;
+}
+
+.employers-menu.is-fade-right .employers-menu__row {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 88px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 88px), transparent);
+}
+
+.employers-menu.is-fade-left .employers-menu__row {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 88px);
+    mask-image: linear-gradient(to right, transparent, #000 88px);
+}
+
+.employers-menu.is-fade-left.is-fade-right .employers-menu__row {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 88px, #000 calc(100% - 88px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 88px, #000 calc(100% - 88px), transparent);
+}
