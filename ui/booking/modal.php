@@ -228,8 +228,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
 });
 </script>
 <template id="booking-modal">
-<div class="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 py-10" @click.self="$emit('close')">
-    <div class="card flex max-h-[90vh] w-full max-w-[900px] flex-col overflow-hidden border-border p-0" role="dialog" aria-modal="true">
+<div class="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 py-4" @click.self="$emit('close')">
+    <div class="card flex max-h-[calc(100vh-32px)] w-full max-w-[900px] flex-col overflow-hidden border-border p-0" role="dialog" aria-modal="true">
         <div class="min-h-0 flex-1 overflow-y-auto p-6">
         <div class="flex items-start gap-4">
             <img class="h-[92px] w-[128px] rounded-[12px] object-cover" :src="draft.room.image" alt="">
