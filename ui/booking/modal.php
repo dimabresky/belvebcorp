@@ -18,7 +18,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </button>
         </li>
     </ul>
-    <button type="button" class="mt-2 inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-bk-line bg-white px-[14px] text-[15px] font-medium text-bk-fg hover:border-bk-accent" :aria-expanded="open" @click="open = !open">+ <?= GetMessage('BELVEB_BOOKING_ADD') ?></button>
+    <button type="button" class="mt-2 inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-bk-line bg-white px-[14px] text-[15px] font-medium text-bk-fg hover:border-bk-accent" :aria-expanded="open" @click="open = !open"><?= GetMessage('BELVEB_BOOKING_ADD') ?></button>
     <booking-people-picker v-if="open" :selected="selected" @toggle="toggle" @close="open = false"></booking-people-picker>
 </div>
 </template>
@@ -228,8 +228,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
 });
 </script>
 <template id="booking-modal">
-<div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-10" @click.self="$emit('close')">
-    <div class="card w-full max-w-[900px] border-border p-6" role="dialog" aria-modal="true">
+<div class="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 py-4" @click.self="$emit('close')">
+    <div class="card flex max-h-[calc(100vh-32px)] w-full max-w-[900px] flex-col overflow-hidden border-border p-0" role="dialog" aria-modal="true">
+        <div class="min-h-0 flex-1 overflow-y-auto p-6">
         <div class="flex items-start gap-4">
             <img class="h-[92px] w-[128px] rounded-[12px] object-cover" :src="draft.room.image" alt="">
             <div class="flex flex-1 flex-col gap-1">
@@ -290,7 +291,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
                 <textarea class="bk-ctl min-h-[96px] rounded-[15px] border border-bk-line px-3 py-2 text-[16px] font-normal text-bk-fg" maxlength="2000" :value="draft.description" @input="$emit('description', $event.target.value)"></textarea>
             </label>
         </div>
-        <div class="sticky bottom-0 z-10 -mx-6 -mb-6 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-bk-line bg-white px-6 py-[14px]">
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-bk-line bg-white px-6 py-[14px]">
             <p class="min-w-0 text-[15px] text-bk-muted"><b class="font-semibold text-bk-fg">{{ draft.room.title }}</b> · {{ draft.date }} · {{ draft.timeLabel }}</p>
             <div class="bk-sub relative">
                 <button type="button" class="btn btn-primary px-6" :class="draft.canSubmit ? '' : 'cursor-not-allowed border-bk-line! bg-bk-panel! text-bk-muted!'" :disabled="(!draft.canSubmit && !cardShown) || (mode === 'edit' && draft.unchanged)" :aria-disabled="!draft.canSubmit" @click="onSubmit">{{ submitLabel }}</button>
