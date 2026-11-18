@@ -15,6 +15,8 @@ use Bitrix\Main\Web\Json;
 
 Extension::load('ui.vue3');
 $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.js');
 
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/pager.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/photoswipe.php';

@@ -9,11 +9,11 @@ use Belveb\Media\ArchiveNames;
 use Belveb\Media\Catalog;
 use Belveb\Media\FileGuard;
 use Belveb\Media\MediaFileRepository;
+use Belveb\Media\NotFound;
 use Belveb\Media\Selection;
 use Belveb\Media\ZipArchiveService;
 use Belveb\Media\ZipException;
 use Belveb\Media\ZipResponse;
-use Bitrix\Iblock\Component\Tools;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Engine\Response\File;
@@ -151,7 +151,7 @@ class MediaAlbumComponent extends CBitrixComponent implements Controllerable, Er
     {
         $album = Catalog::album((string) ($this->arParams['ELEMENT_CODE'] ?? ''));
         if ($album === null) {
-            Tools::process404('', true, true, true);
+            NotFound::show((string) Loc::getMessage('BELVEB_MEDIA_ALBUM_NOT_FOUND'));
 
             return;
         }

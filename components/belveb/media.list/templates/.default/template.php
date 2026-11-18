@@ -8,15 +8,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var array $arResult */
 /** @var string $templateFolder */
 
-use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
 Extension::load('ui.vue3');
-$asset = Asset::getInstance();
-$asset->addCss(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker.min.css');
-$asset->addJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-full.min.js');
-$asset->addJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-ru.js');
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker.min.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-full.min.js');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-ru.js');
 
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/pager.php';
 include __DIR__ . '/ui/card.php';

@@ -80,6 +80,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Media\MediaHlInstaller' => '/local/php_interface/include/classes/Media/MediaHlInstaller.php',
     'Belveb\Media\MediaIblock' => '/local/php_interface/include/classes/Media/MediaIblock.php',
     'Belveb\Media\MediaStorage' => '/local/php_interface/include/classes/Media/MediaStorage.php',
+    'Belveb\Media\NotFound' => '/local/php_interface/include/classes/Media/NotFound.php',
     'Belveb\Media\Query' => '/local/php_interface/include/classes/Media/Query.php',
     'Belveb\Media\Selection' => '/local/php_interface/include/classes/Media/Selection.php',
     'Belveb\Media\UploadJob' => '/local/php_interface/include/classes/Media/UploadJob.php',

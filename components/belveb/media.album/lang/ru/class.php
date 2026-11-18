@@ -10,3 +10,4 @@ $MESS['BELVEB_MEDIA_ALBUM_ERR_TOO_BIG'] = 'Архив больше #SIZE# — в
 $MESS['BELVEB_MEDIA_ALBUM_ERR_BUSY_USER'] = 'Уже готовим ваш архив, дождитесь окончания';
 $MESS['BELVEB_MEDIA_ALBUM_ERR_BUSY_SERVER'] = 'Сервер занят, попробуйте через минуту';
 $MESS['BELVEB_MEDIA_ALBUM_GB'] = 'ГБ';
+$MESS['BELVEB_MEDIA_ALBUM_NOT_FOUND'] = 'Страница не найдена';
