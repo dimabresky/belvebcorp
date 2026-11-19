@@ -36,6 +36,7 @@ final class NotifyInstaller
             'ux_belveb_notify_rcpt' => ['unique' => true, 'columns' => ['MESSAGE_ID', 'USER_ID']],
             'ix_belveb_notify_rcpt_list' => ['unique' => false, 'columns' => ['USER_ID', 'IS_HIDDEN', 'ID']],
             'ix_belveb_notify_rcpt_unread' => ['unique' => false, 'columns' => ['USER_ID', 'IS_READ', 'IS_HIDDEN']],
+            'ix_belveb_notify_rcpt_msg' => ['unique' => false, 'columns' => ['MESSAGE_ID', 'IS_READ', 'IS_HIDDEN']],
         ]));
         if ($this->ensureAgent()) {
             $created[] = 'agent';

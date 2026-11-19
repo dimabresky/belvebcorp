@@ -53,6 +53,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `mediateka-album` | 20-mediateka-album.md | Медиатека: альбом, выбор, PhotoSwipe, ZIP | `components/belveb/media/**/*`, `components/belveb/media.album/**/*`, `php_interface/include/classes/Media/**/*`, `ui/pagination.php`, `ui/loader.php`, `ui/photoswipe.php`, `templates/belvebcorp/js/photoswipe/**/*` |
 | `home-photos` | 21-home-photos.md | Главная — «Фото компании» | `components/belveb/media.home/**/*`, `php_interface/include/classes/Media/**/*`, `ui/date-range.php`, `templates/belvebcorp/pages/home.php`, `tools/seed_media.php` |
 | `notify-api` | 22-notify-api.md | Уведомления — API только чтение | `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `php_interface/include/classes/NotifyInstaller.php`, `tools/create_notify_tables.php` |
+| `notify-admin` | 23-notify-admin.md | Уведомления — админка, только чтение | `admin_pages/**/*`, `php_interface/include/classes/Notify/**/*`, `php_interface/include/classes/NotifyInstaller.php`, `php_interface/include/events.php` |
 
 ## Формат YAML frontmatter
 
