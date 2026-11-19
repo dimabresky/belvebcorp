@@ -78,6 +78,20 @@ if (!function_exists('belvebAssociationFile')) {
     }
 }
 
+if (!function_exists('belvebAssociationDocument')) {
+    function belvebAssociationDocument(array $item, string $code): string
+    {
+        $file = belvebAssociationFile($item, $code);
+        $src = $file['src'];
+        $extension = strtolower(pathinfo($src, PATHINFO_EXTENSION));
+        if (!in_array($extension, ['pdf', 'doc', 'docx'], true)) {
+            return '';
+        }
+
+        return $src;
+    }
+}
+
 if (!function_exists('belvebAssociationHex')) {
     function belvebAssociationHex(string $value): string
     {
@@ -284,6 +298,9 @@ foreach ($items as $index => $item) {
         'CHAIR_POSITION' => belvebAssociationText($item, 'CHAIR_POSITION'),
         'CHAIR_PHONE' => $phone['label'],
         'CHAIR_TEL' => $phone['tel'],
+        'CHAIR_EMAIL' => belvebAssociationMail(belvebAssociationText($item, 'CHAIR_EMAIL')),
+        'CHAIR_ABOUT' => belvebAssociationText($item, 'CHAIR_ABOUT'),
+        'JOIN_FILE' => belvebAssociationDocument($item, 'JOIN_FILE'),
         'DEPUTY_PHOTO' => belvebAssociationFile($item, 'DEPUTY_PHOTO'),
         'DEPUTY_NAME' => belvebAssociationText($item, 'DEPUTY_NAME'),
         'DEPUTY_INITIALS' => belvebAssociationInitials(belvebAssociationText($item, 'DEPUTY_NAME')),

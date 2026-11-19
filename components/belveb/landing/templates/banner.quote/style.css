@@ -1,0 +1,90 @@
+.belveb-quote {
+    margin-top: 28px;
+}
+
+.belveb-quote__title {
+    margin: 0 0 18px;
+    color: #333740;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.belveb-quote__card {
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+    padding: 22px 20px 24px;
+    border: 1px solid #e7e7f0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 3.223px 12.633px rgba(10, 61, 145, 0.08);
+}
+
+.belveb-quote__card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 6px;
+    left: 6px;
+    height: 4px;
+    background: linear-gradient(90deg, #5b78fb 0%, #8999f4 50%, #5b78fb 100%);
+}
+
+.belveb-quote__card::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232, 240, 251, 1) 0%, rgba(232, 240, 251, 0) 70%);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.belveb-quote__mark {
+    display: block;
+    width: 36px;
+    height: 32px;
+    margin: 0 0 12px;
+    line-height: 0;
+    pointer-events: none;
+}
+
+.belveb-quote__mark svg {
+    display: block;
+    width: 36px;
+    height: 32px;
+}
+
+.belveb-quote__card p {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #333740;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.2px;
+}
+
+@media (min-width: 48rem) {
+    .belveb-quote__title {
+        font-size: 35px;
+    }
+
+    .belveb-quote__card {
+        padding: 24px 40px 32px;
+    }
+
+    .belveb-quote__mark {
+        margin-bottom: 16px;
+    }
+
+    .belveb-quote__card p {
+        font-size: 20px;
+        line-height: 25px;
+    }
+}

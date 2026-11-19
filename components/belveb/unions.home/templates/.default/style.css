@@ -43,23 +43,24 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    height: 45px;
-    padding: 6px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    color: #6366f1;
-    font-size: 18px;
+    box-sizing: border-box;
+    min-width: 190px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    border-radius: 10px;
+    color: #0d0c54;
+    font-size: 20px;
     font-weight: 500;
     line-height: 20px;
+    letter-spacing: -0.8px;
     text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
     transition: .3s;
 }
 
 .belveb-home-unions__all:hover {
-    border-color: #6366f1;
+    color: #5b78fb;
 }
 
 .belveb-home-unions__empty {

@@ -4,7 +4,7 @@
     margin: 12px 0 0;
 }
 
-.belveb-association-html > :first-child {
+.belveb-association-html> :first-child {
     margin-top: 0;
 }
 
@@ -20,4 +20,131 @@
 .belveb-association-html img {
     max-width: 100%;
     height: auto;
+}
+
+.belveb-association-chair {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: #f3f5ff;
+}
+
+.belveb-association-chair__photo,
+.belveb-association-chair__initials {
+    flex: 0 0 auto;
+    width: 160px;
+    height: 147px;
+    border-radius: 15px;
+}
+
+.belveb-association-chair__photo {
+    object-fit: cover;
+}
+
+.belveb-association-chair__initials {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    background: #e0e7ff;
+    color: #6177f3;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.belveb-association-chair__info {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.belveb-association-chair__position {
+    margin: 0;
+    color: #9799b1;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 23px;
+}
+
+.belveb-association-chair__name {
+    margin: 0;
+    color: #333740;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 36px;
+}
+
+.belveb-association-chair__about {
+    margin: 0;
+    color: #333740;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 23px;
+}
+
+.belveb-association-chair__contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.belveb-association-chair__contacts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #333740;
+    font-size: 18px;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.belveb-association-chair__contacts img {
+    display: block;
+    width: 25px;
+    height: 25px;
+}
+
+.belveb-association-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #6177f3;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 18px;
+    text-decoration: none;
+}
+
+.belveb-association-file img {
+    display: block;
+    width: 22px;
+    height: 25px;
+}
+
+.items-start {
+    display: none;
+}
+
+@media (min-width: 48rem) {
+    .belveb-association-chair {
+        flex-direction: row;
+        align-items: center;
+        gap: 45px;
+        padding: 18px 35px 18px 20px;
+    }
+
+    .belveb-association-chair__photo,
+    .belveb-association-chair__initials {
+        width: 300px;
+        height: 300px;
+    }
 }

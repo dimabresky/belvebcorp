@@ -1,0 +1,12 @@
+<?php
+
+$MESS['BELVEB_LANDING_HOLDING_NAME'] = 'Организации холдинга';
+$MESS['BELVEB_LANDING_HOLDING_ITEMS'] = 'Организации';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_NAME'] = 'Название';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_ACTIVITY'] = 'Деятельность';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_GOALS'] = 'Уставные цели организации';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_DIRECTOR'] = 'ФИО руководителя';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_EMAIL'] = 'Корпоративная почта';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_SITE'] = 'Веб-сайт';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_PHONE'] = 'Рабочий телефон';
+$MESS['BELVEB_LANDING_HOLDING_ITEM_ADDRESS'] = 'Адрес местонахождения';

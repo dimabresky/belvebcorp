@@ -1,0 +1,5 @@
+<?php
+
+$MESS['BELVEB_LANDING_QUOTE_NAME'] = 'Цитата';
+$MESS['BELVEB_LANDING_QUOTE_TITLE'] = 'Заголовок блока';
+$MESS['BELVEB_LANDING_QUOTE_TEXT'] = 'Текст';

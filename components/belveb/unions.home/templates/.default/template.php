@@ -20,10 +20,7 @@ $folder = $this->GetFolder();
             <h2 id="belveb-home-unions-title"><?= GetMessage('BELVEB_UNIONS_HOME_TITLE') ?></h2>
         </div>
         <?php if ($listUrl !== '') { ?>
-            <a class="belveb-home-unions__all" href="<?= htmlspecialcharsbx($listUrl) ?>">
-                <img src="<?= htmlspecialcharsbx($folder . '/images/icon-help.svg') ?>" width="15" height="15" alt="">
-                <?= GetMessage('BELVEB_UNIONS_HOME_JOIN') ?>
-            </a>
+            <a class="belveb-home-unions__all" href="<?= htmlspecialcharsbx($listUrl) ?>"><?= GetMessage('BELVEB_UNIONS_HOME_JOIN') ?></a>
         <?php } ?>
     </div>
     <?php if ($items === []) { ?>

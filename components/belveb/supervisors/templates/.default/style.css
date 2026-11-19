@@ -1,0 +1,81 @@
+.belveb-supervisors {
+    margin-top: 15px;
+}
+
+.belveb-supervisors__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0 0 20px;
+    border-bottom: 1px solid #e7e7f0;
+}
+
+.belveb-supervisors__tab {
+    position: relative;
+    margin: 0;
+    padding: 0 0 12px;
+    border: 0;
+    background: transparent;
+    color: #9799b1;
+    font: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.belveb-supervisors__tab.is-active {
+    color: #333740;
+}
+
+.belveb-supervisors__tab::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 3px;
+    background: #5b78fb;
+    transform: scaleX(0);
+    transition: transform 0.3s;
+}
+
+.belveb-supervisors__tab.is-active::after {
+    transform: scaleX(1);
+}
+
+.belveb-supervisors__panel {
+    min-height: 80px;
+    transition: opacity 0.3s;
+}
+
+.belveb-supervisors__panel.is-switching {
+    opacity: 0;
+}
+
+.belveb-supervisors__status {
+    margin: 0;
+    color: #9799b1;
+}
+
+@media (min-width: 48rem) {
+    .belveb-supervisors__tabs {
+        gap: 48px;
+    }
+
+    .belveb-supervisors__tab {
+        font-size: 24px;
+        line-height: 1.1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .belveb-supervisors__tab,
+    .belveb-supervisors__tab::after,
+    .belveb-supervisors__panel {
+        transition: none;
+    }
+}

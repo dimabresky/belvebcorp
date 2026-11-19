@@ -1,0 +1,107 @@
+.belveb-goals {
+    margin-top: 28px;
+}
+
+.belveb-goals__title {
+    margin: 0 0 18px;
+    color: #333740;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.belveb-goals__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.belveb-goals__item {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    overflow: hidden;
+    padding: 20px 16px;
+    border: 1px solid #e7e7f0;
+    border-radius: 16px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.belveb-goals__item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #1c31a4 0%, #586ee9 77.165%, #6177f3 88.603%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.belveb-goals__item:hover {
+    border-color: transparent;
+    box-shadow: 0 12px 32px rgba(10, 61, 145, 0.12);
+}
+
+.belveb-goals__item:hover::before {
+    opacity: 1;
+}
+
+.belveb-goals__mark {
+    display: flex;
+    flex: 0 0 46px;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 26px;
+    box-shadow: 0 6px 8px rgba(10, 61, 145, 0.25);
+}
+
+.belveb-goals__body {
+    min-width: 0;
+}
+
+.belveb-goals__body h3 {
+    margin: 0;
+    color: #333740;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: -0.2px;
+}
+
+.belveb-goals__body p {
+    margin: 6px 0 0;
+    color: #9799b1;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 21px;
+}
+
+@media (min-width: 48rem) {
+    .belveb-goals__title {
+        font-size: 35px;
+    }
+
+    .belveb-goals__item {
+        gap: 20px;
+        padding: 24px 28px;
+    }
+
+    .belveb-goals__body h3 {
+        font-size: 25px;
+    }
+
+    .belveb-goals__body p {
+        font-size: 20px;
+    }
+}

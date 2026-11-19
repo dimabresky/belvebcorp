@@ -1,0 +1,244 @@
+.belveb-board {
+    width: 100%;
+    margin-top: 28px;
+}
+
+.belveb-board__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px 20px;
+    width: 100%;
+}
+
+.belveb-board__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.belveb-board__photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 354 / 331;
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.belveb-board__photo img,
+.belveb-board__avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.belveb-board__name {
+    color: #333740;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 26px;
+    transition: color .3s;
+}
+
+.belveb-board__card:hover .belveb-board__name,
+.belveb-board__card:focus-visible .belveb-board__name {
+    color: #5b78fb;
+}
+
+.belveb-board__card:focus-visible {
+    outline: 2px solid #5b78fb;
+    outline-offset: 4px;
+}
+
+.belveb-board__post {
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 21px;
+}
+
+.belveb-board__empty {
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.belveb-board__layer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    visibility: hidden;
+}
+
+.belveb-board__layer.is-visible {
+    visibility: visible;
+}
+
+.belveb-board__shade {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgba(13, 12, 84, 0.3);
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity .3s;
+}
+
+.belveb-board__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: 88px 20px 32px;
+    background: #fff;
+    transform: translateX(100%);
+    transition: transform .3s;
+}
+
+.belveb-board__layer.is-open .belveb-board__shade {
+    opacity: 1;
+}
+
+.belveb-board__layer.is-open .belveb-board__panel {
+    transform: translateX(0);
+}
+
+.belveb-board__close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border: 0;
+    border-radius: 25px;
+    background: #e9ecff;
+    color: #333740;
+    cursor: pointer;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-board__close:hover,
+.belveb-board__close:focus-visible {
+    background: #6177f3;
+    color: #fff;
+}
+
+.belveb-board__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+.belveb-board__person {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-right: 60px;
+}
+
+.belveb-board__avatar {
+    display: block;
+    flex: 0 0 115px;
+    width: 115px;
+    height: 115px;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+.belveb-board__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.belveb-board__panel-name {
+    color: #333740;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.belveb-board__panel-post {
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 21px;
+}
+
+.belveb-board__bio {
+    margin-top: 28px;
+    color: #333740;
+    font-size: 18px;
+    line-height: 20px;
+}
+
+.belveb-board__bio p,
+.belveb-board__bio ul {
+    margin: 0 0 10px;
+}
+
+.belveb-board__bio ul {
+    padding-left: 20px;
+    list-style: disc;
+}
+
+.belveb-board__bio li::marker {
+    color: currentColor;
+}
+
+.belveb-board__bio li+li {
+    margin-top: 10px;
+}
+
+.belveb-board__bio strong {
+    font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+    .belveb-board__grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (min-width: 64rem) {
+    .belveb-board__panel {
+        width: 500px;
+        padding: 30px;
+    }
+
+    .belveb-board__close {
+        top: 37px;
+        right: 33px;
+    }
+}
+
+@media (min-width: 80rem) {
+    .belveb-board__grid {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}

@@ -50,6 +50,9 @@ final class AssociationsIblockInstaller
         $this->ensureProperty($id, $this->stringProperty('CHAIR_NAME', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_NAME', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_NAME_HINT', 500));
         $this->ensureProperty($id, $this->stringProperty('CHAIR_POSITION', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_POSITION', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_POSITION_HINT', 600));
         $this->ensureProperty($id, $this->stringProperty('CHAIR_PHONE', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_PHONE', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_PHONE_HINT', 700));
+        $this->ensureProperty($id, $this->stringProperty('CHAIR_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_EMAIL_HINT', 720));
+        $this->ensureProperty($id, $this->textProperty('CHAIR_ABOUT', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_ABOUT', 'BELVEB_ASSOCIATIONS_PROP_CHAIR_ABOUT_HINT', 740));
+        $this->ensureProperty($id, $this->fileProperty('JOIN_FILE', 'BELVEB_ASSOCIATIONS_PROP_JOIN_FILE', 'BELVEB_ASSOCIATIONS_PROP_JOIN_FILE_HINT', 'pdf,doc,docx', 760));
         $this->ensureProperty($id, $this->textProperty('JOIN_TEXT', 'BELVEB_ASSOCIATIONS_PROP_JOIN_TEXT', 'BELVEB_ASSOCIATIONS_PROP_JOIN_TEXT_HINT', 800));
         $this->ensureProperty($id, $this->stringProperty('APPLY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_EMAIL_HINT', 900));
         $this->ensureProperty($id, $this->stringProperty('APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL_HINT', 950));

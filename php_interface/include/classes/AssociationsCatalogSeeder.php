@@ -71,6 +71,8 @@ final class AssociationsCatalogSeeder
             'CHAIR_NAME' => $card['chairName'],
             'CHAIR_POSITION' => $card['chairPosition'],
             'CHAIR_PHONE' => $card['chairPhone'],
+            'CHAIR_EMAIL' => $card['chairEmail'],
+            'CHAIR_ABOUT' => $card['chairAbout'],
             'JOIN_TEXT' => self::JOIN_TEXT,
             'APPLY_EMAIL' => $card['email'],
             'APPLY_URL' => $card['applyUrl'],
@@ -87,6 +89,10 @@ final class AssociationsCatalogSeeder
             if ((string) $card['icon'] !== '') {
                 $properties['ICON'] = $this->sampleFile((string) $card['icon']);
             }
+            if ((string) $card['xmlId'] === 'association-profsoyuz') {
+                $properties['CHAIR_PHOTO'] = $this->sampleFile('kolos.png');
+            }
+            $properties['JOIN_FILE'] = $this->sampleFile('join-application.pdf');
             $fields['PROPERTY_VALUES'] = $properties;
             $id = $element->Add($fields);
             if (!$id) {
@@ -110,6 +116,10 @@ final class AssociationsCatalogSeeder
             return;
         }
         $this->fillIcon($iblockId, $elementId, (string) $card['icon']);
+        if ((string) $card['xmlId'] === 'association-profsoyuz') {
+            $this->fillFile($iblockId, $elementId, 'CHAIR_PHOTO', 'kolos.png');
+        }
+        $this->fillFile($iblockId, $elementId, 'JOIN_FILE', 'join-application.pdf');
     }
 
     private function iblockId(): int
@@ -171,6 +181,17 @@ final class AssociationsCatalogSeeder
         ]);
     }
 
+    private function fillFile(int $iblockId, int $elementId, string $code, string $name): void
+    {
+        if ($this->propertyValue($iblockId, $elementId, $code) !== '') {
+            return;
+        }
+
+        \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, [
+            $code => $this->sampleFile($name),
+        ]);
+    }
+
     private function propertyValue(int $iblockId, int $elementId, string $code): string
     {
         $row = \CIBlockElement::GetProperty($iblockId, $elementId, [], ['CODE' => $code])->Fetch();
@@ -186,7 +207,7 @@ final class AssociationsCatalogSeeder
      */
     private function sampleFile(string $name): array
     {
-        if (preg_match('/^(profsoyuz\.svg|brsm\.png|belaya-rus\.png|bszh\.png|boov\.png)$/', $name) !== 1) {
+        if (preg_match('/^(profsoyuz\.svg|brsm\.png|belaya-rus\.png|bszh\.png|boov\.png|kolos\.png|join-application\.pdf)$/', $name) !== 1) {
             throw new RuntimeException($this->phrase('BELVEB_ASSOCIATIONS_SEED_NOT_ADDED'));
         }
 
@@ -214,6 +235,8 @@ final class AssociationsCatalogSeeder
         $empty = [
             'email' => '',
             'applyUrl' => '',
+            'chairEmail' => '',
+            'chairAbout' => '',
             'deputyName' => '',
             'deputyPosition' => '',
             'deputyPhone' => '',
@@ -261,8 +284,10 @@ TEXT,
                 'shortName' => 'Профсоюз',
                 'badgeBg' => '#EEF2FF',
                 'chairName' => 'Колос Андрей Иванович',
-                'chairPosition' => 'Председатель профкома',
+                'chairPosition' => 'Председатель профкома Банка',
                 'chairPhone' => '3096391',
+                'chairEmail' => 'a.kolos@example.com',
+                'chairAbout' => 'Отвечу на вопросы о льготах, материальной помощи, путёвках и защите трудовых прав.',
                 'deputyName' => 'Лашук Сергей Михайлович',
                 'deputyPosition' => 'Заместитель председателя',
                 'deputyPhone' => '3096352',
@@ -296,6 +321,7 @@ TEXT,
                 'chairName' => 'Кулакевич Екатерина Вячеславовна',
                 'chairPosition' => 'Секретарь ПО ОО «БРСМ»',
                 'chairPhone' => '',
+                'chairAbout' => 'Расскажу, как вступить в первичную организацию и какие мероприятия сейчас открыты.',
                 'icon' => 'brsm.png',
             ]),
             array_merge($empty, [
@@ -320,6 +346,7 @@ TEXT,
                 'chairName' => 'Лашук Сергей Михайлович',
                 'chairPosition' => 'Председатель ПО РОО «Белая Русь»',
                 'chairPhone' => '',
+                'chairAbout' => 'Отвечу на вопросы об участии в первичной организации и текущих инициативах.',
                 'icon' => 'belaya-rus.png',
             ]),
             array_merge($empty, [
@@ -348,6 +375,7 @@ TEXT,
                 'chairName' => 'Слинченкова Юлия Анатольевна',
                 'chairPosition' => 'Председатель ПО ОО «Белорусский союз женщин»',
                 'chairPhone' => '',
+                'chairAbout' => 'Расскажу о поддержке семей, материнства и профессионального развития.',
                 'icon' => 'bszh.png',
             ]),
             array_merge($empty, [
@@ -373,6 +401,7 @@ TEXT,
                 'chairName' => 'Филипович Людмила Васильевна',
                 'chairPosition' => 'Председатель Совета ветеранов',
                 'chairPhone' => '',
+                'chairAbout' => 'Расскажу, как Совет ветеранов поддерживает бывших работников банка.',
                 'deputyName' => 'Маненок Иосиф Петрович',
                 'deputyPosition' => 'Заместитель председателя, ответственный секретарь',
                 'deputyPhone' => '+375 (29) 361-06-23',
