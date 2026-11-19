@@ -88,7 +88,7 @@ final class NotificationService
                 if ($dedupKey !== null && self::duplicate($errors)) {
                     $connection->rollbackTransaction();
 
-                    return new SendResult(self::messageByDedup($dedupKey) ?? 0, 0, true);
+                    return self::existingDuplicate($dedupKey);
                 }
                 throw new \RuntimeException($errors);
             }
@@ -118,7 +118,7 @@ final class NotificationService
         } catch (SqlQueryException $exception) {
             $connection->rollbackTransaction();
             if ($dedupKey !== null && self::duplicate($exception->getMessage())) {
-                return new SendResult(self::messageByDedup($dedupKey) ?? 0, 0, true);
+                return self::existingDuplicate($dedupKey);
             }
             throw $exception;
         } catch (\Throwable $exception) {
@@ -590,6 +590,9 @@ final class NotificationService
                 }
                 $ids[] = $id;
                 $lastId = $id;
+                if (count($ids) > self::MAX_RECIPIENTS) {
+                    throw new NotifyException('too_many');
+                }
             }
             if (count($rows) < self::USER_CHUNK) {
                 break;
@@ -728,6 +731,19 @@ final class NotificationService
         }
 
         return $name;
+    }
+
+    private static function existingDuplicate(string $key): SendResult
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $id = self::messageByDedup($key);
+            if ($id !== null && $id > 0) {
+                return new SendResult($id, 0, true);
+            }
+            usleep(50000);
+        }
+
+        throw new \RuntimeException('Duplicate notification was not readable');
     }
 
     private static function messageByDedup(string $key): ?int
