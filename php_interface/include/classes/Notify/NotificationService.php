@@ -32,9 +32,21 @@ final class NotificationService
 
     private const MAX_PAYLOAD = 16384;
 
+    private static ?bool $statusColumn = null;
+
     public static function requireStorage(): void
     {
         if (!\Belveb\NotifyInstaller::tableReady()) {
+            throw new NotifyException('storage');
+        }
+        if (self::$statusColumn === null) {
+            $connection = Application::getConnection();
+            $helper = $connection->getSqlHelper();
+            $table = $helper->quote(MessageTable::getTableName());
+            $row = $connection->query('SHOW COLUMNS FROM ' . $table . " LIKE 'STATUS'")->fetch();
+            self::$statusColumn = is_array($row);
+        }
+        if (!self::$statusColumn) {
             throw new NotifyException('storage');
         }
     }
@@ -58,10 +70,6 @@ final class NotificationService
     public static function send(Draft $draft): SendResult
     {
         $prepared = self::prepared($draft);
-        $type = $prepared['type'];
-        $payload = $prepared['payload'];
-        $body = $prepared['body'];
-        $title = $prepared['title'];
         $dedupKey = self::dedupKey($draft->dedupKey);
         if ($dedupKey !== null) {
             $existing = self::messageByDedup($dedupKey);
@@ -69,73 +77,38 @@ final class NotificationService
                 return new SendResult($existing, 0, true);
             }
         }
+        if ($draft->dispatch === Draft::DISPATCH_NOW && $draft->audience->code() !== Audience::USERS) {
+            throw new NotifyException('audience');
+        }
+        if ($draft->audience->code() === Audience::USERS) {
+            $userIds = self::audienceUserIds($draft);
+            if ($draft->dispatch === Draft::DISPATCH_NOW && count($userIds) > Dispatcher::NOW_MAX) {
+                throw new NotifyException('audience');
+            }
+            $immediate = $draft->dispatch === Draft::DISPATCH_NOW
+                || ($draft->dispatch !== Draft::DISPATCH_QUEUE && count($userIds) <= DispatchSettings::syncLimit());
+            if ($immediate) {
+                return self::sendNow($draft, $prepared, $dedupKey, $userIds);
+            }
 
-        $userIds = self::recipients($draft);
-        $createdAt = new DateTime();
-        $connection = Application::getConnection();
-        $connection->startTransaction();
-        try {
-            $result = MessageTable::add([
-                'TYPE' => $type->code(),
-                'TITLE' => $title,
-                'BODY' => $body,
-                'PAYLOAD' => $payload,
-                'AUTHOR_ID' => $draft->authorId,
-                'CREATED_BY' => $draft->createdBy,
-                'AUDIENCE' => $draft->audience->code(),
-                'RECIPIENTS_TOTAL' => 0,
-                'SOURCE_TYPE' => $draft->sourceType,
-                'SOURCE_ID' => $draft->sourceId,
-                'DEDUP_KEY' => $dedupKey,
-                'CREATED_AT' => $createdAt,
-                'EXPIRES_AT' => $draft->expiresAt,
-            ]);
-            if (!$result->isSuccess()) {
-                $errors = implode('; ', $result->getErrorMessages());
-                if ($dedupKey !== null && self::duplicate($errors)) {
-                    $connection->rollbackTransaction();
-
-                    return self::existingDuplicate($dedupKey);
-                }
-                throw new \RuntimeException($errors);
-            }
-            $messageId = (int) $result->getId();
-            $rows = [];
-            foreach ($userIds as $userId) {
-                $rows[] = [
-                    'MESSAGE_ID' => $messageId,
-                    'USER_ID' => $userId,
-                    'IS_READ' => 'N',
-                    'IS_HIDDEN' => 'N',
-                    'CREATED_AT' => $createdAt,
-                ];
-                if (count($rows) === self::RECIPIENT_CHUNK) {
-                    self::addRecipients($rows);
-                    $rows = [];
-                }
-            }
-            if ($rows !== []) {
-                self::addRecipients($rows);
-            }
-            $updated = MessageTable::update($messageId, ['RECIPIENTS_TOTAL' => count($userIds)]);
-            if (!$updated->isSuccess()) {
-                throw new \RuntimeException(implode('; ', $updated->getErrorMessages()));
-            }
-            $connection->commitTransaction();
-        } catch (SqlQueryException $exception) {
-            $connection->rollbackTransaction();
-            if ($dedupKey !== null && self::duplicate($exception->getMessage())) {
-                return self::existingDuplicate($dedupKey);
-            }
-            throw $exception;
-        } catch (\Throwable $exception) {
-            $connection->rollbackTransaction();
-            throw $exception;
+            return self::sendQueued($draft, $prepared, $dedupKey, count($userIds), Json::encode($userIds));
         }
 
-        self::forgetAfterSend($draft->audience, $userIds);
+        return self::sendQueued($draft, $prepared, $dedupKey, self::groupExpected($draft), null);
+    }
 
-        return new SendResult($messageId, count($userIds), false);
+    public static function cancel(int $messageId): bool
+    {
+        self::requireStorage();
+
+        return Dispatcher::cancel($messageId);
+    }
+
+    public static function retry(int $messageId): bool
+    {
+        self::requireStorage();
+
+        return Dispatcher::retry($messageId);
     }
 
     public static function page(int $userId, int $cursor = 0, int $limit = 20, bool $unreadOnly = false): Page
@@ -317,7 +290,7 @@ final class NotificationService
     }
 
     /**
-     * @param array{type?: string, audience?: string, sourceType?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, createdBy?: int, search?: string} $filter
+     * @param array{type?: string, audience?: string, sourceType?: string, status?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, createdBy?: int, search?: string} $filter
      * @return array{items: list<array<string, mixed>>, total: int}
      */
     public static function messages(array $filter, int $offset, int $limit, string $order = 'CREATED_AT', string $direction = 'DESC'): array
@@ -349,6 +322,11 @@ final class NotificationService
                 'SOURCE_TYPE',
                 'SOURCE_ID',
                 'RECIPIENTS_TOTAL',
+                'RECIPIENTS_EXPECTED',
+                'STATUS',
+                'SENT_AT',
+                'ATTEMPTS',
+                'ERROR',
             ],
             'order' => [$order => $direction, 'ID' => 'DESC'],
             'limit' => $limit,
@@ -374,6 +352,11 @@ final class NotificationService
                 'sourceType' => $row['SOURCE_TYPE'] !== null && $row['SOURCE_TYPE'] !== '' ? (string) $row['SOURCE_TYPE'] : null,
                 'sourceId' => $row['SOURCE_ID'] !== null && $row['SOURCE_ID'] !== '' ? (string) $row['SOURCE_ID'] : null,
                 'recipients' => (int) ($row['RECIPIENTS_TOTAL'] ?? 0),
+                'status' => (string) ($row['STATUS'] ?? MessageTable::STATUS_SENT),
+                'expected' => (int) ($row['RECIPIENTS_EXPECTED'] ?? 0),
+                'sentAt' => $row['SENT_AT'] instanceof DateTime ? $row['SENT_AT'] : null,
+                'attempts' => (int) ($row['ATTEMPTS'] ?? 0),
+                'error' => $row['ERROR'] !== null && $row['ERROR'] !== '' ? (string) $row['ERROR'] : null,
             ];
         }
 
@@ -413,6 +396,13 @@ final class NotificationService
             'dedupKey' => $row['DEDUP_KEY'] !== null && $row['DEDUP_KEY'] !== '' ? (string) $row['DEDUP_KEY'] : null,
             'createdAt' => $row['CREATED_AT'],
             'expiresAt' => $row['EXPIRES_AT'] instanceof DateTime ? $row['EXPIRES_AT'] : null,
+            'status' => (string) ($row['STATUS'] ?? MessageTable::STATUS_SENT),
+            'expected' => (int) ($row['RECIPIENTS_EXPECTED'] ?? 0),
+            'sentAt' => $row['SENT_AT'] instanceof DateTime ? $row['SENT_AT'] : null,
+            'attempts' => (int) ($row['ATTEMPTS'] ?? 0),
+            'error' => $row['ERROR'] !== null && $row['ERROR'] !== '' ? (string) $row['ERROR'] : null,
+            'cursor' => (int) ($row['DISPATCH_CURSOR'] ?? 0),
+            'audienceUsers' => self::audienceUsers($row['AUDIENCE_USERS'] ?? null),
         ];
     }
 
@@ -621,6 +611,15 @@ final class NotificationService
 
     private static function deleteRows(int $messageId): void
     {
+        $row = MessageTable::getList([
+            'filter' => ['=ID' => $messageId],
+            'select' => ['STATUS'],
+            'limit' => 1,
+        ])->fetch();
+        $status = is_array($row) ? (string) ($row['STATUS'] ?? '') : '';
+        if ($status === MessageTable::STATUS_QUEUED || $status === MessageTable::STATUS_SENDING) {
+            Dispatcher::cancel($messageId);
+        }
         $connection = Application::getConnection();
         $helper = $connection->getSqlHelper();
         $table = $helper->quote(RecipientTable::getTableName());
@@ -632,6 +631,228 @@ final class NotificationService
             );
         } while ($connection->getAffectedRowsCount() > 0);
         MessageTable::delete($messageId);
+    }
+
+    /**
+     * @param array{type: TypeInterface, payload: array<string, mixed>, body: string, title: string} $prepared
+     * @param list<int> $userIds
+     */
+    private static function sendNow(Draft $draft, array $prepared, ?string $dedupKey, array $userIds): SendResult
+    {
+        $createdAt = new DateTime();
+        $count = count($userIds);
+        $stored = self::transaction(function () use ($draft, $prepared, $dedupKey, $userIds, $createdAt, $count) {
+            $messageId = self::insertMessage(self::messageFields($draft, $prepared, $dedupKey, $createdAt, [
+                'STATUS' => MessageTable::STATUS_SENT,
+                'SENT_AT' => $createdAt,
+                'RECIPIENTS_TOTAL' => 0,
+                'RECIPIENTS_EXPECTED' => $count,
+                'AUDIENCE_USERS' => Json::encode($userIds),
+                'DISPATCH_CURSOR' => 0,
+            ]), $dedupKey);
+            $rows = [];
+            foreach ($userIds as $userId) {
+                $rows[] = [
+                    'MESSAGE_ID' => $messageId,
+                    'USER_ID' => $userId,
+                    'IS_READ' => 'N',
+                    'IS_HIDDEN' => 'N',
+                    'CREATED_AT' => $createdAt,
+                ];
+                if (count($rows) === self::RECIPIENT_CHUNK) {
+                    self::addRecipients($rows);
+                    $rows = [];
+                }
+            }
+            if ($rows !== []) {
+                self::addRecipients($rows);
+            }
+            $updated = MessageTable::update($messageId, ['RECIPIENTS_TOTAL' => $count]);
+            if (!$updated->isSuccess()) {
+                throw new \RuntimeException(implode('; ', $updated->getErrorMessages()));
+            }
+
+            return $messageId;
+        }, $dedupKey);
+        if ($stored instanceof SendResult) {
+            return $stored;
+        }
+        self::forgetAfterSend($draft->audience, $userIds);
+
+        return new SendResult($stored, $count, false, false, $count);
+    }
+
+    /**
+     * @param array{type: TypeInterface, payload: array<string, mixed>, body: string, title: string} $prepared
+     */
+    private static function sendQueued(Draft $draft, array $prepared, ?string $dedupKey, int $expected, ?string $audienceUsers): SendResult
+    {
+        $createdAt = new DateTime();
+        $stored = self::transaction(function () use ($draft, $prepared, $dedupKey, $expected, $audienceUsers, $createdAt) {
+            return self::insertMessage(self::messageFields($draft, $prepared, $dedupKey, $createdAt, [
+                'STATUS' => MessageTable::STATUS_QUEUED,
+                'RECIPIENTS_TOTAL' => 0,
+                'RECIPIENTS_EXPECTED' => $expected,
+                'AUDIENCE_USERS' => $audienceUsers,
+                'DISPATCH_CURSOR' => 0,
+            ]), $dedupKey);
+        }, $dedupKey);
+        if ($stored instanceof SendResult) {
+            return $stored;
+        }
+
+        return new SendResult($stored, 0, false, true, $expected);
+    }
+
+    /**
+     * @param array{type: TypeInterface, payload: array<string, mixed>, body: string, title: string} $prepared
+     * @param array<string, mixed> $extra
+     * @return array<string, mixed>
+     */
+    private static function messageFields(Draft $draft, array $prepared, ?string $dedupKey, DateTime $createdAt, array $extra): array
+    {
+        return array_merge([
+            'TYPE' => $prepared['type']->code(),
+            'TITLE' => $prepared['title'],
+            'BODY' => $prepared['body'],
+            'PAYLOAD' => $prepared['payload'],
+            'AUTHOR_ID' => $draft->authorId,
+            'CREATED_BY' => $draft->createdBy,
+            'AUDIENCE' => $draft->audience->code(),
+            'SOURCE_TYPE' => $draft->sourceType,
+            'SOURCE_ID' => $draft->sourceId,
+            'DEDUP_KEY' => $dedupKey,
+            'CREATED_AT' => $createdAt,
+            'EXPIRES_AT' => $draft->expiresAt,
+            'NOTIFY_AUTHOR' => $draft->notifyAuthor,
+        ], $extra);
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function insertMessage(array $fields, ?string $dedupKey): int
+    {
+        $result = MessageTable::add($fields);
+        if (!$result->isSuccess()) {
+            $errors = implode('; ', $result->getErrorMessages());
+            if ($dedupKey !== null && self::duplicate($errors)) {
+                throw new SqlQueryException($errors);
+            }
+            throw new \RuntimeException($errors);
+        }
+
+        return (int) $result->getId();
+    }
+
+    /**
+     * @return int|SendResult
+     */
+    private static function transaction(callable $write, ?string $dedupKey): int|SendResult
+    {
+        $connection = Application::getConnection();
+        $connection->startTransaction();
+        try {
+            $value = $write();
+            $connection->commitTransaction();
+
+            return $value;
+        } catch (SqlQueryException $exception) {
+            $connection->rollbackTransaction();
+            if ($dedupKey !== null && self::duplicate($exception->getMessage())) {
+                return self::existingDuplicate($dedupKey);
+            }
+            throw $exception;
+        } catch (\Throwable $exception) {
+            $connection->rollbackTransaction();
+            throw $exception;
+        }
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function audienceUserIds(Draft $draft): array
+    {
+        $ids = self::explicitUsers($draft->audience->userIds());
+        if (!$draft->notifyAuthor && $draft->authorId !== null && $draft->authorId > 0) {
+            $ids = array_values(array_filter($ids, static fn (int $id): bool => $id !== $draft->authorId));
+        }
+        $ids = array_values(array_unique($ids));
+        sort($ids);
+        if ($ids === []) {
+            throw new NotifyException('empty');
+        }
+        if (count($ids) > self::MAX_RECIPIENTS) {
+            throw new NotifyException('too_many');
+        }
+
+        return $ids;
+    }
+
+    private static function groupExpected(Draft $draft): int
+    {
+        $groups = $draft->audience->groups();
+        if ($groups === []) {
+            throw new NotifyException('audience');
+        }
+        $filter = array_merge(Employees::baseFilter(), [
+            '@GROUPS.GROUP.STRING_ID' => $groups,
+        ]);
+        $row = UserTable::query()
+            ->setFilter($filter)
+            ->registerRuntimeField(new ExpressionField('CNT', 'COUNT(DISTINCT %s)', 'ID'))
+            ->setSelect(['CNT'])
+            ->disableDataDoubling()
+            ->exec()
+            ->fetch();
+        $count = (int) ($row['CNT'] ?? 0);
+        if (!$draft->notifyAuthor && $draft->authorId !== null && $draft->authorId > 0) {
+            $author = UserTable::getList([
+                'filter' => array_merge($filter, ['=ID' => $draft->authorId]),
+                'select' => ['ID'],
+                'limit' => 1,
+                'data_doubling' => false,
+            ])->fetch();
+            if (is_array($author)) {
+                $count--;
+            }
+        }
+        if ($count < 1) {
+            throw new NotifyException('empty');
+        }
+        if ($count > self::MAX_RECIPIENTS) {
+            throw new NotifyException('too_many');
+        }
+
+        return $count;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function audienceUsers(mixed $raw): array
+    {
+        if (!is_string($raw) || $raw === '') {
+            return [];
+        }
+        try {
+            $decoded = Json::decode($raw);
+        } catch (\Throwable) {
+            return [];
+        }
+        if (!is_array($decoded)) {
+            return [];
+        }
+        $ids = [];
+        foreach ($decoded as $id) {
+            $id = (int) $id;
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids;
     }
 
     /**
@@ -718,35 +939,52 @@ final class NotificationService
         $ids = [];
         $lastId = 0;
         while (true) {
-            $filter = array_merge(Employees::baseFilter(), [
-                '@GROUPS.GROUP.STRING_ID' => $groups,
-            ]);
-            if ($lastId > 0) {
-                $filter['>ID'] = $lastId;
-            }
-            $rows = UserTable::getList([
-                'filter' => $filter,
-                'select' => ['ID'],
-                'order' => ['ID' => 'ASC'],
-                'limit' => self::USER_CHUNK,
-                'data_doubling' => false,
-            ])->fetchAll();
-            if ($rows === []) {
+            $chunk = self::groupUsersAfter($groups, $lastId, self::USER_CHUNK);
+            if ($chunk === []) {
                 break;
             }
-            foreach ($rows as $row) {
-                $id = (int) ($row['ID'] ?? 0);
-                if ($id < 1) {
-                    continue;
-                }
+            foreach ($chunk as $id) {
                 $ids[] = $id;
                 $lastId = $id;
                 if (count($ids) > self::MAX_RECIPIENTS) {
                     throw new NotifyException('too_many');
                 }
             }
-            if (count($rows) < self::USER_CHUNK) {
+            if (count($chunk) < self::USER_CHUNK) {
                 break;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param list<string> $groups
+     * @return list<int>
+     */
+    public static function groupUsersAfter(array $groups, int $afterId, int $limit): array
+    {
+        if ($groups === [] || $limit < 1) {
+            return [];
+        }
+        $filter = array_merge(Employees::baseFilter(), [
+            '@GROUPS.GROUP.STRING_ID' => $groups,
+        ]);
+        if ($afterId > 0) {
+            $filter['>ID'] = $afterId;
+        }
+        $rows = UserTable::getList([
+            'filter' => $filter,
+            'select' => ['ID'],
+            'order' => ['ID' => 'ASC'],
+            'limit' => $limit,
+            'data_doubling' => false,
+        ])->fetchAll();
+        $ids = [];
+        foreach ($rows as $row) {
+            $id = (int) ($row['ID'] ?? 0);
+            if ($id > 0) {
+                $ids[] = $id;
             }
         }
 
@@ -767,7 +1005,7 @@ final class NotificationService
     /**
      * @param list<int> $ids
      */
-    private static function forgetAfterSend(Audience $audience, array $ids): void
+    public static function forgetAfterSend(Audience $audience, array $ids): void
     {
         if ($audience->code() !== Audience::USERS || count($ids) > 200) {
             UnreadCounter::forgetAll();
@@ -805,12 +1043,16 @@ final class NotificationService
     }
 
     /**
-     * @param array{type?: string, audience?: string, sourceType?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, createdBy?: int, search?: string} $filter
+     * @param array{type?: string, audience?: string, sourceType?: string, status?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, createdBy?: int, search?: string} $filter
      * @return array<int|string, mixed>
      */
     private static function adminFilter(array $filter): array
     {
         $where = [];
+        $status = (string) ($filter['status'] ?? '');
+        if ($status !== '' && in_array($status, MessageTable::STATUSES, true)) {
+            $where['=STATUS'] = $status;
+        }
         if (($filter['type'] ?? '') !== '') {
             $where['=TYPE'] = (string) $filter['type'];
         }

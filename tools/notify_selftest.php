@@ -34,6 +34,9 @@ require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 use Belveb\Notify\Access;
 use Belveb\Notify\Audience;
 use Belveb\Notify\CleanupAgent;
+use Belveb\Notify\DispatchAgent;
+use Belveb\Notify\Dispatcher;
+use Belveb\Notify\DispatchSettings;
 use Belveb\Notify\Draft;
 use Belveb\Notify\Html;
 use Belveb\Notify\MessageTable;
@@ -138,6 +141,23 @@ $check('retention 30', Retention::days('30') === 30);
 $check('retention 0', Retention::days('0') === 180);
 $check('retention abc', Retention::days('abc') === 180);
 $check('retention 99999', Retention::days('99999') === 180);
+$check('sync empty', DispatchSettings::syncLimit('') === 50);
+$check('sync ok', DispatchSettings::syncLimit('10') === 10);
+$check('sync zero', DispatchSettings::syncLimit('0') === 0);
+$check('sync range', DispatchSettings::syncLimit('999') === 50);
+$check('sync abc', DispatchSettings::syncLimit('abc') === 50);
+$check('batch empty', DispatchSettings::batch('') === 500);
+$check('batch ok', DispatchSettings::batch('100') === 100);
+$check('batch zero', DispatchSettings::batch('0') === 500);
+$check('batch abc', DispatchSettings::batch('abc') === 500);
+$check('seconds empty', DispatchSettings::seconds('') === 20);
+$check('seconds ok', DispatchSettings::seconds('10') === 10);
+$check('seconds range', DispatchSettings::seconds('99') === 20);
+$check('seconds abc', DispatchSettings::seconds('abc') === 20);
+$check('attempts empty', DispatchSettings::attempts('') === 3);
+$check('attempts ok', DispatchSettings::attempts('2') === 2);
+$check('attempts zero', DispatchSettings::attempts('0') === 3);
+$check('attempts abc', DispatchSettings::attempts('abc') === 3);
 
 $check('audience employees', Audience::fromCode('employees')->groups() === ['employer']);
 $check('audience bosses', Audience::fromCode('bosses')->groups() === ['boss']);
@@ -197,7 +217,18 @@ try {
         authorId: $first,
         dedupKey: $key,
     ));
-    $check('send once', $sent->messageId > 0 && $sent->recipients === 2 && $sent->duplicate === false);
+    $sentRow = NotificationService::message($sent->messageId);
+    $check(
+        'send once',
+        $sent->messageId > 0
+        && $sent->recipients === 2
+        && $sent->duplicate === false
+        && $sent->queued === false
+        && is_array($sentRow)
+        && $sentRow['status'] === MessageTable::STATUS_SENT
+        && $sentRow['sentAt'] instanceof DateTime
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $sent->messageId]) === 2
+    );
     $dup = NotificationService::send(new Draft(
         type: 'urgent',
         audience: Audience::users([$first, $second, $third]),
@@ -234,7 +265,13 @@ try {
     while ($staffList->fetch()) {
         $staffCount++;
     }
-    $check('employees_bosses unique', $group->recipients === $staffCount && $group->recipients > 0);
+    $check(
+        'employees_bosses queued',
+        $group->queued === true
+        && $group->recipients === 0
+        && $group->expected === $staffCount
+        && $staffCount > 0
+    );
 
     $page = NotificationService::page($second, 0, 2);
     $check('page size', count($page->items) <= 2);
@@ -396,19 +433,312 @@ try {
     }
     $check('access employee', $regularId !== null && Access::canManage($regularId) === false);
 
+    $guard = 0;
+    $groupStatus = '';
+    do {
+        $groupStatus = Dispatcher::process($group->messageId, 0, 30);
+        $guard++;
+    } while ($groupStatus === MessageTable::STATUS_SENDING && $guard < 20);
+    $check(
+        'employees_bosses dispatched',
+        $groupStatus === MessageTable::STATUS_SENT
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $group->messageId]) === $group->expected
+    );
+
+    $queued = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first, $second, $third]),
+        body: '<p>queue</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    $queuedRow = NotificationService::message($queued->messageId);
+    $visible = array_map(
+        static fn (array $item): int => (int) $item['id'],
+        NotificationService::page($second, 0, 20)->items
+    );
+    $check(
+        'queue hides',
+        $queued->queued === true
+        && $queued->recipients === 0
+        && $queued->expected === 3
+        && is_array($queuedRow)
+        && $queuedRow['status'] === MessageTable::STATUS_QUEUED
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $queued->messageId]) === 0
+        && !in_array($queued->messageId, $visible, true)
+    );
+    $order = [$first, $second, $third];
+    sort($order);
+    $step = Dispatcher::process($queued->messageId, 1, null, 1);
+    $queuedRow = NotificationService::message($queued->messageId);
+    $check(
+        'resume first',
+        $step === MessageTable::STATUS_SENDING
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $queued->messageId]) === 1
+        && is_array($queuedRow)
+        && (int) $queuedRow['cursor'] === $order[0]
+    );
+    $step = Dispatcher::process($queued->messageId, 1, null, 1);
+    $check(
+        'resume second',
+        $step === MessageTable::STATUS_SENDING
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $queued->messageId]) === 2
+    );
+    $step = Dispatcher::process($queued->messageId, 0, null, 1);
+    $queuedRow = NotificationService::message($queued->messageId);
+    $check(
+        'resume done',
+        $step === MessageTable::STATUS_SENT
+        && is_array($queuedRow)
+        && (int) $queuedRow['recipients'] === 3
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $queued->messageId]) === 3
+    );
+    $helper = $connection->getSqlHelper();
+    $messages = $helper->quote(MessageTable::getTableName());
+    $connection->queryExecute(
+        'UPDATE ' . $messages
+        . ' SET ' . $helper->quote('DISPATCH_CURSOR') . ' = 0'
+        . ', ' . $helper->quote('STATUS') . " = '" . MessageTable::STATUS_SENDING . "'"
+        . ' WHERE ' . $helper->quote('ID') . ' = ' . $queued->messageId
+    );
+    Dispatcher::process($queued->messageId, 0, 10);
+    $queuedRow = NotificationService::message($queued->messageId);
+    $check(
+        'resume no dupes',
+        is_array($queuedRow)
+        && (int) $queuedRow['recipients'] === 3
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $queued->messageId]) === 3
+    );
+
+    $future = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first]),
+        body: '<p>future</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    $past = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$second]),
+        body: '<p>past</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    $connection->queryExecute(
+        'UPDATE ' . $messages
+        . ' SET ' . $helper->quote('STATUS') . " = '" . MessageTable::STATUS_SENDING . "'"
+        . ', ' . $helper->quote('LOCK_TOKEN') . " = 'futuretoken000000000000000000'"
+        . ', ' . $helper->quote('LOCKED_UNTIL') . ' = DATE_ADD(NOW(), INTERVAL 1 HOUR)'
+        . ' WHERE ' . $helper->quote('ID') . ' = ' . $future->messageId
+    );
+    $connection->queryExecute(
+        'UPDATE ' . $messages
+        . ' SET ' . $helper->quote('STATUS') . " = '" . MessageTable::STATUS_SENDING . "'"
+        . ', ' . $helper->quote('LOCK_TOKEN') . " = 'pasttoken00000000000000000000'"
+        . ', ' . $helper->quote('LOCKED_UNTIL') . ' = DATE_SUB(NOW(), INTERVAL 1 MINUTE)'
+        . ' WHERE ' . $helper->quote('ID') . ' = ' . $past->messageId
+    );
+    Dispatcher::runQueue();
+    $futureRow = NotificationService::message($future->messageId);
+    $pastRow = NotificationService::message($past->messageId);
+    $check(
+        'lease future stays',
+        is_array($futureRow)
+        && $futureRow['status'] === MessageTable::STATUS_SENDING
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $future->messageId]) === 0
+    );
+    $check(
+        'lease past taken',
+        is_array($pastRow)
+        && $pastRow['status'] === MessageTable::STATUS_SENT
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $past->messageId]) === 1
+    );
+
+    $cancelQueued = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first, $second, $third]),
+        body: '<p>cancel-q</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    $check('cancel queued', NotificationService::cancel($cancelQueued->messageId) === true);
+    $cancelRow = NotificationService::message($cancelQueued->messageId);
+    $check(
+        'cancel queued empty',
+        is_array($cancelRow)
+        && $cancelRow['status'] === MessageTable::STATUS_CANCELLED
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $cancelQueued->messageId]) === 0
+    );
+    $check('cancel sent', NotificationService::cancel($sent->messageId) === false);
+    $check('cancel twice', NotificationService::cancel($cancelQueued->messageId) === false);
+
+    $live = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first, $second, $third]),
+        body: '<p>live</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    $receiver = $order[0];
+    $unreadBeforeLive = NotificationService::unreadCount($receiver);
+    Dispatcher::process($live->messageId, 1, null, 1);
+    $liveRow = NotificationService::message($live->messageId);
+    $liveCursor = is_array($liveRow) ? (int) $liveRow['cursor'] : 0;
+    $check('cancel sending', NotificationService::cancel($live->messageId) === true);
+    $liveRow = NotificationService::message($live->messageId);
+    $liveVisible = array_map(
+        static fn (array $item): int => (int) $item['id'],
+        NotificationService::page($receiver, 0, 20)->items
+    );
+    $check(
+        'cancel keeps delivered',
+        is_array($liveRow)
+        && $liveRow['status'] === MessageTable::STATUS_CANCELLED
+        && (int) $liveRow['recipients'] === 1
+        && (int) $liveRow['cursor'] === $liveCursor
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $live->messageId]) === 1
+        && in_array($live->messageId, $liveVisible, true)
+        && NotificationService::unreadCount($receiver) === $unreadBeforeLive + 1
+    );
+    Dispatcher::process($live->messageId);
+    $check(
+        'cancel blocks agent',
+        (int) RecipientTable::getCount(['=MESSAGE_ID' => $live->messageId]) === 1
+    );
+    NotificationService::markRead($receiver, [$live->messageId]);
+    $check('retry cancelled', NotificationService::retry($live->messageId) === true);
+    $liveRow = NotificationService::message($live->messageId);
+    $check(
+        'retry queued',
+        is_array($liveRow) && $liveRow['status'] === MessageTable::STATUS_QUEUED && (int) $liveRow['attempts'] === 0
+    );
+    $guard = 0;
+    $liveStatus = '';
+    do {
+        $liveStatus = Dispatcher::process($live->messageId, 0, 10, 1);
+        $guard++;
+    } while ($liveStatus === MessageTable::STATUS_SENDING && $guard < 10);
+    $keptRead = RecipientTable::getList([
+        'filter' => ['=MESSAGE_ID' => $live->messageId, '=USER_ID' => $receiver],
+        'select' => ['IS_READ'],
+    ])->fetchAll();
+    $readFlag = $keptRead[0]['IS_READ'] ?? 'N';
+    $check(
+        'retry no dupes',
+        $liveStatus === MessageTable::STATUS_SENT
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $live->messageId]) === 3
+        && count($keptRead) === 1
+        && ($readFlag === 'Y' || $readFlag === true || $readFlag === 1 || $readFlag === '1')
+    );
+
+    $race = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first, $second, $third]),
+        body: '<p>race</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    Dispatcher::$afterInsert = static function (int $messageId) use ($connection, $helper, $messages): void {
+        $connection->queryExecute(
+            'UPDATE ' . $messages
+            . ' SET ' . $helper->quote('STATUS') . " = '" . MessageTable::STATUS_CANCELLED . "'"
+            . ', ' . $helper->quote('LOCK_TOKEN') . ' = NULL'
+            . ', ' . $helper->quote('LOCKED_UNTIL') . ' = NULL'
+            . ' WHERE ' . $helper->quote('ID') . ' = ' . $messageId
+        );
+    };
+    try {
+        Dispatcher::process($race->messageId, 1, null, 1);
+    } finally {
+        Dispatcher::$afterInsert = null;
+    }
+    $raceRow = NotificationService::message($race->messageId);
+    $check(
+        'race keeps batch',
+        is_array($raceRow)
+        && $raceRow['status'] === MessageTable::STATUS_CANCELLED
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $race->messageId]) === 1
+    );
+    Dispatcher::process($race->messageId, 0, 5, 1);
+    $check('race stops', (int) RecipientTable::getCount(['=MESSAGE_ID' => $race->messageId]) === 1);
+
+    $broken = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first]),
+        body: '<p>broken</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    $connection->queryExecute(
+        'UPDATE ' . $messages
+        . ' SET ' . $helper->quote('AUDIENCE_USERS') . " = 'not json'"
+        . ' WHERE ' . $helper->quote('ID') . ' = ' . $broken->messageId
+    );
+    $tries = DispatchSettings::attempts();
+    for ($i = 0; $i < $tries; $i++) {
+        Dispatcher::process($broken->messageId);
+    }
+    $brokenRow = NotificationService::message($broken->messageId);
+    $check(
+        'dispatch failed',
+        is_array($brokenRow)
+        && $brokenRow['status'] === MessageTable::STATUS_FAILED
+        && (string) $brokenRow['error'] !== ''
+    );
+    $check('retry failed', NotificationService::retry($broken->messageId) === true);
+    $brokenRow = NotificationService::message($broken->messageId);
+    $check(
+        'retry resets',
+        is_array($brokenRow)
+        && $brokenRow['status'] === MessageTable::STATUS_QUEUED
+        && (int) $brokenRow['attempts'] === 0
+    );
+    $check('retry sent', NotificationService::retry($sent->messageId) === false);
+    NotificationService::delete($broken->messageId);
+
+    $dropping = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first, $second]),
+        body: '<p>drop</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
+    Dispatcher::process($dropping->messageId, 1, null, 1);
+    NotificationService::delete($dropping->messageId);
+    Dispatcher::process($dropping->messageId);
+    $check(
+        'delete sending',
+        NotificationService::message($dropping->messageId) === null
+        && (int) RecipientTable::getCount(['=MESSAGE_ID' => $dropping->messageId]) === 0
+    );
+
+    $check('dispatch agent', DispatchAgent::run() === '\\Belveb\\Notify\\DispatchAgent::run();');
+
     $old = NotificationService::send(new Draft(
         type: 'urgent',
         audience: Audience::users([$third]),
         body: '<p>old</p>',
         notifyAuthor: true,
     ));
+    $busy = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$third]),
+        body: '<p>busy</p>',
+        notifyAuthor: true,
+        dispatch: Draft::DISPATCH_QUEUE,
+    ));
     $oldAt = new DateTime();
     $oldAt->add('-400 days');
+    MessageTable::update($busy->messageId, [
+        'STATUS' => MessageTable::STATUS_SENDING,
+        'CREATED_AT' => $oldAt,
+    ]);
     MessageTable::update($old->messageId, ['CREATED_AT' => $oldAt]);
     $agent = CleanupAgent::run();
     $gone = NotificationService::message($old->messageId);
     $check('agent string', $agent === '\\Belveb\\Notify\\CleanupAgent::run();');
     $check('agent deletes old', $gone === null);
+    $check('agent keeps sending', NotificationService::message($busy->messageId) !== null);
     $fresh = NotificationService::message($sent->messageId);
     $check('agent keeps fresh', is_array($fresh));
 

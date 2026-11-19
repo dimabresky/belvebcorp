@@ -5,6 +5,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_ad
 use Belveb\Notify\Access;
 use Belveb\Notify\AdminLog;
 use Belveb\Notify\AdminView;
+use Belveb\Notify\MessageTable;
 use Belveb\Notify\NotificationService;
 use Belveb\Notify\NotifyException;
 use Belveb\Notify\Type\TypeRegistry;
@@ -24,19 +25,36 @@ $stats = ['total' => 0, 'read' => 0, 'hidden' => 0];
 if ($ready && $id > 0) {
     try {
         $message = NotificationService::message($id);
-    } catch (NotifyException) {
+    } catch (NotifyException $exception) {
+        if ($exception->error === 'storage') {
+            $ready = false;
+        }
         $message = null;
     }
 }
 
-if ($message !== null && ($_POST['action'] ?? '') === 'delete') {
+$postAction = (string) ($_POST['action'] ?? '');
+if ($message !== null && in_array($postAction, ['delete', 'cancel', 'retry'], true)) {
     if (!check_bitrix_sessid() || !Access::canManage()) {
         $APPLICATION->AuthForm((string) Loc::getMessage('ACCESS_DENIED'));
     }
     $stats = NotificationService::stats([$id])[$id] ?? $stats;
-    NotificationService::delete($id);
-    AdminLog::deleted($message, $stats);
-    LocalRedirect('belveb_notify_list.php?lang=' . LANGUAGE_ID . '&gone=Y');
+    if ($postAction === 'delete') {
+        NotificationService::delete($id);
+        AdminLog::deleted($message, $stats);
+        LocalRedirect('belveb_notify_list.php?lang=' . LANGUAGE_ID . '&gone=Y');
+    }
+    $ok = $postAction === 'cancel'
+        ? NotificationService::cancel($id)
+        : NotificationService::retry($id);
+    if ($ok && $postAction === 'cancel') {
+        AdminLog::cancelled($message, (int) $stats['total']);
+    }
+    if ($ok && $postAction === 'retry') {
+        AdminLog::retried($message);
+    }
+    $note = $ok ? ($postAction === 'cancel' ? 'cancelled' : 'retried') : 'denied';
+    LocalRedirect('belveb_notify_view.php?lang=' . LANGUAGE_ID . '&ID=' . $id . '&note=' . $note);
 }
 
 if ($message !== null) {
@@ -151,16 +169,38 @@ if (($_GET['duplicate'] ?? '') === 'Y') {
         'TYPE' => 'OK',
         'MESSAGE' => Loc::getMessage('BELVEB_NOTIFY_ADM_DUPLICATE'),
     ]);
+} elseif (isset($_GET['queued'])) {
+    CAdminMessage::ShowMessage([
+        'TYPE' => 'OK',
+        'MESSAGE' => Loc::getMessage('BELVEB_NOTIFY_ADM_QUEUED', ['#M#' => (string) (int) $_GET['queued']]),
+    ]);
 } elseif (isset($_GET['sent'])) {
     CAdminMessage::ShowMessage([
         'TYPE' => 'OK',
         'MESSAGE' => Loc::getMessage('BELVEB_NOTIFY_ADM_SENT', ['#N#' => (string) (int) $_GET['sent']]),
     ]);
 }
+$note = (string) ($_GET['note'] ?? '');
+if ($note === 'cancelled' || $note === 'retried' || $note === 'denied') {
+    $noteKey = [
+        'cancelled' => 'BELVEB_NOTIFY_ADM_CANCELLED_OK',
+        'retried' => 'BELVEB_NOTIFY_ADM_RETRIED_OK',
+        'denied' => 'BELVEB_NOTIFY_ADM_UNAVAILABLE',
+    ][$note];
+    CAdminMessage::ShowMessage([
+        'TYPE' => $note === 'denied' ? 'ERROR' : 'OK',
+        'MESSAGE' => Loc::getMessage($noteKey),
+    ]);
+}
 
-$confirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_DELETE_CONFIRM', [
-    '#N#' => (string) (int) $stats['total'],
-]));
+$itemStatus = (string) ($message['status'] ?? MessageTable::STATUS_SENT);
+$activeSend = in_array($itemStatus, [MessageTable::STATUS_QUEUED, MessageTable::STATUS_SENDING], true);
+$confirm = CUtil::JSEscape((string) Loc::getMessage(
+    $activeSend ? 'BELVEB_NOTIFY_ADM_DELETE_ACTIVE_CONFIRM' : 'BELVEB_NOTIFY_ADM_DELETE_CONFIRM',
+    ['#N#' => (string) (int) $stats['total']]
+));
+$cancelConfirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_CANCEL_CONFIRM'));
+$retryConfirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_RETRY_CONFIRM'));
 $menu = [
     [
         'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_TO_LIST'),
@@ -168,7 +208,25 @@ $menu = [
         'ICON' => 'btn_list',
     ],
 ];
-if ($message['type'] === 'urgent') {
+if ($itemStatus === MessageTable::STATUS_FAILED) {
+    $menu[] = [
+        'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_RETRY'),
+        'LINK' => "javascript:document.getElementById('belveb-notify-retry').submit();",
+    ];
+}
+if ($itemStatus === MessageTable::STATUS_CANCELLED) {
+    $menu[] = [
+        'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_RETRY'),
+        'LINK' => "javascript:if(confirm('{$retryConfirm}')){document.getElementById('belveb-notify-retry').submit();}",
+    ];
+}
+if (in_array($itemStatus, [MessageTable::STATUS_QUEUED, MessageTable::STATUS_SENDING, MessageTable::STATUS_FAILED], true)) {
+    $menu[] = [
+        'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_CANCEL'),
+        'LINK' => "javascript:if(confirm('{$cancelConfirm}')){document.getElementById('belveb-notify-cancel').submit();}",
+    ];
+}
+if ($message['type'] === 'urgent' && in_array($itemStatus, [MessageTable::STATUS_SENT, MessageTable::STATUS_CANCELLED], true)) {
     $menu[] = [
         'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_COPY'),
         'LINK' => 'belveb_notify_edit.php?lang=' . LANGUAGE_ID . '&COPY_ID=' . $id,
@@ -217,6 +275,40 @@ $field(Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_CREATED_BY'), $authorHtml($messa
 $field(Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_SOURCE'), htmlspecialcharsbx(AdminView::sourceName($message['sourceType'], $message['sourceId'])));
 $field(Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_CREATED'), htmlspecialcharsbx(AdminView::formatDateTime($message['createdAt'])));
 $field(Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_EXPIRES'), htmlspecialcharsbx(AdminView::formatDateTime($message['expiresAt'])));
+$field(Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_STATUS'), htmlspecialcharsbx(AdminView::statusName($itemStatus)));
+$field(Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_SENT'), htmlspecialcharsbx(AdminView::formatDateTime($message['sentAt'] ?? null)));
+$field(Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_ATTEMPTS'), (string) (int) ($message['attempts'] ?? 0));
+if ($itemStatus === MessageTable::STATUS_FAILED) {
+    $field(
+        Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_ERROR'),
+        htmlspecialcharsbx((string) ($message['error'] ?? ''))
+    );
+}
+$open = in_array($itemStatus, [
+    MessageTable::STATUS_QUEUED,
+    MessageTable::STATUS_SENDING,
+    MessageTable::STATUS_FAILED,
+    MessageTable::STATUS_CANCELLED,
+], true);
+if ($open) {
+    $expected = (int) ($message['expected'] ?? 0);
+    $inserted = (int) ($message['recipients'] ?? 0);
+    $progress = $expected > 0 ? (int) round(min(100, $inserted * 100 / $expected)) : 0;
+    $progressText = (string) Loc::getMessage('BELVEB_NOTIFY_ADM_PROGRESS', [
+        '#N#' => (string) $inserted,
+        '#M#' => (string) $expected,
+        '#P#' => (string) $progress,
+    ]);
+    if ($itemStatus === MessageTable::STATUS_CANCELLED) {
+        $progressText .= ', ' . (string) Loc::getMessage('BELVEB_NOTIFY_ADM_PROGRESS_CANCELLED');
+    }
+    echo '<tr><td class="adm-detail-content-cell-l">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_PROGRESS'))
+        . '</td><td class="adm-detail-content-cell-r">' . htmlspecialcharsbx($progressText)
+        . '<div style="width:240px;height:8px;background:#e0e8ea;margin:6px 0;">'
+        . '<div style="width:' . $progress . '%;height:8px;background:#3bc8f5;"></div></div>'
+        . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PROGRESS_HINT'))
+        . '</td></tr>';
+}
 if (($message['sourceType'] ?? '') !== 'admin' && ($message['dedupKey'] ?? '') !== '') {
     echo '<tr><td class="adm-detail-content-cell-l">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_DEDUP'))
         . '</td><td class="adm-detail-content-cell-r"><small>' . htmlspecialcharsbx((string) $message['dedupKey']) . '</small></td></tr>';
@@ -257,8 +349,12 @@ echo '</div>';
 $total = (int) $stats['total'];
 $read = (int) $stats['read'];
 $pct = $total > 0 ? (int) round($read * 100 / $total) : 0;
+$gotLabel = (string) Loc::getMessage('BELVEB_NOTIFY_ADM_STAT_GOT');
+if ($open) {
+    $gotLabel .= ' (' . (string) Loc::getMessage('BELVEB_NOTIFY_ADM_STAT_SO_FAR') . ')';
+}
 echo '<table class="adm-detail-content-table edit-table"><tbody>';
-$field(Loc::getMessage('BELVEB_NOTIFY_ADM_STAT_GOT'), (string) $total);
+$field($gotLabel, (string) $total);
 $field(Loc::getMessage('BELVEB_NOTIFY_ADM_STAT_READ'), $read . ($total > 0 ? ' (' . $pct . ' %)' : ''));
 $field(Loc::getMessage('BELVEB_NOTIFY_ADM_STAT_UNREAD'), (string) ($total - $read));
 $field(Loc::getMessage('BELVEB_NOTIFY_ADM_STAT_HIDDEN'), (string) (int) $stats['hidden']);
@@ -273,11 +369,16 @@ echo '<h3>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_RCP
 $lAdmin->DisplayFilter($filterFields);
 $lAdmin->DisplayList(['SHOW_COUNT_HTML' => true]);
 
-echo '<form method="post" id="belveb-notify-delete" action="'
-    . htmlspecialcharsbx($APPLICATION->GetCurPage() . '?lang=' . LANGUAGE_ID . '&ID=' . $id) . '">';
-echo bitrix_sessid_post();
-echo '<input type="hidden" name="action" value="delete">';
-echo '<input type="hidden" name="ID" value="' . $id . '">';
-echo '</form>';
+$actionForm = static function (string $formId, string $action) use ($APPLICATION, $id): void {
+    echo '<form method="post" id="' . $formId . '" action="'
+        . htmlspecialcharsbx($APPLICATION->GetCurPage() . '?lang=' . LANGUAGE_ID . '&ID=' . $id) . '">';
+    echo bitrix_sessid_post();
+    echo '<input type="hidden" name="action" value="' . htmlspecialcharsbx($action) . '">';
+    echo '<input type="hidden" name="ID" value="' . $id . '">';
+    echo '</form>';
+};
+$actionForm('belveb-notify-delete', 'delete');
+$actionForm('belveb-notify-cancel', 'cancel');
+$actionForm('belveb-notify-retry', 'retry');
 
 require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/epilog_admin.php';

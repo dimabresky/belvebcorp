@@ -41,6 +41,22 @@
 - Один раз на стенде: `php tools/media_counter_type.php`, он переводит свойства в тип «только чтение».
 - Значения пишутся через `CIBlockElement::SetPropertyValuesEx` и только при изменении. Но ядро всё равно двигает дату «Изменён» (`TIMESTAMP_X`) при реальной записи, поэтому альбомы нельзя сортировать или фильтровать по ней: для этого есть свойство `DATE`.
 
+## Агенты
+
+Периодические агенты (`Belveb\Notify\CleanupAgent`, `Belveb\Notify\DispatchAgent`) на хитах не запускаются, пока на сайт никто не заходит. Для dev и прода в `/bitrix/php_interface/dbconn.php` (файл вне репозитория):
+
+```php
+define('BX_CRONTAB_SUPPORT', true);
+```
+
+Crontab пользователя веб-сервера, раз в минуту (путь к `www` — по стенду):
+
+```text
+* * * * * /usr/bin/php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php > /dev/null 2>&1
+```
+
+Без cron очередь рассылки двигается на первом заходе. В админке «Настройки → Инструменты → Агенты» у `\Belveb\Notify\DispatchAgent::run();` дата последнего запуска обновляется раз в минуту.
+
 ## Автоматическое развёртывание на dev
 
 При merge pull request в ветку `dev` код автоматически разворачивается на dev-сервер через GitHub Actions.
