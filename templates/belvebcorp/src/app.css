@@ -1536,6 +1536,10 @@ body.menu-open .site-menu-icon-close {
   color: var(--color-foreground);
 }
 
+.ui-date-range .datepicker-dropdown ~ .datepicker-dropdown {
+  display: none;
+}
+
 .ui-date-range .datepicker-dropdown .datepicker-picker {
   border: 1px solid var(--color-border);
   border-radius: 15px;
