@@ -33,6 +33,7 @@ final class Visibility
                 Query::filter()
                     ->logic('or')
                     ->whereNull('USER.' . $field)
+                    ->where('USER.' . $field, '')
                     ->where('USER.' . $field, '>=', new Date())
             );
         }
