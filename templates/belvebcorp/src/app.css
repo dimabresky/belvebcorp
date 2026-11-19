@@ -75,6 +75,9 @@
   --color-danger: #eb4254;
   --color-notify-title: #2b3266;
   --color-notify-meta: #8a8fb0;
+  --color-notify-selected: #e5f0ff;
+  --color-notify-selected-border: #66b5ff;
+  --color-notify-birthday: #fe8e0f;
 
   /* Rebook modal palette (prototype "Повторное бронирование") */
   --color-bk-accent: #5567ee;

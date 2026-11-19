@@ -17,8 +17,8 @@ define('BELVEB_PAGER_UI', true);
     </button>
     <template v-for="(item, index) in items" :key="index">
         <span v-if="item === 0" class="inline-flex h-[35px] items-center px-1 text-[15px] text-muted">…</span>
-        <span v-else-if="item === page" class="inline-flex h-[35px] min-w-[35px] items-center justify-center rounded-full bg-primary px-3 text-[15px] font-medium text-white" aria-current="page">{{ item }}</span>
-        <button v-else type="button" class="inline-flex h-[35px] min-w-[35px] items-center justify-center rounded-full px-3 text-[15px] text-foreground hover:bg-tint" @click="go(item)">{{ item }}</button>
+        <span v-else-if="item === page" class="inline-flex h-[35px] min-w-[35px] items-center justify-center rounded-full bg-primary px-3 text-[15px] font-medium text-white" aria-current="page" :data-page="item">{{ item }}</span>
+        <button v-else type="button" class="inline-flex h-[35px] min-w-[35px] items-center justify-center rounded-full px-3 text-[15px] text-foreground hover:bg-tint" :data-page="item" @click="go(item)">{{ item }}</button>
     </template>
     <button type="button" class="inline-flex size-[35px] items-center justify-center rounded-full text-primary disabled:text-muted-soft" :disabled="page >= pages" :aria-label="labels.next" @click="go(page + 1)">
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M4.875 9.75 8.125 6.5 4.875 3.25" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>

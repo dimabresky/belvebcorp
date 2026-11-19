@@ -7,6 +7,7 @@ paths:
   - php_interface/include/classes/Notify/**/*
   - templates/belvebcorp/header.php
   - templates/belvebcorp/lang/ru/header.php
+  - templates/belvebcorp/js/notify/**/*
   - ui/avatar.php
 urls:
   - /

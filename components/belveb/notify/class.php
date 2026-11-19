@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Notify\ItemView;
 use Belveb\Notify\NotificationService;
 use Belveb\Notify\NotifyException;
 use Bitrix\Main\Engine\ActionFilter\Authentication;
@@ -42,6 +43,7 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
         return [
             'list' => $filters,
             'unread' => $filters,
+            'counts' => $filters,
             'seen' => $filters,
             'read' => $filters,
             'readAll' => $filters,
@@ -75,14 +77,32 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
     }
 
     /**
-     * @return array{items: list<array<string, mixed>>, nextCursor: int|null, unread: int, now: string}|null
+     * @return array<string, mixed>|null
      */
-    public function listAction($cursor = 0, $limit = 20, $filter = 'all'): ?array
+    public function listAction($cursor = 0, $limit = 20, $filter = 'all', $page = null, $q = ''): ?array
     {
         $cursor = is_numeric($cursor) ? (int) $cursor : -1;
         $limit = is_numeric($limit) ? (int) $limit : 0;
         $filter = is_string($filter) ? $filter : '';
-        if ($cursor < 0 || $limit < 1 || $limit > 50 || ($filter !== 'all' && $filter !== 'unread')) {
+        $query = $this->queryParam($q);
+        if (
+            $query === null
+            || $cursor < 0
+            || $limit < 1
+            || $limit > 50
+            || !in_array($filter, ['all', 'unread', 'read'], true)
+        ) {
+            $this->fail('LIMIT');
+
+            return null;
+        }
+        $pageNumber = $this->pageParam($page);
+        if ($pageNumber === false) {
+            $this->fail('LIMIT');
+
+            return null;
+        }
+        if ($pageNumber !== null && $cursor > 0) {
             $this->fail('LIMIT');
 
             return null;
@@ -92,26 +112,56 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
             return null;
         }
         try {
-            $page = NotificationService::page($userId, $cursor, $limit, $filter === 'unread');
-            $items = [];
-            foreach ($page->items as $item) {
-                $items[] = [
-                    'id' => $item['id'],
-                    'recipientId' => $item['recipientId'],
-                    'type' => $item['type'],
-                    'isRead' => $item['isRead'],
-                    'readAt' => $this->iso($item['readAt']),
-                    'createdAt' => $this->iso($item['createdAt']),
-                    'view' => $item['view'],
+            if ($pageNumber !== null) {
+                $result = NotificationService::pageNumbered($userId, $pageNumber, $limit, $filter, $query);
+
+                return [
+                    'items' => array_map([ItemView::class, 'toArray'], $result->items),
+                    'total' => $result->total,
+                    'page' => $result->page,
+                    'pages' => $result->pages,
+                    'unread' => NotificationService::unreadCount($userId),
+                    'latestId' => NotificationService::latestId($userId),
+                    'now' => $this->iso(new DateTime()),
                 ];
             }
+            $cursorPage = NotificationService::page($userId, $cursor, $limit, false, $query, $filter);
 
             return [
-                'items' => $items,
-                'nextCursor' => $page->nextCursor,
+                'items' => array_map([ItemView::class, 'toArray'], $cursorPage->items),
+                'nextCursor' => $cursorPage->nextCursor,
                 'unread' => NotificationService::unreadCount($userId),
                 'now' => $this->iso(new DateTime()),
             ];
+        } catch (NotifyException $exception) {
+            $this->fromException($exception);
+
+            return null;
+        } catch (\Throwable $exception) {
+            $this->internal($exception);
+
+            return null;
+        }
+    }
+
+    /**
+     * @return array{all: int, unread: int, read: int, newer: int, latestId: int}|null
+     */
+    public function countsAction($q = '', $afterId = 0): ?array
+    {
+        $query = $this->queryParam($q);
+        $afterId = is_numeric($afterId) ? (int) $afterId : -1;
+        if ($query === null || $afterId < 0) {
+            $this->fail('LIMIT');
+
+            return null;
+        }
+        $userId = $this->userId();
+        if ($userId < 1) {
+            return null;
+        }
+        try {
+            return NotificationService::counts($userId, $query, $afterId);
         } catch (NotifyException $exception) {
             $this->fromException($exception);
 
@@ -273,6 +323,42 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
     private function userId(): int
     {
         return (int) CurrentUser::get()->getId();
+    }
+
+    private function queryParam(mixed $q): ?string
+    {
+        if ($q === null) {
+            $q = '';
+        }
+        if (!is_string($q) && !is_int($q) && !is_float($q)) {
+            return null;
+        }
+        $q = trim((string) preg_replace('/\s+/u', ' ', (string) $q));
+        $length = mb_strlen($q);
+        if ($length === 1 || $length > 100) {
+            return null;
+        }
+
+        return $q;
+    }
+
+    private function pageParam(mixed $page): int|false|null
+    {
+        if ($page === null || $page === '') {
+            return null;
+        }
+        if (is_int($page)) {
+            $number = $page;
+        } elseif (is_string($page) && ctype_digit($page)) {
+            $number = (int) $page;
+        } else {
+            return false;
+        }
+        if ($number < 1) {
+            return false;
+        }
+
+        return $number;
     }
 
     /**

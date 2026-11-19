@@ -322,6 +322,154 @@ try {
     }
     $check('page recipientId', $recipientOk);
 
+    $owner = $third;
+    $other = $first;
+    $existingOwner = RecipientTable::getList([
+        'filter' => ['=USER_ID' => $owner, '=IS_HIDDEN' => 'N'],
+        'select' => ['MESSAGE_ID'],
+    ])->fetchAll();
+    $hideExisting = [];
+    foreach ($existingOwner as $existingRow) {
+        $hideExisting[] = (int) $existingRow['MESSAGE_ID'];
+    }
+    foreach (array_chunk($hideExisting, 100) as $chunk) {
+        if ($chunk !== []) {
+            NotificationService::hide($owner, $chunk);
+        }
+    }
+    $createdIds = [];
+    for ($n = 1; $n <= 25; $n++) {
+        $title = $n <= 3 ? 'Планёрка' : 'SELFTEST-N-' . $n;
+        $body = $n === 4 ? '<p>ремонт офиса</p>' : '<p>body ' . $n . '</p>';
+        $created = NotificationService::send(new Draft(
+            type: 'urgent',
+            audience: Audience::users([$owner]),
+            title: $title,
+            body: $body,
+            notifyAuthor: true,
+        ));
+        $createdIds[] = $created->messageId;
+    }
+    $check('numbered seed', count($createdIds) === 25);
+    NotificationService::markRead($owner, array_slice($createdIds, 0, 5));
+    NotificationService::hide($owner, [$createdIds[5]]);
+    $foreignA = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$other]),
+        title: 'Планёрка чужая',
+        body: '<p>ремонт чужой</p>',
+        notifyAuthor: true,
+    ));
+    $foreignB = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$other]),
+        title: 'SELFTEST-FOREIGN',
+        body: '<p>other</p>',
+        notifyAuthor: true,
+    ));
+    $numbered1 = NotificationService::pageNumbered($owner, 1, 20, 'all', '');
+    $check(
+        'pageNumbered first',
+        count($numbered1->items) === 20
+        && $numbered1->total === 24
+        && $numbered1->pages === 2
+        && $numbered1->page === 1
+    );
+    $numbered2 = NotificationService::pageNumbered($owner, 2, 20, 'all', '');
+    $ids1 = array_map(static fn (array $item): int => $item['id'], $numbered1->items);
+    $ids2 = array_map(static fn (array $item): int => $item['id'], $numbered2->items);
+    $check('pageNumbered second', count($numbered2->items) === 4 && array_intersect($ids1, $ids2) === []);
+    $numberedClamp = NotificationService::pageNumbered($owner, 99, 20, 'all', '');
+    $check('pageNumbered clamp', $numberedClamp->page === 2 && count($numberedClamp->items) === 4);
+    $descOk = true;
+    $lastRecipient = PHP_INT_MAX;
+    foreach (array_merge($numbered1->items, $numbered2->items) as $item) {
+        if ((int) $item['recipientId'] > $lastRecipient) {
+            $descOk = false;
+            break;
+        }
+        $lastRecipient = (int) $item['recipientId'];
+    }
+    $check('pageNumbered order', $descOk);
+    $unreadPage = NotificationService::pageNumbered($owner, 1, 50, 'unread', '');
+    $readPage = NotificationService::pageNumbered($owner, 1, 50, 'read', '');
+    $unreadOk = $unreadPage->total === 19;
+    foreach ($unreadPage->items as $item) {
+        if ($item['isRead']) {
+            $unreadOk = false;
+            break;
+        }
+    }
+    $readOk = $readPage->total === 5;
+    foreach ($readPage->items as $item) {
+        if (!$item['isRead']) {
+            $readOk = false;
+            break;
+        }
+    }
+    $check('pageNumbered unread', $unreadOk);
+    $check('pageNumbered read', $readOk);
+    $searchTitle = NotificationService::pageNumbered($owner, 1, 20, 'all', 'Планёрка');
+    $check('pageNumbered search title', $searchTitle->total === 3);
+    $searchBody = NotificationService::pageNumbered($owner, 1, 20, 'all', 'ремонт');
+    $check('pageNumbered search body', $searchBody->total === 1 && ($searchBody->items[0]['id'] ?? 0) === $createdIds[3]);
+    $searchShort = NotificationService::pageNumbered($owner, 1, 20, 'all', 'пл');
+    $check('pageNumbered search two chars', $searchShort->total === 3);
+    $countsEmpty = NotificationService::counts($owner, '', 0);
+    $check(
+        'counts empty afterId',
+        $countsEmpty['all'] === 24
+        && $countsEmpty['unread'] === 19
+        && $countsEmpty['read'] === 5
+        && $countsEmpty['newer'] === 0
+    );
+    $twentiethId = (int) $numbered1->items[19]['recipientId'];
+    $countsNewer = NotificationService::counts($owner, '', $twentiethId);
+    $check('counts newer', $countsNewer['newer'] === 19);
+    $countsSearch = NotificationService::counts($owner, 'Планёрка', 0);
+    $check('counts search', $countsSearch['all'] === 3);
+    $cursorSame = NotificationService::page($owner, 0, 20);
+    $cursorIds = array_map(static fn (array $item): int => $item['id'], $cursorSame->items);
+    $check('cursor unchanged', $cursorIds === $ids1);
+    $foreignRead = NotificationService::markRead($owner, [$foreignA->messageId]);
+    $foreignHide = NotificationService::hide($owner, [$foreignB->messageId]);
+    $otherRow = RecipientTable::getList([
+        'filter' => ['=MESSAGE_ID' => $foreignA->messageId, '=USER_ID' => $other],
+        'select' => ['IS_READ', 'IS_HIDDEN'],
+        'limit' => 1,
+    ])->fetch();
+    $otherHidden = RecipientTable::getList([
+        'filter' => ['=MESSAGE_ID' => $foreignB->messageId, '=USER_ID' => $other],
+        'select' => ['IS_HIDDEN'],
+        'limit' => 1,
+    ])->fetch();
+    $check(
+        'foreign read hide',
+        $foreignRead === 0
+        && $foreignHide === 0
+        && is_array($otherRow)
+        && ($otherRow['IS_READ'] ?? '') === 'N'
+        && is_array($otherHidden)
+        && ($otherHidden['IS_HIDDEN'] ?? '') === 'N'
+    );
+    \CBitrixComponent::includeComponentClass('belveb:notify');
+    $listLimit = static function (...$args): bool {
+        $component = new \NotifyComponent();
+        $component->listAction(...$args);
+        foreach ($component->getErrors() as $error) {
+            if ($error->getCode() === 'BELVEB_NOTIFY_LIMIT') {
+                return true;
+            }
+        }
+
+        return false;
+    };
+    $check('list page 0', $listLimit(0, 20, 'all', 0));
+    $check('list page abc', $listLimit(0, 20, 'all', 'abc'));
+    $check('list page with cursor', $listLimit(5, 20, 'all', 2));
+    $check('list q one', $listLimit(0, 20, 'all', null, 'a'));
+    $check('list q long', $listLimit(0, 20, 'all', null, str_repeat('а', 101)));
+
     $check('seenId new user', NotificationService::seenId(999999990) === 0);
     $latestVisible = NotificationService::latestId($second);
     $marked = NotificationService::markSeen($second, $latestVisible);
