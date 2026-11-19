@@ -14,9 +14,13 @@
             if (!link || !drop) {
                 return;
             }
-            link.addEventListener('click', function () {
-                const open = item.classList.toggle('is-open');
-                link.setAttribute('aria-expanded', open ? 'true' : 'false');
+            link.addEventListener('click', function (event) {
+                if (item.classList.contains('is-open')) {
+                    return;
+                }
+                event.preventDefault();
+                item.classList.add('is-open');
+                link.setAttribute('aria-expanded', 'true');
             });
         });
     });
