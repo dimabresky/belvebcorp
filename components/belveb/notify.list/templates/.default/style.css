@@ -4,6 +4,10 @@
     width: 100%;
 }
 
+[data-notify-list] {
+    padding-top: 20px;
+}
+
 .notify-list-skel {
     background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
     background-size: 200% 100%;
