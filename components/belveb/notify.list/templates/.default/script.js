@@ -547,6 +547,18 @@
                         this.poll();
                     }
                 },
+                scrollFromQuery: function () {
+                    if (new URLSearchParams(location.search).get('scroll') !== 'list') {
+                        return;
+                    }
+                    var root = document.querySelector('[data-notify-list]');
+                    if (!root || !root.scrollIntoView) {
+                        return;
+                    }
+                    this.$nextTick(function () {
+                        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                },
                 startTick: function () {
                     var self = this;
                     this.stopTick();
@@ -566,6 +578,7 @@
                 this.schedulePoll(this.pollAfter);
                 this.startTick();
                 this.$nextTick(this.syncIndeterminate);
+                this.scrollFromQuery();
             },
             beforeUnmount: function () {
                 document.removeEventListener('visibilitychange', this.onVisibility);

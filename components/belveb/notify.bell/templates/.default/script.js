@@ -153,6 +153,10 @@
                     }
                     return message('BELVEB_NOTIFY_BELL_BUTTON_UNREAD', { '#COUNT#': this.unread });
                 },
+                listHref: function () {
+                    var url = this.listUrl || '/profile/notifications/';
+                    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'scroll=list';
+                },
                 groups: function () {
                     this.tick;
                     var now = stamp(this.nowIso);

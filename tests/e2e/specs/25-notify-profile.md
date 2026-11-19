@@ -33,6 +33,7 @@ readonly: true
 ## Шаги выполнения
 
 1. Открыть `/profile/notifications/`. HTTP 200, нет `Fatal error`, `Warning:`, `Notice:` и ошибок JS. Есть `[data-notify-list]`, заголовок «Центр уведомлений», поле поиска, три таба со счётчиками. Если есть табы ЛК — активный «Уведомления» или «Мои уведомления» (`aria-current="page"`), счётчика у пункта нет. Скриншот.
+1a. Открыть `/profile/notifications/?scroll=list`: страница плавно прокручивается к `[data-notify-list]`.
 2. **Первая выдача без запросов:** при загрузке не ушло ни `list`, ни `counts`. Видны карточки или пустое состояние.
 3. **Счётчики:**
    - в странице вызвать `BX.ajax.runComponentAction('belveb:notify', 'counts', {mode: 'class', data: {}})` → `status=success`;
