@@ -9,8 +9,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     :key="item.id"
     class="notify-bell-card relative flex gap-3 px-4 py-3"
     :class="{
-        'bg-tint': !item.isRead && item.type !== 'urgent',
-        'bg-surface': item.isRead || item.type === 'urgent',
+        'bg-tint': !item.isRead,
+        'bg-surface': item.isRead,
         'is-leaving': item.leaving,
     }"
     :data-notify-id="item.id"
