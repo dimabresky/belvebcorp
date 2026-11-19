@@ -321,8 +321,17 @@
                     this.open = true;
                     this.shaking = false;
                     this.loadList(true);
-                    this.markSeen();
                     var self = this;
+                    run('unread', {}).then(function (data) {
+                        self.applyUnread(data.unread);
+                        var latest = Number(data.latestId) || 0;
+                        self.latestId = Math.max(self.latestId, latest);
+                        self.markSeen();
+                    }, function (error) {
+                        if (!self.failAuth(error)) {
+                            self.markSeen();
+                        }
+                    });
                     this.$nextTick(function () {
                         var title = document.getElementById('notify-bell-title');
                         if (title) {
