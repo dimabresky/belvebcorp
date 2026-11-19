@@ -6,7 +6,6 @@ use Belveb\Notify\Access;
 use Belveb\Notify\AdminLog;
 use Belveb\Notify\AdminView;
 use Belveb\Notify\Audience;
-use Belveb\Notify\DispatchSettings;
 use Belveb\Notify\Draft;
 use Belveb\Notify\Html;
 use Belveb\Notify\NotificationService;
@@ -33,7 +32,7 @@ if ($ready) {
     }
 }
 $step = (string) ($_POST['step'] ?? 'form');
-if ($step !== 'preview' && $step !== 'send' && $step !== 'form') {
+if ($step !== 'send' && $step !== 'form') {
     $step = 'form';
 }
 
@@ -58,7 +57,6 @@ if ($picked > 0) {
 }
 $copyCap = false;
 $error = '';
-$preview = null;
 
 if ($token === '') {
     $token = bin2hex(random_bytes(16));
@@ -129,7 +127,7 @@ $makeDraft = static function () use ($title, $body, $audience, $userIds, $token,
     );
 };
 
-if ($ready && ($step === 'preview' || $step === 'send')) {
+if ($ready && $step === 'send') {
     if (!check_bitrix_sessid()) {
         $error = (string) Loc::getMessage('BELVEB_NOTIFY_ADM_ERR_SESSID');
         $step = 'form';
@@ -142,20 +140,16 @@ if ($ready && ($step === 'preview' || $step === 'send')) {
     } else {
         try {
             $draft = $makeDraft();
-            if ($step === 'send') {
-                $result = NotificationService::send($draft);
-                AdminLog::sent($result, $draft);
-                if ($result->duplicate) {
-                    $query = 'ID=' . $result->messageId . '&duplicate=Y';
-                } elseif ($result->queued) {
-                    $query = 'ID=' . $result->messageId . '&queued=' . $result->expected;
-                } else {
-                    $query = 'ID=' . $result->messageId . '&sent=' . $result->recipients;
-                }
-                LocalRedirect('belveb_notify_view.php?lang=' . LANGUAGE_ID . '&' . $query);
+            $result = NotificationService::send($draft);
+            AdminLog::sent($result, $draft);
+            if ($result->duplicate) {
+                $query = 'ID=' . $result->messageId . '&duplicate=Y';
+            } elseif ($result->queued) {
+                $query = 'ID=' . $result->messageId . '&queued=' . $result->expected;
+            } else {
+                $query = 'ID=' . $result->messageId . '&sent=' . $result->recipients;
             }
-            $preview = NotificationService::preview($draft);
-            $step = 'preview';
+            LocalRedirect('belveb_notify_view.php?lang=' . LANGUAGE_ID . '&' . $query);
         } catch (NotifyException $exception) {
             $error = $exception->error === 'expires'
                 ? (string) Loc::getMessage('BELVEB_NOTIFY_ADM_ERR_EXPIRES')
@@ -190,85 +184,6 @@ if ($copyCap) {
     ]);
 }
 
-$hiddenFields = static function () use ($title, $body, $audience, $userIds, $token, $expiresRaw): void {
-    echo bitrix_sessid_post();
-    echo '<input type="hidden" name="TOKEN" value="' . htmlspecialcharsbx($token) . '">';
-    echo '<input type="hidden" name="TITLE" value="' . htmlspecialcharsbx($title) . '">';
-    echo '<input type="hidden" name="BODY" value="' . htmlspecialcharsbx($body) . '">';
-    echo '<input type="hidden" name="AUDIENCE" value="' . htmlspecialcharsbx($audience) . '">';
-    echo '<input type="hidden" name="EXPIRES_AT" value="' . htmlspecialcharsbx($expiresRaw) . '">';
-    foreach ($userIds as $id) {
-        echo '<input type="hidden" name="USER_IDS[]" value="' . (int) $id . '">';
-    }
-};
-
-if ($step === 'preview' && is_array($preview)) {
-    $previewTitle = $preview['title'] !== '' ? $preview['title'] : (string) Loc::getMessage('BELVEB_NOTIFY_URGENT_TITLE');
-    echo '<div class="adm-detail-content" style="padding:16px;">';
-    echo '<h2>' . htmlspecialcharsbx($previewTitle) . '</h2>';
-    echo '<div style="border:1px solid #c4ced2;padding:12px;margin:12px 0;">' . $preview['body'] . '</div>';
-    echo '<p>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW_AUDIENCE', [
-        '#NAME#' => AdminView::audienceName($audience),
-    ])) . '</p>';
-    echo '<p>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW_RECIPIENTS', [
-        '#N#' => (string) $preview['recipients'],
-    ])) . '</p>';
-    $sendNow = $audience === Audience::USERS && (int) $preview['recipients'] <= DispatchSettings::syncLimit();
-    echo '<p>' . htmlspecialcharsbx((string) Loc::getMessage(
-        $sendNow ? 'BELVEB_NOTIFY_ADM_PREVIEW_NOW' : 'BELVEB_NOTIFY_ADM_PREVIEW_QUEUE'
-    )) . '</p>';
-    if ($audience === Audience::USERS && $preview['sample'] !== []) {
-        $names = [];
-        $rows = UserTable::getList([
-            'filter' => ['@ID' => $preview['sample']],
-            'select' => ['ID', 'LOGIN', 'NAME', 'LAST_NAME', 'SECOND_NAME'],
-        ]);
-        $map = [];
-        while ($row = $rows->fetch()) {
-            $map[(int) $row['ID']] = $row;
-        }
-        foreach ($preview['sample'] as $id) {
-            $names[] = AdminView::userLabel((int) $id, $map, 'BELVEB_NOTIFY_ADM_USER_DELETED');
-        }
-        echo '<p>' . htmlspecialcharsbx(implode(', ', $names));
-        $more = $preview['recipients'] - count($preview['sample']);
-        if ($more > 0) {
-            echo ' ' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW_MORE', [
-                '#N#' => (string) $more,
-            ]));
-        }
-        echo '</p>';
-    }
-    if ($expiresRaw !== '') {
-        echo '<p>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW_EXPIRES', [
-            '#DATE#' => $expiresRaw,
-        ])) . '</p>';
-    }
-    if ($preview['body'] !== $body && Html::clean($body) !== $body) {
-        echo '<p>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW_STRIPPED')) . '</p>';
-    }
-    echo '</div>';
-
-    $confirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND_CONFIRM', [
-        '#N#' => (string) $preview['recipients'],
-    ]));
-    echo '<form method="post" action="' . htmlspecialcharsbx($APPLICATION->GetCurPage() . '?lang=' . LANGUAGE_ID) . '" style="margin:12px 0;">';
-    $hiddenFields();
-    echo '<input type="hidden" name="step" value="send">';
-    echo '<input type="submit" class="adm-btn-save" value="' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND', [
-        '#N#' => (string) $preview['recipients'],
-    ])) . '" onclick="return confirm(\'' . $confirm . '\');">';
-    echo '</form>';
-    echo '<form method="post" action="' . htmlspecialcharsbx($APPLICATION->GetCurPage() . '?lang=' . LANGUAGE_ID) . '">';
-    $hiddenFields();
-    echo '<input type="hidden" name="step" value="form">';
-    echo '<input type="submit" value="' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_BACK')) . '">';
-    echo '</form>';
-
-    require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/epilog_admin.php';
-    return;
-}
-
 $aTabs = [
     [
         'DIV' => 'edit1',
@@ -280,7 +195,7 @@ $tabControl = new CAdminForm('belveb_notify_form', $aTabs);
 $formName = $tabControl->GetFormName();
 $tabControl->BeginEpilogContent();
 echo bitrix_sessid_post();
-echo '<input type="hidden" name="step" value="preview">';
+echo '<input type="hidden" name="step" value="send">';
 echo '<input type="hidden" name="TOKEN" value="' . htmlspecialcharsbx($token) . '">';
 echo '<input type="hidden" name="TYPE" value="urgent">';
 $tabControl->EndEpilogContent();
@@ -375,10 +290,12 @@ echo CalendarDate('EXPIRES_AT', $expiresRaw, $formName, '19', true);
 echo '</td></tr>';
 $tabControl->EndCustomField('EXPIRES_AT');
 
+$confirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND_CONFIRM'));
 $tabControl->Buttons(
     ['btnSave' => false, 'btnApply' => false, 'btnCancel' => false],
     '<input type="submit" class="adm-btn-save" value="'
-        . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW')) . '">'
+        . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND'))
+        . '" onclick="return confirm(\'' . $confirm . '\');">'
 );
 $tabControl->Show();
 ?>
