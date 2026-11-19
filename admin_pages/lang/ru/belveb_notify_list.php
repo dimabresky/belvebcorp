@@ -1,0 +1,32 @@
+<?php
+
+$MESS['BELVEB_NOTIFY_ADM_LIST_TITLE'] = 'Уведомления';
+$MESS['BELVEB_NOTIFY_ADM_CREATE'] = 'Создать рассылку';
+$MESS['BELVEB_NOTIFY_ADM_VIEW'] = 'Просмотр';
+$MESS['BELVEB_NOTIFY_ADM_COPY'] = 'Создать на основе';
+$MESS['BELVEB_NOTIFY_ADM_DELETE'] = 'Удалить';
+$MESS['BELVEB_NOTIFY_ADM_DELETE_CONFIRM'] = 'Удалить уведомление у всех получателей? Отменить нельзя';
+$MESS['BELVEB_NOTIFY_ADM_DELETED'] = 'Удалено уведомлений: #N#';
+$MESS['BELVEB_NOTIFY_ADM_DELETED_ONE'] = 'Уведомление удалено';
+$MESS['BELVEB_NOTIFY_ADM_FILTER_TYPE'] = 'Тип';
+$MESS['BELVEB_NOTIFY_ADM_FILTER_CREATED'] = 'Дата создания';
+$MESS['BELVEB_NOTIFY_ADM_FILTER_AUTHOR'] = 'Автор (ID пользователя)';
+$MESS['BELVEB_NOTIFY_ADM_FILTER_AUDIENCE'] = 'Аудитория';
+$MESS['BELVEB_NOTIFY_ADM_FILTER_SOURCE'] = 'Источник';
+$MESS['BELVEB_NOTIFY_ADM_FILTER_TITLE'] = 'Заголовок';
+$MESS['BELVEB_NOTIFY_ADM_ALL'] = 'Все';
+$MESS['BELVEB_NOTIFY_ADM_COL_ID'] = 'ID';
+$MESS['BELVEB_NOTIFY_ADM_COL_TYPE'] = 'Тип';
+$MESS['BELVEB_NOTIFY_ADM_COL_TITLE'] = 'Заголовок';
+$MESS['BELVEB_NOTIFY_ADM_COL_AUDIENCE'] = 'Аудитория';
+$MESS['BELVEB_NOTIFY_ADM_COL_AUTHOR'] = 'Автор';
+$MESS['BELVEB_NOTIFY_ADM_COL_CREATED_BY'] = 'Создал';
+$MESS['BELVEB_NOTIFY_ADM_COL_SOURCE'] = 'Источник';
+$MESS['BELVEB_NOTIFY_ADM_COL_CREATED'] = 'Создано';
+$MESS['BELVEB_NOTIFY_ADM_COL_EXPIRES'] = 'Актуально до';
+$MESS['BELVEB_NOTIFY_ADM_COL_RECIPIENTS'] = 'Получили';
+$MESS['BELVEB_NOTIFY_ADM_COL_READ'] = 'Прочитали';
+$MESS['BELVEB_NOTIFY_ADM_COL_HIDDEN'] = 'Скрыли';
+$MESS['BELVEB_NOTIFY_ADM_EXPIRED'] = 'истекло';
+$MESS['BELVEB_NOTIFY_ADM_NAV'] = 'Уведомления';
+$MESS['BELVEB_NOTIFY_ADM_ERR_STORAGE'] = 'Таблицы уведомлений не созданы. Запустите `php local/tools/create_notify_tables.php`';

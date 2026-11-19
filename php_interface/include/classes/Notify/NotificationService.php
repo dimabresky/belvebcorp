@@ -2,6 +2,7 @@
 
 namespace Belveb\Notify;
 
+use Belveb\Notify\Type\TypeInterface;
 use Belveb\Notify\Type\TypeRegistry;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
@@ -38,23 +39,29 @@ final class NotificationService
         }
     }
 
+    /**
+     * @return array{recipients: int, title: string, body: string, sample: list<int>}
+     */
+    public static function preview(Draft $draft): array
+    {
+        $prepared = self::prepared($draft);
+        $userIds = self::recipients($draft);
+
+        return [
+            'recipients' => count($userIds),
+            'title' => $prepared['title'],
+            'body' => $prepared['body'],
+            'sample' => array_slice($userIds, 0, 20),
+        ];
+    }
+
     public static function send(Draft $draft): SendResult
     {
-        self::requireStorage();
-        $type = TypeRegistry::get($draft->type);
-        if ($type === null) {
-            throw new NotifyException('type');
-        }
-        $payload = $type->normalizePayload($draft->payload);
-        $encoded = Json::encode($payload);
-        if (!is_string($encoded) || strlen($encoded) > self::MAX_PAYLOAD) {
-            throw new NotifyException('payload');
-        }
-        $body = $type->cleanBody($draft->body);
-        if (mb_strlen($body) > self::MAX_BODY) {
-            throw new NotifyException('payload');
-        }
-        $title = mb_substr($draft->title, 0, 255);
+        $prepared = self::prepared($draft);
+        $type = $prepared['type'];
+        $payload = $prepared['payload'];
+        $body = $prepared['body'];
+        $title = $prepared['title'];
         $dedupKey = self::dedupKey($draft->dedupKey);
         if ($dedupKey !== null) {
             $existing = self::messageByDedup($dedupKey);
@@ -310,7 +317,7 @@ final class NotificationService
     }
 
     /**
-     * @param array{type?: string, audience?: string, sourceType?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, search?: string} $filter
+     * @param array{type?: string, audience?: string, sourceType?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, createdBy?: int, search?: string} $filter
      * @return array{items: list<array<string, mixed>>, total: int}
      */
     public static function messages(array $filter, int $offset, int $limit, string $order = 'CREATED_AT', string $direction = 'DESC'): array
@@ -332,6 +339,8 @@ final class NotificationService
                 'ID',
                 'TYPE',
                 'TITLE',
+                'BODY',
+                'PAYLOAD',
                 'AUDIENCE',
                 'AUTHOR_ID',
                 'CREATED_BY',
@@ -347,10 +356,16 @@ final class NotificationService
         ]);
         $items = [];
         while ($row = $rows->fetch()) {
+            $payload = $row['PAYLOAD'] ?? [];
+            if (!is_array($payload)) {
+                $payload = [];
+            }
             $items[] = [
                 'id' => (int) $row['ID'],
                 'type' => (string) $row['TYPE'],
                 'title' => (string) ($row['TITLE'] ?? ''),
+                'body' => (string) ($row['BODY'] ?? ''),
+                'payload' => $payload,
                 'audience' => (string) $row['AUDIENCE'],
                 'authorId' => self::nullableInt($row['AUTHOR_ID'] ?? null),
                 'createdBy' => self::nullableInt($row['CREATED_BY'] ?? null),
@@ -402,6 +417,87 @@ final class NotificationService
     }
 
     /**
+     * @param array{status?: 'all'|'read'|'unread'|'hidden'} $filter
+     * @return array{items: list<array{userId:int, name:string, login:string, active:bool, exists:bool, isRead:bool, readAt:?DateTime, isHidden:bool, hiddenAt:?DateTime}>, total:int}
+     */
+    public static function recipientList(int $messageId, array $filter, int $offset, int $limit): array
+    {
+        self::requireStorage();
+        if ($messageId < 1 || $limit < 1 || $limit > 200 || $offset < 0) {
+            throw new NotifyException('ids');
+        }
+        $where = ['=MESSAGE_ID' => $messageId];
+        $status = (string) ($filter['status'] ?? 'all');
+        if ($status === 'read') {
+            $where['=IS_READ'] = 'Y';
+        } elseif ($status === 'unread') {
+            $where['=IS_READ'] = 'N';
+            $where['=IS_HIDDEN'] = 'N';
+        } elseif ($status === 'hidden') {
+            $where['=IS_HIDDEN'] = 'Y';
+        }
+        $total = (int) RecipientTable::getCount($where);
+        $rows = RecipientTable::getList([
+            'filter' => $where,
+            'select' => ['USER_ID', 'IS_READ', 'READ_AT', 'IS_HIDDEN', 'HIDDEN_AT'],
+            'order' => ['USER_ID' => 'ASC'],
+            'limit' => $limit,
+            'offset' => $offset,
+        ]);
+        $raw = [];
+        $userIds = [];
+        while ($row = $rows->fetch()) {
+            $userId = (int) ($row['USER_ID'] ?? 0);
+            if ($userId < 1) {
+                continue;
+            }
+            $userIds[] = $userId;
+            $raw[] = $row;
+        }
+        $users = [];
+        if ($userIds !== []) {
+            $found = UserTable::getList([
+                'filter' => ['@ID' => $userIds],
+                'select' => ['ID', 'LOGIN', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'ACTIVE'],
+            ]);
+            while ($user = $found->fetch()) {
+                $users[(int) $user['ID']] = $user;
+            }
+        }
+        $items = [];
+        foreach ($raw as $row) {
+            $userId = (int) $row['USER_ID'];
+            $user = $users[$userId] ?? null;
+            $exists = is_array($user);
+            $name = '';
+            $login = '';
+            $active = false;
+            if ($exists) {
+                $name = trim(
+                    (string) ($user['LAST_NAME'] ?? '')
+                    . ' ' . (string) ($user['NAME'] ?? '')
+                    . ' ' . (string) ($user['SECOND_NAME'] ?? '')
+                );
+                $login = (string) ($user['LOGIN'] ?? '');
+                $active = ($user['ACTIVE'] ?? 'N') === 'Y';
+            }
+            $items[] = [
+                'userId' => $userId,
+                'name' => $name,
+                'login' => $login,
+                'active' => $active,
+                'exists' => $exists,
+                'isRead' => self::isYes($row['IS_READ'] ?? 'N'),
+                'readAt' => $row['READ_AT'] instanceof DateTime ? $row['READ_AT'] : null,
+                'isHidden' => self::isYes($row['IS_HIDDEN'] ?? 'N'),
+                'hiddenAt' => $row['HIDDEN_AT'] instanceof DateTime ? $row['HIDDEN_AT'] : null,
+            ];
+        }
+
+        return ['items' => $items, 'total' => $total];
+    }
+
+    /**
      * @param list<int> $messageIds
      * @return array<int, array{total: int, read: int, hidden: int}>
      */
@@ -448,18 +544,30 @@ final class NotificationService
         if ($messageId < 1) {
             return;
         }
-        $connection = Application::getConnection();
-        $helper = $connection->getSqlHelper();
-        $table = $helper->quote(RecipientTable::getTableName());
-        do {
-            $connection->queryExecute(
-                'DELETE FROM ' . $table
-                . ' WHERE ' . $helper->quote('MESSAGE_ID') . ' = ' . $messageId
-                . ' LIMIT 5000'
-            );
-        } while ($connection->getAffectedRowsCount() > 0);
-        MessageTable::delete($messageId);
+        self::deleteRows($messageId);
         UnreadCounter::forgetAll();
+    }
+
+    /**
+     * @param list<int> $messageIds
+     */
+    public static function deleteMany(array $messageIds): int
+    {
+        self::requireStorage();
+        $ids = self::messageIds($messageIds);
+        $deleted = 0;
+        foreach ($ids as $id) {
+            if (self::message($id) === null) {
+                continue;
+            }
+            self::deleteRows($id);
+            $deleted++;
+        }
+        if ($deleted > 0) {
+            UnreadCounter::forgetAll();
+        }
+
+        return $deleted;
     }
 
     /**
@@ -481,6 +589,49 @@ final class NotificationService
         }
 
         return $filter;
+    }
+
+    /**
+     * @return array{type: TypeInterface, payload: array<string, mixed>, body: string, title: string}
+     */
+    private static function prepared(Draft $draft): array
+    {
+        self::requireStorage();
+        $type = TypeRegistry::get($draft->type);
+        if ($type === null) {
+            throw new NotifyException('type');
+        }
+        $payload = $type->normalizePayload($draft->payload);
+        $encoded = Json::encode($payload);
+        if (!is_string($encoded) || strlen($encoded) > self::MAX_PAYLOAD) {
+            throw new NotifyException('payload');
+        }
+        $body = $type->cleanBody($draft->body);
+        if (mb_strlen($body) > self::MAX_BODY) {
+            throw new NotifyException('payload');
+        }
+
+        return [
+            'type' => $type,
+            'payload' => $payload,
+            'body' => $body,
+            'title' => mb_substr($draft->title, 0, 255),
+        ];
+    }
+
+    private static function deleteRows(int $messageId): void
+    {
+        $connection = Application::getConnection();
+        $helper = $connection->getSqlHelper();
+        $table = $helper->quote(RecipientTable::getTableName());
+        do {
+            $connection->queryExecute(
+                'DELETE FROM ' . $table
+                . ' WHERE ' . $helper->quote('MESSAGE_ID') . ' = ' . $messageId
+                . ' LIMIT 5000'
+            );
+        } while ($connection->getAffectedRowsCount() > 0);
+        MessageTable::delete($messageId);
     }
 
     /**
@@ -654,7 +805,7 @@ final class NotificationService
     }
 
     /**
-     * @param array{type?: string, audience?: string, sourceType?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, search?: string} $filter
+     * @param array{type?: string, audience?: string, sourceType?: string, dateFrom?: Date, dateTo?: Date, authorId?: int, createdBy?: int, search?: string} $filter
      * @return array<int|string, mixed>
      */
     private static function adminFilter(array $filter): array
@@ -672,9 +823,12 @@ final class NotificationService
         if (isset($filter['authorId'])) {
             $where['=AUTHOR_ID'] = (int) $filter['authorId'];
         }
+        if (isset($filter['createdBy'])) {
+            $where['=CREATED_BY'] = (int) $filter['createdBy'];
+        }
         $search = trim((string) ($filter['search'] ?? ''));
         if ($search !== '') {
-            $where['%TITLE%'] = $search;
+            $where['%TITLE'] = $search;
         }
         $from = $filter['dateFrom'] ?? null;
         if ($from instanceof Date) {

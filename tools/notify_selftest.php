@@ -31,6 +31,7 @@ define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
+use Belveb\Notify\Access;
 use Belveb\Notify\Audience;
 use Belveb\Notify\CleanupAgent;
 use Belveb\Notify\Draft;
@@ -151,6 +152,13 @@ if (!NotifyInstaller::tableReady()) {
     exit(1);
 }
 
+(new NotifyInstaller())->install();
+$index = Application::getConnection()->query(
+    'SHOW INDEX FROM ' . RecipientTable::getTableName()
+    . " WHERE Key_name = 'ix_belveb_notify_rcpt_msg'"
+)->fetch();
+$check('stats index', is_array($index));
+
 $staff = UserTable::getList([
     'filter' => Employees::baseFilter(),
     'select' => ['ID'],
@@ -256,6 +264,137 @@ try {
     $check('message payload', is_array($one) && $one['id'] === $sent->messageId);
     $stats = NotificationService::stats([$sent->messageId]);
     $check('stats', isset($stats[$sent->messageId]['total']) && $stats[$sent->messageId]['total'] === 2);
+
+    $previewDraft = new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first, $second]),
+        body: '<p>preview</p>',
+        notifyAuthor: true,
+    );
+    $countMessages = (int) MessageTable::getCount();
+    $countRecipients = (int) RecipientTable::getCount();
+    $preview = NotificationService::preview($previewDraft);
+    $check(
+        'preview silent',
+        (int) MessageTable::getCount() === $countMessages
+        && (int) RecipientTable::getCount() === $countRecipients
+    );
+    $previewSent = NotificationService::send($previewDraft);
+    $check('preview recipients', $preview['recipients'] === $previewSent->recipients && $preview['recipients'] === 2);
+
+    $expect('preview inactive', 'users', static function () use ($first, $badId): void {
+        NotificationService::preview(new Draft(
+            type: 'urgent',
+            audience: Audience::users([$first, $badId]),
+            body: '<p>no</p>',
+            notifyAuthor: true,
+        ));
+    });
+    $emptyPreview = null;
+    try {
+        NotificationService::preview(new Draft(
+            type: 'urgent',
+            audience: Audience::users([$first]),
+            body: '',
+            notifyAuthor: true,
+        ));
+    } catch (NotifyException $exception) {
+        $emptyPreview = $exception->error;
+    }
+    $emptySend = null;
+    try {
+        NotificationService::send(new Draft(
+            type: 'urgent',
+            audience: Audience::users([$first]),
+            body: '',
+            notifyAuthor: true,
+        ));
+    } catch (NotifyException $exception) {
+        $emptySend = $exception->error;
+    }
+    $check('empty body errors match', $emptyPreview === $emptySend);
+
+    $adminTitle = 'ZXQ-SELFTEST-TITLE-UNIQUE';
+    $adminMsg = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first, $second, $third]),
+        title: $adminTitle,
+        body: '<p>admin list</p>',
+        createdBy: $first,
+        notifyAuthor: true,
+    ));
+    NotificationService::markRead($second, [$adminMsg->messageId]);
+    NotificationService::hide($third, [$adminMsg->messageId]);
+    RecipientTable::add([
+        'MESSAGE_ID' => $adminMsg->messageId,
+        'USER_ID' => 1999999991,
+        'IS_READ' => 'N',
+        'IS_HIDDEN' => 'N',
+        'CREATED_AT' => new DateTime(),
+    ]);
+    $allRcpt = NotificationService::recipientList($adminMsg->messageId, ['status' => 'all'], 0, 20);
+    $readRcpt = NotificationService::recipientList($adminMsg->messageId, ['status' => 'read'], 0, 20);
+    $unreadRcpt = NotificationService::recipientList($adminMsg->messageId, ['status' => 'unread'], 0, 20);
+    $hiddenRcpt = NotificationService::recipientList($adminMsg->messageId, ['status' => 'hidden'], 0, 20);
+    $check('recipientList all', $allRcpt['total'] === 4);
+    $check('recipientList read', $readRcpt['total'] === 1 && (int) ($readRcpt['items'][0]['userId'] ?? 0) === $second);
+    $check(
+        'recipientList unread',
+        $unreadRcpt['total'] === 2
+        && in_array($first, array_map(static fn (array $row): int => $row['userId'], $unreadRcpt['items']), true)
+    );
+    $check('recipientList hidden', $hiddenRcpt['total'] === 1 && (int) ($hiddenRcpt['items'][0]['userId'] ?? 0) === $third);
+    $ghost = null;
+    foreach ($allRcpt['items'] as $row) {
+        if ((int) $row['userId'] === 1999999991) {
+            $ghost = $row;
+        }
+    }
+    $check('recipientList deleted user', is_array($ghost) && $ghost['exists'] === false);
+    $pageA = NotificationService::recipientList($adminMsg->messageId, ['status' => 'all'], 0, 1);
+    $pageB = NotificationService::recipientList($adminMsg->messageId, ['status' => 'all'], 1, 1);
+    $check(
+        'recipientList page',
+        $pageA['total'] === 4
+        && $pageB['total'] === 4
+        && (int) ($pageA['items'][0]['userId'] ?? 0) !== (int) ($pageB['items'][0]['userId'] ?? 0)
+    );
+
+    $foundTitle = NotificationService::messages(['search' => 'SELFTEST-TITLE'], 0, 20);
+    $titleIds = array_map(static fn (array $row): int => (int) $row['id'], $foundTitle['items']);
+    $check('messages search', in_array($adminMsg->messageId, $titleIds, true));
+    $foundCreated = NotificationService::messages(['createdBy' => $first], 0, 20);
+    $createdIds = array_map(static fn (array $row): int => (int) $row['id'], $foundCreated['items']);
+    $check('messages createdBy', in_array($adminMsg->messageId, $createdIds, true));
+
+    $kept = NotificationService::send(new Draft(
+        type: 'urgent',
+        audience: Audience::users([$first]),
+        body: '<p>keep</p>',
+        notifyAuthor: true,
+    ));
+    $removed = NotificationService::deleteMany([$adminMsg->messageId, 1999999990]);
+    $check('deleteMany count', $removed === 1 && NotificationService::message($adminMsg->messageId) === null);
+    $check('deleteMany keeps other', NotificationService::message($kept->messageId) !== null);
+    $expect('deleteMany too many', 'ids', static function (): void {
+        NotificationService::deleteMany(range(1, 101));
+    });
+
+    $check('access admin', Access::canManage(1) === true);
+    $regularId = null;
+    $candidates = UserTable::getList([
+        'filter' => ['=ACTIVE' => 'Y', '!=ID' => 1],
+        'select' => ['ID'],
+        'limit' => 30,
+    ]);
+    while ($row = $candidates->fetch()) {
+        $uid = (int) $row['ID'];
+        if (!in_array(1, array_map('intval', \CUser::GetUserGroup($uid)), true)) {
+            $regularId = $uid;
+            break;
+        }
+    }
+    $check('access employee', $regularId !== null && Access::canManage($regularId) === false);
 
     $old = NotificationService::send(new Draft(
         type: 'urgent',
