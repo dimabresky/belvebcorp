@@ -27,7 +27,8 @@ $iconPlaceholder = belvebTemplateImage('icon-gallery.svg');
                 <img class="mt-px shrink-0" src="<?= $iconPin ?>" width="16" height="13" alt="">
                 {{ card.location }}
             </p>
-            <a class="btn mt-auto h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium leading-5 tracking-[-0.8px] text-white" :href="card.url">{{ button }}</a>
+            <div class="min-h-[24px] flex-1" aria-hidden="true"></div>
+            <a class="btn h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium leading-5 tracking-[-0.8px] text-white" :href="card.url">{{ button }}</a>
         </div>
     </article>
 </template>

@@ -23,22 +23,22 @@ $iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
             v-if="!from && !to"
             class="pointer-events-none absolute inset-y-0 left-3 right-10 flex items-center text-[18px] leading-5 tracking-[-0.144px] text-muted"
         >{{ labels.placeholder }}</span>
-        <span class="flex min-w-0 flex-1 items-center gap-1" :class="from || to ? '' : 'opacity-0'">
+        <span class="flex min-w-0 flex-1 items-center justify-center gap-3" :class="from || to ? '' : 'opacity-0'">
             <input
                 type="text"
                 inputmode="numeric"
                 maxlength="10"
                 autocomplete="off"
-                class="w-[6.6em] bg-transparent text-[18px] leading-5 tracking-[-0.144px] text-heading outline-none"
+                class="w-[6.6em] min-w-0 shrink-0 bg-transparent text-right text-[18px] leading-5 tracking-[-0.144px] text-heading outline-none"
                 :aria-label="labels.from || labels.label"
             >
-            <span class="text-[18px] leading-5 text-heading" aria-hidden="true">–</span>
+            <span class="shrink-0 text-[18px] leading-5 text-heading" aria-hidden="true">–</span>
             <input
                 type="text"
                 inputmode="numeric"
                 maxlength="10"
                 autocomplete="off"
-                class="w-[6.6em] bg-transparent text-[18px] leading-5 tracking-[-0.144px] text-heading outline-none"
+                class="w-[6.6em] min-w-0 shrink-0 bg-transparent text-[18px] leading-5 tracking-[-0.144px] text-heading outline-none"
                 :aria-label="labels.to || labels.label"
             >
         </span>
@@ -108,6 +108,15 @@ BX.Vue3.BitrixVue.mutableComponent('ui-date-range', {
             options.maxDate = this.toDisplay(this.max);
         }
         this.rangePicker = new DateRangePicker(this.$refs.box, options);
+        // The end input only displays the date. Its own picker opens a second calendar.
+        var startPicker = this.rangePicker.datepickers[0];
+        this.rangePicker.datepickers[1].setOptions({showOnFocus: false, showOnClick: false});
+        this.rangePicker.inputs[1].addEventListener('mousedown', function (event) {
+            event.stopPropagation();
+        });
+        this.rangePicker.inputs[1].addEventListener('focus', function () {
+            startPicker.show();
+        });
         this.rangePicker.inputs.forEach(function (input) {
             input.addEventListener('changeDate', self.onDates);
         });
