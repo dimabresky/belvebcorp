@@ -6,6 +6,7 @@ use Belveb\Notify\Access;
 use Belveb\Notify\AdminLog;
 use Belveb\Notify\AdminView;
 use Belveb\Notify\Audience;
+use Belveb\Notify\DispatchSettings;
 use Belveb\Notify\Draft;
 use Belveb\Notify\Html;
 use Belveb\Notify\NotificationService;
@@ -24,6 +25,13 @@ Access::requirePage();
 $APPLICATION->SetTitle(Loc::getMessage('BELVEB_NOTIFY_ADM_EDIT_TITLE'));
 
 $ready = NotifyInstaller::tableReady();
+if ($ready) {
+    try {
+        NotificationService::requireStorage();
+    } catch (NotifyException) {
+        $ready = false;
+    }
+}
 $step = (string) ($_POST['step'] ?? 'form');
 if ($step !== 'preview' && $step !== 'send' && $step !== 'form') {
     $step = 'form';
@@ -132,9 +140,13 @@ if ($ready && ($step === 'preview' || $step === 'send')) {
             if ($step === 'send') {
                 $result = NotificationService::send($draft);
                 AdminLog::sent($result, $draft);
-                $query = $result->duplicate
-                    ? 'ID=' . $result->messageId . '&duplicate=Y'
-                    : 'ID=' . $result->messageId . '&sent=' . $result->recipients;
+                if ($result->duplicate) {
+                    $query = 'ID=' . $result->messageId . '&duplicate=Y';
+                } elseif ($result->queued) {
+                    $query = 'ID=' . $result->messageId . '&queued=' . $result->expected;
+                } else {
+                    $query = 'ID=' . $result->messageId . '&sent=' . $result->recipients;
+                }
                 LocalRedirect('belveb_notify_view.php?lang=' . LANGUAGE_ID . '&' . $query);
             }
             $preview = NotificationService::preview($draft);
@@ -196,6 +208,10 @@ if ($step === 'preview' && is_array($preview)) {
     echo '<p>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW_RECIPIENTS', [
         '#N#' => (string) $preview['recipients'],
     ])) . '</p>';
+    $sendNow = $audience === Audience::USERS && (int) $preview['recipients'] <= DispatchSettings::syncLimit();
+    echo '<p>' . htmlspecialcharsbx((string) Loc::getMessage(
+        $sendNow ? 'BELVEB_NOTIFY_ADM_PREVIEW_NOW' : 'BELVEB_NOTIFY_ADM_PREVIEW_QUEUE'
+    )) . '</p>';
     if ($audience === Audience::USERS && $preview['sample'] !== []) {
         $names = [];
         $rows = UserTable::getList([

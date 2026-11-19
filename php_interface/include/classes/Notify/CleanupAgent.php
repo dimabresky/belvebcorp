@@ -62,7 +62,10 @@ final class CleanupAgent
     {
         $ids = [];
         $rows = MessageTable::getList([
-            'filter' => ['<CREATED_AT' => $boundary],
+            'filter' => [
+                '<CREATED_AT' => $boundary,
+                '!@STATUS' => [MessageTable::STATUS_QUEUED, MessageTable::STATUS_SENDING],
+            ],
             'select' => ['ID'],
             'order' => ['CREATED_AT' => 'ASC', 'ID' => 'ASC'],
             'limit' => 500,

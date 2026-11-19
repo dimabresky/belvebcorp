@@ -34,6 +34,8 @@ final class NotifyAdminEvents
         return [
             'BELVEB_NOTIFY_SEND' => (string) Loc::getMessage('BELVEB_NOTIFY_ADM_AUDIT_SEND'),
             'BELVEB_NOTIFY_DELETE' => (string) Loc::getMessage('BELVEB_NOTIFY_ADM_AUDIT_DELETE'),
+            'BELVEB_NOTIFY_CANCEL' => (string) Loc::getMessage('BELVEB_NOTIFY_ADM_AUDIT_CANCEL'),
+            'BELVEB_NOTIFY_RETRY' => (string) Loc::getMessage('BELVEB_NOTIFY_ADM_AUDIT_RETRY'),
         ];
     }
 }

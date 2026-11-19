@@ -12,6 +12,13 @@ final class AdminView
 {
     public const MANUAL_TYPES = ['urgent'];
 
+    public static function statusName(string $status): string
+    {
+        $text = Loc::getMessage('BELVEB_NOTIFY_ADM_STATUS_' . strtoupper($status));
+
+        return is_string($text) && $text !== '' ? $text : $status;
+    }
+
     public static function typeName(string $code): string
     {
         $text = Loc::getMessage('BELVEB_NOTIFY_ADM_TYPE_' . strtoupper($code));

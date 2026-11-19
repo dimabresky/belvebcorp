@@ -6,6 +6,7 @@ use Belveb\Notify\Access;
 use Belveb\Notify\AdminLog;
 use Belveb\Notify\AdminView;
 use Belveb\Notify\Audience;
+use Belveb\Notify\MessageTable;
 use Belveb\Notify\NotificationService;
 use Belveb\Notify\NotifyException;
 use Belveb\Notify\Type\TypeRegistry;
@@ -69,6 +70,10 @@ $sourceItems = [
     'birthday_congrat' => AdminView::sourceName('birthday_congrat', null),
     'admin' => AdminView::sourceName('admin', null),
 ];
+$statusItems = ['' => Loc::getMessage('BELVEB_NOTIFY_ADM_ALL')];
+foreach (MessageTable::STATUSES as $code) {
+    $statusItems[$code] = AdminView::statusName($code);
+}
 
 $filterFields = [
     [
@@ -109,6 +114,13 @@ $filterFields = [
         'filterable' => '',
         'default' => true,
     ],
+    [
+        'id' => 'STATUS',
+        'name' => Loc::getMessage('BELVEB_NOTIFY_ADM_FILTER_STATUS'),
+        'type' => 'list',
+        'items' => $statusItems,
+        'filterable' => '',
+    ],
 ];
 
 $filterValues = [];
@@ -143,9 +155,21 @@ $dateTo = $parseDate($filterValues['CREATED_AT_to'] ?? null);
 if ($dateTo !== null) {
     $serviceFilter['dateTo'] = $dateTo;
 }
+$status = (string) ($filterValues['STATUS'] ?? '');
+if (isset($statusItems[$status]) && $status !== '') {
+    $serviceFilter['status'] = $status;
+}
 
 $ready = NotifyInstaller::tableReady();
+if ($ready) {
+    try {
+        NotificationService::requireStorage();
+    } catch (NotifyException) {
+        $ready = false;
+    }
+}
 $deletedCount = null;
+$dispatchNote = null;
 
 if ($ready) {
     $groupIds = $lAdmin->GroupAction();
@@ -198,6 +222,42 @@ if ($ready) {
                     $deletedCount++;
                 }
             }
+        } elseif ($action === 'cancel' || $action === 'retry') {
+            $done = false;
+            $missed = false;
+            foreach ($groupIds as $rawId) {
+                $id = (int) $rawId;
+                if ($id < 1) {
+                    continue;
+                }
+                $message = NotificationService::message($id);
+                if ($message === null) {
+                    continue;
+                }
+                if ($action === 'cancel') {
+                    $delivered = (int) (NotificationService::stats([$id])[$id]['total'] ?? 0);
+                    $ok = NotificationService::cancel($id);
+                    if ($ok) {
+                        AdminLog::cancelled($message, $delivered);
+                        $done = true;
+                    } else {
+                        $missed = true;
+                    }
+                } else {
+                    $ok = NotificationService::retry($id);
+                    if ($ok) {
+                        AdminLog::retried($message);
+                        $done = true;
+                    } else {
+                        $missed = true;
+                    }
+                }
+            }
+            if ($done) {
+                $dispatchNote = $action === 'cancel' ? 'BELVEB_NOTIFY_ADM_CANCELLED' : 'BELVEB_NOTIFY_ADM_RETRIED';
+            } elseif ($missed) {
+                $dispatchNote = 'BELVEB_NOTIFY_ADM_UNAVAILABLE';
+            }
         }
     }
 }
@@ -216,6 +276,7 @@ $lAdmin->AddHeaders([
     ['id' => 'SOURCE', 'content' => Loc::getMessage('BELVEB_NOTIFY_ADM_COL_SOURCE'), 'default' => true],
     ['id' => 'CREATED_AT', 'content' => Loc::getMessage('BELVEB_NOTIFY_ADM_COL_CREATED'), 'sort' => 'CREATED_AT', 'default' => true],
     ['id' => 'EXPIRES_AT', 'content' => Loc::getMessage('BELVEB_NOTIFY_ADM_COL_EXPIRES'), 'default' => true],
+    ['id' => 'STATUS', 'content' => Loc::getMessage('BELVEB_NOTIFY_ADM_COL_STATUS'), 'default' => true],
     ['id' => 'RECIPIENTS', 'content' => Loc::getMessage('BELVEB_NOTIFY_ADM_COL_RECIPIENTS'), 'default' => true],
     ['id' => 'READ', 'content' => Loc::getMessage('BELVEB_NOTIFY_ADM_COL_READ'), 'default' => true],
     ['id' => 'HIDDEN', 'content' => Loc::getMessage('BELVEB_NOTIFY_ADM_COL_HIDDEN'), 'default' => true],
@@ -296,7 +357,28 @@ if ($ready) {
         $readText = $total > 0
             ? number_format($read, 0, '.', ' ') . ' (' . $pct . ' %)'
             : (string) $read;
-        $row->AddViewField('RECIPIENTS', (string) $total);
+        $itemStatus = (string) ($item['status'] ?? MessageTable::STATUS_SENT);
+        $statusHtml = htmlspecialcharsbx(AdminView::statusName($itemStatus));
+        if ($itemStatus === MessageTable::STATUS_FAILED) {
+            $statusHtml = '<span style="color:#c00" title="' . htmlspecialcharsbx((string) ($item['error'] ?? '')) . '">'
+                . $statusHtml . '</span>';
+        }
+        $row->AddViewField('STATUS', $statusHtml);
+        $expected = (int) ($item['expected'] ?? 0);
+        if (in_array($itemStatus, [MessageTable::STATUS_QUEUED, MessageTable::STATUS_SENDING, MessageTable::STATUS_FAILED], true)) {
+            $recipientsText = (string) Loc::getMessage('BELVEB_NOTIFY_ADM_OF', [
+                '#N#' => (string) $total,
+                '#M#' => (string) $expected,
+            ]);
+        } elseif ($itemStatus === MessageTable::STATUS_CANCELLED) {
+            $recipientsText = (string) Loc::getMessage('BELVEB_NOTIFY_ADM_OF_CANCELLED', [
+                '#N#' => (string) $total,
+                '#M#' => (string) $expected,
+            ]);
+        } else {
+            $recipientsText = (string) $total;
+        }
+        $row->AddViewField('RECIPIENTS', htmlspecialcharsbx($recipientsText));
         $row->AddViewField('READ', htmlspecialcharsbx($readText));
         $row->AddViewField('HIDDEN', (string) (int) $st['hidden']);
 
@@ -308,13 +390,36 @@ if ($ready) {
                 'DEFAULT' => true,
             ],
         ];
-        if ($item['type'] === 'urgent') {
+        $cancelConfirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_CANCEL_CONFIRM'));
+        $retryConfirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_RETRY_CONFIRM'));
+        if ($itemStatus === MessageTable::STATUS_FAILED) {
+            $actions[] = [
+                'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_RETRY'),
+                'ACTION' => $lAdmin->ActionDoGroup($id, 'retry'),
+            ];
+        }
+        if ($itemStatus === MessageTable::STATUS_CANCELLED) {
+            $actions[] = [
+                'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_RETRY'),
+                'ACTION' => "if(confirm('{$retryConfirm}')) " . $lAdmin->ActionDoGroup($id, 'retry'),
+            ];
+        }
+        if (in_array($itemStatus, [MessageTable::STATUS_QUEUED, MessageTable::STATUS_SENDING, MessageTable::STATUS_FAILED], true)) {
+            $actions[] = [
+                'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_CANCEL'),
+                'ACTION' => "if(confirm('{$cancelConfirm}')) " . $lAdmin->ActionDoGroup($id, 'cancel'),
+            ];
+        }
+        if ($item['type'] === 'urgent' && in_array($itemStatus, [MessageTable::STATUS_SENT, MessageTable::STATUS_CANCELLED], true)) {
             $actions[] = [
                 'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_COPY'),
                 'LINK' => 'belveb_notify_edit.php?lang=' . LANGUAGE_ID . '&COPY_ID=' . $id,
             ];
         }
-        $confirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_DELETE_CONFIRM'));
+        $activeSend = in_array($itemStatus, [MessageTable::STATUS_QUEUED, MessageTable::STATUS_SENDING], true);
+        $confirm = CUtil::JSEscape((string) Loc::getMessage(
+            $activeSend ? 'BELVEB_NOTIFY_ADM_DELETE_ACTIVE_CONFIRM' : 'BELVEB_NOTIFY_ADM_DELETE_CONFIRM'
+        ));
         $actions[] = [
             'ICON' => 'delete',
             'TEXT' => Loc::getMessage('BELVEB_NOTIFY_ADM_DELETE'),
@@ -348,6 +453,12 @@ if ($deletedCount !== null) {
     CAdminMessage::ShowMessage([
         'TYPE' => 'OK',
         'MESSAGE' => Loc::getMessage('BELVEB_NOTIFY_ADM_DELETED', ['#N#' => (string) $deletedCount]),
+    ]);
+}
+if ($dispatchNote !== null) {
+    CAdminMessage::ShowMessage([
+        'TYPE' => $dispatchNote === 'BELVEB_NOTIFY_ADM_UNAVAILABLE' ? 'ERROR' : 'OK',
+        'MESSAGE' => Loc::getMessage($dispatchNote),
     ]);
 }
 if (isset($_GET['gone'])) {

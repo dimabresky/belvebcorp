@@ -4,6 +4,9 @@ title: Уведомления — API только чтение
 paths:
   - components/belveb/notify/**/*
   - php_interface/include/classes/Notify/**/*
+  - php_interface/include/classes/Notify/Dispatcher.php
+  - php_interface/include/classes/Notify/DispatchAgent.php
+  - php_interface/include/classes/Notify/DispatchSettings.php
   - php_interface/include/classes/NotifyInstaller.php
   - tools/create_notify_tables.php
 urls:

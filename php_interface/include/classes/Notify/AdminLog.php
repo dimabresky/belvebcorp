@@ -14,6 +14,37 @@ final class AdminLog
             'audience' => $draft->audience->code(),
             'recipients' => $result->recipients,
             'duplicate' => $result->duplicate,
+            'queued' => $result->queued,
+            'expected' => $result->expected,
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $message
+     */
+    public static function cancelled(array $message, int $delivered): void
+    {
+        self::write('BELVEB_NOTIFY_CANCEL', (int) ($message['id'] ?? 0), [
+            'type' => (string) ($message['type'] ?? ''),
+            'title' => (string) ($message['title'] ?? ''),
+            'status' => (string) ($message['status'] ?? ''),
+            'delivered' => $delivered,
+            'expected' => (int) ($message['expected'] ?? 0),
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $message
+     */
+    public static function retried(array $message): void
+    {
+        self::write('BELVEB_NOTIFY_RETRY', (int) ($message['id'] ?? 0), [
+            'type' => (string) ($message['type'] ?? ''),
+            'title' => (string) ($message['title'] ?? ''),
+            'status' => (string) ($message['status'] ?? ''),
+            'delivered' => (int) ($message['recipients'] ?? 0),
+            'attempts' => (int) ($message['attempts'] ?? 0),
+            'error' => (string) ($message['error'] ?? ''),
         ]);
     }
 
