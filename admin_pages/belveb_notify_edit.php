@@ -446,30 +446,59 @@ $tabControl->Show();
         });
     }
     if (pick && box) {
-        var seen = pick.value;
-        setInterval(function () {
-            var id = parseInt(pick.value, 10);
-            if (!id || String(id) === seen) {
-                return;
-            }
-            seen = String(id);
+        var pendingId = 0;
+        var tries = 0;
+        function pickerText() {
             var span = document.getElementById('div_NOTIFY_USER');
-            var tries = 0;
-            var timer = setInterval(function () {
-                tries++;
-                var text = span ? span.textContent.replace(/\s+/g, ' ').trim() : '';
-                var pending = text === '' || text.indexOf('...') !== -1 || text.indexOf('ждите') !== -1;
-                if (!pending || tries > 8) {
-                    clearInterval(timer);
-                    addUser(id, text && !pending ? text : ('#' + id));
-                    pick.value = '';
-                    seen = '';
-                    if (span) {
-                        span.textContent = '';
+            return span ? span.textContent.replace(/\s+/g, ' ').trim() : '';
+        }
+        function textPending(text) {
+            return text === '' || text.indexOf('...') !== -1 || text.indexOf('ждите') !== -1;
+        }
+        function commit(id, text) {
+            var pending = textPending(text);
+            addUser(id, text && !pending ? text : ('#' + id));
+            if (parseInt(pick.value, 10) === id) {
+                pick.value = '';
+            }
+        }
+        function clearPickerText() {
+            var span = document.getElementById('div_NOTIFY_USER');
+            if (span) {
+                span.textContent = '';
+            }
+        }
+        var timer = setInterval(function () {
+            var id = parseInt(pick.value, 10) || 0;
+            if (id !== pendingId) {
+                if (pendingId) {
+                    var stale = pickerText();
+                    var own = !textPending(stale) && stale.indexOf('[' + pendingId + ']') !== -1;
+                    commit(pendingId, own ? stale : '');
+                    if (own) {
+                        clearPickerText();
                     }
                 }
-            }, 200);
+                pendingId = id;
+                tries = 0;
+                return;
+            }
+            if (!pendingId) {
+                return;
+            }
+            tries++;
+            var text = pickerText();
+            if (textPending(text) && tries <= 8) {
+                return;
+            }
+            commit(pendingId, text);
+            clearPickerText();
+            pendingId = 0;
+            tries = 0;
         }, 300);
+        window.addEventListener('pagehide', function () {
+            clearInterval(timer);
+        });
     }
 })();
 </script>
