@@ -16,3 +16,7 @@ AddEventHandler('iblock', 'OnBeforeIBlockElementAdd', ['Belveb\\ResourcesIconEve
 AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onBeforeUpdate']);
 AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\ResourcesIconEvents', 'onAfterAdd']);
 AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onAfterUpdate']);
+
+$eventManager = \Bitrix\Main\EventManager::getInstance();
+$eventManager->addEventHandler('', 'OnBelvebBookingCreated', ['Belveb\\Notify\\BookingNotifier', 'onCreated']);
+$eventManager->addEventHandler('', 'OnBelvebBirthdayCongratulated', ['Belveb\\Notify\\BirthdayNotifier', 'onCongratulated']);

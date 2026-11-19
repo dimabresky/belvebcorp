@@ -9,6 +9,7 @@ use Bitrix\Iblock\ORM\ValueStorage;
 use Bitrix\Iblock\PropertyEnumerationTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\Engine\CurrentUser;
+use Bitrix\Main\Event;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\Date;
@@ -26,6 +27,15 @@ Loc::loadMessages(__FILE__);
 final class BookingService
 {
     public const IMAGE_BASE = '/local/components/belveb/booking.rooms/templates/.default/images';
+
+    /**
+     * After a successful commit the service sends OnBelvebBookingCreated
+     * (empty module id) with ID (first series element), DATE (Y-m-d), TIME_FROM,
+     * TIME_TO, TITLE, ROOM_NAME, ORGANIZER_ID, PARTICIPANT_IDS (without organizer),
+     * PEOPLE_TOTAL, REPEAT and CREATED_BY.
+     * A listener that throws does not roll the booking back and does not change the result.
+     */
+    public const EVENT_CREATED = 'OnBelvebBookingCreated';
 
     private const HORIZON_DAYS = 90;
     private const MAX_RANGE_DAYS = 14;
@@ -424,6 +434,20 @@ final class BookingService
             $connection->unlock($lock);
         }
 
+        if ($originId === 0) {
+            self::announceCreated(
+                $saved[0],
+                $room,
+                $organizer,
+                $people,
+                $title,
+                $timeFrom,
+                $timeTo,
+                $repeat,
+                (int) $viewer['id'],
+            );
+        }
+
         $rows = [];
         foreach ($saved as $item) {
             $rows[] = self::present([
@@ -451,6 +475,51 @@ final class BookingService
             'booking' => $rows[0],
             'bookings' => $rows,
         ];
+    }
+
+    /**
+     * @param array{id: int, date: \DateTimeImmutable} $first
+     * @param array<string, mixed> $room
+     * @param array{id: int, name: string} $organizer
+     * @param list<array{id: int, name: string}> $people
+     */
+    private static function announceCreated(
+        array $first,
+        array $room,
+        array $organizer,
+        array $people,
+        string $title,
+        string $timeFrom,
+        string $timeTo,
+        string $repeat,
+        int $createdBy,
+    ): void {
+        $organizerId = (int) $organizer['id'];
+        $participantIds = [];
+        foreach ($people as $person) {
+            $id = (int) ($person['id'] ?? 0);
+            if ($id > 0 && $id !== $organizerId) {
+                $participantIds[$id] = $id;
+            }
+        }
+
+        try {
+            (new Event('', self::EVENT_CREATED, [
+                'ID' => $first['id'],
+                'DATE' => $first['date']->format('Y-m-d'),
+                'TIME_FROM' => $timeFrom,
+                'TIME_TO' => $timeTo,
+                'TITLE' => $title,
+                'ROOM_NAME' => (string) $room['title'],
+                'ORGANIZER_ID' => $organizerId,
+                'PARTICIPANT_IDS' => array_values($participantIds),
+                'PEOPLE_TOTAL' => count($people),
+                'REPEAT' => $repeat,
+                'CREATED_BY' => $createdBy,
+            ]))->send();
+        } catch (\Throwable $exception) {
+            AddMessage2Log($exception->getMessage(), 'belveb.booking');
+        }
     }
 
     /**

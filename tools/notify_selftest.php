@@ -31,8 +31,12 @@ define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
+use Belveb\Birthday\CongratTable;
+use Belveb\Birthday\Stickers;
 use Belveb\Notify\Access;
 use Belveb\Notify\Audience;
+use Belveb\Notify\BirthdayNotifier;
+use Belveb\Notify\BookingNotifier;
 use Belveb\Notify\CleanupAgent;
 use Belveb\Notify\DispatchAgent;
 use Belveb\Notify\Dispatcher;
@@ -49,6 +53,9 @@ use Belveb\Notify\Type\TypeRegistry;
 use Belveb\NotifyInstaller;
 use Belveb\People\Employees;
 use Bitrix\Main\Application;
+use Bitrix\Main\Event;
+use Bitrix\Main\EventManager;
+use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
 use Bitrix\Main\UserTable;
 
@@ -219,6 +226,7 @@ $badId = is_array($inactive) ? (int) $inactive['ID'] : 999999991;
 
 $beforeMessages = (int) MessageTable::getCount();
 $beforeRecipients = (int) RecipientTable::getCount();
+$beforeCongrats = (int) CongratTable::getCount();
 
 $connection = Application::getConnection();
 $connection->startTransaction();
@@ -940,6 +948,321 @@ try {
 
     NotificationService::delete($sent->messageId);
     $check('delete', NotificationService::message($sent->messageId) === null);
+
+    $hasInactive = is_array($inactive);
+    $bookingId = 900000001;
+    $inviteBase = [
+        'ID' => $bookingId,
+        'DATE' => '2026-11-20',
+        'TIME_FROM' => '14:00',
+        'TIME_TO' => '15:00',
+        'TITLE' => 'Selftest invite',
+        'ROOM_NAME' => 'Минск',
+        'ORGANIZER_ID' => $first,
+        'PARTICIPANT_IDS' => [$second, $third],
+        'PEOPLE_TOTAL' => 3,
+        'REPEAT' => 'none',
+        'CREATED_BY' => $first,
+    ];
+    $recipientUserIds = static function (int $messageId): array {
+        $ids = [];
+        $rows = RecipientTable::getList([
+            'filter' => ['=MESSAGE_ID' => $messageId],
+            'select' => ['USER_ID'],
+        ]);
+        while ($row = $rows->fetch()) {
+            $ids[] = (int) $row['USER_ID'];
+        }
+        sort($ids);
+
+        return $ids;
+    };
+
+    $messagesBeforeInvite = (int) MessageTable::getCount();
+    $recipientsBeforeInvite = (int) RecipientTable::getCount();
+    $invite = BookingNotifier::invite($inviteBase);
+    $inviteRow = $invite !== null ? NotificationService::message($invite->messageId) : null;
+    $expectedRecipients = [$second, $third];
+    sort($expectedRecipients);
+    $check(
+        'invite send',
+        $invite !== null
+        && $invite->duplicate === false
+        && $invite->recipients === 2
+        && is_array($inviteRow)
+        && $inviteRow['type'] === 'meeting'
+        && $inviteRow['title'] === 'Selftest invite'
+        && $inviteRow['authorId'] === $first
+        && $inviteRow['sourceType'] === 'booking'
+        && $inviteRow['sourceId'] === (string) $bookingId
+        && $inviteRow['dedupKey'] === 'booking:' . $bookingId . ':created'
+        && $inviteRow['payload'] === [
+            'bookingId' => $bookingId,
+            'roomName' => 'Минск',
+            'date' => '2026-11-20',
+            'timeFrom' => '14:00',
+            'timeTo' => '15:00',
+            'participantsTotal' => 3,
+            'kind' => 'invite',
+        ]
+        && $recipientUserIds($invite->messageId) === $expectedRecipients
+        && (int) MessageTable::getCount() === $messagesBeforeInvite + 1
+    );
+
+    $inviteDup = BookingNotifier::invite($inviteBase);
+    $check(
+        'invite duplicate',
+        $invite !== null
+        && $inviteDup !== null
+        && $inviteDup->duplicate === true
+        && $inviteDup->messageId === $invite->messageId
+        && (int) MessageTable::getCount() === $messagesBeforeInvite + 1
+        && (int) RecipientTable::getCount() === $recipientsBeforeInvite + 2
+    );
+
+    $inviteDupIds = BookingNotifier::invite(array_merge($inviteBase, [
+        'ID' => 900000002,
+        'PARTICIPANT_IDS' => [$second, $second, $first, $third],
+    ]));
+    $check(
+        'invite strips organizer and dupes',
+        $inviteDupIds !== null
+        && $inviteDupIds->duplicate === false
+        && $recipientUserIds($inviteDupIds->messageId) === $expectedRecipients
+    );
+
+    if ($hasInactive) {
+        $inviteInactive = BookingNotifier::invite(array_merge($inviteBase, [
+            'ID' => 900000003,
+            'PARTICIPANT_IDS' => [$second, $badId, $third],
+        ]));
+        $check(
+            'invite skips inactive',
+            $inviteInactive !== null
+            && $inviteInactive->duplicate === false
+            && $recipientUserIds($inviteInactive->messageId) === $expectedRecipients
+        );
+    } else {
+        echo 'SKIP invite skips inactive (no inactive user)' . PHP_EOL;
+    }
+
+    $solo = BookingNotifier::invite(array_merge($inviteBase, [
+        'ID' => 900000004,
+        'PARTICIPANT_IDS' => [],
+        'PEOPLE_TOTAL' => 1,
+    ]));
+    $check(
+        'invite organizer only',
+        $solo === null
+        && (int) MessageTable::getCount(['=DEDUP_KEY' => 'booking:900000004:created']) === 0
+    );
+
+    $badRange = array_merge($inviteBase, [
+        'ID' => 900000005,
+        'TIME_TO' => '14:00',
+    ]);
+    $inviteThrew = false;
+    try {
+        BookingNotifier::invite($badRange);
+    } catch (\Throwable) {
+        $inviteThrew = true;
+    }
+    $onCreatedThrew = false;
+    try {
+        BookingNotifier::onCreated(new Event('', 'OnBelvebBookingCreated', $badRange));
+    } catch (\Throwable) {
+        $onCreatedThrew = true;
+    }
+    $check('invite bad range throws', $inviteThrew);
+    $check('onCreated swallows', !$onCreatedThrew);
+
+    $inviteView = null;
+    if ($invite !== null) {
+        $page = NotificationService::page($second, 0, 50);
+        foreach ($page->items as $item) {
+            if ((int) $item['id'] === $invite->messageId) {
+                $inviteView = $item['view'] ?? null;
+                break;
+            }
+        }
+    }
+    $check(
+        'invite view',
+        is_array($inviteView)
+        && ($inviteView['title'] ?? null) === 'Selftest invite'
+        && ($inviteView['room'] ?? null) === 'Минск'
+        && ($inviteView['time'] ?? null) === '14:00–15:00'
+        && (int) ($inviteView['othersCount'] ?? -1) === 2
+        && (int) (($inviteView['author']['id'] ?? 0)) === $first
+    );
+
+    $addCongrat = static function (int $fromId, int $toId, string $message, string $sticker, string $day) {
+        $result = CongratTable::add([
+            'UF_FROM_USER' => $fromId,
+            'UF_TO_USER' => $toId,
+            'UF_CELEBRATED' => new Date($day, 'Y-m-d'),
+            'UF_MESSAGE' => $message,
+            'UF_STICKER' => $sticker,
+            'UF_PRESET' => '',
+            'UF_CREATED' => new DateTime(),
+            'UF_NOTIFY_STATUS' => 'pending',
+        ]);
+
+        return (int) $result->getId();
+    };
+    $congratByDedup = static function (int $congratId): ?array {
+        $row = MessageTable::getList([
+            'filter' => ['=DEDUP_KEY' => 'birthday_congrat:' . $congratId],
+            'limit' => 1,
+        ])->fetch();
+
+        return is_array($row) ? $row : null;
+    };
+    $sticker = 'gift';
+    $stickerSrc = Stickers::src($sticker);
+    $congratId = $addCongrat($first, $second, 'С днём рождения', $sticker, '1990-01-01');
+    $messagesBeforeBirthday = (int) MessageTable::getCount();
+    $birthdayStatus = BirthdayNotifier::notify([
+        'ID' => $congratId,
+        'FROM_USER_ID' => $first,
+        'TO_USER_ID' => $second,
+        'MESSAGE' => 'С днём рождения',
+        'STICKER' => $sticker,
+        'STICKER_SRC' => $stickerSrc,
+    ]);
+    $birthdayRow = $congratByDedup($congratId);
+    $congratRow = CongratTable::getList([
+        'filter' => ['=ID' => $congratId],
+        'limit' => 1,
+    ])->fetch();
+    $check(
+        'birthday send',
+        $birthdayStatus === 'sent'
+        && is_array($birthdayRow)
+        && $birthdayRow['TYPE'] === 'birthday'
+        && (int) $birthdayRow['AUTHOR_ID'] === $first
+        && (string) $birthdayRow['BODY'] === 'С днём рождения'
+        && (string) $birthdayRow['DEDUP_KEY'] === 'birthday_congrat:' . $congratId
+        && is_array($birthdayRow['PAYLOAD'])
+        && (int) ($birthdayRow['PAYLOAD']['congratId'] ?? 0) === $congratId
+        && (string) ($birthdayRow['PAYLOAD']['sticker'] ?? '') === $sticker
+        && (string) ($birthdayRow['PAYLOAD']['stickerSrc'] ?? '') === $stickerSrc
+        && $recipientUserIds((int) $birthdayRow['ID']) === [$second]
+        && is_array($congratRow)
+        && (string) $congratRow['UF_NOTIFY_STATUS'] === 'sent'
+        && $congratRow['UF_NOTIFIED_AT'] instanceof DateTime
+        && (int) MessageTable::getCount() === $messagesBeforeBirthday + 1
+    );
+
+    $birthdayDup = BirthdayNotifier::notify([
+        'ID' => $congratId,
+        'FROM_USER_ID' => $first,
+        'TO_USER_ID' => $second,
+        'MESSAGE' => 'С днём рождения',
+        'STICKER' => $sticker,
+        'STICKER_SRC' => $stickerSrc,
+    ]);
+    $check(
+        'birthday duplicate',
+        $birthdayDup === 'sent'
+        && (int) MessageTable::getCount() === $messagesBeforeBirthday + 1
+        && (int) MessageTable::getCount(['=DEDUP_KEY' => 'birthday_congrat:' . $congratId]) === 1
+    );
+
+    $stickerOnlyId = $addCongrat($first, $second, '', 'cake', '1990-01-02');
+    $stickerOnlyStatus = BirthdayNotifier::notify([
+        'ID' => $stickerOnlyId,
+        'FROM_USER_ID' => $first,
+        'TO_USER_ID' => $second,
+        'MESSAGE' => '',
+        'STICKER' => 'cake',
+        'STICKER_SRC' => Stickers::src('cake'),
+    ]);
+    $stickerOnlyRow = $congratByDedup($stickerOnlyId);
+    $check(
+        'birthday default body',
+        $stickerOnlyStatus === 'sent'
+        && is_array($stickerOnlyRow)
+        && (string) $stickerOnlyRow['BODY'] === 'Поздравляю с днём рождения!'
+    );
+
+    if ($hasInactive) {
+        $inactiveCongratId = $addCongrat($first, $badId, 'skip', $sticker, '1990-01-03');
+        $skipped = BirthdayNotifier::notify([
+            'ID' => $inactiveCongratId,
+            'FROM_USER_ID' => $first,
+            'TO_USER_ID' => $badId,
+            'MESSAGE' => 'skip',
+            'STICKER' => $sticker,
+            'STICKER_SRC' => $stickerSrc,
+        ]);
+        $skippedRow = CongratTable::getList([
+            'filter' => ['=ID' => $inactiveCongratId],
+            'limit' => 1,
+        ])->fetch();
+        $check(
+            'birthday skips inactive',
+            $skipped === 'skipped'
+            && is_array($skippedRow)
+            && (string) $skippedRow['UF_NOTIFY_STATUS'] === 'skipped'
+            && $congratByDedup($inactiveCongratId) === null
+        );
+    } else {
+        echo 'SKIP birthday skips inactive (no inactive user)' . PHP_EOL;
+    }
+
+    $selfStatus = BirthdayNotifier::notify([
+        'ID' => 900000006,
+        'FROM_USER_ID' => $first,
+        'TO_USER_ID' => $first,
+        'MESSAGE' => 'self',
+        'STICKER' => $sticker,
+        'STICKER_SRC' => $stickerSrc,
+    ]);
+    $selfThrew = false;
+    try {
+        BirthdayNotifier::onCongratulated(new Event('', 'OnBelvebBirthdayCongratulated', [
+            'ID' => 900000006,
+            'FROM_USER_ID' => $first,
+            'TO_USER_ID' => $first,
+            'MESSAGE' => 'self',
+            'STICKER' => $sticker,
+            'STICKER_SRC' => $stickerSrc,
+        ]));
+    } catch (\Throwable) {
+        $selfThrew = true;
+    }
+    $check(
+        'birthday self failed',
+        $selfStatus === 'failed'
+        && !$selfThrew
+        && (int) MessageTable::getCount(['=DEDUP_KEY' => 'birthday_congrat:900000006']) === 0
+    );
+
+    $handlerClass = static function (array $handler): string {
+        if (isset($handler['TO_CLASS']) && is_string($handler['TO_CLASS'])) {
+            return $handler['TO_CLASS'];
+        }
+        $callback = $handler['CALLBACK'] ?? null;
+        if (is_array($callback) && isset($callback[0]) && is_string($callback[0])) {
+            return $callback[0];
+        }
+
+        return '';
+    };
+    $notifyHandlerCount = static function (string $module, string $event) use ($handlerClass): int {
+        $n = 0;
+        foreach (EventManager::getInstance()->findEventHandlers($module, $event) as $handler) {
+            if (str_starts_with($handlerClass($handler), 'Belveb\\Notify\\')) {
+                $n++;
+            }
+        }
+
+        return $n;
+    };
+    $check('no notify on iblock add', $notifyHandlerCount('iblock', 'OnAfterIBlockElementAdd') === 0);
+    $check('booking created handler', $notifyHandlerCount('', 'OnBelvebBookingCreated') === 1);
+    $check('birthday congrat handler', $notifyHandlerCount('', 'OnBelvebBirthdayCongratulated') === 1);
 } catch (\Throwable $exception) {
     $check('storage checks threw ' . $exception::class . ' ' . $exception->getMessage(), false);
 } finally {
@@ -952,5 +1275,6 @@ $check(
     (int) MessageTable::getCount() === $beforeMessages
     && (int) RecipientTable::getCount() === $beforeRecipients
 );
+$check('congrat table unchanged', (int) CongratTable::getCount() === $beforeCongrats);
 
 exit($failed ? 1 : 0);

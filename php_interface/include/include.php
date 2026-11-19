@@ -105,6 +105,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Notify\AdminLog' => '/local/php_interface/include/classes/Notify/AdminLog.php',
     'Belveb\Notify\AdminView' => '/local/php_interface/include/classes/Notify/AdminView.php',
     'Belveb\Notify\Audience' => '/local/php_interface/include/classes/Notify/Audience.php',
+    'Belveb\Notify\BirthdayNotifier' => '/local/php_interface/include/classes/Notify/BirthdayNotifier.php',
+    'Belveb\Notify\BookingNotifier' => '/local/php_interface/include/classes/Notify/BookingNotifier.php',
     'Belveb\Notify\CleanupAgent' => '/local/php_interface/include/classes/Notify/CleanupAgent.php',
     'Belveb\Notify\DispatchAgent' => '/local/php_interface/include/classes/Notify/DispatchAgent.php',
     'Belveb\Notify\Dispatcher' => '/local/php_interface/include/classes/Notify/Dispatcher.php',
