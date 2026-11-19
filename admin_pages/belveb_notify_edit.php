@@ -52,6 +52,10 @@ if (is_array($rawIds)) {
         }
     }
 }
+$picked = (int) ($_POST['NOTIFY_USER'] ?? 0);
+if ($picked > 0) {
+    $userIds[] = $picked;
+}
 $copyCap = false;
 $error = '';
 $preview = null;
@@ -85,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         }
     }
 }
+$userIds = array_values(array_unique($userIds));
 
 $audienceCodes = [
     Audience::USERS,
@@ -272,6 +277,7 @@ $aTabs = [
     ],
 ];
 $tabControl = new CAdminForm('belveb_notify_form', $aTabs);
+$formName = $tabControl->GetFormName();
 $tabControl->BeginEpilogContent();
 echo bitrix_sessid_post();
 echo '<input type="hidden" name="step" value="preview">';
@@ -337,42 +343,54 @@ foreach ($audienceCodes as $code) {
 echo '</td></tr>';
 $tabControl->EndCustomField('AUDIENCE');
 
-if ($userIds === []) {
-    $userIds = [0];
+$userMap = [];
+if ($userIds !== []) {
+    $userRows = UserTable::getList([
+        'filter' => ['@ID' => $userIds],
+        'select' => ['ID', 'LOGIN', 'NAME', 'LAST_NAME', 'SECOND_NAME'],
+    ]);
+    while ($userRow = $userRows->fetch()) {
+        $userMap[(int) $userRow['ID']] = $userRow;
+    }
 }
 $tabControl->BeginCustomField('USER_IDS', Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_USERS'));
 echo '<tr id="belveb-notify-users-row"><td>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_USERS'))
     . '</td><td><div id="belveb-notify-users">';
-foreach ($userIds as $index => $id) {
+foreach ($userIds as $id) {
     echo '<div class="belveb-notify-user">';
-    echo FindUserID('USER_IDS[' . $index . ']', $id > 0 ? (string) $id : '', '', 'belveb_notify_form');
+    echo '<input type="hidden" name="USER_IDS[]" value="' . (int) $id . '">';
+    echo htmlspecialcharsbx(AdminView::userLabel($id, $userMap, 'BELVEB_NOTIFY_ADM_USER_DELETED'));
     echo ' <button type="button" class="belveb-notify-user-remove">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_REMOVE_USER')) . '</button>';
     echo '</div>';
 }
+echo '</div><div id="belveb-notify-picker">';
+echo FindUserID('NOTIFY_USER', '', '', $formName);
 echo '</div><button type="button" id="belveb-notify-add-user">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_ADD_USER')) . '</button>';
 echo '</td></tr>';
 $tabControl->EndCustomField('USER_IDS');
 
 $tabControl->BeginCustomField('EXPIRES_AT', Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_EXPIRES'));
 echo '<tr><td>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_FIELD_EXPIRES')) . '</td><td>';
-echo CalendarDate('EXPIRES_AT', $expiresRaw, 'belveb_notify_form', '19', true);
+echo CalendarDate('EXPIRES_AT', $expiresRaw, $formName, '19', true);
 echo '</td></tr>';
 $tabControl->EndCustomField('EXPIRES_AT');
 
-$tabControl->Buttons([
-    'btnSave' => false,
-    'btnApply' => false,
-    'btnCancel' => false,
-    'custom_html' => '<input type="submit" class="adm-btn-save" value="'
-        . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW')) . '">',
-]);
+$tabControl->Buttons(
+    ['btnSave' => false, 'btnApply' => false, 'btnCancel' => false],
+    '<input type="submit" class="adm-btn-save" value="'
+        . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_PREVIEW')) . '">'
+);
 $tabControl->Show();
 ?>
 <script>
 (function () {
+    var formName = <?= CUtil::PhpToJSObject($formName) ?>;
+    var removeLabel = <?= CUtil::PhpToJSObject((string) Loc::getMessage('BELVEB_NOTIFY_ADM_REMOVE_USER')) ?>;
     var row = document.getElementById('belveb-notify-users-row');
     var box = document.getElementById('belveb-notify-users');
     var add = document.getElementById('belveb-notify-add-user');
+    var form = document.forms[formName];
+    var pick = form && form.elements.NOTIFY_USER;
     function selectedUsers() {
         var checked = document.querySelector('input[name="AUDIENCE"]:checked');
         return checked && checked.value === 'users';
@@ -386,39 +404,100 @@ $tabControl->Show();
         input.addEventListener('change', toggle);
     });
     toggle();
-    if (add && box) {
+    function hasUser(id) {
+        return !!box.querySelector('input[name="USER_IDS[]"][value="' + id + '"]');
+    }
+    function addUser(id, label) {
+        if (!box || hasUser(id)) {
+            return;
+        }
+        var item = document.createElement('div');
+        item.className = 'belveb-notify-user';
+        var hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'USER_IDS[]';
+        hidden.value = String(id);
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'belveb-notify-user-remove';
+        remove.textContent = removeLabel;
+        item.appendChild(hidden);
+        item.appendChild(document.createTextNode(label + ' '));
+        item.appendChild(remove);
+        box.appendChild(item);
+    }
+    if (add) {
         add.addEventListener('click', function () {
-            var first = box.querySelector('.belveb-notify-user');
-            if (!first) {
-                return;
+            var button = document.querySelector('#belveb-notify-picker input[type="button"]');
+            if (button) {
+                button.click();
             }
-            var clone = first.cloneNode(true);
-            var n = box.querySelectorAll('.belveb-notify-user').length;
-            clone.querySelectorAll('input').forEach(function (input) {
-                if (input.name && input.name.indexOf('USER_IDS') === 0) {
-                    input.name = 'USER_IDS[' + n + ']';
-                    input.id = 'USER_IDS[' + n + ']';
-                    input.value = '';
-                }
-                if (input.name && input.name.indexOf('USER_IDS') === -1 && input.type === 'text') {
-                    input.value = '';
-                }
-            });
-            box.appendChild(clone);
         });
+    }
+    if (box) {
         box.addEventListener('click', function (event) {
-            if (!event.target.classList.contains('belveb-notify-user-remove')) {
+            if (!event.target.classList || !event.target.classList.contains('belveb-notify-user-remove')) {
                 return;
             }
-            var items = box.querySelectorAll('.belveb-notify-user');
-            if (items.length < 2) {
-                var inputs = items[0] && items[0].querySelectorAll('input');
-                if (inputs) {
-                    inputs.forEach(function (input) { input.value = ''; });
+            var item = event.target.closest('.belveb-notify-user');
+            if (item) {
+                item.remove();
+            }
+        });
+    }
+    if (pick && box) {
+        var pendingId = 0;
+        var tries = 0;
+        function pickerText() {
+            var span = document.getElementById('div_NOTIFY_USER');
+            return span ? span.textContent.replace(/\s+/g, ' ').trim() : '';
+        }
+        function textPending(text) {
+            return text === '' || text.indexOf('...') !== -1 || text.indexOf('ждите') !== -1;
+        }
+        function commit(id, text) {
+            var pending = textPending(text);
+            addUser(id, text && !pending ? text : ('#' + id));
+            if (parseInt(pick.value, 10) === id) {
+                pick.value = '';
+            }
+        }
+        function clearPickerText() {
+            var span = document.getElementById('div_NOTIFY_USER');
+            if (span) {
+                span.textContent = '';
+            }
+        }
+        var timer = setInterval(function () {
+            var id = parseInt(pick.value, 10) || 0;
+            if (id !== pendingId) {
+                if (pendingId) {
+                    var stale = pickerText();
+                    var own = !textPending(stale) && stale.indexOf('[' + pendingId + ']') !== -1;
+                    commit(pendingId, own ? stale : '');
+                    if (own) {
+                        clearPickerText();
+                    }
                 }
+                pendingId = id;
+                tries = 0;
                 return;
             }
-            event.target.closest('.belveb-notify-user').remove();
+            if (!pendingId) {
+                return;
+            }
+            tries++;
+            var text = pickerText();
+            if (textPending(text) && tries <= 8) {
+                return;
+            }
+            commit(pendingId, text);
+            clearPickerText();
+            pendingId = 0;
+            tries = 0;
+        }, 300);
+        window.addEventListener('pagehide', function () {
+            clearInterval(timer);
         });
     }
 })();
