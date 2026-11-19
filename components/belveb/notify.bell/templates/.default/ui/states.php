@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<div v-if="showSkeleton" class="flex flex-col gap-[15px] px-[22px] py-5">
+<div v-if="panelStatus === 'loading'" class="flex flex-1 flex-col gap-[15px] px-[22px] py-5">
     <div v-for="n in 4" :key="'skel-' + n" class="flex gap-[23px]">
         <span class="notify-bell-skel size-9 shrink-0 rounded-full"></span>
         <div class="flex min-w-0 flex-1 flex-col">
