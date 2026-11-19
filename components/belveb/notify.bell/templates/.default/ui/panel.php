@@ -68,12 +68,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <button type="button" class="text-primary" @click="loadMore">{{ text('BELVEB_NOTIFY_BELL_MORE_RETRY') }}</button>
             </p>
             <p v-else-if="atLimit" class="px-[22px] py-3 text-center">
-                <a class="text-[15px] font-medium text-primary" :href="listUrl" data-notify-bell-all>{{ text('BELVEB_NOTIFY_BELL_ALL') }}</a>
+                <a class="text-[15px] font-medium text-primary" :href="listHref" data-notify-bell-all>{{ text('BELVEB_NOTIFY_BELL_ALL') }}</a>
             </p>
             <div v-if="canObserveMore" ref="sentinel" class="h-px"></div>
         </div>
     </div>
     <div class="shrink-0 border-t border-border py-3.5 text-center">
-        <a class="text-[20px] font-medium leading-[22px] text-primary" :href="listUrl" data-notify-bell-all>{{ text('BELVEB_NOTIFY_BELL_ALL') }}</a>
+        <a class="text-[20px] font-medium leading-[22px] text-primary" :href="listHref" data-notify-bell-all>{{ text('BELVEB_NOTIFY_BELL_ALL') }}</a>
     </div>
 </div>

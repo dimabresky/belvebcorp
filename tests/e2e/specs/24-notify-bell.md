@@ -46,7 +46,7 @@ readonly: true
 4. **Открытие:** клик по кнопке:
    - панель `[data-notify-bell-panel]` видима, `aria-expanded="true"`;
    - есть заголовок «Уведомления», табы «Все» (выбран) и «Непрочитанные», «×»;
-   - ссылка `[data-notify-bell-all]` с `href`, оканчивающимся на `/profile/notifications/` (по ней не переходить);
+   - ссылка `[data-notify-bell-all]` с `href` на `/profile/notifications/?scroll=list` (по ней не переходить);
    - ушёл запрос `seen`, ответ `status=success`, `seenId` — целое ≥ 0;
    - в течение 10 с одно из состояний: список карточек или пусто («Новых уведомлений нет»).
    - Скриншот.
