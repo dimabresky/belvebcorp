@@ -5,7 +5,6 @@
 
     var MAX_ITEMS = 50;
     var PAGE_SIZE = 10;
-    var SKELETON_MS = 300;
     var TIMEOUT_MS = 15000;
     var BACKOFF_MAX = 300;
     var TICK_MS = 60000;
@@ -123,7 +122,6 @@
                     listUrl: payload.listUrl || '/profile/notifications/',
                     tab: 'all',
                     panelStatus: 'loading',
-                    showSkeleton: false,
                     retrying: false,
                     items: [],
                     nextCursor: null,
@@ -137,7 +135,6 @@
                     busyAll: false,
                     stopped: false,
                     pollTimer: null,
-                    skeletonTimer: null,
                     tickTimer: null,
                     observer: null,
                     backoff: 0,
@@ -342,8 +339,6 @@
                 },
                 close: function (restoreFocus) {
                     this.open = false;
-                    this.showSkeleton = false;
-                    this.clearSkeleton();
                     this.unwatchMore();
                     this.stopTick();
                     if (restoreFocus) {
@@ -364,17 +359,10 @@
                     var self = this;
                     if (reset) {
                         this.panelStatus = 'loading';
-                        this.showSkeleton = false;
                         this.retrying = true;
                         this.moreError = false;
                         this.nextCursor = null;
                         this.pagedCount = 0;
-                        this.clearSkeleton();
-                        this.skeletonTimer = setTimeout(function () {
-                            if (self.panelStatus === 'loading') {
-                                self.showSkeleton = true;
-                            }
-                        }, SKELETON_MS);
                     }
                     var cursor = reset ? 0 : this.nextCursor;
                     run('list', {
@@ -383,8 +371,6 @@
                         filter: this.tab === 'unread' ? 'unread' : 'all',
                     }).then(function (data) {
                         self.retrying = false;
-                        self.clearSkeleton();
-                        self.showSkeleton = false;
                         self.applyUnread(data.unread);
                         if (data.now) {
                             self.nowIso = data.now;
@@ -412,8 +398,6 @@
                         });
                     }, function (error) {
                         self.retrying = false;
-                        self.clearSkeleton();
-                        self.showSkeleton = false;
                         if (self.failAuth(error)) {
                             return;
                         }
@@ -560,12 +544,6 @@
                     var next = Object.assign({}, this.busyIds);
                     delete next[id];
                     this.busyIds = next;
-                },
-                clearSkeleton: function () {
-                    if (this.skeletonTimer) {
-                        clearTimeout(this.skeletonTimer);
-                        this.skeletonTimer = null;
-                    }
                 },
                 startTick: function () {
                     this.stopTick();
@@ -717,7 +695,6 @@
                 document.removeEventListener('keydown', this.onKey);
                 document.removeEventListener('pointerdown', this.onPointer);
                 this.clearPoll();
-                this.clearSkeleton();
                 this.stopTick();
                 this.unwatchMore();
             },

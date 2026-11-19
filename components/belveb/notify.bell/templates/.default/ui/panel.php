@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <div
     v-if="open"
     id="notify-bell-panel"
-    class="absolute top-[calc(100%+8px)] right-0 z-30 flex max-h-[min(463px,calc(100vh-16px))] w-[400px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-[20px] bg-surface shadow-[0_8px_24px_rgba(13,12,84,0.12)]"
+    class="absolute top-[calc(100%+8px)] right-0 z-30 flex min-h-[min(394px,calc(100vh-16px))] max-h-[min(463px,calc(100vh-16px))] w-[400px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-[20px] bg-surface shadow-[0_8px_24px_rgba(13,12,84,0.12)]"
     data-notify-bell-panel
     role="dialog"
     aria-labelledby="notify-bell-title"
@@ -50,7 +50,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             @click="setTab('unread')"
         >{{ text('BELVEB_NOTIFY_BELL_TAB_UNREAD') }}</button>
     </div>
-    <div class="min-h-0 flex-1 overflow-y-auto" ref="feed">
+    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto" ref="feed">
         <?php include __DIR__ . '/states.php'; ?>
         <div v-if="panelStatus === 'list'" class="pb-1">
             <section v-for="group in groups" :key="group.key">
