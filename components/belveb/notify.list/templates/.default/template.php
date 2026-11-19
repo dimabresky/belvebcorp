@@ -86,7 +86,7 @@ $payload = [
     <div id="notify-list-root" class="w-full"></div>
     <script type="application/json" id="notify-list-data"><?= Json::encode($payload) ?></script>
     <template id="notify-list">
-        <div class="flex w-full flex-col gap-[14px]">
+        <div class="flex w-full flex-col gap-[31px]">
             <?php include __DIR__ . '/ui/toolbar.php'; ?>
             <?php include __DIR__ . '/ui/states.php'; ?>
             <div v-show="status === 'ready' && !showSkeleton" class="flex w-full max-w-[736px] flex-col gap-5">
