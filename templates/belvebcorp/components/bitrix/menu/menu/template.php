@@ -12,19 +12,29 @@ foreach (is_array($arResult) ? $arResult : [] as $item) {
     if (!is_array($item)) {
         continue;
     }
-    if ((int) ($item['DEPTH_LEVEL'] ?? 1) > 1) {
-        continue;
-    }
     $text = trim((string) ($item['TEXT'] ?? ''));
     $link = trim((string) ($item['LINK'] ?? ''));
     if ($text === '' || $link === '') {
         continue;
     }
-    $items[] = [
+    $entry = [
         'text' => $text,
         'link' => $link,
-        'chevron' => !empty($item['IS_PARENT']),
+        'selected' => ($item['SELECTED'] ?? '') === 'Y',
     ];
+    $level = (int) ($item['DEPTH_LEVEL'] ?? 1);
+    if ($level > 2) {
+        continue;
+    }
+    if ($level === 1) {
+        $entry['children'] = [];
+        $items[] = $entry;
+        continue;
+    }
+    if ($items === []) {
+        continue;
+    }
+    $items[count($items) - 1]['children'][] = $entry;
 }
 if ($items === []) {
     return;
@@ -32,27 +42,29 @@ if ($items === []) {
 
 $mobile = ($arParams['VIEW'] ?? '') === 'mobile';
 $label = htmlspecialcharsbx(GetMessage('BELVEB_MENU_LABEL'));
+$navClass = $mobile
+    ? 'site-menu-nav'
+    : 'site-nav ml-0 hidden min-w-0 items-center gap-3 lg:ml-8 lg:flex lg:shrink-0 lg:gap-[30px]';
 ?>
-<?php if ($mobile) { ?>
-<nav class="site-menu-nav" aria-label="<?= $label ?>">
-    <?php foreach ($items as $item) { ?>
-        <a class="site-menu-link text-nav" href="<?= htmlspecialcharsbx($item['link']) ?>">
-            <span><?= htmlspecialcharsbx($item['text']) ?></span>
-            <?php if ($item['chevron']) { ?>
-                <img src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
+<nav class="<?= $navClass ?>" aria-label="<?= $label ?>">
+    <?php foreach ($items as $item) {
+        $children = $item['children'];
+        $itemClass = 'site-nav-item' . ($item['selected'] ? ' is-selected' : '');
+        ?>
+        <div class="<?= $itemClass ?>">
+            <a class="site-nav-link text-nav items-center gap-[5px] whitespace-nowrap<?= $mobile ? ' site-menu-link' : '' ?><?= $children !== [] ? ' inline-flex' : '' ?>" href="<?= htmlspecialcharsbx($item['link']) ?>"<?= $children !== [] ? ' aria-expanded="false"' : '' ?>>
+                <span><?= htmlspecialcharsbx($item['text']) ?></span>
+                <?php if ($children !== []) { ?>
+                    <img src="<?= belvebTemplateImage($mobile ? 'icon-chevron-menu.svg' : 'icon-chevron.svg') ?>" width="20" height="20" alt="">
+                <?php } ?>
+            </a>
+            <?php if ($children !== []) { ?>
+                <div class="site-nav-drop">
+                    <?php foreach ($children as $child) { ?>
+                        <a class="<?= $child['selected'] ? 'is-selected' : '' ?>" href="<?= htmlspecialcharsbx($child['link']) ?>"><?= htmlspecialcharsbx($child['text']) ?></a>
+                    <?php } ?>
+                </div>
             <?php } ?>
-        </a>
+        </div>
     <?php } ?>
 </nav>
-<?php } else { ?>
-<nav class="ml-0 hidden min-w-0 items-center gap-3 lg:ml-8 lg:flex lg:shrink-0 lg:gap-[30px]" aria-label="<?= $label ?>">
-    <?php foreach ($items as $item) { ?>
-        <a class="text-nav items-center gap-[5px] whitespace-nowrap text-white<?= $item['chevron'] ? ' inline-flex' : '' ?>" href="<?= htmlspecialcharsbx($item['link']) ?>">
-            <?= htmlspecialcharsbx($item['text']) ?>
-            <?php if ($item['chevron']) { ?>
-                <img src="<?= belvebTemplateImage('icon-chevron.svg') ?>" width="20" height="20" alt="">
-            <?php } ?>
-        </a>
-    <?php } ?>
-</nav>
-<?php } ?>

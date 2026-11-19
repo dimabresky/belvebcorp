@@ -37,7 +37,7 @@ if ($items === []) {
     $photo = is_array($card['CHAIR_PHOTO'] ?? null) ? $card['CHAIR_PHOTO'] : ['src' => '', 'width' => 0, 'height' => 0];
     ?>
     <article class="overflow-hidden rounded-[16px] border border-[#f1f5f9] bg-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]" id="<?= $this->GetEditAreaId($item['ID']) ?>">
-        <div class="flex items-start gap-4 p-5">
+        <div class="flex items-start gap-4 p-5 ">
             <div class="flex size-[55px] shrink-0 items-center justify-center rounded-[12px] bg-[#f7f8fc]">
                 <?php if ($icon['src'] !== '') { ?>
                     <img
@@ -66,7 +66,45 @@ if ($items === []) {
                 <?php } ?>
             </div>
         </div>
-        <div class="grid gap-3 px-5 pb-5 sm:grid-cols-2">
+        <div class="grid gap-3 px-5 pb-5 pt-5 sm:grid-cols-2">
+            <?php if ($detailPage && ($card['CHAIR_NAME'] !== '' || $photo['src'] !== '')) {
+                $icons = $this->GetFolder() . '/images/';
+                ?>
+                <div class="belveb-association-chair">
+                    <?php if ($photo['src'] !== '') { ?>
+                        <img class="belveb-association-chair__photo" src="<?= htmlspecialcharsbx($photo['src']) ?>" width="220" height="202" alt="">
+                    <?php } elseif ($card['CHAIR_INITIALS'] !== '') { ?>
+                        <span class="belveb-association-chair__initials"><?= htmlspecialcharsbx($card['CHAIR_INITIALS']) ?></span>
+                    <?php } ?>
+                    <div class="belveb-association-chair__info">
+                        <?php if ($card['CHAIR_POSITION'] !== '') { ?>
+                            <p class="belveb-association-chair__position"><?= htmlspecialcharsbx($card['CHAIR_POSITION']) ?></p>
+                        <?php } ?>
+                        <?php if ($card['CHAIR_NAME'] !== '') { ?>
+                            <p class="belveb-association-chair__name"><?= htmlspecialcharsbx($card['CHAIR_NAME']) ?></p>
+                        <?php } ?>
+                        <?php if ($card['CHAIR_ABOUT'] !== '') { ?>
+                            <p class="belveb-association-chair__about"><?= htmlspecialcharsbx($card['CHAIR_ABOUT']) ?></p>
+                        <?php } ?>
+                        <?php if ($card['CHAIR_TEL'] !== '' || $card['CHAIR_EMAIL'] !== '') { ?>
+                            <div class="belveb-association-chair__contacts">
+                                <?php if ($card['CHAIR_TEL'] !== '') { ?>
+                                    <a href="<?= htmlspecialcharsbx('tel:' . $card['CHAIR_TEL']) ?>">
+                                        <img src="<?= htmlspecialcharsbx($icons) ?>phone.svg" alt="" width="25" height="25">
+                                        <?= htmlspecialcharsbx($card['CHAIR_PHONE']) ?>
+                                    </a>
+                                <?php } ?>
+                                <?php if ($card['CHAIR_EMAIL'] !== '') { ?>
+                                    <a href="<?= htmlspecialcharsbx('mailto:' . $card['CHAIR_EMAIL']) ?>">
+                                        <img src="<?= htmlspecialcharsbx($icons) ?>mail.svg" alt="" width="25" height="25">
+                                        <?= htmlspecialcharsbx($card['CHAIR_EMAIL']) ?>
+                                    </a>
+                                <?php } ?>
+                            </div>
+                        <?php } ?>
+                    </div>
+                </div>
+            <?php } else { ?>
             <div class="rounded-[12px] bg-[#f7f8fc] p-4">
                 <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.3px] text-[#9799b1]"><?= GetMessage('BELVEB_ASSOCIATIONS_CHAIR') ?></p>
                 <div class="mt-2 flex items-center gap-3">
@@ -106,6 +144,7 @@ if ($items === []) {
                     </div>
                 </div>
             </div>
+            <?php } ?>
             <?php if ($detailPage && $card['DEPUTY_NAME'] !== '') {
                 $deputyClip = 'association-deputy-phone-' . (int) ($item['ID'] ?? 0);
                 ?>
@@ -171,25 +210,12 @@ if ($items === []) {
             <?php } elseif ($card['DETAIL'] !== '') { ?>
                 <div class="border-t border-[#f1f5f9] px-5 py-5 whitespace-pre-line text-[20px] leading-[23px] text-[#333740]"><?= htmlspecialcharsbx($card['DETAIL']) ?></div>
             <?php } ?>
-            <?php if ($card['JOIN_TEXT'] !== '' || $card['EMAIL'] !== '' || $card['APPLY_URL'] !== '') { ?>
+            <?php if ($card['JOIN_FILE'] !== '') { ?>
                 <div class="border-t border-[#f1f5f9] px-5 py-5">
-                    <p class="text-[13px] font-medium uppercase leading-4 tracking-[0.3px] text-[#6177F3]"><?= GetMessage('BELVEB_ASSOCIATIONS_JOIN') ?></p>
-                    <?php if ($card['JOIN_TEXT'] !== '') { ?>
-                        <p class="mt-2 text-[15px] leading-[18px] text-[#333740]"><?= nl2br(htmlspecialcharsbx($card['JOIN_TEXT'])) ?></p>
-                    <?php } ?>
-                    <?php if ($card['EMAIL'] !== '') { ?>
-                        <a class="mt-3 inline-flex items-center gap-1.5 rounded-[8px] border border-[#e7e7f0] bg-white px-3 py-2 text-[13px] leading-4 text-[#333740]" href="<?= htmlspecialcharsbx('mailto:' . $card['EMAIL']) ?>">
-                            <svg class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 23 23" fill="none" aria-hidden="true">
-                                <path d="M4.56306 2.55554C3.69163 2.55554 2.8559 2.91352 2.23971 3.55071C1.62352 4.18791 1.27734 5.05214 1.27734 5.95327V15.7689C1.27734 16.6701 1.62352 17.5343 2.23971 18.1715C2.8559 18.8087 3.69163 19.1667 4.56306 19.1667H18.4361C19.3075 19.1667 20.1432 18.8087 20.7594 18.1715C21.3756 17.5343 21.7218 16.6701 21.7218 15.7689V5.95327C21.7218 5.05214 21.3756 4.18791 20.7594 3.55071C20.1432 2.91352 19.3075 2.55554 18.4361 2.55554H4.56306ZM20.2615 6.63508L11.4996 11.5135L2.73766 6.63508V5.95327C2.73766 5.45264 2.92998 4.97251 3.27231 4.61852C3.61464 4.26452 4.07893 4.06564 4.56306 4.06564H18.4361C18.9202 4.06564 19.3845 4.26452 19.7268 4.61852C20.0692 4.97251 20.2615 5.45264 20.2615 5.95327V6.63508ZM2.73766 8.3498L11.1535 13.0364C11.2598 13.0956 11.3788 13.1266 11.4996 13.1266C11.6204 13.1266 11.7393 13.0956 11.8457 13.0364L20.2615 8.3498V15.7689C20.2615 16.2696 20.0692 16.7497 19.7268 17.1037C19.3845 17.4577 18.9202 17.6566 18.4361 17.6566H4.56306C4.07893 17.6566 3.61464 17.4577 3.27231 17.1037C2.92998 16.7497 2.73766 16.2696 2.73766 15.7689V8.3498Z" fill="#6177F3"/>
-                            </svg>
-                            <?= htmlspecialcharsbx($card['EMAIL']) ?>
-                        </a>
-                    <?php } ?>
-                    <?php if ($card['APPLY_URL'] !== '') { ?>
-                        <a class="mt-3 inline-flex items-center gap-1 text-[15px] font-medium leading-[18px] text-[#6177F3]" href="<?= htmlspecialcharsbx($card['APPLY_URL']) ?>"<?= str_starts_with($card['APPLY_URL'], 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
-                            <?= GetMessage('BELVEB_ASSOCIATIONS_APPLY') ?>
-                        </a>
-                    <?php } ?>
+                    <a class="belveb-association-file" href="<?= htmlspecialcharsbx($card['JOIN_FILE']) ?>" target="_blank" rel="noopener noreferrer">
+                        <img src="<?= htmlspecialcharsbx($this->GetFolder()) ?>/images/file.svg" alt="" width="22" height="25">
+                        <?= GetMessage('BELVEB_ASSOCIATIONS_JOIN_FILE') ?>
+                    </a>
                 </div>
             <?php } ?>
         <?php } elseif ($card['DETAIL_URL'] !== '') { ?>

@@ -1,0 +1,32 @@
+.belveb-news-pager {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 36px;
+}
+
+.belveb-news-pager a,
+.belveb-news-pager span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: #0d0c54;
+    font-size: 16px;
+    text-decoration: none;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-news-pager a:hover,
+.belveb-news-pager a:focus-visible {
+    background: #e9ecff;
+    color: #6177f3;
+}
+
+.belveb-news-pager .is-current {
+    background: #6177f3;
+    color: #fff;
+}

@@ -76,6 +76,7 @@ ob_start();
             </article>
         <?php } ?>
     <?php } ?>
+    <?= $arResult['NAV_STRING'] ?? '' ?>
 </div>
 <?php
 $grid = ob_get_clean();
