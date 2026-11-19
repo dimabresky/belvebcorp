@@ -56,7 +56,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `notify-admin` | 23-notify-admin.md | Уведомления — админка, только чтение | `admin_pages/**/*`, `php_interface/include/classes/Notify/**/*`, `php_interface/include/classes/NotifyInstaller.php`, `php_interface/include/events.php` |
 | `notify-bell` | 24-notify-bell.md | Уведомления — колокольчик в шапке, только чтение | `components/belveb/notify.bell/**/*`, `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php`, `templates/belvebcorp/js/notify/**/*`, `ui/avatar.php` |
 | `notify-profile` | 25-notify-profile.md | Уведомления — Центр уведомлений в ЛК, только чтение | `components/belveb/notify.list/**/*`, `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `templates/belvebcorp/js/notify/**/*`, `templates/belvebcorp/lang/ru/notify/**/*`, `ui/modal.php` |
-| `notify-events` | 26-notify-events.md | Уведомления — приглашения и поздравления от событий (часть B — после разрешения) | `php_interface/include/classes/Notify/BookingNotifier.php`, `php_interface/include/classes/Notify/BirthdayNotifier.php`, `php_interface/include/classes/Booking/BookingService.php`, `php_interface/include/events.php` |
+| `notify-events` | 26-notify-events.md | Уведомления — приглашения и поздравления от событий | `php_interface/include/classes/Notify/BookingNotifier.php`, `php_interface/include/classes/Notify/BirthdayNotifier.php`, `php_interface/include/classes/Booking/BookingService.php`, `php_interface/include/events.php` |
 
 ## Формат YAML frontmatter
 
