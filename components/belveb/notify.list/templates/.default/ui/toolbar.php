@@ -27,7 +27,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     :key="tabItem.id"
                     type="button"
                     role="tab"
-                    class="h-[35px] rounded-full px-3 text-[15px]"
+                    class="h-[35px] cursor-pointer rounded-full px-3 text-[15px]"
                     :class="tab === tabItem.id ? 'bg-surface font-medium text-heading' : 'font-normal text-muted'"
                     :aria-selected="tab === tabItem.id ? 'true' : 'false'"
                     :data-notify-list-tab="tabItem.id"
@@ -54,7 +54,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div class="ml-auto flex items-center gap-[15px]">
             <button
                 type="button"
-                class="inline-flex h-10 items-center gap-2.5 rounded-[10px] border border-muted-soft px-2.5 text-[13px] font-medium text-heading disabled:opacity-40"
+                class="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-muted-soft px-2.5 text-[13px] font-medium text-heading disabled:opacity-40"
                 data-notify-list-read
                 :disabled="busy || !canMarkRead"
                 @click="markSelectedRead"
@@ -64,7 +64,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </button>
             <button
                 type="button"
-                class="inline-flex h-10 items-center gap-2.5 rounded-[10px] border border-danger px-2.5 text-[13px] font-medium text-danger disabled:opacity-40"
+                class="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-danger px-2.5 text-[13px] font-medium text-danger disabled:opacity-40"
                 data-notify-list-delete
                 :disabled="busy || selectedCount === 0"
                 @click="askDelete"
