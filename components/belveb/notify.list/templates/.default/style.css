@@ -1,3 +1,9 @@
+[data-notify-list],
+#notify-list-root,
+.notify-list-actions {
+    width: 100%;
+}
+
 .notify-list-skel {
     background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
     background-size: 200% 100%;
