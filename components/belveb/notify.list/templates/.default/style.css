@@ -1,0 +1,26 @@
+.notify-list-skel {
+    background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
+    background-size: 200% 100%;
+    animation: notify-list-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes notify-list-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+.notify-list-html a {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notify-list-skel {
+        animation: none;
+    }
+}

@@ -50,9 +50,14 @@ readonly: true
 
 4. `list` с `limit=500` → ошибка `BELVEB_NOTIFY_LIMIT`.
 
-5. Отдельный контекст без входа: POST `unread` → отказ (401). Если сайт в закрытом режиме — шаг пропускается.
+5. `list` с `{ page: 1, filter: 'read' }`:
+   - `status=success`
+   - есть целые `total`, `page`, `pages` (`page` ≥ 1, `pages` ≥ 1, `total` ≥ 0)
+   - `counts`: `BX.ajax.runComponentAction('belveb:notify', 'counts', { mode: 'class', data: {} })` → `status=success`, `all = unread + read`
 
-6. Данные на сайте не меняются. Не вызывать `read`, `readAll`, `hide` и не создавать уведомления.
+6. Отдельный контекст без входа: POST `unread` → отказ (401). Если сайт в закрытом режиме — шаг пропускается.
+
+7. Данные на сайте не меняются. Не вызывать `read`, `readAll`, `hide` и не создавать уведомления.
 
 ## Ожидаемый результат
 - Авторизованный пользователь читает `unread` и `list` без записи

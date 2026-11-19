@@ -111,30 +111,20 @@ final class NotificationService
         return Dispatcher::retry($messageId);
     }
 
-    public static function page(int $userId, int $cursor = 0, int $limit = 20, bool $unreadOnly = false): Page
+    public static function page(int $userId, int $cursor = 0, int $limit = 20, bool $unreadOnly = false, string $q = '', string $state = ''): Page
     {
         self::requireStorage();
         if ($userId < 1 || $limit < 1 || $limit > 50 || $cursor < 0) {
             throw new NotifyException('ids');
         }
-        $filter = self::visibleFilter($userId, $unreadOnly);
+        $resolved = $state !== '' ? $state : ($unreadOnly ? 'unread' : 'all');
+        $filter = self::listFilter($userId, $resolved, $q);
         if ($cursor > 0) {
             $filter['<ID'] = $cursor;
         }
         $rows = RecipientTable::getList([
             'filter' => $filter,
-            'select' => [
-                'ID',
-                'MESSAGE_ID',
-                'IS_READ',
-                'READ_AT',
-                'CREATED_AT',
-                'TYPE' => 'MESSAGE.TYPE',
-                'TITLE' => 'MESSAGE.TITLE',
-                'BODY' => 'MESSAGE.BODY',
-                'PAYLOAD' => 'MESSAGE.PAYLOAD',
-                'AUTHOR_ID' => 'MESSAGE.AUTHOR_ID',
-            ],
+            'select' => self::listSelect(),
             'order' => ['ID' => 'DESC'],
             'limit' => $limit + 1,
         ])->fetchAll();
@@ -148,50 +138,63 @@ final class NotificationService
             }
         }
 
-        $authorIds = [];
-        foreach ($rows as $row) {
-            $authorId = (int) ($row['AUTHOR_ID'] ?? 0);
-            if ($authorId > 0) {
-                $authorIds[] = $authorId;
-            }
-        }
-        $authors = self::authors($authorIds);
+        return new Page(self::items($rows), $nextCursor);
+    }
 
-        $items = [];
-        foreach ($rows as $row) {
-            $typeCode = (string) ($row['TYPE'] ?? '');
-            $type = TypeRegistry::get($typeCode);
-            if ($type === null) {
-                continue;
-            }
-            $createdAt = $row['CREATED_AT'] ?? null;
-            if (!$createdAt instanceof DateTime) {
-                continue;
-            }
-            $authorId = (int) ($row['AUTHOR_ID'] ?? 0);
-            $payload = $row['PAYLOAD'] ?? [];
-            if (!is_array($payload)) {
-                $payload = [];
-            }
-            $items[] = [
-                'id' => (int) $row['MESSAGE_ID'],
-                'recipientId' => (int) $row['ID'],
-                'type' => $typeCode,
-                'isRead' => self::isYes($row['IS_READ'] ?? 'N'),
-                'readAt' => $row['READ_AT'] instanceof DateTime ? $row['READ_AT'] : null,
-                'createdAt' => $createdAt,
-                'view' => $type->view([
-                    'id' => (int) $row['MESSAGE_ID'],
-                    'title' => (string) ($row['TITLE'] ?? ''),
-                    'body' => (string) ($row['BODY'] ?? ''),
-                    'payload' => $payload,
-                    'authorId' => $authorId > 0 ? $authorId : null,
-                    'createdAt' => $createdAt,
-                ], $authors),
-            ];
+    public static function pageNumbered(int $userId, int $page, int $limit, string $state, string $q): NumberedPage
+    {
+        self::requireStorage();
+        if ($userId < 1 || $limit < 1 || $limit > 50 || $page < 1) {
+            throw new NotifyException('ids');
+        }
+        $filter = self::listFilter($userId, $state, $q);
+        $total = (int) RecipientTable::getCount($filter);
+        $pages = max(1, (int) ceil($total / $limit));
+        $page = min($page, $pages);
+        $offset = ($page - 1) * $limit;
+        $rows = RecipientTable::getList([
+            'filter' => $filter,
+            'select' => self::listSelect(),
+            'order' => ['ID' => 'DESC'],
+            'limit' => $limit,
+            'offset' => $offset,
+        ])->fetchAll();
+
+        return new NumberedPage(self::items($rows), $total, $page, $pages);
+    }
+
+    /**
+     * @return array{all: int, unread: int, read: int, newer: int, latestId: int}
+     */
+    public static function counts(int $userId, string $q, int $afterId): array
+    {
+        self::requireStorage();
+        if ($userId < 1 || $afterId < 0) {
+            throw new NotifyException('ids');
+        }
+        $row = RecipientTable::query()
+            ->setFilter(self::listFilter($userId, 'all', $q))
+            ->setSelect(['TOTAL', 'UNREAD_CNT'])
+            ->registerRuntimeField(new ExpressionField('TOTAL', 'COUNT(*)'))
+            ->registerRuntimeField(new ExpressionField('UNREAD_CNT', "SUM(CASE WHEN %s = 'N' THEN 1 ELSE 0 END)", 'IS_READ'))
+            ->exec()
+            ->fetch();
+        $all = (int) ($row['TOTAL'] ?? 0);
+        $unread = (int) ($row['UNREAD_CNT'] ?? 0);
+        $newer = 0;
+        if ($afterId > 0) {
+            $newerFilter = self::visibleFilter($userId);
+            $newerFilter['>ID'] = $afterId;
+            $newer = (int) RecipientTable::getCount($newerFilter);
         }
 
-        return new Page($items, $nextCursor);
+        return [
+            'all' => $all,
+            'unread' => $unread,
+            'read' => max(0, $all - $unread),
+            'newer' => $newer,
+            'latestId' => self::latestId($userId),
+        ];
     }
 
     public static function unreadCount(int $userId): int
@@ -603,6 +606,100 @@ final class NotificationService
         }
 
         return $filter;
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    private static function listFilter(int $userId, string $state, string $q): array
+    {
+        if (!in_array($state, ['all', 'unread', 'read'], true)) {
+            throw new NotifyException('ids');
+        }
+        $filter = self::visibleFilter($userId, $state === 'unread');
+        if ($state === 'read') {
+            $filter['=IS_READ'] = 'Y';
+        }
+        if ($q !== '') {
+            $filter[] = [
+                'LOGIC' => 'OR',
+                '%MESSAGE.TITLE' => $q,
+                '%MESSAGE.BODY' => $q,
+            ];
+        }
+
+        return $filter;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function listSelect(): array
+    {
+        return [
+            'ID',
+            'MESSAGE_ID',
+            'IS_READ',
+            'READ_AT',
+            'CREATED_AT',
+            'TYPE' => 'MESSAGE.TYPE',
+            'TITLE' => 'MESSAGE.TITLE',
+            'BODY' => 'MESSAGE.BODY',
+            'PAYLOAD' => 'MESSAGE.PAYLOAD',
+            'AUTHOR_ID' => 'MESSAGE.AUTHOR_ID',
+        ];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return list<array{id: int, recipientId: int, type: string, isRead: bool, readAt: DateTime|null, createdAt: DateTime, view: array<string, mixed>}>
+     */
+    private static function items(array $rows): array
+    {
+        $authorIds = [];
+        foreach ($rows as $row) {
+            $authorId = (int) ($row['AUTHOR_ID'] ?? 0);
+            if ($authorId > 0) {
+                $authorIds[] = $authorId;
+            }
+        }
+        $authors = self::authors($authorIds);
+
+        $items = [];
+        foreach ($rows as $row) {
+            $typeCode = (string) ($row['TYPE'] ?? '');
+            $type = TypeRegistry::get($typeCode);
+            if ($type === null) {
+                continue;
+            }
+            $createdAt = $row['CREATED_AT'] ?? null;
+            if (!$createdAt instanceof DateTime) {
+                continue;
+            }
+            $authorId = (int) ($row['AUTHOR_ID'] ?? 0);
+            $payload = $row['PAYLOAD'] ?? [];
+            if (!is_array($payload)) {
+                $payload = [];
+            }
+            $items[] = [
+                'id' => (int) $row['MESSAGE_ID'],
+                'recipientId' => (int) $row['ID'],
+                'type' => $typeCode,
+                'isRead' => self::isYes($row['IS_READ'] ?? 'N'),
+                'readAt' => $row['READ_AT'] instanceof DateTime ? $row['READ_AT'] : null,
+                'createdAt' => $createdAt,
+                'view' => $type->view([
+                    'id' => (int) $row['MESSAGE_ID'],
+                    'title' => (string) ($row['TITLE'] ?? ''),
+                    'body' => (string) ($row['BODY'] ?? ''),
+                    'payload' => $payload,
+                    'authorId' => $authorId > 0 ? $authorId : null,
+                    'createdAt' => $createdAt,
+                ], $authors),
+            ];
+        }
+
+        return $items;
     }
 
     /**

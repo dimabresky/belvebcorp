@@ -7,10 +7,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var CBitrixComponentTemplate $this */
 /** @var array $arResult */
 
+use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
 
 Extension::load('ui.vue3');
+Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/notify/format.js');
 
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';
 
@@ -69,6 +71,12 @@ for ($month = 1; $month <= 12; $month++) {
     $keys[] = 'BELVEB_NOTIFY_BELL_MONTH_' . $month;
 }
 $messages = [];
+$formatLang = $_SERVER['DOCUMENT_ROOT'] . '/local/templates/belvebcorp/lang/ru/notify/format.php';
+if (is_file($formatLang)) {
+    $MESS = [];
+    include $formatLang;
+    $messages = $MESS;
+}
 foreach ($keys as $key) {
     $messages[$key] = (string) GetMessage($key);
 }

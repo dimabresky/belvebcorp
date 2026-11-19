@@ -252,42 +252,11 @@
                 },
                 relativeTime: function (item) {
                     this.tick;
-                    var created = stamp(item.createdAt);
-                    var now = stamp(this.nowIso);
-                    if (!created || !now) {
+                    var Format = BX.Belveb.NotifyFormat;
+                    if (!Format || !Format.relative) {
                         return '';
                     }
-                    var elapsed = (now.utc + Math.max(0, Date.now() - this.receivedAt)) - created.utc;
-                    var minutes = Math.floor(elapsed / 60000);
-                    if (minutes < 1) {
-                        return message('BELVEB_NOTIFY_BELL_JUST_NOW');
-                    }
-                    if (minutes < 60) {
-                        return message(plural(
-                            minutes,
-                            'BELVEB_NOTIFY_BELL_MINUTES_ONE',
-                            'BELVEB_NOTIFY_BELL_MINUTES_FEW',
-                            'BELVEB_NOTIFY_BELL_MINUTES_MANY'
-                        ), { '#N#': minutes });
-                    }
-                    var hours = Math.floor(minutes / 60);
-                    if (hours < 24) {
-                        var dayDiff = (Date.UTC(now.y, now.mo - 1, now.d) - Date.UTC(created.y, created.mo - 1, created.d)) / 86400000;
-                        if (dayDiff === 0) {
-                            return message(plural(
-                                hours,
-                                'BELVEB_NOTIFY_BELL_HOURS_ONE',
-                                'BELVEB_NOTIFY_BELL_HOURS_FEW',
-                                'BELVEB_NOTIFY_BELL_HOURS_MANY'
-                            ), { '#N#': hours });
-                        }
-                    }
-                    var time = pad(created.h) + ':' + pad(created.mi);
-                    var dayDiff2 = (Date.UTC(now.y, now.mo - 1, now.d) - Date.UTC(created.y, created.mo - 1, created.d)) / 86400000;
-                    if (dayDiff2 === 1) {
-                        return message('BELVEB_NOTIFY_BELL_YESTERDAY') + ' ' + message('BELVEB_NOTIFY_BELL_AT') + ' ' + time;
-                    }
-                    return dateLabel(created, created.y !== now.y) + ' ' + message('BELVEB_NOTIFY_BELL_AT') + ' ' + time;
+                    return Format.relative(item.createdAt, this.nowIso, Date.now() - this.receivedAt);
                 },
                 applyUnread: function (unread) {
                     if (typeof unread === 'number') {
