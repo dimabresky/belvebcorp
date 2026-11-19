@@ -22,7 +22,6 @@ $MESS['BELVEB_HEADER_SEARCH_OPEN'] = 'Открыть поиск';
 $MESS['BELVEB_HEADER_SEARCH_CLOSE'] = 'Закрыть поиск';
 $MESS['BELVEB_HEADER_MENU_OPEN'] = 'Открыть меню';
 $MESS['BELVEB_HEADER_MENU_CLOSE'] = 'Закрыть меню';
-$MESS['BELVEB_HEADER_NOTIFICATIONS'] = 'Уведомления';
 $MESS['BELVEB_HEADER_PROFILE'] = 'Профиль';
 $MESS['BELVEB_HEADER_LOGOUT'] = 'Выйти';
 $MESS['BELVEB_HEADER_WIDGETS_LABEL'] = 'Виджеты';

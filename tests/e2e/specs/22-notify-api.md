@@ -36,7 +36,8 @@ readonly: true
    - `status=success`
    - `unread` — целое ≥ 0
    - `latestId` — целое ≥ 0
-   - `pollAfter=60`
+   - `pollAfter=30`
+   - `seenId` — целое ≥ 0
    - `now` — ISO 8601 с поясом (`+03:00` или `Z`)
    - Если таблиц нет: `status=error`, код `BELVEB_NOTIFY_STORAGE`. Это допустимо до запуска установщика.
 

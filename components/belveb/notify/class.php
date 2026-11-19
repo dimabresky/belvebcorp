@@ -42,6 +42,7 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
         return [
             'list' => $filters,
             'unread' => $filters,
+            'seen' => $filters,
             'read' => $filters,
             'readAll' => $filters,
             'hide' => $filters,
@@ -96,6 +97,7 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
             foreach ($page->items as $item) {
                 $items[] = [
                     'id' => $item['id'],
+                    'recipientId' => $item['recipientId'],
                     'type' => $item['type'],
                     'isRead' => $item['isRead'],
                     'readAt' => $this->iso($item['readAt']),
@@ -122,7 +124,7 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
     }
 
     /**
-     * @return array{unread: int, latestId: int, pollAfter: int, now: string}|null
+     * @return array{unread: int, latestId: int, seenId: int, pollAfter: int, now: string}|null
      */
     public function unreadAction(): ?array
     {
@@ -134,8 +136,39 @@ class NotifyComponent extends CBitrixComponent implements Controllerable, Errora
             return [
                 'unread' => NotificationService::unreadCount($userId),
                 'latestId' => NotificationService::latestId($userId),
+                'seenId' => NotificationService::seenId($userId),
                 'pollAfter' => NotificationService::POLL_SECONDS,
                 'now' => $this->iso(new DateTime()),
+            ];
+        } catch (NotifyException $exception) {
+            $this->fromException($exception);
+
+            return null;
+        } catch (\Throwable $exception) {
+            $this->internal($exception);
+
+            return null;
+        }
+    }
+
+    /**
+     * @return array{seenId: int}|null
+     */
+    public function seenAction($latestId = 0): ?array
+    {
+        $latestId = is_numeric($latestId) ? (int) $latestId : -1;
+        if ($latestId < 0) {
+            $this->fail('LIMIT');
+
+            return null;
+        }
+        $userId = $this->userId();
+        if ($userId < 1) {
+            return null;
+        }
+        try {
+            return [
+                'seenId' => NotificationService::markSeen($userId, $latestId),
             ];
         } catch (NotifyException $exception) {
             $this->fromException($exception);

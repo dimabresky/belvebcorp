@@ -172,6 +172,22 @@ if (!NotifyInstaller::tableReady()) {
     exit(1);
 }
 
+$check('poll seconds', NotificationService::POLL_SECONDS === 30);
+
+$forgetUserOptionCache = static function (int $userId): void {
+    global $CACHE_MANAGER;
+    if (isset($CACHE_MANAGER) && is_object($CACHE_MANAGER)) {
+        $CACHE_MANAGER->clean('user_option:' . $userId . ':belveb.notify', 'user_option');
+    }
+    $property = new \ReflectionProperty(\CUserOptions::class, 'cache');
+    $property->setAccessible(true);
+    $cache = $property->getValue();
+    if (is_array($cache)) {
+        unset($cache[$userId]);
+        $property->setValue(null, $cache);
+    }
+};
+
 (new NotifyInstaller())->install();
 $index = Application::getConnection()->query(
     'SHOW INDEX FROM ' . RecipientTable::getTableName()
@@ -283,6 +299,38 @@ try {
     } else {
         $check('page cursor unique', true);
     }
+
+    $recipientOk = $page->items !== [];
+    foreach ($page->items as $item) {
+        if (!isset($item['recipientId'])) {
+            $recipientOk = false;
+            break;
+        }
+        $row = RecipientTable::getList([
+            'filter' => ['=ID' => (int) $item['recipientId']],
+            'select' => ['ID', 'MESSAGE_ID'],
+            'limit' => 1,
+        ])->fetch();
+        if (
+            !is_array($row)
+            || (int) $row['ID'] !== (int) $item['recipientId']
+            || (int) $row['MESSAGE_ID'] !== (int) $item['id']
+        ) {
+            $recipientOk = false;
+            break;
+        }
+    }
+    $check('page recipientId', $recipientOk);
+
+    $check('seenId new user', NotificationService::seenId(999999990) === 0);
+    $latestVisible = NotificationService::latestId($second);
+    $marked = NotificationService::markSeen($second, $latestVisible);
+    $check('markSeen latest', $marked === $latestVisible && NotificationService::seenId($second) === $latestVisible);
+    $check('markSeen no decrease', NotificationService::markSeen($second, 0) === $latestVisible);
+    $check('markSeen clamp', NotificationService::markSeen($second, $latestVisible + 1000000) === $latestVisible);
+    $expect('markSeen negative', 'ids', static function () use ($second): void {
+        NotificationService::markSeen($second, -1);
+    });
 
     $unreadBefore = NotificationService::unreadCount($second);
     $changed = NotificationService::markRead($second, [$sent->messageId]);
@@ -748,6 +796,7 @@ try {
     $check('storage checks threw ' . $exception::class . ' ' . $exception->getMessage(), false);
 } finally {
     $connection->rollbackTransaction();
+    $forgetUserOptionCache($second);
 }
 
 $check(

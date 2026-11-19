@@ -54,6 +54,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `home-photos` | 21-home-photos.md | Главная — «Фото компании» | `components/belveb/media.home/**/*`, `php_interface/include/classes/Media/**/*`, `ui/date-range.php`, `templates/belvebcorp/pages/home.php`, `tools/seed_media.php` |
 | `notify-api` | 22-notify-api.md | Уведомления — API только чтение | `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `php_interface/include/classes/NotifyInstaller.php`, `tools/create_notify_tables.php` |
 | `notify-admin` | 23-notify-admin.md | Уведомления — админка, только чтение | `admin_pages/**/*`, `php_interface/include/classes/Notify/**/*`, `php_interface/include/classes/NotifyInstaller.php`, `php_interface/include/events.php` |
+| `notify-bell` | 24-notify-bell.md | Уведомления — колокольчик в шапке, только чтение | `components/belveb/notify.bell/**/*`, `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php`, `ui/avatar.php` |
 
 ## Формат YAML frontmatter
 

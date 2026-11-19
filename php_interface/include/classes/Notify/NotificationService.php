@@ -16,7 +16,7 @@ use Bitrix\Main\Web\Json;
 
 final class NotificationService
 {
-    public const POLL_SECONDS = 60;
+    public const POLL_SECONDS = 30;
 
     private const RECIPIENT_CHUNK = 500;
 
@@ -213,6 +213,30 @@ final class NotificationService
         ])->fetch();
 
         return is_array($row) ? (int) ($row['ID'] ?? 0) : 0;
+    }
+
+    public static function seenId(int $userId): int
+    {
+        if ($userId < 1) {
+            return 0;
+        }
+
+        return (int) \CUserOptions::GetOption('belveb.notify', 'seen', 0, $userId);
+    }
+
+    public static function markSeen(int $userId, int $latestId): int
+    {
+        if ($userId < 1 || $latestId < 0) {
+            throw new NotifyException('ids');
+        }
+        $current = self::seenId($userId);
+        $capped = min($latestId, self::latestId($userId));
+        if ($capped <= $current) {
+            return $current;
+        }
+        \CUserOptions::SetOption('belveb.notify', 'seen', $capped, false, $userId);
+
+        return $capped;
     }
 
     /**
