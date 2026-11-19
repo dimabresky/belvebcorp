@@ -290,24 +290,30 @@ echo CalendarDate('EXPIRES_AT', $expiresRaw, $formName, '19', true);
 echo '</td></tr>';
 $tabControl->EndCustomField('EXPIRES_AT');
 
-$confirm = CUtil::JSEscape((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND_CONFIRM'));
 $tabControl->Buttons(
     ['btnSave' => false, 'btnApply' => false, 'btnCancel' => false],
     '<input type="submit" class="adm-btn-save" value="'
-        . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND'))
-        . '" onclick="return confirm(\'' . $confirm . '\');">'
+        . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND')) . '">'
 );
 $tabControl->Show();
 ?>
 <script>
 (function () {
     var formName = <?= CUtil::PhpToJSObject($formName) ?>;
+    var sendConfirm = <?= CUtil::PhpToJSObject((string) Loc::getMessage('BELVEB_NOTIFY_ADM_SEND_CONFIRM')) ?>;
     var removeLabel = <?= CUtil::PhpToJSObject((string) Loc::getMessage('BELVEB_NOTIFY_ADM_REMOVE_USER')) ?>;
     var row = document.getElementById('belveb-notify-users-row');
     var box = document.getElementById('belveb-notify-users');
     var add = document.getElementById('belveb-notify-add-user');
     var form = document.forms[formName];
     var pick = form && form.elements.NOTIFY_USER;
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm(sendConfirm)) {
+                event.preventDefault();
+            }
+        });
+    }
     function selectedUsers() {
         var checked = document.querySelector('input[name="AUDIENCE"]:checked');
         return checked && checked.value === 'users';
