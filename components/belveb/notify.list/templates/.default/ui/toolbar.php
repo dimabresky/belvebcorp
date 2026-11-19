@@ -38,7 +38,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
     </div>
-    <div class="flex w-full flex-wrap items-center justify-between gap-4">
+    <div class="notify-list-actions flex w-full flex-wrap items-center justify-between gap-4">
         <label class="flex items-center gap-2.5 text-[13px] font-medium leading-4 text-foreground">
             <input
                 ref="selectAll"
@@ -51,7 +51,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             >
             {{ selectAllLabel }}
         </label>
-        <div class="flex items-center gap-[15px]">
+        <div class="ml-auto flex items-center gap-[15px]">
             <button
                 type="button"
                 class="inline-flex h-10 items-center gap-2.5 rounded-[10px] border border-muted-soft px-2.5 text-[13px] font-medium text-heading disabled:opacity-40"

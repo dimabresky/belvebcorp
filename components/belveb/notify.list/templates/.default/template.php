@@ -83,7 +83,7 @@ $payload = [
     <script>
     BX.message(<?= Json::encode($messages) ?>);
     </script>
-    <div id="notify-list-root"></div>
+    <div id="notify-list-root" class="w-full"></div>
     <script type="application/json" id="notify-list-data"><?= Json::encode($payload) ?></script>
     <template id="notify-list">
         <div class="flex w-full flex-col gap-[14px]">
