@@ -24,18 +24,18 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </div>
     </div>
 </div>
-<div v-else-if="status === 'error'" class="flex max-w-[736px] flex-col items-center px-4 py-10 text-center">
+<div v-else-if="status === 'error'" class="flex w-full flex-col items-center px-4 py-10 text-center">
     <img :src="icon('error')" width="85" height="85" alt="">
     <p class="mt-[15px] text-[20px] font-medium leading-[22px] text-heading">{{ text('BELVEB_NOTIFY_LIST_ERROR_TITLE') }}</p>
     <p class="mt-2.5 text-[18px] leading-[17px] text-muted">{{ text('BELVEB_NOTIFY_LIST_ERROR_TEXT') }}</p>
     <button type="button" class="btn btn-primary-sm mt-6 h-[35px] min-w-[137px] rounded-[10px] px-[25px] text-[18px] font-medium" :disabled="busy" @click="retry">{{ text('BELVEB_NOTIFY_LIST_ERROR_RETRY') }}</button>
 </div>
-<div v-else-if="status === 'empty'" class="flex max-w-[736px] flex-col items-center px-6 py-10 text-center">
+<div v-else-if="status === 'empty'" class="flex w-full flex-col items-center px-6 py-10 text-center">
     <img :src="icon('empty')" width="85" height="85" alt="">
     <p class="mt-[15px] text-[20px] font-medium leading-[22px] text-heading">{{ text('BELVEB_NOTIFY_LIST_EMPTY_TITLE') }}</p>
     <p class="mt-2.5 max-w-[319px] text-[18px] leading-[17px] text-muted">{{ text('BELVEB_NOTIFY_LIST_EMPTY_TEXT') }}</p>
 </div>
-<div v-else-if="status === 'notFound'" class="flex max-w-[736px] flex-col items-center px-6 py-10 text-center">
+<div v-else-if="status === 'notFound'" class="flex w-full flex-col items-center px-6 py-10 text-center">
     <img :src="icon('empty')" width="85" height="85" alt="">
     <p class="mt-[15px] text-[20px] font-medium leading-[22px] text-heading">{{ text('BELVEB_NOTIFY_LIST_NOT_FOUND_TITLE') }}</p>
     <p class="mt-2.5 text-[18px] leading-[17px] text-muted">{{ text('BELVEB_NOTIFY_LIST_NOT_FOUND_TEXT') }}</p>

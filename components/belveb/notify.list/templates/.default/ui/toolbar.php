@@ -38,7 +38,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
     </div>
-    <div class="flex max-w-[736px] flex-wrap items-center justify-between gap-4">
+    <div class="flex w-full flex-wrap items-center justify-between gap-4">
         <label class="flex items-center gap-2.5 text-[13px] font-medium leading-4 text-foreground">
             <input
                 ref="selectAll"
