@@ -174,8 +174,12 @@
                         return;
                     }
                     this.swiper = new Swiper(this.$refs.swiper, {
-                        slidesPerView: 'auto',
-                        spaceBetween: 10,
+                        slidesPerView: 1,
+                        spaceBetween: 20,
+                        breakpoints: {
+                            640: {slidesPerView: 2},
+                            1024: {slidesPerView: 4},
+                        },
                         watchOverflow: true,
                         keyboard: {enabled: true},
                         mousewheel: {forceToAxis: true},

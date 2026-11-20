@@ -9,4 +9,4 @@ $MESS['BELVEB_CANTEEN_EMPTY_TEXT'] = 'Загляните чуть позже, с
 $MESS['BELVEB_CANTEEN_AVAILABLE'] = 'Доступно сегодня';
 $MESS['BELVEB_CANTEEN_BREAKFAST'] = 'Завтрак';
 $MESS['BELVEB_CANTEEN_LUNCH'] = 'Обед';
-$MESS['BELVEB_CANTEEN_ALL_DAY'] = 'Весь день';
+$MESS['BELVEB_CANTEEN_ALL'] = 'Всё меню';

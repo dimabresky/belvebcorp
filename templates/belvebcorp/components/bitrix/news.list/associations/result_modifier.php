@@ -219,24 +219,6 @@ if (!function_exists('belvebAssociationMail')) {
     }
 }
 
-if (!function_exists('belvebAssociationUrl')) {
-    function belvebAssociationUrl(string $value): string
-    {
-        $value = trim($value);
-        if ($value === '' || str_contains($value, '..') || str_contains($value, '\\')) {
-            return '';
-        }
-        if (preg_match('#^https://[A-Za-z0-9._~:/?#\[\]@!$&\'()*+,;=%-]{1,500}$#', $value) === 1) {
-            return $value;
-        }
-        if (str_starts_with($value, '/') && !str_contains($value, '//') && preg_match('#^/[\p{L}\p{N}._~/%+-]*$#u', $value) === 1) {
-            return $value;
-        }
-
-        return '';
-    }
-}
-
 if (!function_exists('belvebAssociationPhone')) {
     /**
      * @return array{label: string, tel: string}
@@ -310,7 +292,7 @@ foreach ($items as $index => $item) {
         'DEPUTY_EMAIL' => belvebAssociationMail(belvebAssociationText($item, 'DEPUTY_EMAIL')),
         'JOIN_TEXT' => belvebAssociationText($item, 'JOIN_TEXT'),
         'EMAIL' => belvebAssociationMail(belvebAssociationText($item, 'APPLY_EMAIL')),
-        'APPLY_URL' => belvebAssociationUrl(belvebAssociationText($item, 'APPLY_URL')),
+        'APPLY_URL' => belvebAssociationDocument($item, 'APPLY_URL'),
         'DETAIL_URL' => $detail,
     ];
 }

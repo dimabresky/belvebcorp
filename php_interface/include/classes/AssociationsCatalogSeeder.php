@@ -75,7 +75,6 @@ final class AssociationsCatalogSeeder
             'CHAIR_ABOUT' => $card['chairAbout'],
             'JOIN_TEXT' => self::JOIN_TEXT,
             'APPLY_EMAIL' => $card['email'],
-            'APPLY_URL' => $card['applyUrl'],
             'DEPUTY_NAME' => $card['deputyName'],
             'DEPUTY_POSITION' => $card['deputyPosition'],
             'DEPUTY_PHONE' => $card['deputyPhone'],
@@ -93,6 +92,7 @@ final class AssociationsCatalogSeeder
                 $properties['CHAIR_PHOTO'] = $this->sampleFile('kolos.png');
             }
             $properties['JOIN_FILE'] = $this->sampleFile('join-application.pdf');
+            $properties['APPLY_URL'] = $this->sampleFile('join-application.pdf');
             $fields['PROPERTY_VALUES'] = $properties;
             $id = $element->Add($fields);
             if (!$id) {
@@ -112,14 +112,14 @@ final class AssociationsCatalogSeeder
         \CIBlockElement::SetPropertyValuesEx($elementId, $iblockId, $properties);
         if ((string) $card['icon'] === '') {
             $this->dropInheritedIcon($iblockId, $elementId);
-
-            return;
+        } else {
+            $this->fillIcon($iblockId, $elementId, (string) $card['icon']);
         }
-        $this->fillIcon($iblockId, $elementId, (string) $card['icon']);
         if ((string) $card['xmlId'] === 'association-profsoyuz') {
             $this->fillFile($iblockId, $elementId, 'CHAIR_PHOTO', 'kolos.png');
         }
         $this->fillFile($iblockId, $elementId, 'JOIN_FILE', 'join-application.pdf');
+        $this->fillFile($iblockId, $elementId, 'APPLY_URL', 'join-application.pdf');
     }
 
     private function iblockId(): int
@@ -183,7 +183,7 @@ final class AssociationsCatalogSeeder
 
     private function fillFile(int $iblockId, int $elementId, string $code, string $name): void
     {
-        if ($this->propertyValue($iblockId, $elementId, $code) !== '') {
+        if ((int) $this->propertyValue($iblockId, $elementId, $code) > 0) {
             return;
         }
 
@@ -234,7 +234,6 @@ final class AssociationsCatalogSeeder
     {
         $empty = [
             'email' => '',
-            'applyUrl' => '',
             'chairEmail' => '',
             'chairAbout' => '',
             'deputyName' => '',

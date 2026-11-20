@@ -55,7 +55,7 @@ final class AssociationsIblockInstaller
         $this->ensureProperty($id, $this->fileProperty('JOIN_FILE', 'BELVEB_ASSOCIATIONS_PROP_JOIN_FILE', 'BELVEB_ASSOCIATIONS_PROP_JOIN_FILE_HINT', 'pdf,doc,docx', 760));
         $this->ensureProperty($id, $this->textProperty('JOIN_TEXT', 'BELVEB_ASSOCIATIONS_PROP_JOIN_TEXT', 'BELVEB_ASSOCIATIONS_PROP_JOIN_TEXT_HINT', 800));
         $this->ensureProperty($id, $this->stringProperty('APPLY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_EMAIL_HINT', 900));
-        $this->ensureProperty($id, $this->stringProperty('APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL_HINT', 950));
+        $this->ensureProperty($id, $this->fileProperty('APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL', 'BELVEB_ASSOCIATIONS_PROP_APPLY_URL_HINT', 'pdf,doc,docx', 950));
         $this->ensureProperty($id, $this->fileProperty('DEPUTY_PHOTO', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHOTO', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHOTO_HINT', 'jpg,jpeg,png,webp', 1000));
         $this->ensureProperty($id, $this->stringProperty('DEPUTY_NAME', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_NAME', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_NAME_HINT', 1100));
         $this->ensureProperty($id, $this->stringProperty('DEPUTY_POSITION', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_POSITION', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_POSITION_HINT', 1200));
@@ -196,6 +196,8 @@ final class AssociationsIblockInstaller
             'CODE' => $fields['CODE'],
         ])->Fetch();
         if (is_array($found)) {
+            $this->alignFileProperty($iblockId, $found, $fields);
+
             return;
         }
 
@@ -204,6 +206,50 @@ final class AssociationsIblockInstaller
         $id = $property->Add($fields);
         if (!$id) {
             throw new RuntimeException($fields['CODE'] . ' was not created. ' . $property->LAST_ERROR);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $found
+     * @param array<string, mixed> $fields
+     */
+    private function alignFileProperty(int $iblockId, array $found, array $fields): void
+    {
+        if (($fields['PROPERTY_TYPE'] ?? '') !== 'F' || ($fields['CODE'] ?? '') !== 'APPLY_URL') {
+            return;
+        }
+        $type = (string) ($found['PROPERTY_TYPE'] ?? '');
+        $fileType = (string) ($found['FILE_TYPE'] ?? '');
+        if ($type === 'F' && $fileType === (string) $fields['FILE_TYPE']) {
+            return;
+        }
+        if ($type !== 'F') {
+            $this->clearProperty($iblockId, 'APPLY_URL');
+        }
+        $property = new \CIBlockProperty();
+        $updated = $property->Update((int) $found['ID'], [
+            'IBLOCK_ID' => $iblockId,
+            'NAME' => $fields['NAME'],
+            'HINT' => $fields['HINT'],
+            'PROPERTY_TYPE' => 'F',
+            'FILE_TYPE' => $fields['FILE_TYPE'],
+        ]);
+        if (!$updated) {
+            throw new RuntimeException('APPLY_URL was not updated. ' . $property->LAST_ERROR);
+        }
+    }
+
+    private function clearProperty(int $iblockId, string $code): void
+    {
+        $rows = \CIBlockElement::GetList(
+            ['ID' => 'ASC'],
+            ['IBLOCK_ID' => $iblockId, 'CHECK_PERMISSIONS' => 'N'],
+            false,
+            false,
+            ['ID']
+        );
+        while ($row = $rows->Fetch()) {
+            \CIBlockElement::SetPropertyValuesEx((int) $row['ID'], $iblockId, [$code => '']);
         }
     }
 

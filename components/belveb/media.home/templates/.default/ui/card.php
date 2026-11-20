@@ -9,26 +9,25 @@ $iconPin = belvebTemplateImage('icon-pin.svg');
 $iconPlaceholder = belvebTemplateImage('icon-gallery.svg');
 ?>
 <template id="media-home-card">
-    <article class="event-card h-full w-[230px] shrink-0 grow-0">
+    <article class="event-card">
         <div class="event-card-media">
             <img v-if="card.cover" :src="card.cover.src" :width="card.cover.width" :height="card.cover.height" loading="lazy" alt="">
-            <span v-else class="flex size-full items-center justify-center bg-gray-100">
+            <span v-else class="media-home__placeholder">
                 <img src="<?= $iconPlaceholder ?>" width="40" height="40" alt="">
             </span>
-            <span v-if="card.badge" class="absolute top-[10px] left-2 inline-flex min-h-[25px] items-center rounded-md bg-[var(--color-canvas)] px-2 py-0.5 text-[10px] leading-5 tracking-[-0.8px] text-[var(--color-foreground)]">{{ card.badge }}</span>
+            <span v-if="card.badge" class="media-home__badge">{{ card.badge }}</span>
         </div>
-        <div class="event-card-body min-h-[160px] px-[15px] py-[10px]">
-            <h3 class="line-clamp-2 text-[15px] font-medium leading-[23px] tracking-[-0.18px] text-[var(--color-heading)]">{{ card.title }}</h3>
-            <p v-if="card.date" class="mt-[10px] flex items-center gap-1 text-[11px] leading-[12px] tracking-[-0.18px] text-[#40406a]">
+        <div class="event-card-body">
+            <h3 class="media-home__title">{{ card.title }}</h3>
+            <p v-if="card.date" class="media-home__date">
                 <img src="<?= $iconCalendar ?>" width="15" height="15" alt="">
-                {{ card.date }}
+                <span>{{ card.date }}</span>
             </p>
-            <p v-if="card.location" class="mt-[10px] flex items-start gap-1 text-[11px] leading-[12px] tracking-[-0.18px] text-[#40406a]">
-                <img class="mt-px shrink-0" src="<?= $iconPin ?>" width="16" height="13" alt="">
-                {{ card.location }}
+            <p v-if="card.location" class="media-home__place">
+                <img src="<?= $iconPin ?>" width="16" height="13" alt="">
+                <span>{{ card.location }}</span>
             </p>
-            <div class="min-h-[24px] flex-1" aria-hidden="true"></div>
-            <a class="btn h-10 w-full rounded-md bg-[var(--color-accent)] text-[15px] font-medium leading-5 tracking-[-0.8px] text-white" :href="card.url">{{ button }}</a>
+            <a class="media-home__button" :href="card.url">{{ button }}</a>
         </div>
     </article>
 </template>

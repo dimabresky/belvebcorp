@@ -197,7 +197,7 @@ if ($items === []) {
                         </a>
                     <?php } ?>
                     <?php if ($card['APPLY_URL'] !== '') { ?>
-                        <a class="mt-3 inline-flex items-center gap-1 text-[15px] font-medium leading-[18px] text-[#6177F3]" href="<?= htmlspecialcharsbx($card['APPLY_URL']) ?>"<?= str_starts_with($card['APPLY_URL'], 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+                        <a class="mt-3 inline-flex items-center gap-1 text-[15px] font-medium leading-[18px] text-[#6177F3]" href="<?= htmlspecialcharsbx($card['APPLY_URL']) ?>" target="_blank" rel="noopener noreferrer">
                             <?= GetMessage('BELVEB_ASSOCIATIONS_APPLY') ?>
                         </a>
                     <?php } ?>
