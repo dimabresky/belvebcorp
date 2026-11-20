@@ -43,11 +43,11 @@ ob_start();
                     <?php if (($card['PHOTO'] ?? '') !== '') { ?>
                         <img class="belveb-discount__photo" src="<?= htmlspecialcharsbx($card['PHOTO']) ?>" alt="">
                     <?php } ?>
-                    <span class="belveb-discount__logo">
-                        <?php if (($card['LOGO'] ?? '') !== '') { ?>
+                    <?php if (($card['LOGO'] ?? '') !== '') { ?>
+                        <span class="belveb-discount__logo">
                             <img src="<?= htmlspecialcharsbx($card['LOGO']) ?>" alt="">
-                        <?php } ?>
-                    </span>
+                        </span>
+                    <?php } ?>
                 </a>
                 <div class="belveb-discount__body">
                     <p class="belveb-discount__meta">

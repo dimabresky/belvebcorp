@@ -138,6 +138,26 @@
     margin: 0;
 }
 
+.belveb-discount-detail__text p + p,
+.belveb-discount-detail__text ul,
+.belveb-discount-detail__text ol {
+    margin-top: 12px;
+}
+
+.belveb-discount-detail__text ul,
+.belveb-discount-detail__text ol {
+    padding-left: 1.2em;
+}
+
+.belveb-discount-detail__text h2,
+.belveb-discount-detail__text h3 {
+    margin: 18px 0 12px;
+    color: #333740;
+    font-size: 35px;
+    font-weight: 700;
+    line-height: 38px;
+}
+
 .belveb-discount-detail__gap {
     height: 16px;
 }
