@@ -118,10 +118,11 @@
 .awards-card__body {
     display: flex;
     flex: 1;
-    gap: 15px;
+    align-items: flex-start;
+    gap: 6px;
     min-height: 130px;
     margin-top: -19px;
-    padding: 15px 21px 20px 25px;
+    padding: 22px 6px 16px;
     background: #fff;
     border-radius: 16px 16px 0 0;
 }
@@ -129,13 +130,12 @@
 .awards-card__meta {
     min-width: 0;
     flex: 1;
-    padding-top: 10px;
 }
 
 .awards-card__name {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 700;
-    line-height: 18px;
+    line-height: 16px;
     color: var(--color-foreground, #1e2a4a);
 }
 
@@ -155,9 +155,8 @@
 
 .awards-card__rosette {
     flex: none;
-    width: 103px;
-    height: 109px;
-    margin-top: -8px;
+    width: 64px;
+    height: 68px;
     background: var(--awards-rosette) center / contain no-repeat;
 }
 
