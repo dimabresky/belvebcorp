@@ -14,14 +14,11 @@ use Bitrix\Main\Web\Json;
 $keys = [
     'BELVEB_AWARDS_MY_TITLE',
     'BELVEB_AWARDS_MY_BANNER_TITLE',
+    'BELVEB_AWARDS_MY_BANNER_ACCENT',
     'BELVEB_AWARDS_MY_BANNER_TEXT',
     'BELVEB_AWARDS_MY_YEAR',
     'BELVEB_AWARDS_MY_ALL',
     'BELVEB_AWARDS_MY_EMPTY',
-    'BELVEB_AWARDS_MY_DATE',
-    'BELVEB_AWARDS_MY_REASON',
-    'BELVEB_AWARDS_MY_SCAN',
-    'BELVEB_AWARDS_SCAN_NOT_FOUND',
     'BELVEB_AWARDS_LOAD_ERROR',
     'BELVEB_AWARDS_LOAD_ERROR_TEXT',
     'BELVEB_AWARDS_RETRY',
@@ -52,11 +49,8 @@ BX.message(<?= Json::encode($messages) ?>);
         <div class="awards-my-list" aria-hidden="true">
             <?php for ($i = 0; $i < $skel; $i++): ?>
                 <div class="awards-my-card">
-                    <span class="awards-skel ml-auto block h-6 w-12 rounded"></span>
-                    <span class="awards-skel mt-3 block h-5 w-2/3 rounded"></span>
-                    <span class="awards-skel mt-3 block h-4 w-1/3 rounded"></span>
-                    <span class="awards-skel mt-3 block h-4 w-1/2 rounded"></span>
-                    <span class="awards-skel mt-4 block h-9 w-40 rounded"></span>
+                    <span class="awards-skel awards-my-skel-medal"></span>
+                    <span class="awards-skel awards-my-skel-title"></span>
                 </div>
             <?php endfor; ?>
         </div>
@@ -66,7 +60,7 @@ BX.message(<?= Json::encode($messages) ?>);
 <template id="awards-my">
     <div class="flex w-full flex-col">
         <?php include __DIR__ . '/ui/banner.php'; ?>
-        <div class="mt-8">
+        <div class="awards-my-list-gap">
             <?php include __DIR__ . '/ui/list.php'; ?>
         </div>
     </div>
