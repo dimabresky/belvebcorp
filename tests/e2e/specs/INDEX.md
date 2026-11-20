@@ -57,6 +57,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `notify-bell` | 24-notify-bell.md | Уведомления — колокольчик в шапке, только чтение | `components/belveb/notify.bell/**/*`, `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php`, `templates/belvebcorp/js/notify/**/*`, `ui/avatar.php` |
 | `notify-profile` | 25-notify-profile.md | Уведомления — Центр уведомлений в ЛК, только чтение | `components/belveb/notify.list/**/*`, `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `templates/belvebcorp/js/notify/**/*`, `templates/belvebcorp/lang/ru/notify/**/*`, `ui/modal.php` |
 | `notify-events` | 26-notify-events.md | Уведомления — приглашения и поздравления от событий | `php_interface/include/classes/Notify/BookingNotifier.php`, `php_interface/include/classes/Notify/BirthdayNotifier.php`, `php_interface/include/classes/Booking/BookingService.php`, `php_interface/include/events.php` |
+| `awards-admin` | 27-awards-admin.md | Награды — административная часть | `admin_pages/belveb_awards_list.php`, `admin_pages/belveb_awards_edit.php`, `admin_pages/belveb_awards_user_search.php`, `php_interface/include/classes/Awards/` |
 
 ## Формат YAML frontmatter
 
