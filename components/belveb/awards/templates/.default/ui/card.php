@@ -16,7 +16,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="awards-card__hero">
         <span v-if="card.badge" class="awards-card__badge">
             <img v-if="card.badgeIcon" :src="card.badgeIcon" width="15" height="15" alt="" aria-hidden="true">
-            {{ card.badge }}
+            <span class="awards-card__badge-text">{{ card.badge }}</span>
         </span>
     </div>
     <div class="awards-card__body">
