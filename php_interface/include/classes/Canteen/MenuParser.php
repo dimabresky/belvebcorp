@@ -161,6 +161,21 @@ final class MenuParser
     private static function clock(string $value): string
     {
         $value = trim($value);
+        if (str_starts_with($value, '=')) {
+            throw new RuntimeException('В ячейках меню не должно быть формул');
+        }
+        if (preg_match('/^\d+(?:\.\d+)?$/', $value) === 1) {
+            $number = (float) $value;
+            $fraction = $number - floor($number);
+            if ($number >= 0 && $number < 100000 && ($fraction > 0 || $number < 1)) {
+                $minutes = (int) round($fraction * 1440);
+                if ($minutes >= 1440) {
+                    $minutes = 0;
+                }
+
+                return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+            }
+        }
         if (!preg_match('/^(\d{1,2}):(\d{2})$/', $value, $match)) {
             return '';
         }

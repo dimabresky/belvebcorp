@@ -129,12 +129,7 @@ class BelvebCanteenComponent extends CBitrixComponent
                 'groups' => $this->groups($dishes[$meal]),
             ];
         }
-        $active = 'breakfast';
-        foreach (['breakfast', 'lunch'] as $meal) {
-            if ($meals[$meal]['status'] === 'now') {
-                $active = $meal;
-            }
-        }
+        $active = $this->activeMeal($meals);
 
         return [
             'state' => 'ready',
@@ -204,6 +199,22 @@ class BelvebCanteenComponent extends CBitrixComponent
     private function now(): \DateTimeImmutable
     {
         return new \DateTimeImmutable('now', new \DateTimeZone('Europe/Minsk'));
+    }
+
+    /**
+     * @param array<string, array{status: string}> $meals
+     */
+    private function activeMeal(array $meals): string
+    {
+        foreach (['now', 'soon'] as $status) {
+            foreach (['breakfast', 'lunch'] as $meal) {
+                if (($meals[$meal]['status'] ?? '') === $status) {
+                    return $meal;
+                }
+            }
+        }
+
+        return 'lunch';
     }
 
     private function status(string $from, string $to, string $now): string

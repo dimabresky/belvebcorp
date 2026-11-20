@@ -128,6 +128,10 @@ final class Workbook
      */
     private static function value(\SimpleXMLElement $cell, array $shared): string
     {
+        $formula = trim((string) $cell->f);
+        if ($formula !== '') {
+            return str_starts_with($formula, '=') ? $formula : '=' . $formula;
+        }
         $type = (string) $cell['t'];
         if ($type === 'inlineStr') {
             return trim((string) $cell->is->t);
@@ -137,7 +141,7 @@ final class Workbook
 
             return $shared[$index] ?? '';
         }
-        if ($type === '' || $type === 'n') {
+        if ($type === '' || $type === 'n' || $type === 'str' || $type === 'b') {
             return trim((string) $cell->v);
         }
 
