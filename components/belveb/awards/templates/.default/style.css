@@ -96,11 +96,23 @@
     height: 30px;
     max-width: calc(100% - 20px);
     padding: 6px 8px;
+    overflow: hidden;
     border-radius: 8px;
     background: rgb(255 255 255 / 92%);
     font-size: 12px;
     line-height: 15px;
     color: #1e2a4a;
+}
+
+.awards-card__badge img {
+    flex: none;
+}
+
+.awards-card__badge-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .awards-card__body {
