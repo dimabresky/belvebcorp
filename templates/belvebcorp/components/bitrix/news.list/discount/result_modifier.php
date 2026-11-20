@@ -60,8 +60,8 @@ foreach ($arResult['ITEMS'] as $index => $item) {
 
         return $path;
     };
-    $photo = $picturePath($item['DETAIL_PICTURE'] ?? null);
-    $logo = $picturePath($item['PREVIEW_PICTURE'] ?? null);
+    $photo = $picturePath($item['PREVIEW_PICTURE'] ?? null);
+    $logo = '';
     $property = static function (array $item, string $code): string {
         $value = $item['PROPERTIES'][$code]['~VALUE'] ?? $item['PROPERTIES'][$code]['VALUE'] ?? '';
         return is_string($value) ? trim($value) : '';

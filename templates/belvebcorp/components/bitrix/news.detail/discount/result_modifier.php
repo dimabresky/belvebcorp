@@ -38,9 +38,27 @@ if ($sectionName === '' && !empty($item['IBLOCK_SECTION_ID']) && \Bitrix\Main\Lo
         $sectionName = (string) $row['NAME'];
     }
 }
+$html = '';
 $blocks = [];
-$detail = trim((string) ($item['~DETAIL_TEXT'] ?? $item['DETAIL_TEXT'] ?? ''));
-if ($detail !== '') {
+$detail = trim((string) ($item['~DETAIL_TEXT'] ?? ''));
+$type = strtolower(trim((string) ($item['DETAIL_TEXT_TYPE'] ?? 'text')));
+$hasTag = static function (string $value): bool {
+    return preg_match('/<\/?[a-z][\w:-]*(?:\s[^>]*)?>/i', $value) === 1;
+};
+$tagged = $detail !== '' && $hasTag($detail);
+if ($type === 'html' && !$tagged && str_contains($detail, '&lt;')) {
+    $decoded = html_entity_decode($detail, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    if ($hasTag($decoded)) {
+        $detail = $decoded;
+        $tagged = true;
+    }
+}
+if ($type === 'html' && $tagged) {
+    $html = \Belveb\RichText::clean($detail);
+} elseif ($detail !== '') {
+    if ($type === 'html') {
+        $detail = html_entity_decode($detail, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
     foreach (preg_split("/\r\n|\n|\r/", $detail) as $line) {
         $line = rtrim((string) $line);
         if ($line === '') {
@@ -62,5 +80,6 @@ $arResult['DISCOUNT'] = [
     'UNTIL' => $text($item, 'VALID_TO'),
     'ADDRESS' => $text($item, 'ADDRESS'),
     'PROMO' => $text($item, 'PROMO'),
+    'HTML' => $html,
     'BLOCKS' => $blocks,
 ];

@@ -67,17 +67,21 @@ $this->AddDeleteAction(
             </div>
         </div>
     </div>
-    <?php if (($card['BLOCKS'] ?? []) !== []) { ?>
+    <?php if (($card['HTML'] ?? '') !== '' || ($card['BLOCKS'] ?? []) !== []) { ?>
         <div class="belveb-discount-detail__text">
-            <?php foreach ($card['BLOCKS'] as $block) {
-                if ($block['type'] === 'gap') { ?>
-                    <div class="belveb-discount-detail__gap"></div>
-                <?php } elseif ($block['type'] === 'heading') { ?>
-                    <h3 class="belveb-discount-detail__heading"><?= htmlspecialcharsbx($block['text']) ?></h3>
-                <?php } else { ?>
-                    <p><?= htmlspecialcharsbx($block['text']) ?></p>
-                <?php }
-            } ?>
+            <?php if (($card['HTML'] ?? '') !== '') { ?>
+                <?= $card['HTML'] ?>
+            <?php } else { ?>
+                <?php foreach ($card['BLOCKS'] as $block) {
+                    if ($block['type'] === 'gap') { ?>
+                        <div class="belveb-discount-detail__gap"></div>
+                    <?php } elseif ($block['type'] === 'heading') { ?>
+                        <h3 class="belveb-discount-detail__heading"><?= htmlspecialcharsbx($block['text']) ?></h3>
+                    <?php } else { ?>
+                        <p><?= htmlspecialcharsbx($block['text']) ?></p>
+                    <?php }
+                } ?>
+            <?php } ?>
         </div>
     <?php } ?>
     <?php if (($card['PROMO'] ?? '') !== '') { ?>
