@@ -251,6 +251,9 @@
                         if (authLost(error)) {
                             return;
                         }
+                        if (self.switchBanner) {
+                            self.banner = { title: '', tizer: '', textHtml: '', image: '' };
+                        }
                         self.status = 'error';
                     });
                 },

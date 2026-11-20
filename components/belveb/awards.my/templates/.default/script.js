@@ -228,7 +228,7 @@
                     this.yearOpen = false;
                 },
                 downloadScan: function (card) {
-                    if (!card || this.scanBusy === card.id) {
+                    if (!card || this.scanBusy) {
                         return;
                     }
                     var self = this;
@@ -259,7 +259,9 @@
                     }).catch(function () {
                         self.scanError = card.id;
                     }).then(function () {
-                        self.scanBusy = 0;
+                        if (self.scanBusy === card.id) {
+                            self.scanBusy = 0;
+                        }
                     });
                 },
             },
