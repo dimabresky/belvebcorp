@@ -97,8 +97,6 @@
                     lockedHeight: '',
                     pending: null,
                     yearOpen: false,
-                    scanBusy: 0,
-                    scanError: 0,
                 };
             },
             computed: {
@@ -226,43 +224,6 @@
                         return;
                     }
                     this.yearOpen = false;
-                },
-                downloadScan: function (card) {
-                    if (!card || this.scanBusy) {
-                        return;
-                    }
-                    var self = this;
-                    this.scanBusy = card.id;
-                    this.scanError = 0;
-                    var url = '/bitrix/services/main/ajax.php?' + new URLSearchParams({
-                        mode: 'class',
-                        c: 'belveb:awards.my',
-                        action: 'scan',
-                        id: String(card.id),
-                        sessid: BX.bitrix_sessid(),
-                    }).toString();
-                    fetch(url, { credentials: 'same-origin' }).then(function (response) {
-                        var type = response.headers.get('content-type') || '';
-                        if (!response.ok || type.indexOf('json') !== -1) {
-                            throw new Error('scan');
-                        }
-                        return response.blob();
-                    }).then(function (blob) {
-                        var href = URL.createObjectURL(blob);
-                        var link = document.createElement('a');
-                        link.href = href;
-                        link.download = 'award-' + card.id;
-                        document.body.appendChild(link);
-                        link.click();
-                        link.remove();
-                        URL.revokeObjectURL(href);
-                    }).catch(function () {
-                        self.scanError = card.id;
-                    }).then(function () {
-                        if (self.scanBusy === card.id) {
-                            self.scanBusy = 0;
-                        }
-                    });
                 },
             },
             mounted: function () {
