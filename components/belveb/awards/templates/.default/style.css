@@ -157,31 +157,20 @@
     color: var(--color-heading, #1e2a4a);
 }
 
-.awards-card__rosette {
-    flex: none;
-    width: 103px;
-    height: 109px;
-    background: var(--awards-rosette) center / contain no-repeat;
-}
-
 .awards-card--honor_board {
     --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_board-card.png');
-    --awards-rosette: url('/local/templates/belvebcorp/images/awards/honor_board-rosette.png');
 }
 
 .awards-card--honor_diploma {
     --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_diploma-card.png');
-    --awards-rosette: url('/local/templates/belvebcorp/images/awards/honor_diploma-rosette.png');
 }
 
 .awards-card--gratitude {
     --awards-card-bg: url('/local/templates/belvebcorp/images/awards/gratitude-card.png');
-    --awards-rosette: url('/local/templates/belvebcorp/images/awards/gratitude-rosette.png');
 }
 
 .awards-card--best_project {
     --awards-card-bg: url('/local/templates/belvebcorp/images/awards/best_project-card.png');
-    --awards-rosette: url('/local/templates/belvebcorp/images/awards/best_project-rosette.png');
 }
 
 .awards-state {
