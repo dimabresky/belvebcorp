@@ -59,23 +59,6 @@ $topMenu = [
     'MENU_CACHE_GET_VARS' => [],
 ];
 
-$dishes = [
-    [
-        'title' => GetMessage('BELVEB_HEADER_DISH_1_TITLE'),
-        'text' => GetMessage('BELVEB_HEADER_DISH_1_TEXT'),
-        'price' => GetMessage('BELVEB_HEADER_DISH_1_PRICE'),
-    ],
-    [
-        'title' => GetMessage('BELVEB_HEADER_DISH_2_TITLE'),
-        'text' => GetMessage('BELVEB_HEADER_DISH_2_TEXT'),
-        'price' => GetMessage('BELVEB_HEADER_DISH_2_PRICE'),
-    ],
-    [
-        'title' => GetMessage('BELVEB_HEADER_DISH_3_TITLE'),
-        'text' => GetMessage('BELVEB_HEADER_DISH_3_TEXT'),
-        'price' => GetMessage('BELVEB_HEADER_DISH_3_PRICE'),
-    ],
-];
 ?>
 <!DOCTYPE html>
 <html lang="<?= LANGUAGE_ID ?>">
@@ -212,58 +195,7 @@ $dishes = [
             </ul>
             </div>
         </section>
-        <section class="page-sidebar-view canteen sidebar-block card flex flex-col gap-5 pt-6 pr-3 pb-[18px] pl-3" data-open>
-            <h2 class="text-heading">
-                <button type="button" class="canteen-toggle sidebar-block-toggle" aria-expanded="true" aria-controls="canteen-panel">
-                    <span><?= GetMessage('BELVEB_HEADER_CANTEEN') ?></span>
-                    <img class="canteen-chevron" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
-                </button>
-            </h2>
-            <span class="inline-flex min-h-[52px] w-fit flex-col justify-center gap-[2px] rounded-sm bg-accent px-3 py-1 text-white shadow-[0_0_6.95px_rgba(0,0,0,0.25)]">
-                <span class="text-[15px] leading-5 font-medium tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY') ?></span>
-                <span class="text-[13px] leading-5 tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY_DATE') ?></span>
-            </span>
-            <div class="canteen-panel" id="canteen-panel">
-                <div class="flex flex-col gap-[5px]">
-                    <p class="text-[15px] leading-5 font-medium tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HEADER_AVAILABLE_TODAY') ?></p>
-                    <div class="flex w-full">
-                        <span class="flex min-h-[38px] min-w-0 flex-1 flex-col justify-center rounded-sm border border-accent bg-accent py-1 pl-2">
-                            <span class="text-[15px] leading-5 font-medium tracking-[-0.8px] text-white"><?= GetMessage('BELVEB_HEADER_LUNCH') ?></span>
-                            <span class="text-[13px] leading-5 tracking-[-0.8px] text-[#d2d2ec]"><?= GetMessage('BELVEB_HEADER_LUNCH_HOURS') ?></span>
-                        </span>
-                        <span class="flex min-h-[38px] min-w-0 flex-1 flex-col justify-center rounded-sm border border-border-soft bg-white py-1 pl-2">
-                            <span class="text-[15px] leading-5 font-medium tracking-[-0.8px] text-[#40406a]"><?= GetMessage('BELVEB_HEADER_OTHER_DISHES') ?></span>
-                            <span class="text-[13px] leading-5 tracking-[-0.8px] text-[var(--color-caption)]"><?= GetMessage('BELVEB_HEADER_ALL_DAY') ?></span>
-                        </span>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-[13px]">
-                    <div class="tracking-[-0.8px]">
-                        <p class="text-[15px] leading-5 font-medium text-[var(--color-heading)]"><?= GetMessage('BELVEB_HEADER_LUNCH_MENU') ?></p>
-                        <p class="text-[13px] leading-5 text-[var(--color-caption)]"><?= GetMessage('BELVEB_HEADER_LUNCH_MENU_HOURS') ?></p>
-                    </div>
-                    <ul class="flex flex-col gap-2.5">
-                        <?php foreach ($dishes as $dish) { ?>
-                            <li class="flex items-start justify-between gap-2 rounded-sm border border-border-soft px-2 py-2">
-                                <div class="min-w-0">
-                                    <p class="text-[15px] leading-5 font-medium tracking-[-0.8px] whitespace-pre-line text-[var(--color-heading)]">
-                                        <?= $dish['title'] ?>
-                                        <span class="dish-info">
-                                            <button type="button" class="inline-flex" aria-label="<?= htmlspecialcharsbx($dish['text']) ?>">
-                                                <img src="<?= belvebTemplateImage('icon-help-circle.svg') ?>" width="16" height="16" alt="">
-                                            </button>
-                                            <span class="dish-info-tip"><?= $dish['text'] ?></span>
-                                        </span>
-                                    </p>
-                                    <p class="mt-[5px] text-[13px] leading-5 font-medium tracking-[-0.8px] text-[#0D0C548C]"><?= GetMessage('BELVEB_HEADER_DISH_WEIGHT') ?></p>
-                                </div>
-                                <p class="shrink-0 text-[15px] leading-5 font-medium tracking-[-0.8px] text-[var(--color-heading)]"><?= $dish['price'] ?></p>
-                            </li>
-                        <?php } ?>
-                    </ul>
-                </div>
-            </div>
-        </section>
+        <?php $APPLICATION->IncludeComponent('belveb:canteen', '', [], false); ?>
         <?php if (\CSite::InDir('/profile/')) { ?>
         <div id="profile-sidebar-edit" class="profile-sidebar-edit"></div>
         <?php } ?>

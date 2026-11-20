@@ -10,6 +10,7 @@ AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Awards\\AwardsAdminEvents
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Awards\\AwardsAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\GalleryPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\CounterPropertyType', 'getUserTypeDescription']);
+AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Canteen\\DishPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Media\\MediaEvents', 'onBeforeIBlockElementDelete']);
 AddEventHandler('iblock', 'OnAfterIBlockElementDelete', ['Belveb\\Media\\MediaEvents', 'onAfterIBlockElementDelete']);
 AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Media\\MediaEvents', 'onAfterIBlockElementUpdate']);
@@ -20,6 +21,9 @@ AddEventHandler('iblock', 'OnBeforeIBlockElementAdd', ['Belveb\\ResourcesIconEve
 AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onBeforeUpdate']);
 AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\ResourcesIconEvents', 'onAfterAdd']);
 AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onAfterUpdate']);
+AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\Canteen\\MenuEvents', 'onAfterAdd']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\Canteen\\MenuEvents', 'onBeforeUpdate']);
+AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Canteen\\MenuEvents', 'onAfterUpdate']);
 
 // Old iblock event: only a compatible handler receives the element id.
 EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Awards\\CategoryEvents', 'onBeforeDelete']);
