@@ -88,7 +88,7 @@
     right: 14px;
     width: 346px;
     height: 277px;
-    object-fit: cover;
+    object-fit: fill;
     pointer-events: none;
 }
 

@@ -5,7 +5,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 $images = $this->GetFolder() . '/images/';
-$cup = SITE_TEMPLATE_PATH . '/images/awards/banner-lk-cup.png';
+// Same file used to be the medal; browsers keep it for 30 days.
+$cup = SITE_TEMPLATE_PATH . '/images/awards/banner-lk-cup.png?v=2';
 $chevron = $images . 'icon-chevron.svg';
 $arrow = $images . 'icon-arrow.svg';
 ?>
