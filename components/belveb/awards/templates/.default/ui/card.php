@@ -26,6 +26,5 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <p v-if="card.position" class="awards-card__position">{{ card.position }}</p>
             <p v-if="card.department" class="awards-card__department">{{ card.department }}</p>
         </div>
-        <span class="awards-card__rosette" aria-hidden="true"></span>
     </div>
 </article>
