@@ -1,7 +1,7 @@
 .belveb-canteen {
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 5px;
     padding: 24px 25px 18px 20px;
     border-color: #ebe7ff;
     border-radius: 20px;
@@ -18,19 +18,21 @@
 
 .belveb-canteen__title-link,
 .belveb-canteen__available-title,
-.belveb-canteen__notice-title,
-.belveb-canteen__extra-title {
+.belveb-canteen__notice-title {
     color: #0d0c54;
     font-weight: 500;
     letter-spacing: -0.8px;
     text-decoration: none;
 }
 
-.belveb-canteen__title-link,
-.belveb-canteen__available-title,
-.belveb-canteen__extra-title {
+.belveb-canteen__title-link {
     font-size: 20px;
     line-height: 22px;
+}
+
+.belveb-canteen__available-title {
+    font-size: 15px;
+    line-height: 1;
 }
 
 .belveb-canteen .canteen-panel {
@@ -57,15 +59,6 @@
 
 .belveb-canteen__dot {
     flex: none;
-}
-
-.belveb-canteen__extra-note {
-    margin: 0;
-    color: #9799b1;
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 17px;
-    letter-spacing: -0.8px;
 }
 
 .belveb-canteen__notice {
@@ -208,15 +201,32 @@
 }
 
 .belveb-canteen__list,
-.belveb-canteen__meal,
-.belveb-canteen__extra {
+.belveb-canteen__meal {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.belveb-canteen__extra {
-    margin-top: 10px;
+.belveb-canteen__all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border: 1px solid #6177f3;
+    border-radius: 10px;
+    background: #6177f3;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 17px;
+    letter-spacing: -0.8px;
+    text-decoration: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.belveb-canteen__all:hover {
+    background: #fff;
+    color: #6177f3;
 }
 
 .belveb-canteen__meal {
@@ -288,17 +298,6 @@
     white-space: nowrap;
 }
 
-.belveb-canteen__extra-head {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.belveb-canteen__extra-title {
-    margin: 0;
-    line-height: 20px;
-}
-
 .belveb-canteen .canteen-toggle {
     width: 20px;
     flex: none;
@@ -307,7 +306,8 @@
 @media (prefers-reduced-motion: reduce) {
 
     .belveb-canteen__tab,
-    .belveb-canteen__tab span:last-child {
+    .belveb-canteen__tab span:last-child,
+    .belveb-canteen__all {
         transition: none;
     }
 }

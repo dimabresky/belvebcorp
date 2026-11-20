@@ -48,7 +48,7 @@ $iconGallery = belvebTemplateImage('icon-gallery.svg');
 $iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
 $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
 ?>
-<section class="card py-[23px] pl-[31px] pr-[31px]" aria-labelledby="media-home-title">
+<section class="card media-home" aria-labelledby="media-home-title">
     <script>
     BX.message(<?= Json::encode($messages) ?>);
     </script>
@@ -57,7 +57,7 @@ $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
             <span class="section-icon rounded-sm"><img src="<?= $iconGallery ?>" width="25" height="25" alt=""></span>
             <h2 id="media-home-title" class="section-title"><?= htmlspecialcharsbx($title) ?></h2>
         </div>
-        <div class="mt-[10px] flex flex-wrap items-end gap-[19px]">
+        <div class="media-home__offset flex flex-wrap items-end gap-[19px]">
             <label class="block">
                 <span class="text-[20px] font-medium leading-normal text-[var(--color-heading)]"><?= htmlspecialcharsbx((string) GetMessage('BELVEB_MEDIA_HOME_DATE_LABEL')) ?></span>
                 <span class="mt-1 flex h-[45px] w-[340px] shrink-0 items-center justify-between rounded-md border border-[var(--color-border)] px-3 text-[18px] leading-5 tracking-[-0.144px] text-[var(--color-muted)]">
@@ -67,14 +67,14 @@ $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
             </label>
             <button class="btn h-[45px] w-[140px] shrink-0 rounded-md border border-[var(--color-primary)] px-3 text-[20px] font-medium leading-5 text-[var(--color-primary)] opacity-40" type="button" disabled><?= htmlspecialcharsbx((string) GetMessage('BELVEB_MEDIA_HOME_APPLY')) ?></button>
         </div>
-        <div class="mt-4 flex flex-wrap items-stretch gap-[10px]">
+        <div class="media-home__offset media-home__cards">
             <?php for ($n = 0; $n < 4; $n++) { ?>
-                <article class="event-card h-full w-[230px] shrink-0 grow-0">
+                <article class="event-card">
                     <div class="event-card-media animate-pulse bg-gray-100"></div>
-                    <div class="event-card-body min-h-[160px] px-[15px] py-[10px]">
+                    <div class="event-card-body">
                         <div class="h-[15px] w-4/5 animate-pulse rounded bg-gray-100"></div>
-                        <div class="mt-[10px] h-[11px] w-3/5 animate-pulse rounded bg-gray-100"></div>
-                        <div class="mt-[10px] h-[11px] w-2/3 animate-pulse rounded bg-gray-100"></div>
+                        <div class="h-[11px] w-3/5 animate-pulse rounded bg-gray-100"></div>
+                        <div class="h-[11px] w-2/3 animate-pulse rounded bg-gray-100"></div>
                         <div class="mt-auto h-10 w-full animate-pulse rounded-md bg-gray-100"></div>
                     </div>
                 </article>
@@ -88,7 +88,7 @@ $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
                 <span class="section-icon rounded-sm"><img src="<?= $iconGallery ?>" width="25" height="25" alt=""></span>
                 <h2 id="media-home-title" class="section-title">{{ text('BELVEB_MEDIA_HOME_TITLE') }}</h2>
             </div>
-            <form class="mt-[10px] flex flex-wrap items-end gap-[19px]" action="#" method="get" @submit.prevent="apply">
+            <form class="media-home__offset flex flex-wrap items-end gap-[19px]" action="#" method="get" @submit.prevent="apply">
                 <label class="block">
                     <span id="media-home-date-label" class="text-[20px] font-medium leading-normal text-[var(--color-heading)]">{{ text('BELVEB_MEDIA_HOME_DATE_LABEL') }}</span>
                     <span class="mt-1 block">
@@ -111,19 +111,19 @@ $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
                     :disabled="!canApply"
                 >{{ text('BELVEB_MEDIA_HOME_APPLY') }}</button>
             </form>
-            <p v-if="status === 'ready' && filtered" class="mt-[10px] text-[18px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]" aria-live="polite">
+            <p v-if="status === 'ready' && filtered" class="media-home__offset text-[18px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]" aria-live="polite">
                 {{ text('BELVEB_MEDIA_HOME_FOUND') }} <span class="font-bold">{{ total }}</span> {{ foundWord }}
             </p>
             <?php include __DIR__ . '/ui/states.php'; ?>
             <div v-else>
-                <div v-if="items.length > 4" :key="swiperKey" ref="swiper" class="swiper media-home-track mt-4">
+                <div v-if="items.length > 4" :key="swiperKey" ref="swiper" class="swiper media-home-track media-home__offset">
                     <div class="swiper-wrapper">
                         <div v-for="card in items" :key="card.id" class="swiper-slide">
                             <media-home-card :card="card" :button="text('BELVEB_MEDIA_HOME_GALLERY')"></media-home-card>
                         </div>
                     </div>
                 </div>
-                <div v-else class="media-home-track mt-4 flex flex-wrap items-stretch gap-[10px]">
+                <div v-else class="media-home-track media-home__offset media-home__cards">
                     <media-home-card v-for="card in items" :key="card.id" :card="card" :button="text('BELVEB_MEDIA_HOME_GALLERY')"></media-home-card>
                 </div>
             </div>

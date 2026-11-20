@@ -11,7 +11,6 @@ $icons = $this->__component->getPath() . '/images';
 $state = (string) ($arResult['state'] ?? 'empty');
 $meals = is_array($arResult['meals'] ?? null) ? $arResult['meals'] : [];
 $active = (string) ($arResult['active'] ?? 'breakfast');
-$allday = is_array($arResult['allday'] ?? null) ? $arResult['allday'] : ['groups' => []];
 $when = '';
 if ($state === 'ready' && isset($meals[$active]['from'], $meals[$active]['to']) && $meals[$active]['from'] !== '') {
     $when = ($active === 'lunch' ? 'Обед' : 'Завтрак') . ' ' . $meals[$active]['from'] . '-' . $meals[$active]['to'];
@@ -104,26 +103,8 @@ $dishName = static function (array $item) use ($icons): void {
                         <?php } ?>
                 </div>
             <?php } ?>
-            <?php foreach ($allday['groups'] as $group) { ?>
-                <div class="belveb-canteen__extra">
-                    <div class="belveb-canteen__extra-head">
-                        <p class="belveb-canteen__extra-title"><?= htmlspecialcharsbx($group['category']) ?></p>
-                        <p class="belveb-canteen__extra-note"><?= GetMessage('BELVEB_CANTEEN_ALL_DAY') ?></p>
-                    </div>
-                    <?php foreach ($group['items'] as $index => $item) { ?>
-                        <div class="belveb-canteen__dish<?= $index === count($group['items']) - 1 ? '' : ' belveb-canteen__dish--line' ?>">
-                            <div>
-                                <?php $dishName($item); ?>
-                                <?php if ($item['weight'] !== '') { ?>
-                                    <p class="belveb-canteen__dish-weight"><?= htmlspecialcharsbx($item['weight']) ?></p>
-                                <?php } ?>
-                            </div>
-                            <p class="belveb-canteen__dish-price"><?= htmlspecialcharsbx($item['price']) ?></p>
-                        </div>
-                    <?php } ?>
-                </div>
-            <?php } ?>
             </div>
+            <a class="belveb-canteen__all" href="/canteen/"><?= GetMessage('BELVEB_CANTEEN_ALL') ?></a>
         <?php } ?>
     </div>
 </section>
