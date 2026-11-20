@@ -11,6 +11,8 @@ final class Files
 
     public const SUBDIR = 'belveb_awards';
 
+    public const SCAN_SUBDIR = 'belveb_awards_scan';
+
     public const KIND_PHOTO = 'photo';
 
     public const KIND_SCAN = 'scan';
@@ -31,7 +33,8 @@ final class Files
     public static function save(array $file, string $kind): int
     {
         $prepared = self::prepare($file, $kind);
-        $id = (int) \CFile::SaveFile($prepared, self::SUBDIR);
+        $subdir = $kind === self::KIND_SCAN ? self::SCAN_SUBDIR : self::SUBDIR;
+        $id = (int) \CFile::SaveFile($prepared, $subdir);
         if ($id < 1) {
             throw new AwardsException('file');
         }

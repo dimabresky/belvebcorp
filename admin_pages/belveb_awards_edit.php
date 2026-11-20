@@ -412,11 +412,15 @@ $tabControl->EndCustomField('PHOTO');
 
 $tabControl->BeginCustomField('SCAN', Loc::getMessage('BELVEB_AWARDS_ADM_FIELD_SCAN'));
 echo '<tr><td>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AWARDS_ADM_FIELD_SCAN')) . '</td><td>';
-if (is_array($record) && (int) ($record['SCAN_ID'] ?? 0) > 0) {
-    $scanSrc = (string) \CFile::GetPath((int) $record['SCAN_ID']);
-    if ($scanSrc !== '') {
-        echo '<div><a href="' . htmlspecialcharsbx($scanSrc) . '">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AWARDS_SCAN_YES')) . '</a></div>';
-    }
+if (is_array($record) && (int) ($record['SCAN_ID'] ?? 0) > 0 && (int) ($record['ID'] ?? 0) > 0) {
+    $scanHref = '/bitrix/services/main/ajax.php?' . http_build_query([
+        'mode' => 'class',
+        'c' => 'belveb:awards.my',
+        'action' => 'scan',
+        'id' => (int) $record['ID'],
+        'sessid' => bitrix_sessid(),
+    ]);
+    echo '<div><a href="' . htmlspecialcharsbx($scanHref) . '">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AWARDS_SCAN_YES')) . '</a></div>';
     echo '<label><input type="checkbox" name="REMOVE_SCAN" value="Y"' . ($removeScan ? ' checked' : '') . '> '
         . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AWARDS_ADM_REMOVE_SCAN')) . '</label><br>';
 }

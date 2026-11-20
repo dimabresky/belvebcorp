@@ -1,0 +1,185 @@
+.awards-my-banner {
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+    padding: 34px 42px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #163a8a 0%, #2f6bff 70%);
+    color: #fff;
+}
+
+.awards-my-banner__text {
+    position: relative;
+    z-index: 1;
+    max-width: 575px;
+}
+
+.awards-my-banner__title {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.awards-my-banner__lead {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 20px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.awards-my-banner__cup {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    height: 160px;
+    width: auto;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.awards-my-year {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 15px;
+}
+
+.awards-my-year__chevron {
+    width: 20px;
+    height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none'%3E%3Cpath d='M5 8l5 5 5-5' stroke='%231e2a4a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+
+.awards-my-year__list {
+    position: absolute;
+    right: 0;
+    z-index: 5;
+    margin-top: 4px;
+    min-width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.awards-my-year__option {
+    display: block;
+    padding: 8px 12px;
+    font-size: 15px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.awards-my-year__option.is-active,
+.awards-my-year__option:hover {
+    background: var(--color-tint, #eef0f6);
+}
+
+.awards-my-list-wrap {
+    min-height: 180px;
+}
+
+.awards-my-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.awards-my-card {
+    position: relative;
+    padding: 20px 24px;
+    border: 1px solid var(--color-border, #eef0f6);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.awards-my-card__year {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--color-tint, #eef0f6);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.awards-my-card__type {
+    padding-right: 64px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-foreground, #1e2a4a);
+}
+
+.awards-my-card__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.awards-my-card__date,
+.awards-my-card__reason {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--color-heading, #1e2a4a);
+}
+
+.awards-my-scan-loader {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+}
+
+.awards-state {
+    display: flex;
+    min-height: 180px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    text-align: center;
+}
+
+.awards-state__title {
+    margin-top: 15px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--color-heading, #1e2a4a);
+}
+
+.awards-state__text {
+    margin-top: 10px;
+    font-size: 18px;
+    line-height: 17px;
+    color: var(--color-muted, #6b7280);
+}
+
+.awards-skel {
+    display: block;
+    background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
+    background-size: 200% 100%;
+    animation: awards-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes awards-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .awards-skel {
+        animation: none;
+    }
+}

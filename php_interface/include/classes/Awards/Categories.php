@@ -148,6 +148,7 @@ final class Categories
                 'ACTIVE',
                 'PREVIEW_TEXT',
                 'DETAIL_TEXT',
+                'DETAIL_TEXT_TYPE',
                 'PROPERTY_LABEL_TITLE',
                 'PROPERTY_LABEL_IMG',
                 'PROPERTY_BANNER_IMG',
@@ -170,6 +171,7 @@ final class Categories
                 'bannerTizer' => trim((string) ($row['PROPERTY_BANNER_TIZER_VALUE'] ?? '')),
                 'bannerImg' => self::fileSrc($row['PROPERTY_BANNER_IMG_VALUE'] ?? null),
                 'bannerText' => trim((string) ($row['DETAIL_TEXT'] ?? '')),
+                'bannerTextType' => strtolower((string) ($row['DETAIL_TEXT_TYPE'] ?? 'text')),
                 'criteria' => trim((string) ($row['PREVIEW_TEXT'] ?? '')),
             ];
         }
