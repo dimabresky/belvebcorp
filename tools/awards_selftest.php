@@ -552,6 +552,32 @@ try {
 
         $renamed = AwardService::update($freshId, $input($kind, [$outsider], $today), $admin);
         $check('draft user change', (int) ($renamed['USER_ID'] ?? 0) === $outsider && str_contains((string) ($renamed['SNAP_FULL_NAME'] ?? ''), 'Гость'));
+        $kindElement = new \CIBlockElement();
+        if (!$kindElement->Update($kind, ['ACTIVE' => 'N'])) {
+            throw new RuntimeException((string) $kindElement->LAST_ERROR);
+        }
+        $keptReason = (string) (AwardTable::getByPrimary($freshId)->fetch()['REASON'] ?? '');
+        $check(
+            'save and publish rejects inactive',
+            $code(static fn () => AwardService::update($freshId, $input($kind, [$outsider], $today), $admin, true)) === 'category_inactive'
+            && (string) (AwardTable::getByPrimary($freshId)->fetch()['STATUS'] ?? '') === AwardTable::STATUS_DRAFT
+            && (string) (AwardTable::getByPrimary($freshId)->fetch()['REASON'] ?? '') === $keptReason
+        );
+        if (!$kindElement->Update($kind, ['ACTIVE' => 'Y'])) {
+            throw new RuntimeException((string) $kindElement->LAST_ERROR);
+        }
+        $publishedEdit = AwardService::update(
+            $freshId,
+            new AwardInput($kind, [$outsider], $today, 'Основание публикации', '', null, null, false, false),
+            $admin,
+            true
+        );
+        $check(
+            'save and publish together',
+            (string) ($publishedEdit['STATUS'] ?? '') === AwardTable::STATUS_PUBLISHED
+            && (string) ($publishedEdit['REASON'] ?? '') === 'Основание публикации'
+            && ($publishedEdit['PUBLISHED_AT'] ?? null) instanceof DateTime
+        );
         $check('published user locked', $code(static fn () => AwardService::update($awardId, $input($kind, [$outsider], $today), $admin)) === 'employee_locked');
 
         $moved = new \CUser();

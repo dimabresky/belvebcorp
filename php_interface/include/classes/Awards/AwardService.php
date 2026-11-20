@@ -153,7 +153,7 @@ final class AwardService
     /**
      * @return array<string, mixed>
      */
-    public static function update(int $id, AwardInput $input, int $actorId): array
+    public static function update(int $id, AwardInput $input, int $actorId, bool $publish = false): array
     {
         self::assertManage($actorId);
         $current = self::row($id);
@@ -207,6 +207,21 @@ final class AwardService
         $context = self::duplicateContext($snapshot['SNAP_FULL_NAME'], $category, $date);
         if (self::hasDuplicate($userId, $input->typeId, $date, $id)) {
             throw new AwardsException('duplicate', '', $context);
+        }
+        if ($publish) {
+            $from = (string) $current['STATUS'];
+            $allowed = AwardTable::TRANSITIONS[$from] ?? [];
+            if (!in_array(AwardTable::STATUS_PUBLISHED, $allowed, true)) {
+                throw new AwardsException('transition', '', ['STATUS' => $from]);
+            }
+            if ($category['active'] !== true) {
+                throw new AwardsException('category_inactive', '', ['NAME' => (string) ($category['name'] ?? '')]);
+            }
+            self::requireEmployee($userId);
+            $fields['STATUS'] = AwardTable::STATUS_PUBLISHED;
+            $fields['PUBLISHED_AT'] = new DateTime();
+            $fields['PUBLISHED_BY'] = $actorId;
+            $fields['UNPUBLISHED_AT'] = null;
         }
 
         $oldPhoto = (int) ($current['PHOTO_ID'] ?? 0);
@@ -263,6 +278,9 @@ final class AwardService
         $stored = self::get($id);
         if ($stored !== null) {
             AdminLog::updated($stored, $changed);
+            if ($publish) {
+                AdminLog::published($stored);
+            }
         }
 
         return $stored ?? $current;

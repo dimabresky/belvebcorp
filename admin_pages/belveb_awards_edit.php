@@ -158,10 +158,7 @@ if ($ready && !$missing && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     LocalRedirect($target . '&created=' . count($result->created) . '&skipped=' . count($result->skipped));
                 }
             } elseif (is_array($record) && ($op === 'save' || $op === 'save_publish')) {
-                AwardService::update($id, $input, $actorId);
-                if ($op === 'save_publish') {
-                    AwardService::publish($id, $actorId);
-                }
+                AwardService::update($id, $input, $actorId, $op === 'save_publish');
                 LocalRedirect('belveb_awards_edit.php?lang=' . LANGUAGE_ID . '&ID=' . $id . '&ok=' . rawurlencode($op));
             } elseif (is_array($record) && $op === 'publish') {
                 AwardService::publish($id, $actorId);
@@ -494,7 +491,7 @@ $searchUrl = 'belveb_awards_user_search.php?lang=' . LANGUAGE_ID;
         if (!reason || !left) {
             return;
         }
-        var rest = 2000 - reason.value.length;
+        var rest = 2000 - Array.from(reason.value).length;
         left.textContent = phrases.left.replace('#N#', String(rest));
     }
     if (reason) {
