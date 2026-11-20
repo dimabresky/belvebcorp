@@ -359,11 +359,18 @@ if ($ready) {
         }
 
         $scanId = (int) ($item['SCAN_ID'] ?? 0);
-        $scanPath = $scanId > 0 ? (string) \CFile::GetPath($scanId) : '';
-        if ($scanPath !== '') {
+        $awardId = (int) ($item['ID'] ?? 0);
+        if ($scanId > 0 && $awardId > 0) {
+            $scanHref = '/bitrix/services/main/ajax.php?' . http_build_query([
+                'mode' => 'class',
+                'c' => 'belveb:awards.my',
+                'action' => 'scan',
+                'id' => $awardId,
+                'sessid' => bitrix_sessid(),
+            ]);
             $row->AddViewField(
                 'SCAN',
-                '<a href="' . htmlspecialcharsbx($scanPath) . '">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AWARDS_SCAN_YES')) . '</a>'
+                '<a href="' . htmlspecialcharsbx($scanHref) . '">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AWARDS_SCAN_YES')) . '</a>'
             );
         } else {
             $row->AddViewField('SCAN', htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AWARDS_DASH')));

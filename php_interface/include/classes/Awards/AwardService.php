@@ -147,6 +147,8 @@ final class AwardService
             return new BulkResult(null, [], $skipped);
         }
 
+        AwardReader::clearCache();
+
         return new BulkResult($batchId, $created, $skipped);
     }
 
@@ -283,6 +285,8 @@ final class AwardService
             }
         }
 
+        AwardReader::clearCache();
+
         return $stored ?? $current;
     }
 
@@ -317,6 +321,7 @@ final class AwardService
         Files::delete((int) ($current['PHOTO_ID'] ?? 0) > 0 ? (int) $current['PHOTO_ID'] : null);
         Files::delete((int) ($current['SCAN_ID'] ?? 0) > 0 ? (int) $current['SCAN_ID'] : null);
         AdminLog::deleted($current);
+        AwardReader::clearCache();
     }
 
     /**
@@ -351,6 +356,8 @@ final class AwardService
         if ($stored !== null) {
             AdminLog::snapshot($stored, $before, self::snapshotValues($stored));
         }
+
+        AwardReader::clearCache();
 
         return $stored ?? $current;
     }
@@ -432,6 +439,8 @@ final class AwardService
                 AdminLog::unpublished($stored);
             }
         }
+
+        AwardReader::clearCache();
 
         return $stored ?? $current;
     }

@@ -34,7 +34,9 @@ use Belveb\AwardCategoriesIblockInstaller;
 use Belveb\AwardCategoriesSeeder;
 use Belveb\Awards\Access;
 use Belveb\Awards\AdminQuery;
+use Belveb\Awards\AwardCard;
 use Belveb\Awards\AwardInput;
+use Belveb\Awards\AwardReader;
 use Belveb\Awards\AwardsException;
 use Belveb\Awards\AwardService;
 use Belveb\Awards\AwardTable;
@@ -386,7 +388,19 @@ try {
         $fileId = Files::save($upload, Files::KIND_PHOTO);
         $files[] = $fileId;
         $stored = FileTable::getByPrimary($fileId)->fetch();
+        $photoSubdir = is_array($stored) ? (string) ($stored['SUBDIR'] ?? '') : '';
         $check('file saved', is_array($stored) && (string) ($stored['MODULE_ID'] ?? '') === Files::MODULE_ID);
+        $check(
+            'photo subdir',
+            str_contains($photoSubdir, Files::SUBDIR) && !str_contains($photoSubdir, Files::SCAN_SUBDIR)
+        );
+        $scanUpload = $upload;
+        $scanUpload['name'] = 'award-selftest-scan.png';
+        $scanFileId = Files::save($scanUpload, Files::KIND_SCAN);
+        $files[] = $scanFileId;
+        $scanStored = FileTable::getByPrimary($scanFileId)->fetch();
+        $scanSubdir = is_array($scanStored) ? (string) ($scanStored['SUBDIR'] ?? '') : '';
+        $check('scan subdir', str_contains($scanSubdir, Files::SCAN_SUBDIR));
         Files::delete($fileId);
         Files::delete(null);
         Files::delete(0);
@@ -587,6 +601,303 @@ try {
         $refreshed = AwardService::refreshSnapshot($awardId, $admin);
         $check('refresh snapshot', (string) ($refreshed['SNAP_POSITION'] ?? '') === 'Редактор снимка');
 
+        $putAward = static function (array $fields) use (&$awards): int {
+            $result = AwardTable::add($fields);
+            if (!$result->isSuccess()) {
+                throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+            }
+            $id = (int) $result->getId();
+            $awards[] = $id;
+
+            return $id;
+        };
+        $publishedRow = static function (
+            int $typeId,
+            int $userId,
+            string $name,
+            Date $date,
+            array $extra = []
+        ) use ($putAward): int {
+            return $putAward(array_merge([
+                'TYPE_ID' => $typeId,
+                'USER_ID' => $userId,
+                'AWARDED_AT' => $date,
+                'AWARD_YEAR' => (int) $date->format('Y'),
+                'STATUS' => AwardTable::STATUS_PUBLISHED,
+                'REASON' => 'E2E-TEST',
+                'SNAP_FULL_NAME' => $name,
+                'PUBLISHED_AT' => new DateTime(),
+                'CREATED_AT' => new DateTime(),
+            ], $extra));
+        };
+
+        $tabs = AwardReader::tabs();
+        $activeCodes = array_map(static fn (array $row): string => (string) $row['code'], $tabs);
+        $inactiveCode = '';
+        foreach (Categories::all(false) as $row) {
+            if ($row['id'] === $inactive) {
+                $inactiveCode = (string) $row['code'];
+            }
+        }
+        $check('tabs active only', $tabs !== [] && ($inactiveCode === '' || !in_array($inactiveCode, $activeCodes, true)));
+        $first = AwardReader::resolveTab(null);
+        $check('resolveTab empty', is_array($first) && (string) $first['code'] === (string) ($tabs[0]['code'] ?? ''));
+        $check('resolveTab unknown', is_array(AwardReader::resolveTab('__unknown__')) && AwardReader::resolveTab('__unknown__')['code'] === $first['code']);
+        $known = AwardReader::resolveTab((string) ($tabs[0]['code'] ?? ''));
+        $check('resolveTab known', is_array($known) && $known['code'] === $first['code']);
+
+        AwardTable::update($awardId, ['REASON' => 'E2E-TEST', 'BADGE_TEXT' => 'Плашка E2E']);
+        AwardReader::clearCache();
+        $visCat = $makeCategory('E2E-TEST vis');
+        $visUser = $makeUser('Публичный', 'Альфа', [$groupId]);
+        $visBeta = $makeUser('Публичный', 'Бета', [$groupId]);
+        $visDraft = $makeUser('Черновик', 'Видимость', [$groupId]);
+        $visGone = $makeUser('Снятый', 'Видимость', [$groupId]);
+        $visOut = $makeUser('Уволенный', 'Вчера', [$groupId]);
+        $visToday = $makeUser('Уволенный', 'Сегодня', [$groupId]);
+        $dayOld = (new Date())->add('-2 day');
+        $dayMid = (new Date())->add('-1 day');
+        $visPublished = $publishedRow($visCat, $visUser, 'Яковлев Альфа', $today, ['BADGE_TEXT' => 'Плашка E2E']);
+        $visOlder = $publishedRow($visCat, $visBeta, 'Андреев Бета', $dayOld);
+        $visMiddle = $publishedRow($visCat, $visUser, 'Яковлев Альфа', $dayMid);
+        $draftId = $putAward([
+            'TYPE_ID' => $visCat,
+            'USER_ID' => $visDraft,
+            'AWARDED_AT' => $today,
+            'AWARD_YEAR' => (int) $today->format('Y'),
+            'STATUS' => AwardTable::STATUS_DRAFT,
+            'REASON' => 'E2E-TEST',
+            'SNAP_FULL_NAME' => 'Черновик Видимость',
+            'CREATED_AT' => new DateTime(),
+        ]);
+        $unpublishedId = $publishedRow($visCat, $visGone, 'Снятый Видимость', $today);
+        AwardTable::update($unpublishedId, ['STATUS' => AwardTable::STATUS_UNPUBLISHED]);
+        $dismissedId = $publishedRow($visCat, $visOut, 'Уволенный Вчера', $today);
+        $leavingId = $publishedRow($visCat, $visToday, 'Уволенный Сегодня', $today);
+        $dismiss = Employee::dismissField();
+        if ($dismiss === null) {
+            $skip('public dismiss', 'user field is missing');
+        } else {
+            $account = new \CUser();
+            if (!$account->Update($visOut, [$dismiss => (new Date())->add('-1 day')->format('d.m.Y')])) {
+                throw new RuntimeException((string) $account->LAST_ERROR);
+            }
+            if (!$account->Update($visToday, [$dismiss => $today->format('d.m.Y')])) {
+                throw new RuntimeException((string) $account->LAST_ERROR);
+            }
+        }
+        AwardReader::clearCache();
+        $page = AwardReader::publicPage($visCat, 1);
+        $ids = array_map(static fn (array $row): int => (int) $row['id'], $page['items']);
+        $check('public published', in_array($visPublished, $ids, true) && in_array($leavingId, $ids, true));
+        $check(
+            'public hidden',
+            !in_array($draftId, $ids, true)
+            && !in_array($unpublishedId, $ids, true)
+            && ($dismiss === null || !in_array($dismissedId, $ids, true))
+        );
+        $orderCat = $makeCategory('E2E-TEST order');
+        $orderUserA = $makeUser('Яковлев', 'Порядок', [$groupId]);
+        $orderUserB = $makeUser('Андреев', 'Порядок', [$groupId]);
+        $orderUserC = $makeUser('Борисов', 'Порядок', [$groupId]);
+        $orderOld = $publishedRow($orderCat, $orderUserC, 'Борисов Порядок', $dayOld);
+        $orderMid = $publishedRow($orderCat, $orderUserB, 'Андреев Порядок', $dayMid);
+        $orderNew = $publishedRow($orderCat, $orderUserA, 'Яковлев Порядок', $today);
+        AwardReader::clearCache();
+        $ordered = array_map(
+            static fn (array $row): int => (int) $row['id'],
+            AwardReader::publicPage($orderCat, 1)['items']
+        );
+        $check(
+            'public order',
+            ($ordered[0] ?? 0) === $orderNew
+            && ($ordered[1] ?? 0) === $orderMid
+            && ($ordered[2] ?? 0) === $orderOld
+        );
+        \CIBlockElement::SetPropertyValuesEx($orderCat, (int) $iblockId, ['LABEL_TITLE' => 'E2E-IBLOCK']);
+        $afterIblock = AwardReader::publicPage($orderCat, 1);
+        $check('iblock cache', (string) ($afterIblock['items'][0]['badge'] ?? '') === 'E2E-IBLOCK');
+
+        $kindPage = AwardReader::publicPage($kind, 1);
+        $kindIds = array_map(static fn (array $row): int => (int) $row['id'], $kindPage['items']);
+        $check('public own category', in_array($awardId, $kindIds, true));
+        $publicKeys = ['id', 'name', 'position', 'department', 'badge', 'badgeIcon', 'code', 'avatar'];
+        $ownKeys = ['id', 'type', 'badge', 'badgeIcon', 'code', 'year', 'date', 'reason', 'hasScan'];
+        $bannerKeys = ['title', 'tizer', 'textHtml', 'image'];
+        $tabKeys = ['code', 'name', 'url'];
+        $sample = null;
+        foreach ($kindPage['items'] as $item) {
+            if ((int) $item['id'] === $awardId) {
+                $sample = $item;
+                break;
+            }
+        }
+        $check('public keys', is_array($sample) && array_keys($sample) === $publicKeys);
+        $check('public badge override', is_array($sample) && $sample['badge'] === 'Плашка E2E');
+        $packed = json_encode($kindPage, JSON_UNESCAPED_UNICODE);
+        $check(
+            'public secrets',
+            is_string($packed)
+            && !str_contains($packed, 'SNAP_TAB_NUMBER')
+            && !str_contains($packed, 'E2E-TEST')
+            && !str_contains($packed, 'belveb_awards_scan')
+            && !str_contains($packed, 'SCAN_ID')
+            && !str_contains($packed, '/upload/belveb_awards_scan')
+        );
+        $own = AwardCard::own(AwardTable::getByPrimary($awardId)->fetch() ?: [], Categories::byId($kind) ?? []);
+        $check('own keys', array_keys($own) === $ownKeys && $own['reason'] === 'E2E-TEST' && $own['hasScan'] === false && $own['badge'] === 'Плашка E2E');
+        $banner = AwardCard::banner(Categories::byId($kind) ?? []);
+        $tab = AwardCard::tab(Categories::byId($kind) ?? [], '/employers/awards/');
+        $check('banner keys', array_keys($banner) === $bannerKeys);
+        $check('tab keys', array_keys($tab) === $tabKeys && str_contains($tab['url'], 'tab='));
+        $labelBadge = AwardCard::own(
+            ['ID' => 1, 'AWARD_YEAR' => 2026, 'REASON' => '', 'SCAN_ID' => 0],
+            ['name' => 'Тип', 'code' => 'honor_board', 'labelTitle' => 'Новинка']
+        );
+        $check('badge label title', $labelBadge['badge'] === 'Новинка');
+
+        $again = AwardReader::publicPage($kind, 1);
+        $check('public cache hit', $again === $kindPage);
+        $cacheUser = $makeUser('Кеш', 'Публикация', [$groupId]);
+        $pending = AwardService::create($input($kind, [$cacheUser], $today), $admin, false);
+        $pendingId = (int) ($pending->created[0] ?? 0);
+        if ($pendingId > 0) {
+            $awards[] = $pendingId;
+        }
+        $cachedBefore = AwardReader::publicPage($kind, 1);
+        $beforeIds = array_map(static fn (array $row): int => (int) $row['id'], $cachedBefore['items']);
+        $check('cache hides draft', !in_array($pendingId, $beforeIds, true));
+        AwardService::publish($pendingId, $admin);
+        $cachedAfter = AwardReader::publicPage($kind, 1);
+        $afterIds = array_map(static fn (array $row): int => (int) $row['id'], $cachedAfter['items']);
+        $check('cache after publish', in_array($pendingId, $afterIds, true));
+
+        $pagedCat = $makeCategory('E2E-TEST pages');
+        $pageUser = $makeUser('Страниц', 'Пагинация', [$groupId]);
+        for ($i = 0; $i < 13; $i++) {
+            $day = (new Date())->add('-' . $i . ' day');
+            $publishedRow($pagedCat, $pageUser, sprintf('Страниц %02d', $i), $day);
+        }
+        $firstPage = AwardReader::publicPage($pagedCat, 1);
+        $secondPage = AwardReader::publicPage($pagedCat, 2);
+        $clamped = AwardReader::publicPage($pagedCat, 99);
+        $check(
+            'public paging',
+            $firstPage['total'] === 13
+            && $firstPage['pages'] === 2
+            && count($firstPage['items']) === 12
+            && count($secondPage['items']) === 1
+            && $clamped['page'] === 2
+            && count($clamped['items']) === 1
+        );
+
+        $lastYear = (new Date())->add('-1 year');
+        $yearUser = $makeUser('Годы', 'Фильтр', [$groupId]);
+        $thisYearId = $publishedRow($visCat, $yearUser, 'Годы Фильтр', $today);
+        $prevYearId = $publishedRow($visCat, $yearUser, 'Годы Фильтр', $lastYear);
+        $years = AwardReader::ownYears($yearUser);
+        $ownThis = AwardReader::ownList($yearUser, (int) $today->format('Y'));
+        $ownPrev = AwardReader::ownList($yearUser, (int) $lastYear->format('Y'));
+        $ownThisIds = array_map(static fn (array $row): int => (int) $row['id'], $ownThis);
+        $ownPrevIds = array_map(static fn (array $row): int => (int) $row['id'], $ownPrev);
+        $check('own years', $years !== [] && in_array((int) $today->format('Y'), $years, true) && in_array((int) $lastYear->format('Y'), $years, true));
+        $check('own year filter', in_array($thisYearId, $ownThisIds, true) && !in_array($prevYearId, $ownThisIds, true) && in_array($prevYearId, $ownPrevIds, true));
+        $check('own list published', AwardReader::ownList($left, (int) $today->format('Y')) !== []);
+        $check('own dismissed', $dismiss === null || AwardReader::ownList($visOut, (int) $today->format('Y')) !== []);
+
+        $limitCat = $makeCategory('E2E-TEST limit');
+        $limitUser = $makeUser('Лимит', 'Список', [$groupId]);
+        for ($i = 0; $i < 101; $i++) {
+            $day = (new Date())->add('-' . $i . ' day');
+            $publishedRow($limitCat, $limitUser, 'Лимит Список', $day);
+        }
+        $check('own list limit', count(AwardReader::ownList($limitUser, null)) === AwardReader::OWN_LIMIT);
+
+        $scanOwner = $makeUser('Скан', 'Владелец', [$groupId]);
+        $scanAward = $publishedRow($visCat, $scanOwner, 'Скан Владелец', (new Date())->add('-3 day'));
+        $draftScanAward = $putAward([
+            'TYPE_ID' => $visCat,
+            'USER_ID' => $scanOwner,
+            'AWARDED_AT' => (new Date())->add('-4 day'),
+            'AWARD_YEAR' => (int) (new Date())->add('-4 day')->format('Y'),
+            'STATUS' => AwardTable::STATUS_DRAFT,
+            'REASON' => 'E2E-TEST',
+            'SNAP_FULL_NAME' => 'Скан Черновик',
+            'CREATED_AT' => new DateTime(),
+        ]);
+        if (!function_exists('imagecreatetruecolor')) {
+            $skip('ownScan file', 'gd is missing');
+        } else {
+            $path = tempnam(sys_get_temp_dir(), 'awd');
+            if (!is_string($path)) {
+                throw new RuntimeException('temp file was not created');
+            }
+            $image = imagecreatetruecolor(8, 8);
+            imagepng($image, $path);
+            imagedestroy($image);
+            $upload = \CFile::MakeFileArray($path);
+            if (!is_array($upload)) {
+                throw new RuntimeException('file array was not created');
+            }
+            $upload['name'] = 'award-own-scan.png';
+            $scanFile = Files::save($upload, Files::KIND_SCAN);
+            $files[] = $scanFile;
+            AwardTable::update($scanAward, ['SCAN_ID' => $scanFile]);
+            AwardTable::update($draftScanAward, ['SCAN_ID' => $scanFile]);
+            $photoUpload = $upload;
+            $photoUpload['name'] = 'award-own-photo.png';
+            $photoFile = Files::save($photoUpload, Files::KIND_PHOTO);
+            $files[] = $photoFile;
+            AwardTable::update($visPublished, ['PHOTO_ID' => $photoFile]);
+            AwardReader::clearCache();
+            $withPhoto = AwardReader::publicPage($visCat, 1);
+            $photoCard = null;
+            foreach ($withPhoto['items'] as $item) {
+                if ((int) $item['id'] === $visPublished) {
+                    $photoCard = $item;
+                    break;
+                }
+            }
+            $check(
+                'public photo resize',
+                is_array($photoCard)
+                && is_array($photoCard['avatar'] ?? null)
+                && (string) ($photoCard['avatar']['photo'] ?? '') !== ''
+            );
+            $check('ownScan own', AwardReader::ownScan($scanOwner, $scanAward) === $scanFile);
+            $check('anyScan', AwardReader::anyScan($scanAward) === $scanFile);
+            $check('ownScan draft', AwardReader::ownScan($scanOwner, $draftScanAward) === null);
+            @unlink($path);
+        }
+        $check('ownScan none', AwardReader::ownScan($left, $awardId) === null);
+        $check('ownScan foreign', AwardReader::ownScan($outsider, $scanAward) === null);
+
+        \CBitrixComponent::includeComponentClass('belveb:awards');
+        \CBitrixComponent::includeComponentClass('belveb:awards.my');
+        $publicComponent = new AwardsComponent();
+        $publicComponent->arParams = $publicComponent->onPrepareComponentParams([]);
+        $list = $publicComponent->listAction((string) (Categories::byId($kind)['code'] ?? ''), 1);
+        $listKeys = is_array($list) ? array_keys($list) : [];
+        $check(
+            'listAction keys',
+            $listKeys === ['tab', 'banner', 'items', 'total', 'page', 'pages', 'status']
+        );
+        $unknownList = $publicComponent->listAction('__unknown__', 1);
+        $check(
+            'listAction unknown tab',
+            is_array($unknownList) && $unknownList['tab'] === (string) (AwardReader::tabs()[0]['code'] ?? '')
+        );
+        $myComponent = new AwardsMyComponent();
+        $myComponent->arParams = $myComponent->onPrepareComponentParams([]);
+        $GLOBALS['USER'] = new \CUser();
+        $GLOBALS['USER']->Authorize($left);
+        $ownJson = $myComponent->listAction((int) $today->format('Y'));
+        $check(
+            'my listAction keys',
+            is_array($ownJson) && array_keys($ownJson) === ['year', 'years', 'items', 'status']
+        );
+        $GLOBALS['USER']->Logout();
+
         if (!function_exists('imagecreatetruecolor')) {
             $skip('delete files', 'gd is missing');
         } else {
@@ -730,6 +1041,45 @@ try {
     foreach ($users as $id) {
         \CUser::Delete($id);
     }
+}
+
+$phpJs = static function (string $dir): array {
+    $files = [];
+    if (!is_dir($dir)) {
+        return $files;
+    }
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($iterator as $file) {
+        if ($file->isFile() && preg_match('/\.(php|js)$/', $file->getFilename()) === 1) {
+            $files[] = $file->getPathname();
+        }
+    }
+
+    return $files;
+};
+$hits = static function (array $files): array {
+    $found = [];
+    foreach ($files as $path) {
+        $text = (string) file_get_contents($path);
+        if (str_contains($text, 'Extension::load')) {
+            $found[] = $path;
+        }
+    }
+
+    return $found;
+};
+$myHits = $hits($phpJs($documentRoot . '/local/components/belveb/awards.my'));
+$awardsHits = $hits($phpJs($documentRoot . '/local/components/belveb/awards'));
+$check('awards.my no Extension::load', $myHits === []);
+$check('awards Extension::load once', count($awardsHits) === 1);
+if (count($awardsHits) === 1) {
+    $text = (string) file_get_contents($awardsHits[0]);
+    $check(
+        'awards Extension::load guest',
+        str_contains($text, 'IsAuthorized') && str_contains($text, "Extension::load('ui.vue3')")
+    );
 }
 
 echo ($failed ? 'FAIL' : 'ok') . PHP_EOL;

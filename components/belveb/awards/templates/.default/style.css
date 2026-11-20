@@ -1,0 +1,206 @@
+.awards-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    min-height: 190px;
+    padding: 38px 35px;
+    border-radius: 16px;
+    background: #1e2a4a;
+    color: #fff;
+}
+
+.awards-banner__text {
+    position: relative;
+    z-index: 1;
+    max-width: 569px;
+}
+
+.awards-banner__tizer {
+    font-size: 16px;
+    line-height: 18px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.awards-banner__title {
+    margin-top: 4px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 33px;
+}
+
+.awards-banner__lead {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 18px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.awards-banner__image {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: auto;
+    max-width: 55%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.awards-grid-wrap {
+    min-height: 240px;
+}
+
+.awards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.awards-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 240px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.awards-card__hero {
+    position: relative;
+    height: 125px;
+    background-color: #dbe4f0;
+    background-image: var(--awards-card-bg);
+    background-position: center;
+    background-size: cover;
+}
+
+.awards-card__badge {
+    position: absolute;
+    top: 13px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: calc(100% - 20px);
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 92%);
+    font-size: 12px;
+    line-height: 15px;
+    color: #1e2a4a;
+}
+
+.awards-card__body {
+    display: flex;
+    flex: 1;
+    gap: 15px;
+    min-height: 130px;
+    margin-top: -19px;
+    padding: 8px 13px 16px;
+    background: #fff;
+    border-radius: 16px 16px 0 0;
+}
+
+.awards-card__meta {
+    min-width: 0;
+    flex: 1;
+    padding-top: 10px;
+}
+
+.awards-card__name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 18px;
+    color: var(--color-foreground, #1e2a4a);
+}
+
+.awards-card__position {
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 13px;
+    color: var(--color-muted, #6b7280);
+}
+
+.awards-card__department {
+    margin-top: 5px;
+    font-size: 15px;
+    line-height: 15px;
+    color: var(--color-heading, #1e2a4a);
+}
+
+.awards-card__rosette {
+    flex: none;
+    width: 103px;
+    height: 109px;
+    margin-top: -8px;
+    background: var(--awards-rosette) center / contain no-repeat;
+}
+
+.awards-card--honor_board {
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_board-card.png');
+    --awards-rosette: url('/local/templates/belvebcorp/images/awards/honor_board-rosette.png');
+}
+
+.awards-card--honor_diploma {
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_diploma-card.png');
+    --awards-rosette: url('/local/templates/belvebcorp/images/awards/honor_diploma-rosette.png');
+}
+
+.awards-card--gratitude {
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/gratitude-card.png');
+    --awards-rosette: url('/local/templates/belvebcorp/images/awards/gratitude-rosette.png');
+}
+
+.awards-card--best_project {
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/best_project-card.png');
+    --awards-rosette: url('/local/templates/belvebcorp/images/awards/best_project-rosette.png');
+}
+
+.awards-state {
+    display: flex;
+    min-height: 240px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    text-align: center;
+}
+
+.awards-state__title {
+    margin-top: 15px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--color-heading, #1e2a4a);
+}
+
+.awards-state__text {
+    margin-top: 10px;
+    font-size: 18px;
+    line-height: 17px;
+    color: var(--color-muted, #6b7280);
+}
+
+.awards-skel {
+    background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
+    background-size: 200% 100%;
+    animation: awards-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes awards-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .awards-skel {
+        animation: none;
+    }
+}
