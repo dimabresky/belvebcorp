@@ -2,13 +2,12 @@
 
 namespace Belveb\Awards;
 
-use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
 use Bitrix\Main\Loader;
 
 /**
- * The only reader of the award categories iblock.
+ * The only reader of BELVEB_AWARDS_IBLOCK_ID.
  */
 final class Categories
 {
@@ -28,16 +27,11 @@ final class Categories
             return self::$iblockId;
         }
         self::$resolved = true;
-        if (!Loader::includeModule('iblock')) {
+        if (!defined('BELVEB_AWARDS_IBLOCK_ID')) {
             return null;
         }
-
-        $row = IblockTable::getList([
-            'filter' => ['=CODE' => self::IBLOCK_CODE],
-            'select' => ['ID'],
-            'limit' => 1,
-        ])->fetch();
-        self::$iblockId = is_array($row) && (int) $row['ID'] > 0 ? (int) $row['ID'] : null;
+        $id = (int) BELVEB_AWARDS_IBLOCK_ID;
+        self::$iblockId = $id > 0 ? $id : null;
 
         return self::$iblockId;
     }
@@ -111,7 +105,7 @@ final class Categories
     private static function cached(): array
     {
         $iblockId = self::iblockId();
-        if ($iblockId === null) {
+        if ($iblockId === null || !Loader::includeModule('iblock')) {
             return [];
         }
 

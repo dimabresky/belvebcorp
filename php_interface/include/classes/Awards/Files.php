@@ -50,6 +50,19 @@ final class Files
         return $id;
     }
 
+    public static function copy(int $id): int
+    {
+        if ($id < 1) {
+            throw new AwardsException('file');
+        }
+        $copy = (int) \CFile::CopyFile($id);
+        if ($copy < 1) {
+            throw new AwardsException('file');
+        }
+
+        return $copy;
+    }
+
     public static function delete(?int $id): void
     {
         if ($id === null || $id < 1) {

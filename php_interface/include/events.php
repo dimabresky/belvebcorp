@@ -6,6 +6,8 @@ AddEventHandler('main', 'OnProlog', ['Belveb\\AjaxAccessEvents', 'onProlog']);
 AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\UserEvents', 'onAfterUserAdd']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Notify\\NotifyAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Notify\\NotifyAdminEvents', 'onEventLogGetAuditTypes']);
+AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Awards\\AwardsAdminEvents', 'onBuildGlobalMenu']);
+AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Awards\\AwardsAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\GalleryPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\CounterPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Media\\MediaEvents', 'onBeforeIBlockElementDelete']);
