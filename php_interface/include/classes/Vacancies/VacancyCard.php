@@ -2,6 +2,7 @@
 
 namespace Belveb\Vacancies;
 
+use Belveb\User\Avatar;
 use Bitrix\Main\Localization\Loc;
 
 Loc::loadMessages(__FILE__);
@@ -98,7 +99,7 @@ final class VacancyCard
                 if (!is_array($block)) {
                     continue;
                 }
-                $html = trim((string) ($block['html'] ?? ''));
+                $html = self::html((string) ($block['html'] ?? ''));
                 $code = (string) ($block['code'] ?? '');
                 if ($html === '' || !isset(self::BLOCKS[$code])) {
                     continue;
@@ -114,7 +115,7 @@ final class VacancyCard
         }
         $blocks = [];
         foreach (self::BLOCKS as $code => $phrase) {
-            $html = trim((string) ($row[$code] ?? ''));
+            $html = self::html((string) ($row[$code] ?? ''));
             if ($html === '') {
                 continue;
             }
@@ -161,7 +162,7 @@ final class VacancyCard
 
     /**
      * @param mixed $row
-     * @return array{name: string, phone: string, email: string, avatar: array<string, string>}|null
+     * @return array{name: string, phone: string, email: string, position: string, department: string, avatar: array<string, string>}|null
      */
     public static function contact(mixed $row): ?array
     {
@@ -174,20 +175,19 @@ final class VacancyCard
         if ($name === '' && $phone === '' && $email === '') {
             return null;
         }
-        $avatar = is_array($row['avatar'] ?? null) ? $row['avatar'] : [];
+        $position = trim((string) ($row['position'] ?? ''));
+        if ($position === '') {
+            $position = trim((string) Loc::getMessage('BELVEB_VACANCIES_CONTACT_ROLE'));
+        }
+        $avatar = self::avatar($row['avatar'] ?? null, $name);
 
         return [
             'name' => $name,
             'phone' => $phone,
             'email' => $email,
-            'avatar' => [
-                'photo' => (string) ($avatar['photo'] ?? ''),
-                'initials' => (string) ($avatar['initials'] ?? ''),
-                'color' => (string) ($avatar['color'] ?? ''),
-                'bg' => (string) ($avatar['bg'] ?? ''),
-                'text' => (string) ($avatar['text'] ?? ''),
-                'alt' => (string) ($avatar['alt'] ?? ''),
-            ],
+            'position' => $position,
+            'department' => trim((string) ($row['department'] ?? '')),
+            'avatar' => $avatar,
         ];
     }
 
@@ -196,5 +196,53 @@ final class VacancyCard
         $tel = preg_replace('/[^\d+]/', '', $phone);
 
         return is_string($tel) && $tel !== '' ? 'tel:' . $tel : '';
+    }
+
+    /**
+     * Cached rows may still hold htmlspecialchars'd markup. Decode then sanitize for v-html.
+     */
+    private static function html(string $html): string
+    {
+        $html = trim(htmlspecialchars_decode($html, ENT_QUOTES | ENT_HTML5));
+        if ($html === '') {
+            return '';
+        }
+        $sanitizer = new \CBXSanitizer();
+        $sanitizer->SetLevel(\CBXSanitizer::SECURE_LEVEL_MIDDLE);
+        $sanitizer->ApplyDoubleEncode(false);
+
+        return trim($sanitizer->SanitizeHtml($html));
+    }
+
+    /**
+     * @param mixed $row
+     * @return array{photo: string, initials: string, color: string, bg: string, text: string, alt: string}
+     */
+    private static function avatar(mixed $row, string $name): array
+    {
+        $avatar = is_array($row) ? $row : [];
+        $photo = (string) ($avatar['photo'] ?? '');
+        $initials = trim((string) ($avatar['initials'] ?? ''));
+        $color = (string) ($avatar['color'] ?? '');
+        $bg = (string) ($avatar['bg'] ?? '');
+        $text = (string) ($avatar['text'] ?? '');
+        $alt = (string) ($avatar['alt'] ?? '');
+        if ($photo === '' && $initials === '' && $name !== '') {
+            $fallback = Avatar::unnamed(0, $name, 85);
+            $initials = $fallback['initials'];
+            $color = $color !== '' ? $color : $fallback['color'];
+            $bg = $bg !== '' ? $bg : $fallback['bg'];
+            $text = $text !== '' ? $text : $fallback['text'];
+            $alt = $alt !== '' ? $alt : $fallback['alt'];
+        }
+
+        return [
+            'photo' => $photo,
+            'initials' => $initials,
+            'color' => $color,
+            'bg' => $bg,
+            'text' => $text,
+            'alt' => $alt,
+        ];
     }
 }

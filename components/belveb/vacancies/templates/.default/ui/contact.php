@@ -11,7 +11,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <div class="mt-2 flex items-start gap-[25px]">
                 <belveb-avatar class="shrink-0" :view="contact.avatar || {}" :size="85"></belveb-avatar>
                 <div class="min-w-0">
-                    <p v-if="contact.name" class="text-[15px] font-bold text-foreground">{{ contact.name }}</p>
+                    <p v-if="contact.name" class="text-[18px] font-bold leading-[22px] text-foreground">{{ contact.name }}</p>
+                    <p v-if="contact.position" class="mt-[5px] text-[13px] leading-[15px] text-muted">{{ contact.position }}</p>
+                    <p v-if="contact.department" class="text-[13px] leading-[15px] text-primary">{{ contact.department }}</p>
                     <p v-if="contact.phone" class="mt-2 flex items-center gap-2 text-[14px] text-primary">
                         <img :src="images + 'icon-phone.svg'" width="16" height="16" alt="">
                         <a :href="telHref">{{ contact.phone }}</a>
