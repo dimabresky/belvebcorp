@@ -167,7 +167,7 @@
                 navigate: function (target, opts) {
                     opts = opts || {};
                     if (opts.push) {
-                        history.pushState({ awards: target }, '', urlFor(pageUrl, target));
+                        history.pushState({ awards: JSON.parse(JSON.stringify(target)) }, '', urlFor(pageUrl, target));
                         this.tab = target.tab;
                     }
                     this.load(target, opts);
@@ -221,7 +221,7 @@
                         self.apply(data);
                         if ((data.tab && data.tab !== target.tab) || Number(data.page) !== target.page) {
                             history.replaceState(
-                                { awards: { tab: self.tab, page: self.page } },
+                                { awards: { tab: String(self.tab), page: Number(self.page) } },
                                 '',
                                 urlFor(pageUrl, { tab: self.tab, page: self.page })
                             );
@@ -271,7 +271,7 @@
                 },
             },
             mounted: function () {
-                history.replaceState({ awards: { tab: this.tab, page: this.page } }, '', location.href);
+                history.replaceState({ awards: { tab: String(this.tab), page: Number(this.page) } }, '', location.href);
                 window.addEventListener('popstate', this.onPopState);
             },
             beforeUnmount: function () {
