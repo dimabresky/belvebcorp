@@ -2,6 +2,7 @@
 
 namespace Belveb\Vacancies;
 
+use Belveb\User\Avatar;
 use Bitrix\Main\UserTable;
 
 final class Applicant
@@ -73,7 +74,7 @@ final class Applicant
     }
 
     /**
-     * @return array{name: string, phone: string, email: string}|null
+     * @return array{name: string, phone: string, email: string, avatar: array<string, mixed>}|null
      */
     public static function contact(int $userId): ?array
     {
@@ -84,7 +85,7 @@ final class Applicant
 
     /**
      * @param list<int> $userIds
-     * @return array<int, array{name: string, phone: string, email: string}>
+     * @return array<int, array{name: string, phone: string, email: string, avatar: array<string, mixed>}>
      */
     public static function contactMany(array $userIds): array
     {
@@ -99,22 +100,22 @@ final class Applicant
             return [];
         }
 
+        $select = array_values(array_unique(array_merge([
+            'WORK_PHONE',
+            'PERSONAL_MOBILE',
+            'PERSONAL_PHONE',
+        ], Avatar::select())));
         $result = UserTable::getList([
             'filter' => ['@ID' => array_values($ids), '=ACTIVE' => 'Y'],
-            'select' => [
-                'ID',
-                'LOGIN',
-                'NAME',
-                'LAST_NAME',
-                'SECOND_NAME',
-                'EMAIL',
-                'WORK_PHONE',
-                'PERSONAL_MOBILE',
-                'PERSONAL_PHONE',
-            ],
+            'select' => $select,
         ]);
-        $found = [];
+        $users = [];
         while ($row = $result->fetch()) {
+            $users[] = $row;
+        }
+        $views = Avatar::viewMany($users, 85);
+        $found = [];
+        foreach ($users as $index => $row) {
             $name = self::fullName($row);
             if ($name === '') {
                 $name = trim((string) ($row['LOGIN'] ?? ''));
@@ -123,10 +124,27 @@ final class Applicant
                 'name' => $name,
                 'phone' => self::phone($row),
                 'email' => trim((string) ($row['EMAIL'] ?? '')),
+                'avatar' => self::avatarView($views[$index] ?? null),
             ];
         }
 
         return $found;
+    }
+
+    /**
+     * @param array<string, mixed>|null $view
+     * @return array{photo: string, initials: string, color: string, bg: string, text: string, alt: string}
+     */
+    private static function avatarView(?array $view): array
+    {
+        return [
+            'photo' => (string) ($view['photo'] ?? ''),
+            'initials' => (string) ($view['initials'] ?? ''),
+            'color' => (string) ($view['color'] ?? ''),
+            'bg' => (string) ($view['bg'] ?? ''),
+            'text' => (string) ($view['text'] ?? ''),
+            'alt' => (string) ($view['alt'] ?? ''),
+        ];
     }
 
     /**

@@ -185,6 +185,7 @@ BX.message(<?= Json::encode($messages) ?>);
     </div>
 </template>
 <?php
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';
 include __DIR__ . '/ui/header.php';
 include __DIR__ . '/ui/tabs.php';
 include __DIR__ . '/ui/filters.php';
