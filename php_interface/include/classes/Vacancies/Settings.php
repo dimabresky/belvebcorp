@@ -37,9 +37,7 @@ final class Settings
         }
         Option::set(self::MODULE_ID, 'subtitle', $text);
         AdminLog::add('BELVEB_VACANCIES_SETTINGS', 0, ['userId' => $actorId]);
-        if (class_exists(VacancyReader::class)) {
-            VacancyReader::clearCache();
-        }
+        VacancyReader::clearCache();
     }
 
     public static function publicUrl(): string

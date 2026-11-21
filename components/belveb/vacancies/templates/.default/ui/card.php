@@ -1,0 +1,80 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+?>
+<template id="vacancies-card">
+    <article
+        :id="'vacancy-' + item.id"
+        class="scroll-mt-[120px] rounded-[20px] border px-6 py-5 sm:px-10"
+        :class="open ? 'border-border bg-[#e9ecff]' : 'border-muted-soft bg-surface'"
+        data-vacancy-card
+    >
+        <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0 flex-1">
+                <span
+                    v-if="item.managerial"
+                    class="mb-2 inline-flex h-[30px] items-center rounded-[32px] bg-[#f5d76e] px-3.5 text-[13px] leading-none text-foreground"
+                >{{ text('BELVEB_VACANCIES_CARD_MANAGERIAL') }}</span>
+                <h2 class="text-[20px] font-bold leading-6 text-foreground">{{ item.name }}</h2>
+                <p v-if="item.department" class="mt-1 text-[15px] leading-5 text-muted">{{ item.department }}</p>
+                <p v-if="item.place" class="mt-3 flex items-center gap-2 text-[14px] text-primary">
+                    <img :src="images + 'icon-location.svg'" width="16" height="16" alt="" aria-hidden="true">
+                    <span>{{ item.place }}</span>
+                </p>
+                <p v-if="item.date" class="mt-1.5 flex items-center gap-2 text-[14px] text-primary">
+                    <img :src="images + 'icon-calendar.svg'" width="16" height="16" alt="" aria-hidden="true">
+                    <span>{{ item.date }} г.</span>
+                </p>
+            </div>
+            <div class="flex shrink-0 flex-col items-end gap-3">
+                <button
+                    type="button"
+                    class="inline-flex size-[30px] items-center justify-center rounded-full border"
+                    :class="open ? 'border-primary' : 'border-muted'"
+                    :aria-expanded="open ? 'true' : 'false'"
+                    :aria-controls="'vacancy-panel-' + item.id"
+                    :aria-label="open ? text('BELVEB_VACANCIES_CARD_LESS') : text('BELVEB_VACANCIES_CARD_MORE')"
+                    @click="$emit('toggle')"
+                >
+                    <img :src="images + 'icon-expand.svg'" width="12" height="12" alt="" :class="open ? 'rotate-180' : ''">
+                </button>
+                <a
+                    v-if="!user"
+                    class="btn btn-primary w-[212px]"
+                    :href="loginHref"
+                >{{ text('BELVEB_VACANCIES_CARD_LOGIN') }}</a>
+                <button
+                    v-else-if="item.applied"
+                    type="button"
+                    class="btn btn-primary w-[212px]"
+                    disabled
+                >{{ text('BELVEB_VACANCIES_CARD_APPLIED') }}</button>
+                <button
+                    v-else
+                    type="button"
+                    class="btn btn-primary w-[212px]"
+                    :disabled="busy"
+                    @click.stop="$emit('apply')"
+                >{{ text('BELVEB_VACANCIES_CARD_APPLY') }}</button>
+            </div>
+        </div>
+        <div
+            v-if="open"
+            :id="'vacancy-panel-' + item.id"
+            class="mt-5 rounded-[15px] bg-surface p-5 sm:p-[30px]"
+        >
+            <div class="flex flex-col gap-5 lg:flex-row">
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-[18px] font-bold text-foreground">{{ text('BELVEB_VACANCIES_CARD_DESCRIPTION') }}</h3>
+                    <vacancies-blocks :blocks="item.blocks || []"></vacancies-blocks>
+                </div>
+                <div class="flex w-full shrink-0 flex-col gap-3 lg:w-[280px]">
+                    <vacancies-contact v-if="item.contact" :contact="item.contact" :images="images"></vacancies-contact>
+                    <vacancies-documents v-if="item.documents && item.documents.length" :documents="item.documents" :images="images"></vacancies-documents>
+                </div>
+            </div>
+        </div>
+    </article>
+</template>

@@ -192,8 +192,11 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Vacancies\VacanciesAdminEvents' => '/local/php_interface/include/classes/Vacancies/VacanciesAdminEvents.php',
     'Belveb\Vacancies\VacanciesException' => '/local/php_interface/include/classes/Vacancies/VacanciesException.php',
     'Belveb\Vacancies\VacancyAdminEvents' => '/local/php_interface/include/classes/Vacancies/VacancyAdminEvents.php',
+    'Belveb\Vacancies\VacancyCard' => '/local/php_interface/include/classes/Vacancies/VacancyCard.php',
     'Belveb\Vacancies\VacancyCatalog' => '/local/php_interface/include/classes/Vacancies/VacancyCatalog.php',
     'Belveb\Vacancies\VacancyEvents' => '/local/php_interface/include/classes/Vacancies/VacancyEvents.php',
+    'Belveb\Vacancies\VacancyFilter' => '/local/php_interface/include/classes/Vacancies/VacancyFilter.php',
+    'Belveb\Vacancies\VacancyReader' => '/local/php_interface/include/classes/Vacancies/VacancyReader.php',
     'Belveb\VacanciesIblockInstaller' => '/local/php_interface/include/classes/VacanciesIblockInstaller.php',
     'Belveb\VacanciesInstaller' => '/local/php_interface/include/classes/VacanciesInstaller.php',
 ]);
