@@ -161,7 +161,7 @@ final class VacancyCard
 
     /**
      * @param mixed $row
-     * @return array{name: string, phone: string, email: string}|null
+     * @return array{name: string, phone: string, email: string, avatar: array<string, string>}|null
      */
     public static function contact(mixed $row): ?array
     {
@@ -174,11 +174,20 @@ final class VacancyCard
         if ($name === '' && $phone === '' && $email === '') {
             return null;
         }
+        $avatar = is_array($row['avatar'] ?? null) ? $row['avatar'] : [];
 
         return [
             'name' => $name,
             'phone' => $phone,
             'email' => $email,
+            'avatar' => [
+                'photo' => (string) ($avatar['photo'] ?? ''),
+                'initials' => (string) ($avatar['initials'] ?? ''),
+                'color' => (string) ($avatar['color'] ?? ''),
+                'bg' => (string) ($avatar['bg'] ?? ''),
+                'text' => (string) ($avatar['text'] ?? ''),
+                'alt' => (string) ($avatar['alt'] ?? ''),
+            ],
         ];
     }
 
