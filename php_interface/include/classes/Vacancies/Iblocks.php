@@ -15,8 +15,6 @@ final class Iblocks
 
     public const VACANCIES_CODE = 'belveb_vacancies';
 
-    public const DEPARTMENTS_CODE = 'belveb_vacancy_departments';
-
     public const SECTION_CENTRAL = 'central';
 
     public const SECTION_SERVICE = 'service';
@@ -53,7 +51,7 @@ final class Iblocks
             return self::$departmentsId;
         }
         self::$departmentsResolved = true;
-        self::$departmentsId = self::idFromConstant('BELVEB_VACANCY_DEPARTMENTS_IBLOCK_ID');
+        self::$departmentsId = self::idFromConstant('BELVEB_DEPARTMENTS_IBLOCK_ID');
 
         return self::$departmentsId;
     }
@@ -64,7 +62,7 @@ final class Iblocks
             return false;
         }
 
-        return $iblockId === self::vacanciesId() || $iblockId === self::departmentsId();
+        return $iblockId === self::vacanciesId();
     }
 
     /**

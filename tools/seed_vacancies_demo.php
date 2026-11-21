@@ -41,8 +41,12 @@ use Bitrix\Main\UserTable;
 $purge = in_array('--purge', $argv ?? [], true);
 $vacancyIblock = Iblocks::vacanciesId();
 $departmentIblock = Iblocks::departmentsId();
-if ($vacancyIblock === null || $departmentIblock === null || !VacanciesInstaller::tableReady()) {
+if ($vacancyIblock === null || !VacanciesInstaller::tableReady()) {
     fwrite(STDERR, "Vacancies storage is not installed\n");
+    exit(1);
+}
+if ($departmentIblock === null) {
+    fwrite(STDERR, "BELVEB_DEPARTMENTS_IBLOCK_ID is not set\n");
     exit(1);
 }
 
@@ -88,12 +92,10 @@ if ($purge) {
             ApplicationService::delete((int) $row['ID'], $adminId);
         }
     }
-    foreach ([$vacancyIblock, $departmentIblock] as $iblockId) {
-        foreach ($ids($iblockId) as $id) {
-            if (!\CIBlockElement::Delete($id)) {
-                fwrite(STDERR, "Element {$id} was not deleted\n");
-                exit(1);
-            }
+    foreach ($ids($vacancyIblock) as $id) {
+        if (!\CIBlockElement::Delete($id)) {
+            fwrite(STDERR, "Element {$id} was not deleted\n");
+            exit(1);
         }
     }
     echo "purged\n";

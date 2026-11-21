@@ -30,14 +30,6 @@ final class VacanciesAdminEvents
                         . '&type=' . Iblocks::TYPE_ID . '&lang=' . $lang,
                 ];
             }
-            $departmentsId = Iblocks::departmentsId();
-            if ($departmentsId !== null) {
-                $items[] = [
-                    'text' => Loc::getMessage('BELVEB_VACANCIES_MENU_DEPARTMENTS'),
-                    'url' => 'iblock_element_admin.php?IBLOCK_ID=' . $departmentsId
-                        . '&type=' . Iblocks::TYPE_ID . '&lang=' . $lang,
-                ];
-            }
         }
         $items[] = [
             'text' => self::applicationsLabel(),

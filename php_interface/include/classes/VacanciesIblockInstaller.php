@@ -19,7 +19,7 @@ final class VacanciesIblockInstaller
     }
 
     /**
-     * @return array{departments: array{id: int, created: bool}, vacancies: array{id: int, created: bool}, sections: list<string>, properties: list<string>, messages: list<string>}
+     * @return array{vacancies: array{id: int, created: bool}, sections: list<string>, properties: list<string>, messages: list<string>}
      */
     public function install(): array
     {
@@ -28,19 +28,16 @@ final class VacanciesIblockInstaller
         }
 
         $messages = $this->installType();
-        $departments = $this->ensureIblock(Iblocks::DEPARTMENTS_CODE, 'VacancyDepartments', 'BELVEB_VACANCIES_DEPARTMENTS_IBLOCK_NAME', false);
         $vacancies = $this->ensureIblock(Iblocks::VACANCIES_CODE, 'Vacancies', 'BELVEB_VACANCIES_IBLOCK_NAME', true);
         $sections = $this->ensureSections($vacancies['id'], $messages);
-        $properties = $this->ensureProperties($departments['id'], $vacancies['id'], $messages);
+        $properties = $this->ensureProperties($vacancies['id'], $messages);
         $groupId = VacanciesInstaller::groupId();
         if ($groupId === null) {
             $messages[] = $this->phrase('BELVEB_VACANCIES_GROUP_PENDING');
         }
-        $this->grant($departments['id'], $groupId);
         $this->grant($vacancies['id'], $groupId);
 
         return [
-            'departments' => $departments,
             'vacancies' => $vacancies,
             'sections' => $sections,
             'properties' => $properties,
@@ -243,11 +240,11 @@ final class VacanciesIblockInstaller
      * @param list<string> $messages
      * @return list<string>
      */
-    private function ensureProperties(int $departmentsId, int $vacanciesId, array &$messages): array
+    private function ensureProperties(int $vacanciesId, array &$messages): array
     {
         $created = [];
         $responsibleType = $this->responsibleUserType();
-        foreach ($this->properties($departmentsId, $responsibleType) as $fields) {
+        foreach ($this->properties($responsibleType) as $fields) {
             if ($this->ensureProperty($vacanciesId, $fields)) {
                 $created[] = (string) $fields['CODE'];
             }
@@ -331,17 +328,21 @@ final class VacanciesIblockInstaller
     /**
      * @return list<array<string, mixed>>
      */
-    private function properties(int $departmentsId, string $responsibleType): array
+    private function properties(string $responsibleType): array
     {
         $html = [
             'TYPE' => 'HTML',
             'TEXT' => '',
         ];
 
+        $departmentExtra = [];
+        $departmentsId = defined('BELVEB_DEPARTMENTS_IBLOCK_ID') ? (int) constant('BELVEB_DEPARTMENTS_IBLOCK_ID') : 0;
+        if ($departmentsId > 0) {
+            $departmentExtra['LINK_IBLOCK_ID'] = $departmentsId;
+        }
+
         return [
-            $this->property('DEPARTMENT', 110, 'E', 'Y', [
-                'LINK_IBLOCK_ID' => $departmentsId,
-            ]),
+            $this->property('DEPARTMENT', 110, 'E', 'Y', $departmentExtra),
             $this->property('CITY', 120, 'S', 'Y'),
             $this->property('LOCATION', 130, 'S', 'N'),
             $this->property('DATE', 140, 'S', 'Y', ['USER_TYPE' => 'Date']),
