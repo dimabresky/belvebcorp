@@ -42,9 +42,12 @@ use Belveb\Vacancies\Iblocks;
 use Belveb\Vacancies\Settings;
 use Belveb\Vacancies\VacanciesAdminEvents;
 use Belveb\Vacancies\VacanciesException;
+use Belveb\Vacancies\VacancyCard;
 use Belveb\Vacancies\VacancyCatalog;
 use Belveb\Vacancies\VacancyAdminEvents;
 use Belveb\Vacancies\VacancyEvents;
+use Belveb\Vacancies\VacancyFilter;
+use Belveb\Vacancies\VacancyReader;
 use Belveb\VacanciesIblockInstaller;
 use Belveb\VacanciesInstaller;
 use Bitrix\Main\Application;
@@ -269,6 +272,29 @@ $resetException = static function (): void {
         $APPLICATION->ResetException();
     }
 };
+
+$filterJunk = VacancyFilter::fromRequest([
+    'tab' => 'nope',
+    'sort' => 'zzz',
+    'page' => -5,
+    'q' => 'а',
+    'city' => str_repeat('x', 500),
+    'dept' => -2,
+    'manager' => '0',
+]);
+$filterLong = VacancyFilter::fromRequest(['q' => str_repeat('б', 500)]);
+$check(
+    'filter defaults',
+    $filterJunk->tab === VacancyFilter::TAB_DEFAULT
+    && $filterJunk->sort === VacancyFilter::SORT_NEW
+    && $filterJunk->page === 1
+    && $filterJunk->q === ''
+    && mb_strlen($filterJunk->city) === VacancyFilter::QUERY_MAX
+    && $filterJunk->departmentId === 0
+    && $filterJunk->managerial === false
+    && mb_strlen($filterLong->q) === VacancyFilter::QUERY_MAX
+    && $filterJunk->toQuery() === ['city' => str_repeat('x', VacancyFilter::QUERY_MAX)]
+);
 
 $connection->startTransaction();
 try {
@@ -1090,6 +1116,224 @@ try {
         && $foreignSaved === false
         && str_contains($exceptionText(), (new VacanciesException('access_denied'))->getMessage())
     );
+
+    $serviceId = Iblocks::sectionId(Iblocks::SECTION_SERVICE);
+    $readerCity = 'Самотестск';
+    $searchNeedle = 'квантовыйсамотест';
+    $readerIds = [];
+    $managerialId = 0;
+    $searchId = 0;
+    $dirtyId = 0;
+    if ($serviceId !== null && is_array($enum)) {
+        for ($i = 0; $i < 9; $i++) {
+            $props = [
+                'DEPARTMENT' => $departmentId,
+                'CITY' => $readerCity,
+                'LOCATION' => 'ул. Тестовая, ' . ($i + 1),
+                'DATE' => date('d.m.Y', strtotime('-' . $i . ' days') ?: time()),
+                'RESPONSIBLE' => $hrId,
+                'RESPONSE_EMAIL' => 'reader@example.com',
+                'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+                'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+            ];
+            if ($i === 0 && $staffId > 0) {
+                $props['REQUIREMENTS'] = ['VALUE' => ['TEXT' => '<p>Нужен ' . $searchNeedle . '</p>', 'TYPE' => 'HTML']];
+            }
+            if ($i === 1) {
+                $props['IS_MANAGERIAL'] = (int) $enum['ID'];
+            }
+            if ($i === 2) {
+                $props['TASKS'] = ['VALUE' => ['TEXT' => '<script>alert(1)</script><p onclick="x()">чисто</p>', 'TYPE' => 'HTML']];
+            }
+            $id = (int) $element->Add([
+                'IBLOCK_ID' => $vacancyIblock,
+                'NAME' => sprintf('Самотест %02d вакансия', 9 - $i),
+                'ACTIVE' => 'Y',
+                'IBLOCK_SECTION_ID' => $serviceId,
+                'PROPERTY_VALUES' => $props,
+            ]);
+            if ($id < 1) {
+                throw new RuntimeException((string) $element->LAST_ERROR);
+            }
+            $vacancies[] = $id;
+            $readerIds[] = $id;
+            if ($i === 0) {
+                $searchId = $id;
+            }
+            if ($i === 1) {
+                $managerialId = $id;
+            }
+            if ($i === 2) {
+                $dirtyId = $id;
+            }
+        }
+        $inactiveReader = (int) $element->Add([
+            'IBLOCK_ID' => $vacancyIblock,
+            'NAME' => 'Самотест снятая',
+            'ACTIVE' => 'N',
+            'IBLOCK_SECTION_ID' => $serviceId,
+            'PROPERTY_VALUES' => [
+                'DEPARTMENT' => $departmentId,
+                'CITY' => $readerCity,
+                'DATE' => date('d.m.Y'),
+                'RESPONSIBLE' => $hrId,
+                'RESPONSE_EMAIL' => 'reader@example.com',
+                'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+                'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+            ],
+        ]);
+        if ($inactiveReader < 1) {
+            throw new RuntimeException((string) $element->LAST_ERROR);
+        }
+        $vacancies[] = $inactiveReader;
+        VacancyReader::clearCache();
+        $lastId = $readerIds[8] ?? 0;
+        $tabService = VacancyReader::page(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+        ]));
+        $inactiveVisible = false;
+        foreach ($tabService['items'] as $item) {
+            if ((int) $item['id'] === $inactiveReader) {
+                $inactiveVisible = true;
+            }
+        }
+        $oldPage = VacancyReader::page(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+            'sort' => VacancyFilter::SORT_OLD,
+        ]));
+        $check(
+            'reader tab city',
+            (int) $tabService['total'] === 9
+            && (int) $tabService['pages'] === 2
+            && count($tabService['items']) === VacancyReader::PAGE_SIZE
+            && $inactiveVisible === false
+            && in_array($readerCity, $tabService['options']['cities'], true)
+            && (int) ($tabService['items'][0]['id'] ?? 0) === $searchId
+            && (int) ($oldPage['items'][0]['id'] ?? 0) === $lastId
+        );
+        $page2 = VacancyReader::page(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+            'page' => 99,
+        ]));
+        $located = VacancyReader::locate(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+        ]), $lastId);
+        $fromEmail = VacancyReader::locateCard(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_CENTRAL,
+            'city' => $readerCity,
+        ]), $lastId);
+        $check(
+            'reader pager locate',
+            (int) $page2['page'] === 2
+            && count($page2['items']) === 1
+            && $located === 2
+            && $fromEmail instanceof VacancyFilter
+            && $fromEmail->tab === Iblocks::SECTION_SERVICE
+            && $fromEmail->page === 2
+        );
+        $managerPage = VacancyReader::page(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+            'manager' => 1,
+        ]));
+        $searchPage = VacancyReader::page(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+            'q' => mb_strtoupper($searchNeedle),
+        ]));
+        $check(
+            'reader search managerial',
+            (int) $managerPage['total'] === 1
+            && (int) ($managerPage['items'][0]['id'] ?? 0) === $managerialId
+            && (int) $searchPage['total'] === 1
+            && (int) ($searchPage['items'][0]['id'] ?? 0) === $searchId
+        );
+        $namePage = VacancyReader::page(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+            'sort' => VacancyFilter::SORT_NAME,
+        ]));
+        $names = array_map(static fn (array $item): string => (string) $item['name'], $namePage['items']);
+        $sorted = $names;
+        sort($sorted, SORT_STRING);
+        $dirtyCard = null;
+        $pageAll = $tabService['items'];
+        foreach (array_merge($pageAll, $page2['items']) as $item) {
+            if ((int) $item['id'] === $dirtyId) {
+                $dirtyCard = $item;
+            }
+        }
+        $html = '';
+        if (is_array($dirtyCard)) {
+            foreach ($dirtyCard['blocks'] as $block) {
+                if ($block['code'] === 'tasks') {
+                    $html = (string) $block['html'];
+                }
+            }
+        }
+        $keysOk = true;
+        if (is_array($dirtyCard)) {
+            foreach (array_keys($dirtyCard) as $key) {
+                if (!in_array($key, VacancyCard::KEYS, true)) {
+                    $keysOk = false;
+                }
+            }
+        }
+        $check(
+            'reader card sanitize',
+            $names === $sorted
+            && is_array($dirtyCard)
+            && $keysOk
+            && !str_contains($html, '<script')
+            && !str_contains($html, 'onclick')
+            && str_contains($html, 'чисто')
+        );
+        if ($staffId > 0 && $searchId > 0) {
+            VacancyReader::clearCache();
+            $readerAppliedId = ApplicationService::submit(new ApplicationInput($searchId, $staffId, '', null, true));
+            if ($readerAppliedId > 0) {
+                $applications[] = $readerAppliedId;
+            }
+            $after = VacancyReader::page(VacancyFilter::fromRequest([
+                'tab' => Iblocks::SECTION_SERVICE,
+                'city' => $readerCity,
+                'q' => $searchNeedle,
+            ]));
+            $ids = [];
+            foreach ($after['items'] as $item) {
+                $ids[] = (int) $item['id'];
+            }
+            $applied = ApplicationService::appliedIds($staffId, $ids);
+            $other = ApplicationService::appliedIds($hrId, $ids);
+            $check(
+                'reader applied',
+                in_array($searchId, $applied, true)
+                && !in_array($searchId, $other, true)
+            );
+        }
+        $rename = 'Самотест переименована';
+        $element->Update($searchId, ['NAME' => $rename]);
+        $renamed = VacancyReader::page(VacancyFilter::fromRequest([
+            'tab' => Iblocks::SECTION_SERVICE,
+            'city' => $readerCity,
+            'q' => $searchNeedle,
+        ]));
+        $check(
+            'reader cache',
+            (string) ($renamed['items'][0]['name'] ?? '') === $rename
+        );
+        $oldSubtitle = Settings::subtitle();
+        if ($adminId > 0) {
+            Settings::setSubtitle('Подзаголовок самотеста', $adminId);
+            $check('settings subtitle', Settings::subtitle() === 'Подзаголовок самотеста');
+            Settings::setSubtitle($oldSubtitle, $adminId);
+        }
+    }
+
     $GLOBALS['USER']->Logout();
 } catch (\Throwable $exception) {
     $check('mutation ' . $exception->getMessage(), false);
