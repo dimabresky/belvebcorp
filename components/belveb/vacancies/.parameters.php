@@ -21,10 +21,5 @@ $arComponentParameters = [
             'TYPE' => 'STRING',
             'DEFAULT' => '',
         ],
-        'SET_TITLE' => [
-            'NAME' => GetMessage('BELVEB_VACANCIES_SET_TITLE'),
-            'TYPE' => 'CHECKBOX',
-            'DEFAULT' => 'Y',
-        ],
     ],
 ];

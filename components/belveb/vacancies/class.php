@@ -63,7 +63,6 @@ class VacanciesComponent extends CBitrixComponent implements Controllerable, Err
         $arParams['AUTH_URL'] = $auth;
         $consent = trim((string) ($arParams['CONSENT_URL'] ?? ''));
         $arParams['CONSENT_URL'] = $consent === '' ? '' : self::safePath($consent, '');
-        $arParams['SET_TITLE'] = ($arParams['SET_TITLE'] ?? 'Y') === 'N' ? 'N' : 'Y';
 
         return $arParams;
     }
@@ -204,10 +203,6 @@ class VacanciesComponent extends CBitrixComponent implements Controllerable, Err
 
     public function executeComponent(): void
     {
-        if (($this->arParams['SET_TITLE'] ?? 'Y') === 'Y') {
-            global $APPLICATION;
-            $APPLICATION->SetTitle((string) Loc::getMessage('BELVEB_VACANCIES_PAGE_TITLE'));
-        }
         try {
             $this->arResult['STATE'] = $this->payload(VacancyFilter::fromRequest($this->request), true);
         } catch (\Throwable $exception) {
