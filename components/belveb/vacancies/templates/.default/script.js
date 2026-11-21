@@ -12,24 +12,6 @@
         return BX.message(key) || '';
     }
 
-    function authLost(result) {
-        if (!result) {
-            return false;
-        }
-        if (result.status === 401 || result.status === '401') {
-            return true;
-        }
-        var errors = result.errors || [];
-        for (var i = 0; i < errors.length; i++) {
-            var code = String(errors[i].code || '');
-            var text = String(errors[i].message || '');
-            if (code === 'invalid_csrf' || text === 'invalid_csrf') {
-                return true;
-            }
-        }
-        return false;
-    }
-
     function firstError(result) {
         var errors = (result && result.errors) || [];
         if (errors[0]) {
@@ -526,9 +508,6 @@
                         self.clearSkeleton();
                         self.busy = false;
                         self.unlockHeight();
-                        if (authLost(error)) {
-                            return;
-                        }
                         self.status = 'error';
                     });
                 },

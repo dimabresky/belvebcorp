@@ -290,10 +290,22 @@ final class ApplicationService
     private static function writeRow(array $fields, ?array $resume): int
     {
         $connection = Application::getConnection();
-        $connection->startTransaction();
+        $helper = $connection->getSqlHelper();
+        $lock = 'belveb_vacancy_apply_' . (int) ($fields['USER_ID'] ?? 0);
+        $lockSql = "'" . $helper->forSql($lock) . "'";
+        $locked = false;
         $fileId = 0;
         $path = '';
+        $connection->startTransaction();
         try {
+            $got = $connection->queryScalar('SELECT GET_LOCK(' . $lockSql . ', 10)');
+            $locked = (int) $got === 1;
+            if (!$locked) {
+                throw new VacanciesException('too_many');
+            }
+            if (self::todayCount((int) $fields['USER_ID']) >= self::DAILY_MAX) {
+                throw new VacanciesException('too_many');
+            }
             if ($resume !== null) {
                 $fileId = Files::saveResume($resume);
                 $fields['RESUME_FILE_ID'] = $fileId;
@@ -324,6 +336,10 @@ final class ApplicationService
             }
             \AddMessage2Log($exception->getMessage(), 'belveb.vacancies');
             throw new VacanciesException('save_failed');
+        } finally {
+            if ($locked) {
+                $connection->queryExecute('SELECT RELEASE_LOCK(' . $lockSql . ')');
+            }
         }
     }
 
