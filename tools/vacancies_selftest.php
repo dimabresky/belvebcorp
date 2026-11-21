@@ -1,0 +1,792 @@
+<?php
+
+// Access: CLI only. This directory is reachable by HTTP, so a browser gets 403.
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo 'Forbidden';
+    exit(1);
+}
+
+$script = $_SERVER['SCRIPT_FILENAME'] ?? '';
+if ($script === '' || realpath($script) !== realpath(__FILE__)) {
+    fwrite(STDERR, "Run this file directly.\n");
+    exit(1);
+}
+
+if (!in_array('--local', $argv ?? [], true)) {
+    fwrite(STDERR, "Refusing to run without --local\n");
+    exit(1);
+}
+
+$documentRoot = dirname(__DIR__, 2);
+$_SERVER['DOCUMENT_ROOT'] = $documentRoot;
+define('NO_KEEP_STATISTIC', true);
+define('NOT_CHECK_PERMISSIONS', true);
+define('BX_CRONTAB', true);
+define('NO_AGENT_CHECK', true);
+define('DisableEventsCheck', true);
+
+require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
+
+use Belveb\Vacancies\Access;
+use Belveb\Vacancies\Applicant;
+use Belveb\Vacancies\ApplicationTable;
+use Belveb\Vacancies\Files;
+use Belveb\Vacancies\Iblocks;
+use Belveb\Vacancies\VacanciesException;
+use Belveb\Vacancies\VacancyCatalog;
+use Belveb\Vacancies\VacancyEvents;
+use Belveb\VacanciesIblockInstaller;
+use Belveb\VacanciesInstaller;
+use Bitrix\Main\Application;
+use Bitrix\Main\FileTable;
+use Bitrix\Main\Type\DateTime;
+use Bitrix\Main\UserTable;
+
+$failed = false;
+$check = static function (string $name, bool $ok) use (&$failed): void {
+    echo ($ok ? 'ok' : 'FAIL') . ' ' . $name . PHP_EOL;
+    if (!$ok) {
+        $failed = true;
+    }
+};
+$skip = static function (string $name, string $reason): void {
+    echo 'skip ' . $name . ': ' . $reason . PHP_EOL;
+};
+
+$vacancyIblock = Iblocks::vacanciesId();
+$departmentIblock = Iblocks::departmentsId();
+$check('iblock ids', $vacancyIblock !== null && $departmentIblock !== null);
+if ($vacancyIblock === null || $departmentIblock === null) {
+    exit(1);
+}
+
+$type = \CIBlockType::GetByID(Iblocks::TYPE_ID)->Fetch();
+$check('type sections', is_array($type) && (string) ($type['SECTIONS'] ?? '') === 'Y');
+
+$expect = [
+    'DEPARTMENT' => ['E', 'N', ''],
+    'CITY' => ['S', 'N', ''],
+    'LOCATION' => ['S', 'N', ''],
+    'DATE' => ['S', 'N', 'Date'],
+    'IS_MANAGERIAL' => ['L', 'N', ''],
+    'RESPONSIBLE' => ['S', 'N', null],
+    'RESPONSE_EMAIL' => ['S', 'N', ''],
+    'TASKS' => ['S', 'N', 'HTML'],
+    'REQUIREMENTS' => ['S', 'N', 'HTML'],
+    'COMPETENCIES' => ['S', 'N', 'HTML'],
+    'OFFER' => ['S', 'N', 'HTML'],
+    'DOCUMENTS' => ['F', 'Y', ''],
+];
+$properties = [];
+$rows = \CIBlockProperty::GetList(['SORT' => 'ASC'], ['IBLOCK_ID' => $vacancyIblock]);
+while ($property = $rows->Fetch()) {
+    $code = (string) ($property['CODE'] ?? '');
+    if ($code !== '') {
+        $properties[$code] = $property;
+    }
+}
+$propertiesOk = !isset($properties['OFFICE_TYPE']);
+foreach ($expect as $code => $spec) {
+    $property = $properties[$code] ?? null;
+    $userType = is_array($property) ? (string) ($property['USER_TYPE'] ?? '') : '';
+    $typeOk = $spec[2] === null
+        ? ($userType === 'employee' || $userType === 'UserID')
+        : $userType === $spec[2];
+    if (
+        !is_array($property)
+        || (string) $property['PROPERTY_TYPE'] !== $spec[0]
+        || (string) $property['MULTIPLE'] !== $spec[1]
+        || !$typeOk
+    ) {
+        $propertiesOk = false;
+    }
+}
+$check('properties', $propertiesOk);
+$check(
+    'department link',
+    (int) ($properties['DEPARTMENT']['LINK_IBLOCK_ID'] ?? 0) === $departmentIblock
+);
+$responsibleType = (string) ($properties['RESPONSIBLE']['USER_TYPE'] ?? '');
+$check('responsible type', $responsibleType === 'employee' || $responsibleType === 'UserID');
+
+foreach ([$vacancyIblock => 'vacancies', $departmentIblock => 'departments'] as $iblockId => $label) {
+    $iblock = \CIBlock::GetList([], ['ID' => $iblockId, 'CHECK_PERMISSIONS' => 'N'])->Fetch();
+    $check($label . ' list mode', is_array($iblock) && (string) ($iblock['LIST_MODE'] ?? '') === 'C');
+}
+$vacancyFields = \CIBlock::GetFields($vacancyIblock);
+$departmentFields = \CIBlock::GetFields($departmentIblock);
+$check('vacancy section required', (string) ($vacancyFields['IBLOCK_SECTION']['IS_REQUIRED'] ?? '') === 'Y');
+$check('department section optional', (string) ($departmentFields['IBLOCK_SECTION']['IS_REQUIRED'] ?? '') !== 'Y');
+
+$againTable = (new VacanciesInstaller())->install();
+$againIblock = (new VacanciesIblockInstaller())->install();
+$check(
+    'installers rerun',
+    $againTable['created'] === []
+    && $againIblock['departments']['created'] === false
+    && $againIblock['vacancies']['created'] === false
+    && $againIblock['sections'] === []
+    && $againIblock['properties'] === []
+);
+
+$codes = array_column(Iblocks::sections(), 'code');
+$check('vacancy sections', in_array(Iblocks::SECTION_CENTRAL, $codes, true) && in_array(Iblocks::SECTION_SERVICE, $codes, true));
+$departmentSection = \CIBlockSection::GetList([], [
+    'IBLOCK_ID' => $departmentIblock,
+    'CHECK_PERMISSIONS' => 'N',
+], false, ['ID'])->Fetch();
+$check('department sections off', $departmentSection === false);
+
+$check('table ready', VacanciesInstaller::tableReady());
+$connection = Application::getConnection();
+$helper = $connection->getSqlHelper();
+$quotedTable = $helper->quote(ApplicationTable::getTableName());
+foreach ([
+    'ux_belveb_vacancy_app_once',
+    'ix_belveb_vacancy_app_user',
+    'ix_belveb_vacancy_app_list',
+    'ix_belveb_vacancy_app_resp',
+] as $index) {
+    $found = $connection->query(
+        'SHOW INDEX FROM ' . $quotedTable . " WHERE Key_name = '" . $helper->forSql($index) . "'"
+    )->fetch();
+    $check('index ' . $index, is_array($found));
+}
+$groupId = VacanciesInstaller::groupId();
+$check('group', $groupId !== null);
+if ($groupId !== null) {
+    foreach ([$vacancyIblock, $departmentIblock] as $iblockId) {
+        $perms = \CIBlock::GetGroupPermissions($iblockId);
+        $right = '';
+        if (is_array($perms)) {
+            $right = (string) ($perms[$groupId] ?? $perms[(string) $groupId] ?? '');
+        }
+        $check('group W ' . $iblockId, $right === 'W');
+    }
+}
+$mailTypeResult = \CEventType::GetList(['TYPE_ID' => VacanciesInstaller::MAIL_EVENT, 'LID' => 'ru']);
+$mailType = is_object($mailTypeResult) ? $mailTypeResult->Fetch() : false;
+$mailBy = 'id';
+$mailOrder = 'asc';
+$mailMessageResult = \CEventMessage::GetList($mailBy, $mailOrder, ['TYPE_ID' => VacanciesInstaller::MAIL_EVENT]);
+$mailMessage = is_object($mailMessageResult) ? $mailMessageResult->Fetch() : false;
+$check(
+    'mail event',
+    is_array($mailType)
+    && is_array($mailMessage)
+    && (string) ($mailMessage['EMAIL_TO'] ?? '') === '#EMAIL_TO#'
+    && trim((string) ($mailMessage['BCC'] ?? '')) === ''
+);
+
+$centralId = Iblocks::sectionId(Iblocks::SECTION_CENTRAL);
+if ($centralId === null || $groupId === null) {
+    echo "FAIL storage is incomplete\n";
+    exit(1);
+}
+
+$users = [];
+$vacancies = [];
+$departments = [];
+$sections = [];
+$applications = [];
+$paths = [];
+$fileIds = [];
+
+$makeUser = static function (string $last, string $first, array $extra = []) use (&$users): int {
+    $login = 'vacancies.selftest.' . bin2hex(random_bytes(4));
+    $user = new \CUser();
+    $id = (int) $user->Add(array_merge([
+        'LOGIN' => $login,
+        'EMAIL' => $login . '@example.com',
+        'PASSWORD' => 'VacanciesSelftest1!',
+        'CONFIRM_PASSWORD' => 'VacanciesSelftest1!',
+        'ACTIVE' => 'Y',
+        'NAME' => $first,
+        'LAST_NAME' => $last,
+        'WORK_POSITION' => 'Специалист',
+        'WORK_DEPARTMENT' => 'Отдел',
+    ], $extra));
+    if ($id < 1) {
+        throw new RuntimeException((string) $user->LAST_ERROR);
+    }
+    $users[] = $id;
+
+    return $id;
+};
+
+$tempFile = static function (string $name, string $bytes, ?int $size = null) use (&$paths): array {
+    $path = tempnam(sys_get_temp_dir(), 'vac');
+    if (!is_string($path)) {
+        throw new RuntimeException('temp file was not created');
+    }
+    $paths[] = $path;
+    $handle = fopen($path, 'wb');
+    if ($handle === false) {
+        throw new RuntimeException('temp file was not opened');
+    }
+    fwrite($handle, $bytes);
+    if ($size !== null) {
+        ftruncate($handle, $size);
+    }
+    fclose($handle);
+    clearstatcache(true, $path);
+
+    return [
+        'name' => $name,
+        'type' => 'application/octet-stream',
+        'tmp_name' => $path,
+        'size' => (int) filesize($path),
+        'error' => UPLOAD_ERR_OK,
+    ];
+};
+
+$pdf = static function () use ($tempFile): array {
+    return $tempFile('rules.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+};
+
+$exceptionText = static function (): string {
+    global $APPLICATION;
+    $exception = is_object($APPLICATION) ? $APPLICATION->GetException() : null;
+
+    return is_object($exception) ? (string) $exception->GetString() : '';
+};
+
+$resetException = static function (): void {
+    global $APPLICATION;
+    if (is_object($APPLICATION) && method_exists($APPLICATION, 'ResetException')) {
+        $APPLICATION->ResetException();
+    }
+};
+
+$connection->startTransaction();
+try {
+    $now = new DateTime();
+    $applicationBase = [
+        'VACANCY_ID' => 990000001,
+        'USER_ID' => 990000002,
+        'STATUS' => ApplicationTable::STATUS_NEW,
+        'SNAP_VACANCY_NAME' => 'Должность',
+        'SNAP_FULL_NAME' => 'Иванов Иван',
+        'CONSENT_AT' => $now,
+        'CREATED_AT' => $now,
+    ];
+    $requiredOk = true;
+    foreach (['VACANCY_ID', 'USER_ID', 'SNAP_FULL_NAME', 'CONSENT_AT'] as $field) {
+        $fields = $applicationBase;
+        unset($fields[$field]);
+        try {
+            $result = ApplicationTable::add($fields);
+            if ($result->isSuccess()) {
+                $applications[] = (int) $result->getId();
+                $requiredOk = false;
+            }
+        } catch (\Throwable) {
+        }
+    }
+    $check('required columns', $requiredOk);
+    $inserted = ApplicationTable::add($applicationBase);
+    $check('application insert', $inserted->isSuccess());
+    if ($inserted->isSuccess()) {
+        $applications[] = (int) $inserted->getId();
+    }
+    $uniqueOk = !$inserted->isSuccess();
+    if ($inserted->isSuccess()) {
+        $uniqueOk = true;
+        try {
+            $duplicate = ApplicationTable::add($applicationBase);
+            if ($duplicate->isSuccess()) {
+                $applications[] = (int) $duplicate->getId();
+                $uniqueOk = false;
+            }
+        } catch (\Throwable) {
+        }
+    }
+    $check('unique application', $uniqueOk);
+
+    $hrEmail = 'hr.person.' . bin2hex(random_bytes(3)) . '@example.com';
+    $hrPhone = '+375290000001';
+    $hrId = $makeUser('Вакансиева', 'Анна', [
+        'GROUP_ID' => [$groupId],
+        'EMAIL' => $hrEmail,
+        'PERSONAL_PHONE' => $hrPhone,
+    ]);
+    $outsiderId = $makeUser('Чужой', 'Пётр');
+    $inactiveId = $makeUser('Архивный', 'Иван', ['ACTIVE' => 'N']);
+
+    $departmentElement = new \CIBlockElement();
+    $departmentId = (int) $departmentElement->Add([
+        'IBLOCK_ID' => $departmentIblock,
+        'NAME' => 'Отдел самопроверки',
+        'ACTIVE' => 'Y',
+    ]);
+    if ($departmentId < 1) {
+        throw new RuntimeException((string) $departmentElement->LAST_ERROR);
+    }
+    $departments[] = $departmentId;
+
+    $enumProperty = \CIBlockProperty::GetList([], [
+        'IBLOCK_ID' => $vacancyIblock,
+        'CODE' => 'IS_MANAGERIAL',
+    ])->Fetch();
+    $enum = is_array($enumProperty)
+        ? \CIBlockPropertyEnum::GetList([], [
+            'PROPERTY_ID' => (int) $enumProperty['ID'],
+            'XML_ID' => 'Y',
+        ])->Fetch()
+        : false;
+    if (!is_array($enum)) {
+        throw new RuntimeException('Managerial enum is missing');
+    }
+
+    $document = $pdf();
+    $baseProps = [
+        'DEPARTMENT' => $departmentId,
+        'CITY' => 'Минск   город',
+        'DATE' => date('d.m.Y'),
+        'RESPONSIBLE' => $hrId,
+        'RESPONSE_EMAIL' => 'responses@example.com',
+        'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+        'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+        'IS_MANAGERIAL' => (int) $enum['ID'],
+        'DOCUMENTS' => [$document],
+    ];
+    $element = new \CIBlockElement();
+    $vacancyId = (int) $element->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Главный специалист',
+        'ACTIVE' => 'Y',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => $baseProps,
+    ]);
+    if ($vacancyId < 1) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $vacancies[] = $vacancyId;
+
+    $published = null;
+    foreach (VacancyCatalog::published() as $row) {
+        if ((int) $row['id'] === $vacancyId) {
+            $published = $row;
+        }
+    }
+    $documentRow = is_array($published) ? ($published['documents'][0] ?? null) : null;
+    $check('published row', is_array($published)
+        && $published['office'] === Iblocks::SECTION_CENTRAL
+        && $published['managerial'] === true
+        && $published['responseEmail'] === 'responses@example.com'
+        && $published['city'] === 'Минск город'
+        && $published['departmentName'] === 'Отдел самопроверки'
+        && $published['tasks'] === '<p>Задачи</p>'
+        && is_array($published['contact'])
+        && ($published['contact']['email'] ?? '') === $hrEmail
+        && ($published['contact']['email'] ?? '') !== $published['responseEmail']);
+    $check('document meta', is_array($documentRow)
+        && ($documentRow['ext'] ?? '') === 'pdf'
+        && ($documentRow['name'] ?? '') !== ''
+        && ($documentRow['sizeText'] ?? '') !== '');
+
+    if (!$element->Update($vacancyId, ['NAME' => 'Новое имя вакансии'])) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $renamed = false;
+    foreach (VacancyCatalog::published() as $row) {
+        if ((int) $row['id'] === $vacancyId && $row['name'] === 'Новое имя вакансии') {
+            $renamed = true;
+        }
+    }
+    $check('cache sees rename', $renamed);
+
+    $otherSection = new \CIBlockSection();
+    $otherId = (int) $otherSection->Add([
+        'ACTIVE' => 'Y',
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Прочее',
+        'CODE' => 'selftest_other_' . bin2hex(random_bytes(3)),
+        'SORT' => 300,
+    ]);
+    if ($otherId < 1) {
+        throw new RuntimeException((string) $otherSection->LAST_ERROR);
+    }
+    $sections[] = $otherId;
+    $movedId = (int) $element->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Вне вкладок',
+        'ACTIVE' => 'Y',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => [
+            'DEPARTMENT' => $departmentId,
+            'CITY' => 'Брест',
+            'DATE' => date('d.m.Y'),
+            'RESPONSIBLE' => $outsiderId,
+            'RESPONSE_EMAIL' => 'other@example.com',
+            'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+            'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+        ],
+    ]);
+    if ($movedId < 1) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $vacancies[] = $movedId;
+    \CIBlockElement::SetElementSection($movedId, [$otherId]);
+    VacancyCatalog::clearCache();
+    $movedSeen = false;
+    $mainSeen = false;
+    foreach (VacancyCatalog::published() as $row) {
+        if ((int) $row['id'] === $movedId) {
+            $movedSeen = true;
+        }
+        if ((int) $row['id'] === $vacancyId) {
+            $mainSeen = true;
+        }
+    }
+    $check('foreign section hidden', $movedSeen === false && $mainSeen === true);
+
+    if (!$element->Update($vacancyId, ['ACTIVE' => 'N'])) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $hidden = true;
+    foreach (VacancyCatalog::published() as $row) {
+        if ((int) $row['id'] === $vacancyId) {
+            $hidden = false;
+        }
+    }
+    $check('inactive hidden', $hidden);
+    $yesterday = date('d.m.Y', strtotime('-1 day'));
+    if (!$element->Update($vacancyId, ['ACTIVE' => 'Y', 'ACTIVE_TO' => $yesterday])) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $expired = true;
+    foreach (VacancyCatalog::published() as $row) {
+        if ((int) $row['id'] === $vacancyId) {
+            $expired = false;
+        }
+    }
+    $check('expired hidden', $expired && VacancyCatalog::isPublished($vacancyId) === false);
+
+    \CIBlockElement::SetPropertyValuesEx($vacancyId, $vacancyIblock, ['DATE' => '01.01.2020']);
+    VacancyCatalog::clearCache();
+    $dated = VacancyCatalog::byId($vacancyId);
+    $check('property date', is_array($dated) && $dated['date'] === '2020-01-01' && $dated['managerial'] === true);
+    \CIBlockElement::SetPropertyValuesEx($vacancyId, $vacancyIblock, ['DATE' => false]);
+    VacancyCatalog::clearCache();
+    $raw = \CIBlockElement::GetList([], [
+        'ID' => $vacancyId,
+        'CHECK_PERMISSIONS' => 'N',
+    ], false, false, ['ID', 'DATE_CREATE'])->Fetch();
+    $createdOn = is_array($raw) ? date('Y-m-d', strtotime((string) $raw['DATE_CREATE'])) : '';
+    $cleared = VacancyCatalog::byId($vacancyId);
+    $check('empty date', is_array($cleared) && $createdOn !== '' && $cleared['date'] === $createdOn);
+
+    $refused = static function (array $fields, string $code) use (&$vacancies, $resetException, $exceptionText): bool {
+        $resetException();
+        $creator = new \CIBlockElement();
+        $id = (int) $creator->Add($fields);
+        if ($id > 0) {
+            $vacancies[] = $id;
+
+            return false;
+        }
+        $expected = (new VacanciesException($code))->getMessage();
+
+        return $expected !== '' && str_contains($exceptionText(), $expected);
+    };
+    $valid = [
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Проверка отказа',
+        'ACTIVE' => 'Y',
+        'IBLOCK_SECTION_ID' => $centralId,
+    ];
+    $validProps = [
+        'DEPARTMENT' => $departmentId,
+        'CITY' => 'Гродно',
+        'DATE' => date('d.m.Y'),
+        'RESPONSIBLE' => $hrId,
+        'RESPONSE_EMAIL' => 'responses@example.com',
+        'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+        'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+    ];
+    $check('bad signature', $refused(array_merge($valid, [
+        'PROPERTY_VALUES' => array_merge($validProps, [
+            'DOCUMENTS' => [$tempFile('resume.pdf', "MZ\x90\x00not a pdf")],
+        ]),
+    ]), 'file_type'));
+    $many = [];
+    for ($i = 0; $i < 11; $i++) {
+        $many[] = $pdf();
+    }
+    $check('documents max', $refused(array_merge($valid, [
+        'PROPERTY_VALUES' => array_merge($validProps, ['DOCUMENTS' => $many]),
+    ]), 'documents_max'));
+    $check('file size', $refused(array_merge($valid, [
+        'PROPERTY_VALUES' => array_merge($validProps, [
+            'DOCUMENTS' => [$tempFile('large.pdf', '%PDF-1.4 ', Files::MAX_BYTES + 1)],
+        ]),
+    ]), 'file_size'));
+    $check('inactive responsible', $refused(array_merge($valid, [
+        'PROPERTY_VALUES' => array_merge($validProps, ['RESPONSIBLE' => $inactiveId]),
+    ]), 'responsible_invalid'));
+    $check('email required', $refused(array_merge($valid, [
+        'PROPERTY_VALUES' => array_merge($validProps, ['RESPONSE_EMAIL' => '']),
+    ]), 'response_email_invalid'));
+    $check('section required', $refused([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Без раздела',
+        'ACTIVE' => 'Y',
+        'PROPERTY_VALUES' => $validProps,
+    ], 'section_required'));
+
+    $draft = new \CIBlockElement();
+    $draftProps = $validProps;
+    unset($draftProps['RESPONSE_EMAIL']);
+    $draftId = (int) $draft->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Черновик',
+        'ACTIVE' => 'N',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => $draftProps,
+    ]);
+    $check('draft without email', $draftId > 0);
+    if ($draftId > 0) {
+        $vacancies[] = $draftId;
+    }
+
+    $foreignIblock = $vacancyIblock + $departmentIblock + 1000;
+    $check(
+        'foreign save',
+        Iblocks::isOurs($foreignIblock) === false
+        && VacancyEvents::onBeforeSave(['IBLOCK_ID' => $foreignIblock, 'NAME' => 'x']) === true
+    );
+
+    $deletable = (int) $element->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Для удаления',
+        'ACTIVE' => 'N',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => $draftProps,
+    ]);
+    if ($deletable < 1) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $vacancies[] = $deletable;
+    $application = ApplicationTable::add([
+        'VACANCY_ID' => $deletable,
+        'USER_ID' => $hrId,
+        'STATUS' => ApplicationTable::STATUS_NEW,
+        'SNAP_VACANCY_NAME' => 'Для удаления',
+        'SNAP_FULL_NAME' => 'Вакансиева Анна',
+        'CONSENT_AT' => $now,
+        'CREATED_AT' => $now,
+    ]);
+    if (!$application->isSuccess()) {
+        throw new RuntimeException(implode('; ', $application->getErrorMessages()));
+    }
+    $applicationId = (int) $application->getId();
+    $applications[] = $applicationId;
+    $resetException();
+    $blockedVacancy = \CIBlockElement::Delete($deletable);
+    $check(
+        'vacancy with application',
+        $blockedVacancy === false
+        && str_contains($exceptionText(), (new VacanciesException('vacancy_has_applications'))->getMessage())
+    );
+    ApplicationTable::delete($applicationId);
+    $applications = array_values(array_filter(
+        $applications,
+        static fn (int $id): bool => $id !== $applicationId
+    ));
+    $removed = \CIBlockElement::Delete($deletable);
+    $check('vacancy without application', $removed === true);
+    if ($removed) {
+        $vacancies = array_values(array_filter($vacancies, static fn (int $id): bool => $id !== $deletable));
+    }
+
+    $resetException();
+    $blockedDepartment = \CIBlockElement::Delete($departmentId);
+    $check(
+        'department with vacancy',
+        $blockedDepartment === false
+        && str_contains($exceptionText(), (new VacanciesException('department_has_vacancies'))->getMessage())
+    );
+
+    $snapshot = Applicant::snapshot($hrId);
+    $missingUser = false;
+    try {
+        Applicant::snapshot(0);
+    } catch (VacanciesException $exception) {
+        $missingUser = $exception->error === 'user_not_found';
+    }
+    $check('snapshot', $snapshot['SNAP_FULL_NAME'] !== '' && $snapshot['SNAP_PHONE'] === $hrPhone && $missingUser);
+
+    $check('phone order', Applicant::phone([
+        'WORK_PHONE' => '1',
+        'PERSONAL_MOBILE' => '2',
+        'PERSONAL_PHONE' => '3',
+    ]) === '1' && Applicant::phone([
+        'PERSONAL_MOBILE' => '2',
+        'PERSONAL_PHONE' => '3',
+    ]) === '2' && Applicant::phone(['PERSONAL_PHONE' => '3']) === '3');
+
+    $resumeId = Files::saveResume($pdf());
+    $fileIds[] = $resumeId;
+    $stored = FileTable::getById($resumeId)->fetch();
+    $check(
+        'resume stored',
+        is_array($stored)
+        && (string) ($stored['MODULE_ID'] ?? '') === Files::MODULE_ID
+        && str_starts_with((string) ($stored['SUBDIR'] ?? ''), Files::RESUME_SUBDIR)
+    );
+    Files::delete($resumeId);
+    $fileIds = array_values(array_filter($fileIds, static fn (int $id): bool => $id !== $resumeId));
+    $check('resume deleted', FileTable::getById($resumeId)->fetch() === false);
+
+    $adminId = 0;
+    try {
+        $admin = UserTable::getList([
+            'filter' => ['=ACTIVE' => 'Y', '=GROUPS.GROUP_ID' => 1],
+            'select' => ['ID'],
+            'limit' => 1,
+        ])->fetch();
+        if (is_array($admin)) {
+            $adminId = (int) $admin['ID'];
+        }
+    } catch (\Throwable) {
+        $adminId = 0;
+    }
+    if ($adminId < 1) {
+        $skip('access admin', 'no administrator');
+    } else {
+        $check(
+            'access admin',
+            Access::canManage($adminId)
+            && Access::canDelete($adminId)
+            && Access::canEditSettings($adminId)
+            && Access::scopeUserId($adminId) === null
+        );
+        $GLOBALS['USER'] = new \CUser();
+        $authorized = $GLOBALS['USER']->Authorize($adminId);
+        $adminFilter = ['IBLOCK_ID' => $vacancyIblock];
+        VacancyEvents::restrictAdminList($adminFilter);
+        $check(
+            'access admin current',
+            $authorized
+            && Access::canManage()
+            && Access::scopeUserId() === null
+            && !array_key_exists('PROPERTY_RESPONSIBLE', $adminFilter)
+        );
+        $GLOBALS['USER']->Logout();
+    }
+
+    $check(
+        'access hr',
+        Access::canManage($hrId)
+        && Access::canDelete($hrId) === false
+        && Access::canEditSettings($hrId) === false
+        && Access::scopeUserId($hrId) === $hrId
+    );
+    $check(
+        'access outsider',
+        Access::canManage($outsiderId) === false
+        && Access::canDelete($outsiderId) === false
+        && Access::canEditSettings($outsiderId) === false
+        && Access::scopeUserId($outsiderId) === $outsiderId
+    );
+    $GLOBALS['USER'] = new \CUser();
+    $hrAuthorized = $GLOBALS['USER']->Authorize($hrId);
+    $hrFilter = ['IBLOCK_ID' => $vacancyIblock];
+    VacancyEvents::restrictAdminList($hrFilter);
+    $departmentFilter = ['IBLOCK_ID' => $departmentIblock];
+    VacancyEvents::restrictAdminList($departmentFilter);
+    $outsiderVacancy = (int) $element->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Чужая вакансия',
+        'ACTIVE' => 'Y',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => [
+            'DEPARTMENT' => $departmentId,
+            'CITY' => 'Гомель',
+            'DATE' => date('d.m.Y'),
+            'RESPONSIBLE' => $outsiderId,
+            'RESPONSE_EMAIL' => 'foreign@example.com',
+            'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+            'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+        ],
+    ]);
+    if ($outsiderVacancy < 1) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $vacancies[] = $outsiderVacancy;
+    $resetException();
+    $foreignSaved = $element->Update($outsiderVacancy, ['NAME' => 'Чужая правка']);
+    $check(
+        'hr scope',
+        $hrAuthorized
+        && (int) ($hrFilter['PROPERTY_RESPONSIBLE'] ?? 0) === $hrId
+        && !array_key_exists('PROPERTY_RESPONSIBLE', $departmentFilter)
+        && $foreignSaved === false
+        && str_contains($exceptionText(), (new VacanciesException('access_denied'))->getMessage())
+    );
+    $GLOBALS['USER']->Logout();
+} catch (\Throwable $exception) {
+    $check('mutation ' . $exception->getMessage(), false);
+} finally {
+    if (is_object($GLOBALS['USER'] ?? null) && method_exists($GLOBALS['USER'], 'Logout')) {
+        $GLOBALS['USER']->Logout();
+    }
+    foreach ($fileIds as $id) {
+        Files::delete($id);
+    }
+    foreach ($applications as $id) {
+        try {
+            ApplicationTable::delete($id);
+        } catch (\Throwable) {
+        }
+    }
+    foreach ($vacancies as $id) {
+        \CIBlockElement::Delete($id);
+    }
+    foreach ($departments as $id) {
+        \CIBlockElement::Delete($id);
+    }
+    foreach ($sections as $id) {
+        \CIBlockSection::Delete($id);
+    }
+    foreach ($users as $id) {
+        \CUser::Delete($id);
+    }
+    foreach ($paths as $path) {
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+    try {
+        $connection->rollbackTransaction();
+    } catch (\Throwable) {
+    }
+    foreach ($fileIds as $id) {
+        Files::delete($id);
+    }
+    foreach ($applications as $id) {
+        try {
+            ApplicationTable::delete($id);
+        } catch (\Throwable) {
+        }
+    }
+    foreach ($vacancies as $id) {
+        \CIBlockElement::Delete($id);
+    }
+    foreach ($departments as $id) {
+        \CIBlockElement::Delete($id);
+    }
+    foreach ($sections as $id) {
+        \CIBlockSection::Delete($id);
+    }
+    foreach ($users as $id) {
+        \CUser::Delete($id);
+    }
+}
+
+echo ($failed ? 'FAIL' : 'ok') . PHP_EOL;
+exit($failed ? 1 : 0);

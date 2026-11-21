@@ -27,5 +27,8 @@ AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Canteen\\MenuE
 
 // Old iblock event: only a compatible handler receives the element id.
 EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Awards\\CategoryEvents', 'onBeforeDelete']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementAdd', ['Belveb\\Vacancies\\VacancyEvents', 'onBeforeSave']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\Vacancies\\VacancyEvents', 'onBeforeSave']);
+EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Vacancies\\VacancyEvents', 'onBeforeDelete']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBookingCreated', ['Belveb\\Notify\\BookingNotifier', 'onCreated']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBirthdayCongratulated', ['Belveb\\Notify\\BirthdayNotifier', 'onCongratulated']);
