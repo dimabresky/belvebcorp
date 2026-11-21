@@ -10,7 +10,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <ul class="mt-[10px] flex flex-col gap-2">
             <li v-for="(doc, index) in documents" :key="index" class="flex items-center justify-between gap-3">
                 <span class="flex min-w-0 items-center gap-[25px]">
-                    <span class="inline-flex size-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#e9ecff]">
+                    <span class="inline-flex size-[50px] shrink-0 items-center justify-center">
                         <img :src="images + fileIcon(doc.ext)" width="40" height="45" alt="">
                     </span>
                     <span class="min-w-0">
