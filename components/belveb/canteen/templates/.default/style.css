@@ -1,11 +1,16 @@
 .belveb-canteen {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding: 24px 25px 18px 20px;
+    gap: 10px;
     border-color: #ebe7ff;
     border-radius: 20px;
     background: #fff;
+}
+
+@media (width >= 64rem) {
+    .belveb-canteen.card {
+        padding: 20px;
+    }
 }
 
 .belveb-canteen__title {
@@ -27,7 +32,7 @@
 
 .belveb-canteen__title-link {
     font-size: 20px;
-    line-height: 22px;
+    line-height: 28px;
 }
 
 .belveb-canteen__available-title {
@@ -299,7 +304,7 @@
 }
 
 .belveb-canteen .canteen-toggle {
-    width: 20px;
+    width: 100%;
     flex: none;
 }
 

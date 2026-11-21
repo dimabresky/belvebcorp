@@ -133,7 +133,7 @@ $topMenu = [
             <span class="badge-online absolute top-[31.5px] left-[30px]"></span>
         </a>
     </div>
-    <a class="btn btn-primary ml-0 hidden w-[155px] shrink-0 lg:ml-[30px] lg:inline-flex" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
+    <a class="btn btn-primary site-header-logout ml-0 hidden w-[155px] shrink-0 lg:ml-[30px] lg:inline-flex" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
     <button
         type="button"
         class="icon-button shrink-0 lg:hidden"
@@ -160,7 +160,7 @@ $topMenu = [
         $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'mobile'], false);
         ?>
         <div data-sidebar-slot></div>
-        <a class="btn btn-primary site-menu-logout mt-2 h-[45px] w-full shrink-0" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
+        <a class="site-menu-logout" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
     </div>
 </div>
 </div>
@@ -168,15 +168,15 @@ $topMenu = [
     <aside class="page-sidebar" aria-label="<?= GetMessage('BELVEB_HEADER_WIDGETS_LABEL') ?>">
         <div class="page-sidebar-scale">
         <?php $APPLICATION->IncludeComponent('belveb:resources.sidebar', '', [], false); ?>
-        <section class="page-sidebar-view sidebar-block card px-[21px] pt-6 pb-[45px]">
-            <h2 class="text-heading">
+        <section class="page-sidebar-view sidebar-block card sidebar-actions">
+            <h2 class="sidebar-actions__title">
                 <button type="button" class="sidebar-block-toggle" aria-expanded="false" aria-controls="sidebar-actions">
                     <span><?= GetMessage('BELVEB_HEADER_QUICK_ACTIONS') ?></span>
                     <img class="sidebar-block-chevron" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
                 </button>
             </h2>
             <div id="sidebar-actions" class="sidebar-block-panel">
-            <ul class="mt-[13px] flex flex-col gap-5">
+            <ul class="sidebar-actions__list">
                 <?php foreach ($actions as $action) { ?>
                     <li>
                         <a class="flex items-center gap-[15px]" href="<?= htmlspecialcharsbx($action['href'] ?? '#') ?>">

@@ -36,7 +36,7 @@ if ($items === []) {
     $icon = is_array($card['ICON'] ?? null) ? $card['ICON'] : ['src' => '', 'width' => 0, 'height' => 0];
     $photo = is_array($card['CHAIR_PHOTO'] ?? null) ? $card['CHAIR_PHOTO'] : ['src' => '', 'width' => 0, 'height' => 0];
     ?>
-    <article class="overflow-hidden rounded-[16px] border border-[#f1f5f9] bg-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]" id="<?= $this->GetEditAreaId($item['ID']) ?>">
+    <article class="belveb-association overflow-hidden rounded-[16px] border border-[#f1f5f9] bg-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]" id="<?= $this->GetEditAreaId($item['ID']) ?>">
         <div class="flex items-start gap-4 p-5 ">
             <div class="flex size-[55px] shrink-0 items-center justify-center rounded-[12px] bg-[#f7f8fc]">
                 <?php if ($icon['src'] !== '') { ?>
@@ -60,7 +60,7 @@ if ($items === []) {
                 <?php } ?>
                 <h2 class="mt-1.5 break-words text-[20px] font-medium leading-[22px] text-[#333740]"><?= htmlspecialcharsbx($card['NAME']) ?></h2>
                 <?php if (($card['PREVIEW_HTML'] ?? '') !== '') { ?>
-                    <div class="belveb-association-html mt-1.5 text-[15px] leading-[18px] text-[#9799b1]"><?= $card['PREVIEW_HTML'] ?></div>
+                    <div class="belveb-association-html belveb-editor mt-1.5 text-[15px] leading-[18px] text-[#9799b1]"><?= $card['PREVIEW_HTML'] ?></div>
                 <?php } elseif ($card['PREVIEW'] !== '') { ?>
                     <p class="mt-1.5 text-[15px] leading-[18px] text-[#9799b1]"><?= nl2br(htmlspecialcharsbx($card['PREVIEW'])) ?></p>
                 <?php } ?>
@@ -206,7 +206,7 @@ if ($items === []) {
         </div>
         <?php if ($detailPage) { ?>
             <?php if (($card['DETAIL_HTML'] ?? '') !== '') { ?>
-                <div class="belveb-association-html border-t border-[#f1f5f9] px-5 py-5 text-[20px] leading-[23px] text-[#333740]"><?= $card['DETAIL_HTML'] ?></div>
+                <div class="belveb-association-html belveb-editor border-t border-[#f1f5f9] px-5 py-5 text-[20px] leading-[23px] text-[#333740]"><?= $card['DETAIL_HTML'] ?></div>
             <?php } elseif ($card['DETAIL'] !== '') { ?>
                 <div class="border-t border-[#f1f5f9] px-5 py-5 whitespace-pre-line text-[20px] leading-[23px] text-[#333740]"><?= htmlspecialcharsbx($card['DETAIL']) ?></div>
             <?php } ?>

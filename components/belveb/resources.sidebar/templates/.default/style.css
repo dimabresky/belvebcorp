@@ -2,6 +2,12 @@
     margin-bottom: 10px;
 }
 
+@media (width < 64rem) {
+    .belveb-fav-resources .sidebar-block-toggle {
+        margin: 0;
+    }
+}
+
 .belveb-fav-resources__title {
     margin: 0;
     color: #0d0c54;

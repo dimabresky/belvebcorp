@@ -21,6 +21,11 @@
     font-size: 15px;
     font-weight: 400;
     cursor: pointer;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-charity__filter:hover {
+    color: #0d0c54;
 }
 
 .belveb-charity__filter.is-active {
@@ -176,6 +181,19 @@
     border-radius: 12px;
     text-align: left;
     text-decoration: none;
+    transition: background-color .3s;
+}
+
+.belveb-charity__file--appeal:hover {
+    background: #d4f7e4;
+}
+
+.belveb-charity__file--leaflet:hover {
+    background: #fff3c4;
+}
+
+.belveb-charity__file--info:hover {
+    background: #e0e7ff;
 }
 
 .belveb-charity__file--appeal {
@@ -227,6 +245,13 @@
 .belveb-charity__pager {
     width: 100%;
     margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-charity__filter,
+    .belveb-charity__file {
+        transition: none;
+    }
 }
 
 @media (min-width: 40rem) {

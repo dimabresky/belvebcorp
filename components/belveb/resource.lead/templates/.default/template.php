@@ -12,8 +12,8 @@ if ($arResult['TITLE'] === '' && $arResult['FIRST'] === '') {
 
 $moreLabel = $arResult['MORE_LABEL'] !== '' ? $arResult['MORE_LABEL'] : '';
 $lessLabel = $arResult['LESS_LABEL'] !== '' ? $arResult['LESS_LABEL'] : 'Меньше';
-$chevronClosed = 'shrink-0 transition-transform duration-200';
-$chevronOpen = 'shrink-0 rotate-180 transition-transform duration-200';
+$chevronClosed = 'belveb-resource-lead__chevron shrink-0';
+$chevronOpen = 'belveb-resource-lead__chevron belveb-resource-lead__chevron--open shrink-0';
 ?>
 <section class="rounded-[16px] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]" data-resource-lead>
     <?php if ($arResult['TITLE'] !== '') { ?>
@@ -31,7 +31,7 @@ $chevronOpen = 'shrink-0 rotate-180 transition-transform duration-200';
         <?php if ($moreLabel !== '') { ?>
             <button
                 type="button"
-                class="mt-3 inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium leading-5 text-primary"
+                class="belveb-resource-lead__toggle mt-3 inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium leading-5 text-primary"
                 data-resource-lead-toggle
                 data-label-more="<?= htmlspecialcharsbx($moreLabel) ?>"
                 data-label-less="<?= htmlspecialcharsbx($lessLabel) ?>"

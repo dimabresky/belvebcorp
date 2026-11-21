@@ -143,14 +143,16 @@
     align-items: center;
     gap: 4px;
     color: #9799b1;
-    font-size: 20px;
+    margin-bottom: 10px;
+    font-size: 16px;
     line-height: 20px;
     letter-spacing: -0.8px;
 }
 
 .belveb-news__views--light {
+    margin-bottom: 0;
     color: #e7e7f0;
-    font-size: 18px;
+    font-size: 16px;
 }
 
 .belveb-news__side-title,
@@ -227,6 +229,7 @@
 }
 
 .belveb-news__side-item .belveb-news__views {
+    margin-bottom: 0;
     font-size: 12px;
 }
 
@@ -382,11 +385,10 @@
     z-index: 1;
     margin-top: -22px;
     display: flex;
-    min-height: 250px;
     flex-direction: column;
     border: 1px solid #e7e7f0;
     border-radius: 20px;
-    padding: 24px;
+    padding: 16px;
     background: #fff;
 }
 
@@ -394,8 +396,8 @@
     display: block;
     margin: 0 0 10px;
     color: #c3c2d3;
-    font-size: 20px;
-    line-height: 20px;
+    font-size: 14px;
+    line-height: 18px;
     letter-spacing: -0.8px;
 }
 
@@ -404,9 +406,9 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    margin: 0 0 15px;
+    margin: 0 0 12px;
     color: #0d0c54;
-    font-size: 25px;
+    font-size: 20px;
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.8px;
@@ -422,22 +424,25 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 50px;
+    height: 40px;
     margin-top: auto;
+    border: 1px solid rgba(91, 120, 251, 0.6);
     border-radius: 10px;
-    background: #6177f3;
+    background: #5b78fb;
     color: #fff;
-    font-size: 20px;
+    font-size: 15px;
+    font-weight: 500;
     line-height: 20px;
     letter-spacing: -0.8px;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color .3s;
+    transition: .3s;
 }
 
 .belveb-news__card:hover .belveb-news__more,
 .belveb-news__card-link:focus-visible .belveb-news__more {
-    background: #4d63e0;
+    background: #fff;
+    color: #5b78fb;
 }
 
 .belveb-news__empty {

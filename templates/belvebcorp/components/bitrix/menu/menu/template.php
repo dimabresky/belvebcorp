@@ -7,6 +7,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var array $arResult */
 /** @var array $arParams */
 
+$menuSelected = static function (array $item): bool {
+    $flag = $item['SELECTED'] ?? false;
+
+    return $flag === true || $flag === 'Y' || $flag === 1 || $flag === '1';
+};
+
 $items = [];
 foreach (is_array($arResult) ? $arResult : [] as $item) {
     if (!is_array($item)) {
@@ -20,7 +26,7 @@ foreach (is_array($arResult) ? $arResult : [] as $item) {
     $entry = [
         'text' => $text,
         'link' => $link,
-        'selected' => ($item['SELECTED'] ?? '') === 'Y',
+        'selected' => $menuSelected($item),
     ];
     $level = (int) ($item['DEPTH_LEVEL'] ?? 1);
     if ($level > 2) {
@@ -49,13 +55,26 @@ $navClass = $mobile
 <nav class="<?= $navClass ?>" aria-label="<?= $label ?>">
     <?php foreach ($items as $item) {
         $children = $item['children'];
-        $itemClass = 'site-nav-item' . ($item['selected'] ? ' is-selected' : '');
+        $selected = $item['selected'];
+        foreach ($children as $child) {
+            if (!empty($child['selected'])) {
+                $selected = true;
+                break;
+            }
+        }
+        $itemClass = 'site-nav-item' . ($selected ? ' is-selected' : '');
         ?>
         <div class="<?= $itemClass ?>">
             <a class="site-nav-link text-nav items-center gap-[5px] whitespace-nowrap<?= $mobile ? ' site-menu-link' : '' ?><?= $children !== [] ? ' inline-flex' : '' ?>" href="<?= htmlspecialcharsbx($item['link']) ?>"<?= $children !== [] ? ' aria-expanded="false"' : '' ?>>
                 <span><?= htmlspecialcharsbx($item['text']) ?></span>
                 <?php if ($children !== []) { ?>
-                    <img src="<?= belvebTemplateImage($mobile ? 'icon-chevron-menu.svg' : 'icon-chevron.svg') ?>" width="20" height="20" alt="">
+                    <?php if ($mobile) { ?>
+                        <img src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
+                    <?php } else { ?>
+                        <svg class="site-nav-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M14.7619 7.5L10 12.5L5.2381 7.5" stroke="currentColor" stroke-width="1.42857" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    <?php } ?>
                 <?php } ?>
             </a>
             <?php if ($children !== []) { ?>

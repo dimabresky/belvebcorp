@@ -325,7 +325,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     <p class="mt-2 text-[18px] font-medium leading-[22px] text-[#1f2836]">{{ tile.value }}</p>
                 </div>
             </div>
-            <div v-if="saved.instruction.html" class="job-instruction mt-9" v-html="saved.instruction.html"></div>
+            <div v-if="saved.instruction.html" class="job-instruction belveb-editor mt-9" v-html="saved.instruction.html"></div>
             <div class="mt-9 flex flex-wrap justify-end gap-3 border-t border-border pt-6">
                 <button id="profile-instruction-close" type="button" class="btn btn-ghost" @click="modal = ''">{{ msg('BELVEB_PROFILE_INSTRUCTION_CLOSE') }}</button>
                 <a v-if="saved.instruction.file" class="btn btn-primary gap-2" :href="saved.instruction.file" target="_blank" rel="noopener noreferrer">

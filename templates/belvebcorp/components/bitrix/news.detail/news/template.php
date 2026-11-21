@@ -38,5 +38,5 @@ $date = (string) ($arResult['DISPLAY_ACTIVE_FROM'] ?? '');
     <?php if (($arResult['NEWS_PICTURE'] ?? '') !== '') { ?>
         <img class="belveb-news-detail__photo" src="<?= htmlspecialcharsbx($arResult['NEWS_PICTURE']) ?>" alt="">
     <?php } ?>
-    <div class="belveb-news-detail__text"><?= $arResult['NEWS_HTML'] ?></div>
+    <div class="belveb-news-detail__text belveb-editor"><?= $arResult['NEWS_HTML'] ?></div>
 </article>
