@@ -274,10 +274,10 @@ final class VacancyCatalog
             'managerial' => self::managerial($props['IS_MANAGERIAL'] ?? []),
             'responsibleId' => self::intValue($props['RESPONSIBLE']['VALUE'] ?? 0),
             'responseEmail' => self::plain($props['RESPONSE_EMAIL']['VALUE'] ?? ''),
-            'tasks' => self::html($props['TASKS']['VALUE'] ?? ''),
-            'requirements' => self::html($props['REQUIREMENTS']['VALUE'] ?? ''),
-            'competencies' => self::html($props['COMPETENCIES']['VALUE'] ?? ''),
-            'offer' => self::html($props['OFFER']['VALUE'] ?? ''),
+            'tasks' => self::html($props['TASKS']['~VALUE'] ?? $props['TASKS']['VALUE'] ?? ''),
+            'requirements' => self::html($props['REQUIREMENTS']['~VALUE'] ?? $props['REQUIREMENTS']['VALUE'] ?? ''),
+            'competencies' => self::html($props['COMPETENCIES']['~VALUE'] ?? $props['COMPETENCIES']['VALUE'] ?? ''),
+            'offer' => self::html($props['OFFER']['~VALUE'] ?? $props['OFFER']['VALUE'] ?? ''),
             'documents' => self::documents($props['DOCUMENTS'] ?? []),
             'contact' => null,
         ];
@@ -374,10 +374,22 @@ final class VacancyCatalog
     private static function html(mixed $value): string
     {
         if (is_array($value)) {
-            return (string) ($value['TEXT'] ?? '');
+            $value = $value['TEXT'] ?? $value['VALUE'] ?? '';
+            if (is_array($value)) {
+                $value = $value['TEXT'] ?? '';
+            }
+        }
+        $text = trim((string) $value);
+        // GetProperties VALUE is htmlspecialchars'd; v-html needs real tags.
+        $text = htmlspecialchars_decode($text, ENT_QUOTES | ENT_HTML5);
+        if ($text !== '' && ($text[0] === '{')) {
+            $decoded = json_decode($text, true);
+            if (is_array($decoded) && isset($decoded['TEXT'])) {
+                $text = htmlspecialchars_decode((string) $decoded['TEXT'], ENT_QUOTES | ENT_HTML5);
+            }
         }
 
-        return (string) $value;
+        return $text;
     }
 
     private static function plain(mixed $value): string
