@@ -31,7 +31,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <div class="flex shrink-0 flex-col items-end gap-3">
                 <button
                     type="button"
-                    class="inline-flex size-[30px] items-center justify-center rounded-full border"
+                    class="inline-flex size-[30px] cursor-pointer items-center justify-center rounded-full border"
                     :class="open ? 'border-primary' : 'border-muted'"
                     :aria-expanded="open ? 'true' : 'false'"
                     :aria-controls="'vacancy-panel-' + item.id"
