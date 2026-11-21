@@ -31,10 +31,16 @@ define('DisableEventsCheck', true);
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
 use Belveb\Vacancies\Access;
+use Belveb\Vacancies\AdminQuery;
 use Belveb\Vacancies\Applicant;
+use Belveb\Vacancies\ApplicationInput;
+use Belveb\Vacancies\ApplicationMailer;
+use Belveb\Vacancies\ApplicationService;
 use Belveb\Vacancies\ApplicationTable;
 use Belveb\Vacancies\Files;
 use Belveb\Vacancies\Iblocks;
+use Belveb\Vacancies\Settings;
+use Belveb\Vacancies\VacanciesAdminEvents;
 use Belveb\Vacancies\VacanciesException;
 use Belveb\Vacancies\VacancyCatalog;
 use Belveb\Vacancies\VacancyAdminEvents;
@@ -42,7 +48,9 @@ use Belveb\Vacancies\VacancyEvents;
 use Belveb\VacanciesIblockInstaller;
 use Belveb\VacanciesInstaller;
 use Bitrix\Main\Application;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\FileTable;
+use Bitrix\Main\GroupTable;
 use Bitrix\Main\Type\DateTime;
 use Bitrix\Main\UserTable;
 
@@ -680,6 +688,332 @@ try {
         );
         $GLOBALS['USER']->Logout();
     }
+
+    $employerRow = GroupTable::getList([
+        'filter' => ['=STRING_ID' => 'employer'],
+        'select' => ['ID'],
+        'limit' => 1,
+    ])->fetch();
+    $employerGroup = is_array($employerRow) ? (int) $employerRow['ID'] : 0;
+    $staffId = $employerGroup > 0 ? $makeUser('Соискатель', 'Мария', ['GROUP_ID' => [$employerGroup]]) : 0;
+    $otherHrId = $makeUser('Вторая', 'Елена', ['GROUP_ID' => [$groupId]]);
+    $openId = (int) $element->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Открытая вакансия',
+        'ACTIVE' => 'Y',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => [
+            'DEPARTMENT' => $departmentId,
+            'CITY' => 'Минск',
+            'DATE' => date('d.m.Y'),
+            'RESPONSIBLE' => $hrId,
+            'RESPONSE_EMAIL' => 'responses@example.com',
+            'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+            'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+        ],
+    ]);
+    if ($openId < 1) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $vacancies[] = $openId;
+    $foreignVacancyId = (int) $element->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Вакансия другого HR',
+        'ACTIVE' => 'Y',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => [
+            'DEPARTMENT' => $departmentId,
+            'CITY' => 'Минск',
+            'DATE' => date('d.m.Y'),
+            'RESPONSIBLE' => $otherHrId,
+            'RESPONSE_EMAIL' => 'other-hr@example.com',
+            'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+            'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+        ],
+    ]);
+    if ($foreignVacancyId < 1) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $vacancies[] = $foreignVacancyId;
+
+    $refusedSubmit = static function (ApplicationInput $input, string $code): bool {
+        try {
+            $id = ApplicationService::submit($input);
+            if ($id > 0) {
+                return false;
+            }
+        } catch (VacanciesException $exception) {
+            return $exception->error === $code;
+        }
+
+        return false;
+    };
+    $resume = $pdf();
+    $appliedId = 0;
+    if ($staffId > 0) {
+        $appliedId = ApplicationService::submit(new ApplicationInput($openId, $staffId, "Строка\r\nдва", $resume, true));
+        $applications[] = $appliedId;
+    }
+    $applied = $appliedId > 0 ? ApplicationTable::getById($appliedId)->fetch() : false;
+    $resumeFileId = is_array($applied) ? (int) ($applied['RESUME_FILE_ID'] ?? 0) : 0;
+    if ($resumeFileId > 0) {
+        $fileIds[] = $resumeFileId;
+    }
+    $resumeRow = $resumeFileId > 0 ? FileTable::getById($resumeFileId)->fetch() : false;
+    $check(
+        'submit',
+        $staffId > 0
+        && is_array($applied)
+        && (string) ($applied['STATUS'] ?? '') === ApplicationTable::STATUS_NEW
+        && (string) ($applied['SNAP_FULL_NAME'] ?? '') !== ''
+        && ($applied['CONSENT_AT'] ?? null) instanceof DateTime
+        && (int) ($applied['RESPONSIBLE_ID'] ?? 0) === $hrId
+        && is_array($resumeRow)
+        && str_starts_with((string) ($resumeRow['SUBDIR'] ?? ''), Files::RESUME_SUBDIR)
+    );
+    $check('submit again', $staffId > 0 && $refusedSubmit(new ApplicationInput($openId, $staffId, '', null, true), 'already_applied'));
+    $check('submit closed', $staffId > 0 && $refusedSubmit(new ApplicationInput($vacancyId, $staffId, '', null, true), 'vacancy_closed'));
+    $check('submit consent', $staffId > 0 && $refusedSubmit(new ApplicationInput($foreignVacancyId, $staffId, '', null, false), 'consent_required'));
+    $check('submit comment', $staffId > 0 && $refusedSubmit(new ApplicationInput($foreignVacancyId, $staffId, str_repeat('я', 2001), null, true), 'comment_too_long'));
+    $check('submit file', $staffId > 0 && $refusedSubmit(
+        new ApplicationInput($foreignVacancyId, $staffId, '', $tempFile('resume.xlsx', 'not-a-zip'), true),
+        'file_type'
+    ));
+    $check('submit guest', $refusedSubmit(new ApplicationInput($openId, 0, '', null, true), 'not_employee'));
+
+    $beforeFiles = 0;
+    $fileCount = FileTable::getList([
+        'filter' => ['%SUBDIR' => Files::RESUME_SUBDIR],
+        'select' => ['ID'],
+    ]);
+    while ($fileCount->fetch()) {
+        $beforeFiles++;
+    }
+    $raceOk = false;
+    if ($staffId > 0) {
+        $write = \Closure::bind(
+            static function (array $fields, ?array $file): int {
+                return ApplicationService::writeRow($fields, $file);
+            },
+            null,
+            ApplicationService::class
+        );
+        try {
+            $write([
+                'VACANCY_ID' => $openId,
+                'USER_ID' => $staffId,
+                'STATUS' => ApplicationTable::STATUS_NEW,
+                'SNAP_VACANCY_NAME' => 'Открытая вакансия',
+                'SNAP_FULL_NAME' => 'Соискатель Мария',
+                'CONSENT_AT' => new DateTime(),
+                'CREATED_AT' => new DateTime(),
+            ], $pdf());
+        } catch (VacanciesException $exception) {
+            $raceOk = $exception->error === 'already_applied';
+        }
+    }
+    $afterFiles = 0;
+    $fileCount = FileTable::getList([
+        'filter' => ['%SUBDIR' => Files::RESUME_SUBDIR],
+        'select' => ['ID'],
+    ]);
+    while ($fileCount->fetch()) {
+        $afterFiles++;
+    }
+    $check('submit race', $raceOk && $beforeFiles === $afterFiles);
+
+    $mailRow = null;
+    $mailFiles = [];
+    $events = $connection->query(
+        "SELECT ID, C_FIELDS FROM b_event WHERE EVENT_NAME = '"
+        . $helper->forSql(VacanciesInstaller::MAIL_EVENT) . "' ORDER BY ID DESC"
+    );
+    while ($event = $events->fetch()) {
+        $packed = @unserialize((string) ($event['C_FIELDS'] ?? ''), ['allowed_classes' => false]);
+        if (is_array($packed) && (string) ($packed['VACANCY_ID'] ?? '') === (string) $openId) {
+            $mailRow = $packed;
+            $attachments = $connection->query(
+                'SELECT FILE_ID FROM b_event_attachment WHERE EVENT_ID = ' . (int) $event['ID']
+            );
+            while ($attachment = $attachments->fetch()) {
+                $mailFiles[] = (int) ($attachment['FILE_ID'] ?? 0);
+            }
+            break;
+        }
+    }
+    $check(
+        'mail queued',
+        is_array($applied)
+        && (string) ($applied['MAIL_STATUS'] ?? '') === ApplicationTable::MAIL_QUEUED
+        && is_array($mailRow)
+        && !array_key_exists('BCC', $mailRow)
+        && in_array($resumeFileId, $mailFiles, true)
+    );
+    \CIBlockElement::SetPropertyValuesEx($openId, $vacancyIblock, ['RESPONSE_EMAIL' => false]);
+    $skipped = ApplicationMailer::send($appliedId);
+    $skippedRow = ApplicationTable::getById($appliedId)->fetch();
+    $check(
+        'mail skipped',
+        $skipped === ApplicationTable::MAIL_SKIPPED
+        && is_array($skippedRow)
+        && (string) ($skippedRow['MAIL_STATUS'] ?? '') === ApplicationTable::MAIL_SKIPPED
+    );
+
+    $foreignAppliedId = $staffId > 0
+        ? ApplicationService::submit(new ApplicationInput($foreignVacancyId, $staffId, '', null, true))
+        : 0;
+    if ($foreignAppliedId > 0) {
+        $applications[] = $foreignAppliedId;
+    }
+    $statusOk = false;
+    $statusDenied = false;
+    $foreignHidden = false;
+    if ($appliedId > 0 && $adminId > 0) {
+        ApplicationService::setStatus($appliedId, ApplicationTable::STATUS_INVITED, $adminId);
+        $invited = ApplicationTable::getById($appliedId)->fetch();
+        $back = false;
+        try {
+            ApplicationService::setStatus($appliedId, ApplicationTable::STATUS_NEW, $adminId);
+        } catch (VacanciesException $exception) {
+            $back = $exception->error === 'bad_transition';
+        }
+        $statusOk = is_array($invited)
+            && (string) ($invited['STATUS'] ?? '') === ApplicationTable::STATUS_INVITED
+            && $back;
+        try {
+            ApplicationService::setStatus($appliedId, ApplicationTable::STATUS_VIEWED, $outsiderId);
+        } catch (VacanciesException $exception) {
+            $statusDenied = $exception->error === 'access_denied';
+        }
+        try {
+            ApplicationService::setStatus($foreignAppliedId, ApplicationTable::STATUS_VIEWED, $hrId);
+        } catch (VacanciesException $exception) {
+            $foreignHidden = $exception->error === 'not_found';
+        }
+    }
+    $check('status transitions', $statusOk && $statusDenied && $foreignHidden);
+
+    $viewSource = $foreignAppliedId > 0 ? ApplicationTable::getById($foreignAppliedId)->fetch() : false;
+    if (is_array($viewSource) && $adminId > 0) {
+        ApplicationService::markViewed($foreignAppliedId, $adminId);
+        ApplicationService::setStatus($foreignAppliedId, ApplicationTable::STATUS_INVITED, $adminId);
+        ApplicationService::markViewed($foreignAppliedId, $adminId);
+        $viewed = ApplicationTable::getById($foreignAppliedId)->fetch();
+        $check(
+            'mark viewed',
+            is_array($viewed)
+            && (string) ($viewed['STATUS'] ?? '') === ApplicationTable::STATUS_INVITED
+            && ($viewed['VIEWED_AT'] ?? null) instanceof DateTime
+        );
+    } else {
+        $check('mark viewed', false);
+    }
+
+    $deleteDenied = false;
+    try {
+        ApplicationService::delete($appliedId, $hrId);
+    } catch (VacanciesException $exception) {
+        $deleteDenied = $exception->error === 'access_denied';
+    }
+    $deleted = false;
+    if ($adminId > 0 && $appliedId > 0) {
+        ApplicationService::delete($appliedId, $adminId);
+        $deleted = ApplicationTable::getById($appliedId)->fetch() === false
+            && FileTable::getById($resumeFileId)->fetch() === false;
+        $applications = array_values(array_filter($applications, static fn (int $item): bool => $item !== $appliedId));
+        $fileIds = array_values(array_filter($fileIds, static fn (int $item): bool => $item !== $resumeFileId));
+    }
+    $check('delete', $deleteDenied && $deleted);
+
+    $GLOBALS['USER'] = new \CUser();
+    $hrSeesOwn = false;
+    $adminSeesAll = false;
+    if ($foreignAppliedId > 0 && $GLOBALS['USER']->Authorize($hrId)) {
+        $own = AdminQuery::page([], ['CREATED_AT' => 'DESC'], 0, 50);
+        $seenForeign = false;
+        foreach ($own['rows'] as $ownRow) {
+            if ((int) ($ownRow['ID'] ?? 0) === $foreignAppliedId) {
+                $seenForeign = true;
+            }
+        }
+        $named = AdminQuery::page(['q' => 'Соискатель', 'status' => ApplicationTable::STATUS_INVITED, 'vacancyId' => $foreignVacancyId, 'dateFrom' => date('Y-m-d'), 'dateTo' => date('Y-m-d')], ['SNAP_FULL_NAME' => 'ASC', 'NO_SUCH' => 'ASC'], 0, 20);
+        $hrSeesOwn = $seenForeign === false && (int) $named['total'] === 0;
+        $GLOBALS['USER']->Logout();
+    }
+    if ($adminId > 0 && $foreignAppliedId > 0) {
+        $GLOBALS['USER'] = new \CUser();
+        if ($GLOBALS['USER']->Authorize($adminId)) {
+            $all = AdminQuery::page(['vacancyId' => $foreignVacancyId], [], 0, 20);
+            $adminSeesAll = (int) $all['total'] >= 1;
+            $GLOBALS['USER']->Logout();
+        }
+    }
+    $check('admin query', $hrSeesOwn && $adminSeesAll);
+
+    $subtitleOk = false;
+    $subtitleDenied = false;
+    if ($adminId > 0) {
+        Settings::setSubtitle('  <b>Команда</b>  ', $adminId);
+        $subtitleOk = Settings::subtitle() === 'Команда';
+        $tooLong = false;
+        try {
+            Settings::setSubtitle(str_repeat('я', 301), $adminId);
+        } catch (VacanciesException $exception) {
+            $tooLong = $exception->error === 'subtitle_too_long';
+        }
+        $subtitleOk = $subtitleOk && $tooLong && Settings::subtitle() === 'Команда';
+        try {
+            Settings::setSubtitle('чужой', $hrId);
+        } catch (VacanciesException $exception) {
+            $subtitleDenied = $exception->error === 'access_denied';
+        }
+        Option::delete(Settings::MODULE_ID, ['name' => 'subtitle']);
+    }
+    $check('settings', $subtitleOk && $subtitleDenied);
+
+    $menuOf = static function (int $userId): array {
+        $GLOBALS['USER'] = new \CUser();
+        if ($userId < 1 || !$GLOBALS['USER']->Authorize($userId)) {
+            return [];
+        }
+        $global = [];
+        $module = [];
+        VacanciesAdminEvents::onBuildGlobalMenu($global, $module);
+        $GLOBALS['USER']->Logout();
+
+        return $module;
+    };
+    $menuHasSettings = static function (array $module): bool {
+        foreach ($module as $item) {
+            if (($item['items_id'] ?? '') !== 'menu_belveb_vacancies') {
+                continue;
+            }
+            foreach ($item['items'] as $child) {
+                if (str_contains((string) ($child['url'] ?? ''), 'belveb_vacancies_settings.php')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    };
+    $menuHasSection = static function (array $module): bool {
+        foreach ($module as $item) {
+            if (($item['items_id'] ?? '') === 'menu_belveb_vacancies') {
+                return true;
+            }
+        }
+
+        return false;
+    };
+    $check(
+        'menu',
+        $menuHasSection($menuOf($hrId))
+        && $menuHasSettings($menuOf($hrId)) === false
+        && $adminId > 0
+        && $menuHasSettings($menuOf($adminId))
+        && $menuHasSection($menuOf($outsiderId)) === false
+    );
 
     $check(
         'access hr',

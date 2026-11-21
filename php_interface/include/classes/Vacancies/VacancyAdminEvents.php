@@ -2,60 +2,12 @@
 
 namespace Belveb\Vacancies;
 
-use Bitrix\Main\Loader;
-use Bitrix\Main\Localization\Loc;
-
-Loc::loadMessages(__FILE__);
-
 final class VacancyAdminEvents
 {
     public const LIST_PAGE = 'belveb_vacancies_list.php';
 
     /** @var list<string> */
     private const LIST_SCRIPTS = ['iblock_list_admin.php', 'iblock_element_admin.php'];
-
-    /**
-     * @param array<int, array<string, mixed>> $globalMenu
-     * @param array<int, array<string, mixed>> $moduleMenu
-     */
-    public static function onBuildGlobalMenu(array &$globalMenu, array &$moduleMenu): void
-    {
-        if (!Access::canManage()) {
-            return;
-        }
-        $list = self::LIST_PAGE . '?lang=' . LANGUAGE_ID;
-        $items = [
-            [
-                'text' => Loc::getMessage('BELVEB_VACANCIES_MENU_LIST'),
-                'url' => $list,
-            ],
-        ];
-        $vacanciesId = Iblocks::vacanciesId();
-        if ($vacanciesId !== null && Loader::includeModule('iblock')) {
-            $items[] = [
-                'text' => Loc::getMessage('BELVEB_VACANCIES_MENU_ADD'),
-                'url' => \CIBlock::GetAdminElementEditLink($vacanciesId, null),
-            ];
-        }
-        $departmentsId = Iblocks::departmentsId();
-        if ($departmentsId !== null && Loader::includeModule('iblock')) {
-            $items[] = [
-                'text' => Loc::getMessage('BELVEB_VACANCIES_MENU_DEPARTMENTS'),
-                'url' => \CIBlock::GetAdminElementListLink($departmentsId, ['find_section_section' => 0]),
-            ];
-        }
-        $moduleMenu[] = [
-            'parent_menu' => 'global_menu_services',
-            'section' => 'belveb_vacancies',
-            'sort' => 70,
-            'text' => Loc::getMessage('BELVEB_VACANCIES_MENU'),
-            'title' => Loc::getMessage('BELVEB_VACANCIES_MENU'),
-            'url' => $list,
-            'icon' => 'iblock_menu_icon_iblocks',
-            'items_id' => 'menu_belveb_vacancies',
-            'items' => $items,
-        ];
-    }
 
     public static function onProlog(): void
     {
