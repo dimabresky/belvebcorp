@@ -3,10 +3,12 @@
 use Bitrix\Main\EventManager;
 
 AddEventHandler('main', 'OnProlog', ['Belveb\\AjaxAccessEvents', 'onProlog']);
+AddEventHandler('main', 'OnProlog', ['Belveb\\Vacancies\\VacancyAdminEvents', 'onProlog']);
 AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\UserEvents', 'onAfterUserAdd']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Notify\\NotifyAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Notify\\NotifyAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Awards\\AwardsAdminEvents', 'onBuildGlobalMenu']);
+AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Vacancies\\VacancyAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Awards\\AwardsAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\GalleryPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\CounterPropertyType', 'getUserTypeDescription']);
@@ -27,5 +29,8 @@ AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Canteen\\MenuE
 
 // Old iblock event: only a compatible handler receives the element id.
 EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Awards\\CategoryEvents', 'onBeforeDelete']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementAdd', ['Belveb\\Vacancies\\VacancyEvents', 'onBeforeSave']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\Vacancies\\VacancyEvents', 'onBeforeSave']);
+EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Vacancies\\VacancyEvents', 'onBeforeDelete']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBookingCreated', ['Belveb\\Notify\\BookingNotifier', 'onCreated']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBirthdayCongratulated', ['Belveb\\Notify\\BirthdayNotifier', 'onCongratulated']);

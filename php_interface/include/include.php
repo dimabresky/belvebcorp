@@ -176,6 +176,18 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\Avatar' => '/local/php_interface/include/classes/User/Avatar.php',
     'Belveb\User\AvatarColorInstaller' => '/local/php_interface/include/classes/User/AvatarColorInstaller.php',
     'Belveb\UserEvents' => '/local/php_interface/include/classes/UserEvents.php',
+    'Belveb\Vacancies\Access' => '/local/php_interface/include/classes/Vacancies/Access.php',
+    'Belveb\Vacancies\Applicant' => '/local/php_interface/include/classes/Vacancies/Applicant.php',
+    'Belveb\Vacancies\ApplicationTable' => '/local/php_interface/include/classes/Vacancies/ApplicationTable.php',
+    'Belveb\Vacancies\Departments' => '/local/php_interface/include/classes/Vacancies/Departments.php',
+    'Belveb\Vacancies\Files' => '/local/php_interface/include/classes/Vacancies/Files.php',
+    'Belveb\Vacancies\Iblocks' => '/local/php_interface/include/classes/Vacancies/Iblocks.php',
+    'Belveb\Vacancies\VacanciesException' => '/local/php_interface/include/classes/Vacancies/VacanciesException.php',
+    'Belveb\Vacancies\VacancyAdminEvents' => '/local/php_interface/include/classes/Vacancies/VacancyAdminEvents.php',
+    'Belveb\Vacancies\VacancyCatalog' => '/local/php_interface/include/classes/Vacancies/VacancyCatalog.php',
+    'Belveb\Vacancies\VacancyEvents' => '/local/php_interface/include/classes/Vacancies/VacancyEvents.php',
+    'Belveb\VacanciesIblockInstaller' => '/local/php_interface/include/classes/VacanciesIblockInstaller.php',
+    'Belveb\VacanciesInstaller' => '/local/php_interface/include/classes/VacanciesInstaller.php',
 ]);
 
 $events = __DIR__ . '/events.php';
