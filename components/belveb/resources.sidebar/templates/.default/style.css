@@ -138,16 +138,18 @@
 }
 
 .belveb-fav-resources__all {
-    border: 1px solid #5b78fb;
-    background: #5b78fb;
+    border: 1px solid #6177f3;
+    background: #6177f3;
     color: #fff;
+    font-size: 18px;
+    line-height: 17px;
 }
 
 .belveb-fav-resources__all:hover,
 .belveb-fav-resources__all:focus-visible {
-    border-color: #0d0c54;
-    background: #0d0c54;
-    color: #fff;
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
 }
 
 .belveb-fav-resources__modal {
