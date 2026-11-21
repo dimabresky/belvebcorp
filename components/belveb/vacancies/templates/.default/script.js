@@ -231,6 +231,22 @@
                 documents: {type: Array, default: function () { return []; }},
                 images: {type: String, default: ''},
             },
+            methods: {
+                fileIcon: function (ext) {
+                    var key = String(ext || '').toLowerCase();
+                    if (key === 'docx') {
+                        key = 'doc';
+                    } else if (key === 'xlsx') {
+                        key = 'xls';
+                    } else if (key === 'ppt') {
+                        key = 'pptx';
+                    }
+                    if (key === 'doc' || key === 'pdf' || key === 'xls' || key === 'pptx') {
+                        return 'file-' + key + '.png';
+                    }
+                    return 'icon-file.svg';
+                },
+            },
             template: '#vacancies-documents',
         });
         app.component('vacancies-contact', {
