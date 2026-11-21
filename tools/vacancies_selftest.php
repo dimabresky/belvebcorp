@@ -345,16 +345,11 @@ try {
     $outsiderId = $makeUser('Чужой', 'Пётр');
     $inactiveId = $makeUser('Архивный', 'Иван', ['ACTIVE' => 'N']);
 
-    $departmentElement = new \CIBlockElement();
-    $departmentId = (int) $departmentElement->Add([
-        'IBLOCK_ID' => $departmentIblock,
-        'NAME' => 'Отдел самопроверки',
-        'ACTIVE' => 'Y',
-    ]);
-    if ($departmentId < 1) {
-        throw new RuntimeException((string) $departmentElement->LAST_ERROR);
+    $availableDepartments = Belveb\Vacancies\Departments::all();
+    if ($availableDepartments === []) {
+        throw new RuntimeException('No active departments in BELVEB_DEPARTMENTS_IBLOCK_ID');
     }
-    $departments[] = $departmentId;
+    $departmentId = $availableDepartments[0]['id'];
 
     $enumProperty = \CIBlockProperty::GetList([], [
         'IBLOCK_ID' => $vacancyIblock,
@@ -1364,9 +1359,6 @@ try {
         }
     }
     foreach ($vacancies as $id) {
-        \CIBlockElement::Delete($id);
-    }
-    foreach ($departments as $id) {
         \CIBlockElement::Delete($id);
     }
     foreach ($sections as $id) {

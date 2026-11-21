@@ -191,14 +191,12 @@ $ensure = static function (int $iblockId, string $xml, string $name, array $fiel
     return $id;
 };
 
-$departments = [];
-foreach ([
-    'demo-dept-it' => 'Управление информационных технологий',
-    'demo-dept-retail' => 'Управление розничного бизнеса',
-    'demo-dept-hr' => 'Отдел кадров',
-] as $xml => $name) {
-    $departments[] = $ensure($departmentIblock, $xml, $name, ['ACTIVE' => 'Y']);
+$departments = Belveb\Vacancies\Departments::all();
+if ($departments === []) {
+    fwrite(STDERR, "No active departments in BELVEB_DEPARTMENTS_IBLOCK_ID\n");
+    exit(1);
 }
+$departments = array_column($departments, 'id');
 
 $samples = [
     $documentRoot . '/local/tools/vacancy-samples/brief.pdf',
