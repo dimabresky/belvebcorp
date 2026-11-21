@@ -136,7 +136,7 @@
                 navigate: function (target, opts) {
                     opts = opts || {};
                     if (opts.push) {
-                        history.pushState({ awardsMy: target }, '', urlFor(pageUrl, target.year));
+                        history.pushState({ awardsMy: JSON.parse(JSON.stringify(target)) }, '', urlFor(pageUrl, target.year));
                         this.year = target.year;
                     }
                     this.load(target);
@@ -181,7 +181,7 @@
                         self.status = data.status || 'ready';
                         if (Number(data.year) !== target.year) {
                             history.replaceState(
-                                { awardsMy: { year: self.year } },
+                                { awardsMy: { year: Number(self.year) } },
                                 '',
                                 urlFor(pageUrl, self.year)
                             );
@@ -227,7 +227,7 @@
                 },
             },
             mounted: function () {
-                history.replaceState({ awardsMy: { year: this.year } }, '', location.href);
+                history.replaceState({ awardsMy: { year: Number(this.year) } }, '', location.href);
                 window.addEventListener('popstate', this.onPopState);
                 document.addEventListener('click', this.onDocumentClick);
             },

@@ -415,7 +415,7 @@
                     opts = opts || {};
                     this.openId = 0;
                     if (opts.push) {
-                        history.pushState({vacancies: target}, '', urlFor(pageUrl, target, 0));
+                        history.pushState({vacancies: JSON.parse(JSON.stringify(target))}, '', urlFor(pageUrl, target, 0));
                     }
                     this.filter = filterFrom(target);
                     this.load(this.filter, opts);
@@ -482,7 +482,7 @@
                         var keepHash = (opts && opts.locate) ? opts.locate : self.openId;
                         if (queryOf(filterFrom(target)) !== queryOf(self.filter)) {
                             history.replaceState(
-                                {vacancies: self.filter},
+                                {vacancies: JSON.parse(JSON.stringify(self.filter))},
                                 '',
                                 urlFor(pageUrl, self.filter, keepHash)
                             );
@@ -519,7 +519,7 @@
                 toggleCard: function (id) {
                     this.openId = this.openId === id ? 0 : id;
                     history.replaceState(
-                        {vacancies: this.filter},
+                        {vacancies: JSON.parse(JSON.stringify(this.filter))},
                         '',
                         urlFor(pageUrl, this.filter, this.openId)
                     );
@@ -731,7 +731,7 @@
                 },
             },
             mounted: function () {
-                history.replaceState({vacancies: this.filter}, '', location.href);
+                history.replaceState({vacancies: JSON.parse(JSON.stringify(this.filter))}, '', location.href);
                 window.addEventListener('popstate', this.onPopState);
                 this.openFromHash();
             },
