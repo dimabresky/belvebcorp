@@ -16,7 +16,7 @@ final class VacancyReader
 
     private const CACHE_TTL = 3600;
 
-    private const CACHE_DIR = '/belveb/vacancies/reader';
+    private const CACHE_DIR = '/belveb/vacancies/reader/2';
 
     /**
      * @return array{
