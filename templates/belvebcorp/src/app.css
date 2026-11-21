@@ -1946,43 +1946,45 @@ body:not(:has(.site-frame)) {
   line-height: 1.4;
 }
 
-*:not(html):not(body) {
-  scrollbar-width: thin;
-  scrollbar-color: #c3c2d3 transparent;
-  transition: scrollbar-color .3s;
-}
+/*
+ * Default scrollbar sits in the base layer so a component or utility transition
+ * can replace it. An unlayered transition shorthand would cancel every other animation.
+ */
+@layer base {
+  *:not(html):not(body) {
+    scrollbar-width: thin;
+    scrollbar-color: #c3c2d3 transparent;
+    transition: scrollbar-color .3s;
+  }
 
-*:not(html):not(body):hover {
-  scrollbar-color: #5b77fb transparent;
-}
+  *:not(html):not(body):hover {
+    scrollbar-color: #5b77fb transparent;
+  }
 
-*:not(html):not(body)::-webkit-scrollbar {
-  width: 6px;
-}
+  *:not(html):not(body)::-webkit-scrollbar {
+    width: 6px;
+  }
 
-*:not(html):not(body)::-webkit-scrollbar-track {
-  background: transparent;
-}
+  *:not(html):not(body)::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-*:not(html):not(body)::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background-color: #c3c2d3;
-  transition: background-color .3s;
-}
+  *:not(html):not(body)::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: #c3c2d3;
+    transition: background-color .3s;
+  }
 
-*:not(html):not(body):hover::-webkit-scrollbar-thumb {
-  background-color: #5b77fb;
-}
-
-.site-menu-logout {
-  transition: background-color .3s, color .3s, border-color .3s, scrollbar-color .3s;
+  *:not(html):not(body):hover::-webkit-scrollbar-thumb {
+    background-color: #5b77fb;
+  }
 }
 
 .site-header-logout {
   border-color: #5b78fb;
   background-color: #5b78fb;
   color: #fff;
-  transition: color .3s, background-color .3s, border-color .3s, scrollbar-color .3s;
+  transition: color .3s, background-color .3s, border-color .3s;
 }
 
 .site-header-logout:hover,
