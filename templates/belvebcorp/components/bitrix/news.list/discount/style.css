@@ -1,0 +1,273 @@
+.belveb-discount {
+    margin-top: 45px;
+}
+
+.belveb-discount__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.belveb-discount__filter {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 55px;
+    border: 1px solid #e7e7f0;
+    border-radius: 15px;
+    background: #fff;
+}
+
+.belveb-discount__filter--category {
+    min-width: 195px;
+}
+
+.belveb-discount__filter.is-open {
+    z-index: 20;
+    border-radius: 15px 15px 0 0;
+}
+
+.belveb-discount__toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 55px;
+    margin: 0;
+    padding: 11px 15px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.belveb-discount__toggle img {
+    flex-shrink: 0;
+}
+
+.belveb-discount__chevron {
+    margin-left: auto;
+    transition: transform .3s;
+}
+
+.belveb-discount__filter.is-open .belveb-discount__chevron {
+    transform: rotate(180deg);
+}
+
+.belveb-discount__filter-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    text-align: left;
+}
+
+.belveb-discount__filter-label {
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 14px;
+}
+
+.belveb-discount__filter-value {
+    color: #333740;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+    white-space: nowrap;
+}
+
+.belveb-discount__menu {
+    display: none;
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    right: -1px;
+    z-index: 20;
+    flex-direction: column;
+    gap: 25px;
+    margin: 0;
+    padding: 15px;
+    border: 1px solid #e7e7f0;
+    border-radius: 0 0 15px 15px;
+    background: #fff;
+}
+
+.belveb-discount__filter.is-open .belveb-discount__menu {
+    display: flex;
+}
+
+.belveb-discount__option {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #333740;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.belveb-discount__option:hover {
+    color: #5b78fb;
+}
+
+.belveb-discount__empty {
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+}
+
+.belveb-discount__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.belveb-discount__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+}
+
+.belveb-discount__media {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 200px;
+    margin-bottom: -40px;
+    overflow: hidden;
+    border-radius: 20px 20px 0 0;
+    background: #d9dee8;
+}
+
+.belveb-discount__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s;
+}
+
+.belveb-discount__card:hover .belveb-discount__photo {
+    transform: scale(1.1);
+}
+
+.belveb-discount__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.belveb-discount__logo {
+    position: absolute;
+    top: 14px;
+    left: 12px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 45px;
+    height: 45px;
+    padding: 3px;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.belveb-discount__logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.belveb-discount__body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 168px;
+    padding: 15px;
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.belveb-discount__meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: rgba(13, 12, 84, 0.7);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 12px;
+    letter-spacing: -0.18px;
+}
+
+.belveb-discount__dot {
+    flex-shrink: 0;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(13, 12, 84, 0.7);
+}
+
+.belveb-discount__name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #0d0c54;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 21px;
+    text-decoration: none;
+    transition: color .3s;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+.belveb-discount__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 130px;
+    height: 35px;
+    margin-top: auto;
+    border: 1px solid #c3ccff;
+    border-radius: 5px;
+    background: #6177f3;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 15px;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.belveb-discount__card:hover .belveb-discount__name,
+.belveb-discount__button:hover,
+.belveb-discount__name:hover {
+    color: #5b78fb;
+}
+
+
+.belveb-discount__button:hover {
+    background: #fff;
+}
+
+@media (min-width: 64rem) {
+    .belveb-discount__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

@@ -36,5 +36,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </footer>
 </div>
 </div>
+<?php include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/toast.php'; ?>
 </body>
 </html>

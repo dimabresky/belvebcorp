@@ -1,0 +1,3 @@
+<?php
+
+$MESS['BELVEB_BLAGOPOLUCHIE_PARENT'] = 'Ресурсы';

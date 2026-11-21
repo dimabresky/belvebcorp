@@ -1,0 +1,143 @@
+/* На узком экране правый блок сверху: узкого кадра в макете нет, так читается лучше. */
+.belveb-pitch {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 20px;
+}
+
+.belveb-pitch__copy,
+.belveb-pitch__media {
+    border-radius: 20px;
+}
+
+.belveb-pitch__copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+    min-width: 0;
+    padding: 24px;
+    background: #e9ecff;
+    border: 1px solid #E7E7F0;
+}
+
+.belveb-pitch__heading h2,
+.belveb-pitch__subtitle {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+}
+
+.belveb-pitch__heading h2 {
+    color: #0d0c54;
+    white-space: pre-line;
+}
+
+.belveb-pitch__subtitle {
+    color: #6177f3;
+}
+
+.belveb-pitch__text {
+    margin: -10px 0 0;
+    color: #333740;
+    font-size: 18px;
+    line-height: 23px;
+    white-space: pre-line;
+}
+
+.belveb-pitch__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 45px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: #0d0c54;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .3s, color .3s;
+}
+
+a.belveb-pitch__button {
+    cursor: pointer;
+}
+
+.belveb-pitch__media {
+    display: flex;
+    flex: 0 0 350px;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px 28px 20px;
+    background: #0d0c54;
+}
+
+.belveb-pitch__media img {
+    display: block;
+    width: min(297px, 100%);
+    height: auto;
+}
+
+.belveb-pitch__media--text {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 20px;
+    background: #e9ecff;
+    color: #333740;
+    text-align: left;
+}
+
+.belveb-pitch__media--text :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+}
+
+.belveb-pitch__media--text :is(h1, h2, h3, h4, h5, h6) {
+    color: #0d0c54;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 23px;
+}
+
+.belveb-pitch__media--text ol {
+    margin: 15px 0 0;
+    padding: 0 0 0 27px;
+    font-size: 18px;
+    line-height: 30px;
+    list-style: decimal;
+}
+
+.belveb-pitch__media--text li {
+    display: list-item;
+    list-style: decimal;
+}
+
+@media (min-width: 768px) {
+    .belveb-pitch {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .belveb-pitch__copy {
+        padding: 30px 40px;
+    }
+
+    .belveb-pitch__heading h2,
+    .belveb-pitch__subtitle {
+        font-size: 35px;
+        line-height: 43px;
+    }
+
+    .belveb-pitch__text {
+        margin-top: -10px;
+        font-size: 20px;
+    }
+}

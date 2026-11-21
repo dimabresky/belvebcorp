@@ -1,0 +1,319 @@
+.belveb-leisure {
+    margin-top: 45px;
+}
+
+.belveb-leisure__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.belveb-leisure__filter {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 195px;
+    min-height: 55px;
+    border: 1px solid #e7e7f0;
+    border-radius: 15px;
+    background: #fff;
+}
+
+.belveb-leisure__filter--date {
+    width: max-content;
+    max-width: 100%;
+    min-width: min(100%, 260px);
+}
+
+.belveb-leisure__filter.is-open {
+    z-index: 20;
+    border-radius: 15px 15px 0 0;
+}
+
+.belveb-leisure__toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 55px;
+    margin: 0;
+    padding: 11px 15px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.belveb-leisure__filter-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    text-align: left;
+}
+
+.belveb-leisure__filter-label {
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 14px;
+}
+
+.belveb-leisure__filter-value {
+    color: #333740;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+    white-space: nowrap;
+}
+
+.belveb-leisure__chevron {
+    flex-shrink: 0;
+    margin-left: auto;
+    transition: transform .3s;
+}
+
+.belveb-leisure__filter.is-open .belveb-leisure__chevron {
+    transform: rotate(180deg);
+}
+
+.belveb-leisure__menu {
+    display: none;
+    position: absolute;
+    top: calc(100% - 1px);
+    right: -1px;
+    left: -1px;
+    z-index: 20;
+    flex-direction: column;
+    gap: 25px;
+    margin: 0;
+    padding: 15px;
+    border: 1px solid #e7e7f0;
+    border-radius: 0 0 15px 15px;
+    background: #fff;
+}
+
+.belveb-leisure__filter.is-open .belveb-leisure__menu {
+    display: flex;
+}
+
+.belveb-leisure__option {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #333740;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.belveb-leisure__option:hover {
+    color: #5b78fb;
+}
+
+.belveb-leisure__menu--range {
+    gap: 12px;
+    min-width: 228px;
+}
+
+.belveb-leisure__range {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 14px;
+}
+
+.belveb-leisure__range input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid #e7e7f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #333740;
+    font: inherit;
+    font-size: 15px;
+    line-height: 15px;
+}
+
+.belveb-leisure__range-reset {
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #5b78fb;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.belveb-leisure__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.belveb-leisure__empty {
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 20px;
+}
+
+.belveb-leisure__card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    height: 100%;
+}
+
+.belveb-leisure__media {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 222px;
+    margin-bottom: -17px;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+    background: #101131;
+}
+
+.belveb-leisure__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s;
+}
+
+.belveb-leisure__card:hover .belveb-leisure__photo {
+    transform: scale(1.1);
+}
+
+.belveb-leisure__badge {
+    position: absolute;
+    top: 10px;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: #f7f8fc;
+    color: #333740;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+}
+
+.belveb-leisure__body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 160px;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 15px 10px;
+    border: 1px solid #ebe7ff;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.belveb-leisure__name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #0d0c54;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: -0.18px;
+    text-decoration: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    transition: color .3s;
+}
+
+.belveb-leisure__card:hover .belveb-leisure__name {
+    color: #5b78fb;
+}
+
+.belveb-leisure__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.belveb-leisure__when,
+.belveb-leisure__place {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 0;
+    color: #40406a;
+    letter-spacing: -0.18px;
+}
+
+.belveb-leisure__when {
+    font-size: 13px;
+    line-height: 12px;
+}
+
+.belveb-leisure__place {
+    font-size: 11px;
+    line-height: 12px;
+}
+
+.belveb-leisure__when img,
+.belveb-leisure__place img {
+    flex-shrink: 0;
+}
+
+.belveb-leisure__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin-top: auto;
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    border-radius: 10px;
+    background: #5b78fb;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.belveb-leisure__button:hover {
+    background: #fff;
+    color: #5b78fb;
+}
+
+@media (min-width: 40rem) {
+    .belveb-leisure__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64rem) {
+    .belveb-leisure__grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,220 @@
+.media-home {
+    box-sizing: border-box;
+    padding: 20px;
+}
+
+.media-home__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 20px;
+}
+
+.media-home__brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 25px;
+}
+
+.media-home__all {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 190px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    border-radius: 10px;
+    color: #0d0c54;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: .3s;
+}
+
+.media-home__all:hover {
+    color: #5b78fb;
+}
+
+.media-home__offset {
+    margin-top: 15px;
+}
+
+.media-home__cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 20px;
+}
+
+.media-home .event-card {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    flex: none;
+}
+
+.media-home .event-card-media {
+    background: #101131;
+}
+
+.media-home .event-card-media > img {
+    transition: transform .3s;
+}
+
+.media-home .event-card:hover .event-card-media > img {
+    transform: scale(1.1);
+}
+
+.media-home__placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+}
+
+.media-home__badge {
+    position: absolute;
+    top: 10px;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    height: 25px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: #f7f8fc;
+    color: #333740;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+}
+
+.media-home .event-card-body {
+    gap: 10px;
+    min-height: 160px;
+    padding: 10px 15px;
+}
+
+.media-home__title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: #0d0c54;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: -0.18px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    transition: color .3s;
+}
+
+.media-home .event-card:hover .media-home__title {
+    color: #5b78fb;
+}
+
+.media-home__date,
+.media-home__place {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 0;
+    color: #40406a;
+}
+
+.media-home__date {
+    align-items: center;
+    font-size: 13px;
+    line-height: 12px;
+    letter-spacing: -0.18px;
+}
+
+.media-home__place {
+    font-size: 11px;
+    line-height: 12px;
+    letter-spacing: -0.18px;
+}
+
+.media-home__place span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.media-home__date img,
+.media-home__place img {
+    flex-shrink: 0;
+}
+
+.media-home__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin-top: auto;
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    border-radius: 10px;
+    background: #5b78fb;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.media-home__button:hover {
+    background: #fff;
+    color: #5b78fb;
+}
+
+.media-home-track.swiper {
+    overflow: hidden;
+}
+
+.media-home-track .swiper-slide {
+    height: auto;
+}
+
+@media (max-width: 720px) {
+    .media-home {
+        padding: 22px 16px 16px;
+    }
+}
+
+@media (min-width: 40rem) {
+    .media-home__cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64rem) {
+    .media-home__cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .media-home .event-card-media > img,
+    .media-home__title,
+    .media-home__button,
+    .media-home__all {
+        transition: none;
+    }
+
+    .media-home .event-card:hover .event-card-media > img {
+        transform: none;
+    }
+}

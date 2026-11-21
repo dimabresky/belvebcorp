@@ -1,0 +1,232 @@
+.belveb-fav-resources .sidebar-block-toggle {
+    margin-bottom: 10px;
+}
+
+@media (width < 64rem) {
+    .belveb-fav-resources .sidebar-block-toggle {
+        margin: 0;
+    }
+}
+
+.belveb-fav-resources__title {
+    margin: 0;
+    color: #0d0c54;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+    letter-spacing: -0.8px;
+}
+
+.belveb-fav-resources__panel {
+    gap: 20px;
+}
+
+.belveb-fav-resources__empty {
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 20px;
+}
+
+.belveb-fav-resources__empty[hidden] {
+    display: none;
+}
+
+.belveb-fav-resources__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 510px;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+}
+
+.belveb-fav-resources__list:empty {
+    display: none;
+}
+
+.belveb-fav-resources__badge,
+.belveb-fav-resources__icon-box {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+}
+
+.belveb-fav-resources__icon-box {
+    padding: 8px;
+}
+
+.belveb-fav-resources__icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.belveb-fav-resources__item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    color: #0d0c54;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.belveb-fav-resources__item:hover,
+.belveb-fav-resources__item:focus-visible {
+    color: #5b78fb;
+}
+
+.belveb-fav-resources__name {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.8px;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.belveb-fav-resources__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.belveb-fav-resources__add,
+.belveb-fav-resources__all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+.belveb-fav-resources__add {
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    background: transparent;
+    color: #0d0c54;
+}
+
+.belveb-fav-resources__add:hover,
+.belveb-fav-resources__add:focus-visible {
+    border-color: #5b78fb;
+    color: #5b78fb;
+}
+
+.belveb-fav-resources__all {
+    border: 1px solid #6177f3;
+    background: #6177f3;
+    color: #fff;
+    font-size: 18px;
+    line-height: 17px;
+}
+
+.belveb-fav-resources__all:hover,
+.belveb-fav-resources__all:focus-visible {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.belveb-fav-resources__modal {
+    position: fixed;
+    z-index: 80;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+    inset: 0;
+}
+
+.belveb-fav-resources__modal[hidden] {
+    display: none;
+}
+
+.belveb-fav-resources__backdrop {
+    position: absolute;
+    border: 0;
+    padding: 0;
+    background: rgba(13, 12, 84, 0.4);
+    cursor: pointer;
+    inset: 0;
+}
+
+.belveb-fav-resources__dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(960px, 100%);
+    max-height: calc(100vh - 48px);
+    border-radius: 20px;
+    background: #fff;
+    padding: 24px;
+}
+
+.belveb-fav-resources__dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.belveb-fav-resources__dialog-title {
+    margin: 0;
+    color: #0d0c54;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+    letter-spacing: -0.8px;
+}
+
+.belveb-fav-resources__dialog-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.belveb-fav-resources__dialog-body {
+    min-height: 0;
+    overflow: auto;
+}
+
+body.belveb-fav-resources-open {
+    overflow: hidden;
+}
+
+@media (width >=64rem) {
+    .belveb-fav-resources.card {
+        padding: 20px;
+    }
+}

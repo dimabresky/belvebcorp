@@ -1,0 +1,22 @@
+.belveb-resource-lead__toggle {
+    transition: color .3s;
+}
+
+.belveb-resource-lead__toggle:hover {
+    color: #5b78fb;
+}
+
+.belveb-resource-lead__chevron {
+    transition: transform .3s;
+}
+
+.belveb-resource-lead__chevron--open {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-resource-lead__toggle,
+    .belveb-resource-lead__chevron {
+        transition: none;
+    }
+}

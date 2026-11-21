@@ -1,0 +1,213 @@
+.belveb-home-discount {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #ebe7ff;
+    border-radius: 20px;
+    background: #fff;
+    color: #0d0c54;
+}
+
+.belveb-home-discount__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.belveb-home-discount__intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
+}
+
+.belveb-home-discount__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 5px;
+    background: #e9ecff;
+}
+
+.belveb-home-discount__title {
+    margin: 0;
+    color: #0d0c54;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 48px;
+    letter-spacing: -0.8px;
+}
+
+.belveb-home-discount__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+}
+
+.belveb-home-discount__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #0d0c54;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.belveb-home-discount__chip:hover:not(.is-active) {
+    color: #5b78fb;
+}
+
+.belveb-home-discount__chip.is-active {
+    border-color: #5b78fb;
+    background: #5b78fb;
+    color: #fff;
+}
+
+.belveb-home-discount__all {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 190px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    border-radius: 10px;
+    color: #0d0c54;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: .3s;
+}
+
+.belveb-home-discount__all:hover {
+    color: #5b78fb;
+}
+
+.belveb-home-discount__cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.belveb-home-discount__cards.is-hidden {
+    display: none;
+}
+
+.belveb-home-discount__empty {
+    margin: 0;
+    color: #89898f;
+    font-size: 15px;
+}
+
+.belveb-home-discount__card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-sizing: border-box;
+    min-height: 90px;
+    min-width: 0;
+    padding: 11px 20px 12px;
+    border: 1px solid #ebe7ff;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.belveb-home-discount__card:hover {
+    border-color: #5b78fb;
+}
+
+.belveb-home-discount__logo {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border-radius: 5px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.belveb-home-discount__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.belveb-home-discount__name,
+.belveb-home-discount__offer {
+    display: block;
+    overflow: hidden;
+    font-weight: 500;
+    line-height: 23px;
+    letter-spacing: -0.18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.belveb-home-discount__name {
+    color: #0d0c54;
+    font-size: 20px;
+}
+
+.belveb-home-discount__offer {
+    margin-top: -1px;
+    color: #5b78fb;
+    font-size: 18px;
+}
+
+.belveb-home-discount__until {
+    display: block;
+    overflow: hidden;
+    color: #89898f;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 12px;
+    letter-spacing: -0.18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+    .belveb-home-discount {
+        padding: 22px 16px 16px;
+    }
+}
+
+@media (min-width: 40rem) {
+    .belveb-home-discount__cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 80rem) {
+    .belveb-home-discount__cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

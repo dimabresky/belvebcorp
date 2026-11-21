@@ -1,0 +1,70 @@
+.belveb-time__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+}
+
+.belveb-time__head h2 {
+    flex: 1 1 280px;
+    min-width: 0;
+    margin: 0;
+}
+
+.belveb-time__tabs {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: max-content;
+    max-width: 100%;
+    margin-top: 0;
+    overflow-x: auto;
+    border: 1px solid #6177f3;
+    border-radius: 8px;
+    background: #e9ecff;
+    scrollbar-width: none;
+    gap: 4px;
+}
+
+.belveb-time__tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.belveb-time__tabs button {
+    flex: 0 0 auto;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(51, 55, 64, 0.60);
+    cursor: pointer;
+    font-weight: 500;
+    padding: 16px 38px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 32px;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-time__tabs button[aria-selected="true"] {
+    background: #6177f3;
+    color: #fff;
+}
+
+.belveb-time__row {
+    border-bottom: 2px solid #e7e7f0;
+    padding-bottom: 15px;
+}
+
+.belveb-time__line {
+    min-height: 75px;
+    padding: 5px 15px;
+    border-radius: 15px;
+    transition: background-color .3s;
+}
+
+.belveb-time__line:hover {
+    background: #f4f5ff;
+}

@@ -1,0 +1,62 @@
+/* Editor iframe loads this file, not the Tailwind bundle. Keep in sync with .job-instruction in src/app.css. */
+.job-instruction {
+    width: 100%;
+    max-width: 100%;
+    color: var(--color-foreground, #333740);
+    font-family: "Cera Pro", sans-serif;
+    overflow-wrap: break-word;
+}
+
+.job-instruction h2,
+.job-instruction h3,
+.job-instruction p,
+.job-instruction ul {
+    margin: 0;
+}
+
+.job-instruction > * + * {
+    margin-top: 16px;
+}
+
+.job-instruction p + h2,
+.job-instruction ul + h2,
+.job-instruction h2 + p,
+.job-instruction h2 + ul,
+.job-instruction > * + h3 {
+    margin-top: 21px;
+}
+
+.job-instruction h3 + ul {
+    margin-top: 12px;
+}
+
+.job-instruction h2 {
+    color: #1f2836;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.job-instruction h3 {
+    color: var(--color-primary, #6177f3);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.job-instruction p,
+.job-instruction li {
+    color: var(--color-foreground, #333740);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.job-instruction ul {
+    padding-left: 30px;
+    list-style: disc;
+}
+
+.job-instruction li + li {
+    margin-top: 8px;
+}

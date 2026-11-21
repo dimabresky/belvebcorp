@@ -1,0 +1,133 @@
+# Индекс тестовых спецификаций
+
+Этот файл описывает все E2E-тесты и помогает выбрать релевантные при изменениях в коде.
+
+## Как использовать
+
+### Выбор тестов по изменённым файлам
+
+```bash
+npm run select -- templates/belvebcorp/header.php components/belveb/booking/class.php
+```
+
+Скрипт анализирует изменённые файлы и выбирает релевантные спецификации на основе поля `paths` в YAML frontmatter каждого теста.
+
+### Fallback на smoke-тесты
+
+Если ни один тест не соответствует изменённым файлам, скрипт выбирает все тесты с `priority: smoke`:
+- `01-home-page.md` — базовая проверка главной страницы
+- `02-navigation.md` — навигация между разделами
+
+Smoke-тесты гарантируют, что сайт жив и доступен даже при неизвестных изменениях.
+
+## Список тестов
+
+### Smoke (приоритетные)
+
+| ID | Файл | Описание | Затрагиваемые файлы |
+|----|------|----------|---------------------|
+| `home-page` | 01-home-page.md | Загрузка главной страницы | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `templates/belvebcorp/pages/home.php`, `templates/belvebcorp/lang/ru/pages/home.php`, `php_interface/init.php`, `php_interface/include/*.php`, `php_interface/include/classes/Landing/**/*.php`, `components/belveb/home.employees/**/*`, `components/belveb/home.events/**/*` |
+| `navigation` | 02-navigation.md | Навигация по разделам | `templates/belvebcorp/header.php`, `templates/belvebcorp/components/bitrix/menu/**/*`, `templates/belvebcorp/components/bitrix/breadcrumb/**/*` |
+
+### Normal (обычные)
+
+| ID | Файл | Описание | Затрагиваемые файлы |
+|----|------|----------|---------------------|
+| `news-listing` | 03-news-listing.md | Список новостей | `templates/belvebcorp/pages/news.php`, `templates/belvebcorp/components/bitrix/news/**/*`, `templates/belvebcorp/components/bitrix/system.pagenavigation/**/*`, `templates/belvebcorp/lang/ru/pages/news.php`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
+| `news-detail` | 04-news-detail.md | Детальная страница новости | `templates/belvebcorp/components/bitrix/news/news/**/*`, `templates/belvebcorp/lang/ru/components/bitrix/news/**/*`, `php_interface/include/classes/News*.php`, `php_interface/include/classes/RichText.php` |
+| `resources` | 05-resources.md | Страница ресурсов | `templates/belvebcorp/pages/resources.php`, `templates/belvebcorp/components/bitrix/news.list/resources/**/*`, `templates/belvebcorp/lang/ru/pages/resources.php`, `ajax/resources_*.php`, `components/belveb/resource.*/**/*`, `php_interface/include/classes/Resources*.php` |
+| `booking-page` | 06-booking-page.md | Бронирование переговорных | `components/belveb/booking/**/*`, `modules/belveb.booking/**/*`, `ui/booking/**/*`, `ui/people-picker.php`, `php_interface/include/classes/Booking/**/*`, `php_interface/include/classes/People/**/*` |
+| `search` | 07-search.md | Глобальный поиск | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
+| `404-page` | 08-404-page.md | Страница 404 | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `urlrewrite.php`, `.htaccess`, `404.php`, `php_interface/include/404_include.php` |
+| `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
+| `job-instruction` | 10-job-instruction.md | Попап должностной инструкции | `templates/.default/snippets/**/*`, `templates/belvebcorp/src/app.css`, `templates/belvebcorp/styles.css`, `templates/belvebcorp/template_styles.css`, `components/belveb/profile.header/**/*`, `php_interface/include/classes/RichText.php`, `php_interface/include/classes/JobInstructions*.php` |
+| `absences` | 11-absences.md | Отсутствия в профиле (read-only UI) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `ui/booking/**/*`, `php_interface/include/classes/Booking/BookingService.php` |
+| `profile-edit` | 12-profile-edit.md | Редактирование профиля (запись + restore) | `components/belveb/profile.header/**/*` |
+| `absences-crud` | 13-absences-crud.md | CRUD больничного в профиле (запись + restore) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/lang/ru/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `tools/create_absence_hlblock.php` |
+| `profile-cover` | 14-profile-cover.md | Обложка профиля (запись + restore) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/Profile/**/*`, `php_interface/include/classes/ProfileCoverInstaller.php`, `php_interface/include/lang/ru/classes/ProfileCoverInstaller.php`, `php_interface/include/events.php`, `tools/create_profile_cover.php` |
+| `avatar-initials` | 15-avatar-initials.md | Аватар с инициалами (read-only) | `ui/avatar.php`, `templates/belvebcorp/js/ui/avatar.js`, `php_interface/include/classes/User/**/*`, `components/belveb/employers.directory/**/*`, `components/belveb/profile.header/**/*`, `ui/booking/details.php`, `templates/belvebcorp/header.php` |
+| `birthdays-congratulate` | 16-birthdays-congratulate.md | Поздравление коллеги (отправка отключена) | `components/belveb/employers.birthdays/**/*`, `php_interface/include/classes/Birthday/**/*`, `ui/birthday/**/*`, `ui/avatar-frame.php`, `templates/belvebcorp/js/ui/avatar-frame.js` |
+| `home-employees` | 17-home-employees.md | Блок «Сотрудники» на главной | `components/belveb/home.employees/**/*`, `components/belveb/employees.birthdays.home/**/*`, `components/belveb/birthday.congratulate/**/*`, `php_interface/include/classes/Birthday/**/*`, `php_interface/include/classes/People/**/*` |
+| `home-events` | 18-home-events.md | Строка «Сотрудники + События» | `components/belveb/home.employees/**/*`, `components/belveb/home.events/**/*`, `components/belveb/employees.birthdays.home/**/*`, `php_interface/include/classes/Home/**/*`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `templates/belvebcorp/pages/home.php` |
+| `mediateka-list` | 19-mediateka-list.md | Медиатека: список, папка, фильтры | `components/belveb/media/**/*`, `components/belveb/media.list/**/*`, `php_interface/include/classes/Media/**/*`, `tools/seed_media.php`, `templates/belvebcorp/pages/mediateka.php`, `ui/pager.php`, `ui/date-range.php` |
+| `mediateka-album` | 20-mediateka-album.md | Медиатека: альбом, выбор, PhotoSwipe, ZIP | `components/belveb/media/**/*`, `components/belveb/media.album/**/*`, `php_interface/include/classes/Media/**/*`, `ui/pagination.php`, `ui/loader.php`, `ui/photoswipe.php`, `templates/belvebcorp/js/photoswipe/**/*` |
+| `home-photos` | 21-home-photos.md | Главная — «Фото компании» | `components/belveb/media.home/**/*`, `php_interface/include/classes/Media/**/*`, `ui/date-range.php`, `templates/belvebcorp/pages/home.php`, `tools/seed_media.php` |
+| `notify-api` | 22-notify-api.md | Уведомления — API только чтение | `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `php_interface/include/classes/NotifyInstaller.php`, `tools/create_notify_tables.php` |
+| `notify-admin` | 23-notify-admin.md | Уведомления — админка, только чтение | `admin_pages/**/*`, `php_interface/include/classes/Notify/**/*`, `php_interface/include/classes/NotifyInstaller.php`, `php_interface/include/events.php` |
+| `notify-bell` | 24-notify-bell.md | Уведомления — колокольчик в шапке, только чтение | `components/belveb/notify.bell/**/*`, `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php`, `templates/belvebcorp/js/notify/**/*`, `ui/avatar.php` |
+| `notify-profile` | 25-notify-profile.md | Уведомления — Центр уведомлений в ЛК, только чтение | `components/belveb/notify.list/**/*`, `components/belveb/notify/**/*`, `php_interface/include/classes/Notify/**/*`, `templates/belvebcorp/js/notify/**/*`, `templates/belvebcorp/lang/ru/notify/**/*`, `ui/modal.php` |
+| `notify-events` | 26-notify-events.md | Уведомления — приглашения и поздравления от событий | `php_interface/include/classes/Notify/BookingNotifier.php`, `php_interface/include/classes/Notify/BirthdayNotifier.php`, `php_interface/include/classes/Booking/BookingService.php`, `php_interface/include/events.php` |
+| `awards-admin` | 27-awards-admin.md | Награды — административная часть | `admin_pages/belveb_awards_list.php`, `admin_pages/belveb_awards_edit.php`, `admin_pages/belveb_awards_user_search.php`, `php_interface/include/classes/Awards/` |
+| `awards-public` | 28-awards-public.md | Награды — публичная страница и ЛК (Vue), только чтение | `components/belveb/awards/**/*`, `components/belveb/awards.my/**/*`, `php_interface/include/classes/Awards/**/*`, `templates/belvebcorp/pages/awards.php`, `templates/belvebcorp/images/awards/**/*`, `ui/pager.php`, `ui/loader.php`, `ui/people/person-card.php`, `ui/avatar-frame.php` |
+| `vacancies-admin` | 29-vacancies-admin.md | Вакансии — админка откликов и меню «Карьера в банке», только чтение | `admin_pages/belveb_vacancies_*.php`, `admin_pages/lang/ru/belveb_vacancies_*.php`, `php_interface/include/classes/Vacancies/**/*` |
+| `vacancies-public` | 30-vacancies-public.md | Вакансии — страница «Карьера в банке» (Vue), только чтение | `components/belveb/vacancies/**/*`, `php_interface/include/classes/Vacancies/**/*`, `templates/belvebcorp/pages/vacancies.php`, `ui/modal.php`, `ui/pager.php`, `ui/textarea.php` |
+
+## Формат YAML frontmatter
+
+Каждая спецификация начинается с YAML блока:
+
+```yaml
+---
+id: unique-id              # Уникальный идентификатор
+title: Название теста      # Человекочитаемое название
+paths:                     # Глобы файлов, при изменении которых тест актуален
+  - templates/belvebcorp/header.php
+  - components/belveb/booking/**/*
+urls:                      # URL-ы, которые тест посещает
+  - /
+  - /booking/
+priority: smoke|normal     # Приоритет (smoke — критичные)
+readonly: true             # Тест READ-ONLY, не изменяет данные
+restore: true              # Опционально: тест пишет данные и обязан восстановить исходные;
+                           # runner/агент выполняет такие specs последовательно (не параллельно)
+---
+```
+
+### Ключ `restore`
+
+- `restore: true` — спецификация **изменяет данные** на стенде и в финальном шаге обязана вернуть исходные значения через тот же UI.
+- Такие specs идут с `readonly: false`.
+- Внешний AI-агент и любой runner запускают specs с `restore: true` **последовательно** (один за другим), чтобы два прогона не перетирали одни и те же поля.
+- В CI (`npm run test:ai` / Stagehand) specs с `restore: true` или `readonly: false` **пропускаются**: запись под `admin` допускается только в assistant-driven режиме с явным контролем восстановления.
+
+## Поддержка paths актуальными
+
+При добавлении новых функций:
+
+1. **Новая страница**: создайте новый spec с paths на шаблон и компоненты
+2. **Изменение существующей функции**: обновите paths в соответствующем spec
+3. **Новый модуль**: добавьте `modules/vendor.module/**/*` в paths
+4. **Общие изменения** (header, footer): затрагивают smoke-тесты
+
+### Примеры
+
+```bash
+# Изменили header.php → smoke тесты
+npm run select -- templates/belvebcorp/header.php
+
+# Изменили booking → тест бронирования
+npm run select -- components/belveb/booking/class.php
+
+# Изменили новости → тесты новостей
+npm run select -- templates/belvebcorp/components/bitrix/news/news/detail.php
+
+# Неизвестный файл → smoke тесты
+npm run select -- some/unknown/file.php
+```
+
+## Рекомендации для внешнего AI-агента
+
+1. **После каждого merge в dev**: запустить `npm run select` с изменёнными файлами
+2. **Еженедельно**: запустить все тесты (все spec-файлы)
+3. **При багах**: запустить smoke + релевантный spec
+4. **Обновление paths**: если тест не сработал, проверьте актуальность paths
+
+## Расширение набора тестов
+
+Для добавления нового теста:
+
+1. Создайте файл `specs/NN-название.md`
+2. Добавьте YAML frontmatter с paths и urls
+3. Опишите предусловия, шаги и ожидаемый результат максимально явно
+4. Обновите эту таблицу в INDEX.md
+5. Smoke тесты добавляйте редко — только критичные проверки

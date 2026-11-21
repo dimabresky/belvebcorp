@@ -1,0 +1,33 @@
+<?php
+
+$MESS['BELVEB_MEDIA_LIST_TITLE'] = 'Медиатека';
+$MESS['BELVEB_MEDIA_LIST_SEARCH_LABEL'] = 'Поиск по медиатеке';
+$MESS['BELVEB_MEDIA_LIST_SEARCH_PLACEHOLDER'] = 'Название или место события';
+$MESS['BELVEB_MEDIA_LIST_SEARCH_ERROR'] = 'Используйте буквы или цифры.';
+$MESS['BELVEB_MEDIA_LIST_SEARCH_CLEAR'] = 'Очистить поиск';
+$MESS['BELVEB_MEDIA_LIST_DATE_LABEL'] = 'Дата';
+$MESS['BELVEB_MEDIA_LIST_DATE_PLACEHOLDER'] = 'дд.мм.гггг';
+$MESS['BELVEB_MEDIA_LIST_DATE_FROM'] = 'Дата с';
+$MESS['BELVEB_MEDIA_LIST_DATE_TO'] = 'Дата по';
+$MESS['BELVEB_MEDIA_LIST_DATE_ERROR'] = 'Вы ввели неверную дату.';
+$MESS['BELVEB_MEDIA_LIST_TYPE_LABEL'] = 'Типы мероприятий';
+$MESS['BELVEB_MEDIA_LIST_TYPE_ALL'] = 'Все мероприятия';
+$MESS['BELVEB_MEDIA_LIST_LATEST'] = 'Последние события';
+$MESS['BELVEB_MEDIA_LIST_ALL'] = 'Все альбомы';
+$MESS['BELVEB_MEDIA_LIST_FOUND'] = 'Найдено:';
+$MESS['BELVEB_MEDIA_LIST_BUTTON_GALLERY'] = 'Перейти в галерею';
+$MESS['BELVEB_MEDIA_LIST_BUTTON_PHOTOS'] = 'Смотреть фото';
+$MESS['BELVEB_MEDIA_LIST_EMPTY_TITLE'] = 'Здесь появятся фото с событий';
+$MESS['BELVEB_MEDIA_LIST_EMPTY_TEXT'] = 'Мы выложим фотографии с корпоративов, тимбилдингов и других встреч, как только они пройдут.';
+$MESS['BELVEB_MEDIA_LIST_ERROR_TITLE'] = 'Не удалось загрузить';
+$MESS['BELVEB_MEDIA_LIST_ERROR_TEXT'] = 'Проверьте соединение и попробуйте ещё раз.';
+$MESS['BELVEB_MEDIA_LIST_RETRY'] = 'Обновить';
+$MESS['BELVEB_MEDIA_LIST_NOTHING_TITLE'] = 'Ничего не нашлось';
+$MESS['BELVEB_MEDIA_LIST_NOTHING_TEXT'] = 'Попробуйте изменить запрос или проверьте, нет ли опечатки.';
+$MESS['BELVEB_MEDIA_LIST_NODAY_TITLE'] = 'В этот день событий не было';
+$MESS['BELVEB_MEDIA_LIST_NODAYS_TITLE'] = 'В эти дни событий не было';
+$MESS['BELVEB_MEDIA_LIST_NODAY_TEXT'] = 'Выберите другую дату или тип мероприятия — или сбросьте фильтры.';
+$MESS['BELVEB_MEDIA_LIST_RESET'] = 'Сбросить фильтры';
+$MESS['BELVEB_MEDIA_LIST_PAGER_NAV'] = 'Страницы';
+$MESS['BELVEB_MEDIA_LIST_PAGER_PREV'] = 'Предыдущая страница';
+$MESS['BELVEB_MEDIA_LIST_PAGER_NEXT'] = 'Следующая страница';

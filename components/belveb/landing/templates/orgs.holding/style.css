@@ -1,0 +1,229 @@
+.belveb-holding {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 28px;
+}
+
+.belveb-holding__nav {
+    align-self: start;
+    padding: 12px;
+    border: 1px solid #e7e7f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 1.5px rgba(10, 61, 145, 0.06);
+}
+
+.belveb-holding__caption {
+    margin: 0;
+    padding: 10px 12px 8px;
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.belveb-holding__tab {
+    display: block;
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.belveb-holding__tab.is-active {
+    background: #e9ecff;
+    border-color: rgba(97, 119, 243, 0.45);
+}
+
+.belveb-holding__tab-name {
+    display: block;
+    color: #333740;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 19.5px;
+}
+
+.belveb-holding__tab.is-active .belveb-holding__tab-name {
+    color: #6177f3;
+}
+
+.belveb-holding__tab-activity {
+    display: block;
+    margin-top: 2px;
+    color: #9799b1;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16.5px;
+}
+
+.belveb-holding__card {
+    overflow: hidden;
+    border: 1px solid #e7e7f0;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.belveb-holding__title {
+    margin: 0;
+    padding: 20px 16px;
+    background: #e9ecff;
+    border-bottom: 1px solid #e5e9f0;
+    color: #0d0c54;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: -0.3px;
+}
+
+.belveb-holding__body {
+    padding: 20px 16px 24px;
+}
+
+.belveb-holding__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.belveb-holding__label::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    background: #e7e7f0;
+}
+
+.belveb-holding__label--next {
+    margin-top: 28px;
+}
+
+.belveb-holding__goals {
+    margin: 14px 0 0;
+    padding: 16px 20px;
+    border-left: 3px solid #6177f3;
+    border-radius: 8px;
+    background: #e9ecff;
+    color: #333740;
+    font-size: 16px;
+    line-height: 21px;
+}
+
+.belveb-holding__contacts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.belveb-holding__contact {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    background: #fcfdff;
+}
+
+.belveb-holding__icon {
+    display: flex;
+    flex: 0 0 38px;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: #e9ecff;
+}
+
+.belveb-holding__icon img {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.belveb-holding__contact-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.belveb-holding__contact-label {
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 17px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.belveb-holding__contact-value,
+.belveb-holding__contact a {
+    color: #333740;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+}
+
+.belveb-holding__contact a {
+    color: #6177f3;
+    text-decoration: none;
+}
+
+@media (min-width: 48rem) {
+    .belveb-holding__title {
+        padding: 28px 32px;
+        font-size: 25px;
+    }
+
+    .belveb-holding__body {
+        padding: 28px 32px;
+    }
+
+    .belveb-holding__label {
+        font-size: 15px;
+    }
+
+    .belveb-holding__goals {
+        font-size: 20px;
+    }
+
+    .belveb-holding__contact-label {
+        font-size: 15px;
+    }
+}
+
+@media (min-width: 64rem) {
+    .belveb-holding {
+        grid-template-columns: 320px minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+@media (min-width: 1200px) {
+    .belveb-holding__contacts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .belveb-holding__contact--wide {
+        grid-column: 1 / -1;
+    }
+}

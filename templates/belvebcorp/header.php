@@ -4,6 +4,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\User\Avatar;
+use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\UserTable;
+
 /** @global CMain $APPLICATION */
 
 $logoutUrl = htmlspecialcharsbx($APPLICATION->GetCurPageParam(
@@ -11,20 +15,13 @@ $logoutUrl = htmlspecialcharsbx($APPLICATION->GetCurPageParam(
     ['logout', 'sessid']
 ));
 
-$resources = [
-    GetMessage('BELVEB_HEADER_RESOURCE_1'),
-    GetMessage('BELVEB_HEADER_RESOURCE_2'),
-    GetMessage('BELVEB_HEADER_RESOURCE_3'),
-    GetMessage('BELVEB_HEADER_RESOURCE_4'),
-];
-
 $actions = [
     [
         'icon' => 'icon-office.svg',
         'width' => '29',
         'height' => '29',
         'label' => GetMessage('BELVEB_HEADER_ACTION_BOOKING'),
-        'labelClass' => 'text-[15px] font-medium leading-7 tracking-[-0.8px] text-[var(--color-heading)]',
+        'labelClass' => 'min-w-0 flex-1 text-[15px] font-medium leading-[15px] tracking-[-0.8px] text-[var(--color-heading)]',
         'href' => '/booking/',
     ],
     [
@@ -32,27 +29,36 @@ $actions = [
         'width' => '24',
         'height' => '24',
         'label' => GetMessage('BELVEB_HEADER_ACTION_SUPPORT'),
-        'labelClass' => 'w-[153px] text-[15px] font-medium leading-[15px] tracking-[-0.8px] text-[var(--color-heading)]',
+        'labelClass' => 'min-w-0 flex-1 text-[15px] font-medium leading-[15px] tracking-[-0.8px] text-[var(--color-heading)]',
     ],
 ];
 
-$dishes = [
-    [
-        'title' => GetMessage('BELVEB_HEADER_DISH_1_TITLE'),
-        'text' => GetMessage('BELVEB_HEADER_DISH_1_TEXT'),
-        'price' => GetMessage('BELVEB_HEADER_DISH_1_PRICE'),
-    ],
-    [
-        'title' => GetMessage('BELVEB_HEADER_DISH_2_TITLE'),
-        'text' => GetMessage('BELVEB_HEADER_DISH_2_TEXT'),
-        'price' => GetMessage('BELVEB_HEADER_DISH_2_PRICE'),
-    ],
-    [
-        'title' => GetMessage('BELVEB_HEADER_DISH_3_TITLE'),
-        'text' => GetMessage('BELVEB_HEADER_DISH_3_TEXT'),
-        'price' => GetMessage('BELVEB_HEADER_DISH_3_PRICE'),
-    ],
+$headerAvatar = null;
+global $USER;
+if (is_object($USER) && $USER->IsAuthorized() === true) {
+    $headerRow = UserTable::getList([
+        'filter' => ['=ID' => (int) $USER->GetID()],
+        'select' => Avatar::select(),
+        'limit' => 1,
+    ])->fetch();
+    if (is_array($headerRow)) {
+        $headerAvatar = Avatar::view($headerRow, 40);
+    }
+}
+
+$topMenu = [
+    'ROOT_MENU_TYPE' => 'top',
+    'MAX_LEVEL' => '2',
+    'CHILD_MENU_TYPE' => 'left',
+    'USE_EXT' => 'N',
+    'DELAY' => 'N',
+    'ALLOW_MULTI_SELECT' => 'N',
+    'MENU_CACHE_TYPE' => 'A',
+    'MENU_CACHE_TIME' => '3600',
+    'MENU_CACHE_USE_GROUPS' => 'Y',
+    'MENU_CACHE_GET_VARS' => [],
 ];
+
 ?>
 <!DOCTYPE html>
 <html lang="<?= LANGUAGE_ID ?>">
@@ -66,46 +72,54 @@ $dishes = [
 <?php $APPLICATION->ShowPanel(); ?>
 <div class="site-frame">
 <div class="site-canvas">
+<div class="site-header-bleed">
 <header class="site-header">
     <a class="logo-frame h-[55px] w-[81px]" href="/">
         <img src="<?= belvebTemplateImage('logo.png') ?>" alt="<?= GetMessage('BELVEB_HEADER_LOGO_ALT') ?>">
     </a>
-    <nav class="ml-[120px] flex shrink-0 items-center gap-[30px]" aria-label="<?= GetMessage('BELVEB_HEADER_NAV_LABEL') ?>">
-        <a class="text-nav whitespace-nowrap text-white" href="#"><?= GetMessage('BELVEB_HEADER_NAV_ABOUT') ?></a>
-        <a class="text-nav whitespace-nowrap text-white" href="#"><?= GetMessage('BELVEB_HEADER_NAV_NEWS') ?></a>
-        <a class="text-nav inline-flex items-center gap-[5px] whitespace-nowrap text-white" href="#">
-            <?= GetMessage('BELVEB_HEADER_NAV_DEPARTMENTS') ?>
-            <img src="<?= belvebTemplateImage('icon-chevron.svg') ?>" width="20" height="20" alt="">
-        </a>
-        <a class="text-nav inline-flex items-center gap-[5px] whitespace-nowrap text-white" href="#">
-            <?= GetMessage('BELVEB_HEADER_NAV_EMPLOYEES') ?>
-            <img src="<?= belvebTemplateImage('icon-chevron.svg') ?>" width="20" height="20" alt="">
-        </a>
-        <a class="text-nav whitespace-nowrap text-white" href="#"><?= GetMessage('BELVEB_HEADER_NAV_RESOURCES') ?></a>
-    </nav>
-    <div class="ml-auto flex shrink-0 items-center gap-5">
-        <form class="relative w-[233px]" action="#" method="get" role="search">
-            <img
-                class="pointer-events-none absolute top-1/2 left-[15px] -translate-y-1/2"
-                src="<?= belvebTemplateImage('icon-search.svg') ?>"
-                width="20.0337"
-                height="20"
-                alt=""
+    <?php
+    $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'desktop'], false);
+    ?>
+    <div class="header-tools ml-auto flex w-auto min-w-0 shrink-0 items-center gap-2 lg:gap-5">
+        <div class="header-search-wrap relative" data-search>
+            <button
+                type="button"
+                class="icon-button shrink-0 lg:hidden"
+                data-search-toggle
+                aria-expanded="false"
+                aria-controls="header-search"
+                aria-label="<?= GetMessage('BELVEB_HEADER_SEARCH_OPEN') ?>"
             >
-            <input
-                class="input-search w-[233px] pl-[50px]"
-                type="search"
-                name="q"
-                placeholder="<?= GetMessage('BELVEB_HEADER_SEARCH_PLACEHOLDER') ?>"
-                aria-label="<?= GetMessage('BELVEB_HEADER_SEARCH_LABEL') ?>"
-            >
-        </form>
-        <button type="button" class="icon-button relative shrink-0" aria-label="<?= GetMessage('BELVEB_HEADER_NOTIFICATIONS') ?>">
-            <img src="<?= belvebTemplateImage('icon-bell.svg') ?>" width="13.4998" height="14.8333" alt="">
-            <span class="badge absolute top-[-1.5px] left-[26px]">4</span>
-        </button>
-        <a class="relative inline-block shrink-0" href="#" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
-            <span class="avatar-md relative block">
+                <img src="<?= belvebTemplateImage('icon-search.svg') ?>" width="20" height="20" alt="">
+            </button>
+            <form id="header-search" class="header-search" action="#" method="get" role="search">
+                <img
+                    class="pointer-events-none absolute top-1/2 left-[15px] -translate-y-1/2"
+                    src="<?= belvebTemplateImage('icon-search.svg') ?>"
+                    width="20.0337"
+                    height="20"
+                    alt=""
+                >
+                <input
+                    class="input-search w-full pl-[50px]"
+                    type="search"
+                    name="q"
+                    placeholder="<?= GetMessage('BELVEB_HEADER_SEARCH_PLACEHOLDER') ?>"
+                    aria-label="<?= GetMessage('BELVEB_HEADER_SEARCH_LABEL') ?>"
+                >
+                <button type="button" class="header-search-close" data-search-close aria-label="<?= GetMessage('BELVEB_HEADER_SEARCH_CLOSE') ?>">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M1 1l12 12M13 1L1 13" stroke="#0D0C54" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+        <?php $APPLICATION->IncludeComponent('belveb:notify.bell', '', [], false); ?>
+        <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
+            <?php if (is_array($headerAvatar)) { ?>
+                <?php belvebAvatar($headerAvatar, 40); ?>
+            <?php } else { ?>
+            <span class="avatar-md relative block overflow-hidden">
                 <img class="avatar-md" src="<?= belvebTemplateImage('avatar.png') ?>" width="40" height="40" alt="">
                 <img
                     class="absolute top-[-0.5px] left-[-15px] h-[69px] w-[69px] max-w-none object-cover"
@@ -115,38 +129,54 @@ $dishes = [
                     alt=""
                 >
             </span>
+            <?php } ?>
             <span class="badge-online absolute top-[31.5px] left-[30px]"></span>
         </a>
     </div>
-    <a class="btn btn-primary ml-[30px] w-[155px] shrink-0" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
+    <a class="btn btn-primary site-header-logout ml-0 hidden w-[155px] shrink-0 lg:ml-[30px] lg:inline-flex" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
+    <button
+        type="button"
+        class="icon-button shrink-0 lg:hidden"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="site-menu"
+        aria-label="<?= GetMessage('BELVEB_HEADER_MENU_OPEN') ?>"
+        data-label-open="<?= htmlspecialcharsbx(GetMessage('BELVEB_HEADER_MENU_OPEN')) ?>"
+        data-label-close="<?= htmlspecialcharsbx(GetMessage('BELVEB_HEADER_MENU_CLOSE')) ?>"
+    >
+        <svg class="site-menu-icon-open" width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
+            <path d="M1 1h16M1 7h16M1 13h16" stroke="#0D0C54" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="site-menu-icon-close" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M1 1l12 12M13 1L1 13" stroke="#0D0C54" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </button>
 </header>
+<div id="site-menu" class="site-menu" hidden>
+    <button type="button" class="site-menu-backdrop" data-menu-close aria-label="<?= GetMessage('BELVEB_HEADER_MENU_CLOSE') ?>"></button>
+    <?php Loc::loadMessages($_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/components/bitrix/menu/menu/template.php'); ?>
+    <div class="site-menu-panel" role="dialog" aria-modal="true" aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_MENU_LABEL')) ?>">
+        <?php
+        $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'mobile'], false);
+        ?>
+        <div data-sidebar-slot></div>
+        <a class="site-menu-logout" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
+    </div>
+</div>
+</div>
 <div class="page-shell">
     <aside class="page-sidebar" aria-label="<?= GetMessage('BELVEB_HEADER_WIDGETS_LABEL') ?>">
         <div class="page-sidebar-scale">
-        <section class="card flex flex-col gap-8 pt-5 pr-[27px] pb-[18px] pl-[21px]">
-            <div class="flex flex-col gap-[13px]">
-                <h2 class="text-heading"><?= GetMessage('BELVEB_HEADER_POPULAR_RESOURCES') ?></h2>
-                <ul class="flex flex-col gap-5">
-                    <?php foreach ($resources as $resourceName) { ?>
-                        <li>
-                            <a class="flex items-center gap-[15px]" href="#">
-                                <span class="icon-tile">
-                                    <img src="<?= belvebTemplateImage('icon-link.svg') ?>" width="21.5018" height="21.501" alt="">
-                                </span>
-                                <span class="text-[15px] font-medium leading-7 tracking-[-0.8px] whitespace-nowrap text-[var(--color-heading)]"><?= $resourceName ?></span>
-                            </a>
-                        </li>
-                    <?php } ?>
-                </ul>
-            </div>
-            <div class="flex flex-col gap-[7px]">
-                <a class="btn h-10 w-full rounded-md border border-accent/60 text-[15px] font-medium tracking-[-0.8px] text-[var(--color-heading)]" href="#"><?= GetMessage('BELVEB_HEADER_ADD_RESOURCE') ?></a>
-                <a class="btn h-10 w-full rounded-md border border-accent/60 bg-accent text-[15px] font-medium tracking-[-0.8px] text-white" href="#"><?= GetMessage('BELVEB_HEADER_ALL_RESOURCES') ?></a>
-            </div>
-        </section>
-        <section class="card px-[21px] pt-6 pb-[45px]">
-            <h2 class="text-heading"><?= GetMessage('BELVEB_HEADER_QUICK_ACTIONS') ?></h2>
-            <ul class="mt-[13px] flex flex-col gap-5">
+        <?php $APPLICATION->IncludeComponent('belveb:resources.sidebar', '', [], false); ?>
+        <section class="page-sidebar-view sidebar-block card sidebar-actions">
+            <h2 class="sidebar-actions__title">
+                <button type="button" class="sidebar-block-toggle" aria-expanded="false" aria-controls="sidebar-actions">
+                    <span><?= GetMessage('BELVEB_HEADER_QUICK_ACTIONS') ?></span>
+                    <img class="sidebar-block-chevron" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
+                </button>
+            </h2>
+            <div id="sidebar-actions" class="sidebar-block-panel">
+            <ul class="sidebar-actions__list">
                 <?php foreach ($actions as $action) { ?>
                     <li>
                         <a class="flex items-center gap-[15px]" href="<?= htmlspecialcharsbx($action['href'] ?? '#') ?>">
@@ -163,80 +193,193 @@ $dishes = [
                     </li>
                 <?php } ?>
             </ul>
-        </section>
-        <section class="card flex flex-col gap-5 pt-6 pr-[25px] pb-[18px] pl-[21px]">
-            <div class="flex flex-col gap-5">
-                <div class="flex flex-col gap-[13px]">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-heading"><?= GetMessage('BELVEB_HEADER_CANTEEN') ?></h2>
-                        <img class="rotate-180" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
-                    </div>
-                    <div class="flex h-[52px] w-full">
-                        <button type="button" class="flex h-[52px] w-[99px] flex-col justify-center gap-[5px] rounded-sm bg-accent pl-3 text-white shadow-[0_0_6.95px_rgba(0,0,0,0.25)]">
-                            <span class="text-[12px] font-medium leading-[15px] tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY') ?></span>
-                            <span class="text-[10px] leading-[15px] tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TODAY_DATE') ?></span>
-                        </button>
-                        <button type="button" class="flex h-[52px] w-[98px] flex-col justify-center gap-[5px] rounded-sm border border-border-soft bg-white pl-3 text-[#40406a]">
-                            <span class="text-[12px] font-medium leading-[15px] tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TOMORROW') ?></span>
-                            <span class="text-[10px] leading-[15px] tracking-[-0.8px]"><?= GetMessage('BELVEB_HEADER_CANTEEN_TOMORROW_DATE') ?></span>
-                        </button>
-                        <button type="button" class="flex h-[52px] w-[60px] items-center justify-center rounded-sm border border-border-soft bg-white" aria-label="<?= GetMessage('BELVEB_HEADER_CALENDAR') ?>">
-                            <img src="<?= belvebTemplateImage('icon-calendar.svg') ?>" width="25" height="25" alt="">
-                        </button>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-[5px]">
-                    <p class="text-[15px] font-medium leading-7 tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HEADER_AVAILABLE_TODAY') ?></p>
-                    <div class="flex w-full">
-                        <button type="button" class="flex h-[38px] w-[128px] flex-col justify-center rounded-sm border border-accent bg-accent pl-3">
-                            <span class="text-[12px] font-medium leading-[15px] tracking-[-0.8px] text-white"><?= GetMessage('BELVEB_HEADER_LUNCH') ?></span>
-                            <span class="text-[10px] leading-[15px] tracking-[-0.8px] text-[#d2d2ec]"><?= GetMessage('BELVEB_HEADER_LUNCH_HOURS') ?></span>
-                        </button>
-                        <button type="button" class="flex h-[38px] w-[131px] flex-col justify-center rounded-sm border border-border-soft bg-white pl-3">
-                            <span class="text-[12px] font-medium leading-[15px] tracking-[-0.8px] text-[#40406a]"><?= GetMessage('BELVEB_HEADER_OTHER_DISHES') ?></span>
-                            <span class="text-[10px] leading-[15px] tracking-[-0.8px] text-[var(--color-caption)]"><?= GetMessage('BELVEB_HEADER_ALL_DAY') ?></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div class="flex flex-col gap-[13px]">
-                <div class="tracking-[-0.8px]">
-                    <p class="text-[15px] font-medium leading-7 text-[var(--color-heading)]"><?= GetMessage('BELVEB_HEADER_LUNCH_MENU') ?></p>
-                    <p class="text-[10px] leading-[10px] text-[var(--color-caption)]"><?= GetMessage('BELVEB_HEADER_LUNCH_MENU_HOURS') ?></p>
-                </div>
-                <ul class="flex flex-col gap-2.5">
-                    <?php foreach ($dishes as $dish) { ?>
-                        <li class="flex items-start justify-between gap-2 rounded-sm border border-border-soft px-[14px] py-2">
-                            <div>
-                                <p class="text-[13px] font-medium leading-[15px] tracking-[-0.8px] whitespace-pre-line text-[var(--color-heading)]"><?= $dish['title'] ?></p>
-                                <p class="mt-px w-[135px] text-[10px] leading-[13px] tracking-[-0.8px] text-[var(--color-caption)]"><?= $dish['text'] ?></p>
-                                <p class="mt-[5px] text-[10px] font-medium leading-[10px] tracking-[-0.8px] text-[var(--color-heading)]"><?= GetMessage('BELVEB_HEADER_DISH_WEIGHT') ?></p>
-                            </div>
-                            <p class="shrink-0 text-[13px] font-medium leading-[10px] tracking-[-0.8px] text-[var(--color-heading)]"><?= $dish['price'] ?></p>
-                        </li>
-                    <?php } ?>
-                </ul>
             </div>
         </section>
+        <?php $APPLICATION->IncludeComponent('belveb:canteen', '', [], false); ?>
+        <?php if (\CSite::InDir('/profile/')) { ?>
+        <div id="profile-sidebar-edit" class="profile-sidebar-edit"></div>
+        <?php } ?>
+        <script>
+            (function () {
+                const desktopQuery = window.matchMedia('(width >= 64rem)');
+                const body = document.body;
+                const menuButton = document.querySelector('[data-menu-toggle]');
+                const menu = document.getElementById('site-menu');
+                const sidebar = document.querySelector('.page-sidebar');
+                const slot = menu.querySelector('[data-sidebar-slot]');
+                const headerBleed = document.querySelector('.site-header-bleed');
+                const headerTools = document.querySelector('.header-tools');
+                const searchWrap = document.querySelector('[data-search]');
+                const searchButton = document.querySelector('[data-search-toggle]');
+                const searchClose = document.querySelector('[data-search-close]');
+                const searchForm = document.getElementById('header-search');
+                const openLabel = menuButton.getAttribute('data-label-open');
+                const closeLabel = menuButton.getAttribute('data-label-close');
+
+                const syncAccordion = () => {
+                    document.querySelectorAll('.sidebar-block-toggle').forEach((button) => {
+                        const block = button.closest('.sidebar-block');
+                        if (desktopQuery.matches) {
+                            const open = !block.classList.contains('canteen') || block.hasAttribute('data-open');
+                            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                            return;
+                        }
+                        button.setAttribute('aria-expanded', block.classList.contains('is-open') ? 'true' : 'false');
+                    });
+                };
+
+                const closeSearch = () => {
+                    searchForm.classList.remove('is-open');
+                    headerTools.classList.remove('is-search-open');
+                    searchButton.setAttribute('aria-expanded', 'false');
+                };
+
+                const closeMenu = () => {
+                    const shell = document.querySelector('.page-shell');
+                    const main = document.querySelector('.page-main');
+                    if (shell && sidebar.parentElement !== shell) {
+                        shell.insertBefore(sidebar, main);
+                    }
+                    menu.hidden = true;
+                    body.classList.remove('menu-open');
+                    menuButton.setAttribute('aria-expanded', 'false');
+                    menuButton.setAttribute('aria-label', openLabel);
+                };
+
+                const openMenu = () => {
+                    closeSearch();
+                    const bottom = headerBleed.getBoundingClientRect().bottom;
+                    menu.style.top = Math.max(0, bottom) + 'px';
+                    slot.appendChild(sidebar);
+                    menu.hidden = false;
+                    body.classList.add('menu-open');
+                    menuButton.setAttribute('aria-expanded', 'true');
+                    menuButton.setAttribute('aria-label', closeLabel);
+                };
+
+                menuButton.addEventListener('click', () => {
+                    if (body.classList.contains('menu-open')) {
+                        closeMenu();
+                        return;
+                    }
+                    openMenu();
+                });
+
+                menu.querySelector('[data-menu-close]').addEventListener('click', closeMenu);
+
+                searchButton.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    const open = !searchForm.classList.contains('is-open');
+                    searchForm.classList.toggle('is-open', open);
+                    headerTools.classList.toggle('is-search-open', open);
+                    searchButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    if (open) {
+                        const input = searchForm.querySelector('input');
+                        if (input) {
+                            input.focus();
+                        }
+                    }
+                });
+
+                searchClose.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    closeSearch();
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!searchWrap.contains(event.target)) {
+                        closeSearch();
+                    }
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key !== 'Escape') {
+                        return;
+                    }
+                    if (body.classList.contains('menu-open')) {
+                        closeMenu();
+                    }
+                    closeSearch();
+                });
+
+                desktopQuery.addEventListener('change', () => {
+                    closeSearch();
+                    if (desktopQuery.matches) {
+                        closeMenu();
+                    }
+                    syncAccordion();
+                });
+
+                document.querySelectorAll('.sidebar-block-toggle').forEach((button) => {
+                    button.addEventListener('click', () => {
+                        const block = button.closest('.sidebar-block');
+                        if (desktopQuery.matches) {
+                            if (!block.classList.contains('canteen')) {
+                                return;
+                            }
+                            const open = !block.hasAttribute('data-open');
+                            block.toggleAttribute('data-open', open);
+                            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                            return;
+                        }
+                        const open = !block.classList.contains('is-open');
+                        block.classList.toggle('is-open', open);
+                        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    });
+                });
+
+                syncAccordion();
+            })();
+            document.querySelectorAll('.dish-info').forEach((info) => {
+                const button = info.querySelector('button');
+                const tip = info.querySelector('.dish-info-tip');
+                const place = () => {
+                    const rect = button.getBoundingClientRect();
+                    const left = Math.min(rect.left, window.innerWidth - 196);
+                    tip.style.top = (rect.bottom + 6) + 'px';
+                    tip.style.left = Math.max(8, left) + 'px';
+                };
+                const show = () => {
+                    place();
+                    tip.classList.add('is-open');
+                };
+                const hide = () => tip.classList.remove('is-open');
+                if (window.matchMedia('(hover: hover)').matches) {
+                    button.addEventListener('mouseenter', show);
+                    info.addEventListener('mouseleave', hide);
+                    button.addEventListener('focus', show);
+                    button.addEventListener('blur', hide);
+                } else {
+                    button.addEventListener('click', () => {
+                        const open = tip.classList.toggle('is-open');
+                        if (open) {
+                            place();
+                        }
+                    });
+                }
+            });
+        </script>
         </div>
     </aside>
     <main class="page-main">
         <?php
         $hidePageHead = $APPLICATION->GetPageProperty('hide_page_head') === 'Y'
-            || \CSite::InDir('/index.php');
+            || \CSite::InDir('/index.php')
+            || \CSite::InDir('/resources/');
         if (!$hidePageHead) {
             ?>
             <h1 class="text-[40px] font-bold leading-[43px] text-foreground"><?php $APPLICATION->ShowTitle(false); ?></h1>
             <?php
-            $APPLICATION->IncludeComponent(
-                'bitrix:breadcrumb',
-                '',
-                [
-                    'START_FROM' => '0',
-                    'PATH' => '',
-                    'SITE_ID' => SITE_ID,
-                ],
-                false
+            $APPLICATION->ShowNavChainEx(
+                false,
+                0,
+                SITE_TEMPLATE_PATH . '/components/bitrix/breadcrumb/.default/template.php'
             );
         }
+        $APPLICATION->IncludeComponent('bitrix:main.include', '', [
+            'AREA_FILE_SHOW' => 'sect',
+            'AREA_FILE_SUFFIX' => 'inc',
+            'AREA_FILE_RECURSIVE' => 'Y',
+            'EDIT_TEMPLATE' => '',
+        ], false);
         ?>

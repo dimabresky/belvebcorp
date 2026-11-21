@@ -1,0 +1,4 @@
+<?php
+
+$MESS['BELVEB_LANDING_TIME_HEAD_DATES'] = 'Даты';
+$MESS['BELVEB_LANDING_TIME_HEAD_THEME'] = 'Тематика недели';

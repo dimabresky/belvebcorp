@@ -1,0 +1,4 @@
+<?php
+
+$MESS['BELVEB_VACANCIES_MAIL_RESUME_YES'] = 'Да, во вложении';
+$MESS['BELVEB_VACANCIES_MAIL_RESUME_NO'] = 'Нет';

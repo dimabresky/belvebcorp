@@ -1,0 +1,55 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+
+$iconSearch = belvebTemplateImage('icon-search.svg');
+$iconCross = belvebTemplateImage('icon-cross.svg');
+?>
+<div class="mt-5 flex items-start gap-2.5">
+    <div class="w-[435px]">
+        <label class="relative block">
+            <span class="sr-only">{{ text('BELVEB_MEDIA_LIST_SEARCH_LABEL') }}</span>
+            <input
+                v-model="searchText"
+                type="search"
+                maxlength="100"
+                class="h-[52px] w-full rounded-[10px] border bg-surface pr-12 pl-4 text-[15px] leading-normal text-foreground outline-none placeholder:text-muted-soft [&::-webkit-search-cancel-button]:hidden"
+                :class="searchError ? 'border-toast-error' : (searchText ? 'border-primary' : 'border-border')"
+                :placeholder="text('BELVEB_MEDIA_LIST_SEARCH_PLACEHOLDER')"
+                @input="onSearchInput"
+                @keydown.enter.prevent="applySearch"
+            >
+            <span v-if="status === 'loading' && searchText" class="absolute top-1/2 right-4 size-5 -translate-y-1/2 animate-spin rounded-full border-2 border-primary border-t-transparent" aria-hidden="true"></span>
+            <button v-else-if="searchText" type="button" class="absolute top-1/2 right-4 -translate-y-1/2" :aria-label="text('BELVEB_MEDIA_LIST_SEARCH_CLEAR')" @click="clearSearch">
+                <img src="<?= $iconCross ?>" width="13" height="13" alt="">
+            </button>
+            <img v-else class="absolute top-1/2 right-4 -translate-y-1/2" src="<?= $iconSearch ?>" width="20" height="20" alt="">
+        </label>
+        <p v-if="searchError" class="mt-1 text-[14px] leading-[17px] text-toast-error">{{ text('BELVEB_MEDIA_LIST_SEARCH_ERROR') }}</p>
+    </div>
+    <ui-date-range
+        ref="dates"
+        variant="split"
+        :from="filter.from"
+        :to="filter.to"
+        :max="today"
+        :error="dateError"
+        :labels="dateLabels"
+        @change="onDates"
+        @clear="onDatesClear"
+    ></ui-date-range>
+    <label class="relative block h-[52px] w-[220px] rounded-[10px] border bg-surface" :class="filter.type ? 'border-primary bg-tint' : 'border-border'">
+        <span class="absolute top-2 left-3 text-[11px] leading-[13px] text-muted">{{ text('BELVEB_MEDIA_LIST_TYPE_LABEL') }}</span>
+        <select
+            class="size-full cursor-pointer appearance-none rounded-[10px] bg-transparent pt-[22px] pr-9 pl-3 text-[14px] leading-[17px] font-medium text-heading outline-none"
+            :value="filter.type"
+            @change="onType"
+        >
+            <option value="">{{ text('BELVEB_MEDIA_LIST_TYPE_ALL') }}</option>
+            <option v-for="type in types" :key="type.key" :value="type.key">{{ type.label }}</option>
+        </select>
+        <svg class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </label>
+</div>

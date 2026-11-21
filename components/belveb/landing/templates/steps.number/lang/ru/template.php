@@ -1,0 +1,3 @@
+<?php
+
+$MESS['BELVEB_LANDING_STEPS_NUMBER_BUTTON'] = 'Кнопка';

@@ -1,0 +1,35 @@
+<?php
+
+$MESS['BELVEB_VACANCIES_IBLOCK_TYPE_NAME'] = 'Карьера в банке';
+$MESS['BELVEB_VACANCIES_IBLOCK_TYPE_SECTION'] = 'Разделы';
+$MESS['BELVEB_VACANCIES_IBLOCK_TYPE_ELEMENT'] = 'Элементы';
+$MESS['BELVEB_VACANCIES_IBLOCK_NAME'] = 'Вакансии';
+$MESS['BELVEB_VACANCIES_TYPE_SECTIONS'] = 'У типа инфоблока включены разделы';
+$MESS['BELVEB_VACANCIES_GROUP_PENDING'] = 'Запустите create_vacancies_tables.php и повторите';
+$MESS['BELVEB_VACANCIES_SECTION_CENTRAL'] = 'Центральный офис';
+$MESS['BELVEB_VACANCIES_SECTION_SERVICE'] = 'Сервисные офисы';
+$MESS['BELVEB_VACANCIES_PROP_DEPARTMENT_NAME'] = 'Подразделение';
+$MESS['BELVEB_VACANCIES_PROP_DEPARTMENT_HINT'] = 'Подразделение из справочника организации (BELVEB_DEPARTMENTS_IBLOCK_ID).';
+$MESS['BELVEB_VACANCIES_PROP_CITY_NAME'] = 'Город';
+$MESS['BELVEB_VACANCIES_PROP_CITY_HINT'] = 'Город для фильтра, например Минск.';
+$MESS['BELVEB_VACANCIES_PROP_LOCATION_NAME'] = 'Локация (адрес)';
+$MESS['BELVEB_VACANCIES_PROP_LOCATION_HINT'] = 'Адрес, например ул. Мясникова, 32.';
+$MESS['BELVEB_VACANCIES_PROP_DATE_NAME'] = 'Дата вакансии';
+$MESS['BELVEB_VACANCIES_PROP_DATE_HINT'] = 'Дата на карточке и ключ сортировки «новые / старые».';
+$MESS['BELVEB_VACANCIES_PROP_IS_MANAGERIAL_NAME'] = 'Руководящая должность';
+$MESS['BELVEB_VACANCIES_PROP_IS_MANAGERIAL_HINT'] = 'Попадает в фильтр «Только руководящие».';
+$MESS['BELVEB_VACANCIES_PROP_IS_MANAGERIAL_VALUE'] = 'Да';
+$MESS['BELVEB_VACANCIES_PROP_RESPONSIBLE_NAME'] = 'Ответственный (HR)';
+$MESS['BELVEB_VACANCIES_PROP_RESPONSIBLE_HINT'] = 'HR, ответственный за вакансию: видит её и отклики в админке; контакт на карточке берётся из его профиля';
+$MESS['BELVEB_VACANCIES_PROP_RESPONSE_EMAIL_NAME'] = 'Email для откликов';
+$MESS['BELVEB_VACANCIES_PROP_RESPONSE_EMAIL_HINT'] = 'На этот адрес уходит письмо о новом отклике';
+$MESS['BELVEB_VACANCIES_PROP_TASKS_NAME'] = 'Основные задачи';
+$MESS['BELVEB_VACANCIES_PROP_TASKS_HINT'] = 'HTML-блок «Основные задачи».';
+$MESS['BELVEB_VACANCIES_PROP_REQUIREMENTS_NAME'] = 'Требования';
+$MESS['BELVEB_VACANCIES_PROP_REQUIREMENTS_HINT'] = 'HTML-блок «Требования».';
+$MESS['BELVEB_VACANCIES_PROP_COMPETENCIES_NAME'] = 'Ключевые компетенции';
+$MESS['BELVEB_VACANCIES_PROP_COMPETENCIES_HINT'] = 'HTML-блок. Если пусто, на карточке не показывается.';
+$MESS['BELVEB_VACANCIES_PROP_OFFER_NAME'] = 'Мы предлагаем';
+$MESS['BELVEB_VACANCIES_PROP_OFFER_HINT'] = 'HTML-блок. Если пусто, на карточке не показывается.';
+$MESS['BELVEB_VACANCIES_PROP_DOCUMENTS_NAME'] = 'Документы';
+$MESS['BELVEB_VACANCIES_PROP_DOCUMENTS_HINT'] = 'До 10 файлов doc, docx, pdf, xls, xlsx, каждый не больше 10 МБ. Описание — имя для скачивания.';
