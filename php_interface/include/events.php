@@ -8,8 +8,9 @@ AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\UserEvents', 'onAfterUserAdd
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Notify\\NotifyAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Notify\\NotifyAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Awards\\AwardsAdminEvents', 'onBuildGlobalMenu']);
-AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Vacancies\\VacancyAdminEvents', 'onBuildGlobalMenu']);
+AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Vacancies\\VacanciesAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Awards\\AwardsAdminEvents', 'onEventLogGetAuditTypes']);
+AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Vacancies\\VacanciesAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\GalleryPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\CounterPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Canteen\\DishPropertyType', 'getUserTypeDescription']);

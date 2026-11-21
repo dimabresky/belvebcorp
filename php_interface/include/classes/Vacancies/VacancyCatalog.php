@@ -106,6 +106,38 @@ final class VacancyCatalog
         return $names;
     }
 
+    /**
+     * Every vacancy, including unpublished ones, for the admin filter.
+     *
+     * @return list<array{id: int, name: string, active: bool, responsibleId: int, departmentId: int}>
+     */
+    public static function adminRows(): array
+    {
+        $iblockId = Iblocks::vacanciesId();
+        if ($iblockId === null || !Loader::includeModule('iblock')) {
+            return [];
+        }
+        $rows = [];
+        $result = \CIBlockElement::GetList(
+            ['ID' => 'DESC'],
+            ['IBLOCK_ID' => $iblockId, 'CHECK_PERMISSIONS' => 'N'],
+            false,
+            false,
+            ['ID', 'NAME', 'ACTIVE', 'PROPERTY_RESPONSIBLE', 'PROPERTY_DEPARTMENT']
+        );
+        while ($row = $result->Fetch()) {
+            $rows[] = [
+                'id' => (int) ($row['ID'] ?? 0),
+                'name' => trim((string) ($row['NAME'] ?? '')),
+                'active' => (string) ($row['ACTIVE'] ?? 'N') === 'Y',
+                'responsibleId' => (int) ($row['PROPERTY_RESPONSIBLE_VALUE'] ?? 0),
+                'departmentId' => (int) ($row['PROPERTY_DEPARTMENT_VALUE'] ?? 0),
+            ];
+        }
+
+        return $rows;
+    }
+
     public static function clearCache(): void
     {
         $iblockId = Iblocks::vacanciesId();

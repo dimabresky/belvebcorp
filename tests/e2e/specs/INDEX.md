@@ -59,6 +59,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `notify-events` | 26-notify-events.md | Уведомления — приглашения и поздравления от событий | `php_interface/include/classes/Notify/BookingNotifier.php`, `php_interface/include/classes/Notify/BirthdayNotifier.php`, `php_interface/include/classes/Booking/BookingService.php`, `php_interface/include/events.php` |
 | `awards-admin` | 27-awards-admin.md | Награды — административная часть | `admin_pages/belveb_awards_list.php`, `admin_pages/belveb_awards_edit.php`, `admin_pages/belveb_awards_user_search.php`, `php_interface/include/classes/Awards/` |
 | `awards-public` | 28-awards-public.md | Награды — публичная страница и ЛК (Vue), только чтение | `components/belveb/awards/**/*`, `components/belveb/awards.my/**/*`, `php_interface/include/classes/Awards/**/*`, `templates/belvebcorp/pages/awards.php`, `templates/belvebcorp/images/awards/**/*`, `ui/pager.php`, `ui/loader.php`, `ui/people/person-card.php`, `ui/avatar-frame.php` |
+| `vacancies-admin` | 29-vacancies-admin.md | Вакансии — админка откликов и меню «Карьера в банке», только чтение | `admin_pages/belveb_vacancies_*.php`, `admin_pages/lang/ru/belveb_vacancies_*.php`, `php_interface/include/classes/Vacancies/**/*` |
 
 ## Формат YAML frontmatter
 

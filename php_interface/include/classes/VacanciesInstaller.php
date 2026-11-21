@@ -142,25 +142,48 @@ final class VacanciesInstaller
             'LID' => 'ru',
         ]);
         $type = is_object($typeResult) ? $typeResult->Fetch() : false;
+        $description = $this->phrase('BELVEB_VACANCIES_MAIL_TYPE_DESCRIPTION');
         if (!is_array($type)) {
             $added = \CEventType::Add([
                 'LID' => 'ru',
                 'EVENT_NAME' => self::MAIL_EVENT,
                 'NAME' => $this->phrase('BELVEB_VACANCIES_MAIL_TYPE_NAME'),
-                'DESCRIPTION' => $this->phrase('BELVEB_VACANCIES_MAIL_TYPE_DESCRIPTION'),
+                'DESCRIPTION' => $description,
                 'EVENT_TYPE' => 'email',
             ]);
             if (!$added) {
                 throw new RuntimeException('Mail event type was not created. ' . $this->lastError());
             }
             $created[] = 'event_type:' . self::MAIL_EVENT;
+        } elseif (!str_contains((string) ($type['DESCRIPTION'] ?? ''), '#APPLICANT_NAME#')) {
+            // The first template used other placeholders. Rewrite it once; a later edit is kept.
+            \CEventType::Update(
+                ['ID' => (int) ($type['ID'] ?? 0)],
+                ['DESCRIPTION' => $description]
+            );
         }
 
         $by = 'id';
         $order = 'desc';
         $existingResult = \CEventMessage::GetList($by, $order, ['TYPE_ID' => self::MAIL_EVENT]);
         $existing = is_object($existingResult) ? $existingResult->Fetch() : false;
+        $subject = $this->phrase('BELVEB_VACANCIES_MAIL_SUBJECT');
+        $body = $this->phrase('BELVEB_VACANCIES_MAIL_BODY');
         if (is_array($existing)) {
+            if (!str_contains((string) ($existing['MESSAGE'] ?? ''), '#APPLICANT_NAME#')) {
+                $message = new \CEventMessage();
+                $updated = $message->Update((int) $existing['ID'], [
+                    'SUBJECT' => $subject,
+                    'MESSAGE' => $body,
+                    'BODY_TYPE' => 'html',
+                    'EMAIL_TO' => '#EMAIL_TO#',
+                    'BCC' => '',
+                ]);
+                if (!$updated) {
+                    throw new RuntimeException('Mail template was not updated. ' . $this->lastError());
+                }
+            }
+
             return;
         }
         $message = new \CEventMessage();
@@ -170,8 +193,8 @@ final class VacanciesInstaller
             'LID' => $this->sites(),
             'EMAIL_FROM' => '#DEFAULT_EMAIL_FROM#',
             'EMAIL_TO' => '#EMAIL_TO#',
-            'SUBJECT' => $this->phrase('BELVEB_VACANCIES_MAIL_SUBJECT'),
-            'MESSAGE' => $this->phrase('BELVEB_VACANCIES_MAIL_BODY'),
+            'SUBJECT' => $subject,
+            'MESSAGE' => $body,
             'BODY_TYPE' => 'html',
         ]);
         if (!$added) {
