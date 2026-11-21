@@ -63,14 +63,14 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div
             v-if="open"
             :id="'vacancy-panel-' + item.id"
-            class="mt-5 rounded-[15px] bg-surface p-5 sm:p-[30px]"
+            class="mt-5 rounded-[15px] bg-surface p-5 sm:pt-[18px] sm:pr-[23px] sm:pb-[17px] sm:pl-[30px]"
         >
             <div class="flex flex-col gap-5 lg:flex-row">
                 <div class="min-w-0 flex-1">
-                    <h3 class="text-[18px] font-bold text-foreground">{{ text('BELVEB_VACANCIES_CARD_DESCRIPTION') }}</h3>
+                    <h3 class="text-[25px] font-bold leading-7 text-foreground">{{ text('BELVEB_VACANCIES_CARD_DESCRIPTION') }}</h3>
                     <vacancies-blocks :blocks="item.blocks || []"></vacancies-blocks>
                 </div>
-                <div class="flex w-full shrink-0 flex-col gap-3 lg:w-[280px]">
+                <div class="flex w-full shrink-0 flex-col gap-[10px] lg:w-[368px]">
                     <vacancies-contact v-if="item.contact" :contact="item.contact" :images="images"></vacancies-contact>
                     <vacancies-documents v-if="item.documents && item.documents.length" :documents="item.documents" :images="images"></vacancies-documents>
                 </div>
