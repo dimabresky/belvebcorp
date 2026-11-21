@@ -37,6 +37,7 @@ use Belveb\Vacancies\Files;
 use Belveb\Vacancies\Iblocks;
 use Belveb\Vacancies\VacanciesException;
 use Belveb\Vacancies\VacancyCatalog;
+use Belveb\Vacancies\VacancyAdminEvents;
 use Belveb\Vacancies\VacancyEvents;
 use Belveb\VacanciesIblockInstaller;
 use Belveb\VacanciesInstaller;
@@ -675,6 +676,7 @@ try {
             && Access::canManage()
             && Access::scopeUserId() === null
             && !array_key_exists('PROPERTY_RESPONSIBLE', $adminFilter)
+            && VacancyAdminEvents::shouldRedirect('iblock_list_admin.php', $vacancyIblock, 0) === false
         );
         $GLOBALS['USER']->Logout();
     }
@@ -693,13 +695,7 @@ try {
         && Access::canEditSettings($outsiderId) === false
         && Access::scopeUserId($outsiderId) === $outsiderId
     );
-    $GLOBALS['USER'] = new \CUser();
-    $hrAuthorized = $GLOBALS['USER']->Authorize($hrId);
-    $hrFilter = ['IBLOCK_ID' => $vacancyIblock];
-    VacancyEvents::restrictAdminList($hrFilter);
-    $departmentFilter = ['IBLOCK_ID' => $departmentIblock];
-    VacancyEvents::restrictAdminList($departmentFilter);
-    $outsiderVacancy = (int) $element->Add([
+    $foreignId = (int) $element->Add([
         'IBLOCK_ID' => $vacancyIblock,
         'NAME' => 'Чужая вакансия',
         'ACTIVE' => 'Y',
@@ -714,17 +710,49 @@ try {
             'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
         ],
     ]);
-    if ($outsiderVacancy < 1) {
+    if ($foreignId < 1) {
         throw new RuntimeException((string) $element->LAST_ERROR);
     }
-    $vacancies[] = $outsiderVacancy;
+    $vacancies[] = $foreignId;
+    $GLOBALS['USER'] = new \CUser();
+    $hrAuthorized = $GLOBALS['USER']->Authorize($hrId);
+    $hrFilter = ['IBLOCK_ID' => $vacancyIblock];
+    VacancyEvents::restrictAdminList($hrFilter);
+    $departmentFilter = ['IBLOCK_ID' => $departmentIblock];
+    VacancyEvents::restrictAdminList($departmentFilter);
+    $ownedId = (int) $element->Add([
+        'IBLOCK_ID' => $vacancyIblock,
+        'NAME' => 'Своя вакансия',
+        'ACTIVE' => 'Y',
+        'IBLOCK_SECTION_ID' => $centralId,
+        'PROPERTY_VALUES' => [
+            'DEPARTMENT' => $departmentId,
+            'CITY' => 'Гомель',
+            'DATE' => date('d.m.Y'),
+            'RESPONSIBLE' => $outsiderId,
+            'RESPONSE_EMAIL' => 'own@example.com',
+            'TASKS' => ['VALUE' => ['TEXT' => '<p>Задачи</p>', 'TYPE' => 'HTML']],
+            'REQUIREMENTS' => ['VALUE' => ['TEXT' => '<p>Требования</p>', 'TYPE' => 'HTML']],
+        ],
+    ]);
+    if ($ownedId < 1) {
+        throw new RuntimeException((string) $element->LAST_ERROR);
+    }
+    $vacancies[] = $ownedId;
     $resetException();
-    $foreignSaved = $element->Update($outsiderVacancy, ['NAME' => 'Чужая правка']);
+    $foreignSaved = $element->Update($foreignId, ['NAME' => 'Чужая правка']);
     $check(
         'hr scope',
         $hrAuthorized
         && (int) ($hrFilter['PROPERTY_RESPONSIBLE'] ?? 0) === $hrId
         && !array_key_exists('PROPERTY_RESPONSIBLE', $departmentFilter)
+        && VacancyEvents::responsibleUserId($ownedId) === $hrId
+        && VacancyAdminEvents::shouldRedirect('iblock_list_admin.php', $vacancyIblock, 0)
+        && VacancyAdminEvents::shouldRedirect('iblock_element_admin.php', $vacancyIblock, 0)
+        && VacancyAdminEvents::shouldRedirect('iblock_list_admin.php', $departmentIblock, 0) === false
+        && VacancyAdminEvents::shouldRedirect('iblock_element_edit.php', $vacancyIblock, 0) === false
+        && VacancyAdminEvents::shouldRedirect('iblock_element_edit.php', $vacancyIblock, $vacancyId) === false
+        && VacancyAdminEvents::shouldRedirect('iblock_element_edit.php', $vacancyIblock, $foreignId)
         && $foreignSaved === false
         && str_contains($exceptionText(), (new VacanciesException('access_denied'))->getMessage())
     );

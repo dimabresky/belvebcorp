@@ -183,6 +183,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Vacancies\Files' => '/local/php_interface/include/classes/Vacancies/Files.php',
     'Belveb\Vacancies\Iblocks' => '/local/php_interface/include/classes/Vacancies/Iblocks.php',
     'Belveb\Vacancies\VacanciesException' => '/local/php_interface/include/classes/Vacancies/VacanciesException.php',
+    'Belveb\Vacancies\VacancyAdminEvents' => '/local/php_interface/include/classes/Vacancies/VacancyAdminEvents.php',
     'Belveb\Vacancies\VacancyCatalog' => '/local/php_interface/include/classes/Vacancies/VacancyCatalog.php',
     'Belveb\Vacancies\VacancyEvents' => '/local/php_interface/include/classes/Vacancies/VacancyEvents.php',
     'Belveb\VacanciesIblockInstaller' => '/local/php_interface/include/classes/VacanciesIblockInstaller.php',

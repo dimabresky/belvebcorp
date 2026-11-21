@@ -47,6 +47,11 @@ final class VacancyEvents
         $responsibleUser = $responsible['found']
             ? (int) self::scalarValue($responsible['value'])
             : ($elementId > 0 ? (int) self::storedProperty($iblockId, $elementId, 'RESPONSIBLE') : 0);
+        $scope = Access::scopeUserId();
+        if ($scope !== null && $elementId < 1) {
+            self::forceResponsible($arFields, 'RESPONSIBLE', $responsibleId, (string) $scope);
+            $responsibleUser = $scope;
+        }
         if (!self::activeUser($responsibleUser)) {
             return self::reject((new VacanciesException('responsible_invalid'))->getMessage());
         }
@@ -77,7 +82,6 @@ final class VacancyEvents
             return self::reject((new VacanciesException('section_required'))->getMessage());
         }
 
-        $scope = Access::scopeUserId();
         if ($scope !== null && $elementId > 0) {
             $current = (int) self::storedProperty($iblockId, $elementId, 'RESPONSIBLE');
             if ($current !== $scope) {
@@ -142,8 +146,7 @@ final class VacancyEvents
     }
 
     /**
-     * Cuts the standard vacancies element list to the current HR.
-     * shortcut: no iblock admin script in this checkout, wire this from iblock_list_admin.php when the kernel is on the stand.
+     * HR sees only vacancies where he is RESPONSIBLE. The standard list page has no filter event, so the own list calls this.
      *
      * @param array<string, mixed> $filter
      */
@@ -158,6 +161,16 @@ final class VacancyEvents
             return;
         }
         $filter['PROPERTY_RESPONSIBLE'] = $scope;
+    }
+
+    public static function responsibleUserId(int $elementId): int
+    {
+        $iblockId = Iblocks::vacanciesId();
+        if ($iblockId === null || $elementId < 1 || !Loader::includeModule('iblock')) {
+            return 0;
+        }
+
+        return (int) self::storedProperty($iblockId, $elementId, 'RESPONSIBLE');
     }
 
     /**
@@ -310,6 +323,32 @@ final class VacancyEvents
         }
 
         return ['found' => false, 'value' => null];
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function forceResponsible(array &$fields, string $code, int $propId, string $value): void
+    {
+        if (!is_array($fields['PROPERTY_VALUES'] ?? null)) {
+            $fields['PROPERTY_VALUES'] = [];
+        }
+        $keys = [$code];
+        if ($propId > 0) {
+            $keys[] = $propId;
+            $keys[] = (string) $propId;
+        }
+        $written = false;
+        foreach ($keys as $key) {
+            if (!array_key_exists($key, $fields['PROPERTY_VALUES'])) {
+                continue;
+            }
+            $fields['PROPERTY_VALUES'][$key] = self::replaceScalar($fields['PROPERTY_VALUES'][$key], $value);
+            $written = true;
+        }
+        if (!$written) {
+            $fields['PROPERTY_VALUES'][$code] = $value;
+        }
     }
 
     /**
