@@ -35,9 +35,7 @@ try {
 foreach ($result['messages'] as $message) {
     fwrite(STDOUT, $message . PHP_EOL);
 }
-fwrite(STDOUT, 'BELVEB_VACANCY_DEPARTMENTS_IBLOCK_ID=' . $result['departments']['id'] . PHP_EOL);
 fwrite(STDOUT, 'BELVEB_VACANCIES_IBLOCK_ID=' . $result['vacancies']['id'] . PHP_EOL);
-fwrite(STDOUT, 'departments ' . ($result['departments']['created'] ? 'created' : 'exists') . PHP_EOL);
 fwrite(STDOUT, 'vacancies ' . ($result['vacancies']['created'] ? 'created' : 'exists') . PHP_EOL);
 if ($result['sections'] === []) {
     fwrite(STDOUT, "sections exist\n");

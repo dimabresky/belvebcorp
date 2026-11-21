@@ -126,20 +126,6 @@ final class VacancyEvents
                     return self::reject((new VacanciesException('vacancy_has_applications'))->getMessage());
                 }
             }
-
-            return true;
-        }
-
-        if ($vacanciesId === null) {
-            return true;
-        }
-        $linked = \CIBlockElement::GetList([], [
-            'IBLOCK_ID' => $vacanciesId,
-            'PROPERTY_DEPARTMENT' => $elementId,
-            'CHECK_PERMISSIONS' => 'N',
-        ], false, ['nTopCount' => 1], ['ID'])->Fetch();
-        if (is_array($linked)) {
-            return self::reject((new VacanciesException('department_has_vacancies'))->getMessage());
         }
 
         return true;

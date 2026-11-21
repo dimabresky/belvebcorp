@@ -71,7 +71,12 @@ $skip = static function (string $name, string $reason): void {
 $vacancyIblock = Iblocks::vacanciesId();
 $departmentIblock = Iblocks::departmentsId();
 $check('iblock ids', $vacancyIblock !== null && $departmentIblock !== null);
-if ($vacancyIblock === null || $departmentIblock === null) {
+if ($vacancyIblock === null) {
+    fwrite(STDERR, "BELVEB_VACANCIES_IBLOCK_ID is not set\n");
+    exit(1);
+}
+if ($departmentIblock === null) {
+    fwrite(STDERR, "BELVEB_DEPARTMENTS_IBLOCK_ID is not set\n");
     exit(1);
 }
 
@@ -124,21 +129,17 @@ $check(
 $responsibleType = (string) ($properties['RESPONSIBLE']['USER_TYPE'] ?? '');
 $check('responsible type', $responsibleType === 'employee' || $responsibleType === 'UserID');
 
-foreach ([$vacancyIblock => 'vacancies', $departmentIblock => 'departments'] as $iblockId => $label) {
-    $iblock = \CIBlock::GetList([], ['ID' => $iblockId, 'CHECK_PERMISSIONS' => 'N'])->Fetch();
-    $check($label . ' list mode', is_array($iblock) && (string) ($iblock['LIST_MODE'] ?? '') === 'C');
-}
+$vacancyIblockData = \CIBlock::GetList([], ['ID' => $vacancyIblock, 'CHECK_PERMISSIONS' => 'N'])->Fetch();
+$check('vacancies list mode', is_array($vacancyIblockData) && (string) ($vacancyIblockData['LIST_MODE'] ?? '') === 'C');
+
 $vacancyFields = \CIBlock::GetFields($vacancyIblock);
-$departmentFields = \CIBlock::GetFields($departmentIblock);
 $check('vacancy section required', (string) ($vacancyFields['IBLOCK_SECTION']['IS_REQUIRED'] ?? '') === 'Y');
-$check('department section optional', (string) ($departmentFields['IBLOCK_SECTION']['IS_REQUIRED'] ?? '') !== 'Y');
 
 $againTable = (new VacanciesInstaller())->install();
 $againIblock = (new VacanciesIblockInstaller())->install();
 $check(
     'installers rerun',
     $againTable['created'] === []
-    && $againIblock['departments']['created'] === false
     && $againIblock['vacancies']['created'] === false
     && $againIblock['sections'] === []
     && $againIblock['properties'] === []
@@ -146,11 +147,6 @@ $check(
 
 $codes = array_column(Iblocks::sections(), 'code');
 $check('vacancy sections', in_array(Iblocks::SECTION_CENTRAL, $codes, true) && in_array(Iblocks::SECTION_SERVICE, $codes, true));
-$departmentSection = \CIBlockSection::GetList([], [
-    'IBLOCK_ID' => $departmentIblock,
-    'CHECK_PERMISSIONS' => 'N',
-], false, ['ID'])->Fetch();
-$check('department sections off', $departmentSection === false);
 
 $check('table ready', VacanciesInstaller::tableReady());
 $connection = Application::getConnection();
@@ -170,14 +166,12 @@ foreach ([
 $groupId = VacanciesInstaller::groupId();
 $check('group', $groupId !== null);
 if ($groupId !== null) {
-    foreach ([$vacancyIblock, $departmentIblock] as $iblockId) {
-        $perms = \CIBlock::GetGroupPermissions($iblockId);
-        $right = '';
-        if (is_array($perms)) {
-            $right = (string) ($perms[$groupId] ?? $perms[(string) $groupId] ?? '');
-        }
-        $check('group W ' . $iblockId, $right === 'W');
+    $perms = \CIBlock::GetGroupPermissions($vacancyIblock);
+    $right = '';
+    if (is_array($perms)) {
+        $right = (string) ($perms[$groupId] ?? $perms[(string) $groupId] ?? '');
     }
+    $check('group W ' . $vacancyIblock, $right === 'W');
 }
 $mailTypeResult = \CEventType::GetList(['TYPE_ID' => VacanciesInstaller::MAIL_EVENT, 'LID' => 'ru']);
 $mailType = is_object($mailTypeResult) ? $mailTypeResult->Fetch() : false;
@@ -351,16 +345,11 @@ try {
     $outsiderId = $makeUser('Чужой', 'Пётр');
     $inactiveId = $makeUser('Архивный', 'Иван', ['ACTIVE' => 'N']);
 
-    $departmentElement = new \CIBlockElement();
-    $departmentId = (int) $departmentElement->Add([
-        'IBLOCK_ID' => $departmentIblock,
-        'NAME' => 'Отдел самопроверки',
-        'ACTIVE' => 'Y',
-    ]);
-    if ($departmentId < 1) {
-        throw new RuntimeException((string) $departmentElement->LAST_ERROR);
+    $availableDepartments = Belveb\Vacancies\Departments::all();
+    if ($availableDepartments === []) {
+        throw new RuntimeException('No active departments in BELVEB_DEPARTMENTS_IBLOCK_ID');
     }
-    $departments[] = $departmentId;
+    $departmentId = $availableDepartments[0]['id'];
 
     $enumProperty = \CIBlockProperty::GetList([], [
         'IBLOCK_ID' => $vacancyIblock,
@@ -637,14 +626,6 @@ try {
     if ($removed) {
         $vacancies = array_values(array_filter($vacancies, static fn (int $id): bool => $id !== $deletable));
     }
-
-    $resetException();
-    $blockedDepartment = \CIBlockElement::Delete($departmentId);
-    $check(
-        'department with vacancy',
-        $blockedDepartment === false
-        && str_contains($exceptionText(), (new VacanciesException('department_has_vacancies'))->getMessage())
-    );
 
     $snapshot = Applicant::snapshot($hrId);
     $missingUser = false;
@@ -1078,8 +1059,6 @@ try {
     $hrAuthorized = $GLOBALS['USER']->Authorize($hrId);
     $hrFilter = ['IBLOCK_ID' => $vacancyIblock];
     VacancyEvents::restrictAdminList($hrFilter);
-    $departmentFilter = ['IBLOCK_ID' => $departmentIblock];
-    VacancyEvents::restrictAdminList($departmentFilter);
     $ownedId = (int) $element->Add([
         'IBLOCK_ID' => $vacancyIblock,
         'NAME' => 'Своя вакансия',
@@ -1109,7 +1088,6 @@ try {
         && VacancyEvents::responsibleUserId($ownedId) === $hrId
         && VacancyAdminEvents::shouldRedirect('iblock_list_admin.php', $vacancyIblock, 0)
         && VacancyAdminEvents::shouldRedirect('iblock_element_admin.php', $vacancyIblock, 0)
-        && VacancyAdminEvents::shouldRedirect('iblock_list_admin.php', $departmentIblock, 0) === false
         && VacancyAdminEvents::shouldRedirect('iblock_element_edit.php', $vacancyIblock, 0) === false
         && VacancyAdminEvents::shouldRedirect('iblock_element_edit.php', $vacancyIblock, $vacancyId) === false
         && VacancyAdminEvents::shouldRedirect('iblock_element_edit.php', $vacancyIblock, $foreignId)
@@ -1381,9 +1359,6 @@ try {
         }
     }
     foreach ($vacancies as $id) {
-        \CIBlockElement::Delete($id);
-    }
-    foreach ($departments as $id) {
         \CIBlockElement::Delete($id);
     }
     foreach ($sections as $id) {

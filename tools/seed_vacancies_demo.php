@@ -41,8 +41,12 @@ use Bitrix\Main\UserTable;
 $purge = in_array('--purge', $argv ?? [], true);
 $vacancyIblock = Iblocks::vacanciesId();
 $departmentIblock = Iblocks::departmentsId();
-if ($vacancyIblock === null || $departmentIblock === null || !VacanciesInstaller::tableReady()) {
+if ($vacancyIblock === null || !VacanciesInstaller::tableReady()) {
     fwrite(STDERR, "Vacancies storage is not installed\n");
+    exit(1);
+}
+if ($departmentIblock === null) {
+    fwrite(STDERR, "BELVEB_DEPARTMENTS_IBLOCK_ID is not set\n");
     exit(1);
 }
 
@@ -88,12 +92,10 @@ if ($purge) {
             ApplicationService::delete((int) $row['ID'], $adminId);
         }
     }
-    foreach ([$vacancyIblock, $departmentIblock] as $iblockId) {
-        foreach ($ids($iblockId) as $id) {
-            if (!\CIBlockElement::Delete($id)) {
-                fwrite(STDERR, "Element {$id} was not deleted\n");
-                exit(1);
-            }
+    foreach ($ids($vacancyIblock) as $id) {
+        if (!\CIBlockElement::Delete($id)) {
+            fwrite(STDERR, "Element {$id} was not deleted\n");
+            exit(1);
         }
     }
     echo "purged\n";
@@ -189,14 +191,12 @@ $ensure = static function (int $iblockId, string $xml, string $name, array $fiel
     return $id;
 };
 
-$departments = [];
-foreach ([
-    'demo-dept-it' => 'Управление информационных технологий',
-    'demo-dept-retail' => 'Управление розничного бизнеса',
-    'demo-dept-hr' => 'Отдел кадров',
-] as $xml => $name) {
-    $departments[] = $ensure($departmentIblock, $xml, $name, ['ACTIVE' => 'Y']);
+$departments = Belveb\Vacancies\Departments::all();
+if ($departments === []) {
+    fwrite(STDERR, "No active departments in BELVEB_DEPARTMENTS_IBLOCK_ID\n");
+    exit(1);
 }
+$departments = array_column($departments, 'id');
 
 $samples = [
     $documentRoot . '/local/tools/vacancy-samples/brief.pdf',
