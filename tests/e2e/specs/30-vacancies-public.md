@@ -4,7 +4,6 @@ title: Вакансии — страница «Карьера в банке» (V
 paths:
   - components/belveb/vacancies/**/*
   - php_interface/include/classes/Vacancies/**/*
-  - templates/belvebcorp/pages/vacancies.php
   - ui/modal.php
   - ui/pager.php
   - ui/textarea.php
