@@ -23,7 +23,7 @@ include __DIR__ . '/ui/card.php';
 
 $messages = [];
 foreach ([
-    'TITLE', 'DATE_LABEL', 'DATE_PLACEHOLDER', 'DATE_FROM', 'DATE_TO', 'DATE_ERROR', 'APPLY', 'FOUND',
+    'TITLE', 'ALL', 'DATE_LABEL', 'DATE_PLACEHOLDER', 'DATE_FROM', 'DATE_TO', 'DATE_ERROR', 'APPLY', 'FOUND',
     'GALLERY', 'EMPTY_TITLE', 'EMPTY_TEXT', 'NONE_TEXT', 'RESET', 'ERROR_TITLE', 'ERROR_TEXT', 'RETRY',
     'SLIDE_PREV', 'SLIDE_NEXT',
 ] as $code) {
@@ -45,27 +45,21 @@ $payload = [
     ],
 ];
 $iconGallery = belvebTemplateImage('icon-gallery.svg');
-$iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
 $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
+$allLabel = (string) GetMessage('BELVEB_MEDIA_HOME_ALL');
+$allUrl = \Belveb\Media\Card::BASE_URL;
 ?>
 <section class="card media-home" aria-labelledby="media-home-title">
     <script>
     BX.message(<?= Json::encode($messages) ?>);
     </script>
     <div id="media-home-root" aria-busy="true">
-        <div class="flex items-center gap-[25px]">
-            <span class="section-icon rounded-sm"><img src="<?= $iconGallery ?>" width="25" height="25" alt=""></span>
-            <h2 id="media-home-title" class="section-title"><?= htmlspecialcharsbx($title) ?></h2>
-        </div>
-        <div class="media-home__offset flex flex-wrap items-end gap-[19px]">
-            <label class="block">
-                <span class="text-[20px] font-medium leading-normal text-[var(--color-heading)]"><?= htmlspecialcharsbx((string) GetMessage('BELVEB_MEDIA_HOME_DATE_LABEL')) ?></span>
-                <span class="mt-1 flex h-[45px] w-[340px] shrink-0 items-center justify-between rounded-md border border-[var(--color-border)] px-3 text-[18px] leading-5 tracking-[-0.144px] text-[var(--color-muted)]">
-                    <?= htmlspecialcharsbx((string) GetMessage('BELVEB_MEDIA_HOME_DATE_PLACEHOLDER')) ?>
-                    <img src="<?= $iconCalendar ?>" width="20" height="20" alt="">
-                </span>
-            </label>
-            <button class="btn h-[45px] w-[140px] shrink-0 rounded-md border border-[var(--color-primary)] px-3 text-[20px] font-medium leading-5 text-[var(--color-primary)] opacity-40" type="button" disabled><?= htmlspecialcharsbx((string) GetMessage('BELVEB_MEDIA_HOME_APPLY')) ?></button>
+        <div class="media-home__head">
+            <div class="media-home__brand">
+                <span class="section-icon rounded-sm"><img src="<?= $iconGallery ?>" width="25" height="25" alt=""></span>
+                <h2 id="media-home-title" class="section-title"><?= htmlspecialcharsbx($title) ?></h2>
+            </div>
+            <a class="media-home__all" href="<?= htmlspecialcharsbx($allUrl) ?>"><?= htmlspecialcharsbx($allLabel) ?></a>
         </div>
         <div class="media-home__offset media-home__cards">
             <?php for ($n = 0; $n < 4; $n++) { ?>
@@ -84,33 +78,13 @@ $title = (string) GetMessage('BELVEB_MEDIA_HOME_TITLE');
     <script type="application/json" id="media-home-data"><?= Json::encode($payload) ?></script>
     <template id="media-home">
         <div>
-            <div class="flex items-center gap-[25px]">
-                <span class="section-icon rounded-sm"><img src="<?= $iconGallery ?>" width="25" height="25" alt=""></span>
-                <h2 id="media-home-title" class="section-title">{{ text('BELVEB_MEDIA_HOME_TITLE') }}</h2>
+            <div class="media-home__head">
+                <div class="media-home__brand">
+                    <span class="section-icon rounded-sm"><img src="<?= $iconGallery ?>" width="25" height="25" alt=""></span>
+                    <h2 id="media-home-title" class="section-title">{{ text('BELVEB_MEDIA_HOME_TITLE') }}</h2>
+                </div>
+                <a class="media-home__all" href="<?= htmlspecialcharsbx($allUrl) ?>">{{ text('BELVEB_MEDIA_HOME_ALL') }}</a>
             </div>
-            <form class="media-home__offset flex flex-wrap items-end gap-[19px]" action="#" method="get" @submit.prevent="apply">
-                <label class="block">
-                    <span id="media-home-date-label" class="text-[20px] font-medium leading-normal text-[var(--color-heading)]">{{ text('BELVEB_MEDIA_HOME_DATE_LABEL') }}</span>
-                    <span class="mt-1 block">
-                        <ui-date-range
-                            ref="dates"
-                            variant="field"
-                            :from="pending.from"
-                            :to="pending.to"
-                            :max="today"
-                            :error="dateError"
-                            :labels="dateLabels"
-                            @change="onDates"
-                            @clear="onDatesClear"
-                        ></ui-date-range>
-                    </span>
-                </label>
-                <button
-                    class="btn h-[45px] w-[140px] shrink-0 rounded-md border border-[var(--color-primary)] px-3 text-[20px] font-medium leading-5 text-[var(--color-primary)] hover:bg-tint focus-visible:bg-tint disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-                    type="submit"
-                    :disabled="!canApply"
-                >{{ text('BELVEB_MEDIA_HOME_APPLY') }}</button>
-            </form>
             <p v-if="status === 'ready' && filtered" class="media-home__offset text-[18px] leading-[18px] tracking-[-0.8px] text-[rgba(13,12,84,0.7)]" aria-live="polite">
                 {{ text('BELVEB_MEDIA_HOME_FOUND') }} <span class="font-bold">{{ total }}</span> {{ foundWord }}
             </p>

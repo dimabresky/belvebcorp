@@ -31,7 +31,7 @@ $payload = [
     'rows' => is_array($view['rows'] ?? null) ? $view['rows'] : [],
 ];
 ?>
-<section class="card flex h-full min-h-[382px] w-full min-w-0 flex-col pt-[26px] pr-[13px] pb-[21px] pl-[17px]" aria-labelledby="events-title">
+<section class="home-events card flex h-full min-h-[382px] w-full min-w-0 flex-col" aria-labelledby="events-title">
     <script>
     BX.message(<?= Json::encode($messages) ?>);
     </script>
@@ -44,9 +44,9 @@ $payload = [
                 <span class="flex size-[60px] items-center justify-center rounded-[10px] bg-[#ffd9dd]">
                     <img src="<?= htmlspecialcharsbx($errorIcon) ?>" width="30" height="30" alt="">
                 </span>
-                <p class="mt-6 text-[25px] font-medium leading-[22px] text-heading">{{ text('BELVEB_HOME_EVENTS_ERROR_TITLE') }}</p>
-                <p class="mt-2.5 text-[20px] leading-[22px] text-muted">{{ text('BELVEB_HOME_EVENTS_ERROR_TEXT') }}</p>
-                <button type="button" class="btn btn-primary mt-6 h-[35px] rounded-[10px] px-6 text-[18px]" @click="reload">{{ text('BELVEB_HOME_EVENTS_RETRY') }}</button>
+                <p class="home-events__error-title">{{ text('BELVEB_HOME_EVENTS_ERROR_TITLE') }}</p>
+                <p class="home-events__error-text">{{ text('BELVEB_HOME_EVENTS_ERROR_TEXT') }}</p>
+                <button type="button" class="home-events__retry" @click="reload">{{ text('BELVEB_HOME_EVENTS_RETRY') }}</button>
             </div>
             <?php include __DIR__ . '/ui/summary.php'; ?>
         </div>

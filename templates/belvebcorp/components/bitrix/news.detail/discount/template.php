@@ -68,7 +68,7 @@ $this->AddDeleteAction(
         </div>
     </div>
     <?php if (($card['HTML'] ?? '') !== '' || ($card['BLOCKS'] ?? []) !== []) { ?>
-        <div class="belveb-discount-detail__text">
+        <div class="belveb-discount-detail__text belveb-editor">
             <?php if (($card['HTML'] ?? '') !== '') { ?>
                 <?= $card['HTML'] ?>
             <?php } else { ?>

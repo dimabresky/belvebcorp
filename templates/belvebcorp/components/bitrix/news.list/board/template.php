@@ -63,7 +63,7 @@ $items = is_array($arResult['ITEMS'] ?? null) ? $arResult['ITEMS'] : [];
                         </span>
                     </div>
                     <?php if ((string) ($item['BOARD_BIO'] ?? '') !== '') { ?>
-                        <div class="belveb-board__bio"><?= $item['BOARD_BIO'] ?></div>
+                        <div class="belveb-board__bio belveb-editor"><?= $item['BOARD_BIO'] ?></div>
                     <?php } ?>
                 </template>
             </article>

@@ -1,6 +1,7 @@
 <?php
 
 $MESS['BELVEB_MEDIA_HOME_TITLE'] = 'Фото компании';
+$MESS['BELVEB_MEDIA_HOME_ALL'] = 'Все фото';
 $MESS['BELVEB_MEDIA_HOME_DATE_LABEL'] = 'Дата проведения';
 $MESS['BELVEB_MEDIA_HOME_DATE_PLACEHOLDER'] = 'Выбрать дату';
 $MESS['BELVEB_MEDIA_HOME_DATE_FROM'] = 'Дата с';

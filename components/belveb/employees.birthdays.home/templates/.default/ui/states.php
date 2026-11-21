@@ -21,9 +21,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <span class="flex size-[60px] items-center justify-center rounded-[10px] bg-[#ffd9dd]">
         <img src="<?= htmlspecialcharsbx($errorIcon) ?>" width="30" height="30" alt="">
     </span>
-    <p class="mt-6 text-[25px] font-medium leading-[22px] text-heading">{{ text('BELVEB_EMPLOYEES_HOME_ERROR_TITLE') }}</p>
-    <p class="mt-2.5 text-[20px] leading-[22px] text-muted">{{ text('BELVEB_EMPLOYEES_HOME_ERROR_TEXT') }}</p>
-    <button type="button" class="btn btn-primary mt-6 h-[35px] rounded-[10px] px-6 text-[18px]" @click="reload">{{ text('BELVEB_EMPLOYEES_HOME_RETRY') }}</button>
+    <p class="employees-home__error-title">{{ text('BELVEB_EMPLOYEES_HOME_ERROR_TITLE') }}</p>
+    <p class="employees-home__error-text">{{ text('BELVEB_EMPLOYEES_HOME_ERROR_TEXT') }}</p>
+    <button type="button" class="employees-home__retry" @click="reload">{{ text('BELVEB_EMPLOYEES_HOME_RETRY') }}</button>
 </div>
 <p v-else-if="mode === 'empty'" class="mt-8 text-[17px] text-heading">{{ text('BELVEB_EMPLOYEES_HOME_EMPTY') }}</p>
 <div v-else class="mt-6 grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2">

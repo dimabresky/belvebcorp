@@ -28,8 +28,8 @@ $dishName = static function (array $item) use ($icons): void {
 ?>
 <section class="page-sidebar-view canteen sidebar-block card belveb-canteen" data-open data-canteen>
     <h2 class="belveb-canteen__title">
-        <a class="belveb-canteen__title-link" href="/canteen/"><?= GetMessage('BELVEB_CANTEEN_TITLE') ?></a>
-        <button type="button" class="canteen-toggle sidebar-block-toggle" aria-expanded="true" aria-controls="canteen-panel" aria-label="<?= GetMessage('BELVEB_CANTEEN_TITLE') ?>">
+        <button type="button" class="canteen-toggle sidebar-block-toggle belveb-canteen__title-link" aria-expanded="true" aria-controls="canteen-panel">
+            <span><?= GetMessage('BELVEB_CANTEEN_TITLE') ?></span>
             <img class="canteen-chevron" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
         </button>
     </h2>
