@@ -74,7 +74,7 @@ final class Applicant
     }
 
     /**
-     * @return array{name: string, phone: string, email: string, avatar: array<string, mixed>}|null
+     * @return array{name: string, phone: string, email: string, position: string, department: string, avatar: array<string, mixed>}|null
      */
     public static function contact(int $userId): ?array
     {
@@ -85,7 +85,7 @@ final class Applicant
 
     /**
      * @param list<int> $userIds
-     * @return array<int, array{name: string, phone: string, email: string, avatar: array<string, mixed>}>
+     * @return array<int, array{name: string, phone: string, email: string, position: string, department: string, avatar: array<string, mixed>}>
      */
     public static function contactMany(array $userIds): array
     {
@@ -104,6 +104,8 @@ final class Applicant
             'WORK_PHONE',
             'PERSONAL_MOBILE',
             'PERSONAL_PHONE',
+            'WORK_POSITION',
+            'WORK_DEPARTMENT',
         ], Avatar::select())));
         $result = UserTable::getList([
             'filter' => ['@ID' => array_values($ids), '=ACTIVE' => 'Y'],
@@ -124,6 +126,8 @@ final class Applicant
                 'name' => $name,
                 'phone' => self::phone($row),
                 'email' => trim((string) ($row['EMAIL'] ?? '')),
+                'position' => trim((string) ($row['WORK_POSITION'] ?? '')),
+                'department' => trim((string) ($row['WORK_DEPARTMENT'] ?? '')),
                 'avatar' => self::avatarView($views[$index] ?? null),
             ];
         }

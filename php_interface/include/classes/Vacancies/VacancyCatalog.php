@@ -15,7 +15,7 @@ final class VacancyCatalog
 
     private const CACHE_TTL = 3600;
 
-    private const PUBLISHED_DIR = '/belveb/vacancies/published';
+    private const PUBLISHED_DIR = '/belveb/vacancies/published/2';
 
     private const NAMES_DIR = '/belveb/vacancies/names';
 
