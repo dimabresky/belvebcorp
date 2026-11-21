@@ -225,7 +225,8 @@ final class VacancyCatalog
             $filter,
             false,
             false,
-            ['ID', 'NAME', 'ACTIVE', 'IBLOCK_SECTION_ID', 'DATE_CREATE']
+            // IBLOCK_ID is required: without it GetNextElement()->GetProperties() is empty.
+            ['ID', 'IBLOCK_ID', 'NAME', 'ACTIVE', 'IBLOCK_SECTION_ID', 'DATE_CREATE']
         );
         $rows = [];
         $responsibleIds = [];
@@ -325,8 +326,20 @@ final class VacancyCatalog
         if (is_array($xml)) {
             return in_array('Y', $xml, true);
         }
+        if ((string) $xml === 'Y') {
+            return true;
+        }
+        $enumId = $prop['VALUE_ENUM_ID'] ?? null;
+        if (is_numeric($enumId) && (int) $enumId > 0) {
+            return true;
+        }
+        $value = $prop['VALUE'] ?? '';
+        if (is_array($value)) {
+            $value = $value['VALUE'] ?? '';
+        }
+        $text = trim((string) $value);
 
-        return (string) $xml === 'Y';
+        return $text === 'Y' || $text === 'Да';
     }
 
     /**
