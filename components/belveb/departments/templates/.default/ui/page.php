@@ -40,11 +40,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         </template>
         <div v-else class="flex items-start gap-6">
             <departments-tree
-                class="w-[300px] shrink-0"
+                class="shrink-0"
                 :groups="visibleTree"
                 :current-id="item ? item.id : 0"
                 :query="treeQuery"
-                :images="images"
                 @search="treeQuery = $event"
                 @open="openTree"
             ></departments-tree>
@@ -58,7 +57,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     @retry="retry"
                 ></departments-states>
                 <template v-else>
-                    <h2 class="text-[32px] font-bold leading-[38px] text-foreground">{{ item.name }}</h2>
+                    <h2 class="text-[30px] font-bold leading-normal text-foreground">{{ item.name }}</h2>
                     <departments-tabs
                         :tab="tab"
                         :info-href="tabHref('info')"
