@@ -266,7 +266,7 @@ final class Catalog
         }
 
         $cache = Cache::createInstance();
-        if ($cache->initCache(self::CACHE_TTL, 'catalog', self::CACHE_DIR)) {
+        if ($cache->initCache(self::CACHE_TTL, 'catalog-2', self::CACHE_DIR)) {
             $cached = $cache->getVars();
             self::$data = is_array($cached) ? $cached : ['sections' => [], 'elements' => []];
 
@@ -316,7 +316,7 @@ final class Catalog
             ['IBLOCK_ID' => $iblockId, 'CHECK_PERMISSIONS' => 'N'],
             false,
             false,
-            ['ID', 'NAME', 'CODE', 'SORT', 'ACTIVE', 'IBLOCK_SECTION_ID']
+            ['ID', 'NAME', 'CODE', 'SORT', 'ACTIVE', 'IBLOCK_SECTION_ID', 'DETAIL_TEXT', 'DETAIL_TEXT_TYPE', 'PREVIEW_TEXT', 'PREVIEW_TEXT_TYPE']
         );
         while ($row = $elementResult->Fetch()) {
             $elements[] = self::element($iblockId, $row, $sections);
@@ -371,6 +371,12 @@ final class Catalog
             'location' => $props['location'],
             'headIds' => $props['headIds'],
             'fileIds' => $props['fileIds'],
+            'descriptionHtml' => Reader::html(
+                (string) ($row['DETAIL_TEXT'] ?? ''),
+                (string) ($row['DETAIL_TEXT_TYPE'] ?? ''),
+                (string) ($row['PREVIEW_TEXT'] ?? ''),
+                (string) ($row['PREVIEW_TEXT_TYPE'] ?? '')
+            ),
         ];
     }
 

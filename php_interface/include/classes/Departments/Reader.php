@@ -2,8 +2,6 @@
 
 namespace Belveb\Departments;
 
-use Bitrix\Main\Loader;
-
 /**
  * One department card: text, files, heads.
  */
@@ -33,7 +31,7 @@ final class Reader
             'group' => $element['group'],
             'tag' => $element['tag'],
             'location' => $location,
-            'descriptionHtml' => self::description($element['id']),
+            'descriptionHtml' => (string) ($element['descriptionHtml'] ?? ''),
             'documents' => self::documents($element['fileIds']),
             'heads' => Employees::heads($element['id']),
             'employeeCount' => Employees::count($element['id']),
@@ -41,32 +39,14 @@ final class Reader
         ];
     }
 
-    private static function description(int $elementId): string
+    public static function html(string $detail, string $detailType, string $preview, string $previewType): string
     {
-        $iblockId = Catalog::iblockId();
-        if ($iblockId === null || !Loader::includeModule('iblock')) {
-            return '';
-        }
-        $row = \CIBlockElement::GetList(
-            [],
-            [
-                'IBLOCK_ID' => $iblockId,
-                'ID' => $elementId,
-                'CHECK_PERMISSIONS' => 'N',
-            ],
-            false,
-            false,
-            ['ID', 'DETAIL_TEXT', 'DETAIL_TEXT_TYPE', 'PREVIEW_TEXT', 'PREVIEW_TEXT_TYPE']
-        )->Fetch();
-        if (!is_array($row)) {
-            return '';
-        }
-        $detail = self::asHtml((string) ($row['DETAIL_TEXT'] ?? ''), (string) ($row['DETAIL_TEXT_TYPE'] ?? ''));
-        if ($detail !== '') {
-            return $detail;
+        $detailHtml = self::asHtml($detail, $detailType);
+        if ($detailHtml !== '') {
+            return $detailHtml;
         }
 
-        return self::asHtml((string) ($row['PREVIEW_TEXT'] ?? ''), (string) ($row['PREVIEW_TEXT_TYPE'] ?? ''));
+        return self::asHtml($preview, $previewType);
     }
 
     private static function asHtml(string $text, string $type): string
@@ -93,11 +73,8 @@ final class Reader
         $sanitizer = new \CBXSanitizer();
         $sanitizer->SetLevel(\CBXSanitizer::SECURE_LEVEL_MIDDLE);
         $sanitizer->ApplyDoubleEncode(false);
-        $clean = trim($sanitizer->SanitizeHtml($html));
-        $plain = html_entity_decode(strip_tags($clean), ENT_QUOTES | ENT_HTML5);
-        $plain = trim(str_replace("\xc2\xa0", '', $plain));
 
-        return $plain === '' ? '' : $clean;
+        return trim($sanitizer->SanitizeHtml($html));
     }
 
     /**
