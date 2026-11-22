@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 ?>
 <template id="departments-people">
     <departments-states v-if="!people.length" status="employees" :images="images"></departments-states>
-    <div v-else class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div v-else class="departments-people grid gap-2.5">
         <div v-for="person in people" :key="person.id" class="cursor-pointer" @click="onOpen($event, person)">
             <belveb-person-card :person="person" :avatar-size="72">
                 <template v-slot:contacts>
