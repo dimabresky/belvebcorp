@@ -100,7 +100,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                             @search="docQuery = $event"
                             @clear="docQuery = ''"
                             @favorite="onFavorite"
-                            @download="onDownload"
                         ></departments-documents>
                     </div>
                 </template>

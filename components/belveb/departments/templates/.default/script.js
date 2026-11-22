@@ -378,23 +378,6 @@
                 openPerson: function (person) {
                     window.location.assign((person && person.directoryUrl) || '/employers/');
                 },
-                onDownload: function (event) {
-                    if (!primaryClick(event)) {
-                        return;
-                    }
-                    event.preventDefault();
-                    var href = event.currentTarget.href;
-                    fetch(href, {method: 'HEAD', credentials: 'same-origin'}).then(function (response) {
-                        var type = response.headers.get('content-type') || '';
-                        if (!response.ok || type.indexOf('json') !== -1) {
-                            toast('error', message('BELVEB_DEPARTMENTS_ERROR_DOWNLOAD'));
-                            return;
-                        }
-                        window.open(href, '_blank', 'noopener');
-                    }, function () {
-                        toast('error', message('BELVEB_DEPARTMENTS_ERROR_DOWNLOAD'));
-                    });
-                },
                 onPopState: function () {
                     var route = parseLocation();
                     if (sameItem(this.item, route) && this.view === 'detail') {
@@ -551,7 +534,7 @@
                         downloadUrl: {type: String, default: ''},
                         elementId: {type: Number, default: 0},
                     },
-                    emits: ['search', 'clear', 'favorite', 'download'],
+                    emits: ['search', 'clear', 'favorite'],
                     methods: {
                         fileIcon: fileIcon,
                         href: function (doc) {

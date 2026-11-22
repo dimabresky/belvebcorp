@@ -62,7 +62,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                                 target="_blank"
                                 rel="noopener"
                                 :aria-label="text('BELVEB_DEPARTMENTS_DOWNLOAD') + ' ' + doc.name"
-                                @click="$emit('download', $event)"
                             >
                                 <img :src="images + 'icon-download.svg'" width="20" height="20" alt="">
                             </a>
