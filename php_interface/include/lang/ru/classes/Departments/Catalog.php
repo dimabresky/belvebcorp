@@ -1,0 +1,7 @@
+<?php
+
+$MESS['BELVEB_DEPARTMENTS_GROUP_LEADERSHIP'] = 'Руководство банка';
+$MESS['BELVEB_DEPARTMENTS_GROUP_DEPARTMENTS'] = 'Подразделения';
+$MESS['BELVEB_DEPARTMENTS_GROUP_OFFICES'] = 'Сервисные офисы';
+$MESS['BELVEB_DEPARTMENTS_GROUP_FREELANCE'] = 'Внештатные сотрудники';
+$MESS['BELVEB_DEPARTMENTS_HEAD_EMPTY'] = 'Руководитель не указан';
