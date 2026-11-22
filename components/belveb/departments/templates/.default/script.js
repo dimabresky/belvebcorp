@@ -436,7 +436,6 @@
                         groups: {type: Array, default: function () { return []; }},
                         currentId: {type: Number, default: 0},
                         query: {type: String, default: ''},
-                        images: {type: String, default: ''},
                     },
                     emits: ['search', 'open'],
                     methods: {
