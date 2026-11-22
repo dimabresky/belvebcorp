@@ -1,0 +1,41 @@
+.departments-skel {
+    background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
+    background-size: 200% 100%;
+    animation: departments-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes departments-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .departments-skel {
+        animation: none;
+    }
+}
+
+.departments-tree-scroll {
+    max-height: 70vh;
+    overflow: auto;
+}
+
+.departments-html p {
+    margin: 0 0 0.5em;
+}
+
+.departments-html ul {
+    margin: 0;
+    padding-left: 22.5px;
+    list-style: disc;
+}
+
+.departments-html ol {
+    margin: 0;
+    padding-left: 22.5px;
+    list-style: decimal;
+}
