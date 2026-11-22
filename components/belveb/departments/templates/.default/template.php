@@ -71,6 +71,7 @@ $payload = [
     'state' => $state,
     'images' => '/local/components/belveb/vacancies/templates/.default/images/',
     'star' => '/local/components/belveb/doc.favorites/templates/.default/images/star.svg',
+    'starOff' => '/local/components/belveb/departments/templates/.default/images/star-off.svg',
     'downloadUrl' => (string) ($arResult['DOWNLOAD_URL'] ?? ''),
 ];
 ?>

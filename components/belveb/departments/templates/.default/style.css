@@ -59,6 +59,101 @@
     overflow: auto;
 }
 
+.departments-doc-search {
+    width: 300px;
+    max-width: 100%;
+}
+
+.departments-doc-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 38px;
+    border: 1px solid #e2e2ec;
+    border-radius: 8px;
+    background: #fff;
+    padding: 0 12px 0 10px;
+    font-size: 15px;
+    color: #333740;
+}
+
+.departments-doc-input::placeholder {
+    color: #9799b1;
+}
+
+.departments-docs {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.departments-docs th {
+    background: #fafafc;
+    border-bottom: 1px solid #e2e2ec;
+    padding: 12px 16px;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #9799b1;
+}
+
+.departments-docs td {
+    border-bottom: 1px solid #e2e2ec;
+    padding: 16px;
+    vertical-align: middle;
+}
+
+.departments-docs .center {
+    text-align: center;
+}
+
+.departments-doc-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.departments-doc-badge.is-pdf {
+    background: #e53935;
+}
+
+.departments-doc-badge.is-doc {
+    background: #1e88e5;
+}
+
+.departments-doc-badge.is-xls {
+    background: #43a047;
+}
+
+.departments-doc-badge.is-other {
+    background: #9799b1;
+}
+
+.departments-doc-name {
+    font-size: 18px;
+    font-weight: 500;
+    color: #333740;
+}
+
+.departments-doc-size {
+    margin-top: 4px;
+    font-size: 15px;
+    color: #9799b1;
+}
+
+.departments-doc-date {
+    font-size: 15px;
+    color: #333740;
+}
+
 .departments-html p {
     margin: 0 0 0.5em;
 }

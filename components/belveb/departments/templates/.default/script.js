@@ -153,17 +153,16 @@
         return url.toString();
     }
 
-    function fileIcon(ext) {
+    function fileBadge(ext) {
         var key = String(ext || '').toLowerCase();
         if (key === 'docx') {
             key = 'doc';
         } else if (key === 'xlsx') {
             key = 'xls';
         }
-        if (key === 'doc' || key === 'pdf' || key === 'xls') {
-            return 'file-' + key + '.png';
-        }
-        return 'icon-file.svg';
+        var kind = key === 'pdf' || key === 'doc' || key === 'xls' ? key : 'other';
+
+        return {kind: kind, label: key.slice(0, 3).toUpperCase()};
     }
 
     function primaryClick(event) {
@@ -193,6 +192,7 @@
                     busy: false,
                     images: payload.images || '',
                     star: payload.star || '',
+                    starOff: payload.starOff || '',
                     downloadUrl: state.downloadUrl || payload.downloadUrl || '',
                     signed: state.signedParameters || '',
                     seq: 0,
@@ -529,13 +529,14 @@
                         query: {type: String, default: ''},
                         images: {type: String, default: ''},
                         star: {type: String, default: ''},
+                        starOff: {type: String, default: ''},
                         empty: {type: Boolean, default: false},
                         downloadUrl: {type: String, default: ''},
                         elementId: {type: Number, default: 0},
                     },
                     emits: ['search', 'clear', 'favorite'],
                     methods: {
-                        fileIcon: fileIcon,
+                        badge: fileBadge,
                         href: function (doc) {
                             return fileHref(this.downloadUrl, doc.id, this.elementId);
                         },
