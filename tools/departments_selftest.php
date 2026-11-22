@@ -157,6 +157,15 @@ if (is_array($sample)) {
         $byCode = Reader::item((string) $byId['code']);
         $check('item by code', is_array($byCode) && (int) $byCode['id'] === $sample['id']);
         $check('detail url', is_string($byId['url']) && str_starts_with($byId['url'], '/departments/'));
+        $routed = Catalog::find((string) $sample['id']);
+        if (is_array($routed)) {
+            $sectionPart = $routed['sectionCode'] !== '' ? (string) $routed['sectionCode'] : 's' . (int) $routed['sectionId'];
+            $codePart = $routed['code'] !== '' ? (string) $routed['code'] : (string) $routed['id'];
+            $check(
+                'detail url parts',
+                str_contains((string) $byId['url'], '/' . rawurlencode($sectionPart) . '/' . rawurlencode($codePart) . '/')
+            );
+        }
     }
     $found = false;
     foreach (Catalog::list(null, $sample['name']) as $row) {

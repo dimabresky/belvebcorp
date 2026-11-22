@@ -19,6 +19,8 @@ final class LibraryService
 
     private const SOURCE_UPLOAD = 'upload';
 
+    private const SOURCE_SITE = 'site';
+
     /**
      * @var array<string, array{0: string, 1: string}>
      */
@@ -503,6 +505,132 @@ final class LibraryService
             'name' => $name !== '' ? $name : 'file',
             'type' => self::contentType($extension),
         ];
+    }
+
+    /**
+     * Favorite a department file for this user. The iblock binary stays where it is.
+     *
+     * @return array{favorite: bool}|array{error: string}
+     */
+    public static function pinSite(int $userId, int $fileId, int $iblockId, int $elementId, bool $on): array
+    {
+        if ($userId <= 0 || $fileId <= 0 || $iblockId <= 0 || $elementId <= 0) {
+            return ['error' => 'forbidden'];
+        }
+
+        try {
+            $row = FileTable::getList([
+                'filter' => [
+                    '=UF_USER_ID' => $userId,
+                    '=UF_FILE_ID' => $fileId,
+                    '=UF_SOURCE' => self::SOURCE_SITE,
+                    '=UF_SRC_ELEMENT_ID' => $elementId,
+                ],
+                'select' => ['ID', 'UF_FAVORITE'],
+                'limit' => 1,
+            ])->fetch();
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+
+        $flag = $on ? 1 : 0;
+        if (is_array($row)) {
+            if ((int) ($row['UF_FAVORITE'] ?? 0) === $flag) {
+                return ['favorite' => $on];
+            }
+            try {
+                $updated = FileTable::update((int) $row['ID'], ['UF_FAVORITE' => $flag]);
+            } catch (\Throwable) {
+                return ['error' => 'unavailable'];
+            }
+            if (!$updated->isSuccess()) {
+                return ['error' => 'failed'];
+            }
+
+            return ['favorite' => $on];
+        }
+        if (!$on) {
+            return ['favorite' => false];
+        }
+
+        $info = \CFile::GetFileArray($fileId);
+        if (!is_array($info)) {
+            return ['error' => 'missing'];
+        }
+        $name = trim((string) ($info['ORIGINAL_NAME'] ?? ''));
+        if ($name === '') {
+            $name = trim((string) ($info['FILE_NAME'] ?? ''));
+        }
+        if ($name === '') {
+            return ['error' => 'missing'];
+        }
+        if (mb_strlen($name) > 255) {
+            $name = mb_substr($name, 0, 255);
+        }
+
+        try {
+            $added = FileTable::add([
+                'UF_USER_ID' => $userId,
+                'UF_FOLDER_ID' => 0,
+                'UF_NAME' => $name,
+                'UF_SOURCE' => self::SOURCE_SITE,
+                'UF_FILE_ID' => $fileId,
+                'UF_SRC_IBLOCK_ID' => $iblockId,
+                'UF_SRC_ELEMENT_ID' => $elementId,
+                'UF_FAVORITE' => 1,
+                'UF_SORT' => 100,
+                'UF_DATE' => new DateTime(),
+            ]);
+        } catch (\Throwable) {
+            return ['error' => 'unavailable'];
+        }
+        if (!$added->isSuccess()) {
+            return ['error' => 'failed'];
+        }
+
+        return ['favorite' => true];
+    }
+
+    /**
+     * @param list<int> $fileIds
+     * @return array<int, true>
+     */
+    public static function siteFavoriteIds(int $userId, array $fileIds): array
+    {
+        $ids = [];
+        foreach ($fileIds as $fileId) {
+            $fileId = (int) $fileId;
+            if ($fileId > 0) {
+                $ids[$fileId] = $fileId;
+            }
+        }
+        if ($userId <= 0 || $ids === []) {
+            return [];
+        }
+
+        try {
+            $rows = FileTable::getList([
+                'filter' => [
+                    '=UF_USER_ID' => $userId,
+                    '=UF_SOURCE' => self::SOURCE_SITE,
+                    '=UF_FAVORITE' => 1,
+                    '@UF_FILE_ID' => array_values($ids),
+                ],
+                'select' => ['UF_FILE_ID'],
+            ]);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $found = [];
+        while ($row = $rows->fetch()) {
+            $fileId = (int) ($row['UF_FILE_ID'] ?? 0);
+            if ($fileId > 0) {
+                $found[$fileId] = true;
+            }
+        }
+
+        return $found;
     }
 
     public static function userId(): int

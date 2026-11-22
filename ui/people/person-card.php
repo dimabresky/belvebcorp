@@ -21,6 +21,9 @@ include __DIR__ . '/../avatar-frame.php';
     <p :id="labelId" class="mt-4 text-[17px] font-bold text-foreground">{{ person.name }}</p>
     <p v-if="person.position" class="mt-1 text-[13px] text-muted">{{ person.position }}</p>
     <p v-if="person.department" class="mt-1 text-[15px] text-heading">{{ person.department }}</p>
+    <div v-if="$slots.contacts" class="mt-3 min-w-0">
+        <slot name="contacts"></slot>
+    </div>
     <div v-if="$slots.actions" class="mt-auto pt-4">
         <slot name="actions"></slot>
     </div>

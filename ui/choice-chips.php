@@ -18,7 +18,7 @@ define('BELVEB_CHOICE_CHIPS_UI', true);
         type="button"
         :role="multiple ? 'button' : 'radio'"
         class="inline-flex h-[39px] cursor-pointer items-center rounded-full border px-4 text-[15px] disabled:cursor-default disabled:opacity-60"
-        :class="chosen(option) ? 'border-[#abb7fc] bg-[#c3ccff] text-heading' : 'border-border text-muted-strong'"
+        :class="chipClass(option)"
         :aria-checked="multiple ? undefined : (chosen(option) ? 'true' : 'false')"
         :aria-pressed="multiple ? (chosen(option) ? 'true' : 'false') : undefined"
         :disabled="disabled"
@@ -36,6 +36,7 @@ BX.Vue3.BitrixVue.mutableComponent('ui-choice-chips', {
         multiple: {type: Boolean, default: false},
         disabled: {type: Boolean, default: false},
         label: {type: String, default: ''},
+        tone: {type: String, default: ''},
     },
     emits: ['update:modelValue', 'pick'],
     methods: {
@@ -44,6 +45,15 @@ BX.Vue3.BitrixVue.mutableComponent('ui-choice-chips', {
                 return this.activeCodes.indexOf(option.code) !== -1;
             }
             return option.code === this.modelValue;
+        },
+        chipClass: function (option) {
+            if (!this.chosen(option)) {
+                return 'border-border text-muted-strong';
+            }
+            if (this.tone === 'solid') {
+                return 'border-primary bg-primary text-white';
+            }
+            return 'border-[#abb7fc] bg-[#c3ccff] text-heading';
         },
         pick: function (option) {
             if (this.disabled) {
