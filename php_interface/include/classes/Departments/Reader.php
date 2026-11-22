@@ -97,13 +97,12 @@ final class Reader
             if ($url === '') {
                 $url = (string) \CFile::GetPath($fileId);
             }
-            $stamp = (int) MakeTimeStamp((string) ($file['TIMESTAMP_X'] ?? ''));
             $documents[] = [
                 'id' => $fileId,
                 'name' => $name,
                 'ext' => strtolower(pathinfo($name, PATHINFO_EXTENSION)),
                 'sizeText' => (string) \CFile::FormatSize((int) ($file['FILE_SIZE'] ?? 0)),
-                'date' => $stamp > 0 ? (string) FormatDate('d.m.Y', $stamp) : '',
+                'date' => trim((string) ($file['DESCRIPTION'] ?? '')),
                 'url' => $url,
             ];
         }

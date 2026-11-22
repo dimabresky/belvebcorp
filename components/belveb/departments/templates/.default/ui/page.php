@@ -93,6 +93,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                             :query="docQuery"
                             :images="images"
                             :star="star"
+                            :star-off="starOff"
                             :empty="documents.length === 0"
                             :download-url="downloadUrl"
                             :element-id="item.id"
