@@ -36,6 +36,7 @@ use Belveb\Departments\Employees;
 use Belveb\Departments\Install;
 use Belveb\Departments\Reader;
 use Belveb\Vacancies\Departments;
+use Bitrix\Main\Loader;
 
 $failed = false;
 $check = static function (string $name, bool $ok) use (&$failed): void {
@@ -51,6 +52,10 @@ $skip = static function (string $name, string $reason): void {
 $iblockId = Catalog::iblockId();
 $check('iblock id', $iblockId !== null && defined('BELVEB_DEPARTMENTS_IBLOCK_ID') && $iblockId === (int) constant('BELVEB_DEPARTMENTS_IBLOCK_ID'));
 if ($iblockId === null) {
+    exit(1);
+}
+if (!Loader::includeModule('iblock')) {
+    fwrite(STDERR, "Module iblock is required\n");
     exit(1);
 }
 
