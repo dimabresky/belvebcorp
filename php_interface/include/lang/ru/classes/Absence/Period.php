@@ -1,0 +1,11 @@
+<?php
+
+$MESS['BELVEB_ABSENCE_CAPTION_OPEN'] = 'Дата выхода неизвестна';
+$MESS['BELVEB_ABSENCE_CAPTION_TODAY'] = 'Выйдет сегодня';
+$MESS['BELVEB_ABSENCE_CAPTION_UNTIL'] = 'Выйдет через #N# #DAYS#';
+$MESS['BELVEB_ABSENCE_CAPTION_STARTS'] = 'Начнётся через #N# #DAYS#';
+$MESS['BELVEB_ABSENCE_DAY_ONE'] = 'день';
+$MESS['BELVEB_ABSENCE_DAY_FEW'] = 'дня';
+$MESS['BELVEB_ABSENCE_DAY_MANY'] = 'дней';
+$MESS['BELVEB_ABSENCE_PERIOD_OPEN'] = 'с #FROM# г.';
+$MESS['BELVEB_ABSENCE_PERIOD_RANGE'] = '#FROM# г. – #TO# г.';

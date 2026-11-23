@@ -9,6 +9,9 @@ AddEventHandler('main', 'OnBeforeUserUpdate', ['Belveb\\UserEvents', 'onBeforeUs
 AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\Departments\\Employees', 'onUserChanged']);
 AddEventHandler('main', 'OnAfterUserUpdate', ['Belveb\\Departments\\Employees', 'onUserChanged']);
 AddEventHandler('main', 'OnAfterUserDelete', ['Belveb\\Departments\\Employees', 'onUserChanged']);
+AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\Absence\\Board', 'onUserChanged']);
+AddEventHandler('main', 'OnAfterUserUpdate', ['Belveb\\Absence\\Board', 'onUserChanged']);
+AddEventHandler('main', 'OnAfterUserDelete', ['Belveb\\Absence\\Board', 'onUserChanged']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Notify\\NotifyAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Notify\\NotifyAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Awards\\AwardsAdminEvents', 'onBuildGlobalMenu']);
