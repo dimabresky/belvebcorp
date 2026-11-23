@@ -11,6 +11,10 @@ if (is_file($constants)) {
 
 Loader::registerAutoLoadClasses(null, [
     'Belveb\Absence\AbsenceException' => '/local/php_interface/include/classes/Absence/AbsenceException.php',
+    'Belveb\Absence\AdminEvents' => '/local/php_interface/include/classes/Absence/AdminEvents.php',
+    'Belveb\Absence\AdminLog' => '/local/php_interface/include/classes/Absence/AdminLog.php',
+    'Belveb\Absence\AdminQuery' => '/local/php_interface/include/classes/Absence/AdminQuery.php',
+    'Belveb\Absence\AdminView' => '/local/php_interface/include/classes/Absence/AdminView.php',
     'Belveb\Absence\AbsenceService' => '/local/php_interface/include/classes/Absence/AbsenceService.php',
     'Belveb\Absence\AbsenceTable' => '/local/php_interface/include/classes/Absence/AbsenceTable.php',
     'Belveb\Absence\Absent' => '/local/php_interface/include/classes/Absence/Absent.php',
