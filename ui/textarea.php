@@ -42,7 +42,7 @@ BX.Vue3.BitrixVue.mutableComponent('ui-textarea', {
     emits: ['update:modelValue'],
     computed: {
         length: function () {
-            return (this.modelValue || '').length;
+            return Array.from(this.modelValue || '').length;
         },
         over: function () {
             return this.length > this.max;

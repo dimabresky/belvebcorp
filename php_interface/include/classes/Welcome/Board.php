@@ -8,7 +8,6 @@ use Belveb\Departments\Catalog;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
 use Bitrix\Main\Data\Cache;
-use Bitrix\Main\DB\SqlQueryException;
 use Bitrix\Main\ORM\Fields\DatetimeField;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
@@ -46,11 +45,7 @@ final class Board
             return self::payload($query, [], ['all' => 0, 'ungreeted' => 0, 'greeted' => 0]);
         }
 
-        try {
-            $people = self::cached($query);
-        } catch (SqlQueryException) {
-            $people = [];
-        }
+        $people = self::cached($query);
         $people = array_values(array_filter(
             $people,
             static fn (array $person): bool => (int) ($person['id'] ?? 0) !== $query['viewerId']

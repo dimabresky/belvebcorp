@@ -118,7 +118,7 @@ BX.Vue3.BitrixVue.mutableComponent('welcome-greet', {
             });
         },
         over: function () {
-            return this.message.length > 2500;
+            return this.chars(this.message) > 2500;
         },
         canPress: function () {
             return !this.sending && this.message.trim() !== '';
@@ -143,6 +143,9 @@ BX.Vue3.BitrixVue.mutableComponent('welcome-greet', {
         this.clearTimers();
     },
     methods: {
+        chars: function (value) {
+            return Array.from(value || '').length;
+        },
         text: function (key) {
             return BX.message(key) || '';
         },
@@ -221,7 +224,7 @@ BX.Vue3.BitrixVue.mutableComponent('welcome-greet', {
             if (this.sending || this.message.trim() === '') {
                 return;
             }
-            if (this.message.length > 2500) {
+            if (this.chars(this.message) > 2500) {
                 this.error = this.text('BELVEB_WELCOME_TOO_LONG');
                 return;
             }

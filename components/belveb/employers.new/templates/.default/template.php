@@ -462,8 +462,8 @@ $APPLICATION->IncludeComponent(
                         return Number(item.id) !== Number(id);
                     });
                     this.total = Math.max(0, (Number(this.total) || 0) - 1);
-                    if (this.items.length === 0 && this.counts.ungreeted > 0) {
-                        this.load(false);
+                    if (this.counts.ungreeted > this.items.length) {
+                        this.load(this.items.length > 0);
                     }
                 },
                 onGreeted: function (person) {

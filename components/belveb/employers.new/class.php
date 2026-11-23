@@ -76,7 +76,7 @@ class EmployersNewComponent extends CBitrixComponent implements Controllerable, 
             return Board::forClient($viewerId, [
                 'period' => $period,
                 'departmentId' => (int) $departmentId,
-                'city' => trim($city),
+                'city' => $this->city($city),
                 'tab' => $tab,
                 'offset' => max(0, (int) $offset),
             ]);
@@ -109,17 +109,23 @@ class EmployersNewComponent extends CBitrixComponent implements Controllerable, 
         if ($tab !== 'greeted' && $tab !== 'ungreeted') {
             $tab = 'all';
         }
-        $city = trim((string) ($this->request['city'] ?? ''));
-        if (mb_strlen($city) > 200) {
-            $city = mb_substr($city, 0, 200);
-        }
 
         return [
             'period' => (string) ($this->request['period'] ?? '') === 'today' ? 'today' : 'week',
             'departmentId' => max(0, (int) ($this->request['department'] ?? 0)),
-            'city' => $city,
+            'city' => $this->city((string) ($this->request['city'] ?? '')),
             'tab' => $tab,
         ];
+    }
+
+    private function city(string $value): string
+    {
+        $city = trim($value);
+        if (mb_strlen($city) > 200) {
+            return mb_substr($city, 0, 200);
+        }
+
+        return $city;
     }
 
     private function fail(): void
