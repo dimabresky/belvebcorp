@@ -28,27 +28,36 @@ setup('authenticate', async ({ page }) => {
   
   await page.waitForLoadState('networkidle', { timeout: 10000 });
 
-  let hasLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible({ timeout: 2000 }).catch(() => false);
+  const userId = await page.evaluate(() => {
+    return (window as any).BX?.message?.('USER_ID') || '';
+  }).catch(() => '');
 
-  if (!hasLoginForm) {
-    console.log('Login form not immediately visible, waiting additional 2 seconds for JS to load...');
-    await page.waitForTimeout(2000);
-    hasLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible({ timeout: 3000 }).catch(() => false);
+  if (userId) {
+    console.log('Already logged in as user', userId);
+    await page.goto(baseURL);
+    await page.waitForLoadState('domcontentloaded');
+    await page.context().storageState({ path: authFile });
+    return;
   }
 
-  if (!hasLoginForm) {
-    const userId = await page.evaluate(() => {
-      return (window as any).BX?.message?.('USER_ID') || '';
-    }).catch(() => '');
-
-    if (userId) {
-      console.log('Already logged in as user', userId);
-      await page.goto(baseURL);
-      await page.waitForLoadState('domcontentloaded');
-      await page.context().storageState({ path: authFile });
-      return;
+  console.log('Waiting for login form to load in DOM...');
+  
+  try {
+    await page.locator('input[name="USER_LOGIN"]').waitFor({ state: 'attached', timeout: 10000 });
+    console.log('Login form found in DOM');
+    
+    const loginInput = page.locator('input[name="USER_LOGIN"]');
+    const passwordInput = page.locator('input[name="USER_PASSWORD"]');
+    
+    const isLoginInputEnabled = await loginInput.isEnabled().catch(() => false);
+    const isPasswordInputEnabled = await passwordInput.isEnabled().catch(() => false);
+    
+    if (!isLoginInputEnabled || !isPasswordInputEnabled) {
+      throw new Error('Login form inputs are disabled');
     }
-
+    
+    console.log('Login form inputs are enabled and ready');
+  } catch (error) {
     const pageContent = await page.content();
     const pageUrl = page.url();
     const pageTitle = await page.title();
@@ -63,44 +72,42 @@ setup('authenticate', async ({ page }) => {
     console.error(`Content length: ${pageContent.length} bytes`);
     console.error(`Has USER_LOGIN in HTML: ${hasUserLoginInHtml}`);
     console.error(`Has USER_PASSWORD in HTML: ${hasUserPasswordInHtml}`);
+    console.error(`Error: ${error}`);
     console.error(`Body text preview (first 500 chars): ${bodyText.substring(0, 500)}`);
     console.error('======================');
     
     throw new Error(
-      `Login form not found and user is not authenticated. Cannot proceed.\n` +
+      `Login form not ready for interaction.\n` +
+      `Error: ${error}\n` +
       `HTTP Status: ${statusCode}\n` +
       `Current URL: ${pageUrl}\n` +
       `Page title: ${pageTitle}\n` +
       `Content length: ${pageContent.length} bytes\n` +
       `Has input[name="USER_LOGIN"] in HTML: ${hasUserLoginInHtml}\n` +
       `Has input[name="USER_PASSWORD"] in HTML: ${hasUserPasswordInHtml}\n` +
-      `Possible causes:\n` +
-      `1. IP/region restriction blocking GitHub Actions runners\n` +
-      `2. User-Agent filtering\n` +
-      `3. CAPTCHA or bot protection\n` +
-      `4. Server redirecting to different page\n` +
-      `5. Admin panel completely disabled for external IPs\n` +
-      `Check screenshot and trace artifacts for actual page content.`
+      `\nCheck screenshot and trace artifacts for actual page state.`
     );
   }
 
-  await page.fill('input[name="USER_LOGIN"]', login);
-  await page.fill('input[name="USER_PASSWORD"]', password);
+  console.log('Filling login form (forcing interaction to bypass visibility checks)...');
+  await page.locator('input[name="USER_LOGIN"]').fill(login, { force: true });
+  await page.locator('input[name="USER_PASSWORD"]').fill(password, { force: true });
   
+  console.log('Submitting login form...');
   const submitButton = page.locator('input[type="submit"], button[type="submit"]').first();
-  await submitButton.click();
+  await submitButton.click({ force: true });
 
   await page.waitForLoadState('networkidle', { timeout: 15000 });
 
-  const userId = await page.evaluate(() => {
+  const authenticatedUserId = await page.evaluate(() => {
     return (window as any).BX?.message?.('USER_ID') || '';
   }).catch(() => '');
 
-  if (!userId) {
+  if (!authenticatedUserId) {
     throw new Error('Authentication failed: BX.message("USER_ID") is empty after login attempt. Check credentials or server configuration.');
   }
 
-  console.log('Successfully authenticated as user', userId);
+  console.log('Successfully authenticated as user', authenticatedUserId);
 
   await page.goto(baseURL);
   await page.waitForLoadState('domcontentloaded');
