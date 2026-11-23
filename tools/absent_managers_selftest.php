@@ -27,6 +27,7 @@ define('DisableEventsCheck', true);
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
 use Belveb\Absence\AbsenceException;
+use Belveb\Absence\Access;
 use Belveb\Absence\AbsenceService;
 use Belveb\Absence\AbsenceTable;
 use Belveb\Absence\Absent;
@@ -512,6 +513,57 @@ try {
                 $check('upsert collapses external id', (int) $copy > 0 && count($left) === 1 && trim((string) ($left[0]['UF_ORDER_TEXT'] ?? '')) === 'вторая');
             } else {
                 $check('upsert collapses external id', false);
+            }
+
+            $activeUser = $free('2099-11-01', '2099-11-05');
+            if ($activeUser > 0) {
+                $activeId = RecordService::create($adminId, $input($activeUser, 'vacation', '2099-11-01', '2099-11-05', [
+                    'orderText' => 'приказ',
+                ]));
+                $trash[] = $activeId;
+                RecordService::setActive($adminId, $activeId, false);
+                $stored = AbsenceTable::getByPrimary($activeId)->fetch();
+                $check(
+                    'setActive keeps order',
+                    is_array($stored)
+                    && (int) ($stored['UF_ACTIVE'] ?? 1) === 0
+                    && trim((string) ($stored['UF_ORDER_TEXT'] ?? '')) === 'приказ'
+                );
+            } else {
+                $check('setActive keeps order', false);
+            }
+            $editor = 0;
+            foreach (array_keys($staff) as $userId) {
+                if (!Access::isAdmin($userId)) {
+                    $editor = $userId;
+                    break;
+                }
+            }
+            $selfOwner = $free('2099-12-01', '2099-12-02');
+            if ($editor > 0 && $selfOwner > 0) {
+                $selfId = (int) AbsenceTable::add([
+                    'UF_USER_ID' => $selfOwner,
+                    'UF_TYPE' => Enums::id('UF_TYPE', 'sick'),
+                    'UF_DATE_FROM' => new Date('2099-12-01', 'Y-m-d'),
+                    'UF_DATE_TO' => new Date('2099-12-02', 'Y-m-d'),
+                    'UF_SOURCE' => Enums::id('UF_SOURCE', 'self'),
+                    'UF_CREATED_BY' => $selfOwner,
+                    'UF_DATE_CREATE' => new DateTime(),
+                    'UF_ACTIVE' => 1,
+                    'UF_NOTIFY' => 0,
+                    'UF_EXTERNAL_ID' => 'SELFTEST-ABSENT-SELFLOCK',
+                ])->getId();
+                $trash[] = $selfId;
+                $denied = false;
+                try {
+                    RecordService::setActive($editor, $selfId, false);
+                } catch (AbsenceException) {
+                    $denied = true;
+                }
+                $still = AbsenceTable::getByPrimary($selfId)->fetch();
+                $check('setActive self denied', $selfId > 0 && $denied && is_array($still) && (int) ($still['UF_ACTIVE'] ?? 0) === 1);
+            } else {
+                $check('setActive self denied', false);
             }
         }
     }

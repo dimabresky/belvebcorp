@@ -83,6 +83,23 @@ final class RecordService
     }
 
     /**
+     * Flip visibility only. A full update() would rewrite the order and the scope.
+     */
+    public static function setActive(int $actorId, int $id, bool $active): void
+    {
+        self::guard(static function () use ($actorId, $id, $active): void {
+            self::authorize($actorId);
+            $row = self::requireRow($id);
+            self::guardSource($actorId, $row);
+            self::write($id, [
+                'UF_ACTIVE' => $active ? 1 : 0,
+                'UF_UPDATED_BY' => $actorId,
+                'UF_DATE_UPDATE' => new DateTime(),
+            ]);
+        });
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public static function get(int $id): ?array

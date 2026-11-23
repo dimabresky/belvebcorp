@@ -1,0 +1,35 @@
+<?php
+
+$MESS['BELVEB_ABSENCE_ADM_EDIT_TITLE'] = 'Отсутствие';
+$MESS['BELVEB_ABSENCE_ADM_NEW_TITLE'] = 'Новое отсутствие';
+$MESS['BELVEB_ABSENCE_ADM_TAB'] = 'Запись';
+$MESS['BELVEB_ABSENCE_ADM_NOT_FOUND'] = 'Запись не найдена.';
+$MESS['BELVEB_ABSENCE_ADM_SESSID'] = 'Сессия истекла. Обновите страницу.';
+$MESS['BELVEB_ABSENCE_ADM_UP_NOTE'] = 'Запись пришла из УП. Импорт может обновить поля выгрузки и не включит запись, которую выключили вручную.';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_USER'] = 'Сотрудник';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_TYPE'] = 'Тип';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_TITLE'] = 'Название';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_START'] = 'Первый день';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_END'] = 'Последний день';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_SUBSTITUTE'] = 'Заместитель';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_ACTING'] = 'Исполняющий обязанности';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_SCOPE'] = 'Объём';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_DUTIES'] = 'Обязанности';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_ORDER_NUM'] = 'Номер приказа';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_ORDER_DATE'] = 'Дата приказа';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_ORDER_TEXT'] = 'Основание';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_ACTIVE'] = 'Активность';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_SOURCE'] = 'Источник';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_TAB'] = 'Табельный номер';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_EXTERNAL'] = 'Внешний id';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_CREATED'] = 'Создал';
+$MESS['BELVEB_ABSENCE_ADM_FIELD_UPDATED'] = 'Изменил';
+$MESS['BELVEB_ABSENCE_ADM_SCOPE_FULL'] = 'полностью';
+$MESS['BELVEB_ABSENCE_ADM_SCOPE_PARTIAL'] = 'частично';
+$MESS['BELVEB_ABSENCE_ADM_SCOPE_NONE'] = 'не указан';
+$MESS['BELVEB_ABSENCE_ADM_SEARCH'] = 'Начните вводить фамилию';
+$MESS['BELVEB_ABSENCE_ADM_CLEAR'] = 'Не назначать';
+$MESS['BELVEB_ABSENCE_ADM_SAVE'] = 'Сохранить';
+$MESS['BELVEB_ABSENCE_ADM_BACK'] = 'К списку';
+$MESS['BELVEB_ABSENCE_ADM_DATE_ORDER'] = 'Последний день не может быть раньше первого.';
+$MESS['BELVEB_ABSENCE_ADM_CHOOSE'] = 'выберите';
