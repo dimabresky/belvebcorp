@@ -37,7 +37,7 @@ class DepartmentsHomeComponent extends CBitrixComponent implements Controllerabl
             $arParams = [];
         }
         $list = trim((string) ($arParams['LIST_URL'] ?? ''));
-        if (preg_match('#^/departments(?:/|\?|$)#', $list) !== 1 || str_contains($list, '..')) {
+        if (preg_match('#^/departments/?(?:\?[^#]*)?$#', $list) !== 1) {
             $list = '/departments/';
         }
         $arParams['LIST_URL'] = $list;

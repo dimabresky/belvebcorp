@@ -23,12 +23,73 @@
         return code === 'invalid_authentication' || code === 'forbidden';
     }
 
-    BX.ready(function () {
-        var dataNode = document.getElementById('departments-home-data');
-        if (!dataNode || !window.BX || !BX.Vue3 || !BX.Vue3.BitrixVue) {
+    function phrase(key, fallback) {
+        var value = window.BX && BX.message ? BX.message(key) : '';
+
+        return value || fallback;
+    }
+
+    function showStaticError(root) {
+        var cards = root.querySelector('.belveb-home-departments__cards');
+        if (!cards) {
             return;
         }
-        var payload = JSON.parse(dataNode.textContent);
+        var box = document.createElement('div');
+        box.className = 'belveb-home-departments__error';
+        box.setAttribute('role', 'alert');
+        var iconWrap = document.createElement('span');
+        iconWrap.className = 'belveb-home-departments__error-icon';
+        var icon = document.createElement('img');
+        icon.src = '/local/components/belveb/media.home/templates/.default/images/icon-error.svg';
+        icon.width = 30;
+        icon.height = 30;
+        icon.alt = '';
+        iconWrap.appendChild(icon);
+        var title = document.createElement('p');
+        title.className = 'belveb-home-departments__error-title';
+        title.textContent = phrase('BELVEB_DEPARTMENTS_HOME_ERROR_TITLE', 'Не удалось загрузить');
+        var text = document.createElement('p');
+        text.className = 'belveb-home-departments__error-text';
+        text.textContent = phrase('BELVEB_DEPARTMENTS_HOME_ERROR_TEXT', 'Проверьте соединение и попробуйте снова');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'belveb-home-departments__retry';
+        button.textContent = phrase('BELVEB_DEPARTMENTS_HOME_RETRY', 'Обновить');
+        button.addEventListener('click', function () {
+            window.location.reload();
+        });
+        box.appendChild(iconWrap);
+        box.appendChild(title);
+        box.appendChild(text);
+        box.appendChild(button);
+        cards.replaceWith(box);
+        root.removeAttribute('aria-busy');
+        var form = root.querySelector('.belveb-home-departments__search');
+        if (form) {
+            form.classList.add('is-off');
+            form.querySelectorAll('input, button').forEach(function (field) {
+                field.disabled = true;
+            });
+        }
+    }
+
+    BX.ready(function () {
+        var dataNode = document.getElementById('departments-home-data');
+        var root = document.getElementById('departments-home-root');
+        var payload = null;
+        if (dataNode) {
+            try {
+                payload = JSON.parse(dataNode.textContent);
+            } catch (error) {
+                payload = null;
+            }
+        }
+        if (!payload || !window.BX || !BX.Vue3 || !BX.Vue3.BitrixVue) {
+            if (root && !root.querySelector('.belveb-home-departments__plate')) {
+                showStaticError(root);
+            }
+            return;
+        }
         var app = BX.Vue3.BitrixVue.createApp({
             template: '#departments-home',
             data: function () {
