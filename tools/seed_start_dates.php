@@ -76,11 +76,12 @@ if (count($pool) < 10) {
 shuffle($pool);
 $picked = array_slice($pool, 0, 10);
 $today = Period::today();
+$user = new \CUser();
 foreach ($picked as $index => $person) {
     $start = Period::shift($today, $index < 5 ? 0 : -3);
-    $updated = UserTable::update($person['id'], ['UF_START_DATE' => $start]);
-    if (!$updated->isSuccess()) {
-        fwrite(STDERR, 'user ' . $person['id'] . ' was not updated' . PHP_EOL);
+    // UserTable::update throws NotImplementedException for b_user.
+    if (!$user->Update($person['id'], ['UF_START_DATE' => $start->format('d.m.Y')])) {
+        fwrite(STDERR, 'user ' . $person['id'] . ' was not updated: ' . $user->LAST_ERROR . PHP_EOL);
         exit(1);
     }
     fwrite(STDOUT, 'user ' . $person['id'] . ' ' . $person['name'] . ' start ' . $start->format('Y-m-d') . PHP_EOL);
