@@ -5,6 +5,7 @@ $MESS['BELVEB_ABSENCE_ADM_NEW_TITLE'] = 'Новое отсутствие';
 $MESS['BELVEB_ABSENCE_ADM_TAB'] = 'Запись';
 $MESS['BELVEB_ABSENCE_ADM_NOT_FOUND'] = 'Запись не найдена.';
 $MESS['BELVEB_ABSENCE_ADM_SESSID'] = 'Сессия истекла. Обновите страницу.';
+$MESS['BELVEB_ABSENCE_ADM_MISMATCH'] = 'Форма устарела. Откройте запись заново.';
 $MESS['BELVEB_ABSENCE_ADM_UP_NOTE'] = 'Запись пришла из УП. Импорт может обновить поля выгрузки и не включит запись, которую выключили вручную.';
 $MESS['BELVEB_ABSENCE_ADM_FIELD_USER'] = 'Сотрудник';
 $MESS['BELVEB_ABSENCE_ADM_FIELD_TYPE'] = 'Тип';

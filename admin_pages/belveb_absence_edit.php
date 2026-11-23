@@ -22,7 +22,7 @@ Access::requirePage();
 
 $actorId = (int) CurrentUser::get()->getId();
 $ready = AdminQuery::ready();
-$id = (int) ($_REQUEST['ID'] ?? 0);
+$id = (int) ($_GET['ID'] ?? 0);
 $row = null;
 $storageError = false;
 if ($ready && $id > 0) {
@@ -77,7 +77,9 @@ if ($ready && !$missing && !$locked && !$storageError && ($_SERVER['REQUEST_METH
     $orderText = (string) ($_POST['orderText'] ?? '');
     $active = ($_POST['active'] ?? '') === 'Y';
     $op = (string) ($_POST['op'] ?? 'save');
-    if (!check_bitrix_sessid()) {
+    if ((int) ($_POST['ID'] ?? 0) !== $id) {
+        $errors[] = (string) Loc::getMessage('BELVEB_ABSENCE_ADM_MISMATCH');
+    } elseif (!check_bitrix_sessid()) {
         $errors[] = (string) Loc::getMessage('BELVEB_ABSENCE_ADM_SESSID');
     } elseif ($op === 'delete' && is_array($row)) {
         try {
