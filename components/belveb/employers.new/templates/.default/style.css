@@ -26,14 +26,13 @@
     position: relative;
     width: 85px;
     height: 85px;
-    overflow: hidden;
-    border-radius: 50%;
 }
 
 .new-card__gift {
     position: absolute;
-    top: 38px;
-    left: 46px;
+    z-index: 1;
+    top: 71px;
+    left: 75px;
     width: 30px;
     height: 40px;
     overflow: hidden;
