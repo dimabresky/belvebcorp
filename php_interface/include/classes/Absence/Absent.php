@@ -2,6 +2,7 @@
 
 namespace Belveb\Absence;
 
+use Belveb\Awards\Employee;
 use Belveb\People\Employees;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
@@ -27,11 +28,14 @@ final class Absent
                     ['=UF_DATE_TO' => null],
                 ],
             ],
-            'select' => ['UF_USER_ID'],
+            'select' => ['UF_USER_ID', 'UF_SOURCE', 'UF_ACTIVE'],
         ]);
 
         $ids = [];
         while ($row = $list->fetch()) {
+            if (!is_array($row) || !self::counts($row)) {
+                continue;
+            }
             $id = (int) ($row['UF_USER_ID'] ?? 0);
             if ($id > 0) {
                 $ids[$id] = $id;
@@ -41,16 +45,39 @@ final class Absent
             return 0;
         }
 
+        $select = ['ID'];
+        $dismissed = Employee::dismissField();
+        if ($dismissed !== null && UserTable::getEntity()->hasField($dismissed)) {
+            $select[] = $dismissed;
+        }
         $count = 0;
         $people = UserTable::getList([
             'filter' => array_merge(Employees::baseFilter(), ['@ID' => array_values($ids)]),
-            'select' => ['ID'],
+            'select' => $select,
             'data_doubling' => false,
         ]);
-        while ($people->fetch()) {
+        while ($person = $people->fetch()) {
+            if (Person::left($person)) {
+                continue;
+            }
             $count++;
         }
 
         return $count;
+    }
+
+    /**
+     * Home counter follows the board: hr and up only, and a manual hide stays hidden.
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function counts(array $row): bool
+    {
+        if (array_key_exists('UF_ACTIVE', $row) && $row['UF_ACTIVE'] !== null && $row['UF_ACTIVE'] !== '' && (int) $row['UF_ACTIVE'] === 0) {
+            return false;
+        }
+        $source = Enums::xml((int) ($row['UF_SOURCE'] ?? 0));
+
+        return $source === 'hr' || $source === 'up';
     }
 }

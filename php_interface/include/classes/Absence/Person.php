@@ -32,13 +32,12 @@ final class Person
         ])->fetchAll();
         $departments = self::departments();
         $tabField = Employee::tabNumberField();
-        $dismissField = Employee::dismissField();
         $people = [];
         foreach ($rows as $row) {
             if (!is_array($row)) {
                 continue;
             }
-            $card = self::card($row, $size, $departments, $tabField, $dismissField);
+            $card = self::card($row, $size, $departments, $tabField);
             $people[$card['id']] = $card;
         }
 
@@ -67,6 +66,25 @@ final class Person
         }
 
         return $found;
+    }
+
+    /**
+     * Dismiss date is filled and already in the past. The same rule as awards.
+     *
+     * @param array<string, mixed> $user
+     */
+    public static function left(array $user): bool
+    {
+        $field = Employee::dismissField();
+        if ($field === null) {
+            return false;
+        }
+        $date = Period::fromMixed($user[$field] ?? null);
+        if ($date === null) {
+            return false;
+        }
+
+        return $date->format('Y-m-d') < (new Date())->format('Y-m-d');
     }
 
     /**
@@ -134,7 +152,6 @@ final class Person
         int $size,
         array $departments,
         ?string $tabField,
-        ?string $dismissField,
     ): array {
         $last = trim((string) ($user['LAST_NAME'] ?? ''));
         $first = trim((string) ($user['NAME'] ?? ''));
@@ -157,7 +174,7 @@ final class Person
             'email' => trim((string) ($user['EMAIL'] ?? '')),
             'tabNumber' => $tabField === null ? '' : trim((string) ($user[$tabField] ?? '')),
             'active' => (string) ($user['ACTIVE'] ?? '') === 'Y',
-            'dismissed' => self::dismissed($user, $dismissField),
+            'dismissed' => self::left($user),
             'url' => self::url($last, $first),
         ];
     }
@@ -225,22 +242,6 @@ final class Person
         }
 
         return $phones;
-    }
-
-    /**
-     * @param array<string, mixed> $user
-     */
-    private static function dismissed(array $user, ?string $field): bool
-    {
-        if ($field === null) {
-            return false;
-        }
-        $date = Period::fromMixed($user[$field] ?? null);
-        if ($date === null) {
-            return false;
-        }
-
-        return $date->format('Y-m-d') < (new Date())->format('Y-m-d');
     }
 
     private static function fullName(string $last, string $first, string $second): string

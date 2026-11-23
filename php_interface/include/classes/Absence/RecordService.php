@@ -279,7 +279,7 @@ final class RecordService
             return self::skip('user');
         }
         try {
-            $existing = self::findUp($row);
+            $found = self::findUp($row);
         } catch (AbsenceException $exception) {
             if ($exception->storage) {
                 throw $exception;
@@ -287,7 +287,7 @@ final class RecordService
 
             return self::skip('save');
         }
-        if ($existing === null) {
+        if ($found === []) {
             $fields = self::importFields($row, $userId, null);
             if (isset($fields['error'])) {
                 return self::skip((string) $fields['error']);
@@ -307,21 +307,33 @@ final class RecordService
             return ['action' => 'created', 'id' => $id, 'reason' => ''];
         }
 
-        $fields = self::importFields($row, $userId, $existing);
+        $primary = $found[0];
+        $fields = self::importFields($row, $userId, $primary);
         if (isset($fields['error'])) {
             return self::skip((string) $fields['error']);
         }
-        if (!self::isActive($existing)) {
-            unset($fields['UF_ACTIVE']);
+        foreach ($found as $existing) {
+            if (!self::isActive($existing)) {
+                $fields['UF_ACTIVE'] = 0;
+                break;
+            }
         }
-        $id = (int) $existing['ID'];
-        if ($fields !== []) {
-            self::guard(static function () use ($id, $fields): void {
-                $fields['UF_UPDATED_BY'] = 0;
-                $fields['UF_DATE_UPDATE'] = new DateTime();
-                self::write($id, $fields);
-            });
+        $id = (int) $primary['ID'];
+        $extra = [];
+        foreach (array_slice($found, 1) as $existing) {
+            $extra[] = (int) $existing['ID'];
         }
+        self::guard(static function () use ($id, $fields, $extra): void {
+            $fields['UF_UPDATED_BY'] = 0;
+            $fields['UF_DATE_UPDATE'] = new DateTime();
+            self::write($id, $fields);
+            foreach ($extra as $duplicateId) {
+                $result = AbsenceTable::delete($duplicateId);
+                if (!$result->isSuccess()) {
+                    throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SAVE'));
+                }
+            }
+        });
 
         return ['action' => 'updated', 'id' => $id, 'reason' => ''];
     }
@@ -447,13 +459,14 @@ final class RecordService
 
     /**
      * @param array<string, mixed> $row
+     * @return list<array<string, mixed>>
      */
-    private static function findUp(array $row): ?array
+    private static function findUp(array $row): array
     {
         $source = Enums::id('UF_SOURCE', 'up');
         $external = trim((string) (self::pick($row, 'externalId', 'UF_EXTERNAL_ID') ?? ''));
         if ($external !== '') {
-            return self::fetch([
+            return self::fetchAll([
                 '=UF_SOURCE' => $source,
                 '=UF_EXTERNAL_ID' => $external,
             ]);
@@ -461,7 +474,7 @@ final class RecordService
         $tab = trim((string) (self::pick($row, 'tabNumber', 'UF_TAB_NUMBER') ?? ''));
         $from = self::importDate($row, 'start', 'UF_DATE_FROM');
         if ($tab === '' || !$from instanceof Date) {
-            return null;
+            return [];
         }
         $filter = [
             '=UF_SOURCE' => $source,
@@ -474,30 +487,30 @@ final class RecordService
         } else {
             $type = self::importType($row);
             if (!is_int($type)) {
-                return null;
+                return [];
             }
             $filter['=UF_TYPE'] = $type;
         }
 
-        return self::fetch($filter);
+        return self::fetchAll($filter);
     }
 
     /**
      * @param array<string, mixed> $filter
-     * @return array<string, mixed>|null
+     * @return list<array<string, mixed>>
      */
-    private static function fetch(array $filter): ?array
+    private static function fetchAll(array $filter): array
     {
         try {
-            $row = AbsenceTable::getList([
+            $rows = AbsenceTable::getList([
                 'filter' => $filter,
-                'limit' => 1,
-            ])->fetch();
+                'order' => ['ID' => 'ASC'],
+            ])->fetchAll();
         } catch (SqlQueryException) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'), true);
         }
 
-        return is_array($row) ? $row : null;
+        return array_values(array_filter($rows, 'is_array'));
     }
 
     /**

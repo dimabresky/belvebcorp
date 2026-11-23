@@ -156,7 +156,20 @@ final class Board
             Enums::id('UF_SOURCE', 'up'),
         ];
         $list = AbsenceTable::getList([
-            'filter' => ['@UF_SOURCE' => $sources],
+            'filter' => [
+                '@UF_SOURCE' => $sources,
+                '<=UF_DATE_FROM' => $to,
+                [
+                    'LOGIC' => 'OR',
+                    ['>=UF_DATE_TO' => $from],
+                    ['=UF_DATE_TO' => null],
+                ],
+                [
+                    'LOGIC' => 'OR',
+                    ['!=UF_ACTIVE' => 0],
+                    ['=UF_ACTIVE' => null],
+                ],
+            ],
         ]);
         $rows = [];
         while ($row = $list->fetch()) {

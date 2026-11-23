@@ -164,6 +164,7 @@ final class AbsenceInstaller
             'ix_belveb_absence_user_dates' => ['UF_USER_ID', 'UF_DATE_FROM', 'UF_DATE_TO'],
             'ix_belveb_absence_dates' => ['UF_DATE_FROM', 'UF_DATE_TO'],
             'ix_belveb_absence_source_active' => ['UF_SOURCE', 'UF_ACTIVE'],
+            // Empty external ids are shared by self and hr rows, so this index stays non-unique.
             'ix_belveb_absence_external' => ['UF_EXTERNAL_ID'],
         ];
         foreach ($indexes as $name => $columns) {

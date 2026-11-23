@@ -29,11 +29,14 @@ require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 use Belveb\Absence\AbsenceException;
 use Belveb\Absence\AbsenceService;
 use Belveb\Absence\AbsenceTable;
+use Belveb\Absence\Absent;
 use Belveb\Absence\Board;
 use Belveb\Absence\Enums;
 use Belveb\Absence\Period;
+use Belveb\Absence\Person;
 use Belveb\Absence\RecordService;
 use Belveb\AbsenceInstaller;
+use Belveb\Awards\Employee;
 use Belveb\People\Employees;
 use Bitrix\Main\Application;
 use Bitrix\Main\GroupTable;
@@ -127,6 +130,11 @@ $check('caption until', $until['kind'] === 'until' && $until['days'] === 3 && $u
 $starts = Period::caption($today, $tomorrow, $later);
 $check('caption starts', $starts['kind'] === 'starts' && $starts['days'] === 1 && $starts['text'] === 'Начнётся через 1 день');
 $check('plural', Period::daysWord(1) === 'день' && Period::daysWord(2) === 'дня' && Period::daysWord(5) === 'дней' && Period::daysWord(11) === 'дней' && Period::daysWord(21) === 'день');
+$dismissField = Employee::dismissField();
+if ($dismissField !== null) {
+    $check('dismissed past', Person::left([$dismissField => '2000-01-01']) === true);
+    $check('dismissed future', Person::left([$dismissField => '2099-01-01']) === false);
+}
 
 $admin = UserTable::getList([
     'filter' => ['=ACTIVE' => 'Y', '=GROUPS.GROUP_ID' => 1],
@@ -284,6 +292,7 @@ try {
             }
             $check('substitute is owner', $samePerson);
 
+            $vacationBefore = Absent::countOn(Period::today());
             $searchId = RecordService::create($adminId, $input($owner, 'vacation', $todayIso, $todayIso, [
                 'orderNum' => 'SELFTEST',
                 'orderDate' => $todayIso,
@@ -320,6 +329,36 @@ try {
             $weekItems = Board::list(['userId' => $adminId, 'date' => $todayIso, 'period' => 'week']);
             $weekIds = array_map(static fn (array $item): int => (int) $item['id'], $weekItems['items'] ?? []);
             $check('today hides future', !in_array($weekId, $todayIds, true) && in_array($weekId, $weekIds, true));
+            $check('vacation count includes hr', Absent::countOn(Period::today()) === $vacationBefore + 1);
+            $selfUser = 0;
+            foreach (array_keys($staff) as $userId) {
+                if ($userId !== $owner && !$busy($userId, $todayIso, $todayIso)) {
+                    $selfUser = $userId;
+                    break;
+                }
+            }
+            if ($selfUser > 0) {
+                $selfVacation = (int) AbsenceTable::add([
+                    'UF_USER_ID' => $selfUser,
+                    'UF_TYPE' => Enums::id('UF_TYPE', 'vacation'),
+                    'UF_DATE_FROM' => new Date($todayIso, 'Y-m-d'),
+                    'UF_DATE_TO' => new Date($todayIso, 'Y-m-d'),
+                    'UF_SOURCE' => Enums::id('UF_SOURCE', 'self'),
+                    'UF_CREATED_BY' => $adminId,
+                    'UF_DATE_CREATE' => new DateTime(),
+                    'UF_ACTIVE' => 1,
+                    'UF_NOTIFY' => 0,
+                    'UF_EXTERNAL_ID' => 'SELFTEST-ABSENT-SELFVAC',
+                ])->getId();
+                $trash[] = $selfVacation;
+                $check('vacation count skips self', $selfVacation > 0 && Absent::countOn(Period::today()) === $vacationBefore + 1);
+                AbsenceTable::delete($selfVacation);
+            }
+
+            RecordService::update($adminId, $searchId, $input($owner, 'vacation', $todayIso, $todayIso, [
+                'active' => false,
+            ]));
+            $check('vacation count skips inactive', Absent::countOn(Period::today()) === $vacationBefore);
 
             RecordService::delete($adminId, $searchId);
             $after = Board::list(['userId' => $adminId, 'date' => $todayIso, 'period' => 'today', 'q' => mb_substr($last, 0, 40)]);
@@ -429,6 +468,51 @@ try {
                 'type' => 'vacation',
             ]]);
             $check('upsert skips unknown user', ($missing['created'] ?? []) === [] && ($missing['skipped'][0]['reason'] ?? '') === 'user');
+
+            $duplicate = RecordService::upsertFromUp([[
+                'externalId' => 'SELFTEST-ABSENT-DUP',
+                'userId' => $owner,
+                'start' => '2099-09-01',
+                'end' => '2099-09-03',
+                'type' => 'vacation',
+                'orderText' => 'первая',
+            ]]);
+            $duplicateId = (int) ($duplicate['created'][0] ?? 0);
+            if ($duplicateId > 0) {
+                $trash[] = $duplicateId;
+                $copy = AbsenceTable::add([
+                    'UF_USER_ID' => $owner,
+                    'UF_TYPE' => Enums::id('UF_TYPE', 'vacation'),
+                    'UF_DATE_FROM' => new Date('2099-09-01', 'Y-m-d'),
+                    'UF_DATE_TO' => new Date('2099-09-03', 'Y-m-d'),
+                    'UF_SOURCE' => Enums::id('UF_SOURCE', 'up'),
+                    'UF_CREATED_BY' => 0,
+                    'UF_DATE_CREATE' => new DateTime(),
+                    'UF_ACTIVE' => 1,
+                    'UF_NOTIFY' => 0,
+                    'UF_EXTERNAL_ID' => 'SELFTEST-ABSENT-DUP',
+                    'UF_ORDER_TEXT' => 'копия',
+                ])->getId();
+                $trash[] = (int) $copy;
+                RecordService::upsertFromUp([[
+                    'externalId' => 'SELFTEST-ABSENT-DUP',
+                    'userId' => $owner,
+                    'start' => '2099-09-01',
+                    'end' => '2099-09-03',
+                    'type' => 'vacation',
+                    'orderText' => 'вторая',
+                ]]);
+                $left = AbsenceTable::getList([
+                    'filter' => [
+                        '=UF_EXTERNAL_ID' => 'SELFTEST-ABSENT-DUP',
+                        '=UF_SOURCE' => Enums::id('UF_SOURCE', 'up'),
+                    ],
+                    'select' => ['ID', 'UF_ORDER_TEXT'],
+                ])->fetchAll();
+                $check('upsert collapses external id', (int) $copy > 0 && count($left) === 1 && trim((string) ($left[0]['UF_ORDER_TEXT'] ?? '')) === 'вторая');
+            } else {
+                $check('upsert collapses external id', false);
+            }
         }
     }
 } catch (Throwable $exception) {
