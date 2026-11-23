@@ -63,6 +63,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `vacancies-public` | 30-vacancies-public.md | Вакансии — страница «Карьера в банке» (Vue), только чтение | `components/belveb/vacancies/**/*`, `php_interface/include/classes/Vacancies/**/*`, `ui/modal.php`, `ui/pager.php`, `ui/textarea.php` |
 | `departments-public` | 31-departments-public.md | Подразделения — посадочная и детальная (Vue), только чтение | `components/belveb/departments/**/*`, `php_interface/include/classes/Departments/**/*`, `templates/belvebcorp/pages/departments.php`, `ui/choice-chips.php`, `ui/avatar.php`, `ui/avatar-frame.php`, `ui/people/person-card.php` |
 | `absent-managers-admin` | 32-absent-managers-admin.md | Отсутствия руководителей — админка, только чтение | `admin_pages/belveb_absence_*.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/AbsenceInstaller.php` |
+| `absent-managers-public` | 33-absent-managers-public.md | Отсутствующие руководители — публичная страница, только чтение | `components/belveb/absent.managers/**/*`, `php_interface/include/classes/Absence/**/*`, `templates/belvebcorp/pages/absent-managers.php` |
 
 ## Формат YAML frontmatter
 

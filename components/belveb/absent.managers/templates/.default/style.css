@@ -1,0 +1,49 @@
+.absent-skel {
+    background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
+    background-size: 200% 100%;
+    animation: absent-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes absent-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+.absent-card {
+    box-shadow: 0 2px 12px rgb(15 23 42 / 6%);
+}
+
+.absent-date {
+    width: 190px;
+}
+
+.absent-date__label {
+    left: 48px;
+}
+
+.absent-date__input {
+    padding-left: 48px;
+}
+
+.absent-skel-avatar {
+    width: 72px;
+    height: 72px;
+}
+
+.absent-toolbar {
+    position: relative;
+}
+
+.absent-toolbar .datepicker-dropdown {
+    z-index: 30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .absent-skel {
+        animation: none;
+    }
+}
