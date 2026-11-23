@@ -160,18 +160,18 @@ final class AbsenceInstaller
         $table = AbsenceTable::getTableName();
         $connection = Application::getConnection();
         $indexes = [
-            'ix_belveb_absence_user' => ['UF_USER_ID'],
-            'ix_belveb_absence_user_dates' => ['UF_USER_ID', 'UF_DATE_FROM', 'UF_DATE_TO'],
-            'ix_belveb_absence_dates' => ['UF_DATE_FROM', 'UF_DATE_TO'],
-            'ix_belveb_absence_source_active' => ['UF_SOURCE', 'UF_ACTIVE'],
-            // Empty external ids are shared by self and hr rows, so this index stays non-unique.
-            'ix_belveb_absence_external' => ['UF_EXTERNAL_ID'],
+            'ix_belveb_absence_user' => [['UF_USER_ID'], null],
+            'ix_belveb_absence_user_dates' => [['UF_USER_ID', 'UF_DATE_FROM', 'UF_DATE_TO'], null],
+            'ix_belveb_absence_dates' => [['UF_DATE_FROM', 'UF_DATE_TO'], null],
+            'ix_belveb_absence_source_active' => [['UF_SOURCE', 'UF_ACTIVE'], null],
+            // String user fields are TEXT. Empty external ids are shared, so the index stays non-unique.
+            'ix_belveb_absence_external' => [['UF_EXTERNAL_ID'], ['UF_EXTERNAL_ID' => 64]],
         ];
-        foreach ($indexes as $name => $columns) {
-            if ($connection->getIndexName($table, $columns, true) !== null) {
+        foreach ($indexes as $name => $index) {
+            if ($connection->getIndexName($table, $index[0], true) !== null) {
                 continue;
             }
-            $connection->createIndex($table, $name, $columns);
+            $connection->createIndex($table, $name, $index[0], $index[1]);
         }
     }
 
