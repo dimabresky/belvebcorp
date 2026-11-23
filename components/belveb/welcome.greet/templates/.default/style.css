@@ -1,0 +1,20 @@
+.welcome-spin {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgb(255 255 255 / 45%);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: welcome-spin 0.8s linear infinite;
+}
+
+@keyframes welcome-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome-spin {
+        animation: none;
+    }
+}
