@@ -31,8 +31,8 @@
 .new-card__gift {
     position: absolute;
     z-index: 1;
-    top: 71px;
-    left: 75px;
+    top: 50px;
+    left: 56px;
     width: 30px;
     height: 40px;
     overflow: hidden;
