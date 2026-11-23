@@ -47,6 +47,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     :phone-icon="phoneIcon"
                     :mail-icon="mailIcon"
                     :office-icon="officeIcon"
+                    :gift-icon="giftIcon"
                     @greet="openGreet"
                 ></new-card>
             </div>

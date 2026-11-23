@@ -14,12 +14,52 @@
 }
 
 .new-card {
+    padding: 17px 26px 18px 17px;
     box-shadow: 0 2px 12px rgb(15 23 42 / 6%);
 }
 
+.new-card__dept {
+    color: var(--color-heading);
+}
+
+.new-card__gift {
+    position: absolute;
+    top: 71px;
+    left: 75px;
+    width: 30px;
+    height: 40px;
+    overflow: hidden;
+    pointer-events: none;
+    transform: rotate(-8deg);
+}
+
+.new-card__gift img {
+    position: absolute;
+    top: 0;
+    left: -23.33%;
+    width: 143.33%;
+    max-width: none;
+    height: 107.5%;
+}
+
+.new-card__foot {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.new-card__rule {
+    border-top: 1px solid var(--color-border);
+    padding-top: 15px;
+}
+
+.new-card__btn {
+    width: 170px;
+    height: 35px;
+}
+
 .new-skel-avatar {
-    width: 80px;
-    height: 80px;
+    width: 85px;
+    height: 85px;
 }
 
 .new-grid {
