@@ -6,17 +6,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @global CMain $APPLICATION */
 
-$departments = [
-    ['icon' => 'icon-dept-hr.svg', 'width' => '32', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_DEPT_HR'), 'count' => GetMessage('BELVEB_HOME_DEPT_HR_COUNT')],
-    ['icon' => 'icon-dept-it.svg', 'width' => '30', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_DEPT_IT'), 'count' => GetMessage('BELVEB_HOME_DEPT_IT_COUNT')],
-    ['icon' => 'icon-dept-retail.svg', 'width' => '34', 'height' => '34', 'name' => GetMessage('BELVEB_HOME_DEPT_RETAIL'), 'count' => GetMessage('BELVEB_HOME_DEPT_RETAIL_COUNT')],
-    ['icon' => 'icon-dept-security.svg', 'width' => '30', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_SECURITY'), 'count' => GetMessage('BELVEB_HOME_DEPT_SECURITY_COUNT')],
-    ['icon' => 'icon-dept-legal.svg', 'width' => '32', 'height' => '32', 'name' => GetMessage('BELVEB_HOME_DEPT_LEGAL'), 'count' => GetMessage('BELVEB_HOME_DEPT_LEGAL_COUNT')],
-    ['icon' => 'icon-dept-support.svg', 'width' => '30', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_DEPT_SUPPORT'), 'count' => GetMessage('BELVEB_HOME_DEPT_SUPPORT_COUNT')],
-    ['icon' => 'icon-dept-accounting.svg', 'width' => '29', 'height' => '29', 'name' => GetMessage('BELVEB_HOME_DEPT_ACCOUNTING'), 'count' => GetMessage('BELVEB_HOME_DEPT_ACCOUNTING_COUNT')],
-    ['icon' => 'icon-dept-marketing.svg', 'width' => '30', 'height' => '30', 'name' => GetMessage('BELVEB_HOME_MARKETING'), 'count' => GetMessage('BELVEB_HOME_DEPT_MARKETING_COUNT')],
-];
-
 $shopCategories = [
     GetMessage('BELVEB_HOME_SHOP_ALL'),
     GetMessage('BELVEB_HOME_SHOP_STATIONERY'),
@@ -101,34 +90,16 @@ $products = [
 );
     ?>
 
-    <section class="card belveb-home-departments" aria-labelledby="departments-title">
-        <div class="belveb-home-departments__head">
-            <div class="belveb-home-departments__intro">
-                <div class="belveb-home-departments__brand">
-                    <span class="section-icon"><img src="<?= belvebTemplateImage('icon-users.svg') ?>" width="22" height="22" alt=""></span>
-                    <h2 id="departments-title" class="section-title"><?= GetMessage('BELVEB_HOME_DEPARTMENTS') ?></h2>
-                </div>
-                <form class="belveb-home-departments__search" action="#" method="get">
-                    <input type="search" name="q" placeholder="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_PLACEHOLDER') ?>" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_LABEL') ?>">
-                    <button type="submit" aria-label="<?= GetMessage('BELVEB_HOME_DEPT_SEARCH_SUBMIT') ?>">
-                        <img src="<?= belvebTemplateImage('icon-search-dept.svg') ?>" width="17" height="17" alt="">
-                    </button>
-                </form>
-            </div>
-            <a class="belveb-home-departments__all" href="#"><?= GetMessage('BELVEB_HOME_DEPARTMENTS_ALL') ?></a>
-        </div>
-        <div class="belveb-home-departments__cards">
-            <?php foreach ($departments as $department) { ?>
-                <a class="belveb-home-departments__card" href="#">
-                    <span class="dept-tile"><img src="<?= belvebTemplateImage($department['icon']) ?>" width="<?= htmlspecialcharsbx($department['width']) ?>" height="<?= htmlspecialcharsbx($department['height']) ?>" alt=""></span>
-                    <span class="belveb-home-departments__copy">
-                        <span class="belveb-home-departments__name"><?= $department['name'] ?></span>
-                        <span class="belveb-home-departments__count"><?= $department['count'] ?></span>
-                    </span>
-                </a>
-            <?php } ?>
-        </div>
-    </section>
+    <?php
+    $APPLICATION->IncludeComponent(
+        'belveb:departments.home',
+        '',
+        [
+            'LIST_URL' => '/departments/',
+        ],
+        false
+    );
+    ?>
 
     <?php
     $APPLICATION->IncludeComponent(
