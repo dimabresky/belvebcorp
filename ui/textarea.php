@@ -15,14 +15,15 @@ define('BELVEB_TEXTAREA_UI', true);
     <textarea
         :id="id"
         :rows="rows"
-        :maxlength="max"
+        :maxlength="capped ? max : undefined"
         :placeholder="placeholder"
         :value="modelValue"
         :disabled="disabled"
-        class="w-full resize-none rounded-[12px] border border-border px-3 pt-3 pb-7 text-[15px] text-foreground outline-none focus:border-primary disabled:cursor-default disabled:bg-canvas"
+        class="w-full resize-none rounded-[12px] border px-3 pt-3 pb-7 text-[15px] text-foreground outline-none focus:border-primary disabled:cursor-default disabled:bg-canvas"
+        :class="over ? 'border-danger' : 'border-border'"
         @input="onInput"
     ></textarea>
-    <span class="pointer-events-none absolute right-3 bottom-2 text-[13px]" :class="flash ? 'belveb-count-flash' : 'text-muted-soft'">{{ length }}/{{ max }}</span>
+    <span class="pointer-events-none absolute right-3 bottom-2 text-[13px]" :class="countClass" :style="countStyle">{{ length }}/{{ max }}</span>
 </div>
 </template>
 <script>
@@ -35,11 +36,32 @@ BX.Vue3.BitrixVue.mutableComponent('ui-textarea', {
         id: {type: String, default: ''},
         disabled: {type: Boolean, default: false},
         flash: {type: Boolean, default: false},
+        capped: {type: Boolean, default: true},
+        warnAt: {type: Number, default: 0},
     },
     emits: ['update:modelValue'],
     computed: {
         length: function () {
             return (this.modelValue || '').length;
+        },
+        over: function () {
+            return this.length > this.max;
+        },
+        countClass: function () {
+            if (this.flash) {
+                return 'belveb-count-flash';
+            }
+            if (this.over) {
+                return 'text-toast-error';
+            }
+            return 'text-muted-soft';
+        },
+        countStyle: function () {
+            if (this.flash || this.over || this.warnAt < 1 || this.length < this.warnAt) {
+                return null;
+            }
+            // shortcut: built CSS has no warning text color, upgrade when a warning utility exists
+            return {color: 'var(--color-notify-birthday)'};
         },
     },
     methods: {

@@ -1,0 +1,88 @@
+.new-skel {
+    background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
+    background-size: 200% 100%;
+    animation: new-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes new-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+.new-card {
+    box-shadow: 0 2px 12px rgb(15 23 42 / 6%);
+}
+
+.new-skel-avatar {
+    width: 80px;
+    height: 80px;
+}
+
+.new-grid {
+    display: grid;
+    gap: 20px;
+}
+
+@media (min-width: 900px) {
+    .new-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.new-menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 15px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
+.new-chevron {
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-right: 1.5px solid var(--color-muted);
+    border-bottom: 1.5px solid var(--color-muted);
+    transform: rotate(45deg);
+}
+
+.new-chevron-up {
+    margin-top: 4px;
+    transform: rotate(225deg);
+}
+
+.btn.new-more {
+    border-radius: 9999px;
+}
+
+.new-spin {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgb(255 255 255 / 45%);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: new-spin 0.8s linear infinite;
+}
+
+@keyframes new-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .new-skel,
+    .new-spin {
+        animation: none;
+    }
+}
