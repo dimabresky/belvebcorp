@@ -22,10 +22,19 @@ setup('authenticate', async ({ page }) => {
 
   console.log('Authenticating via /bitrix/admin/ with provided credentials');
 
-  await page.goto(`${baseURL}/bitrix/admin/`);
-  await page.waitForLoadState('domcontentloaded');
+  const response = await page.goto(`${baseURL}/bitrix/admin/`);
+  const statusCode = response?.status() || 0;
+  console.log(`Admin page responded with status: ${statusCode}`);
+  
+  await page.waitForLoadState('networkidle', { timeout: 10000 });
 
-  const hasLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible({ timeout: 5000 }).catch(() => false);
+  let hasLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible({ timeout: 2000 }).catch(() => false);
+
+  if (!hasLoginForm) {
+    console.log('Login form not immediately visible, waiting additional 2 seconds for JS to load...');
+    await page.waitForTimeout(2000);
+    hasLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible({ timeout: 3000 }).catch(() => false);
+  }
 
   if (!hasLoginForm) {
     const userId = await page.evaluate(() => {
@@ -40,12 +49,46 @@ setup('authenticate', async ({ page }) => {
       return;
     }
 
-    throw new Error('Login form not found and user is not authenticated. Cannot proceed.');
+    const pageContent = await page.content();
+    const pageUrl = page.url();
+    const pageTitle = await page.title();
+    const hasUserLoginInHtml = pageContent.includes('name="USER_LOGIN"');
+    const hasUserPasswordInHtml = pageContent.includes('name="USER_PASSWORD"');
+    const bodyText = await page.locator('body').innerText().catch(() => 'Unable to get body text');
+    
+    console.error('=== DIAGNOSTIC INFO ===');
+    console.error(`HTTP Status: ${statusCode}`);
+    console.error(`Current URL: ${pageUrl}`);
+    console.error(`Page title: ${pageTitle}`);
+    console.error(`Content length: ${pageContent.length} bytes`);
+    console.error(`Has USER_LOGIN in HTML: ${hasUserLoginInHtml}`);
+    console.error(`Has USER_PASSWORD in HTML: ${hasUserPasswordInHtml}`);
+    console.error(`Body text preview (first 500 chars): ${bodyText.substring(0, 500)}`);
+    console.error('======================');
+    
+    throw new Error(
+      `Login form not found and user is not authenticated. Cannot proceed.\n` +
+      `HTTP Status: ${statusCode}\n` +
+      `Current URL: ${pageUrl}\n` +
+      `Page title: ${pageTitle}\n` +
+      `Content length: ${pageContent.length} bytes\n` +
+      `Has input[name="USER_LOGIN"] in HTML: ${hasUserLoginInHtml}\n` +
+      `Has input[name="USER_PASSWORD"] in HTML: ${hasUserPasswordInHtml}\n` +
+      `Possible causes:\n` +
+      `1. IP/region restriction blocking GitHub Actions runners\n` +
+      `2. User-Agent filtering\n` +
+      `3. CAPTCHA or bot protection\n` +
+      `4. Server redirecting to different page\n` +
+      `5. Admin panel completely disabled for external IPs\n` +
+      `Check screenshot and trace artifacts for actual page content.`
+    );
   }
 
   await page.fill('input[name="USER_LOGIN"]', login);
   await page.fill('input[name="USER_PASSWORD"]', password);
-  await page.click('input[type="submit"], button[type="submit"]');
+  
+  const submitButton = page.locator('input[type="submit"], button[type="submit"]').first();
+  await submitButton.click();
 
   await page.waitForLoadState('networkidle', { timeout: 15000 });
 
