@@ -67,6 +67,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <img :src="item.view.stickerSrc" width="40" height="40" alt="" loading="lazy">
             </span>
         </div>
+        <div v-else-if="item.type === 'welcome'" class="mt-2.5">
+            <p class="min-w-0 text-[15px] leading-[18px] text-foreground">{{ item.view.text }}</p>
+        </div>
         <div v-else-if="item.type === 'urgent'" class="mt-2.5">
             <div
                 class="notify-list-html text-[15px] leading-[18px] text-foreground"

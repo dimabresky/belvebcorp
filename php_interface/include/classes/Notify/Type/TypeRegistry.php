@@ -28,6 +28,7 @@ final class TypeRegistry
             'meeting' => MeetingType::class,
             'birthday' => BirthdayType::class,
             'urgent' => UrgentType::class,
+            'welcome' => WelcomeType::class,
         ];
     }
 }
