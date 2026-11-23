@@ -22,15 +22,28 @@
     color: var(--color-heading);
 }
 
+.new-card__photo {
+    position: relative;
+    width: 85px;
+    height: 85px;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
 .new-card__gift {
     position: absolute;
-    top: 71px;
-    left: 75px;
+    top: 38px;
+    left: 46px;
     width: 30px;
     height: 40px;
     overflow: hidden;
     pointer-events: none;
     transform: rotate(-8deg);
+}
+
+.new-card__btn,
+.new-card__btn:disabled {
+    cursor: pointer;
 }
 
 .new-card__gift img {

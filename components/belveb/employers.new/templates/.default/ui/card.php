@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="new-card">
     <article class="new-card flex h-full flex-col rounded-[20px] bg-surface">
         <div class="flex items-start gap-[11px]">
-            <span class="relative shrink-0">
+            <span class="new-card__photo relative shrink-0">
                 <belveb-avatar-frame :view="person.avatar || {}" :size="85"></belveb-avatar-frame>
                 <span v-if="giftIcon" class="new-card__gift" aria-hidden="true"><img :src="giftIcon" alt=""></span>
             </span>
@@ -55,14 +55,14 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <button
                     v-if="person.canGreet"
                     type="button"
-                    class="new-card__btn inline-flex items-center justify-center rounded-[5px] bg-accent text-[15px] font-medium text-white"
+                    class="new-card__btn inline-flex cursor-pointer items-center justify-center rounded-[5px] bg-accent text-[15px] font-medium text-white"
                     @click="$emit('greet', person)"
                 >{{ text('BELVEB_NEW_GREET') }}</button>
                 <button
                     v-else
                     type="button"
                     disabled
-                    class="new-card__btn inline-flex cursor-default items-center justify-center rounded-[5px] bg-tint text-[15px] font-medium text-muted"
+                    class="new-card__btn inline-flex cursor-pointer items-center justify-center rounded-[5px] bg-tint text-[15px] font-medium text-muted"
                 >{{ text('BELVEB_NEW_GREETED') }}</button>
             </div>
         </div>

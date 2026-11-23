@@ -1,3 +1,32 @@
+.welcome-panel button,
+.welcome-panel button:disabled {
+    cursor: pointer;
+}
+
+.welcome-presets {
+    display: grid;
+    grid-template-columns: 225px 153px 153px;
+    gap: 9px 10px;
+    width: 551px;
+    max-width: 100%;
+}
+
+.welcome-presets > button {
+    height: 40px;
+    justify-content: center;
+    padding: 7px 21px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 26px;
+    letter-spacing: -0.26px;
+    white-space: nowrap;
+}
+
+.welcome-presets > button:nth-child(4) {
+    width: max-content;
+}
+
 .welcome-spin {
     width: 20px;
     height: 20px;
