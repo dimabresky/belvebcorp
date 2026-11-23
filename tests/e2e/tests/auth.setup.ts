@@ -10,69 +10,69 @@ setup('authenticate', async ({ page }) => {
   const login = process.env.DEV_SITE_LOGIN;
   const password = process.env.DEV_SITE_PASSWORD;
 
-  // Navigate to the site
-  await page.goto(baseURL);
+  if (!login || !password) {
+    console.log('No credentials provided (DEV_SITE_LOGIN/DEV_SITE_PASSWORD not set).');
+    console.log('Tests will run as guest. This may fail if the site requires authentication.');
+    
+    await page.goto(baseURL);
+    await page.waitForLoadState('domcontentloaded');
+    await page.context().storageState({ path: authFile });
+    return;
+  }
 
-  // Wait for page to load
+  console.log('Authenticating via /bitrix/admin/ with provided credentials');
+
+  await page.goto(`${baseURL}/bitrix/admin/`);
   await page.waitForLoadState('domcontentloaded');
 
-  // Check if we need to authenticate
-  // The public portal is accessible as guest - no login form on /, /?login=yes, or /auth/
-  // Only admin panel has USER_LOGIN/USER_PASSWORD form, which we must NOT use in tests
-  
-    // Check if already logged in via BX.message('USER_ID')
+  const hasLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible({ timeout: 5000 }).catch(() => false);
+
+  if (!hasLoginForm) {
     const userId = await page.evaluate(() => {
       return (window as any).BX?.message?.('USER_ID') || '';
     }).catch(() => '');
 
-  if (userId) {
-    console.log('Already logged in as user', userId);
-    await page.context().storageState({ path: authFile });
-    return;
+    if (userId) {
+      console.log('Already logged in as user', userId);
+      await page.goto(baseURL);
+      await page.waitForLoadState('domcontentloaded');
+      await page.context().storageState({ path: authFile });
+      return;
+    }
+
+    throw new Error('Login form not found and user is not authenticated. Cannot proceed.');
   }
 
-  // Look for public login form (not admin panel)
-  const hasPublicLoginForm = await page.locator('input[name="USER_LOGIN"]').isVisible().catch(() => false);
-
-  if (!hasPublicLoginForm) {
-    // No public login form found - continue as guest
-    console.log('No public login form found. Continuing as guest.');
-    console.log('Note: Public portal is accessible without authentication.');
-    
-    // Save guest state
-    await page.context().storageState({ path: authFile });
-    return;
-  }
-
-  // If we have credentials and a public login form, authenticate
-  if (!login || !password) {
-    console.log('No credentials provided (DEV_SITE_LOGIN/DEV_SITE_PASSWORD not set).');
-    console.log('Continuing as guest.');
-    await page.context().storageState({ path: authFile });
-    return;
-  }
-
-  // Fill in credentials
   await page.fill('input[name="USER_LOGIN"]', login);
   await page.fill('input[name="USER_PASSWORD"]', password);
-
-  // Submit the form
   await page.click('input[type="submit"], button[type="submit"]');
 
-  // Wait for navigation
   await page.waitForLoadState('networkidle', { timeout: 15000 });
 
-    // Verify login via BX.message('USER_ID')
-    const newUserId = await page.evaluate(() => {
-      return (window as any).BX?.message?.('USER_ID') || '';
-    }).catch(() => '');
+  const userId = await page.evaluate(() => {
+    return (window as any).BX?.message?.('USER_ID') || '';
+  }).catch(() => '');
 
-  if (newUserId) {
-    console.log('Successfully logged in as user', newUserId);
-  } else {
-    console.log('Login may have failed, but continuing (portal accessible as guest)');
+  if (!userId) {
+    throw new Error('Authentication failed: BX.message("USER_ID") is empty after login attempt. Check credentials or server configuration.');
   }
 
-  // Save state
+  console.log('Successfully authenticated as user', userId);
+
+  await page.goto(baseURL);
+  await page.waitForLoadState('domcontentloaded');
+
+  const headerVisible = await page.locator('header.site-header').isVisible({ timeout: 5000 }).catch(() => false);
+
+  if (!headerVisible) {
+    const content = await page.content();
+    if (content.includes('under construction') || content.includes('Site under construction') || content.length < 500) {
+      throw new Error('Site appears to be under construction. Expected header.site-header is not visible. Response length: ' + content.length);
+    }
+    throw new Error('Authentication succeeded but header.site-header is not visible. Site may be misconfigured or inaccessible.');
+  }
+
+  console.log('Authentication verified: header.site-header is visible');
+
   await page.context().storageState({ path: authFile });
 });

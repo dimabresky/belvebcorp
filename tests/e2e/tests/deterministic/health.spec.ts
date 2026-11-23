@@ -11,6 +11,15 @@ test.describe('Deterministic health checks', () => {
     // Check page is not empty
     expect(content.trim().length).toBeGreaterThan(100);
     
+    // Detect "Site under construction" stub
+    if (content.includes('under construction') || content.includes('Site under construction') || (content.length < 500 && response?.status() === 200)) {
+      throw new Error(
+        'Site is under construction. The public portal shows a stub page instead of the actual content. ' +
+        `Response length: ${content.length} bytes. Expected header.site-header and main.page-main are not present. ` +
+        'This usually means the site is in maintenance mode or not properly configured for guest access.'
+      );
+    }
+    
     // Check for PHP errors
     expect(content).not.toMatch(/Fatal error/i);
     expect(content).not.toMatch(/Parse error/i);
