@@ -40,30 +40,87 @@ setup('authenticate', async ({ page }) => {
     return;
   }
 
-  console.log('Waiting for login form to load in DOM...');
+  console.log('Detecting CAPTCHA on login page...');
+  const pageContent = await page.content();
+  const bodyText = await page.locator('body').innerText().catch(() => '');
+  const hasCaptchaText = bodyText.includes('Введите слово на картинке');
+  const captchaInput = page.locator('input[name="captcha_word"]');
+  const captchaVisible = await captchaInput.isVisible().catch(() => false);
+
+  if (captchaVisible || hasCaptchaText) {
+    const pageUrl = page.url();
+    const pageTitle = await page.title();
+    
+    console.error('=== CAPTCHA DETECTED ===');
+    console.error(`HTTP Status: ${statusCode}`);
+    console.error(`Current URL: ${pageUrl}`);
+    console.error(`Page title: ${pageTitle}`);
+    console.error(`CAPTCHA field visible: ${captchaVisible}`);
+    console.error(`CAPTCHA text in body: ${hasCaptchaText}`);
+    console.error('========================');
+    
+    throw new Error(
+      `Bitrix shows CAPTCHA on admin login.\n` +
+      `This usually happens after repeated failed login attempts.\n` +
+      `\nSolutions:\n` +
+      `1. Disable CAPTCHA for the admin panel in Bitrix settings\n` +
+      `2. Reset the login attempts counter for the E2E test user\n` +
+      `3. Whitelist the GitHub Actions IP ranges to skip CAPTCHA\n` +
+      `\nDo not try to solve or bypass the CAPTCHA automatically.`
+    );
+  }
+
+  console.log('No CAPTCHA detected, locating auth form...');
+
+  const authForm = page.locator('form[name="form_auth"]');
+  const hasAuthForm = await authForm.count().then(c => c > 0).catch(() => false);
+  
+  if (!hasAuthForm) {
+    console.log('form[name="form_auth"] not found, will use first visible input with tabindex="1"');
+  } else {
+    console.log('Found form[name="form_auth"], scoping selectors to it');
+  }
+
+  console.log('Waiting for login form inputs to be visible...');
   
   try {
-    await page.locator('input[name="USER_LOGIN"]').waitFor({ state: 'attached', timeout: 10000 });
-    console.log('Login form found in DOM');
+    let loginInput;
+    let passwordInput;
+    let submitButton;
     
-    const loginInput = page.locator('input[name="USER_LOGIN"]');
-    const passwordInput = page.locator('input[name="USER_PASSWORD"]');
-    
-    const isLoginInputEnabled = await loginInput.isEnabled().catch(() => false);
-    const isPasswordInputEnabled = await passwordInput.isEnabled().catch(() => false);
-    
-    if (!isLoginInputEnabled || !isPasswordInputEnabled) {
-      throw new Error('Login form inputs are disabled');
+    if (hasAuthForm) {
+      loginInput = authForm.locator('input[name="USER_LOGIN"]');
+      passwordInput = authForm.locator('input[name="USER_PASSWORD"]');
+      submitButton = authForm.locator('input[type="submit"], button[type="submit"]');
+    } else {
+      loginInput = page.locator('input[name="USER_LOGIN"][tabindex="1"]').or(page.locator('input[name="USER_LOGIN"]').first());
+      passwordInput = page.locator('input[name="USER_PASSWORD"][tabindex="1"]').or(page.locator('input[name="USER_PASSWORD"]').first());
+      submitButton = page.locator('input[type="submit"], button[type="submit"]').first();
     }
     
-    console.log('Login form inputs are enabled and ready');
+    await loginInput.waitFor({ state: 'visible', timeout: 10000 });
+    console.log('Login input is visible');
+    
+    await passwordInput.waitFor({ state: 'visible', timeout: 5000 });
+    console.log('Password input is visible');
+
+    const loginCount = await page.locator('input[name="USER_LOGIN"]').count();
+    const passwordCount = await page.locator('input[name="USER_PASSWORD"]').count();
+    console.log(`Page has ${loginCount} USER_LOGIN input(s) and ${passwordCount} USER_PASSWORD input(s) total`);
+    
+    await loginInput.fill(login);
+    console.log('Filled login field');
+    
+    await passwordInput.fill(password);
+    console.log('Filled password field');
+    
+    await submitButton.click();
+    console.log('Clicked submit button');
   } catch (error) {
-    const pageContent = await page.content();
     const pageUrl = page.url();
     const pageTitle = await page.title();
     const hasUserLoginInHtml = pageContent.includes('name="USER_LOGIN"');
     const hasUserPasswordInHtml = pageContent.includes('name="USER_PASSWORD"');
-    const bodyText = await page.locator('body').innerText().catch(() => 'Unable to get body text');
     
     console.error('=== DIAGNOSTIC INFO ===');
     console.error(`HTTP Status: ${statusCode}`);
@@ -77,7 +134,7 @@ setup('authenticate', async ({ page }) => {
     console.error('======================');
     
     throw new Error(
-      `Login form not ready for interaction.\n` +
+      `Login form interaction failed.\n` +
       `Error: ${error}\n` +
       `HTTP Status: ${statusCode}\n` +
       `Current URL: ${pageUrl}\n` +
@@ -88,14 +145,6 @@ setup('authenticate', async ({ page }) => {
       `\nCheck screenshot and trace artifacts for actual page state.`
     );
   }
-
-  console.log('Filling login form (forcing interaction to bypass visibility checks)...');
-  await page.locator('input[name="USER_LOGIN"]').fill(login, { force: true });
-  await page.locator('input[name="USER_PASSWORD"]').fill(password, { force: true });
-  
-  console.log('Submitting login form...');
-  const submitButton = page.locator('input[type="submit"], button[type="submit"]').first();
-  await submitButton.click({ force: true });
 
   await page.waitForLoadState('networkidle', { timeout: 15000 });
 
