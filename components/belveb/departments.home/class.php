@@ -19,6 +19,8 @@ Loc::loadMessages(__FILE__);
 
 class DepartmentsHomeComponent extends CBitrixComponent implements Controllerable, Errorable
 {
+    private const TILE_LIMIT = 8;
+
     private ErrorCollection $errors;
 
     public function __construct($component = null)
@@ -80,7 +82,7 @@ class DepartmentsHomeComponent extends CBitrixComponent implements Controllerabl
     }
 
     /**
-     * Tiles for a signed-in user. 401 from the auth filter and `forbidden` are the lock state.
+     * Tiles for a signed-in user, at most eight. 401 from the auth filter and `forbidden` are the lock state.
      *
      * @return array{items: list<array{id: int, name: string, url: string, count: string}>}|null
      */
@@ -113,7 +115,7 @@ class DepartmentsHomeComponent extends CBitrixComponent implements Controllerabl
                 ];
             }
 
-            return ['items' => $items];
+            return ['items' => array_slice($items, 0, self::TILE_LIMIT)];
         } catch (\Throwable $exception) {
             AddMessage2Log($exception->getMessage(), 'belveb.departments.home');
             $this->errors->setError(new Error($this->phrase('BELVEB_DEPARTMENTS_HOME_ERROR_TITLE'), 'load'));
