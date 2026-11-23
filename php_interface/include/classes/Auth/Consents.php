@@ -1,0 +1,119 @@
+<?php
+
+namespace Belveb\Auth;
+
+use Bitrix\Main\UserConsent\Agreement;
+use Bitrix\Main\UserConsent\Internals\AgreementTable;
+
+final class Consents
+{
+    /**
+     * @return list<array{id: int, before: string, link: string, after: string, url: string}>
+     */
+    public static function rows(): array
+    {
+        $list = AgreementTable::getList([
+            'filter' => ['=ACTIVE' => 'Y'],
+            'select' => ['ID'],
+            'order' => ['ID' => 'ASC'],
+        ]);
+        $rows = [];
+        while ($item = $list->fetch()) {
+            $id = (int) ($item['ID'] ?? 0);
+            if ($id < 1) {
+                continue;
+            }
+            $agreement = new Agreement($id);
+            if ($agreement->hasErrors()) {
+                continue;
+            }
+            $parts = self::parts((string) $agreement->getLabel());
+            $rows[] = [
+                'id' => $id,
+                'before' => $parts['before'],
+                'link' => $parts['link'],
+                'after' => $parts['after'],
+                'url' => self::url((string) ($agreement->getUrl() ?? '')),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function ids(): array
+    {
+        $ids = [];
+        foreach (self::rows() as $row) {
+            $ids[] = $row['id'];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param list<int|string> $active
+     * @param list<int|string> $posted
+     */
+    public static function same(array $active, array $posted): bool
+    {
+        $left = self::numbers($active);
+        $right = self::numbers($posted);
+        sort($left);
+        sort($right);
+
+        return $left === $right;
+    }
+
+    /**
+     * @return array{before: string, link: string, after: string}
+     */
+    public static function parts(string $label): array
+    {
+        $chunks = explode('%', $label, 3);
+        if (count($chunks) < 3) {
+            return ['before' => $label, 'link' => '', 'after' => ''];
+        }
+
+        return [
+            'before' => $chunks[0],
+            'link' => $chunks[1],
+            'after' => $chunks[2],
+        ];
+    }
+
+    /**
+     * @param list<int|string> $ids
+     * @return list<int>
+     */
+    private static function numbers(array $ids): array
+    {
+        $out = [];
+        foreach ($ids as $id) {
+            $number = (int) $id;
+            if ($number > 0) {
+                $out[$number] = $number;
+            }
+        }
+
+        return array_values($out);
+    }
+
+    private static function url(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
+        }
+        if (preg_match('#^https?://#i', $url) === 1) {
+            return $url;
+        }
+        if ($url[0] === '/' && !str_starts_with($url, '//')) {
+            return $url;
+        }
+
+        return '';
+    }
+}
