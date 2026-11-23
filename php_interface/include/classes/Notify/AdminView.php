@@ -69,7 +69,7 @@ final class AdminView
 
             return trim($date . ' ' . $time);
         }
-        if ($type === 'birthday') {
+        if ($type === 'birthday' || $type === 'welcome') {
             return mb_substr((string) ($item['body'] ?? ''), 0, 80);
         }
 

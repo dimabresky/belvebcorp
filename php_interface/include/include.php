@@ -169,7 +169,9 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Notify\Type\TypeInterface' => '/local/php_interface/include/classes/Notify/Type/TypeInterface.php',
     'Belveb\Notify\Type\TypeRegistry' => '/local/php_interface/include/classes/Notify/Type/TypeRegistry.php',
     'Belveb\Notify\Type\UrgentType' => '/local/php_interface/include/classes/Notify/Type/UrgentType.php',
+    'Belveb\Notify\Type\WelcomeType' => '/local/php_interface/include/classes/Notify/Type/WelcomeType.php',
     'Belveb\Notify\UnreadCounter' => '/local/php_interface/include/classes/Notify/UnreadCounter.php',
+    'Belveb\Notify\WelcomeNotifier' => '/local/php_interface/include/classes/Notify/WelcomeNotifier.php',
     'Belveb\NotifyInstaller' => '/local/php_interface/include/classes/NotifyInstaller.php',
     'Belveb\People\Employees' => '/local/php_interface/include/classes/People/Employees.php',
     'Belveb\People\Search' => '/local/php_interface/include/classes/People/Search.php',
@@ -213,6 +215,15 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Vacancies\VacancyReader' => '/local/php_interface/include/classes/Vacancies/VacancyReader.php',
     'Belveb\VacanciesIblockInstaller' => '/local/php_interface/include/classes/VacanciesIblockInstaller.php',
     'Belveb\VacanciesInstaller' => '/local/php_interface/include/classes/VacanciesInstaller.php',
+    'Belveb\Welcome\Access' => '/local/php_interface/include/classes/Welcome/Access.php',
+    'Belveb\Welcome\Board' => '/local/php_interface/include/classes/Welcome/Board.php',
+    'Belveb\Welcome\Period' => '/local/php_interface/include/classes/Welcome/Period.php',
+    'Belveb\Welcome\Person' => '/local/php_interface/include/classes/Welcome/Person.php',
+    'Belveb\Welcome\Presets' => '/local/php_interface/include/classes/Welcome/Presets.php',
+    'Belveb\Welcome\WelcomeException' => '/local/php_interface/include/classes/Welcome/WelcomeException.php',
+    'Belveb\Welcome\WelcomeInstaller' => '/local/php_interface/include/classes/Welcome/WelcomeInstaller.php',
+    'Belveb\Welcome\WelcomeService' => '/local/php_interface/include/classes/Welcome/WelcomeService.php',
+    'Belveb\Welcome\WelcomeTable' => '/local/php_interface/include/classes/Welcome/WelcomeTable.php',
 ]);
 
 $events = __DIR__ . '/events.php';

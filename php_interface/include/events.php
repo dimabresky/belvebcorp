@@ -12,6 +12,9 @@ AddEventHandler('main', 'OnAfterUserDelete', ['Belveb\\Departments\\Employees', 
 AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\Absence\\Board', 'onUserChanged']);
 AddEventHandler('main', 'OnAfterUserUpdate', ['Belveb\\Absence\\Board', 'onUserChanged']);
 AddEventHandler('main', 'OnAfterUserDelete', ['Belveb\\Absence\\Board', 'onUserChanged']);
+AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\Welcome\\Board', 'onUserChanged']);
+AddEventHandler('main', 'OnAfterUserUpdate', ['Belveb\\Welcome\\Board', 'onUserChanged']);
+AddEventHandler('main', 'OnAfterUserDelete', ['Belveb\\Welcome\\Board', 'onUserChanged']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Notify\\NotifyAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Notify\\NotifyAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Awards\\AwardsAdminEvents', 'onBuildGlobalMenu']);
@@ -44,3 +47,4 @@ AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\Vacancies\\Va
 EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Vacancies\\VacancyEvents', 'onBeforeDelete']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBookingCreated', ['Belveb\\Notify\\BookingNotifier', 'onCreated']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBirthdayCongratulated', ['Belveb\\Notify\\BirthdayNotifier', 'onCongratulated']);
+EventManager::getInstance()->addEventHandler('', 'OnBelvebEmployeeWelcomed', ['Belveb\\Notify\\WelcomeNotifier', 'onWelcomed']);
