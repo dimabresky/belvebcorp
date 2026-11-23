@@ -114,17 +114,17 @@ final class WelcomeService
         }
 
         $set = [];
+        // shortcut: CSQLWhere date IN calls compile() on the value array, filter dates in PHP until that case accepts an array
         $rows = WelcomeTable::getList([
             'filter' => [
                 '=UF_FROM' => $fromId,
                 '@UF_TO' => $toIds,
-                '@UF_START_DATE' => array_values($dates),
             ],
             'select' => ['UF_TO', 'UF_START_DATE'],
         ]);
         while ($row = $rows->fetch()) {
             $date = Period::fromMixed($row['UF_START_DATE'] ?? null);
-            if ($date === null) {
+            if ($date === null || !isset($dates[$date->format('Y-m-d')])) {
                 continue;
             }
             $set[(int) ($row['UF_TO'] ?? 0) . '|' . $date->format('Y-m-d')] = true;
