@@ -73,6 +73,7 @@ $payload = [
     'phoneIcon' => belvebTemplateImage('profile/icon-phone.svg'),
     'mailIcon' => belvebTemplateImage('profile/icon-mail.svg'),
     'officeIcon' => belvebTemplateImage('profile/icon-office.svg'),
+    'giftIcon' => $this->GetFolder() . '/images/icon-gift.png',
 ];
 ?>
 <script>
@@ -256,6 +257,7 @@ $APPLICATION->IncludeComponent(
                     phoneIcon: payload.phoneIcon || '',
                     mailIcon: payload.mailIcon || '',
                     officeIcon: payload.officeIcon || '',
+                    giftIcon: payload.giftIcon || '',
                     signed: signed,
                 };
             },
@@ -627,6 +629,7 @@ $APPLICATION->IncludeComponent(
                 phoneIcon: {type: String, default: ''},
                 mailIcon: {type: String, default: ''},
                 officeIcon: {type: String, default: ''},
+                giftIcon: {type: String, default: ''},
             },
             emits: ['greet'],
             template: '#new-card',
