@@ -58,10 +58,10 @@ class EmployersNewComponent extends CBitrixComponent implements Controllerable, 
      */
     public function listAction(
         string $period = '',
-        string $departmentId = '0',
+        int $departmentId = 0,
         string $city = '',
         string $tab = '',
-        string $offset = '0',
+        int $offset = 0,
     ): ?array {
         global $USER;
 
