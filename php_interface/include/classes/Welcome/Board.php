@@ -279,7 +279,8 @@ final class Board
             'departmentId' => $query['departmentId'],
             'city' => $query['city'],
             'tab' => $query['tab'],
-            'total' => $counts['all'],
+            // The open tab. counts.all stays the period header.
+            'total' => $counts[$query['tab']],
             'counts' => $counts,
             'items' => array_slice($matched, $query['offset'], $query['limit']),
             'offset' => $query['offset'],
