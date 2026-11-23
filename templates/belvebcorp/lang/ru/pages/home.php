@@ -1,8 +1,6 @@
 <?php
 
 $MESS['BELVEB_HOME_NEWS_ALL'] = 'Все новости';
-$MESS['BELVEB_HOME_SECURITY'] = 'Безопасность';
-$MESS['BELVEB_HOME_MARKETING'] = 'Маркетинг';
 $MESS['BELVEB_HOME_FINANCE'] = 'Финансы';
 $MESS['BELVEB_HOME_NEWS_1_DATE'] = '21.08.2026 г.';
 $MESS['BELVEB_HOME_NEWS_1_TITLE'] = 'Обновление корпоративного портала: что нового?';
@@ -16,25 +14,6 @@ $MESS['BELVEB_HOME_POPULAR_2_TITLE'] = 'Поздравляем победите�
 $MESS['BELVEB_HOME_POPULAR_2_DATE'] = '20.07.2026 г.';
 $MESS['BELVEB_HOME_NEWS_TITLE'] = 'Новости компании';
 $MESS['BELVEB_HOME_NEWS_POPULAR'] = 'Популярные новости';
-$MESS['BELVEB_HOME_DEPT_HR'] = 'HR';
-$MESS['BELVEB_HOME_DEPT_HR_COUNT'] = '30 сотрудников';
-$MESS['BELVEB_HOME_DEPT_IT'] = 'IT';
-$MESS['BELVEB_HOME_DEPT_IT_COUNT'] = '64 сотрудников';
-$MESS['BELVEB_HOME_DEPT_RETAIL'] = 'Розница';
-$MESS['BELVEB_HOME_DEPT_RETAIL_COUNT'] = '114 сотрудников';
-$MESS['BELVEB_HOME_DEPT_SECURITY_COUNT'] = '28 сотрудников';
-$MESS['BELVEB_HOME_DEPT_LEGAL'] = 'Юридический';
-$MESS['BELVEB_HOME_DEPT_LEGAL_COUNT'] = '31 сотрудник';
-$MESS['BELVEB_HOME_DEPT_SUPPORT'] = 'Контакт-центр';
-$MESS['BELVEB_HOME_DEPT_SUPPORT_COUNT'] = '131 сотрудник';
-$MESS['BELVEB_HOME_DEPT_ACCOUNTING'] = 'Бухгалтерия';
-$MESS['BELVEB_HOME_DEPT_ACCOUNTING_COUNT'] = '26 сотрудников';
-$MESS['BELVEB_HOME_DEPT_MARKETING_COUNT'] = '18 сотрудников';
-$MESS['BELVEB_HOME_DEPARTMENTS'] = 'Подразделения';
-$MESS['BELVEB_HOME_DEPT_SEARCH_PLACEHOLDER'] = 'Поиск подразделения...';
-$MESS['BELVEB_HOME_DEPT_SEARCH_LABEL'] = 'Поиск подразделения';
-$MESS['BELVEB_HOME_DEPT_SEARCH_SUBMIT'] = 'Найти';
-$MESS['BELVEB_HOME_DEPARTMENTS_ALL'] = 'Все подразделения';
 $MESS['BELVEB_HOME_UNION_1_NAME'] = 'Профсоюз';
 $MESS['BELVEB_HOME_UNION_1_TEXT'] = 'Первичная профсоюзная организация ОАО «Банк БелВЭБ»';
 $MESS['BELVEB_HOME_UNION_2_NAME'] = 'БРСМ';
