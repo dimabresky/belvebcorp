@@ -5,6 +5,7 @@ namespace Belveb;
 use Belveb\Absence\AbsenceTable;
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Bitrix\Main\Application;
+use Bitrix\Main\GroupTable;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 use RuntimeException;
@@ -17,6 +18,12 @@ Loc::loadMessages(__FILE__);
  */
 final class AbsenceInstaller
 {
+    public const GROUP_CODE = 'editor_absence';
+
+    private static bool $groupResolved = false;
+
+    private static ?int $groupId = null;
+
     /**
      * @return array{id: int, created: bool}
      */
@@ -36,8 +43,25 @@ final class AbsenceInstaller
             }
         }
         $this->ensureIndexes();
+        $this->ensureGroup();
 
         return $block;
+    }
+
+    public static function groupId(): ?int
+    {
+        if (self::$groupResolved) {
+            return self::$groupId;
+        }
+        self::$groupResolved = true;
+        $row = GroupTable::getList([
+            'filter' => ['=STRING_ID' => self::GROUP_CODE],
+            'select' => ['ID'],
+            'limit' => 1,
+        ])->fetch();
+        self::$groupId = is_array($row) && (int) $row['ID'] > 0 ? (int) $row['ID'] : null;
+
+        return self::$groupId;
     }
 
     /**
@@ -138,6 +162,10 @@ final class AbsenceInstaller
         $indexes = [
             'ix_belveb_absence_user' => ['UF_USER_ID'],
             'ix_belveb_absence_user_dates' => ['UF_USER_ID', 'UF_DATE_FROM', 'UF_DATE_TO'],
+            'ix_belveb_absence_dates' => ['UF_DATE_FROM', 'UF_DATE_TO'],
+            'ix_belveb_absence_source_active' => ['UF_SOURCE', 'UF_ACTIVE'],
+            // Empty external ids are shared by self and hr rows, so this index stays non-unique.
+            'ix_belveb_absence_external' => ['UF_EXTERNAL_ID'],
         ];
         foreach ($indexes as $name => $columns) {
             if ($connection->getIndexName($table, $columns, true) !== null) {
@@ -158,16 +186,33 @@ final class AbsenceInstaller
                 $this->enumValue('BELVEB_ABSENCE_UF_TYPE_SICK', 'sick', true, 100),
                 $this->enumValue('BELVEB_ABSENCE_UF_TYPE_VACATION', 'vacation', false, 200),
                 $this->enumValue('BELVEB_ABSENCE_UF_TYPE_TRIP', 'trip', false, 300),
+                $this->enumValue('BELVEB_ABSENCE_UF_TYPE_TRAINING', 'training', false, 400),
+                $this->enumValue('BELVEB_ABSENCE_UF_TYPE_OTHER', 'other', false, 500),
             ]),
             $this->userField('UF_DATE_FROM', 'date', 'BELVEB_ABSENCE_UF_DATE_FROM', true, 300, $this->daySettings()),
             $this->userField('UF_DATE_TO', 'date', 'BELVEB_ABSENCE_UF_DATE_TO', false, 400, $this->daySettings(), 'BELVEB_ABSENCE_UF_DATE_TO_HELP'),
             $this->userField('UF_NUM', 'string', 'BELVEB_ABSENCE_UF_NUM', false, 500, $this->stringSettings(20)),
             $this->userField('UF_SUBSTITUTE', 'integer', 'BELVEB_ABSENCE_UF_SUBSTITUTE', false, 600, $this->integerSettings(), 'BELVEB_ABSENCE_UF_SUBSTITUTE_HELP'),
             $this->userField('UF_NOTIFY', 'boolean', 'BELVEB_ABSENCE_UF_NOTIFY', false, 700, $this->booleanSettings(), 'BELVEB_ABSENCE_UF_NOTIFY_HELP'),
+            $this->userField('UF_ACTING', 'boolean', 'BELVEB_ABSENCE_UF_ACTING', false, 650, $this->booleanSettings(0)),
+            $this->enumField('UF_SCOPE', 'BELVEB_ABSENCE_UF_SCOPE', false, 660, [
+                $this->enumValue('BELVEB_ABSENCE_UF_SCOPE_FULL', 'full', false, 100),
+                $this->enumValue('BELVEB_ABSENCE_UF_SCOPE_PARTIAL', 'partial', false, 200),
+            ]),
+            $this->userField('UF_SCOPE_TEXT', 'string', 'BELVEB_ABSENCE_UF_SCOPE_TEXT', false, 670, $this->stringSettings(255)),
+            $this->userField('UF_ORDER_NUM', 'string', 'BELVEB_ABSENCE_UF_ORDER_NUM', false, 680, $this->stringSettings(50)),
+            $this->userField('UF_ORDER_DATE', 'date', 'BELVEB_ABSENCE_UF_ORDER_DATE', false, 690, $this->daySettings()),
+            $this->userField('UF_ORDER_TEXT', 'string', 'BELVEB_ABSENCE_UF_ORDER_TEXT', false, 700, $this->stringSettings(255)),
             $this->enumField('UF_SOURCE', 'BELVEB_ABSENCE_UF_SOURCE', true, 800, [
                 $this->enumValue('BELVEB_ABSENCE_UF_SOURCE_SELF', 'self', true, 100),
                 $this->enumValue('BELVEB_ABSENCE_UF_SOURCE_HR', 'hr', false, 200),
+                $this->enumValue('BELVEB_ABSENCE_UF_SOURCE_UP', 'up', false, 300),
             ], 'BELVEB_ABSENCE_UF_SOURCE_HELP'),
+            $this->userField('UF_TAB_NUMBER', 'string', 'BELVEB_ABSENCE_UF_TAB_NUMBER', false, 810, $this->stringSettings(32)),
+            $this->userField('UF_EXTERNAL_ID', 'string', 'BELVEB_ABSENCE_UF_EXTERNAL_ID', false, 820, $this->stringSettings(64)),
+            $this->userField('UF_TYPE_CODE', 'string', 'BELVEB_ABSENCE_UF_TYPE_CODE', false, 830, $this->stringSettings(64)),
+            $this->userField('UF_TYPE_TITLE', 'string', 'BELVEB_ABSENCE_UF_TYPE_TITLE', false, 840, $this->stringSettings(100)),
+            $this->userField('UF_ACTIVE', 'boolean', 'BELVEB_ABSENCE_UF_ACTIVE', false, 850, $this->booleanSettings(1)),
             $this->userField('UF_CREATED_BY', 'integer', 'BELVEB_ABSENCE_UF_CREATED_BY', true, 900, $this->integerSettings()),
             $this->userField('UF_DATE_CREATE', 'datetime', 'BELVEB_ABSENCE_UF_DATE_CREATE', true, 1000, $this->dateSettings()),
             $this->userField('UF_UPDATED_BY', 'integer', 'BELVEB_ABSENCE_UF_UPDATED_BY', false, 1100, $this->integerSettings()),
@@ -296,10 +341,10 @@ final class AbsenceInstaller
     /**
      * @return array<string, mixed>
      */
-    private function booleanSettings(): array
+    private function booleanSettings(int $default = 1): array
     {
         return [
-            'DEFAULT_VALUE' => 1,
+            'DEFAULT_VALUE' => $default,
             'DISPLAY' => 'CHECKBOX',
             'LABEL' => ['', ''],
             'LABEL_CHECKBOX' => '',
@@ -327,6 +372,27 @@ final class AbsenceInstaller
         }
 
         return $message;
+    }
+
+    private function ensureGroup(): void
+    {
+        if (self::groupId() !== null) {
+            return;
+        }
+
+        $group = new \CGroup();
+        $id = (int) $group->Add([
+            'ACTIVE' => 'Y',
+            'C_SORT' => 310,
+            'NAME' => $this->phrase('BELVEB_ABSENCE_GROUP_NAME'),
+            'STRING_ID' => self::GROUP_CODE,
+            'DESCRIPTION' => $this->phrase('BELVEB_ABSENCE_GROUP_DESCRIPTION'),
+        ]);
+        if ($id < 1) {
+            throw new RuntimeException('Group was not created. ' . $group->LAST_ERROR);
+        }
+        self::$groupResolved = true;
+        self::$groupId = $id;
     }
 
     private function lastError(): string

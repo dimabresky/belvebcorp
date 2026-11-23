@@ -9,7 +9,8 @@ use Bitrix\Main\Localization\Loc;
 Loc::loadMessages(__DIR__ . '/AbsenceService.php');
 
 /**
- * Enumeration ids for belveb_absence. UF_TYPE and UF_SOURCE store ids, not XML_ID.
+ * Enumeration ids for belveb_absence. UF_TYPE, UF_SOURCE and UF_SCOPE store ids, not XML_ID.
+ * UF_SCOPE is optional until the installer has added it, so the profile keeps working.
  */
 final class Enums
 {
@@ -64,12 +65,15 @@ final class Enums
         $byXml = [];
         $byId = [];
         $userField = new \CUserTypeEntity();
-        foreach (['UF_TYPE', 'UF_SOURCE'] as $name) {
+        foreach (['UF_TYPE', 'UF_SOURCE', 'UF_SCOPE'] as $name) {
             $field = $userField->GetList([], [
                 'ENTITY_ID' => 'HLBLOCK_' . $blockId,
                 'FIELD_NAME' => $name,
             ])->Fetch();
             if (!is_array($field)) {
+                if ($name === 'UF_SCOPE') {
+                    continue;
+                }
                 throw self::missing();
             }
             $list = \CUserFieldEnum::GetList([], ['USER_FIELD_ID' => (int) $field['ID']]);

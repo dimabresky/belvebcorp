@@ -45,6 +45,26 @@ class AbsenceTable extends DataManager
                 ->configureRequired(true),
             new IntegerField('UF_UPDATED_BY'),
             new DatetimeField('UF_DATE_UPDATE'),
+            (new IntegerField('UF_ACTING'))
+                ->configureDefaultValue(0),
+            new IntegerField('UF_SCOPE'),
+            (new StringField('UF_SCOPE_TEXT'))
+                ->configureSize(255),
+            (new StringField('UF_ORDER_NUM'))
+                ->configureSize(50),
+            new DateField('UF_ORDER_DATE'),
+            (new StringField('UF_ORDER_TEXT'))
+                ->configureSize(255),
+            (new StringField('UF_TAB_NUMBER'))
+                ->configureSize(32),
+            (new StringField('UF_EXTERNAL_ID'))
+                ->configureSize(64),
+            (new StringField('UF_TYPE_CODE'))
+                ->configureSize(64),
+            (new StringField('UF_TYPE_TITLE'))
+                ->configureSize(100),
+            (new IntegerField('UF_ACTIVE'))
+                ->configureDefaultValue(1),
         ];
     }
 }

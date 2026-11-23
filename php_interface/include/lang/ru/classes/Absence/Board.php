@@ -1,0 +1,10 @@
+<?php
+
+$MESS['BELVEB_ABSENCE_BADGE_SICK'] = 'На больничном';
+$MESS['BELVEB_ABSENCE_BADGE_VACATION'] = 'В отпуске';
+$MESS['BELVEB_ABSENCE_BADGE_TRIP'] = 'В командировке';
+$MESS['BELVEB_ABSENCE_BADGE_TRAINING'] = 'На обучении';
+$MESS['BELVEB_ABSENCE_BADGE_OTHER'] = 'Иное';
+$MESS['BELVEB_ABSENCE_SCOPE_FULL'] = 'полностью';
+$MESS['BELVEB_ABSENCE_SCOPE_PARTIAL'] = 'частично — #TEXT#';
+$MESS['BELVEB_ABSENCE_ERR_DENIED'] = 'Недостаточно прав.';
