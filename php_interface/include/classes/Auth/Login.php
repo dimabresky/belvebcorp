@@ -162,6 +162,6 @@ final class Login
 
     private static function log(string $code): void
     {
-        \AddMessage2Log($code, 'belveb.auth');
+        \Belveb\UploadLog::write('ad_logs', $code);
     }
 }

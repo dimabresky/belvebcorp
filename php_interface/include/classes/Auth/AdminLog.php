@@ -17,7 +17,7 @@ final class AdminLog
                 'DESCRIPTION' => Json::encode(['userId' => $actorId]),
             ]);
         } catch (\Throwable $exception) {
-            \AddMessage2Log($exception->getMessage(), 'belveb.auth');
+            \Belveb\UploadLog::write('ad_logs', $exception->getMessage());
         }
     }
 }

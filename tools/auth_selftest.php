@@ -1,7 +1,7 @@
 <?php
 
 // Access: CLI only. This directory is reachable by HTTP, so a browser gets 403.
-// The default run does not write. --local creates two users, checks UF_AD_LOGIN, then deletes them.
+// The default run writes one temp log directory and deletes it. --local creates two users, checks UF_AD_LOGIN, then deletes them.
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -20,11 +20,13 @@ require dirname(__DIR__) . '/php_interface/include/classes/Auth/AuthException.ph
 require dirname(__DIR__) . '/php_interface/include/classes/Auth/Directory.php';
 require dirname(__DIR__) . '/php_interface/include/classes/Auth/Consents.php';
 require dirname(__DIR__) . '/php_interface/include/classes/Auth/Login.php';
+require dirname(__DIR__) . '/php_interface/include/classes/UploadLog.php';
 
 use Belveb\Auth\AuthException;
 use Belveb\Auth\Consents;
 use Belveb\Auth\Directory;
 use Belveb\Auth\Login;
+use Belveb\UploadLog;
 
 $failed = false;
 $check = static function (string $name, bool $ok) use (&$failed): void {
@@ -70,6 +72,21 @@ $check('gate on keeps consents', Login::accepted(true, [1, 2], [1]) === [1]);
 $check('gate on rejects unknown', Login::accepted(true, [1], [9]) === null);
 $fields = [];
 $check('public password login refused', Login::onBeforeUserLogin($fields) === false);
+$logRoot = sys_get_temp_dir() . '/belveb-upload-log-' . bin2hex(random_bytes(4));
+mkdir($logRoot);
+$_SERVER['DOCUMENT_ROOT'] = $logRoot;
+UploadLog::write('ad_logs', "failed\n");
+UploadLog::write('../ad', 'nope');
+$logFile = $logRoot . '/upload/ad_logs/' . date('Y-m-d') . '.log';
+$guard = is_file($logRoot . '/upload/ad_logs/.htaccess') ? (string) file_get_contents($logRoot . '/upload/ad_logs/.htaccess') : '';
+$check('ad log file', is_file($logFile) && substr_count((string) file_get_contents($logFile), "\n") === 1);
+$check('ad log denied', str_contains($guard, 'Deny from all'));
+$check('ad log folder name', !is_dir($logRoot . '/ad'));
+unlink($logFile);
+unlink($logRoot . '/upload/ad_logs/.htaccess');
+rmdir($logRoot . '/upload/ad_logs');
+rmdir($logRoot . '/upload');
+rmdir($logRoot);
 
 if (in_array('--local', $argv ?? [], true)) {
     $documentRoot = dirname(__DIR__, 2);
