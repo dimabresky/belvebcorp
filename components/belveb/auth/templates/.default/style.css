@@ -1,0 +1,280 @@
+.belveb-auth-page {
+    margin: 0;
+    min-height: 100vh;
+    background: #f7f8fc;
+    color: #333740;
+    font-family: "Cera Pro", sans-serif;
+}
+
+.belveb-auth {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.belveb-auth__card {
+    position: relative;
+    box-sizing: border-box;
+    width: min(1210px, 100%);
+    padding: 80px 47px 48px;
+    background: #fff;
+    border-radius: 20px;
+}
+
+.belveb-auth__body {
+    display: flex;
+    gap: 64px;
+    align-items: center;
+}
+
+.belveb-auth__form {
+    width: 582px;
+    max-width: 100%;
+}
+
+.belveb-auth__title {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 44.6px;
+    letter-spacing: -0.8px;
+}
+
+.belveb-auth__lead {
+    max-width: 545px;
+    margin: 10px 0 0;
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 24px;
+    letter-spacing: -0.32px;
+}
+
+.belveb-auth__field {
+    display: block;
+    margin-top: 15px;
+}
+
+.belveb-auth__name {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.32px;
+}
+
+.belveb-auth__input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 70px;
+    padding: 0 24px;
+    color: #333740;
+    font: 500 16px/20px "Cera Pro", sans-serif;
+    letter-spacing: -0.32px;
+    background: #e9ecff;
+    border: 0.667px solid #e9ecff;
+    border-radius: 20px;
+}
+
+.belveb-auth__input::placeholder {
+    color: #9799b1;
+}
+
+.belveb-auth__input.is-invalid {
+    border-color: #eb4254;
+}
+
+.belveb-auth__agreements {
+    margin-top: 16px;
+}
+
+.belveb-auth__parent {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.belveb-auth__check {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 16px;
+    cursor: pointer;
+}
+
+.belveb-auth__check input {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    opacity: 0;
+}
+
+.belveb-auth__box {
+    box-sizing: border-box;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 1.8px solid #c3c2d3;
+    border-radius: 5px;
+}
+
+.belveb-auth__check input:checked + .belveb-auth__box {
+    background: #6177f3;
+    border-color: #6177f3;
+}
+
+.belveb-auth__check input:checked + .belveb-auth__box::after {
+    display: block;
+    width: 5px;
+    height: 9px;
+    margin: 2px 0 0 6px;
+    content: "";
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.belveb-auth__check input:focus-visible + .belveb-auth__box {
+    outline: 2px solid #6177f3;
+    outline-offset: 2px;
+}
+
+.belveb-auth__check_child {
+    gap: 15px;
+    min-height: 26px;
+    align-items: center;
+}
+
+.belveb-auth__check_child .belveb-auth__box {
+    width: 15px;
+    height: 15px;
+}
+
+.belveb-auth__check_child input:checked + .belveb-auth__box::after {
+    width: 4px;
+    height: 7px;
+    margin: 1px 0 0 4px;
+}
+
+.belveb-auth__text {
+    max-width: 435px;
+}
+
+.belveb-auth__link,
+.belveb-auth__mail {
+    color: inherit;
+    font-weight: 700;
+}
+
+.belveb-auth__mail {
+    text-decoration: underline;
+}
+
+.belveb-auth__count {
+    display: inline-flex;
+    flex: none;
+    gap: 5px;
+    align-items: center;
+    height: 25px;
+    padding: 0 9px;
+    color: #6177f3;
+    font: 500 13px/16px "Cera Pro", sans-serif;
+    white-space: nowrap;
+    background: #ebe7ff;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.belveb-auth__chevron {
+    display: block;
+}
+
+.belveb-auth__chevron.is-up {
+    transform: rotate(180deg);
+}
+
+.belveb-auth__children {
+    display: flex;
+    flex-direction: column;
+    margin: 8px 0 0 9px;
+    padding-left: 27px;
+    border-left: 1px solid #d7d6e6;
+}
+
+.belveb-auth__children .belveb-auth__check {
+    position: relative;
+}
+
+.belveb-auth__children .belveb-auth__check::before {
+    position: absolute;
+    top: 50%;
+    left: -27px;
+    width: 20px;
+    content: "";
+    border-top: 1px solid #d7d6e6;
+}
+
+.belveb-auth__submit {
+    width: 100%;
+    height: 54px;
+    margin-top: 20px;
+    color: #fff;
+    font: 500 20px/20px "Cera Pro", sans-serif;
+    letter-spacing: -0.32px;
+    background: #5b78fb;
+    border: 0;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.belveb-auth__submit:disabled {
+    opacity: 0.7;
+    cursor: default;
+}
+
+.belveb-auth__error {
+    margin: 15px 0 0;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 17px;
+    letter-spacing: -0.32px;
+}
+
+.belveb-auth__error span {
+    display: block;
+}
+
+.belveb-auth__hero {
+    flex: none;
+    width: 505px;
+    height: 565px;
+    object-fit: cover;
+    border-radius: 32px;
+}
+
+@media (max-width: 1100px) {
+    .belveb-auth__card {
+        padding: 72px 24px 32px;
+    }
+
+    .belveb-auth__body {
+        display: block;
+    }
+
+    .belveb-auth__form {
+        width: 100%;
+    }
+
+    .belveb-auth__hero {
+        display: none;
+    }
+}

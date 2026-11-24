@@ -1,0 +1,113 @@
+<?php
+
+// Access: CLI only. This directory is reachable by HTTP, so a browser gets 403.
+// The default run does not write. --local creates two users, checks UF_AD_LOGIN, then deletes them.
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo 'Forbidden';
+    exit(1);
+}
+
+$script = $_SERVER['SCRIPT_FILENAME'] ?? '';
+if ($script === '' || realpath($script) !== realpath(__FILE__)) {
+    fwrite(STDERR, "Run this file directly.\n");
+    exit(1);
+}
+
+require dirname(__DIR__) . '/php_interface/include/classes/Auth/AuthException.php';
+require dirname(__DIR__) . '/php_interface/include/classes/Auth/Directory.php';
+require dirname(__DIR__) . '/php_interface/include/classes/Auth/Consents.php';
+require dirname(__DIR__) . '/php_interface/include/classes/Auth/Login.php';
+
+use Belveb\Auth\AuthException;
+use Belveb\Auth\Consents;
+use Belveb\Auth\Directory;
+use Belveb\Auth\Login;
+
+$failed = false;
+$check = static function (string $name, bool $ok) use (&$failed): void {
+    echo ($ok ? 'ok' : 'FAIL') . ' ' . $name . PHP_EOL;
+    if (!$ok) {
+        $failed = true;
+    }
+};
+
+$check('plain filter', Directory::filter('sAMAccountName', 'alice') === '(sAMAccountName=alice)');
+$check('star escaped', Directory::filter('cn', 'a*b') === '(cn=a\\2ab)');
+$check('parens escaped', Directory::filter('cn', 'a(b)c') === '(cn=a\\28b\\29c)');
+$check('slash escaped', Directory::filter('cn', 'a\\b') === '(cn=a\\5cb)');
+$check('nul escaped', Directory::filter('cn', "a\0b") === '(cn=a\\00b)');
+$badAttribute = false;
+try {
+    Directory::filter('1bad', 'alice');
+} catch (AuthException $exception) {
+    $badAttribute = $exception->error === 'unavailable';
+}
+$check('attribute rejected', $badAttribute);
+$check('same order', Consents::same([2, 1], ['1', 2]));
+$check('same rejects a gap', !Consents::same([1, 2], [1]));
+$check('same rejects an extra', !Consents::same([1], [1, 2]));
+$check('same empty', Consents::same([], []));
+$check('label parts', Consents::parts('Я даю %согласие% на обработку') === [
+    'before' => 'Я даю ',
+    'link' => 'согласие',
+    'after' => ' на обработку',
+]);
+$check('label without link', Consents::parts('Согласен') === [
+    'before' => 'Согласен',
+    'link' => '',
+    'after' => '',
+]);
+$check('back url', Login::backUrl('/profile/') === '/profile/');
+$check('back url rejects host', Login::backUrl('//evil.example') === '/');
+$check('refusal is before ldap', Consents::same([1, 2], [1]) === false);
+$fields = [];
+$check('public password login refused', Login::onBeforeUserLogin($fields) === false);
+
+if (in_array('--local', $argv ?? [], true)) {
+    $documentRoot = dirname(__DIR__, 2);
+    $_SERVER['DOCUMENT_ROOT'] = $documentRoot;
+    define('NO_KEEP_STATISTIC', true);
+    define('NOT_CHECK_PERMISSIONS', true);
+    define('BX_CRONTAB', true);
+    define('NO_AGENT_CHECK', true);
+    define('DisableEventsCheck', true);
+    require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
+
+    $login = 'belveb-auth-selftest-' . bin2hex(random_bytes(4));
+    $user = new CUser();
+    $first = (int) $user->Add([
+        'LOGIN' => $login,
+        'EMAIL' => $login . '@example.com',
+        'PASSWORD' => 'Selftest-auth-1',
+        'CONFIRM_PASSWORD' => 'Selftest-auth-1',
+        'ACTIVE' => 'Y',
+        'UF_AD_LOGIN' => $login,
+    ]);
+    $second = (int) $user->Add([
+        'LOGIN' => $login . '-2',
+        'EMAIL' => $login . '-2@example.com',
+        'PASSWORD' => 'Selftest-auth-1',
+        'CONFIRM_PASSWORD' => 'Selftest-auth-1',
+        'ACTIVE' => 'Y',
+        'UF_AD_LOGIN' => $login,
+    ]);
+    $check('user found', $first > 0 && \Belveb\Auth\Account::idByLogin($login) === $first);
+    $check('duplicate hidden', $second > 0 && \Belveb\Auth\Account::idByLogin($login) === 0);
+    if ($second > 0) {
+        CUser::Delete($second);
+    }
+    $check('user found again', $first > 0 && \Belveb\Auth\Account::idByLogin($login) === $first);
+    $check('unknown hidden', \Belveb\Auth\Account::idByLogin($login . '-missing') === 0);
+    if ($first > 0) {
+        CUser::Delete($first);
+    }
+}
+
+if ($failed) {
+    exit(1);
+}
+
+echo "OK\n";

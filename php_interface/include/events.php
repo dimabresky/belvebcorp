@@ -21,6 +21,9 @@ AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Awards\\AwardsAdminEvents
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Vacancies\\VacanciesAdminEvents', 'onBuildGlobalMenu']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Awards\\AwardsAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Absence\\AdminEvents', 'onBuildGlobalMenu']);
+AddEventHandler('main', 'OnBeforeUserLogin', ['Belveb\\Auth\\Login', 'onBeforeUserLogin']);
+AddEventHandler('main', 'OnBuildGlobalMenu', ['Belveb\\Auth\\AdminEvents', 'onBuildGlobalMenu']);
+AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Auth\\AdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Absence\\AdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Vacancies\\VacanciesAdminEvents', 'onEventLogGetAuditTypes']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\GalleryPropertyType', 'getUserTypeDescription']);
