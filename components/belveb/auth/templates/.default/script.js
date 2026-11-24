@@ -30,8 +30,8 @@
         }
         var agreements = Array.isArray(payload.agreements) ? payload.agreements : [];
         var checked = {};
-        agreements.forEach(function (item, index) {
-            checked[item.id] = saved === null ? index > 0 : saved[item.id] === true;
+        agreements.forEach(function (item) {
+            checked[item.id] = saved === null ? true : saved[item.id] === true;
         });
         BX.Vue3.BitrixVue.createApp({
             template: '#belveb-auth-form',
@@ -43,6 +43,7 @@
                     backurl: payload.backurl || '/',
                     countPattern: payload.count || '',
                     checked: checked,
+                    gate: saved !== null && saved.gate === true,
                     login: '',
                     password: '',
                     open: true,
@@ -51,48 +52,47 @@
                 };
             },
             computed: {
-                parent: function () {
-                    return this.agreements[0] || null;
-                },
-                children: function () {
-                    return this.agreements.slice(1);
-                },
                 countLabel: function () {
-                    var chosen = this.children.filter(function (item) {
+                    var chosen = this.agreements.filter(function (item) {
                         return this.checked[item.id] === true;
                     }, this).length;
                     return this.countPattern
                         .replace('#N#', String(chosen))
-                        .replace('#M#', String(this.children.length));
+                        .replace('#M#', String(this.agreements.length));
                 },
             },
             watch: {
+                gate: function () {
+                    this.store();
+                },
                 checked: {
                     deep: true,
                     handler: function () {
-                        var next = {};
-                        this.agreements.forEach(function (item) {
-                            if (this.checked[item.id] === true) {
-                                next[item.id] = true;
-                            }
-                        }, this);
-                        try {
-                            localStorage.setItem('belveb.auth.consents', JSON.stringify(next));
-                        } catch (error) {
-                            return;
-                        }
+                        this.store();
                     },
                 },
             },
             methods: {
+                store: function () {
+                    var next = { gate: this.gate === true };
+                    this.agreements.forEach(function (item) {
+                        if (this.checked[item.id] === true) {
+                            next[item.id] = true;
+                        }
+                    }, this);
+                    try {
+                        localStorage.setItem('belveb.auth.consents', JSON.stringify(next));
+                    } catch (error) {
+                        return;
+                    }
+                },
                 submit: function () {
                     if (this.pending) {
                         return;
                     }
                     var ids = [];
-                    if (this.parent && this.checked[this.parent.id] === true) {
-                        ids.push(this.parent.id);
-                        this.children.forEach(function (item) {
+                    if (this.gate === true) {
+                        this.agreements.forEach(function (item) {
                             if (this.checked[item.id] === true) {
                                 ids.push(item.id);
                             }

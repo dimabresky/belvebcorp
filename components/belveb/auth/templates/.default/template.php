@@ -66,18 +66,15 @@ $config = [
                             :aria-invalid="failed ? 'true' : 'false'"
                         >
                     </label>
-                    <div v-if="parent" class="belveb-auth__agreements">
+                    <div class="belveb-auth__agreements">
                         <div class="belveb-auth__parent">
                             <label class="belveb-auth__check">
-                                <input v-model="checked[parent.id]" type="checkbox" :required="children.length === 0">
+                                <input v-model="gate" type="checkbox">
                                 <span class="belveb-auth__box"></span>
-                                <span class="belveb-auth__text">
-                                    <template v-if="parent.url && parent.link">{{ parent.before }}<a class="belveb-auth__link" :href="parent.url" target="_blank" rel="noopener noreferrer">{{ parent.link }}</a>{{ parent.after }}</template>
-                                    <template v-else>{{ parent.before }}{{ parent.link }}{{ parent.after }}</template>
-                                </span>
+                                <span class="belveb-auth__text"><?= GetMessage('BELVEB_AUTH_GATE') ?><b><?= GetMessage('BELVEB_AUTH_GATE_MARK') ?></b></span>
                             </label>
                             <button
-                                v-if="children.length && checked[parent.id]"
+                                v-if="agreements.length && gate"
                                 type="button"
                                 class="belveb-auth__count"
                                 :aria-expanded="open ? 'true' : 'false'"
@@ -89,8 +86,8 @@ $config = [
                                 </svg>
                             </button>
                         </div>
-                        <div v-if="children.length && checked[parent.id] && open" class="belveb-auth__children">
-                            <label v-for="item in children" :key="item.id" class="belveb-auth__check belveb-auth__check_child">
+                        <div v-if="agreements.length && gate && open" class="belveb-auth__children">
+                            <label v-for="item in agreements" :key="item.id" class="belveb-auth__check belveb-auth__check_child">
                                 <input v-model="checked[item.id]" type="checkbox">
                                 <span class="belveb-auth__box"></span>
                                 <span class="belveb-auth__text">
