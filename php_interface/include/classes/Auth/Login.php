@@ -12,8 +12,8 @@ final class Login
     public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/'): string
     {
         $login = trim($login);
-        $active = Consents::ids();
-        if (!Consents::same($active, $agreementIds)) {
+        $chosen = Consents::chosen(Consents::ids(), $agreementIds);
+        if ($chosen === null) {
             self::log('consents');
             throw new AuthException('failed');
         }
@@ -38,7 +38,7 @@ final class Login
             self::log('user');
             throw new AuthException('failed');
         }
-        if (!self::record($userId, $active)) {
+        if (!self::record($userId, $chosen)) {
             self::miss();
             self::log('consent');
             throw new AuthException('failed');
