@@ -40,44 +40,22 @@ setup('authenticate', async ({ page }) => {
     return;
   }
 
-  console.log('Detecting CAPTCHA on login page...');
+  console.log('Checking login page state...');
   const pageContent = await page.content();
+  const bodyText = await page.locator('body').innerText().catch(() => '');
   const authForm = page.locator('form[name="form_auth"]');
   const captchaInputInForm = authForm.locator('input[name="captcha_word"]');
   const captchaImageInForm = authForm.locator('img[src*="captcha"]');
   
   const captchaInputVisible = await captchaInputInForm.isVisible().catch(() => false);
   const captchaImageVisible = await captchaImageInForm.isVisible().catch(() => false);
-  const captchaDetected = captchaInputVisible || captchaImageVisible;
-  
-  const bodyText = await page.locator('body').innerText().catch(() => '');
-  const hasCaptchaText = bodyText.includes('Введите слово на картинке');
 
-  if (captchaDetected) {
-    const pageUrl = page.url();
-    const pageTitle = await page.title();
-    
-    console.error('=== CAPTCHA DETECTED ===');
-    console.error(`HTTP Status: ${statusCode}`);
-    console.error(`Current URL: ${pageUrl}`);
-    console.error(`Page title: ${pageTitle}`);
-    console.error(`CAPTCHA input visible in form: ${captchaInputVisible}`);
-    console.error(`CAPTCHA image visible in form: ${captchaImageVisible}`);
-    console.error(`CAPTCHA text in body (diagnostic): ${hasCaptchaText}`);
-    console.error('========================');
-    
-    throw new Error(
-      `Bitrix shows CAPTCHA on admin login.\n` +
-      `This usually happens after repeated failed login attempts.\n` +
-      `\nSolutions:\n` +
-      `1. Disable CAPTCHA for the admin panel in Bitrix settings\n` +
-      `2. Reset the login attempts counter for the E2E test user\n` +
-      `3. Whitelist the GitHub Actions IP ranges to skip CAPTCHA\n` +
-      `\nDo not try to solve or bypass the CAPTCHA automatically.`
-    );
-  }
+  console.log('=== LOGIN PAGE STATE ===');
+  console.log(`CAPTCHA input visible in form: ${captchaInputVisible}`);
+  console.log(`CAPTCHA image visible in form: ${captchaImageVisible}`);
+  console.log('========================');
 
-  console.log('No CAPTCHA detected, locating auth form...');
+  console.log('Locating auth form...');
 
   const hasAuthForm = await authForm.count().then(c => c > 0).catch(() => false);
   
@@ -159,7 +137,53 @@ setup('authenticate', async ({ page }) => {
   }).catch(() => '');
 
   if (!authenticatedUserId) {
-    throw new Error('Authentication failed: BX.message("USER_ID") is empty after login attempt. Check credentials or server configuration.');
+    console.log('Authentication failed, checking for CAPTCHA or error messages...');
+    
+    const authFormAfterLogin = page.locator('form[name="form_auth"]');
+    const captchaImageAfterLogin = authFormAfterLogin.locator('img[src*="captcha"]');
+    const captchaImageVisibleAfterLogin = await captchaImageAfterLogin.isVisible().catch(() => false);
+    
+    if (captchaImageVisibleAfterLogin) {
+      const pageUrl = page.url();
+      const pageTitle = await page.title();
+      
+      console.error('=== CAPTCHA IMAGE DETECTED AFTER LOGIN ATTEMPT ===');
+      console.error(`HTTP Status: ${statusCode}`);
+      console.error(`Current URL: ${pageUrl}`);
+      console.error(`Page title: ${pageTitle}`);
+      console.error('==================================================');
+      
+      throw new Error(
+        `Bitrix shows CAPTCHA on admin login.\n` +
+        `This usually happens after repeated failed login attempts.\n` +
+        `\nSolutions:\n` +
+        `1. Disable CAPTCHA for the admin panel in Bitrix settings\n` +
+        `2. Reset the login attempts counter for the E2E test user\n` +
+        `3. Whitelist the GitHub Actions IP ranges to skip CAPTCHA\n` +
+        `\nDo not try to solve or bypass the CAPTCHA automatically.`
+      );
+    }
+    
+    const bodyTextAfterLogin = await page.locator('body').innerText().catch(() => '');
+    const errorElement = page.locator('.errortext, .alert-danger, font[color="red"]');
+    const errorText = await errorElement.innerText().catch(() => '');
+    const pageUrl = page.url();
+    const pageTitle = await page.title();
+    
+    console.error('=== AUTHENTICATION FAILED ===');
+    console.error(`HTTP Status: ${statusCode}`);
+    console.error(`Current URL: ${pageUrl}`);
+    console.error(`Page title: ${pageTitle}`);
+    if (errorText) {
+      console.error(`Bitrix error message: ${errorText}`);
+    }
+    console.error('=============================');
+    
+    throw new Error(
+      `Authentication failed: BX.message("USER_ID") is empty after login attempt.\n` +
+      (errorText ? `Bitrix error: ${errorText}\n` : '') +
+      `Check credentials or server configuration.`
+    );
   }
 
   console.log('Successfully authenticated as user', authenticatedUserId);
