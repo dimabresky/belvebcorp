@@ -6,7 +6,6 @@ $MESS['BELVEB_AUTH_LOGIN'] = 'Логин';
 $MESS['BELVEB_AUTH_LOGIN_PLACEHOLDER'] = 'example@youremail.com';
 $MESS['BELVEB_AUTH_PASSWORD'] = 'Пароль';
 $MESS['BELVEB_AUTH_SUBMIT'] = 'Войти в личный кабинет';
-$MESS['BELVEB_AUTH_CLOSE'] = 'Закрыть';
 $MESS['BELVEB_AUTH_COUNT'] = 'Выбрано #N# из #M#';
 $MESS['BELVEB_AUTH_ERROR_RETRY'] = 'Не получается авторизоваться? Проверьте введённые данные ещё раз.';
 $MESS['BELVEB_AUTH_ERROR_HELP'] = 'Если не помогло, напишите в';
