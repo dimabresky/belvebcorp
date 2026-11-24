@@ -100,7 +100,12 @@
                         },
                     }).then(function (response) {
                         var redirect = response && response.data ? response.data.redirect : '';
-                        window.location.href = redirect || self.backurl || '/';
+                        if (typeof redirect !== 'string' || redirect === '') {
+                            self.pending = false;
+                            self.failed = true;
+                            return;
+                        }
+                        window.location.href = redirect;
                     }).catch(function () {
                         self.pending = false;
                         self.failed = true;

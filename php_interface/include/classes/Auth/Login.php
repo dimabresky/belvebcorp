@@ -2,6 +2,8 @@
 
 namespace Belveb\Auth;
 
+use Bitrix\Main\UserConsent\Consent;
+
 final class Login
 {
     /**
@@ -10,7 +12,8 @@ final class Login
     public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/'): string
     {
         $login = trim($login);
-        if (!Consents::same(Consents::ids(), $agreementIds)) {
+        $active = Consents::ids();
+        if (!Consents::same($active, $agreementIds)) {
             self::log('consents');
             throw new AuthException('failed');
         }
@@ -18,16 +21,19 @@ final class Login
             self::log('empty');
             throw new AuthException('failed');
         }
-        // shortcut: no AD call when the site user is missing, hides whether the account exists in AD
+        try {
+            Directory::check($login, $password);
+        } catch (AuthException $exception) {
+            self::log($exception->error);
+            throw new AuthException('failed');
+        }
         $userId = Account::idByLogin($login);
         if ($userId < 1) {
             self::log('user');
             throw new AuthException('failed');
         }
-        try {
-            Directory::check($login, $password);
-        } catch (AuthException $exception) {
-            self::log($exception->error);
+        if (!self::record($userId, $active)) {
+            self::log('consent');
             throw new AuthException('failed');
         }
 
@@ -39,6 +45,16 @@ final class Login
         }
 
         return self::backUrl($backurl);
+    }
+
+    /**
+     * shortcut: admin keeps the Bitrix password, public password login is refused
+     *
+     * @param array<string, mixed> $fields
+     */
+    public static function onBeforeUserLogin(array &$fields): bool
+    {
+        return defined('ADMIN_SECTION') && ADMIN_SECTION === true;
     }
 
     public static function backUrl(string $url): string
@@ -56,6 +72,24 @@ final class Login
         }
 
         return $url;
+    }
+
+    /**
+     * @param list<int> $ids
+     */
+    private static function record(int $userId, array $ids): bool
+    {
+        foreach ($ids as $id) {
+            $saved = Consent::addByContext($id, null, null, [
+                'USER_ID' => $userId,
+                'URL' => '/auth/',
+            ]);
+            if ($saved === null) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static function log(string $code): void
