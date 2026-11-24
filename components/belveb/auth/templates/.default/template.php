@@ -37,9 +37,6 @@ $config = [
 <template id="belveb-auth-form">
     <div class="belveb-auth">
         <div class="belveb-auth__card">
-            <a class="belveb-auth__close" :href="backurl">
-                <img src="<?= htmlspecialcharsbx($folder) ?>/images/close.svg" width="24" height="24" alt="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_AUTH_CLOSE')) ?>">
-            </a>
             <div class="belveb-auth__body">
                 <form class="belveb-auth__form" @submit.prevent="submit">
                     <h1 class="belveb-auth__title"><?= GetMessage('BELVEB_AUTH_TITLE') ?></h1>
