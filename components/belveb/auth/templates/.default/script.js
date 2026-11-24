@@ -108,6 +108,7 @@
                             password: this.password,
                             agreementIds: ids,
                             backurl: this.backurl,
+                            gate: this.gate === true,
                         },
                     }).then(function (response) {
                         var redirect = response && response.data ? response.data.redirect : '';

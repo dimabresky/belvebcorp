@@ -9,7 +9,7 @@ Loc::loadLanguageFile(__FILE__, 'ru');
 Loc::loadLanguageFile(__FILE__, 'en');
 
 /**
- * Adds UF_AD_LOGIN on the user. A second run leaves the field as an admin saved it.
+ * Adds UF_AD_LOGIN on the user. A second run only refreshes the label and help.
  */
 final class AdLoginInstaller
 {
@@ -19,14 +19,6 @@ final class AdLoginInstaller
     public function install(): array
     {
         $userField = new \CUserTypeEntity();
-        $found = $userField->GetList([], [
-            'ENTITY_ID' => 'USER',
-            'FIELD_NAME' => 'UF_AD_LOGIN',
-        ])->Fetch();
-        if (is_array($found)) {
-            return ['created' => false];
-        }
-
         $labels = [
             'ru' => $this->phrase('BELVEB_AUTH_UF_AD_LOGIN'),
             'en' => $this->phrase('BELVEB_AUTH_UF_AD_LOGIN', 'en'),
@@ -35,6 +27,24 @@ final class AdLoginInstaller
             'ru' => $this->phrase('BELVEB_AUTH_UF_AD_LOGIN_HELP'),
             'en' => $this->phrase('BELVEB_AUTH_UF_AD_LOGIN_HELP', 'en'),
         ];
+        $found = $userField->GetList([], [
+            'ENTITY_ID' => 'USER',
+            'FIELD_NAME' => 'UF_AD_LOGIN',
+        ])->Fetch();
+        if (is_array($found)) {
+            $updated = $userField->Update((int) $found['ID'], [
+                'EDIT_FORM_LABEL' => $labels,
+                'LIST_COLUMN_LABEL' => $labels,
+                'LIST_FILTER_LABEL' => $labels,
+                'HELP_MESSAGE' => $help,
+            ]);
+            if ($updated !== true) {
+                throw new RuntimeException('UF_AD_LOGIN help was not updated. ' . $this->lastError());
+            }
+
+            return ['created' => false];
+        }
+
         $added = $userField->Add([
             'ENTITY_ID' => 'USER',
             'FIELD_NAME' => 'UF_AD_LOGIN',
