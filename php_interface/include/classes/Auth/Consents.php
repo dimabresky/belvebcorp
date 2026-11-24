@@ -68,6 +68,27 @@ final class Consents
     }
 
     /**
+     * Detailed agreements are optional. An id outside the active list is refused.
+     *
+     * @param list<int|string> $active
+     * @param list<int|string> $posted
+     * @return list<int>|null
+     */
+    public static function chosen(array $active, array $posted): ?array
+    {
+        $allowed = array_flip(self::numbers($active));
+        $chosen = self::numbers($posted);
+        foreach ($chosen as $id) {
+            if (!isset($allowed[$id])) {
+                return null;
+            }
+        }
+        sort($chosen);
+
+        return $chosen;
+    }
+
+    /**
      * @return array{before: string, link: string, after: string}
      */
     public static function parts(string $label): array

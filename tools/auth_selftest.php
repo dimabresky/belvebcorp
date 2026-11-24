@@ -62,7 +62,9 @@ $check('label without link', Consents::parts('Согласен') === [
 ]);
 $check('back url', Login::backUrl('/profile/') === '/profile/');
 $check('back url rejects host', Login::backUrl('//evil.example') === '/');
-$check('refusal is before ldap', Consents::same([1, 2], [1]) === false);
+$check('partial consents kept', Consents::chosen([1, 2, 3], [3, 1]) === [1, 3]);
+$check('empty consents kept', Consents::chosen([1, 2], []) === []);
+$check('unknown consent rejected', Consents::chosen([1, 2], [9]) === null);
 $fields = [];
 $check('public password login refused', Login::onBeforeUserLogin($fields) === false);
 

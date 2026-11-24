@@ -11,19 +11,27 @@
         } catch (error) {
             payload = {};
         }
-        var saved = {};
+        var stored = null;
         try {
-            var raw = JSON.parse(localStorage.getItem('belveb.auth.consents') || '{}');
-            if (raw && typeof raw === 'object') {
-                saved = raw;
-            }
+            stored = localStorage.getItem('belveb.auth.consents');
         } catch (error) {
-            saved = {};
+            stored = null;
+        }
+        var saved = null;
+        if (stored !== null) {
+            try {
+                saved = JSON.parse(stored);
+            } catch (error) {
+                saved = {};
+            }
+            if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+                saved = {};
+            }
         }
         var agreements = Array.isArray(payload.agreements) ? payload.agreements : [];
         var checked = {};
-        agreements.forEach(function (item) {
-            checked[item.id] = saved[item.id] === true;
+        agreements.forEach(function (item, index) {
+            checked[item.id] = saved === null ? index > 0 : saved[item.id] === true;
         });
         BX.Vue3.BitrixVue.createApp({
             template: '#belveb-auth-form',
@@ -82,11 +90,14 @@
                         return;
                     }
                     var ids = [];
-                    this.agreements.forEach(function (item) {
-                        if (this.checked[item.id] === true) {
-                            ids.push(item.id);
-                        }
-                    }, this);
+                    if (this.parent && this.checked[this.parent.id] === true) {
+                        ids.push(this.parent.id);
+                        this.children.forEach(function (item) {
+                            if (this.checked[item.id] === true) {
+                                ids.push(item.id);
+                            }
+                        }, this);
+                    }
                     this.pending = true;
                     this.failed = false;
                     var self = this;
