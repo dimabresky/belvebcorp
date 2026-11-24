@@ -65,6 +65,9 @@ $check('back url rejects host', Login::backUrl('//evil.example') === '/');
 $check('partial consents kept', Consents::chosen([1, 2, 3], [3, 1]) === [1, 3]);
 $check('empty consents kept', Consents::chosen([1, 2], []) === []);
 $check('unknown consent rejected', Consents::chosen([1, 2], [9]) === null);
+$check('gate off drops consents', Login::accepted(false, [1, 2], [1]) === []);
+$check('gate on keeps consents', Login::accepted(true, [1, 2], [1]) === [1]);
+$check('gate on rejects unknown', Login::accepted(true, [1], [9]) === null);
 $fields = [];
 $check('public password login refused', Login::onBeforeUserLogin($fields) === false);
 

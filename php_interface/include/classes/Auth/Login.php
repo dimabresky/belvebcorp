@@ -9,10 +9,10 @@ final class Login
     /**
      * @param list<int|string> $agreementIds
      */
-    public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/'): string
+    public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/', bool $gate = false): string
     {
         $login = trim($login);
-        $chosen = Consents::chosen(Consents::ids(), $agreementIds);
+        $chosen = self::accepted($gate, Consents::ids(), $agreementIds);
         if ($chosen === null) {
             self::log('consents');
             throw new AuthException('failed');
@@ -38,7 +38,7 @@ final class Login
             self::log('user');
             throw new AuthException('failed');
         }
-        if (!self::record($userId, $chosen)) {
+        if (!self::record($userId, $chosen) || !self::keepGate($userId, $gate)) {
             self::miss();
             self::log('consent');
             throw new AuthException('failed');
@@ -53,6 +53,22 @@ final class Login
         }
 
         return self::backUrl($backurl);
+    }
+
+    /**
+     * The personal-data checkbox is not an agreement. With it off, no agreement is stored.
+     *
+     * @param list<int|string> $active
+     * @param list<int|string> $posted
+     * @return list<int>|null
+     */
+    public static function accepted(bool $gate, array $active, array $posted): ?array
+    {
+        if ($gate !== true) {
+            return [];
+        }
+
+        return Consents::chosen($active, $posted);
     }
 
     /**
@@ -101,6 +117,11 @@ final class Login
         }
 
         return true;
+    }
+
+    private static function keepGate(int $userId, bool $gate): bool
+    {
+        return \CUserOptions::SetOption('belveb.auth', 'gate', $gate ? 'Y' : 'N', false, $userId) === true;
     }
 
     /**

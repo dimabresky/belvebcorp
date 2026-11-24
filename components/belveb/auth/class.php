@@ -85,10 +85,11 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         string $login = '',
         string $password = '',
         array $agreementIds = [],
-        string $backurl = '/'
+        string $backurl = '/',
+        bool $gate = false
     ): ?array {
         try {
-            $redirect = Login::attempt($login, $password, $agreementIds, $backurl);
+            $redirect = Login::attempt($login, $password, $agreementIds, $backurl, $gate);
         } catch (AuthException) {
             $this->fail();
 
