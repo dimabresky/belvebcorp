@@ -42,12 +42,18 @@ setup('authenticate', async ({ page }) => {
 
   console.log('Detecting CAPTCHA on login page...');
   const pageContent = await page.content();
+  const authForm = page.locator('form[name="form_auth"]');
+  const captchaInputInForm = authForm.locator('input[name="captcha_word"]');
+  const captchaImageInForm = authForm.locator('img[src*="captcha"]');
+  
+  const captchaInputVisible = await captchaInputInForm.isVisible().catch(() => false);
+  const captchaImageVisible = await captchaImageInForm.isVisible().catch(() => false);
+  const captchaDetected = captchaInputVisible || captchaImageVisible;
+  
   const bodyText = await page.locator('body').innerText().catch(() => '');
   const hasCaptchaText = bodyText.includes('Введите слово на картинке');
-  const captchaInput = page.locator('input[name="captcha_word"]');
-  const captchaVisible = await captchaInput.isVisible().catch(() => false);
 
-  if (captchaVisible || hasCaptchaText) {
+  if (captchaDetected) {
     const pageUrl = page.url();
     const pageTitle = await page.title();
     
@@ -55,8 +61,9 @@ setup('authenticate', async ({ page }) => {
     console.error(`HTTP Status: ${statusCode}`);
     console.error(`Current URL: ${pageUrl}`);
     console.error(`Page title: ${pageTitle}`);
-    console.error(`CAPTCHA field visible: ${captchaVisible}`);
-    console.error(`CAPTCHA text in body: ${hasCaptchaText}`);
+    console.error(`CAPTCHA input visible in form: ${captchaInputVisible}`);
+    console.error(`CAPTCHA image visible in form: ${captchaImageVisible}`);
+    console.error(`CAPTCHA text in body (diagnostic): ${hasCaptchaText}`);
     console.error('========================');
     
     throw new Error(
@@ -72,7 +79,6 @@ setup('authenticate', async ({ page }) => {
 
   console.log('No CAPTCHA detected, locating auth form...');
 
-  const authForm = page.locator('form[name="form_auth"]');
   const hasAuthForm = await authForm.count().then(c => c > 0).catch(() => false);
   
   if (!hasAuthForm) {
