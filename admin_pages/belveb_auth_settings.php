@@ -44,7 +44,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $error = (string) Loc::getMessage('BELVEB_AUTH_ADM_ERR_GENERIC');
         }
     } catch (\Throwable $exception) {
-        \AddMessage2Log($exception->getMessage(), 'belveb.auth');
+        \Belveb\UploadLog::write('ad_logs', $exception->getMessage());
         $error = (string) Loc::getMessage('BELVEB_AUTH_ADM_ERR_GENERIC');
     }
 }

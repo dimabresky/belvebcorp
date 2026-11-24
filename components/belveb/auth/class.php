@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Auth\AuthException;
+use Belveb\UploadLog;
 use Belveb\Auth\Consents;
 use Belveb\Auth\Login;
 use Belveb\Auth\Settings;
@@ -95,7 +96,7 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
 
             return null;
         } catch (\Throwable $exception) {
-            AddMessage2Log($exception->getMessage(), 'belveb.auth');
+            UploadLog::write('ad_logs', $exception->getMessage());
             $this->fail();
 
             return null;
