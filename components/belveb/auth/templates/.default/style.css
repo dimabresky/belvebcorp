@@ -253,7 +253,7 @@
     display: block;
 }
 
-.belveb-auth__hero {
+.belveb-auth-page .belveb-auth__hero {
     flex: none;
     width: 505px;
     height: 565px;
@@ -274,7 +274,7 @@
         width: 100%;
     }
 
-    .belveb-auth__hero {
+    .belveb-auth-page .belveb-auth__hero {
         display: none;
     }
 }
