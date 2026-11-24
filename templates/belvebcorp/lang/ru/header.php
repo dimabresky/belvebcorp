@@ -24,6 +24,7 @@ $MESS['BELVEB_HEADER_MENU_OPEN'] = 'Открыть меню';
 $MESS['BELVEB_HEADER_MENU_CLOSE'] = 'Закрыть меню';
 $MESS['BELVEB_HEADER_PROFILE'] = 'Профиль';
 $MESS['BELVEB_HEADER_LOGOUT'] = 'Выйти';
+$MESS['BELVEB_HEADER_LOGIN'] = 'Войти';
 $MESS['BELVEB_HEADER_WIDGETS_LABEL'] = 'Виджеты';
 $MESS['BELVEB_HEADER_POPULAR_RESOURCES'] = 'Популярные ресурсы';
 $MESS['BELVEB_HEADER_ADD_RESOURCE'] = '+ Добавить ресурс';
