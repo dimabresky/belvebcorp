@@ -14,6 +14,7 @@ $logoutUrl = htmlspecialcharsbx($APPLICATION->GetCurPageParam(
     'logout=yes&' . bitrix_sessid_get(),
     ['logout', 'sessid']
 ));
+$loginUrl = '/auth/?backurl=' . rawurlencode((string) $APPLICATION->GetCurPageParam('', ['logout', 'sessid']));
 
 $actions = [
     [
@@ -35,7 +36,8 @@ $actions = [
 
 $headerAvatar = null;
 global $USER;
-if (is_object($USER) && $USER->IsAuthorized() === true) {
+$headerAuthorized = is_object($USER) && $USER->IsAuthorized() === true;
+if ($headerAuthorized) {
     $headerRow = UserTable::getList([
         'filter' => ['=ID' => (int) $USER->GetID()],
         'select' => Avatar::select(),
@@ -115,6 +117,7 @@ $topMenu = [
             </form>
         </div>
         <?php $APPLICATION->IncludeComponent('belveb:notify.bell', '', [], false); ?>
+        <?php if ($headerAuthorized) { ?>
         <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
             <?php if (is_array($headerAvatar)) { ?>
                 <?php belvebAvatar($headerAvatar, 40); ?>
@@ -132,8 +135,13 @@ $topMenu = [
             <?php } ?>
             <span class="badge-online absolute top-[31.5px] left-[30px]"></span>
         </a>
+        <?php } ?>
     </div>
+    <?php if ($headerAuthorized) { ?>
     <a class="btn btn-primary site-header-logout ml-0 hidden w-[155px] shrink-0 lg:ml-[30px] lg:inline-flex" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
+    <?php } else { ?>
+    <a class="btn btn-primary shrink-0" href="<?= htmlspecialcharsbx($loginUrl) ?>"><?= GetMessage('BELVEB_HEADER_LOGIN') ?></a>
+    <?php } ?>
     <button
         type="button"
         class="icon-button shrink-0 lg:hidden"
@@ -160,7 +168,9 @@ $topMenu = [
         $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'mobile'], false);
         ?>
         <div data-sidebar-slot></div>
+        <?php if ($headerAuthorized) { ?>
         <a class="site-menu-logout" href="<?= $logoutUrl ?>"><?= GetMessage('BELVEB_HEADER_LOGOUT') ?></a>
+        <?php } ?>
     </div>
 </div>
 </div>
