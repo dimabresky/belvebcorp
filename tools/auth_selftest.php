@@ -63,6 +63,8 @@ $check('label without link', Consents::parts('Согласен') === [
 $check('back url', Login::backUrl('/profile/') === '/profile/');
 $check('back url rejects host', Login::backUrl('//evil.example') === '/');
 $check('refusal is before ldap', Consents::same([1, 2], [1]) === false);
+$fields = [];
+$check('public password login refused', Login::onBeforeUserLogin($fields) === false);
 
 if (in_array('--local', $argv ?? [], true)) {
     $documentRoot = dirname(__DIR__, 2);

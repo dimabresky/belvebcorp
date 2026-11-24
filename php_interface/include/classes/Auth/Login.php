@@ -2,6 +2,8 @@
 
 namespace Belveb\Auth;
 
+use Bitrix\Main\UserConsent\Consent;
+
 final class Login
 {
     /**
@@ -10,7 +12,8 @@ final class Login
     public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/'): string
     {
         $login = trim($login);
-        if (!Consents::same(Consents::ids(), $agreementIds)) {
+        $active = Consents::ids();
+        if (!Consents::same($active, $agreementIds)) {
             self::log('consents');
             throw new AuthException('failed');
         }
@@ -18,27 +21,48 @@ final class Login
             self::log('empty');
             throw new AuthException('failed');
         }
-        // shortcut: no AD call when the site user is missing, hides whether the account exists in AD
-        $userId = Account::idByLogin($login);
-        if ($userId < 1) {
-            self::log('user');
+        if (self::locked()) {
+            self::log('locked');
             throw new AuthException('failed');
         }
         try {
             Directory::check($login, $password);
         } catch (AuthException $exception) {
+            self::miss();
             self::log($exception->error);
+            throw new AuthException('failed');
+        }
+        $userId = Account::idByLogin($login);
+        if ($userId < 1) {
+            self::miss();
+            self::log('user');
+            throw new AuthException('failed');
+        }
+        if (!self::record($userId, $active)) {
+            self::miss();
+            self::log('consent');
             throw new AuthException('failed');
         }
 
         global $USER;
         $signed = is_object($USER) && $USER->Authorize($userId);
         if ($signed !== true) {
+            self::miss();
             self::log('authorize');
             throw new AuthException('failed');
         }
 
         return self::backUrl($backurl);
+    }
+
+    /**
+     * shortcut: admin keeps the Bitrix password, public password login is refused
+     *
+     * @param array<string, mixed> $fields
+     */
+    public static function onBeforeUserLogin(array &$fields): bool
+    {
+        return defined('ADMIN_SECTION') && ADMIN_SECTION === true;
     }
 
     public static function backUrl(string $url): string
@@ -56,6 +80,63 @@ final class Login
         }
 
         return $url;
+    }
+
+    /**
+     * @param list<int> $ids
+     */
+    private static function record(int $userId, array $ids): bool
+    {
+        foreach ($ids as $id) {
+            if (is_array(Consent::getByContext($id, null, null, ['USER_ID' => $userId]))) {
+                continue;
+            }
+            $saved = Consent::addByContext($id, null, null, [
+                'USER_ID' => $userId,
+                'URL' => '/auth/',
+            ]);
+            if ($saved === null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * shortcut: counts failed tries in this PHP session, a new session starts the window over
+     */
+    private static function locked(): bool
+    {
+        return self::bucket()['n'] >= 8;
+    }
+
+    private static function miss(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
+        }
+        $bucket = self::bucket();
+        $bucket['n']++;
+        $_SESSION['belveb_auth_attempts'] = $bucket;
+    }
+
+    /**
+     * @return array{n: int, until: int}
+     */
+    private static function bucket(): array
+    {
+        $now = time();
+        $stored = $_SESSION['belveb_auth_attempts'] ?? null;
+        if (
+            session_status() !== PHP_SESSION_ACTIVE
+            || !is_array($stored)
+            || (int) ($stored['until'] ?? 0) < $now
+        ) {
+            return ['n' => 0, 'until' => $now + 900];
+        }
+
+        return ['n' => (int) $stored['n'], 'until' => (int) $stored['until']];
     }
 
     private static function log(string $code): void

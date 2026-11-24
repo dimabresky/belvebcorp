@@ -80,7 +80,7 @@ final class Settings
             throw new AuthException('attribute');
         }
         if (mb_strlen($baseDn) > 512 || mb_strlen($bindDn) > 512) {
-            throw new AuthException('host');
+            throw new AuthException('dn');
         }
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new AuthException('email');
