@@ -200,6 +200,13 @@
     color: #0d0c54;
 }
 
+.awards-card--honor_diploma .awards-card__badge,
+.awards-card--gratitude .awards-card__badge,
+.awards-card--best_project .awards-card__badge {
+    border: 1px solid rgb(255 255 255 / 21%);
+    background: linear-gradient(90deg, rgb(255 255 255 / 33%), rgb(230 225 225 / 33%));
+}
+
 .awards-card--honor_diploma {
     --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_diploma-card.png?v=2');
 }
