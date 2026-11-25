@@ -803,6 +803,23 @@ try {
         $ownPrevIds = array_map(static fn (array $row): int => (int) $row['id'], $ownPrev);
         $check('own years', $years !== [] && in_array((int) $today->format('Y'), $years, true) && in_array((int) $lastYear->format('Y'), $years, true));
         $check('own year filter', in_array($thisYearId, $ownThisIds, true) && !in_array($prevYearId, $ownThisIds, true) && in_array($prevYearId, $ownPrevIds, true));
+        AwardTable::update($thisYearId, ['SNAP_DEPARTMENT' => 'Казначейство']);
+        AwardReader::clearCache();
+        $publicYear = AwardReader::publicPage($visCat, 1, AwardReader::PAGE_SIZE, (int) $today->format('Y'));
+        $publicYearIds = array_map(static fn (array $row): int => (int) $row['id'], $publicYear['items']);
+        $publicDept = AwardReader::publicPage($visCat, 1, AwardReader::PAGE_SIZE, 0, 'Казначейство');
+        $publicDeptIds = array_map(static fn (array $row): int => (int) $row['id'], $publicDept['items']);
+        $check(
+            'public year filter',
+            in_array($thisYearId, $publicYearIds, true)
+            && !in_array($prevYearId, $publicYearIds, true)
+            && in_array((int) $today->format('Y'), $publicYear['years'], true)
+        );
+        $check(
+            'public department filter',
+            $publicDeptIds === [$thisYearId]
+            && in_array('Казначейство', $publicDept['departments'], true)
+        );
         $check('own list published', AwardReader::ownList($left, (int) $today->format('Y')) !== []);
         $check('own dismissed', $dismiss === null || AwardReader::ownList($visOut, (int) $today->format('Y')) !== []);
 
@@ -881,7 +898,7 @@ try {
         $listKeys = is_array($list) ? array_keys($list) : [];
         $check(
             'listAction keys',
-            $listKeys === ['tab', 'banner', 'items', 'total', 'page', 'pages', 'status']
+            $listKeys === ['tab', 'banner', 'items', 'total', 'page', 'pages', 'status', 'year', 'department', 'years', 'departments']
         );
         $unknownList = $publicComponent->listAction('__unknown__', 1);
         $check(
