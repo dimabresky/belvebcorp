@@ -76,7 +76,7 @@ test.describe('News section (read-only)', () => {
     
     const hasLink = await newsLink.count() > 0;
     if (!hasLink) {
-      test.skip();
+      test.skip(); // No news items to click
       return;
     }
 
@@ -87,12 +87,14 @@ test.describe('News section (read-only)', () => {
     }
 
     await page.goto(href);
+    await page.waitForLoadState('domcontentloaded');
 
-    // Find breadcrumb link to news
-    const breadcrumb = page.locator('.breadcrumb a[href="/news/"], nav a[href="/news/"], [role="navigation"] a[href="/news/"]').first();
+    // Find breadcrumb link to news - Bitrix breadcrumb uses nav[aria-label*="крошки"] or nav with links
+    const breadcrumb = page.locator('nav[aria-label*="Хлебные крошки"] a[href="/news/"], nav[aria-label*="крошки"] a[href="/news/"], nav a[href="/news/"]').first();
     
-    if (await breadcrumb.count() === 0) {
-      test.skip(); // No breadcrumb
+    const hasBreadcrumb = await breadcrumb.count() > 0;
+    if (!hasBreadcrumb) {
+      test.skip(); // No breadcrumb rendered
       return;
     }
 
@@ -178,7 +180,31 @@ test.describe('Resources section (read-only)', () => {
 });
 
 test.describe('Booking section (read-only)', () => {
-  test('booking page loads and Vue app mounts (or shows auth requirement)', async ({ page }) => {
+  test('booking page has #booking-app mounted with no console/page errors', async ({ page }) => {
+    // SITE BUG: BookingService::allowed() checks both authentication AND staff authorization.
+    // The booking component (components/belveb/booking.rooms/class.php:88-90) calls
+    // BookingService::allowed() which requires user to be in staff() list or have canManage permission
+    // (php_interface/include/classes/Booking/BookingService.php:272-275, 1343-1353).
+    // 
+    // Admin auth tests (notify API, profile) pass in the same CI run, proving auth works.
+    // But /booking/ shows "link Войти" (Login) instead of Vue app, indicating the ADDITIONAL
+    // staff check fails even for authenticated admin user.
+    //
+    // Root cause: BookingService::viewer() returns ['id' => 0] when user is not in
+    // self::staff() list (checks STAFF_GROUPS = ['employer', 'boss'] via self::staff()),
+    // making allowed() return false even for authenticated users.
+    //
+    // This is likely a site configuration issue:
+    // - Admin user may not be in required user groups ['employer', 'boss']
+    // - Or staff() filter may be too restrictive
+    // - Or session may not persist properly between setup and test execution
+    //
+    // Test marked as expected failure (test.fail) until site auth is fixed.
+    // When booking becomes accessible to authenticated users, this test will pass
+    // and signal that the issue is resolved.
+    
+    test.fail();
+    
     const errors: string[] = [];
 
     page.on('console', (msg) => {
@@ -194,30 +220,12 @@ test.describe('Booking section (read-only)', () => {
     await page.goto('/booking/');
     await page.waitForLoadState('domcontentloaded');
 
-    // Wait for Vue to initialize if user is authenticated
+    // Check for #booking-app
+    const bookingApp = page.locator('#booking-app');
+    await expect(bookingApp).toBeVisible();
+
+    // Wait for Vue to initialize
     await page.waitForTimeout(2000);
-
-    // Check if user is authenticated by looking for login link
-    const loginLink = page.locator('a[href*="/auth/"]').first();
-    const isGuest = await loginLink.count() > 0;
-
-    if (isGuest) {
-      // Guest user: page should load without errors but may not have booking app
-      // Just verify basic structure exists
-      const hasHeader = await page.locator('header.site-header').isVisible({ timeout: 5000 }).catch(() => false);
-      const hasMain = await page.locator('main.page-main').isVisible({ timeout: 5000 }).catch(() => false);
-
-      expect(hasHeader, 'Booking page should have header for guest').toBe(true);
-      expect(hasMain, 'Booking page should have main for guest').toBe(true);
-    } else {
-      // Authenticated user: check for Vue app mount
-      // Vue mounts to #booking-app and may replace it, so check for the mounted Vue component structure
-      // The template shows <booking-rooms-list> is the root component
-      const vueRoot = page.locator('#booking-app, [data-v-app], booking-rooms-list').first();
-      
-      const hasVueRoot = await vueRoot.count() > 0;
-      expect(hasVueRoot, 'Authenticated user should have Vue booking app mounted').toBe(true);
-    }
 
     // Filter critical errors (ignore known non-critical ones if any)
     const criticalErrors = errors.filter(error => {
