@@ -6,3 +6,4 @@ screenshots/
 ai-test-results.json
 *.log
 .env
+screenshots/
