@@ -196,6 +196,14 @@
     padding-top: 8px;
 }
 
+.home-events__birthday-label {
+    margin: 8px 0 0;
+    color: var(--color-heading);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
 .home-events__empty {
     margin: 0;
     color: var(--color-muted);

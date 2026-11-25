@@ -76,8 +76,8 @@ final class EventsCalendar
     /**
      * Group titled items that fall inside the inclusive range. An empty day is omitted.
      *
-     * @param list<array{date?: string, title?: string, href?: string}> $items
-     * @return array<string, list<array{title: string, href: string}>>
+     * @param list<array{date?: string, title?: string, href?: string, kind?: string}> $items
+     * @return array<string, list<array{title: string, href: string, kind?: string}>>
      */
     public static function days(array $items, string $from, string $to): array
     {
@@ -88,10 +88,14 @@ final class EventsCalendar
             if ($title === '' || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1 || $date < $from || $date > $to) {
                 continue;
             }
-            $grouped[$date][] = [
+            $row = [
                 'title' => $title,
                 'href' => self::href((string) ($item['href'] ?? '')),
             ];
+            if (($item['kind'] ?? '') === 'birthday') {
+                $row['kind'] = 'birthday';
+            }
+            $grouped[$date][] = $row;
         }
         ksort($grouped);
 
@@ -173,7 +177,7 @@ final class EventsCalendar
     }
 
     /**
-     * @return list<array{date: string, title: string, href: string}>
+     * @return list<array{date: string, title: string, href: string, kind: string}>
      */
     private static function birthdayItems(Date $from, Date $to, string $href): array
     {
@@ -198,6 +202,7 @@ final class EventsCalendar
                 'date' => $celebrated->format('Y-m-d'),
                 'title' => $title,
                 'href' => $href,
+                'kind' => 'birthday',
             ];
         }
 
