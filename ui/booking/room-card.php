@@ -34,7 +34,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </article>
 <article v-else class="card flex items-center gap-[45px] border-2 border-border pt-[26px] pr-[21px] pb-[29px] pl-[31px]">
     <div class="h-[290px] w-[403px] shrink-0">
-        <img class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
+        <ui-photoswipe v-if="room.image && room.imageWidth > 0 && room.imageHeight > 0">
+            <a class="block size-full cursor-pointer" :href="room.image" :data-pswp-width="room.imageWidth" :data-pswp-height="room.imageHeight" :aria-label="room.title">
+                <img class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
+            </a>
+        </ui-photoswipe>
+        <img v-else class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-6">
         <div class="flex w-full flex-col gap-px">
