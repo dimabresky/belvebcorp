@@ -64,6 +64,10 @@ final class AwardCategoriesSeeder
             if ($banner !== null) {
                 $fields['PROPERTY_VALUES']['BANNER_IMG'] = $banner;
             }
+            $cardBg = $this->file($card['code'] . '-card.png');
+            if ($cardBg !== null) {
+                $fields['PROPERTY_VALUES']['CARD_IMG'] = $cardBg;
+            }
             $badge = $this->file('badge-' . $card['code'] . '.svg');
             if ($badge !== null) {
                 $fields['PROPERTY_VALUES']['LABEL_IMG'] = $badge;

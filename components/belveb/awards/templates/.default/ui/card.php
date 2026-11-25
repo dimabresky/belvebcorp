@@ -9,6 +9,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     :key="card.id"
     class="awards-card"
     :class="'awards-card--' + card.code"
+    :style="card.cardBg ? { '--awards-card-bg': 'url(' + card.cardBg + ')' } : null"
     :aria-labelledby="'awards-card-' + card.id"
     data-awards-card
     tabindex="-1"
