@@ -21,6 +21,7 @@ $asset->addString(
 );
 
 include dirname(__DIR__) . '/modal.php';
+include dirname(__DIR__) . '/photoswipe.php';
 include dirname(__DIR__) . '/loader.php';
 include dirname(__DIR__) . '/pagination.php';
 include dirname(__DIR__) . '/flutter-tabs.php';

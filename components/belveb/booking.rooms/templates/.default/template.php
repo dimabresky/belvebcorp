@@ -24,6 +24,8 @@ $arResult['assets'] = [
 ];
 
 Extension::load('ui.vue3');
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.js');
 $bookingJs = SITE_TEMPLATE_PATH . '/js/booking/';
 foreach (['values.js', 'people.js', 'schedule.js', 'view-mapper.js', 'app.js'] as $file) {
     $this->addExternalJs($bookingJs . $file);

@@ -7,7 +7,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="booking-room-card">
 <article v-if="variant === 'booked'" class="card flex items-center gap-[40px] border-2 border-border pt-[26px] pr-[21px] pb-[29px] pl-[31px]">
     <div class="relative h-[290px] w-[403px] shrink-0">
-        <img class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
+        <ui-photoswipe v-if="room.image">
+            <a class="block size-full cursor-pointer" :href="room.image" :data-pswp-width="slideWidth" :data-pswp-height="slideHeight" :aria-label="room.title">
+                <img class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
+            </a>
+        </ui-photoswipe>
+        <img v-else class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
         <booking-status-badge class="absolute left-[18px] top-[22px] !h-[35px] !px-[22px] !text-[15px] !leading-[22px]" status="booked"></booking-status-badge>
     </div>
     <div class="flex min-w-0 flex-1 items-start gap-[40px]">
@@ -34,7 +39,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </article>
 <article v-else class="card flex items-center gap-[45px] border-2 border-border pt-[26px] pr-[21px] pb-[29px] pl-[31px]">
     <div class="h-[290px] w-[403px] shrink-0">
-        <img class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
+        <ui-photoswipe v-if="room.image">
+            <a class="block size-full cursor-pointer" :href="room.image" :data-pswp-width="slideWidth" :data-pswp-height="slideHeight" :aria-label="room.title">
+                <img class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
+            </a>
+        </ui-photoswipe>
+        <img v-else class="h-[290px] w-[403px] rounded-[16px] object-cover" :src="room.image" width="403" height="290" :alt="room.title">
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-6">
         <div class="flex w-full flex-col gap-px">
@@ -74,6 +84,13 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-card', {
                 return this.available ? 'available' : 'busy';
             }
             return '';
+        },
+        // shortcut: card size when the file record has no dimensions, upgrade when those files store a real size
+        slideWidth: function () {
+            return this.room.imageWidth > 0 ? this.room.imageWidth : 403;
+        },
+        slideHeight: function () {
+            return this.room.imageHeight > 0 ? this.room.imageHeight : 290;
         },
     },
     template: '#booking-room-card',

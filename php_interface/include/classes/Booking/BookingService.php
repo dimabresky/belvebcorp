@@ -1120,6 +1120,7 @@ final class BookingService
             }
         }
         $picture = (int) $element->getPreviewPicture();
+        $file = $picture > 0 ? \CFile::GetFileArray($picture) : false;
         $step = (int) self::scalar($element, 'SLOT_STEP');
         $workFrom = self::hhmm(self::scalar($element, 'WORK_FROM'), self::GRID_FROM);
         $workTo = self::hhmm(self::scalar($element, 'WORK_TO'), self::GRID_TO);
@@ -1132,7 +1133,9 @@ final class BookingService
             'code' => $code,
             'label' => self::scalar($element, 'LABEL'),
             'title' => (string) $element->getName(),
-            'image' => $picture > 0 ? (string) \CFile::GetPath($picture) : '',
+            'image' => is_array($file) ? (string) ($file['SRC'] ?? '') : '',
+            'imageWidth' => is_array($file) ? (int) ($file['WIDTH'] ?? 0) : 0,
+            'imageHeight' => is_array($file) ? (int) ($file['HEIGHT'] ?? 0) : 0,
             'capacity' => $capacity,
             'capacityLabel' => (string) Loc::getMessage('BELVEB_BOOKING_CAPACITY', ['#COUNT#' => (string) $capacity]),
             'floor' => $floor,

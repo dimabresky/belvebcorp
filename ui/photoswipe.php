@@ -39,6 +39,9 @@ BX.Vue3.BitrixVue.mutableComponent('ui-photoswipe', {
     methods: {
         init: function () {
             var pswp = BX.BelvebPhotoSwipe;
+            if (!pswp || !pswp.Lightbox || !pswp.Core) {
+                return;
+            }
             this.lightbox = new pswp.Lightbox(Object.assign({
                 gallery: this.$refs.gallery,
                 children: 'a[data-pswp-width]',
