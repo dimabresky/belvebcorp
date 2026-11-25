@@ -157,23 +157,35 @@
     color: var(--color-heading, #1e2a4a);
 }
 
-.awards-banner--honor_board {
+.awards-banner--honor_board,
+.awards-banner--honor_diploma,
+.awards-banner--gratitude,
+.awards-banner--best_project {
     border-radius: 22px;
     color: #0d0c54;
     box-shadow: 0 18px 50px rgb(25 38 55 / 10%);
 }
 
-.awards-banner--honor_board::before {
+.awards-banner--honor_board::before,
+.awards-banner--honor_diploma::before,
+.awards-banner--gratitude::before,
+.awards-banner--best_project::before {
     content: none;
 }
 
-.awards-banner--honor_board .awards-banner__tizer {
+.awards-banner--honor_board .awards-banner__tizer,
+.awards-banner--honor_diploma .awards-banner__tizer,
+.awards-banner--gratitude .awards-banner__tizer,
+.awards-banner--best_project .awards-banner__tizer {
     color: rgb(13 12 84 / 75%);
     letter-spacing: 1.87px;
     text-transform: uppercase;
 }
 
-.awards-banner--honor_board .awards-banner__lead {
+.awards-banner--honor_board .awards-banner__lead,
+.awards-banner--honor_diploma .awards-banner__lead,
+.awards-banner--gratitude .awards-banner__lead,
+.awards-banner--best_project .awards-banner__lead {
     color: #0d0c54;
 }
 
@@ -185,20 +197,23 @@
     height: 91px;
 }
 
-.awards-card--honor_board .awards-card__badge {
+.awards-card--honor_board .awards-card__badge,
+.awards-card--honor_diploma .awards-card__badge,
+.awards-card--gratitude .awards-card__badge,
+.awards-card--best_project .awards-card__badge {
     color: #0d0c54;
 }
 
 .awards-card--honor_diploma {
-    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_diploma-card.png');
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_diploma-card.png?v=2');
 }
 
 .awards-card--gratitude {
-    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/gratitude-card.png');
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/gratitude-card.png?v=2');
 }
 
 .awards-card--best_project {
-    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/best_project-card.png');
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/best_project-card.png?v=2');
 }
 
 .awards-state {

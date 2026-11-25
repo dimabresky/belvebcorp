@@ -14,7 +14,7 @@ final class AwardCard
      * @param array<string, mixed> $row
      * @param array<string, mixed> $category
      * @param array<string, mixed> $avatarView
-     * @return array{id: int, name: string, position: string, department: string, badge: string, badgeIcon: string, code: string, avatar: array<string, mixed>}
+     * @return array{id: int, name: string, position: string, department: string, badge: string, badgeIcon: string, code: string, cardBg: string, avatar: array<string, mixed>}
      */
     public static function public(array $row, array $category, array $avatarView): array
     {
@@ -44,6 +44,7 @@ final class AwardCard
             'badge' => Categories::badge($category, isset($row['BADGE_TEXT']) ? (string) $row['BADGE_TEXT'] : null),
             'badgeIcon' => (string) ($category['labelImg'] ?? ''),
             'code' => $code,
+            'cardBg' => (string) ($category['cardImg'] ?? ''),
             'avatar' => $avatar,
         ];
     }

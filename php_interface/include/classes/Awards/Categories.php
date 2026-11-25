@@ -152,6 +152,7 @@ final class Categories
                 'PROPERTY_LABEL_TITLE',
                 'PROPERTY_LABEL_IMG',
                 'PROPERTY_BANNER_IMG',
+                'PROPERTY_CARD_IMG',
                 'PROPERTY_BANNER_TITLE',
                 'PROPERTY_BANNER_TIZER',
             ]
@@ -170,6 +171,7 @@ final class Categories
                 'bannerTitle' => $bannerTitle !== '' ? $bannerTitle : $name,
                 'bannerTizer' => trim((string) ($row['PROPERTY_BANNER_TIZER_VALUE'] ?? '')),
                 'bannerImg' => self::fileSrc($row['PROPERTY_BANNER_IMG_VALUE'] ?? null),
+                'cardImg' => self::fileSrc($row['PROPERTY_CARD_IMG_VALUE'] ?? null),
                 'bannerText' => trim((string) ($row['DETAIL_TEXT'] ?? '')),
                 'bannerTextType' => strtolower((string) ($row['DETAIL_TEXT_TYPE'] ?? 'text')),
                 'criteria' => trim((string) ($row['PREVIEW_TEXT'] ?? '')),

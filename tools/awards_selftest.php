@@ -84,6 +84,7 @@ $check('properties', $properties === [
     'LABEL_TITLE' => 'S',
     'LABEL_IMG' => 'F',
     'BANNER_IMG' => 'F',
+    'CARD_IMG' => 'F',
     'BANNER_TITLE' => 'S',
     'BANNER_TIZER' => 'S',
 ]);
@@ -721,7 +722,7 @@ try {
         $kindPage = AwardReader::publicPage($kind, 1);
         $kindIds = array_map(static fn (array $row): int => (int) $row['id'], $kindPage['items']);
         $check('public own category', in_array($awardId, $kindIds, true));
-        $publicKeys = ['id', 'name', 'position', 'department', 'badge', 'badgeIcon', 'code', 'avatar'];
+        $publicKeys = ['id', 'name', 'position', 'department', 'badge', 'badgeIcon', 'code', 'cardBg', 'avatar'];
         $ownKeys = ['id', 'type', 'badge', 'badgeIcon', 'code', 'year', 'date', 'reason', 'hasScan'];
         $bannerKeys = ['title', 'tizer', 'textHtml', 'image'];
         $tabKeys = ['code', 'name', 'url'];

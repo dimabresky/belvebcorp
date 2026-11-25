@@ -221,6 +221,16 @@ final class AwardCategoriesIblockInstaller
                 'SORT' => 300,
             ],
             [
+                'NAME' => $this->phrase('BELVEB_AWARDS_PROP_CARD_IMG'),
+                'CODE' => 'CARD_IMG',
+                'HINT' => $this->phrase('BELVEB_AWARDS_PROP_CARD_IMG_HINT'),
+                'PROPERTY_TYPE' => 'F',
+                'FILE_TYPE' => 'png,jpg,jpeg,webp,svg',
+                'IS_REQUIRED' => 'N',
+                'MULTIPLE' => 'N',
+                'SORT' => 350,
+            ],
+            [
                 'NAME' => $this->phrase('BELVEB_AWARDS_PROP_BANNER_TITLE'),
                 'CODE' => 'BANNER_TITLE',
                 'HINT' => $this->phrase('BELVEB_AWARDS_PROP_BANNER_TITLE_HINT'),
