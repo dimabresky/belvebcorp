@@ -60,46 +60,38 @@ setup('authenticate', async ({ page }) => {
   const hasAuthForm = await authForm.count().then(c => c > 0).catch(() => false);
   
   if (!hasAuthForm) {
-    console.log('form[name="form_auth"] not found, will use first visible input with tabindex="1"');
-  } else {
-    console.log('Found form[name="form_auth"], scoping selectors to it');
+    throw new Error('form[name="form_auth"] not found. Cannot proceed with login.');
   }
 
-  console.log('Waiting for login form inputs to be visible...');
-  
+  console.log('Found form[name="form_auth"], waiting for login form inputs to be visible...');
+
   try {
-    let loginInput;
-    let passwordInput;
-    let submitButton;
-    
-    if (hasAuthForm) {
-      loginInput = authForm.locator('input[name="USER_LOGIN"]');
-      passwordInput = authForm.locator('input[name="USER_PASSWORD"]');
-      submitButton = authForm.locator('input[type="submit"], button[type="submit"]');
-    } else {
-      loginInput = page.locator('input[name="USER_LOGIN"][tabindex="1"]').or(page.locator('input[name="USER_LOGIN"]').first());
-      passwordInput = page.locator('input[name="USER_PASSWORD"][tabindex="1"]').or(page.locator('input[name="USER_PASSWORD"]').first());
-      submitButton = page.locator('input[type="submit"], button[type="submit"]').first();
-    }
+    const loginInput = authForm.locator('input[name="USER_LOGIN"]');
+    const passwordInput = authForm.locator('input[name="USER_PASSWORD"]');
+    const submitButton = authForm.locator('input[type="submit"], button[type="submit"]');
     
     await loginInput.waitFor({ state: 'visible', timeout: 10000 });
-    console.log('Login input is visible');
+    console.log('Login input is visible in form_auth');
     
     await passwordInput.waitFor({ state: 'visible', timeout: 5000 });
-    console.log('Password input is visible');
+    console.log('Password input is visible in form_auth');
 
     const loginCount = await page.locator('input[name="USER_LOGIN"]').count();
     const passwordCount = await page.locator('input[name="USER_PASSWORD"]').count();
     console.log(`Page has ${loginCount} USER_LOGIN input(s) and ${passwordCount} USER_PASSWORD input(s) total`);
     
     await loginInput.fill(login);
-    console.log('Filled login field');
+    console.log('Filled login field in form_auth');
     
     await passwordInput.fill(password);
-    console.log('Filled password field');
+    console.log('Filled password field in form_auth');
     
-    await submitButton.click();
-    console.log('Clicked submit button');
+    console.log('Submitting form and waiting for result...');
+    await Promise.all([
+      page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}),
+      passwordInput.press('Enter')
+    ]);
+    console.log('Form submitted, waiting for authentication result');
   } catch (error) {
     const pageUrl = page.url();
     const pageTitle = await page.title();
@@ -130,7 +122,7 @@ setup('authenticate', async ({ page }) => {
     );
   }
 
-  await page.waitForLoadState('networkidle', { timeout: 15000 });
+  await page.waitForTimeout(1000);
 
   const authenticatedUserId = await page.evaluate(() => {
     return (window as any).BX?.message?.('USER_ID') || '';
@@ -164,11 +156,21 @@ setup('authenticate', async ({ page }) => {
       );
     }
     
-    const bodyTextAfterLogin = await page.locator('body').innerText().catch(() => '');
     const errorElement = page.locator('.errortext, .alert-danger, font[color="red"]');
-    const errorText = await errorElement.innerText().catch(() => '');
+    const errorCount = await errorElement.count();
+    let errorText = '';
+    
+    if (errorCount > 0) {
+      const errorVisible = await errorElement.first().isVisible().catch(() => false);
+      if (errorVisible) {
+        errorText = await errorElement.first().innerText({ timeout: 2000 }).catch(() => '');
+      }
+    }
+    
     const pageUrl = page.url();
     const pageTitle = await page.title();
+    const authFormText = await authFormAfterLogin.innerText({ timeout: 2000 }).catch(() => '');
+    const formTextPreview = authFormText.substring(0, 500);
     
     console.error('=== AUTHENTICATION FAILED ===');
     console.error(`HTTP Status: ${statusCode}`);
@@ -177,11 +179,13 @@ setup('authenticate', async ({ page }) => {
     if (errorText) {
       console.error(`Bitrix error message: ${errorText}`);
     }
+    console.error(`Form text preview (first 500 chars): ${formTextPreview}`);
     console.error('=============================');
     
     throw new Error(
       `Authentication failed: BX.message("USER_ID") is empty after login attempt.\n` +
       (errorText ? `Bitrix error: ${errorText}\n` : '') +
+      `URL: ${pageUrl}\n` +
       `Check credentials or server configuration.`
     );
   }
