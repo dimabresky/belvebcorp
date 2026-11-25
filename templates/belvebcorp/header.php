@@ -29,6 +29,7 @@ $actions = [
         'icon' => 'icon-help.svg',
         'width' => '24',
         'height' => '24',
+        'href' => 'https://smax.bveb.by/saw/ess?TENANTID=651539531',
         'label' => GetMessage('BELVEB_HEADER_ACTION_SUPPORT'),
         'labelClass' => 'min-w-0 flex-1 text-[15px] font-medium leading-[15px] tracking-[-0.8px] text-[var(--color-heading)]',
     ],
