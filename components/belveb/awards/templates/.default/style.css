@@ -69,7 +69,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 236px;
+    height: 202px;
     overflow: hidden;
     border-radius: 16px;
     background: #fff;
@@ -78,7 +78,7 @@
 
 .awards-card__hero {
     position: relative;
-    height: 125px;
+    height: 91px;
     background-color: #dbe4f0;
     background-image: var(--awards-card-bg);
     background-position: center;
