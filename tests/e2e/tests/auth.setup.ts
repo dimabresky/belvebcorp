@@ -114,21 +114,28 @@ setup('authenticate', async ({ page }) => {
     const authResponse = await authResponsePromise;
     if (authResponse) {
       authResponseStatus = authResponse.status();
+      const contentType = authResponse.headers()['content-type'] || '';
       const bodyText = await authResponse.text().catch(() => '');
       authResponseBody = bodyText.substring(0, 1000).replace(/password[^\s]*?=[^\s&]*/gi, 'password=***').replace(/sessid[^\s]*?=[^\s&]*/gi, 'sessid=***');
-      console.log(`Auth POST response: status ${authResponseStatus}, body length ${bodyText.length}`);
+      
+      console.log('=== AUTH POST RESPONSE ===');
+      console.log(`Status: ${authResponseStatus}`);
+      console.log(`Content-Type: ${contentType}`);
+      console.log(`Body length: ${bodyText.length}`);
+      console.log(`Body (first 1000 chars, secrets masked):\n${authResponseBody}`);
+      console.log('==========================');
     } else {
       console.log('No auth POST response captured (may be AJAX or different endpoint)');
     }
     
     console.log('Waiting for authentication result (success or error)...');
-    await Promise.race([
+    const result = await Promise.race([
       page.locator('form[name="form_auth"]').waitFor({ state: 'hidden', timeout: 15000 }).then(() => 'form_hidden'),
-      page.locator('#bx-panel, .adm-header').waitFor({ state: 'visible', timeout: 15000 }).then(() => 'admin_panel'),
+      page.locator('#bx-panel, .adm-header, .adm-header-left').waitFor({ state: 'visible', timeout: 15000 }).then(() => 'admin_panel'),
       page.locator('.errortext, .alert-danger, font[color="red"], .adm-info-message-red, .login-popup-error').first().waitFor({ state: 'visible', timeout: 15000 }).then(() => 'error_visible')
     ]).catch(() => 'timeout');
     
-    console.log('Form submitted, checking authentication result');
+    console.log(`Form submitted, authentication result: ${result}`);
   } catch (error) {
     const pageUrl = page.url();
     const pageTitle = await page.title();
@@ -161,39 +168,78 @@ setup('authenticate', async ({ page }) => {
 
   await page.waitForTimeout(1000);
 
-  const authenticatedUserId = await page.evaluate(() => {
-    return (window as any).BX?.message?.('USER_ID') || '';
-  }).catch(() => '');
+  const authCheck = await page.evaluate(() => {
+    const userId = (window as any).BX?.message?.('USER_ID') || '';
+    const hasAdminPanel = !!(document.querySelector('#bx-panel') || document.querySelector('.adm-header') || document.querySelector('.adm-header-left'));
+    const authForm = document.querySelector('form[name="form_auth"]');
+    const captchaImg = authForm?.querySelector('img[src*="captcha"]');
+    const captchaSidInput = authForm?.querySelector('input[name="captcha_sid"]') as HTMLInputElement;
+    
+    const errorSelectors = ['.errortext', '.alert-danger', 'font[color="red"]', '.adm-info-message-red', '.login-popup-error'];
+    let errorText = '';
+    for (const sel of errorSelectors) {
+      const el = document.querySelector(sel);
+      if (el && (el as HTMLElement).offsetParent !== null) {
+        errorText = el.textContent?.trim() || '';
+        if (errorText) break;
+      }
+    }
+    
+    return {
+      userId,
+      hasAdminPanel,
+      url: window.location.href,
+      title: document.title,
+      captchaImageVisible: !!(captchaImg && (captchaImg as HTMLElement).offsetParent !== null),
+      captchaImageSrc: captchaImg?.getAttribute('src') || '',
+      captchaSid: captchaSidInput?.value || '',
+      authFormVisible: !!(authForm && (authForm as HTMLElement).offsetParent !== null),
+      authFormText: authForm?.textContent?.substring(0, 500) || '',
+      errorText
+    };
+  }).catch(() => ({
+    userId: '',
+    hasAdminPanel: false,
+    url: '',
+    title: '',
+    captchaImageVisible: false,
+    captchaImageSrc: '',
+    captchaSid: '',
+    authFormVisible: false,
+    authFormText: '',
+    errorText: ''
+  }));
 
-  if (!authenticatedUserId) {
+  if (!authCheck.userId && !authCheck.hasAdminPanel) {
     console.log('Authentication failed, checking for CAPTCHA or error messages...');
     
     await page.screenshot({ path: path.join(__dirname, '../screenshots/auth-failed.png'), fullPage: true }).catch(() => {});
     console.log('Screenshot saved to screenshots/auth-failed.png');
     
-    const authFormAfterLogin = page.locator('form[name="form_auth"]');
-    const captchaImageAfterLogin = authFormAfterLogin.locator('img[src*="captcha"]');
-    const captchaImageVisibleAfterLogin = await captchaImageAfterLogin.isVisible().catch(() => false);
-    const captchaImageSrcAfterLogin = captchaImageVisibleAfterLogin ? await captchaImageAfterLogin.getAttribute('src').catch(() => '') : '';
-    const captchaSidAfterLogin = await authFormAfterLogin.locator('input[name="captcha_sid"]').getAttribute('value').catch(() => '');
+    console.log('=== PAGE STATE AFTER LOGIN ===');
+    console.log(`URL: ${authCheck.url}`);
+    console.log(`Title: ${authCheck.title}`);
+    console.log(`Auth form visible: ${authCheck.authFormVisible}`);
+    console.log(`Admin panel visible: ${authCheck.hasAdminPanel}`);
+    console.log(`CAPTCHA image visible: ${authCheck.captchaImageVisible}`);
+    if (authCheck.captchaImageSrc) {
+      console.log(`CAPTCHA image src: ${authCheck.captchaImageSrc}`);
+    }
+    if (authCheck.captchaSid) {
+      console.log(`CAPTCHA sid: ${authCheck.captchaSid}`);
+    }
+    if (authCheck.errorText) {
+      console.log(`Bitrix error: ${authCheck.errorText}`);
+    }
+    console.log(`Form text preview: ${authCheck.authFormText}`);
+    console.log('==============================');
     
-    if (captchaImageVisibleAfterLogin) {
-      const pageUrl = page.url();
-      const pageTitle = await page.title();
-      
+    if (authCheck.captchaImageVisible) {
       console.error('=== CAPTCHA IMAGE DETECTED AFTER LOGIN ATTEMPT ===');
       console.error(`HTTP Status: ${statusCode}`);
       console.error(`Auth POST response status: ${authResponseStatus}`);
       if (authResponseBody) {
-        console.error(`Auth POST response body (first 1000 chars, secrets masked):\n${authResponseBody}`);
-      }
-      console.error(`Current URL: ${pageUrl}`);
-      console.error(`Page title: ${pageTitle}`);
-      if (captchaImageSrcAfterLogin) {
-        console.error(`CAPTCHA image src: ${captchaImageSrcAfterLogin}`);
-      }
-      if (captchaSidAfterLogin) {
-        console.error(`CAPTCHA sid: ${captchaSidAfterLogin}`);
+        console.error(`Auth POST response body:\n${authResponseBody}`);
       }
       console.error('==================================================');
       
@@ -208,46 +254,24 @@ setup('authenticate', async ({ page }) => {
       );
     }
     
-    const errorElement = page.locator('.errortext, .alert-danger, font[color="red"], .adm-info-message-red, .login-popup-error');
-    const errorCount = await errorElement.count();
-    let errorText = '';
-    
-    if (errorCount > 0) {
-      const errorVisible = await errorElement.first().isVisible().catch(() => false);
-      if (errorVisible) {
-        errorText = await errorElement.first().innerText({ timeout: 2000 }).catch(() => '');
-      }
-    }
-    
-    const pageUrl = page.url();
-    const pageTitle = await page.title();
-    const authFormText = await authFormAfterLogin.innerText({ timeout: 2000 }).catch(() => '');
-    const formTextPreview = authFormText.substring(0, 500);
-    
     console.error('=== AUTHENTICATION FAILED ===');
     console.error(`HTTP Status: ${statusCode}`);
     console.error(`Auth POST response status: ${authResponseStatus}`);
     if (authResponseBody) {
-      console.error(`Auth POST response body (first 1000 chars, secrets masked):\n${authResponseBody}`);
+      console.error(`Auth POST response body:\n${authResponseBody}`);
     }
-    console.error(`Current URL: ${pageUrl}`);
-    console.error(`Page title: ${pageTitle}`);
-    if (errorText) {
-      console.error(`Bitrix error message: ${errorText}`);
-    }
-    console.error(`Form text preview (first 500 chars): ${formTextPreview}`);
     console.error('=============================');
     
     throw new Error(
-      `Authentication failed: BX.message("USER_ID") is empty after login attempt.\n` +
-      (errorText ? `Bitrix error: ${errorText}\n` : '') +
-      `URL: ${pageUrl}\n` +
-      `Check screenshot in screenshots/auth-failed.png\n` +
-      `Check credentials or server configuration.`
+      `Authentication failed: no USER_ID and no admin panel detected.\n` +
+      (authCheck.errorText ? `Bitrix error: ${authCheck.errorText}\n` : '') +
+      (authResponseBody ? `Auth response: ${authResponseBody}\n` : '') +
+      `URL: ${authCheck.url}\n` +
+      `Check screenshot in screenshots/auth-failed.png`
     );
   }
-
-  console.log('Successfully authenticated as user', authenticatedUserId);
+  
+  console.log(`Successfully authenticated: userId=${authCheck.userId || 'N/A'}, hasAdminPanel=${authCheck.hasAdminPanel}`);
 
   await page.goto(baseURL);
   await page.waitForLoadState('domcontentloaded');
