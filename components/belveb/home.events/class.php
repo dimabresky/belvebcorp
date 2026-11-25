@@ -95,7 +95,7 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
             'SIGNED' => $this->getSignedParameters(),
             'BIRTHDAYS_URL' => (string) $this->arParams['BIRTHDAYS_URL'],
             'VIEW' => $this->view($this->counts()),
-            'CALENDAR' => $this->calendar((int) $today->format('Y'), (int) $today->format('n'), $today),
+            'CALENDAR' => $this->calendarShell($today),
         ];
         $this->includeComponentTemplate();
     }
@@ -137,6 +137,23 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
         }
 
         return $this->calendar($year, $month, new Date());
+    }
+
+    /**
+     * Year and today only. The month query runs when the calendar tab opens.
+     *
+     * @return array{status: string, year: int, month: int, label: string, today: string, days: \stdClass}
+     */
+    private function calendarShell(Date $today): array
+    {
+        return [
+            'status' => 'idle',
+            'year' => (int) $today->format('Y'),
+            'month' => (int) $today->format('n'),
+            'label' => '',
+            'today' => $today->format('Y-m-d'),
+            'days' => new \stdClass(),
+        ];
     }
 
     /**

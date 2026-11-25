@@ -117,8 +117,11 @@ $payload = [
                 },
             },
             watch: {
-                tab: function () {
+                tab: function (tab) {
                     var self = this;
+                    if (tab === 'calendar' && this.calendarStatus === 'idle') {
+                        this.loadMonth(Number(this.calendar.year), Number(this.calendar.month), this.calendar.today);
+                    }
                     this.$nextTick(function () {
                         self.placeIndicator();
                     });
@@ -127,9 +130,16 @@ $payload = [
             mounted: function () {
                 this.selected = this.defaultDay(this.calendar);
                 var self = this;
+                this.onResize = function () {
+                    self.placeIndicator();
+                };
+                window.addEventListener('resize', this.onResize);
                 this.$nextTick(function () {
                     self.placeIndicator();
                 });
+            },
+            beforeUnmount: function () {
+                window.removeEventListener('resize', this.onResize);
             },
             methods: {
                 text: function (key) {
@@ -228,6 +238,9 @@ $payload = [
                 loadMonth: function (year, month, select) {
                     var self = this;
                     this.calendarBusy = true;
+                    if (this.calendarStatus !== 'ready') {
+                        this.calendarStatus = 'loading';
+                    }
                     BX.ajax.runComponentAction(payload.component, 'month', {
                         mode: 'class',
                         signedParameters: payload.signed,

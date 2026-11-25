@@ -22,7 +22,7 @@ $weekdays = explode(',', (string) GetMessage('BELVEB_HOME_EVENTS_WEEKDAYS'));
         <p class="home-events__error-text">{{ text('BELVEB_HOME_EVENTS_ERROR_TEXT') }}</p>
         <button type="button" class="home-events__retry" @click="reloadMonth">{{ text('BELVEB_HOME_EVENTS_RETRY') }}</button>
     </div>
-    <div v-else class="flex min-h-0 flex-1 flex-col">
+    <div v-else-if="calendarStatus === 'ready'" class="flex min-h-0 flex-1 flex-col">
         <div class="home-events__nav">
             <button class="home-events__arrow" type="button" :disabled="calendarBusy" :aria-label="text('BELVEB_HOME_EVENTS_PREV')" @click="shift(-1)">
                 <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
