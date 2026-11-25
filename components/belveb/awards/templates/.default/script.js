@@ -238,7 +238,6 @@
                     opts = opts || {};
                     if (opts.push) {
                         history.pushState({ awards: JSON.parse(JSON.stringify(target)) }, '', urlFor(pageUrl, target));
-                        this.tab = target.tab;
                     }
                     this.load(target, opts);
                 },
@@ -284,6 +283,18 @@
                 load: function (target, opts) {
                     var seq = ++this.seq;
                     var self = this;
+                    var previous = {
+                        tab: this.tab,
+                        page: this.page,
+                        year: this.year,
+                        department: this.department,
+                    };
+                    this.tab = target.tab;
+                    this.page = target.page;
+                    this.year = Number(target.year) || 0;
+                    this.department = target.department || '';
+                    this.deptOpen = false;
+                    this.deptQuery = '';
                     this.busy = true;
                     this.pending = target;
                     this.lockHeight();
@@ -299,9 +310,7 @@
                         }
                         self.apply(data);
                         var current = { tab: String(self.tab), page: Number(self.page), year: Number(self.year), department: String(self.department || '') };
-                        if (current.tab !== target.tab || current.page !== target.page || current.year !== target.year || current.department !== String(target.department || '')) {
-                            history.replaceState({ awards: current }, '', urlFor(pageUrl, current));
-                        }
+                        history.replaceState({ awards: current }, '', urlFor(pageUrl, current));
                         self.clearSkeleton();
                         self.busy = false;
                         self.$nextTick(function () {
@@ -324,6 +333,11 @@
                         self.clearSkeleton();
                         self.busy = false;
                         self.unlockHeight();
+                        self.tab = previous.tab;
+                        self.page = previous.page;
+                        self.year = previous.year;
+                        self.department = previous.department;
+                        history.replaceState({ awards: previous }, '', urlFor(pageUrl, previous));
                         if (authLost(error)) {
                             return;
                         }
@@ -348,14 +362,13 @@
             },
             mounted: function () {
                 var self = this;
-                history.replaceState({
-                    awards: {
-                        tab: String(this.tab),
-                        page: Number(this.page),
-                        year: Number(this.year),
-                        department: String(this.department || ''),
-                    },
-                }, '', location.href);
+                var current = {
+                    tab: String(this.tab),
+                    page: Number(this.page),
+                    year: Number(this.year),
+                    department: String(this.department || ''),
+                };
+                history.replaceState({ awards: current }, '', urlFor(pageUrl, current));
                 window.addEventListener('popstate', this.onPopState);
                 this.onDocClick = function (event) {
                     if (!self.deptOpen || (self.$refs.dept && self.$refs.dept.contains(event.target))) {
