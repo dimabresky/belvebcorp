@@ -97,6 +97,11 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         </template>
                         <p v-else class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HIDDEN') }}</p>
                     </div>
+                    <div v-if="saved.mobile" class="flex flex-col">
+                        <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</p>
+                        <a v-if="saved.mobileHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.mobileHref">{{ saved.mobile }}</a>
+                        <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.mobile }}</p>
+                    </div>
                     <div v-if="saved.inner" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
                         <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.inner }}</p>
@@ -112,6 +117,11 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         <input id="profile-phone" class="<?= $field ?>" :class="phoneError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.phone" :aria-invalid="phoneError ? 'true' : 'false'" @input="onPhone">
                         <p class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
                         <p v-if="phoneError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
+                    </div>
+                    <div>
+                        <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-mobile"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</label>
+                        <input id="profile-mobile" class="<?= $field ?>" :class="mobileError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.mobile" :aria-invalid="mobileError ? 'true' : 'false'" @input="onMobile">
+                        <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
                     <div>
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
@@ -631,6 +641,8 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             email: card.EMAIL || '',
             phone: card.PHONE || '',
             phoneHref: card.PHONE_HREF || '',
+            mobile: card.MOBILE || '',
+            mobileHref: card.MOBILE_HREF || '',
             inner: card.INNER_PHONE || '',
             department: card.DEPARTMENT || '',
             address: card.ADDRESS || '',
@@ -800,6 +812,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 photoPreview: '',
                 saving: false,
                 phoneError: false,
+                mobileError: false,
                 modal: '',
                 pop: null,
                 slotReady: false,
@@ -904,6 +917,9 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 var list = [];
                 if (this.draft.phone !== this.saved.phone) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_PHONE'));
+                }
+                if (this.draft.mobile !== this.saved.mobile) {
+                    list.push(msg('BELVEB_PROFILE_DIRTY_MOBILE'));
                 }
                 if (this.photoFile || (this.photoRemoved && this.saved.photo)) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_PHOTO'));
@@ -1072,12 +1088,14 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 }
                 this.draft = {
                     phone: this.saved.phone,
+                    mobile: this.saved.mobile,
                     pv: copyPv(this.saved.pv),
                 };
                 this.photoFile = null;
                 this.photoRemoved = false;
                 this.photoPreview = this.saved.photo;
                 this.phoneError = false;
+                this.mobileError = false;
                 this.editing = true;
                 markLower(true);
                 this.loadAbsences();
@@ -1128,10 +1146,16 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 };
             },
             onPhone: function (event) {
+                this.maskPhone('phone', event);
+            },
+            onMobile: function (event) {
+                this.maskPhone('mobile', event);
+            },
+            maskPhone: function (key, event) {
                 var digits = phoneDigits(event.target.value);
-                this.draft.phone = digits.length ? formatPhone(digits) : '';
-                event.target.value = this.draft.phone;
-                this.phoneError = false;
+                this.draft[key] = digits.length ? formatPhone(digits) : '';
+                event.target.value = this.draft[key];
+                this[key + 'Error'] = false;
             },
             toggleVis: function (key) {
                 if (!this.draft) {
@@ -1719,12 +1743,14 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     return;
                 }
                 this.phoneError = !phoneOk(this.draft.phone, this.saved.phone);
-                if (this.phoneError) {
+                this.mobileError = !phoneOk(this.draft.mobile, this.saved.mobile);
+                if (this.phoneError || this.mobileError) {
                     return;
                 }
                 var phoneChanged = this.draft.phone !== this.saved.phone;
+                var mobileChanged = this.draft.mobile !== this.saved.mobile;
                 var photoChanged = !!this.photoFile || (this.photoRemoved && !!this.saved.photo);
-                if (!phoneChanged && !photoChanged) {
+                if (!phoneChanged && !mobileChanged && !photoChanged) {
                     this.keepPrototype();
                     this.leave();
                     this.toast('success', 'BELVEB_PROFILE_SAVED_LOCAL');
@@ -1735,6 +1761,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 data.append('sessid', BX.bitrix_sessid());
                 data.append('signedParameters', this.payload.signedParameters || '');
                 data.append('phone', this.draft.phone);
+                data.append('mobile', this.draft.mobile);
                 if (this.photoFile) {
                     data.append('photo', this.photoFile);
                 } else if (this.photoRemoved) {
@@ -1764,6 +1791,8 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         }
                         self.saved.phone = body.data.PHONE || '';
                         self.saved.phoneHref = body.data.PHONE_HREF || '';
+                        self.saved.mobile = body.data.MOBILE || '';
+                        self.saved.mobileHref = body.data.MOBILE_HREF || '';
                         self.saved.photo = body.data.PHOTO || '';
                         if (self.editing) {
                             self.leave();
