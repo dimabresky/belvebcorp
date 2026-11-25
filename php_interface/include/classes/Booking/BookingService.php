@@ -1008,6 +1008,42 @@ final class BookingService
     }
 
     /**
+     * Bookings where the current user is organizer or participant, start day in [$from, $to).
+     * Cancelled rows are omitted.
+     *
+     * @return list<array{date: string, title: string}>
+     */
+    public static function mineBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        if ($to <= $from || self::viewer()['id'] < 1) {
+            return [];
+        }
+
+        $rows = [];
+        foreach (self::load([
+            'mine' => true,
+            'from' => $from->setTime(0, 0),
+            'to' => $to->setTime(0, 0),
+        ])['bookings'] as $booking) {
+            if (!in_array($booking['status'] ?? '', ['booked', 'completed'], true)) {
+                continue;
+            }
+            $title = trim((string) ($booking['title'] ?? ''));
+            if ($title === '') {
+                continue;
+            }
+            try {
+                $date = self::day((string) $booking['date'])->format('Y-m-d');
+            } catch (\InvalidArgumentException) {
+                continue;
+            }
+            $rows[] = ['date' => $date, 'title' => $title];
+        }
+
+        return $rows;
+    }
+
+    /**
      * @param array{mine?: bool, room?: string, date?: \DateTimeImmutable, from?: \DateTimeImmutable, to?: \DateTimeImmutable, ids?: list<int>, series?: int} $scope
      * @return array{rooms: list<array<string, mixed>>, roomIds: array<string, int>, roomsById: array<int, array<string, mixed>>, bookings: list<array<string, mixed>>, types: list<array{xmlId: string, name: string}>}
      */

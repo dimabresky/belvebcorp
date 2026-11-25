@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Home\EventsCalendar;
 use Belveb\Home\EventsSummary;
 use Bitrix\Main\Engine\ActionFilter\Authentication;
 use Bitrix\Main\Engine\ActionFilter\Csrf;
@@ -48,6 +49,13 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
                     new Csrf(),
                 ],
             ],
+            'month' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod([HttpMethod::METHOD_POST]),
+                    new Csrf(),
+                ],
+            ],
         ];
     }
 
@@ -81,11 +89,13 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
         }
 
         $this->loadPhrases();
+        $today = new Date();
         $this->arResult = [
             'COMPONENT' => 'belveb:home.events',
             'SIGNED' => $this->getSignedParameters(),
             'BIRTHDAYS_URL' => (string) $this->arParams['BIRTHDAYS_URL'],
             'VIEW' => $this->view($this->counts()),
+            'CALENDAR' => $this->calendarShell($today),
         ];
         $this->includeComponentTemplate();
     }
@@ -107,6 +117,70 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
         }
 
         return $view;
+    }
+
+    /**
+     * @return array{status: string, year: int, month: int, label: string, today: string, days: mixed}|null
+     */
+    public function monthAction($year = 0, $month = 0): ?array
+    {
+        $this->loadPhrases();
+        $year = (int) $year;
+        $month = (int) $month;
+        if ($year < 1970 || $year > 2100 || $month < 1 || $month > 12) {
+            $this->errors->setError(new Error(
+                (string) Loc::getMessage('BELVEB_HOME_EVENTS_ERROR_INTERNAL'),
+                'bad_month'
+            ));
+
+            return null;
+        }
+
+        return $this->calendar($year, $month, new Date());
+    }
+
+    /**
+     * Year and today only. The month query runs when the calendar tab opens.
+     *
+     * @return array{status: string, year: int, month: int, label: string, today: string, days: \stdClass}
+     */
+    private function calendarShell(Date $today): array
+    {
+        return [
+            'status' => 'idle',
+            'year' => (int) $today->format('Y'),
+            'month' => (int) $today->format('n'),
+            'label' => '',
+            'today' => $today->format('Y-m-d'),
+            'days' => new \stdClass(),
+        ];
+    }
+
+    /**
+     * @return array{status: string, year: int, month: int, label: string, today: string, days: mixed}
+     */
+    private function calendar(int $year, int $month, Date $today): array
+    {
+        $empty = [
+            'status' => 'error',
+            'year' => $year,
+            'month' => $month,
+            'label' => '',
+            'today' => $today->format('Y-m-d'),
+            'days' => new \stdClass(),
+        ];
+        try {
+            return ['status' => 'ready'] + EventsCalendar::month(
+                $year,
+                $month,
+                $today,
+                (string) $this->arParams['BIRTHDAYS_URL']
+            );
+        } catch (\Throwable $exception) {
+            AddMessage2Log($exception->getMessage(), 'belveb.home');
+
+            return $empty;
+        }
     }
 
     /**
@@ -155,7 +229,7 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
                     'id' => 'newcomers',
                     'title' => (string) Loc::getMessage('BELVEB_HOME_EVENTS_NEWCOMERS'),
                     'meta' => $this->plusMeta('BELVEB_HOME_EVENTS_NEWCOMERS_META', $summary['newcomers']),
-                    'href' => '',
+                    'href' => '/employers/new/',
                     'icon' => $template . 'icon-person.svg',
                     'width' => 19,
                     'height' => 19,
@@ -168,7 +242,7 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
                         $summary['vacation'],
                         ['#N#' => (string) $summary['vacation']]
                     ),
-                    'href' => '',
+                    'href' => '/employers/absent/',
                     'icon' => $template . 'icon-palm.svg',
                     'width' => 20,
                     'height' => 20,

@@ -103,6 +103,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\EdiCatalogSeeder' => '/local/php_interface/include/classes/EdiCatalogSeeder.php',
     'Belveb\IblockHtmlText' => '/local/php_interface/include/classes/IblockHtmlText.php',
     'Belveb\EdiIblockInstaller' => '/local/php_interface/include/classes/EdiIblockInstaller.php',
+    'Belveb\Home\EventsCalendar' => '/local/php_interface/include/classes/Home/EventsCalendar.php',
     'Belveb\Home\EventsSummary' => '/local/php_interface/include/classes/Home/EventsSummary.php',
     'Belveb\JobInstructionsCatalogSeeder' => '/local/php_interface/include/classes/JobInstructionsCatalogSeeder.php',
     'Belveb\JobInstructionsIblockInstaller' => '/local/php_interface/include/classes/JobInstructionsIblockInstaller.php',

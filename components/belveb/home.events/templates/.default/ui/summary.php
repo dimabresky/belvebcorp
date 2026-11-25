@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<ul v-if="status === 'ready'" id="home-events-panel-events" class="mt-5 flex flex-col gap-5" role="tabpanel" aria-labelledby="events-title">
+<ul v-if="tab === 'events' && status === 'ready'" id="home-events-panel-events" class="mt-5 flex flex-col gap-5" role="tabpanel" aria-labelledby="events-title">
     <li v-for="row in rows" :key="row.id">
         <a v-if="row.href" class="flex items-center gap-[10px] rounded-sm outline-none hover:bg-border-soft focus-visible:bg-border-soft" :href="row.href">
             <span class="inline-flex size-[30px] shrink-0 items-center justify-center rounded-sm bg-border-soft">
