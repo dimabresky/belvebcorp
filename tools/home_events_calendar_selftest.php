@@ -49,7 +49,8 @@ $days = EventsCalendar::days([
     ['date' => '2026-11-01', 'title' => 'First', 'href' => '/leisure/first/'],
     ['date' => '2026-11-13', 'title' => 'Leisure', 'href' => '/leisure/show/'],
     ['date' => '2026-11-13', 'title' => 'Room', 'href' => '/booking/my/'],
-    ['date' => '2026-11-13', 'title' => 'Birthday', 'href' => '/employers/birthdays/'],
+    ['date' => '2026-11-13', 'title' => 'Birthday', 'href' => '/employers/birthdays/', 'kind' => 'birthday'],
+    ['date' => '2026-11-13', 'title' => 'Second', 'href' => '/employers/birthdays/', 'kind' => 'birthday'],
     ['date' => '2026-11-13', 'title' => '   ', 'href' => '/leisure/blank/'],
     ['date' => '2026-11-20', 'title' => 'Bad link', 'href' => '/leisure/../admin/'],
     ['date' => '2026-11-30', 'title' => 'Last', 'href' => '/leisure/last/'],
@@ -62,9 +63,11 @@ $check('an empty day has no mark', !isset($days['2026-11-02']));
 $check(
     'any source marks the day and a blank title is dropped',
     isset($days['2026-11-13'])
-        && count($days['2026-11-13']) === 3
+        && count($days['2026-11-13']) === 4
         && $days['2026-11-13'][0]['title'] === 'Leisure'
-        && $days['2026-11-13'][2]['title'] === 'Birthday'
+        && !isset($days['2026-11-13'][0]['kind'])
+        && $days['2026-11-13'][2]['kind'] === 'birthday'
+        && $days['2026-11-13'][3]['title'] === 'Second'
 );
 $check('a link that leaves the site path is cleared', ($days['2026-11-20'][0]['href'] ?? 'missing') === '');
 
