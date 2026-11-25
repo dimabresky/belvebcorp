@@ -69,7 +69,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 240px;
+    height: 236px;
     overflow: hidden;
     border-radius: 16px;
     background: #fff;
@@ -119,12 +119,12 @@
 
 .awards-card__body {
     display: flex;
-    flex: 1;
+    flex: none;
     position: relative;
     z-index: 1;
     align-items: flex-start;
     gap: 15px;
-    min-height: 130px;
+    height: 130px;
     margin-top: -19px;
     padding: 28px 10px 20px;
     background: #fff;
@@ -191,10 +191,6 @@
 
 .awards-card--honor_board {
     --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_board-card.png?v=2');
-}
-
-.awards-card--honor_board .awards-card__hero {
-    height: 91px;
 }
 
 .awards-card--honor_board .awards-card__badge,
