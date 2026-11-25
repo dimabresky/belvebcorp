@@ -157,8 +157,36 @@
     color: var(--color-heading, #1e2a4a);
 }
 
+.awards-banner--honor_board {
+    border-radius: 22px;
+    color: #0d0c54;
+    box-shadow: 0 18px 50px rgb(25 38 55 / 10%);
+}
+
+.awards-banner--honor_board::before {
+    content: none;
+}
+
+.awards-banner--honor_board .awards-banner__tizer {
+    color: rgb(13 12 84 / 75%);
+    letter-spacing: 1.87px;
+    text-transform: uppercase;
+}
+
+.awards-banner--honor_board .awards-banner__lead {
+    color: #0d0c54;
+}
+
 .awards-card--honor_board {
-    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_board-card.png');
+    --awards-card-bg: url('/local/templates/belvebcorp/images/awards/honor_board-card.png?v=2');
+}
+
+.awards-card--honor_board .awards-card__hero {
+    height: 91px;
+}
+
+.awards-card--honor_board .awards-card__badge {
+    color: #0d0c54;
 }
 
 .awards-card--honor_diploma {

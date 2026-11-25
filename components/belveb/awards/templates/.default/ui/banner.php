@@ -8,6 +8,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <div
     v-else-if="banner.title || banner.image"
     class="awards-banner"
+    :class="tab ? 'awards-banner--' + tab : ''"
     data-awards-banner
 >
     <div class="awards-banner__text">
