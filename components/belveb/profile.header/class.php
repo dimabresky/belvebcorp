@@ -48,6 +48,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         'EMAIL',
         'WORK_POSITION',
         'WORK_PHONE',
+        'PERSONAL_MOBILE',
         'WORK_DEPARTMENT',
         'PERSONAL_PHOTO',
         'UF_TABEL_NUM',
@@ -95,10 +96,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * Stores the work phone and profile photo of the current user.
+     * Stores the work phone, mobile phone and profile photo of the current user.
      * Any other posted field is ignored.
      *
-     * @return array{PHONE: string, PHONE_HREF: string, PHOTO: string}|null
+     * @return array{PHONE: string, PHONE_HREF: string, MOBILE: string, MOBILE_HREF: string, PHOTO: string}|null
      */
     public function saveAction(): ?array
     {
@@ -110,7 +111,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         $rawPhone = $this->request['phone'] ?? '';
-        if (!is_string($rawPhone)) {
+        $rawMobile = $this->request['mobile'] ?? '';
+        if (!is_string($rawPhone) || !is_string($rawMobile)) {
             $this->fail('phone');
 
             return null;
@@ -123,19 +125,18 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        $storedPhone = $this->text($row['WORK_PHONE'] ?? '');
-        $phone = $this->normalizePhone($rawPhone);
-        if ($phone === null) {
-            if (trim($rawPhone) === $storedPhone) {
-                $phone = $storedPhone;
-            } else {
-                $this->fail('phone');
+        $phone = $this->phoneField($rawPhone, $this->text($row['WORK_PHONE'] ?? ''));
+        $mobile = $this->phoneField($rawMobile, $this->text($row['PERSONAL_MOBILE'] ?? ''));
+        if ($phone === null || $mobile === null) {
+            $this->fail('phone');
 
-                return null;
-            }
+            return null;
         }
 
-        $fields = ['WORK_PHONE' => $phone];
+        $fields = [
+            'WORK_PHONE' => $phone,
+            'PERSONAL_MOBILE' => $mobile,
+        ];
         $oldPhoto = (int) ($row['PERSONAL_PHOTO'] ?? 0);
         $upload = $this->request->getFile('photo');
         $hasUpload = is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
@@ -172,6 +173,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         return [
             'PHONE' => $person['PHONE'],
             'PHONE_HREF' => $person['PHONE_HREF'],
+            'MOBILE' => $person['MOBILE'],
+            'MOBILE_HREF' => $person['MOBILE_HREF'],
             'PHOTO' => $person['PHOTO'],
         ];
     }
@@ -359,6 +362,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'EMAIL' => '',
             'PHONE' => '',
             'PHONE_HREF' => '',
+            'MOBILE' => '',
+            'MOBILE_HREF' => '',
             'INNER_PHONE' => '',
             'DEPARTMENT' => '',
             'ADDRESS' => '',
@@ -377,6 +382,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     private function person(array $row): array
     {
         $phone = $this->text($row['WORK_PHONE'] ?? '');
+        $mobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
         $item = $instruction['item'];
 
@@ -389,6 +395,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
+            'MOBILE' => $mobile,
+            'MOBILE_HREF' => $this->phoneHref($mobile),
             'INNER_PHONE' => $this->text($row['UF_INNER_PHONE'] ?? ''),
             'DEPARTMENT' => $this->text($row['WORK_DEPARTMENT'] ?? ''),
             'ADDRESS' => $this->text($row['UF_ADDRESS'] ?? ''),
@@ -456,6 +464,23 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         return (int) $USER->GetID();
+    }
+
+    /**
+     * Empty string clears the phone. Null means the value is not a full +375 number.
+     * A stored value that is not a +375 number is kept when the post matches it.
+     */
+    private function phoneField(string $raw, string $stored): ?string
+    {
+        $phone = $this->normalizePhone($raw);
+        if ($phone !== null) {
+            return $phone;
+        }
+        if (trim($raw) === $stored) {
+            return $stored;
+        }
+
+        return null;
     }
 
     /**
