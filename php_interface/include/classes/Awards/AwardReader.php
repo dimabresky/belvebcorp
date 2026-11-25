@@ -49,14 +49,21 @@ final class AwardReader
     }
 
     /**
-     * @return array{items: list<array<string, mixed>>, total: int, page: int, pages: int}
+     * @return array{items: list<array<string, mixed>>, total: int, page: int, pages: int, year: int, department: string, years: list<int>, departments: list<string>}
      */
-    public static function publicPage(int $typeId, int $page, int $size = self::PAGE_SIZE): array
-    {
+    public static function publicPage(
+        int $typeId,
+        int $page,
+        int $size = self::PAGE_SIZE,
+        int $year = 0,
+        string $department = ''
+    ): array {
         $size = max(1, $size);
         $page = max(1, $page);
+        $year = max(0, $year);
+        $department = self::department($department);
         $cache = Cache::createInstance();
-        $key = $typeId . '|' . $page . '|' . $size;
+        $key = $typeId . '|' . $page . '|' . $size . '|' . $year . '|' . rawurlencode($department);
         $ttl = self::ttl();
         if ($cache->initCache($ttl, $key, self::CACHE_DIR)) {
             $cached = $cache->getVars();
@@ -64,7 +71,7 @@ final class AwardReader
             return self::pageShape($cached);
         }
         if (!$cache->startDataCache()) {
-            return self::loadPublicPage($typeId, $page, $size);
+            return self::pageShape(self::loadPublicPage($typeId, $page, $size, $year, $department));
         }
 
         $tags = Application::getInstance()->getTaggedCache();
@@ -74,7 +81,7 @@ final class AwardReader
         if ($iblockId !== null) {
             $tags->registerTag('iblock_id_' . $iblockId);
         }
-        $payload = self::loadPublicPage($typeId, $page, $size);
+        $payload = self::pageShape(self::loadPublicPage($typeId, $page, $size, $year, $department));
         $tags->endTagCache();
         $cache->endDataCache($payload);
 
@@ -161,11 +168,24 @@ final class AwardReader
     }
 
     /**
-     * @return array{items: list<array<string, mixed>>, total: int, page: int, pages: int}
+     * @return array{items: list<array<string, mixed>>, total: int, page: int, pages: int, year: int, department: string, years: list<int>, departments: list<string>}
      */
-    private static function loadPublicPage(int $typeId, int $page, int $size): array
+    private static function loadPublicPage(int $typeId, int $page, int $size, int $year, string $department): array
     {
+        $options = self::publicOptions($typeId);
+        if ($year > 0 && !in_array($year, $options['years'], true)) {
+            $year = 0;
+        }
+        if ($department !== '' && !in_array($department, $options['departments'], true)) {
+            $department = '';
+        }
         $filter = Visibility::publicFilter($typeId);
+        if ($year > 0) {
+            $filter->where('AWARD_YEAR', $year);
+        }
+        if ($department !== '') {
+            $filter->where('SNAP_DEPARTMENT', $department);
+        }
         $counter = AwardTable::query()
             ->where($filter)
             ->setSelect(['ID'])
@@ -199,7 +219,52 @@ final class AwardReader
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
+            'year' => $year,
+            'department' => $department,
+            'years' => $options['years'],
+            'departments' => $options['departments'],
         ];
+    }
+
+    /**
+     * @return array{years: list<int>, departments: list<string>}
+     */
+    private static function publicOptions(int $typeId): array
+    {
+        $rows = AwardTable::query()
+            ->where(Visibility::publicFilter($typeId))
+            ->setSelect(['AWARD_YEAR', 'SNAP_DEPARTMENT'])
+            ->setGroup(['AWARD_YEAR', 'SNAP_DEPARTMENT'])
+            ->fetchAll();
+        $years = [];
+        $departments = [];
+        foreach ($rows as $row) {
+            $year = (int) ($row['AWARD_YEAR'] ?? 0);
+            if ($year > 0) {
+                $years[$year] = $year;
+            }
+            $department = self::department((string) ($row['SNAP_DEPARTMENT'] ?? ''));
+            if ($department !== '') {
+                $departments[$department] = $department;
+            }
+        }
+        rsort($years);
+        natcasesort($departments);
+
+        return [
+            'years' => array_values($years),
+            'departments' => array_values($departments),
+        ];
+    }
+
+    private static function department(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+
+        return mb_substr($value, 0, 255);
     }
 
     /**
@@ -296,8 +361,32 @@ final class AwardReader
      */
     private static function pageShape(mixed $cached): array
     {
+        $empty = [
+            'items' => [],
+            'total' => 0,
+            'page' => 1,
+            'pages' => 1,
+            'year' => 0,
+            'department' => '',
+            'years' => [],
+            'departments' => [],
+        ];
         if (!is_array($cached)) {
-            return ['items' => [], 'total' => 0, 'page' => 1, 'pages' => 1];
+            return $empty;
+        }
+        $years = [];
+        foreach (is_array($cached['years'] ?? null) ? $cached['years'] : [] as $year) {
+            $year = (int) $year;
+            if ($year > 0) {
+                $years[] = $year;
+            }
+        }
+        $departments = [];
+        foreach (is_array($cached['departments'] ?? null) ? $cached['departments'] : [] as $department) {
+            $department = self::department((string) $department);
+            if ($department !== '') {
+                $departments[] = $department;
+            }
         }
 
         return [
@@ -305,6 +394,10 @@ final class AwardReader
             'total' => (int) ($cached['total'] ?? 0),
             'page' => max(1, (int) ($cached['page'] ?? 1)),
             'pages' => max(1, (int) ($cached['pages'] ?? 1)),
+            'year' => max(0, (int) ($cached['year'] ?? 0)),
+            'department' => self::department((string) ($cached['department'] ?? '')),
+            'years' => $years,
+            'departments' => $departments,
         ];
     }
 

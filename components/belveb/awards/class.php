@@ -77,12 +77,12 @@ class AwardsComponent extends CBitrixComponent implements Controllerable, Errora
     }
 
     /**
-     * @return array{tab: string, banner: array, items: list<array>, total: int, page: int, pages: int, status: string}|null
+     * @return array{tab: string, banner: array, items: list<array>, total: int, page: int, pages: int, status: string, year: int, department: string, years: list<int>, departments: list<string>}|null
      */
-    public function listAction(string $tab = '', int $page = 1): ?array
+    public function listAction(string $tab = '', int $page = 1, int $year = 0, string $department = ''): ?array
     {
         try {
-            return $this->payload($tab, $page, false);
+            return $this->payload($tab, $page, false, $year, $department);
         } catch (\Throwable $exception) {
             AddMessage2Log($exception->getMessage(), 'belveb.awards');
             $this->errors->setError(new Error(
@@ -103,8 +103,10 @@ class AwardsComponent extends CBitrixComponent implements Controllerable, Errora
 
         $tab = (string) ($this->request['tab'] ?? '');
         $page = (int) ($this->request['page'] ?? 1);
+        $year = (int) ($this->request['year'] ?? 0);
+        $department = (string) ($this->request['department'] ?? '');
         try {
-            $this->arResult['STATE'] = $this->payload($tab, $page, true);
+            $this->arResult['STATE'] = $this->payload($tab, $page, true, $year, $department);
         } catch (\Throwable $exception) {
             AddMessage2Log($exception->getMessage(), 'belveb.awards');
             $this->arResult['STATE'] = $this->errorState();
@@ -117,7 +119,7 @@ class AwardsComponent extends CBitrixComponent implements Controllerable, Errora
     /**
      * @return array<string, mixed>
      */
-    private function payload(string $tab, int $page, bool $withTabs): array
+    private function payload(string $tab, int $page, bool $withTabs, int $year = 0, string $department = ''): array
     {
         $pageUrl = (string) $this->arParams['PAGE_URL'];
         $tabs = [];
@@ -134,6 +136,10 @@ class AwardsComponent extends CBitrixComponent implements Controllerable, Errora
                 'page' => 1,
                 'pages' => 1,
                 'status' => 'noCategories',
+                'year' => 0,
+                'department' => '',
+                'years' => [],
+                'departments' => [],
             ];
             if ($withTabs) {
                 $empty['tabs'] = $tabs;
@@ -141,7 +147,7 @@ class AwardsComponent extends CBitrixComponent implements Controllerable, Errora
 
             return $empty;
         }
-        $result = AwardReader::publicPage((int) $category['id'], max(1, $page));
+        $result = AwardReader::publicPage((int) $category['id'], max(1, $page), AwardReader::PAGE_SIZE, $year, $department);
         $data = [
             'tab' => (string) ($category['code'] ?? ''),
             'banner' => AwardCard::banner($category),
@@ -150,6 +156,10 @@ class AwardsComponent extends CBitrixComponent implements Controllerable, Errora
             'page' => $result['page'],
             'pages' => $result['pages'],
             'status' => $result['items'] === [] ? 'empty' : 'ready',
+            'year' => $result['year'],
+            'department' => $result['department'],
+            'years' => $result['years'],
+            'departments' => $result['departments'],
         ];
         if ($withTabs) {
             $data['tabs'] = $tabs;
@@ -181,6 +191,10 @@ class AwardsComponent extends CBitrixComponent implements Controllerable, Errora
             'page' => 1,
             'pages' => 1,
             'status' => 'error',
+            'year' => 0,
+            'department' => '',
+            'years' => [],
+            'departments' => [],
         ];
     }
 

@@ -29,6 +29,11 @@ $keys = [
     'BELVEB_AWARDS_PAGER_NAV',
     'BELVEB_AWARDS_PAGER_PREV',
     'BELVEB_AWARDS_PAGER_NEXT',
+    'BELVEB_AWARDS_YEAR',
+    'BELVEB_AWARDS_ALL_YEARS',
+    'BELVEB_AWARDS_DEPARTMENTS',
+    'BELVEB_AWARDS_SEARCH',
+    'BELVEB_AWARDS_NOT_FOUND',
 ];
 $messages = [];
 foreach ($keys as $key) {
@@ -94,11 +99,13 @@ BX.message(<?= Json::encode($messages) ?>);
         <div class="mt-8">
             <?php include __DIR__ . '/ui/banner.php'; ?>
         </div>
+        <?php include __DIR__ . '/ui/filters.php'; ?>
         <div class="mt-8">
             <?php include __DIR__ . '/ui/grid.php'; ?>
         </div>
     </div>
 </template>
 <?php
+include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/period-pills.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/pager.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar-frame.php';
