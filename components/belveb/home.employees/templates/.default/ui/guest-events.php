@@ -13,6 +13,7 @@ $icons = [
 <section class="card flex h-full min-h-[382px] w-full min-w-0 flex-col pt-[26px] pr-[13px] pb-[21px] pl-[17px]" aria-labelledby="events-title">
     <div class="flex items-center gap-10 text-[25px] font-medium leading-[20px] tracking-[-0.8px] text-heading">
         <h2 id="events-title"><?= GetMessage('BELVEB_HOME_EMPLOYEES_TAB_EVENTS') ?></h2>
+        <span class="employees-home-tab-idle"><?= GetMessage('BELVEB_HOME_EMPLOYEES_TAB_CALENDAR') ?></span>
     </div>
     <div class="mt-[9px] h-px bg-border">
         <span class="block h-0.5 w-[118px] bg-accent"></span>

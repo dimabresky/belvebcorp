@@ -1,3 +1,7 @@
+.employees-home-tab-idle {
+    color: var(--color-muted);
+}
+
 .employees-home-lock {
     animation: employees-home-wobble 1.6s ease-in-out infinite;
 }
