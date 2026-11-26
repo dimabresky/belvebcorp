@@ -24,9 +24,6 @@ Loc::loadMessages(__FILE__);
 
 class DepartmentsComponent extends CBitrixComponent implements Controllerable, Errorable
 {
-    /** @var list<string> */
-    private const CHIP_ORDER = ['leadership', 'freelance', 'departments', 'offices'];
-
     private ErrorCollection $errors;
 
     public function __construct($component = null)
@@ -268,22 +265,12 @@ class DepartmentsComponent extends CBitrixComponent implements Controllerable, E
             }
         }
 
-        $order = self::CHIP_ORDER;
-        foreach (array_keys($known) as $code) {
-            if (!in_array($code, $order, true)) {
-                $order[] = $code;
-            }
-        }
-
         $sections = [];
         $chips = [[
             'code' => '',
             'label' => $this->phrase('BELVEB_DEPARTMENTS_GROUP_ALL') . ' • ' . count($matched),
         ]];
-        foreach ($order as $code) {
-            if (!isset($known[$code])) {
-                continue;
-            }
+        foreach ($known as $code => $row) {
             $cards = [];
             foreach ($matched as $card) {
                 if ((string) $card['group'] === $code) {
@@ -292,7 +279,7 @@ class DepartmentsComponent extends CBitrixComponent implements Controllerable, E
             }
             $chips[] = [
                 'code' => $code,
-                'label' => (string) $known[$code]['chip'] . ' • ' . $counts[$code],
+                'label' => (string) $row['chip'] . ' • ' . $counts[$code],
             ];
             if ($group === '' && $cards === []) {
                 continue;
@@ -302,7 +289,7 @@ class DepartmentsComponent extends CBitrixComponent implements Controllerable, E
             }
             $sections[] = [
                 'code' => $code,
-                'title' => (string) $known[$code]['title'],
+                'title' => (string) $row['title'],
                 'count' => count($cards),
                 'cards' => $cards,
             ];

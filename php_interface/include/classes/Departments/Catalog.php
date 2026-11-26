@@ -17,9 +17,6 @@ final class Catalog
 
     private const CACHE_DIR = '/belveb/departments';
 
-    /** @var list<string> */
-    private const GROUP_ORDER = ['leadership', 'departments', 'offices', 'freelance'];
-
     /** @var array<string, string> */
     private const SECTION_GROUP = [
         'apparat-pravleniya' => 'leadership',
@@ -88,19 +85,23 @@ final class Catalog
     {
         $data = self::cached();
         $rows = [];
-        foreach (self::GROUP_ORDER as $code) {
-            $section = self::sectionByGroup($data['sections'], $code);
-            if ($section === null) {
+        // load() stores sections SORT ASC, ID ASC.
+        foreach ($data['sections'] as $section) {
+            if ($section['active'] !== true) {
                 continue;
             }
-            $rows[] = self::groupRow($section, $code, self::countGroup($data['elements'], $code));
-        }
-        $hidden = self::sectionByCode($data['sections'], self::HIDDEN_SECTION);
-        if ($hidden !== null) {
-            $count = self::countGroup($data['elements'], 'rukovodstvo');
-            if ($count > 0) {
-                $rows[] = self::groupRow($hidden, 'rukovodstvo', $count);
+            $code = self::SECTION_GROUP[$section['code']] ?? '';
+            if ($code === '' && $section['code'] === self::HIDDEN_SECTION) {
+                $code = 'rukovodstvo';
             }
+            if ($code === '') {
+                continue;
+            }
+            $count = self::countGroup($data['elements'], $code);
+            if ($code === 'rukovodstvo' && $count < 1) {
+                continue;
+            }
+            $rows[] = self::groupRow($section, $code, $count);
         }
 
         return $rows;
@@ -448,36 +449,6 @@ final class Catalog
         }
 
         return '';
-    }
-
-    /**
-     * @param list<array<string, mixed>> $sections
-     * @return array<string, mixed>|null
-     */
-    private static function sectionByGroup(array $sections, string $group): ?array
-    {
-        foreach ($sections as $section) {
-            if ($section['active'] === true && (self::SECTION_GROUP[$section['code']] ?? '') === $group) {
-                return $section;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * @param list<array<string, mixed>> $sections
-     * @return array<string, mixed>|null
-     */
-    private static function sectionByCode(array $sections, string $code): ?array
-    {
-        foreach ($sections as $section) {
-            if ($section['active'] === true && $section['code'] === $code) {
-                return $section;
-            }
-        }
-
-        return null;
     }
 
     /**

@@ -144,6 +144,39 @@ $tree = Catalog::tree(null);
 $treeCodes = array_column($tree, 'code');
 $check('tree keeps an empty freelance group', in_array('freelance', $treeCodes, true));
 
+$prevSort = -1;
+$elementsSorted = true;
+foreach (Catalog::plain() as $row) {
+    if ($row['sort'] < $prevSort) {
+        $elementsSorted = false;
+        break;
+    }
+    $prevSort = $row['sort'];
+}
+$check('elements follow SORT ASC', $elementsSorted && Catalog::plain() !== []);
+
+$sectionOrder = [];
+$sectionResult = \CIBlockSection::GetList(
+    ['SORT' => 'ASC', 'ID' => 'ASC'],
+    ['IBLOCK_ID' => $iblockId, 'ACTIVE' => 'Y', 'CHECK_PERMISSIONS' => 'N'],
+    false,
+    ['ID']
+);
+while ($row = $sectionResult->Fetch()) {
+    $sectionOrder[] = (int) $row['ID'];
+}
+$cursor = -1;
+$sectionsSorted = $groups !== [];
+foreach ($groups as $group) {
+    $pos = array_search((int) $group['sectionId'], $sectionOrder, true);
+    if ($pos === false || $pos < $cursor) {
+        $sectionsSorted = false;
+        break;
+    }
+    $cursor = $pos;
+}
+$check('sections follow SORT ASC', $sectionsSorted);
+
 $ours = [];
 foreach (Catalog::plain() as $row) {
     $ours[] = $row['id'];
