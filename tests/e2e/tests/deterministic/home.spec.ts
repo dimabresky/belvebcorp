@@ -39,53 +39,54 @@ test.describe('Home page live blocks (read-only)', () => {
   });
 
   test('canteen accordion toggle opens and closes', async ({ page }) => {
-    // Look for canteen accordion or section
-    const canteenSection = page.locator('section:has-text("Столовая"), section:has-text("Меню"), [data-canteen], .canteen-accordion').first();
+    // Canteen is in sidebar: components/belveb/canteen/templates/.default/template.php
+    // Uses [data-canteen] section with .canteen-toggle button
+    const canteenSection = page.locator('[data-canteen]').first();
     
-    // If no canteen section found, skip this test gracefully
     const canteenExists = await canteenSection.count() > 0;
     if (!canteenExists) {
-      test.skip();
+      test.skip(); // Sidebar not visible or canteen component not loaded
       return;
     }
 
     await expect(canteenSection).toBeVisible();
 
-    // Find toggle button (usually a button or clickable heading)
-    const toggleButton = canteenSection.locator('button, [role="button"], summary, h2:has-text("Столовая"), h2:has-text("Меню")').first();
+    // Toggle button: button.canteen-toggle with aria-expanded
+    const toggleButton = canteenSection.locator('button.canteen-toggle, button.sidebar-block-toggle').first();
     
     if (await toggleButton.count() === 0) {
-      test.skip(); // No toggle found
+      test.skip(); // No toggle button
       return;
     }
 
     await expect(toggleButton).toBeVisible();
 
-    // Find content that should toggle (details content, collapsed panel, etc.)
-    const content = canteenSection.locator('details > *:not(summary), [data-canteen-content], .canteen-content, .accordion-content').first();
+    // Content panel: .canteen-panel or #canteen-panel
+    const contentPanel = canteenSection.locator('.canteen-panel, #canteen-panel').first();
     
-    if (await content.count() === 0) {
-      test.skip(); // No toggleable content
+    if (await contentPanel.count() === 0) {
+      test.skip(); // No content panel
       return;
     }
 
-    // Get initial state
-    const initiallyVisible = await content.isVisible().catch(() => false);
+    // Get initial state via aria-expanded
+    const initialExpanded = await toggleButton.getAttribute('aria-expanded');
+    const initiallyOpen = initialExpanded === 'true';
 
-    // Click toggle
+    // Click toggle to change state
     await toggleButton.click();
-    await page.waitForTimeout(500); // Allow animation
+    await page.waitForTimeout(300); // Allow animation
 
-    // State should change
-    const afterFirstClick = await content.isVisible().catch(() => false);
-    expect(afterFirstClick).not.toBe(initiallyVisible);
+    // Check state changed
+    const afterFirstClick = await toggleButton.getAttribute('aria-expanded');
+    expect(afterFirstClick).not.toBe(initialExpanded);
 
     // Click again to restore
     await toggleButton.click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(300);
 
-    const afterSecondClick = await content.isVisible().catch(() => false);
-    expect(afterSecondClick).toBe(initiallyVisible);
+    const afterSecondClick = await toggleButton.getAttribute('aria-expanded');
+    expect(afterSecondClick).toBe(initialExpanded);
   });
 
   test('home page has link to /employers/birthdays/', async ({ page }) => {
@@ -94,12 +95,13 @@ test.describe('Home page live blocks (read-only)', () => {
   });
 
   test('home page has link to /canteen/', async ({ page }) => {
-    const canteenLink = page.locator('a[href="/canteen/"], a[href*="canteen"]').first();
+    // Canteen "Смотреть всё" link: components/belveb/canteen/templates/.default/template.php:107
+    // Inside [data-canteen] section
+    const canteenLink = page.locator('[data-canteen] a[href="/canteen/"], a[href="/canteen/"]').first();
     
-    // If no canteen link, accept gracefully (may not be in navigation)
     const hasLink = await canteenLink.count() > 0;
     if (!hasLink) {
-      test.skip();
+      test.skip(); // Canteen sidebar not visible or in empty state
       return;
     }
 
