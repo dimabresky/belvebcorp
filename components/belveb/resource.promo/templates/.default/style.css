@@ -63,6 +63,10 @@
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
 }
 
+.belveb-promo__badge--closed .belveb-promo__badge-dot {
+    background: #FF4040;
+}
+
 .belveb-promo__button {
     color: #fff;
     background: var(--Main-Blue, #6177f3);
@@ -211,7 +215,7 @@
     margin: 0;
 }
 
-.belveb-promo-qr__text p + p {
+.belveb-promo-qr__text p+p {
     margin-top: 1.1em;
 }
 

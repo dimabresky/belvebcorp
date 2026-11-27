@@ -57,6 +57,13 @@
     opacity: 1;
 }
 
+@media (min-width: 64rem) {
+    .belveb-tabs.is-scroll-left::before,
+    .belveb-tabs.is-scroll-right::after {
+        pointer-events: auto;
+    }
+}
+
 @media (min-width: 640px) {
     .belveb-tabs__scroller {
         gap: 45px;

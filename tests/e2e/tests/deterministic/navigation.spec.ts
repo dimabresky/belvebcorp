@@ -23,6 +23,8 @@ test.describe('Navigation and section crawl (read-only)', () => {
     '/leisure/',
     '/discount/',
     '/canteen/',
+    '/about/obedineniya/',
+    '/about/chronicle/',
     '/resources/obedineniya/',
     '/resources/blagotvoritelnost/',
     '/resources/edi/',

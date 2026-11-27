@@ -119,7 +119,7 @@ $products = [
         'belveb:unions.home',
         '',
         [
-            'LIST_URL' => '/resources/obedineniya/',
+            'LIST_URL' => '/about/obedineniya/',
             'CODE_1' => 'profsoyuz',
             'CODE_2' => 'brsm',
             'CODE_3' => 'belaya-rus',

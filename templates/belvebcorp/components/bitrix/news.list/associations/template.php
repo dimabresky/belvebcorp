@@ -145,44 +145,7 @@ if ($items === []) {
                 </div>
             </div>
             <?php } ?>
-            <?php if ($detailPage && $card['DEPUTY_NAME'] !== '') {
-                $deputyClip = 'association-deputy-phone-' . (int) ($item['ID'] ?? 0);
-                ?>
-                <div class="rounded-[12px] bg-[#f7f8fc] p-4">
-                    <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.3px] text-[#9799b1]"><?= GetMessage('BELVEB_ASSOCIATIONS_DEPUTY') ?></p>
-                    <div class="mt-2 flex items-center gap-3">
-                        <?php if ($card['DEPUTY_PHOTO']['src'] !== '') { ?>
-                            <img class="size-[55px] shrink-0 rounded-full object-cover" src="<?= htmlspecialcharsbx($card['DEPUTY_PHOTO']['src']) ?>" width="55" height="55" alt="">
-                        <?php } elseif ($card['DEPUTY_INITIALS'] !== '') { ?>
-                            <span class="flex size-[55px] shrink-0 items-center justify-center rounded-full bg-[#e0e7ff] text-[20px] font-bold leading-5 text-[#6177F3]"><?= htmlspecialcharsbx($card['DEPUTY_INITIALS']) ?></span>
-                        <?php } ?>
-                        <div class="min-w-0">
-                            <p class="text-[15px] font-medium leading-5 text-[#333740]"><?= htmlspecialcharsbx($card['DEPUTY_NAME']) ?></p>
-                            <?php if ($card['DEPUTY_POSITION'] !== '') { ?>
-                                <p class="text-[13px] leading-4 text-[#9799b1]"><?= htmlspecialcharsbx($card['DEPUTY_POSITION']) ?></p>
-                            <?php } ?>
-                            <?php if ($card['DEPUTY_TEL'] !== '') { ?>
-                                <a class="mt-1 inline-flex items-center gap-1 text-[13px] leading-none text-[#333740]" href="<?= htmlspecialcharsbx('tel:' . $card['DEPUTY_TEL']) ?>">
-                                    <svg class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
-                                        <g clip-path="url(#<?= htmlspecialcharsbx($deputyClip) ?>)">
-                                            <path d="M5.87633 2.60836C5.03483 1.90197 3.77971 2.00391 3.14206 2.89755C2.9714 3.13577 2.76873 3.42021 2.41909 3.85756C1.83533 4.59396 1.51825 5.50638 1.51954 6.44609C1.52083 7.3858 1.84042 8.29737 2.42621 9.03216C3.31748 10.1368 4.25142 11.252 5.29677 12.2962C6.34212 13.3415 7.45739 14.2755 8.562 15.1679C9.29693 15.7535 10.2086 16.0729 11.1483 16.074C12.088 16.0751 13.0004 15.7578 13.7366 15.1738C14.2024 14.8017 14.4939 14.599 14.7404 14.4224C15.6033 13.8062 15.7242 12.5973 15.0498 11.7795C14.5176 11.1311 13.9238 10.5148 13.3526 9.91157C12.8975 9.43156 12.1366 9.40075 11.6186 9.8132C11.48 9.92461 11.3069 10.0704 10.9573 10.3987C9.23875 9.37823 8.19695 8.32458 7.19428 6.63686C7.40065 6.42238 7.59796 6.19936 7.78569 5.96841C8.19814 5.45165 8.16732 4.69313 7.68495 4.24157C7.0959 3.69163 6.49738 3.12747 5.87633 2.60836Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#6177F3"/>
-                                        </g>
-                                        <defs>
-                                            <clipPath id="<?= htmlspecialcharsbx($deputyClip) ?>">
-                                                <rect width="17" height="17" fill="white"/>
-                                            </clipPath>
-                                        </defs>
-                                    </svg>
-                                    <span style="padding-top: 3px"><?= htmlspecialcharsbx($card['DEPUTY_PHONE']) ?></span>
-                                </a>
-                            <?php } ?>
-                            <?php if ($card['DEPUTY_EMAIL'] !== '') { ?>
-                                <a class="mt-1 block text-[13px] leading-4 text-[#333740]" href="<?= htmlspecialcharsbx('mailto:' . $card['DEPUTY_EMAIL']) ?>"><?= htmlspecialcharsbx($card['DEPUTY_EMAIL']) ?></a>
-                            <?php } ?>
-                        </div>
-                    </div>
-                </div>
-            <?php } elseif (!$detailPage) { ?>
+            <?php if (!$detailPage) { ?>
                 <div class="rounded-[12px] border border-[#e7e7f0] bg-[rgba(238,242,255,0.5)] p-4">
                     <p class="text-[13px] font-medium uppercase leading-4 tracking-[0.3px] text-[#6177F3]"><?= GetMessage('BELVEB_ASSOCIATIONS_JOIN') ?></p>
                     <?php if ($card['JOIN_TEXT'] !== '') { ?>
@@ -229,5 +192,67 @@ if ($items === []) {
             </div>
         <?php } ?>
     </article>
+    <?php if ($detailPage && is_array($card['GROUPS'] ?? null) && $card['GROUPS'] !== []) {
+        $icons = $this->GetFolder() . '/images/';
+        foreach ($card['GROUPS'] as $group) {
+            if (!is_array($group) || !is_array($group['PEOPLE'] ?? null) || $group['PEOPLE'] === []) {
+                continue;
+            }
+            ?>
+            <section class="belveb-association-group">
+                <?php if (($group['TITLE'] ?? '') !== '') { ?>
+                    <h3 class="belveb-association-group__title"><?= htmlspecialcharsbx($group['TITLE']) ?></h3>
+                <?php } ?>
+                <div class="belveb-association-group__people">
+                    <?php foreach ($group['PEOPLE'] as $person) {
+                        if (!is_array($person)) {
+                            continue;
+                        }
+                        ?>
+                        <div class="belveb-association-person">
+                            <?php if (($person['ROLE'] ?? '') !== '') { ?>
+                                <p class="belveb-association-person__role"><?= htmlspecialcharsbx($person['ROLE']) ?></p>
+                            <?php } ?>
+                            <div class="belveb-association-person__body">
+                                <?php if (($person['PHOTO'] ?? '') !== '') { ?>
+                                    <img class="belveb-association-person__photo" src="<?= htmlspecialcharsbx($person['PHOTO']) ?>" width="85" height="85" alt="">
+                                <?php } else { ?>
+                                    <span class="belveb-association-person__initials" style="background-color: <?= htmlspecialcharsbx($person['COLOR'] ?? '#6177f3') ?>"><?= htmlspecialcharsbx($person['INITIALS'] ?? '') ?></span>
+                                <?php } ?>
+                                <div class="belveb-association-person__text">
+                                    <div class="belveb-association-person__about">
+                                        <p class="belveb-association-person__name"><?= htmlspecialcharsbx($person['NAME'] ?? '') ?></p>
+                                        <?php if (($person['POSITION'] ?? '') !== '') { ?>
+                                            <p class="belveb-association-person__position"><?= htmlspecialcharsbx($person['POSITION']) ?></p>
+                                        <?php } ?>
+                                        <?php if (($person['DEPARTMENT'] ?? '') !== '') { ?>
+                                            <p class="belveb-association-person__department"><?= htmlspecialcharsbx($person['DEPARTMENT']) ?></p>
+                                        <?php } ?>
+                                    </div>
+                                    <?php if (($person['TEL'] ?? '') !== '' || ($person['EMAIL'] ?? '') !== '') { ?>
+                                        <div class="belveb-association-person__contacts">
+                                            <?php if (($person['TEL'] ?? '') !== '') { ?>
+                                                <a href="<?= htmlspecialcharsbx('tel:' . $person['TEL']) ?>">
+                                                    <img src="<?= htmlspecialcharsbx($icons) ?>phone.svg" alt="" width="17" height="17">
+                                                    <?= htmlspecialcharsbx($person['PHONE']) ?>
+                                                </a>
+                                            <?php } ?>
+                                            <?php if (($person['EMAIL'] ?? '') !== '') { ?>
+                                                <a href="<?= htmlspecialcharsbx('mailto:' . $person['EMAIL']) ?>">
+                                                    <img src="<?= htmlspecialcharsbx($icons) ?>mail.svg" alt="" width="17" height="17">
+                                                    <?= htmlspecialcharsbx($person['EMAIL']) ?>
+                                                </a>
+                                            <?php } ?>
+                                        </div>
+                                    <?php } ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php } ?>
+                </div>
+            </section>
+            <?php
+        }
+    } ?>
 <?php } ?>
 </div>

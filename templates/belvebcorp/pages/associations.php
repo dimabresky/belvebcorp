@@ -42,12 +42,9 @@ if ($code !== '' && $iblockId > 0 && Loader::includeModule('iblock')) {
     }
 }
 
-$APPLICATION->AddChainItem((string) GetMessage('BELVEB_ASSOCIATIONS_PARENT'), '/resources/');
+$APPLICATION->SetTitle((string) GetMessage('BELVEB_ASSOCIATIONS_BANNER_TITLE'));
 if ($code !== '' && $elementName !== '') {
-    $APPLICATION->AddChainItem((string) GetMessage('BELVEB_ASSOCIATIONS_BANNER_TITLE'), '/resources/obedineniya/');
     $APPLICATION->AddChainItem($elementName);
-} else {
-    $APPLICATION->AddChainItem((string) GetMessage('BELVEB_ASSOCIATIONS_BANNER_TITLE'));
 }
 
 if ($missing) {
@@ -72,9 +69,7 @@ if ($missing) {
         ?>
     </div>
     <?php
-    if ($code !== '') {
-        $APPLICATION->SetTitle(GetMessage('BELVEB_ASSOCIATIONS_BANNER_TITLE'));
-    } else {
+    if ($code === '') {
     $APPLICATION->IncludeComponent(
         'belveb:resource.banner',
         '',
@@ -128,10 +123,11 @@ if ($missing) {
                     'JOIN_TEXT',
                     'APPLY_EMAIL',
                     'APPLY_URL',
+                    'GROUPS',
                 ],
                 'DETAIL' => $code !== '' ? 'Y' : 'N',
                 'CHECK_DATES' => 'N',
-                'DETAIL_URL' => '/resources/obedineniya/#ELEMENT_CODE#/',
+                'DETAIL_URL' => '/about/obedineniya/#ELEMENT_CODE#/',
                 'CACHE_TYPE' => 'A',
                 'CACHE_TIME' => '3600',
                 'CACHE_FILTER' => 'Y',

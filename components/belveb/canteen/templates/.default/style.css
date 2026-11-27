@@ -5,6 +5,7 @@
     border-color: #ebe7ff;
     border-radius: 20px;
     background: #fff;
+    transition: gap .3s;
 }
 
 @media (width >= 64rem) {
@@ -41,12 +42,46 @@
 }
 
 .belveb-canteen .canteen-panel {
-    gap: 15px;
+    display: grid;
+    grid-template-rows: 1fr;
     margin: 0;
+    transition: grid-template-rows .3s;
 }
 
-.belveb-canteen .canteen-panel:has(.belveb-canteen__notice--empty) {
+.canteen-panel__body {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.belveb-canteen .canteen-panel:has(.belveb-canteen__notice--empty) .canteen-panel__body {
     gap: 43px;
+}
+
+.belveb-canteen .canteen-chevron {
+    transition: transform .3s;
+}
+
+@media (width >= 64rem) {
+    .belveb-canteen:not([data-open]) {
+        gap: 0;
+    }
+
+    .belveb-canteen:not([data-open]) .canteen-panel {
+        grid-template-rows: 0fr;
+    }
+}
+
+@media (width < 64rem) {
+    .belveb-canteen:not(.is-open) {
+        gap: 0;
+    }
+
+    .belveb-canteen:not(.is-open) .canteen-panel {
+        grid-template-rows: 0fr;
+    }
 }
 
 .belveb-canteen__meta {
@@ -310,6 +345,9 @@
 
 @media (prefers-reduced-motion: reduce) {
 
+    .belveb-canteen,
+    .belveb-canteen .canteen-panel,
+    .belveb-canteen .canteen-chevron,
     .belveb-canteen__tab,
     .belveb-canteen__tab span:last-child,
     .belveb-canteen__all {
