@@ -18,7 +18,7 @@ class BelvebUnionsHome extends CBitrixComponent
             $params = [];
         }
         $list = $this->localUrl((string) ($params['LIST_URL'] ?? ''));
-        $params['LIST_URL'] = $list !== '' ? $list : '/resources/obedineniya/';
+        $params['LIST_URL'] = $list !== '' ? $list : '/about/obedineniya/';
 
         return $params;
     }

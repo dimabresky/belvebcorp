@@ -15,7 +15,7 @@ $theme = $arResult['THEME'];
         && $arResult['TITLE'] === ''
         && $arResult['ACCENT'] === ''
         && $arResult['TEXT'] === ''
-        && $arResult['BADGE'] === ''
+        && $arResult['STATUS'] === ''
         && ($arResult['BUTTON_TEXT'] === '' || $arResult['BUTTON_LINK'] === '');
     $marked = !$gradient && $arResult['LOGO'] !== '';
     $promoKind = 'cover';
@@ -52,10 +52,10 @@ $theme = $arResult['THEME'];
         <?php } ?>
     <?php } ?>
     <div class="relative flex max-w-[448px] flex-col justify-center <?= $gradient || $marked ? 'belveb-promo__copy' : 'h-full p-4 sm:p-8' ?>">
-        <?php if ($arResult['BADGE'] !== '') { ?>
-            <p class="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[13px] leading-4 text-white backdrop-blur">
-                <span class="size-2 rounded-full bg-[#34d399]"></span>
-                <?= htmlspecialcharsbx($arResult['BADGE']) ?>
+        <?php if ($arResult['STATUS'] !== '') { ?>
+            <p class="belveb-promo__badge mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[13px] leading-4 text-white backdrop-blur<?= $arResult['REGISTRATION_OPEN'] ? '' : ' belveb-promo__badge--closed' ?>">
+                <span class="belveb-promo__badge-dot size-2 rounded-full<?= $arResult['REGISTRATION_OPEN'] ? ' bg-[#34d399]' : '' ?>"></span>
+                <?= htmlspecialcharsbx($arResult['STATUS']) ?>
             </p>
         <?php } ?>
         <?php if ($arResult['TITLE'] !== '' || $arResult['ACCENT'] !== '') { ?>

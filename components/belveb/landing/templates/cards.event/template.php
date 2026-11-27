@@ -50,7 +50,9 @@ $icon = '/local/templates/belvebcorp/images/belvebvolna/';
             <?php foreach ($cards as $card) { ?>
                 <article class="belveb-event__item">
                     <?php if ($card['IMAGE'] !== '') { ?>
-                        <img src="<?= htmlspecialcharsbx($card['IMAGE']) ?>" alt="" width="360" height="185">
+                        <div class="belveb-event__media">
+                            <img src="<?= htmlspecialcharsbx($card['IMAGE']) ?>" alt="" width="360" height="185">
+                        </div>
                     <?php } ?>
                     <div class="belveb-event__body">
                         <?php if ($card['TITLE'] !== '') { ?>

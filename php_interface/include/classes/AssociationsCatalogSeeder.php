@@ -80,6 +80,9 @@ final class AssociationsCatalogSeeder
             'DEPUTY_PHONE' => $card['deputyPhone'],
             'DEPUTY_EMAIL' => $card['deputyEmail'],
         ];
+        if ((string) $card['xmlId'] === 'association-profsoyuz') {
+            $properties['GROUPS'] = $this->profsoyuzGroups($elementId);
+        }
 
         $element = new \CIBlockElement();
         if ($create) {
@@ -261,24 +264,6 @@ final class AssociationsCatalogSeeder
 Профсоюзный комитет банка ведет активную работу по учету интересов и мнений работников. В ППО создано 26 профсоюзных групп, где через профгрупоргов доводится необходимая информация и осуществляется обратная связь.
 
 На своих заседаниях профсоюзный комитет ОАО «Банк БелВЭБ» регулярно рассматривает вопросы, касающиеся социальной защищенности работников. Члены профсоюза могут обращаться в профсоюзные органы устно, письменно или по электронной почте. Письменные обращения в основном содержали просьбы о материальной помощи, компенсациях и льготах. При наличии оснований и подтверждающих документов обращения удовлетворялись в порядке, установленном профсоюзным комитетом.
-
-Профсоюзный комитет:
-Колос Андрей Иванович, председатель, тел. 3096391
-Лашук Сергей Михайлович, заместитель председателя, тел. 3096352
-Борзенкова Лариса Валериевна, казначей, тел. 2186879
-Гурова Вероника Игоревна, тел. 3096168
-Мартынова Галина Александровна, тел. 3096015
-Черкасская Вероника Анатольевна, тел. 3096061
-Черлин Сергей Альбертович, тел. 2186635
-Филанович Валерий Андреевич, тел. (0162) 235-815
-Кулакевич Екатерина Вячеславовна, тел. +375 (44) 794-46-65
-
-Ревизионная комиссия:
-Климович Любовь Юрьевна, председатель, тел. 218-66-30
-Сушинская Светлана Геннадьевна
-Апанасевич Анна Фёдоровна
-
-Учет членов профсоюза: Апанасевич Анна Фёдоровна, тел. 309-62-61
 TEXT,
                 'shortName' => 'Профсоюз',
                 'badgeBg' => '#EEF2FF',
@@ -407,6 +392,129 @@ TEXT,
                 'icon' => '',
             ]),
         ];
+    }
+
+    /**
+     * @return list<array{VALUE: array{title: string, people: list<array<string, int|string>>}}>
+     */
+    private function profsoyuzGroups(int $elementId): array
+    {
+        $job = 'Должность';
+        $department = 'Наименование департамента';
+        $mail = 'demo@example.com';
+        $photos = $this->photosByName($elementId);
+        $member = function (string $name, string $phone, string $role = '') use ($job, $department, $mail, &$photos): array {
+            $person = [
+                'name' => $name,
+                'role' => $role,
+                'position' => $job,
+                'department' => $department,
+                'phone' => $phone,
+                'email' => $mail,
+            ];
+            if (($photos[$name] ?? 0) > 0) {
+                $person['photo'] = $photos[$name];
+            }
+
+            return $person;
+        };
+        $chair = 'Колос Андрей Иванович';
+        if (($photos[$chair] ?? 0) <= 0) {
+            $saved = $this->saveMemberPhoto('kolos.png');
+            if ($saved > 0) {
+                $photos[$chair] = $saved;
+            }
+        }
+        $groups = [
+            [
+                'title' => 'Руководство организации:',
+                'people' => [
+                    $member($chair, '3096391', 'Председатель профкома банка'),
+                    $member('Лашук Сергей Михайлович', '3096352', 'Заместитель председателя'),
+                ],
+            ],
+            [
+                'title' => 'Члены профкома:',
+                'people' => [
+                    $member('Борзенкова Лариса Валериевна', '2186879', 'Казначей'),
+                    $member('Гурова Вероника Игоревна', '3096168'),
+                    $member('Мартынова Галина Александровна', '3096015'),
+                    $member('Черкасская Вероника Анатольевна', '3096061'),
+                    $member('Черлин Сергей Альбертович', '2186635'),
+                    $member('Филанович Валерий Андреевич', '(0162) 235-815'),
+                    $member('Кулакевич Екатерина Вячеславовна', '+375 (44) 794-46-65'),
+                ],
+            ],
+            [
+                'title' => 'Ревизионная комиссия первичной профсоюзной организации ОАО «Банк БелВЭБ»',
+                'people' => [
+                    $member('Климович Любовь Юрьевна', '218-66-30', 'Председатель'),
+                ],
+            ],
+            [
+                'title' => 'Члены ревизионной комиссии:',
+                'people' => [
+                    $member('Сушинская Светлана Геннадьевна', ''),
+                    $member('Апанасевич Анна Фёдоровна', ''),
+                ],
+            ],
+            [
+                'title' => 'Учет членов профсоюза:',
+                'people' => [
+                    $member('Апанасевич Анна Фёдоровна', '309-62-61'),
+                ],
+            ],
+        ];
+        $values = [];
+        foreach ($groups as $group) {
+            $values[] = ['VALUE' => $group];
+        }
+
+        return $values;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function photosByName(int $elementId): array
+    {
+        if ($elementId <= 0) {
+            return [];
+        }
+        $photos = [];
+        $rows = \CIBlockElement::GetProperty($this->iblockId(), $elementId, ['ID' => 'ASC'], ['CODE' => 'GROUPS']);
+        while ($row = $rows->Fetch()) {
+            $value = $row['VALUE'] ?? '';
+            if (is_string($value) && $value !== '') {
+                $decoded = json_decode($value, true);
+                $value = is_array($decoded) ? $decoded : [];
+            }
+            if (!is_array($value) || !is_array($value['people'] ?? null)) {
+                continue;
+            }
+            foreach ($value['people'] as $person) {
+                if (!is_array($person)) {
+                    continue;
+                }
+                $name = trim((string) ($person['name'] ?? ''));
+                $fileId = (int) ($person['photo'] ?? 0);
+                if ($name === '' || $fileId <= 0 || !is_array(\CFile::GetFileArray($fileId))) {
+                    continue;
+                }
+                $photos[$name] = $fileId;
+            }
+        }
+
+        return $photos;
+    }
+
+    private function saveMemberPhoto(string $name): int
+    {
+        $file = $this->sampleFile($name);
+        $file['MODULE_ID'] = 'iblock';
+        $saved = (int) \CFile::SaveFile($file, 'associations/people');
+
+        return $saved > 0 ? $saved : 0;
     }
 
     private function phrase(string $code): string

@@ -15,6 +15,7 @@ $when = '';
 if ($state === 'ready' && isset($meals[$active]['from'], $meals[$active]['to']) && $meals[$active]['from'] !== '') {
     $when = ($active === 'lunch' ? 'Обед' : 'Завтрак') . ' ' . $meals[$active]['from'] . '-' . $meals[$active]['to'];
 }
+$open = $state !== 'empty';
 $dishName = static function (array $item) use ($icons): void {
     $name = (string) ($item['name'] ?? '');
     $composition = (string) ($item['composition'] ?? '');
@@ -26,14 +27,15 @@ $dishName = static function (array $item) use ($icons): void {
     <?php
 };
 ?>
-<section class="page-sidebar-view canteen sidebar-block card belveb-canteen" data-open data-canteen>
+<section class="page-sidebar-view canteen sidebar-block card belveb-canteen"<?= $open ? ' data-open' : '' ?> data-canteen>
     <h2 class="belveb-canteen__title">
-        <button type="button" class="canteen-toggle sidebar-block-toggle belveb-canteen__title-link" aria-expanded="true" aria-controls="canteen-panel">
+        <button type="button" class="canteen-toggle sidebar-block-toggle belveb-canteen__title-link" aria-expanded="<?= $open ? 'true' : 'false' ?>" aria-controls="canteen-panel">
             <span><?= GetMessage('BELVEB_CANTEEN_TITLE') ?></span>
             <img class="canteen-chevron" src="<?= belvebTemplateImage('icon-chevron-menu.svg') ?>" width="20" height="20" alt="">
         </button>
     </h2>
     <div class="canteen-panel" id="canteen-panel">
+        <div class="canteen-panel__body">
         <p class="belveb-canteen__meta" data-canteen-meta>
             <span><?= htmlspecialcharsbx((string) ($arResult['day'] ?? '')) ?></span>
             <?php if ($when !== '') { ?>
@@ -106,5 +108,6 @@ $dishName = static function (array $item) use ($icons): void {
             </div>
             <a class="belveb-canteen__all" href="/canteen/"><?= GetMessage('BELVEB_CANTEEN_ALL') ?></a>
         <?php } ?>
+        </div>
     </div>
 </section>

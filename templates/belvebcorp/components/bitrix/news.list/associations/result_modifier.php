@@ -207,6 +207,116 @@ if (!function_exists('belvebAssociationInitials')) {
     }
 }
 
+if (!function_exists('belvebAssociationMemberInitials')) {
+    function belvebAssociationMemberInitials(string $name): string
+    {
+        $parts = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+        if (!is_array($parts) || $parts === []) {
+            return '';
+        }
+        $letters = mb_substr($parts[0], 0, 1);
+        if (isset($parts[1])) {
+            $letters .= mb_substr($parts[1], 0, 1);
+        }
+
+        return mb_strtoupper($letters);
+    }
+}
+
+if (!function_exists('belvebAssociationMemberPhoto')) {
+    function belvebAssociationMemberPhoto(int $fileId): string
+    {
+        if ($fileId <= 0) {
+            return '';
+        }
+        $file = \CFile::GetFileArray($fileId);
+        if (!is_array($file)) {
+            return '';
+        }
+        $src = (string) ($file['SRC'] ?? '');
+        $extension = strtolower(pathinfo($src, PATHINFO_EXTENSION));
+        if (preg_match('#^/upload/[A-Za-z0-9_./-]+$#', $src) !== 1 || !in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return '';
+        }
+
+        return $src;
+    }
+}
+
+if (!function_exists('belvebAssociationGroups')) {
+    /**
+     * @return list<array{TITLE: string, PEOPLE: list<array<string, string>>}>
+     */
+    function belvebAssociationGroups(array $item): array
+    {
+        $property = $item['PROPERTIES']['GROUPS'] ?? null;
+        if (!is_array($property)) {
+            return [];
+        }
+        $values = $property['VALUE'] ?? [];
+        if (is_string($values) || (is_array($values) && array_key_exists('title', $values))) {
+            $values = [$values];
+        }
+        if (!is_array($values)) {
+            return [];
+        }
+        $colors = ['#6177f3', '#f361b1', '#ea7051', '#04b4db'];
+        $colorIndex = 0;
+        $groups = [];
+        foreach ($values as $value) {
+            if (is_string($value) && $value !== '') {
+                $decoded = json_decode($value, true);
+                $value = is_array($decoded) ? $decoded : null;
+            }
+            if (!is_array($value)) {
+                continue;
+            }
+            $title = trim((string) ($value['title'] ?? ''));
+            $people = [];
+            $rawPeople = $value['people'] ?? [];
+            if (!is_array($rawPeople)) {
+                $rawPeople = [];
+            }
+            foreach ($rawPeople as $person) {
+                if (!is_array($person)) {
+                    continue;
+                }
+                $name = trim((string) ($person['name'] ?? ''));
+                if ($name === '') {
+                    continue;
+                }
+                $phone = belvebAssociationPhone(trim((string) ($person['phone'] ?? '')));
+                $photo = belvebAssociationMemberPhoto((int) ($person['photo'] ?? 0));
+                $color = $colors[$colorIndex % count($colors)];
+                if ($photo === '') {
+                    $colorIndex++;
+                }
+                $people[] = [
+                    'NAME' => $name,
+                    'ROLE' => trim((string) ($person['role'] ?? '')),
+                    'POSITION' => trim((string) ($person['position'] ?? '')),
+                    'DEPARTMENT' => trim((string) ($person['department'] ?? '')),
+                    'PHONE' => $phone['label'],
+                    'TEL' => $phone['tel'],
+                    'EMAIL' => belvebAssociationMail(trim((string) ($person['email'] ?? ''))),
+                    'INITIALS' => belvebAssociationMemberInitials($name),
+                    'PHOTO' => $photo,
+                    'COLOR' => $color,
+                ];
+            }
+            if ($title === '' && $people === []) {
+                continue;
+            }
+            $groups[] = [
+                'TITLE' => $title,
+                'PEOPLE' => $people,
+            ];
+        }
+
+        return $groups;
+    }
+}
+
 if (!function_exists('belvebAssociationMail')) {
     function belvebAssociationMail(string $value): string
     {
@@ -246,7 +356,7 @@ foreach ($items as $index => $item) {
     $code = (string) ($item['CODE'] ?? '');
     $detail = '';
     if (preg_match('/^[a-z0-9-]{1,100}$/', $code) === 1) {
-        $detail = '/resources/obedineniya/' . $code . '/';
+        $detail = '/about/obedineniya/' . $code . '/';
     }
     $background = belvebAssociationHex(belvebAssociationText($item, 'BADGE_BG'));
     if ($background === '') {
@@ -294,5 +404,6 @@ foreach ($items as $index => $item) {
         'EMAIL' => belvebAssociationMail(belvebAssociationText($item, 'APPLY_EMAIL')),
         'APPLY_URL' => belvebAssociationDocument($item, 'APPLY_URL'),
         'DETAIL_URL' => $detail,
+        'GROUPS' => belvebAssociationGroups($item),
     ];
 }

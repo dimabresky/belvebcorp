@@ -40,6 +40,9 @@ $arrow = 'flex size-10 cursor-pointer items-center justify-center rounded-[10px]
     <?php if ($title !== '') { ?>
         <h2 class="break-words text-[28px] font-bold leading-[1.1] tracking-[-0.8px] text-[#333740] sm:text-[35px]"><?= htmlspecialcharsbx($title) ?></h2>
     <?php } ?>
+    <?php if ($slides !== []) { ?>
+    <div class="belveb-slides__frame" data-resource-slides-frame>
+    <?php } ?>
     <?php foreach ($slides as $index => $slide) { ?>
         <div class="mt-6 flex flex-col-reverse items-center gap-8 lg:grid lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)]<?= $index === 0 ? '' : ' is-hidden' ?>" data-resource-slide="<?= (int) $index ?>">
             <div class="text-[20px] leading-[23px] text-[#333740]">
@@ -53,13 +56,16 @@ $arrow = 'flex size-10 cursor-pointer items-center justify-center rounded-[10px]
                     $buttonBg = $slide['BUTTON_BG'] !== '' ? $slide['BUTTON_BG'] : '#5B78FB';
                     $buttonColor = $slide['BUTTON_COLOR'] !== '' ? $slide['BUTTON_COLOR'] : '#FFFFFF';
                     ?>
-                    <a class="mt-5 inline-flex h-10 cursor-pointer items-center rounded-[10px] border px-6 text-[15px] font-medium leading-5 tracking-[-0.8px] transition-all duration-[.3s]" href="<?= htmlspecialcharsbx($slide['BUTTON_LINK']) ?>" style="background-color:<?= htmlspecialcharsbx($buttonBg) ?>;color:<?= htmlspecialcharsbx($buttonColor) ?>;border-color:color-mix(in srgb, <?= htmlspecialcharsbx($buttonBg) ?> 60%, transparent)"><?= htmlspecialcharsbx($slide['BUTTON_TEXT']) ?></a>
+                    <a class="belveb-slides__button" href="<?= htmlspecialcharsbx($slide['BUTTON_LINK']) ?>" style="--belveb-slides-bg:<?= htmlspecialcharsbx($buttonBg) ?>;--belveb-slides-color:<?= htmlspecialcharsbx($buttonColor) ?>"><?= htmlspecialcharsbx($slide['BUTTON_TEXT']) ?></a>
                 <?php } ?>
             </div>
             <?php if ($slide['IMAGE'] !== '') { ?>
                 <img class="h-auto w-full max-w-[435px] self-center lg:justify-self-end" src="<?= htmlspecialcharsbx($slide['IMAGE']) ?>" width="435" height="455" alt="">
             <?php } ?>
         </div>
+    <?php } ?>
+    <?php if ($slides !== []) { ?>
+    </div>
     <?php } ?>
     <?php if (count($slides) > 1) { ?>
         <div class="mt-6 flex items-center justify-center gap-[25px] lg:justify-start">

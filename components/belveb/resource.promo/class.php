@@ -20,6 +20,10 @@ class BelvebResourcePromo extends CBitrixComponent
         if (!in_array($button, ['default', 'white', 'black', 'dark'], true)) {
             $button = 'default';
         }
+        $registrationOpen = !array_key_exists('REGISTRATION_OPEN', $this->arParams)
+            || (string) $this->arParams['REGISTRATION_OPEN'] === 'Y';
+        $badge = $this->plain('BADGE', 80);
+        $closed = $this->plain('REGISTRATION_CLOSED', 80);
 
         $this->arResult = [
             'THEME' => $theme,
@@ -27,7 +31,9 @@ class BelvebResourcePromo extends CBitrixComponent
             'BUTTON_VARIANT' => $button,
             'TEXT_COLOR' => \Belveb\Landing\Values::color($this->arParams['TEXT_COLOR'] ?? ''),
             'TITLE_COLOR' => \Belveb\Landing\Values::color($this->arParams['TITLE_COLOR'] ?? ''),
-            'BADGE' => $this->plain('BADGE', 80),
+            'BADGE' => $badge,
+            'REGISTRATION_OPEN' => $registrationOpen,
+            'STATUS' => $registrationOpen ? $badge : $closed,
             'TITLE' => $this->plain('TITLE', 180),
             'ACCENT' => $this->plain('ACCENT', 20),
             'TEXT' => $this->plain($theme === 'qr' ? '~TEXT' : 'TEXT', 1500),

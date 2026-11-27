@@ -1186,10 +1186,6 @@
     }
   }
 
-  .canteen:not([data-open]) .canteen-panel {
-    display: none;
-  }
-
   .canteen-panel {
     display: flex;
     flex-direction: column;

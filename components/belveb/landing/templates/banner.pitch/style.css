@@ -56,18 +56,25 @@
     min-height: 45px;
     padding: 0 20px;
     border-radius: 12px;
-    background: #0d0c54;
-    color: #fff;
+    background: var(--belveb-pitch-bg, #0d0c54);
+    color: var(--belveb-pitch-color, #fff);
     font-size: 15px;
     font-weight: 500;
     line-height: 18px;
     text-align: center;
     text-decoration: none;
-    transition: background-color .3s, color .3s;
+    transition: background-color .3s, color .3s, box-shadow .3s;
 }
 
 a.belveb-pitch__button {
     cursor: pointer;
+}
+
+a.belveb-pitch__button:hover,
+a.belveb-pitch__button:focus-visible {
+    background: var(--belveb-pitch-color, #fff);
+    color: var(--belveb-pitch-bg, #0d0c54);
+    box-shadow: inset 0 0 0 1px var(--belveb-pitch-bg, #0d0c54);
 }
 
 .belveb-pitch__media {
@@ -118,6 +125,12 @@ a.belveb-pitch__button {
 .belveb-pitch__media--text li {
     display: list-item;
     list-style: decimal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-pitch__button {
+        transition: none;
+    }
 }
 
 @media (min-width: 768px) {

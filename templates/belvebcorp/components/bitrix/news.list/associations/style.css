@@ -110,6 +110,141 @@
     height: 25px;
 }
 
+.belveb-association-group {
+    padding: 19px 25px 28px;
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.belveb-association-group__title {
+    margin: 0 0 25px;
+    color: #333740;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.belveb-association-group__people {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+    align-items: center;
+}
+
+.belveb-association-person {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.belveb-association-person__role {
+    margin: 0;
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 23px;
+}
+
+.belveb-association-person__body {
+    display: flex;
+    align-items: flex-start;
+    gap: 25px;
+    min-width: 0;
+}
+
+.belveb-association-person__photo,
+.belveb-association-person__initials {
+    flex: 0 0 auto;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+}
+
+.belveb-association-person__photo {
+    object-fit: cover;
+}
+
+.belveb-association-person__initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.belveb-association-person__text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.belveb-association-person__about {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.belveb-association-person__name,
+.belveb-association-person__position,
+.belveb-association-person__department {
+    margin: 0;
+}
+
+.belveb-association-person__name {
+    color: #333740;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.belveb-association-person__position {
+    color: #9799b1;
+    font-size: 13px;
+    line-height: 15px;
+}
+
+.belveb-association-person__department {
+    color: #0d0c54;
+    font-size: 13px;
+    line-height: 15px;
+}
+
+.belveb-association-person__contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.belveb-association-person__contacts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #333740;
+    font-size: 15px;
+    line-height: 20px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.belveb-association-person__contacts img {
+    display: block;
+    width: 17px;
+    height: 17px;
+}
+
+.belveb-association-group a {
+    transition: color .3s;
+}
+
+.belveb-association-group a:hover {
+    color: #5b78fb;
+}
+
 .belveb-association a {
     transition: color .3s, background-color .3s, border-color .3s;
 }
@@ -144,17 +279,20 @@
     height: 25px;
 }
 
-.items-start {
-    display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .belveb-association a {
+
+    .belveb-association a,
+    .belveb-association-group a {
         transition: none;
     }
 }
 
 @media (min-width: 48rem) {
+    .belveb-association-group__people {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 55px;
+    }
+
     .belveb-association-chair {
         flex-direction: row;
         align-items: center;
@@ -164,7 +302,7 @@
 
     .belveb-association-chair__photo,
     .belveb-association-chair__initials {
-        width: 300px;
-        height: 300px;
+        width: 200px;
+        height: 270px;
     }
 }

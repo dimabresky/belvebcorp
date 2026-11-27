@@ -1,0 +1,3 @@
+<?php
+
+$MESS['BELVEB_CHRONICLE_PARAM_DOCUMENT'] = 'Документ PDF';

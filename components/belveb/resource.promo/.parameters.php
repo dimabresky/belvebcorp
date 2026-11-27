@@ -45,6 +45,18 @@ $arComponentParameters = [
             'DEFAULT' => 'default',
         ],
         'BADGE' => ['PARENT' => 'BASE', 'NAME' => 'Плашка', 'TYPE' => 'STRING', 'DEFAULT' => ''],
+        'REGISTRATION_OPEN' => [
+            'PARENT' => 'BASE',
+            'NAME' => 'Регистрация открыта',
+            'TYPE' => 'CHECKBOX',
+            'DEFAULT' => 'Y',
+        ],
+        'REGISTRATION_CLOSED' => [
+            'PARENT' => 'BASE',
+            'NAME' => 'Текст, если регистрация закрыта',
+            'TYPE' => 'STRING',
+            'DEFAULT' => 'Регистрация закрыта',
+        ],
         'TITLE' => ['PARENT' => 'BASE', 'NAME' => 'Заголовок', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'ACCENT' => ['PARENT' => 'BASE', 'NAME' => 'Акцент в заголовке', 'TYPE' => 'STRING', 'DEFAULT' => ''],
         'TEXT' => ['PARENT' => 'BASE', 'NAME' => 'Текст', 'TYPE' => 'STRING', 'ROWS' => 3, 'DEFAULT' => ''],
