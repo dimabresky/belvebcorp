@@ -80,16 +80,12 @@ class BelvebChronicleComponent extends CBitrixComponent
 
     private function configuredSrc(): string
     {
-        $raw = $this->arParams['DOCUMENT'] ?? '';
-        if (!is_string($raw) || $raw === '') {
+        $path = $this->normalizePdfPath($this->arParams['~DOCUMENT'] ?? $this->arParams['DOCUMENT'] ?? '');
+        if ($path === '' || !$this->allowedPdf($path)) {
             return '';
         }
-        $path = str_replace('\\', '/', $raw);
-        if (!str_starts_with($path, '/')) {
-            $path = '/' . $path;
-        }
 
-        return $this->localPdf($path) ? $path . '#navpanes=1' : '';
+        return $path . '#navpanes=1';
     }
 
     private function editLink(int $iblockId, int $elementId): string
@@ -113,21 +109,38 @@ class BelvebChronicleComponent extends CBitrixComponent
         if (!is_array($file)) {
             return '';
         }
-        $src = (string) ($file['SRC'] ?? '');
-        if (!$this->localPdf($src)) {
+        $path = $this->normalizePdfPath((string) ($file['SRC'] ?? ''));
+        if ($path === '' || !$this->allowedPdf($path)) {
             return '';
         }
 
-        return $src . '#navpanes=1';
+        return $path . '#navpanes=1';
     }
 
-    private function localPdf(string $src): bool
+    private function normalizePdfPath(mixed $src): string
     {
-        if (preg_match('#^/(?:upload|about/chronicle)/[A-Za-z0-9_./-]+\.pdf$#', $src) !== 1 || str_contains($src, '..')) {
+        if (!is_string($src)) {
+            return '';
+        }
+        $src = str_replace('\\', '/', trim($src));
+        $src = preg_replace('/[#?].*$/', '', $src) ?? '';
+        if (preg_match('#^https?://[^/]+(/.*)$#i', $src, $match) === 1) {
+            $src = $match[1];
+        }
+        if ($src !== '' && !str_starts_with($src, '/')) {
+            $src = '/' . $src;
+        }
+
+        return $src;
+    }
+
+    private function allowedPdf(string $src): bool
+    {
+        if (str_contains($src, '..') || preg_match('#^/(?:upload|about/chronicle)/[A-Za-z0-9_./-]+\.pdf$#i', $src) !== 1) {
             return false;
         }
-        $path = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '') . $src;
+        $root = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
 
-        return $path !== $src && is_file($path);
+        return $root !== '' && is_file($root . $src);
     }
 }
