@@ -1,12 +1,11 @@
 name: Unit Tests
 
 on:
-  push:
-    branches:
-      - "**"
-      - "!dev"  # Don't run on dev (covered by PR)
-      - "!main"  # Don't run on main
   pull_request:
+    branches:
+      - dev
+      - main
+  push:
     branches:
       - dev
       - main
