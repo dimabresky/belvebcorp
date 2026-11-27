@@ -297,18 +297,29 @@ final class ProfileCoverInstaller
             $fileId = 0;
             if (is_array($found)) {
                 $existingFileId = (int) ($found['UF_IMAGE'] ?? 0);
-                if (!$sync || ($existingFileId > 0 && $this->fileReadable($existingFileId))) {
+                
+                if (!$sync) {
                     continue;
                 }
-                $fileId = $this->uploadPicture($seed['file']);
+                
                 $id = (int) $found['ID'];
-                CoverThemeTable::update($id, [
-                    'UF_NAME' => $seed['name'],
-                    'UF_TYPE' => $imageId,
-                    'UF_IMAGE' => $fileId,
-                    'UF_SORT' => $seed['sort'],
-                    'UF_ACTIVE' => 1,
-                ]);
+                if ($existingFileId > 0 && $this->fileReadable($existingFileId)) {
+                    CoverThemeTable::update($id, [
+                        'UF_NAME' => $seed['name'],
+                        'UF_TYPE' => $imageId,
+                        'UF_SORT' => $seed['sort'],
+                        'UF_ACTIVE' => 1,
+                    ]);
+                } else {
+                    $fileId = $this->uploadPicture($seed['file']);
+                    CoverThemeTable::update($id, [
+                        'UF_NAME' => $seed['name'],
+                        'UF_TYPE' => $imageId,
+                        'UF_IMAGE' => $fileId,
+                        'UF_SORT' => $seed['sort'],
+                        'UF_ACTIVE' => 1,
+                    ]);
+                }
                 $updated[] = $seed['code'];
                 continue;
             }
