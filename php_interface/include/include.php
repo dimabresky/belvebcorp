@@ -70,6 +70,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Birthday\Stickers' => '/local/php_interface/include/classes/Birthday/Stickers.php',
     'Belveb\BoardCatalogSeeder' => '/local/php_interface/include/classes/BoardCatalogSeeder.php',
     'Belveb\BoardIblockInstaller' => '/local/php_interface/include/classes/BoardIblockInstaller.php',
+    'Belveb\ChronicleIblockInstaller' => '/local/php_interface/include/classes/ChronicleIblockInstaller.php',
     'Belveb\CommitteesCatalogSeeder' => '/local/php_interface/include/classes/CommitteesCatalogSeeder.php',
     'Belveb\CommitteesIblockInstaller' => '/local/php_interface/include/classes/CommitteesIblockInstaller.php',
     'Belveb\SupervisoryCatalogSeeder' => '/local/php_interface/include/classes/SupervisoryCatalogSeeder.php',
