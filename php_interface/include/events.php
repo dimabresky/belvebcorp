@@ -51,3 +51,6 @@ EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlock
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBookingCreated', ['Belveb\\Notify\\BookingNotifier', 'onCreated']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBirthdayCongratulated', ['Belveb\\Notify\\BirthdayNotifier', 'onCongratulated']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebEmployeeWelcomed', ['Belveb\\Notify\\WelcomeNotifier', 'onWelcomed']);
+EventManager::getInstance()->addEventHandler('', 'BelvebProfileCoverThemeOnAfterAdd', ['Belveb\\Profile\\CoverThemes', 'clearCache']);
+EventManager::getInstance()->addEventHandler('', 'BelvebProfileCoverThemeOnAfterUpdate', ['Belveb\\Profile\\CoverThemes', 'clearCache']);
+EventManager::getInstance()->addEventHandler('', 'BelvebProfileCoverThemeOnAfterDelete', ['Belveb\\Profile\\CoverThemes', 'clearCache']);
