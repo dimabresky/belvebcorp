@@ -2,10 +2,14 @@ name: Unit Tests
 
 on:
   push:
-    branches: [ "**" ]
+    branches:
+      - "**"
+      - "!dev"  # Don't run on dev (covered by PR)
+      - "!main"  # Don't run on main
   pull_request:
-    branches: [ "dev", "main" ]
-  workflow_dispatch:
+    branches:
+      - dev
+      - main
 
 permissions:
   contents: read
@@ -28,13 +32,3 @@ jobs:
 
       - name: Run UP Import unit tests
         run: php tests/unit/UpImportTest.php
-
-      - name: Test result
-        if: always()
-        run: |
-          if [ $? -eq 0 ]; then
-            echo "✅ All tests passed"
-          else
-            echo "❌ Tests failed"
-            exit 1
-          fi

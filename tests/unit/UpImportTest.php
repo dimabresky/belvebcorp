@@ -5,17 +5,51 @@
  * Run: php tests/unit/UpImportTest.php
  */
 
-require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Encoding.php';
-require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Dates.php';
-require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Name.php';
-require_once __DIR__ . '/../../php_interface/include/classes/UpImport/EmployeeParser.php';
-require_once __DIR__ . '/../../php_interface/include/classes/UpImport/AbsenceParser.php';
+// Mock Bitrix Date class BEFORE loading other classes
+if (!class_exists('Bitrix\Main\Type\Date')) {
+    namespace Bitrix\Main\Type {
+        class Date
+        {
+            private string $value;
 
-use Belveb\UpImport\Encoding;
-use Belveb\UpImport\Dates;
-use Belveb\UpImport\Name;
-use Belveb\UpImport\EmployeeParser;
-use Belveb\UpImport\AbsenceParser;
+            public function __construct(string $value, string $format = 'Y-m-d')
+            {
+                if ($format === 'Y-m-d') {
+                    $this->value = $value;
+                } else {
+                    $dt = \DateTime::createFromFormat($format, $value);
+                    $this->value = $dt ? $dt->format('Y-m-d') : $value;
+                }
+            }
+
+            public function format(string $format): string
+            {
+                $dt = \DateTime::createFromFormat('Y-m-d', $this->value);
+                return $dt ? $dt->format($format) : $this->value;
+            }
+
+            public function getTimestamp(): int
+            {
+                $dt = \DateTime::createFromFormat('Y-m-d', $this->value);
+                return $dt ? $dt->getTimestamp() : 0;
+            }
+        }
+    }
+}
+
+namespace {
+    require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Encoding.php';
+    require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Dates.php';
+    require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Name.php';
+    require_once __DIR__ . '/../../php_interface/include/classes/UpImport/EmployeeParser.php';
+    require_once __DIR__ . '/../../php_interface/include/classes/UpImport/AbsenceParser.php';
+
+    use Belveb\UpImport\Encoding;
+    use Belveb\UpImport\Dates;
+    use Belveb\UpImport\Name;
+    use Belveb\UpImport\EmployeeParser;
+    use Belveb\UpImport\AbsenceParser;
+}
 
 class UpImportTest
 {
@@ -239,38 +273,6 @@ class UpImportTest
         $this->assertEquals('90001', EmployeeParser::normalizeTab(' 090001 '), 'Tab with spaces');
         $this->assertEquals('', EmployeeParser::normalizeTab(''), 'Empty tab');
         $this->assertEquals('0', EmployeeParser::normalizeTab('0000'), 'All zeros');
-    }
-}
-
-// Mock Bitrix Date class for standalone tests
-if (!class_exists('Bitrix\Main\Type\Date')) {
-    namespace Bitrix\Main\Type {
-        class Date
-        {
-            private string $value;
-
-            public function __construct(string $value, string $format = 'Y-m-d')
-            {
-                if ($format === 'Y-m-d') {
-                    $this->value = $value;
-                } else {
-                    $dt = \DateTime::createFromFormat($format, $value);
-                    $this->value = $dt ? $dt->format('Y-m-d') : $value;
-                }
-            }
-
-            public function format(string $format): string
-            {
-                $dt = \DateTime::createFromFormat('Y-m-d', $this->value);
-                return $dt ? $dt->format($format) : $this->value;
-            }
-
-            public function getTimestamp(): int
-            {
-                $dt = \DateTime::createFromFormat('Y-m-d', $this->value);
-                return $dt ? $dt->getTimestamp() : 0;
-            }
-        }
     }
 }
 
