@@ -45,6 +45,7 @@ final class Catalog
         }
 
         $created = [];
+        $this->deactivateDemoVoters();
         $channelId = $this->channelId();
         if ($channelId < 1) {
             $channelId = $this->addChannel();
@@ -1235,11 +1236,15 @@ final class Catalog
             $login = 'belveb_survey_voter_' . $index;
             $found = UserTable::getList([
                 'filter' => ['=LOGIN' => $login],
-                'select' => ['ID'],
+                'select' => ['ID', 'ACTIVE'],
                 'limit' => 1,
             ])->fetch();
             if (is_array($found)) {
-                $ids[] = (int) $found['ID'];
+                $id = (int) $found['ID'];
+                if (($found['ACTIVE'] ?? 'N') === 'Y') {
+                    $this->deactivateDemoVoter($id);
+                }
+                $ids[] = $id;
                 continue;
             }
             $password = bin2hex(random_bytes(16));
@@ -1248,7 +1253,7 @@ final class Catalog
                 'EMAIL' => $login . '@example.com',
                 'NAME' => 'Опрос',
                 'LAST_NAME' => (string) $index,
-                'ACTIVE' => 'Y',
+                'ACTIVE' => 'N',
                 'PASSWORD' => $password,
                 'CONFIRM_PASSWORD' => $password,
                 'GROUP_ID' => [2],
@@ -1260,6 +1265,31 @@ final class Catalog
         }
 
         return $ids;
+    }
+
+    private function deactivateDemoVoters(): void
+    {
+        for ($index = 1; $index <= self::DEMO_VOTERS; $index++) {
+            $found = UserTable::getList([
+                'filter' => [
+                    '=LOGIN' => 'belveb_survey_voter_' . $index,
+                    '=ACTIVE' => 'Y',
+                ],
+                'select' => ['ID'],
+                'limit' => 1,
+            ])->fetch();
+            if (!is_array($found)) {
+                continue;
+            }
+            $this->deactivateDemoVoter((int) $found['ID']);
+        }
+    }
+
+    private function deactivateDemoVoter(int $userId): void
+    {
+        if (!(new \CUser())->Update($userId, ['ACTIVE' => 'N'])) {
+            $this->fail('Не удалось скрыть демонстрационного участника.');
+        }
     }
 
     /**
