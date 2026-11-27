@@ -184,8 +184,29 @@ if ($mode === 'form') {
                                 </label>
                             <?php } ?>
                         </div>
-                    <?php } else { ?>
-                        <textarea class="belveb-surveys__field" name="vote_memo_<?= (int) $question['TEXT_ID'] ?>" placeholder="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_SURVEYS_PLACEHOLDER')) ?>"><?= htmlspecialcharsbx((string) $question['VALUE']) ?></textarea>
+                    <?php } elseif ($type === 'dropdown' || $type === 'multiselect') { ?>
+                        <p class="belveb-surveys__hint"><?= htmlspecialcharsbx((string) GetMessage($type === 'dropdown' ? 'BELVEB_SURVEYS_HINT_ONE' : 'BELVEB_SURVEYS_HINT_MANY')) ?></p>
+                        <select class="belveb-surveys__select" name="<?= $type === 'dropdown' ? 'vote_dropdown_' . (int) $question['ID'] : 'vote_multiselect_' . (int) $question['ID'] . '[]' ?>"<?= $type === 'multiselect' ? ' multiple' : '' ?>>
+                            <?php if ($type === 'dropdown') { ?>
+                                <option value=""><?= htmlspecialcharsbx((string) GetMessage('BELVEB_SURVEYS_PLACEHOLDER')) ?></option>
+                            <?php } ?>
+                            <?php foreach ($question['ANSWERS'] as $answer) { ?>
+                                <option value="<?= (int) $answer['ID'] ?>"<?= !empty($answer['CHECKED']) ? ' selected' : '' ?>><?= htmlspecialcharsbx((string) $answer['TEXT']) ?></option>
+                            <?php } ?>
+                        </select>
+                    <?php } ?>
+                    <?php foreach ($question['TEXT_FIELDS'] as $field) {
+                        $label = (string) $field['TEXT'];
+                        $name = ($field['KIND'] === 'line' ? 'vote_field_' : 'vote_memo_') . (int) $field['ID'];
+                        ?>
+                        <?php if ($label !== '' && $label !== 'Ответ') { ?>
+                            <p class="belveb-surveys__hint"><?= htmlspecialcharsbx($label) ?></p>
+                        <?php } ?>
+                        <?php if ($field['KIND'] === 'line') { ?>
+                            <input class="belveb-surveys__field belveb-surveys__line" type="text" name="<?= htmlspecialcharsbx($name) ?>" value="<?= htmlspecialcharsbx((string) $field['VALUE']) ?>" placeholder="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_SURVEYS_PLACEHOLDER')) ?>">
+                        <?php } else { ?>
+                            <textarea class="belveb-surveys__field" name="<?= htmlspecialcharsbx($name) ?>" placeholder="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_SURVEYS_PLACEHOLDER')) ?>"><?= htmlspecialcharsbx((string) $field['VALUE']) ?></textarea>
+                        <?php } ?>
                     <?php } ?>
                     <p class="belveb-surveys__error"<?= $invalid ? '' : ' hidden' ?>><?= htmlspecialcharsbx((string) GetMessage('BELVEB_SURVEYS_REQUIRED')) ?></p>
                 </fieldset>
@@ -247,16 +268,7 @@ if ($mode !== 'result') {
                     <?= htmlspecialcharsbx((string) $question['TEXT']) ?>
                     <?php if (!empty($question['REQUIRED'])) { ?><span class="belveb-surveys__star" aria-hidden="true">*</span><?php } ?>
                 </h3>
-                <?php if ((string) $question['TYPE'] === 'text') { ?>
-                    <p class="belveb-surveys__count"><?= htmlspecialcharsbx($word(count($question['TEXTS']), (string) GetMessage('BELVEB_SURVEYS_ANSWER_1'), (string) GetMessage('BELVEB_SURVEYS_ANSWER_2'), (string) GetMessage('BELVEB_SURVEYS_ANSWER_5'))) ?></p>
-                    <?php if ($question['TEXTS'] !== []) { ?>
-                        <ul class="belveb-surveys__quotes">
-                            <?php foreach ($question['TEXTS'] as $text) { ?>
-                                <li><blockquote class="belveb-surveys__quote"><?= htmlspecialcharsbx((string) $text) ?></blockquote></li>
-                            <?php } ?>
-                        </ul>
-                    <?php } ?>
-                <?php } else { ?>
+                <?php if ($question['ANSWERS'] !== []) { ?>
                     <div class="belveb-surveys__result-body">
                         <?php foreach ($question['ANSWERS'] as $answer) { ?>
                             <p class="belveb-surveys__choice"><?= htmlspecialcharsbx((string) $answer['TEXT']) ?></p>
@@ -267,6 +279,16 @@ if ($mode !== 'result') {
                             </div>
                         <?php } ?>
                     </div>
+                <?php } ?>
+                <?php if ((int) $question['TEXT_COUNT'] > 0) { ?>
+                    <p class="belveb-surveys__count"><?= htmlspecialcharsbx($word((int) $question['TEXT_COUNT'], (string) GetMessage('BELVEB_SURVEYS_ANSWER_1'), (string) GetMessage('BELVEB_SURVEYS_ANSWER_2'), (string) GetMessage('BELVEB_SURVEYS_ANSWER_5'))) ?></p>
+                    <?php if ($question['TEXTS'] !== []) { ?>
+                        <ul class="belveb-surveys__quotes">
+                            <?php foreach ($question['TEXTS'] as $text) { ?>
+                                <li><blockquote class="belveb-surveys__quote"><?= htmlspecialcharsbx((string) $text) ?></blockquote></li>
+                            <?php } ?>
+                        </ul>
+                    <?php } ?>
                 <?php } ?>
             </section>
         <?php } ?>

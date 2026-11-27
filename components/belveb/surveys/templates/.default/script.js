@@ -2,13 +2,27 @@
     var boot = function () {
     var form = document.querySelector('[data-survey-form]');
     if (form) {
+        var textFilled = function (block) {
+            var fields = block.querySelectorAll('textarea, input.belveb-surveys__line');
+            return Array.prototype.some.call(fields, function (field) {
+                return field.value.trim() !== '';
+            });
+        };
+
         var answered = function (block) {
             var type = block.getAttribute('data-type');
             if (type === 'radio' || type === 'checkbox') {
-                return block.querySelector('input:checked') !== null;
+                return block.querySelector('input:checked') !== null || textFilled(block);
             }
-            var field = block.querySelector('textarea');
-            return field !== null && field.value.trim() !== '';
+            if (type === 'dropdown') {
+                var select = block.querySelector('select');
+                return (select !== null && select.value !== '') || textFilled(block);
+            }
+            if (type === 'multiselect') {
+                var many = block.querySelector('select');
+                return (many !== null && many.selectedOptions.length > 0) || textFilled(block);
+            }
+            return textFilled(block);
         };
 
         var popup = document.querySelector('[data-survey-confirm]');

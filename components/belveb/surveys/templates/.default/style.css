@@ -434,9 +434,30 @@
 }
 
 .belveb-surveys__field:hover,
-.belveb-surveys__field:focus {
+.belveb-surveys__field:focus,
+.belveb-surveys__select:hover,
+.belveb-surveys__select:focus {
     border-color: #6177f3;
     outline: none;
+}
+
+.belveb-surveys__line {
+    min-height: 45px;
+}
+
+.belveb-surveys__select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 18px;
+    border: 1px solid #c3c2d3;
+    border-radius: 10px;
+    background: #fff;
+    color: #333740;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.1;
+    transition: border-color .3s;
 }
 
 .belveb-surveys__actions {
@@ -888,6 +909,7 @@
     .belveb-surveys__mark,
     .belveb-surveys__option-text,
     .belveb-surveys__field,
+    .belveb-surveys__select,
     .belveb-surveys__pager a,
     .belveb-surveys__pager span,
     .belveb-surveys__confirm-cancel,

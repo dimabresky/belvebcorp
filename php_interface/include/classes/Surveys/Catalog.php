@@ -8,7 +8,7 @@ use Bitrix\Main\UserTable;
 use Bitrix\Vote\AnswerTable;
 use Bitrix\Vote\AnswerTypes;
 use Bitrix\Vote\ChannelTable;
-use Bitrix\Vote\EventAnswerTable;
+use Bitrix\Vote\EventQuestionTable;
 use Bitrix\Vote\EventTable;
 use Bitrix\Vote\QuestionTable;
 use Bitrix\Vote\QuestionTypes;
@@ -31,6 +31,10 @@ final class Catalog
 
     private const TEXT_LIMIT = 4000;
 
+    private const TEXT_PREVIEW = 200;
+
+    private const DEMO_VOTERS = 4;
+
     /**
      * @return array{created: list<string>}
      */
@@ -52,7 +56,7 @@ final class Catalog
             $voteId = $this->addDemoVote($channelId);
             try {
                 $this->addDemoQuestions($voteId);
-            } catch (RuntimeException $exception) {
+            } catch (\Throwable $exception) {
                 \CVote::Delete($voteId);
                 throw $exception;
             }
@@ -69,7 +73,7 @@ final class Catalog
                 foreach ($sample['answers'] as $answerIndex => $answer) {
                     $this->addAnswer($questionId, ($answerIndex + 1) * 100, $answer, AnswerTypes::RADIO);
                 }
-            } catch (RuntimeException $exception) {
+            } catch (\Throwable $exception) {
                 \CVote::Delete($voteId);
                 throw $exception;
             }
@@ -83,9 +87,11 @@ final class Catalog
             $voteId = $this->addSampleVote($channelId, $sample, 30, true);
             try {
                 $questions = $this->addSampleQuestions($voteId, $sample['questions']);
-                $this->fillFinishedVote($voteId, $questions);
+                if ($this->fillFinishedVote($voteId, $questions) < 1) {
+                    $this->fail('Не удалось записать демонстрационные ответы.');
+                }
                 $this->closeVote($voteId);
-            } catch (RuntimeException $exception) {
+            } catch (\Throwable $exception) {
                 \CVote::Delete($voteId);
                 throw $exception;
             }
@@ -207,6 +213,7 @@ final class Catalog
             if ($finished) {
                 $item['ANSWERS'] = $answers[$id] ?? 0;
                 $item['PERCENT'] = $this->participation(
+                    $id,
                     $item['ANSWERS'],
                     $row['DATE_START'],
                     $row['DATE_END']
@@ -320,35 +327,32 @@ final class Catalog
         $count = $answers[$voteId] ?? 0;
         $textIds = [];
         foreach ($questions as $question) {
-            if ($question['TYPE'] === 'text' && $question['TEXT_ID'] > 0) {
-                $textIds[$question['TEXT_ID']] = $question['ID'];
+            foreach ($question['TEXT_FIELDS'] as $field) {
+                $textIds[$field['ID']] = $question['ID'];
             }
         }
         $texts = $this->texts($textIds);
 
         $presented = [];
         foreach ($questions as $question) {
+            $quotes = $texts[$question['ID']] ?? ['COUNT' => 0, 'ITEMS' => []];
             $row = [
                 'ID' => $question['ID'],
                 'TEXT' => $question['TEXT'],
                 'REQUIRED' => $question['REQUIRED'],
-                'TYPE' => $question['TYPE'] === 'text' ? 'text' : 'choice',
                 'ANSWERS' => [],
-                'TEXTS' => [],
+                'TEXTS' => $quotes['ITEMS'],
+                'TEXT_COUNT' => $quotes['COUNT'],
             ];
-            if ($row['TYPE'] === 'text') {
-                $row['TEXTS'] = $texts[$question['ID']] ?? [];
-            } else {
-                $base = max(0, (int) $question['COUNTER']);
-                foreach ($question['ANSWERS'] as $answer) {
-                    $votes = max(0, (int) $answer['COUNTER']);
-                    $percent = $base > 0 ? (int) round($votes * 100 / $base) : 0;
-                    $row['ANSWERS'][] = [
-                        'TEXT' => $answer['TEXT'],
-                        'VOTES' => $votes,
-                        'PERCENT' => $percent,
-                    ];
-                }
+            $base = max(0, (int) $question['COUNTER']);
+            foreach ($question['ANSWERS'] as $answer) {
+                $votes = max(0, (int) $answer['COUNTER']);
+                $percent = $base > 0 ? (int) round($votes * 100 / $base) : 0;
+                $row['ANSWERS'][] = [
+                    'TEXT' => $answer['TEXT'],
+                    'VOTES' => $votes,
+                    'PERCENT' => $percent,
+                ];
             }
             $presented[] = $row;
         }
@@ -358,7 +362,7 @@ final class Catalog
             'ID' => $voteId,
             'TITLE' => (string) $vote['TITLE'],
             'ANSWERS' => $count,
-            'PERCENT' => $this->participation($count, $vote['DATE_START'], $vote['DATE_END']),
+            'PERCENT' => $this->participation($voteId, $count, $vote['DATE_START'], $vote['DATE_END']),
             'QUESTIONS' => $presented,
         ];
     }
@@ -378,9 +382,9 @@ final class Catalog
             foreach ($question['ANSWERS'] as $answer) {
                 $answerId = $answer['ID'];
                 $checked = false;
-                if ($question['TYPE'] === 'radio') {
+                if ($question['TYPE'] === 'radio' || $question['TYPE'] === 'dropdown') {
                     $checked = (int) ($values['radio'][$id] ?? 0) === $answerId;
-                } elseif ($question['TYPE'] === 'checkbox') {
+                } elseif ($question['TYPE'] === 'checkbox' || $question['TYPE'] === 'multiselect') {
                     $checked = in_array($answerId, $values['check'][$id] ?? [], true);
                 }
                 $answers[] = [
@@ -389,15 +393,23 @@ final class Catalog
                     'CHECKED' => $checked,
                 ];
             }
+            $fields = [];
+            foreach ($question['TEXT_FIELDS'] as $field) {
+                $fields[] = [
+                    'ID' => $field['ID'],
+                    'KIND' => $field['KIND'],
+                    'TEXT' => $field['TEXT'],
+                    'VALUE' => (string) ($values['text'][$field['ID']] ?? ''),
+                ];
+            }
             $presented[] = [
                 'ID' => $id,
                 'TEXT' => $question['TEXT'],
                 'REQUIRED' => $question['REQUIRED'],
                 'TYPE' => $question['TYPE'],
-                'TEXT_ID' => $question['TEXT_ID'],
-                'VALUE' => (string) ($values['text'][$question['TEXT_ID']] ?? ''),
                 'ERROR' => $errors[$id] ?? '',
                 'ANSWERS' => $answers,
+                'TEXT_FIELDS' => $fields,
             ];
         }
 
@@ -414,13 +426,15 @@ final class Catalog
         $values = ['radio' => [], 'check' => [], 'text' => []];
         foreach ($questions as $question) {
             $id = $question['ID'];
-            if ($question['TYPE'] === 'radio') {
-                $answerId = (int) ($source['vote_radio_' . $id] ?? 0);
+            if ($question['TYPE'] === 'radio' || $question['TYPE'] === 'dropdown') {
+                $key = $question['TYPE'] === 'dropdown' ? 'vote_dropdown_' : 'vote_radio_';
+                $answerId = (int) ($source[$key . $id] ?? 0);
                 if (isset($question['MAP'][$answerId])) {
                     $values['radio'][$id] = $answerId;
                 }
-            } elseif ($question['TYPE'] === 'checkbox') {
-                $raw = $source['vote_checkbox_' . $id] ?? [];
+            } elseif ($question['TYPE'] === 'checkbox' || $question['TYPE'] === 'multiselect') {
+                $key = $question['TYPE'] === 'multiselect' ? 'vote_multiselect_' : 'vote_checkbox_';
+                $raw = $source[$key . $id] ?? [];
                 if (!is_array($raw)) {
                     $raw = [$raw];
                 }
@@ -432,13 +446,9 @@ final class Catalog
                     }
                 }
                 $values['check'][$id] = $picked;
-            } else {
-                $answerId = (int) $question['TEXT_ID'];
-                $text = trim((string) ($source['vote_memo_' . $answerId] ?? ''));
-                if (mb_strlen($text) > self::TEXT_LIMIT) {
-                    $text = mb_substr($text, 0, self::TEXT_LIMIT);
-                }
-                $values['text'][$answerId] = $text;
+            }
+            foreach ($question['TEXT_FIELDS'] as $field) {
+                $values['text'][$field['ID']] = $this->readText($source, $field);
             }
         }
 
@@ -487,14 +497,23 @@ final class Catalog
     private function answered(array $question, array $values): bool
     {
         $id = $question['ID'];
-        if ($question['TYPE'] === 'radio') {
-            return (int) ($values['radio'][$id] ?? 0) > 0;
-        }
-        if ($question['TYPE'] === 'checkbox') {
-            return ($values['check'][$id] ?? []) !== [];
+        if ($question['TYPE'] === 'radio' || $question['TYPE'] === 'dropdown') {
+            if ((int) ($values['radio'][$id] ?? 0) > 0) {
+                return true;
+            }
+        } elseif ($question['TYPE'] === 'checkbox' || $question['TYPE'] === 'multiselect') {
+            if (($values['check'][$id] ?? []) !== []) {
+                return true;
+            }
         }
 
-        return trim((string) ($values['text'][$question['TEXT_ID']] ?? '')) !== '';
+        foreach ($question['TEXT_FIELDS'] as $field) {
+            if (trim((string) ($values['text'][$field['ID']] ?? '')) !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -506,22 +525,26 @@ final class Catalog
         $ballot = [];
         foreach ($questions as $question) {
             $id = $question['ID'];
-            if ($question['TYPE'] === 'radio') {
+            if ($question['TYPE'] === 'radio' || $question['TYPE'] === 'dropdown') {
                 $answerId = (int) ($values['radio'][$id] ?? 0);
                 if ($answerId > 0) {
-                    $ballot['vote_radio_' . $id] = $answerId;
+                    $key = $question['TYPE'] === 'dropdown' ? 'vote_dropdown_' : 'vote_radio_';
+                    $ballot[$key . $id] = $answerId;
                 }
-            } elseif ($question['TYPE'] === 'checkbox') {
+            } elseif ($question['TYPE'] === 'checkbox' || $question['TYPE'] === 'multiselect') {
                 $picked = $values['check'][$id] ?? [];
                 if ($picked !== []) {
-                    $ballot['vote_checkbox_' . $id] = $picked;
+                    $key = $question['TYPE'] === 'multiselect' ? 'vote_multiselect_' : 'vote_checkbox_';
+                    $ballot[$key . $id] = $picked;
                 }
-            } else {
-                $answerId = (int) $question['TEXT_ID'];
-                $text = trim((string) ($values['text'][$answerId] ?? ''));
-                if ($text !== '') {
-                    $ballot['vote_memo_' . $answerId] = $text;
+            }
+            foreach ($question['TEXT_FIELDS'] as $field) {
+                $text = trim((string) ($values['text'][$field['ID']] ?? ''));
+                if ($text === '') {
+                    continue;
                 }
+                $key = $field['KIND'] === 'line' ? 'vote_field_' : 'vote_memo_';
+                $ballot[$key . $field['ID']] = $text;
             }
         }
 
@@ -548,8 +571,8 @@ final class Catalog
                 continue;
             }
             $answers = [];
+            $fields = [];
             $map = [];
-            $textId = 0;
             $rawAnswers = is_array($question['ANSWERS'] ?? null) ? $question['ANSWERS'] : [];
             foreach ($rawAnswers as $answer) {
                 if (!$this->yes($answer['ACTIVE'] ?? 'Y')) {
@@ -557,29 +580,34 @@ final class Catalog
                 }
                 $answerId = (int) $answer['ID'];
                 $field = (int) ($answer['FIELD_TYPE'] ?? 0);
+                $text = trim(strip_tags((string) ($answer['MESSAGE'] ?? '')));
                 if ($field === AnswerTypes::TEXT || $field === AnswerTypes::TEXTAREA) {
-                    $textId = $answerId;
+                    $fields[] = [
+                        'ID' => $answerId,
+                        'KIND' => $field === AnswerTypes::TEXT ? 'line' : 'memo',
+                        'TEXT' => $text,
+                    ];
+                    continue;
                 }
                 $answers[] = [
                     'ID' => $answerId,
-                    'TEXT' => trim(strip_tags((string) ($answer['MESSAGE'] ?? ''))),
+                    'TEXT' => $text,
                     'COUNTER' => (int) ($answer['COUNTER'] ?? 0),
                     'FIELD' => $field,
                 ];
                 $map[$answerId] = true;
             }
-            if ($answers === []) {
+            if ($answers === [] && $fields === []) {
                 continue;
             }
-            $type = $this->kind((int) ($question['FIELD_TYPE'] ?? 0), $textId > 0);
             $questions[] = [
                 'ID' => (int) $question['ID'],
                 'TEXT' => trim(strip_tags((string) ($question['QUESTION'] ?? ''))),
                 'REQUIRED' => $this->yes($question['REQUIRED'] ?? 'N'),
-                'TYPE' => $type,
+                'TYPE' => $this->kind((int) ($question['FIELD_TYPE'] ?? 0), $answers),
                 'COUNTER' => (int) ($question['COUNTER'] ?? 0),
-                'TEXT_ID' => $textId,
-                'ANSWERS' => $type === 'text' ? [] : $answers,
+                'TEXT_FIELDS' => $fields,
+                'ANSWERS' => $answers,
                 'MAP' => $map,
             ];
         }
@@ -587,16 +615,43 @@ final class Catalog
         return $questions;
     }
 
-    private function kind(int $field, bool $hasText): string
+    /**
+     * @param list<array{FIELD: int}> $answers
+     */
+    private function kind(int $field, array $answers): string
     {
-        if ($hasText || $field === QuestionTypes::COMPATIBILITY) {
+        if ($answers === []) {
             return 'text';
         }
-        if ($field === QuestionTypes::CHECKBOX) {
+        if ($field === QuestionTypes::COMPATIBILITY) {
+            $field = (int) $answers[0]['FIELD'];
+        }
+        if ($field === QuestionTypes::CHECKBOX || $field === AnswerTypes::CHECKBOX) {
             return 'checkbox';
+        }
+        if ($field === QuestionTypes::MULTISELECT || $field === AnswerTypes::MULTISELECT) {
+            return 'multiselect';
+        }
+        if ($field === QuestionTypes::DROPDOWN || $field === AnswerTypes::DROPDOWN) {
+            return 'dropdown';
         }
 
         return 'radio';
+    }
+
+    /**
+     * @param array<string, mixed> $source
+     * @param array{ID: int, KIND: string} $field
+     */
+    private function readText(array $source, array $field): string
+    {
+        $key = ($field['KIND'] === 'line' ? 'vote_field_' : 'vote_memo_') . $field['ID'];
+        $text = trim((string) ($source[$key] ?? ''));
+        if (mb_strlen($text) > self::TEXT_LIMIT) {
+            $text = mb_substr($text, 0, self::TEXT_LIMIT);
+        }
+
+        return $text;
     }
 
     /**
@@ -614,11 +669,10 @@ final class Catalog
         }
 
         $questionIds = [];
-        $types = [];
         $voteOf = [];
         $rows = QuestionTable::getList([
             'filter' => ['@VOTE_ID' => $ids, '=ACTIVE' => 'Y'],
-            'select' => ['ID', 'VOTE_ID', 'QUESTION', 'FIELD_TYPE'],
+            'select' => ['ID', 'VOTE_ID', 'QUESTION'],
         ]);
         while ($row = $rows->fetch()) {
             $voteId = (int) $row['VOTE_ID'];
@@ -629,7 +683,6 @@ final class Catalog
             $pack[$voteId]['COUNT']++;
             $pack[$voteId]['CHARS'] += mb_strlen(trim(strip_tags((string) $row['QUESTION'])));
             $questionIds[] = $questionId;
-            $types[$questionId] = (int) $row['FIELD_TYPE'];
             $voteOf[$questionId] = $voteId;
         }
         if ($questionIds === []) {
@@ -646,9 +699,6 @@ final class Catalog
                 continue;
             }
             $questionId = (int) $row['QUESTION_ID'];
-            if (($types[$questionId] ?? 0) === QuestionTypes::COMPATIBILITY) {
-                continue;
-            }
             $voteId = $voteOf[$questionId] ?? 0;
             if (!isset($pack[$voteId])) {
                 continue;
@@ -717,26 +767,50 @@ final class Catalog
         return $voted;
     }
 
-    private function participation(int $answers, $start, $end): int
+    private function participation(int $voteId, int $answers, $start, $end): int
     {
         if ($answers < 1) {
             return 0;
         }
-        $base = (int) UserTable::getCount([
-            '=ACTIVE' => 'Y',
-            '<=DATE_REGISTER' => $this->moment($end),
-            '>=LAST_LOGIN' => $this->moment($start),
+        $eligible = [];
+        $users = UserTable::getList([
+            'filter' => [
+                '=ACTIVE' => 'Y',
+                '<=DATE_REGISTER' => $this->moment($end),
+                '>=LAST_LOGIN' => $this->moment($start),
+            ],
+            'select' => ['ID'],
         ]);
+        while ($row = $users->fetch()) {
+            $eligible[(int) $row['ID']] = true;
+        }
+        $voters = [];
+        $events = EventTable::getList([
+            'filter' => ['=VOTE_ID' => $voteId, '=VALID' => 'Y'],
+            'select' => ['UID' => 'USER.AUTH_USER_ID'],
+        ]);
+        while ($row = $events->fetch()) {
+            $userId = (int) $row['UID'];
+            if ($userId > 0) {
+                $voters[$userId] = true;
+            }
+        }
+        $base = count($eligible);
+        foreach (array_keys($voters) as $userId) {
+            if (!isset($eligible[$userId])) {
+                $base++;
+            }
+        }
         if ($base < 1) {
             return 0;
         }
 
-        return (int) round($answers * 100 / $base);
+        return min(100, (int) round(count($voters) * 100 / $base));
     }
 
     /**
      * @param array<int, int> $textIds answer id => question id
-     * @return array<int, list<string>>
+     * @return array<int, array{COUNT: int, ITEMS: list<string>}>
      */
     private function texts(array $textIds): array
     {
@@ -745,22 +819,34 @@ final class Catalog
             return $grouped;
         }
 
-        $rows = EventAnswerTable::getList([
-            'filter' => ['@ANSWER_ID' => array_keys($textIds)],
-            'select' => ['ANSWER_ID', 'MESSAGE'],
+        $rows = EventQuestionTable::getList([
+            'filter' => [
+                '@ANSWER.ANSWER_ID' => array_keys($textIds),
+                '=VOTE.VALID' => 'Y',
+            ],
+            'select' => [
+                'QUESTION_ID',
+                'AID' => 'ANSWER.ANSWER_ID',
+                'TEXT' => 'ANSWER.MESSAGE',
+            ],
             'order' => ['ID' => 'ASC'],
-            'limit' => 200,
         ]);
         while ($row = $rows->fetch()) {
-            $text = trim((string) $row['MESSAGE']);
+            $text = trim((string) $row['TEXT']);
             if ($text === '') {
                 continue;
             }
-            $questionId = $textIds[(int) $row['ANSWER_ID']] ?? 0;
+            $questionId = $textIds[(int) $row['AID']] ?? 0;
             if ($questionId < 1) {
                 continue;
             }
-            $grouped[$questionId][] = $text;
+            if (!isset($grouped[$questionId])) {
+                $grouped[$questionId] = ['COUNT' => 0, 'ITEMS' => []];
+            }
+            $grouped[$questionId]['COUNT']++;
+            if (count($grouped[$questionId]['ITEMS']) < self::TEXT_PREVIEW) {
+                $grouped[$questionId]['ITEMS'][] = $text;
+            }
         }
 
         return $grouped;
@@ -850,7 +936,7 @@ final class Catalog
         $siteId = $this->siteId();
         $id = \CVoteChannel::Add([
             'TITLE' => 'Опросы',
-            'SYMBOLIC_NAME' => 'belveb_surveys',
+            'SYMBOLIC_NAME' => self::CHANNEL,
             'ACTIVE' => 'Y',
             'HIDDEN' => 'N',
             'C_SORT' => 100,
@@ -1105,32 +1191,16 @@ final class Catalog
     /**
      * @param list<array{id: int, type: string, answers: list<int>, textId: int}> $questions
      */
-    private function fillFinishedVote(int $voteId, array $questions): void
+    private function fillFinishedVote(int $voteId, array $questions): int
     {
-        global $USER;
-
-        $users = [];
-        $found = UserTable::getList([
-            'filter' => ['=ACTIVE' => 'Y'],
-            'select' => ['ID'],
-            'order' => ['ID' => 'ASC'],
-            'limit' => 4,
-        ]);
-        while ($row = $found->fetch()) {
-            $users[] = (int) $row['ID'];
-        }
+        $saved = 0;
         $comments = [
             'Понравилась живая программа.',
             'Хотелось больше времени на общение.',
             'Онлайн-часть удобно пересматривать.',
             'Формат подошёл для рабочего графика.',
         ];
-        foreach ($users as $index => $userId) {
-            if (!$USER->Authorize($userId)) {
-                continue;
-            }
-            $current = new \ReflectionProperty(\Bitrix\Vote\User::class, 'instance');
-            $current->setValue(null, null);
+        foreach ($this->demoVoters() as $index => $userId) {
             $ballot = [];
             foreach ($questions as $question) {
                 if ($question['type'] === 'text') {
@@ -1147,11 +1217,62 @@ final class Catalog
                 }
                 $ballot['vote_radio_' . $question['id']] = $answerId;
             }
-            try {
-                (new \Bitrix\Vote\Vote($voteId))->voteFor($ballot);
-            } catch (\Throwable $exception) {
+            if ($this->voteAs($userId, $voteId, $ballot)) {
+                $saved++;
+            }
+        }
+
+        return $saved;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function demoVoters(): array
+    {
+        $ids = [];
+        for ($index = 1; $index <= self::DEMO_VOTERS; $index++) {
+            $login = 'belveb_survey_voter_' . $index;
+            $found = UserTable::getList([
+                'filter' => ['=LOGIN' => $login],
+                'select' => ['ID'],
+                'limit' => 1,
+            ])->fetch();
+            if (is_array($found)) {
+                $ids[] = (int) $found['ID'];
                 continue;
             }
+            $password = bin2hex(random_bytes(16));
+            $id = (int) (new \CUser())->Add([
+                'LOGIN' => $login,
+                'EMAIL' => $login . '@example.com',
+                'NAME' => 'Опрос',
+                'LAST_NAME' => (string) $index,
+                'ACTIVE' => 'Y',
+                'PASSWORD' => $password,
+                'CONFIRM_PASSWORD' => $password,
+                'GROUP_ID' => [2],
+            ]);
+            if ($id < 1) {
+                $this->fail('Не удалось создать демонстрационного участника.');
+            }
+            $ids[] = $id;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param array<string, mixed> $ballot
+     */
+    private function voteAs(int $userId, int $voteId, array $ballot): bool
+    {
+        $current = new \ReflectionProperty(\Bitrix\Vote\User::class, 'instance');
+        $current->setValue(null, \Bitrix\Vote\User::loadFromId($userId));
+        try {
+            return (new \Bitrix\Vote\Vote($voteId))->voteFor($ballot) === true;
+        } finally {
+            $current->setValue(null, null);
         }
     }
 
