@@ -1,0 +1,899 @@
+.belveb-surveys__tabs {
+    position: relative;
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid #e7e7f0;
+}
+
+.belveb-surveys__tabs::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: var(--tab-line, 0px);
+    height: 3px;
+    background: #6177f3;
+    transform: translateX(var(--tab-shift, 0px));
+    pointer-events: none;
+}
+
+.belveb-surveys__tabs.is-ready::after {
+    transition: transform .3s, width .3s;
+}
+
+.belveb-surveys__tab {
+    position: relative;
+    z-index: 1;
+    padding: 0 4px 8px;
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.1;
+    text-decoration: none;
+    transition: color .3s;
+    margin-top: 15px;
+}
+
+.belveb-surveys__tab.is-current {
+    color: #333740;
+}
+
+.belveb-surveys__tab:hover,
+.belveb-surveys__tab:focus-visible {
+    color: #6177f3;
+}
+
+.belveb-surveys {
+    margin-top: 20px;
+}
+
+.belveb-surveys__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.belveb-surveys__card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 317px;
+    padding: 20px;
+    border: 2px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.belveb-surveys__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+}
+
+.belveb-surveys__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    min-height: 35px;
+    padding: 0 18px;
+    border-radius: 20px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.belveb-surveys__badge.is-active {
+    background: #46be87;
+}
+
+.belveb-surveys__badge.is-passed {
+    background: #5b77fb;
+}
+
+.belveb-surveys__badge.is-finished {
+    background: #9799b1;
+}
+
+.belveb-surveys__dates,
+.belveb-surveys__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+}
+
+.belveb-surveys__dates {
+    padding-top: 3px;
+}
+
+.belveb-surveys__meta {
+    gap: 25px;
+    color: #333740;
+}
+
+.belveb-surveys__fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.belveb-surveys__icon {
+    display: block;
+    flex: 0 0 auto;
+    color: #9799b1;
+}
+
+.belveb-surveys__meta .belveb-surveys__icon {
+    color: #333740;
+}
+
+.belveb-surveys__title {
+    flex: 1 1 auto;
+    height: -moz-available;
+    height: -webkit-fill-available;
+    height: stretch;
+    min-height: 0;
+    margin: 0;
+    color: #333740;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.belveb-surveys__rule {
+    height: 0;
+    margin: 0;
+    border: 0;
+    border-top: 2px solid #e7e7f0;
+}
+
+.belveb-surveys__go,
+.belveb-surveys__save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 45px;
+    border: 1px solid rgba(91, 120, 251, .6);
+    border-radius: 10px;
+    background: #5b78fb;
+    color: #fff;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 17px;
+    letter-spacing: -.8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.belveb-surveys__go {
+    width: 100%;
+    margin-top: auto;
+    border-color: #6177f3;
+    background: #6177f3;
+    color: #fff;
+}
+
+.belveb-surveys__go:hover,
+.belveb-surveys__go:focus-visible {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.belveb-surveys__go.is-draft {
+    border-color: rgba(91, 120, 251, .6);
+    background: transparent;
+    color: #0d0c54;
+}
+
+.belveb-surveys__go.is-draft:hover,
+.belveb-surveys__go.is-draft:focus-visible {
+    border-color: #5b78fb;
+    background: transparent;
+    color: #5b78fb;
+}
+
+.belveb-surveys__go.is-disabled,
+.belveb-surveys__go:disabled {
+    border-color: #e7e7f0;
+    background: #e7e7f0;
+    color: #9799b1;
+    cursor: default;
+    pointer-events: none;
+}
+
+.belveb-surveys__empty,
+.belveb-surveys__note {
+    margin: 24px 0 0;
+    color: #9799b1;
+    font-size: 18px;
+    line-height: 26px;
+}
+
+.belveb-surveys__notice {
+    margin: 0 0 16px;
+    color: #1f9d55;
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.belveb-surveys__alert {
+    margin: 0 0 16px;
+    color: #e24b4b;
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.belveb-surveys__questions {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.belveb-surveys__question {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.belveb-surveys__question>*+* {
+    margin-top: 20px;
+}
+
+.belveb-surveys__question.is-invalid {
+    border-color: #e24b4b;
+}
+
+.belveb-surveys__question-title {
+    float: left;
+    clear: both;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    color: #333740;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.belveb-surveys__question::after {
+    content: "";
+    display: block;
+    clear: both;
+    margin-top: 0;
+}
+
+.belveb-surveys__question-text {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.belveb-surveys__star {
+    color: #6177f3;
+}
+
+.belveb-surveys__hint,
+.belveb-surveys__error {
+    margin: 20px 0 0;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.belveb-surveys__hint {
+    color: #9799b1;
+}
+
+.belveb-surveys__error {
+    color: #e24b4b;
+}
+
+.belveb-surveys__options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+.belveb-surveys__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 0;
+    color: #333740;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.1;
+    cursor: pointer;
+}
+
+.belveb-surveys__option input {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    opacity: 0;
+}
+
+.belveb-surveys__mark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #9799b1;
+    border-radius: 50%;
+    background: #fff;
+    transition: border-color .3s, background-color .3s;
+}
+
+.belveb-surveys__mark.is-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.belveb-surveys__mark::after {
+    content: "";
+    display: none;
+}
+
+.belveb-surveys__option input:checked+.belveb-surveys__mark {
+    border-color: #6177f3;
+}
+
+.belveb-surveys__option input:checked+.belveb-surveys__mark:not(.is-check)::after {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #6177f3;
+}
+
+.belveb-surveys__option input:checked+.belveb-surveys__mark.is-check {
+    background: #6177f3;
+}
+
+.belveb-surveys__option input:checked+.belveb-surveys__mark.is-check::after {
+    display: block;
+    width: 4px;
+    height: 7px;
+    margin-top: -1px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.belveb-surveys__option input:focus-visible+.belveb-surveys__mark {
+    outline: 2px solid #6177f3;
+    outline-offset: 2px;
+}
+
+.belveb-surveys__option:hover .belveb-surveys__mark,
+.belveb-surveys__option:focus-within .belveb-surveys__mark {
+    border-color: #6177f3;
+}
+
+.belveb-surveys__option-text {
+    transition: color .3s;
+}
+
+.belveb-surveys__option:hover .belveb-surveys__option-text,
+.belveb-surveys__option:focus-within .belveb-surveys__option-text {
+    color: #6177f3;
+}
+
+.belveb-surveys__field {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 163px;
+    padding: 10px 18px 15px;
+    border: 1px solid #c3c2d3;
+    border-radius: 10px;
+    background: #fff;
+    color: #333740;
+    font: inherit;
+    font-size: 15px;
+    line-height: 22px;
+    resize: vertical;
+    transition: border-color .3s;
+}
+
+.belveb-surveys__field::placeholder {
+    color: #c3c2d3;
+}
+
+.belveb-surveys__field:hover,
+.belveb-surveys__field:focus {
+    border-color: #6177f3;
+    outline: none;
+}
+
+.belveb-surveys__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.belveb-surveys__save {
+    width: 160px;
+    height: 50px;
+    border-color: #c3c2d3;
+    background: #fff;
+    color: #0d0c54;
+}
+
+.belveb-surveys__send {
+    width: 160px;
+    height: 50px;
+    border-color: #6177f3;
+    background: #6177f3;
+    color: #fff;
+    font-size: 18px;
+    line-height: 17px;
+}
+
+.belveb-surveys__send:hover,
+.belveb-surveys__send:focus-visible {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.belveb-surveys__save:hover,
+.belveb-surveys__save:focus-visible {
+    border-color: #6177f3;
+    background: #e9ecff;
+    color: #6177f3;
+}
+
+.belveb-surveys__head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.belveb-surveys__name {
+    margin: 0;
+    color: #333740;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.belveb-surveys__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.belveb-surveys__result {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.belveb-surveys__result-title {
+    margin: 0;
+    color: #333740;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.belveb-surveys__result-body {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 15px;
+    row-gap: 10px;
+    align-items: center;
+}
+
+.belveb-surveys__scale {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 15px;
+    align-items: center;
+    min-width: 0;
+    min-height: 43px;
+}
+
+.belveb-surveys__choice {
+    margin: 0;
+    color: #9799b1;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.belveb-surveys__track {
+    height: 20px;
+    overflow: hidden;
+    border-radius: 37px;
+    background: #e9ecff;
+}
+
+.belveb-surveys__fill {
+    width: var(--fill);
+    height: 100%;
+    border-radius: 37px;
+    background: #6177f3;
+}
+
+.belveb-surveys__percent {
+    min-width: 49px;
+    color: #333740;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.belveb-surveys__votes {
+    color: #9799b1;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.belveb-surveys__quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.belveb-surveys__quote {
+    margin: 0;
+    padding: 12px 16px;
+    border-left: 3px solid #6177f3;
+    color: #333740;
+    font-size: 18px;
+    line-height: 26px;
+}
+
+.belveb-surveys__count {
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+    line-height: 18px;
+}
+
+.belveb-surveys__pager {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 36px;
+}
+
+.belveb-surveys__pager a,
+.belveb-surveys__pager span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    color: #333740;
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-surveys__pager a:hover,
+.belveb-surveys__pager a:focus-visible {
+    background: #e9ecff;
+    color: #6177f3;
+}
+
+.belveb-surveys__pager .is-current {
+    background: #6177f3;
+    color: #fff;
+}
+
+@media (max-width: 1200px) {
+    .belveb-surveys__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .belveb-surveys__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .belveb-surveys__name {
+        font-size: 20px;
+    }
+
+    .belveb-surveys__question,
+    .belveb-surveys__result {
+        padding: 16px;
+    }
+
+    .belveb-surveys__result-title {
+        font-size: 22px;
+        line-height: 1.2;
+    }
+
+    .belveb-surveys__result-body {
+        grid-template-columns: 1fr;
+        row-gap: 4px;
+    }
+
+    .belveb-surveys__choice {
+        line-height: 1.2;
+    }
+
+    .belveb-surveys__actions {
+        flex-wrap: wrap;
+    }
+
+    .belveb-surveys__scale {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.belveb-surveys__popup {
+    position: fixed;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    inset: 0;
+    background: rgba(0, 0, 0, .4);
+}
+
+.belveb-surveys__popup[hidden] {
+    display: none;
+}
+
+.belveb-surveys__dialog {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+    width: max-content;
+    max-width: 100%;
+    padding: 45px;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.belveb-surveys__confirm-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.belveb-surveys__confirm-title {
+    margin: 0;
+    color: #0d0c54;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.belveb-surveys__confirm-text {
+    margin: 0;
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.belveb-surveys__confirm-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.belveb-surveys__confirm-cancel,
+.belveb-surveys__confirm-send,
+.belveb-surveys__thanks-back,
+.belveb-surveys__thanks-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 50px;
+    padding: 10px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 18px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.belveb-surveys__confirm-cancel,
+.belveb-surveys__confirm-send {
+    width: 160px;
+}
+
+.belveb-surveys__confirm-cancel {
+    border: 1px solid #c3c2d3;
+    background: #fff;
+    color: #333740;
+    letter-spacing: -.8px;
+}
+
+.belveb-surveys__confirm-cancel:hover,
+.belveb-surveys__confirm-cancel:focus-visible,
+.belveb-surveys__thanks-back:hover,
+.belveb-surveys__thanks-back:focus-visible {
+    border-color: #6177f3;
+    background: #e9ecff;
+    color: #6177f3;
+}
+
+.belveb-surveys__confirm-send,
+.belveb-surveys__thanks-home {
+    border: 1px solid #6177f3;
+    background: #6177f3;
+    color: #fff;
+}
+
+.belveb-surveys__confirm-send:hover,
+.belveb-surveys__confirm-send:focus-visible,
+.belveb-surveys__thanks-home:hover,
+.belveb-surveys__thanks-home:focus-visible {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.belveb-surveys__confirm-send:disabled {
+    cursor: default;
+}
+
+.belveb-surveys__thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    padding: 48px 16px 64px;
+}
+
+.belveb-surveys__thanks-mark {
+    position: relative;
+    width: 140px;
+    height: 140px;
+}
+
+.belveb-surveys__thanks-check {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+}
+
+.belveb-surveys__thanks-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.belveb-surveys__thanks-title {
+    margin: 0;
+    color: #333740;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 43px;
+}
+
+.belveb-surveys__thanks-text {
+    width: 334px;
+    max-width: 100%;
+    margin: 0;
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 43px;
+}
+
+.belveb-surveys__thanks-actions {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.belveb-surveys__thanks-back,
+.belveb-surveys__thanks-home {
+    width: 250px;
+}
+
+.belveb-surveys__thanks-back {
+    border: 1px solid #c3c2d3;
+    background: #fff;
+    color: #333740;
+}
+
+@media (max-width: 720px) {
+
+    .belveb-surveys__card {
+        min-height: fit-content;
+    }
+
+    .belveb-surveys__dialog {
+        padding: 20px;
+    }
+
+    .belveb-surveys__confirm-actions,
+    .belveb-surveys__thanks-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .belveb-surveys__thanks-title {
+        font-size: 32px;
+        line-height: 1.2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .belveb-surveys__tab,
+    .belveb-surveys__tabs.is-ready::after,
+    .belveb-surveys__go,
+    .belveb-surveys__save,
+    .belveb-surveys__mark,
+    .belveb-surveys__option-text,
+    .belveb-surveys__field,
+    .belveb-surveys__pager a,
+    .belveb-surveys__pager span,
+    .belveb-surveys__confirm-cancel,
+    .belveb-surveys__confirm-send,
+    .belveb-surveys__thanks-back,
+    .belveb-surveys__thanks-home {
+        transition: none;
+    }
+}
