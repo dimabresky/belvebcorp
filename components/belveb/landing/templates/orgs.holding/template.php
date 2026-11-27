@@ -18,12 +18,21 @@ foreach (\Belveb\Landing\Values::rows($data['items'] ?? [], 24) as $row) {
     if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
         $email = '';
     }
-    $phone = \Belveb\Landing\Values::text($row['phone'] ?? '', 40);
-    $phoneHref = '';
-    if (preg_match('/^\+?[0-9][0-9\s().-]{5,30}$/', $phone) === 1) {
-        $phoneHref = 'tel:' . preg_replace('/[^\d+]/', '', $phone);
-    } else {
-        $phone = '';
+    $phoneRows = \Belveb\Landing\Values::rows($row['phones'] ?? [], 8);
+    if ($phoneRows === [] && is_string($row['phone'] ?? null) && $row['phone'] !== '') {
+        $phoneRows = [['label' => '', 'number' => $row['phone']]];
+    }
+    $phones = [];
+    foreach ($phoneRows as $phoneRow) {
+        $number = \Belveb\Landing\Values::text($phoneRow['number'] ?? '', 40);
+        if (preg_match('/^\+?[0-9][0-9\s().-]{5,30}$/', $number) !== 1) {
+            continue;
+        }
+        $phones[] = [
+            'LABEL' => \Belveb\Landing\Values::text($phoneRow['label'] ?? '', 80),
+            'TEXT' => $number,
+            'HREF' => 'tel:' . preg_replace('/[^\d+]/', '', $number),
+        ];
     }
     $site = \Belveb\Landing\Values::text($row['site'] ?? '', 180);
     $siteHref = '';
@@ -46,8 +55,7 @@ foreach (\Belveb\Landing\Values::rows($data['items'] ?? [], 24) as $row) {
         'EMAIL' => $email,
         'SITE_HREF' => $siteHref,
         'SITE_LABEL' => $siteLabel,
-        'PHONE' => $phone,
-        'PHONE_HREF' => $phoneHref,
+        'PHONES' => $phones,
         'ADDRESS' => $address,
     ];
 }
@@ -85,8 +93,15 @@ $icons = SITE_TEMPLATE_PATH . '/images/about/holding/';
             if ($org['SITE_LABEL'] !== '') {
                 $contacts[] = ['ICON' => 'site.svg', 'LABEL' => 'BELVEB_LANDING_HOLDING_SITE', 'TEXT' => $org['SITE_LABEL'], 'HREF' => $org['SITE_HREF'], 'EXTERNAL' => true, 'WIDE' => false];
             }
-            if ($org['PHONE'] !== '') {
-                $contacts[] = ['ICON' => 'phone.svg', 'LABEL' => 'BELVEB_LANDING_HOLDING_PHONE', 'TEXT' => $org['PHONE'], 'HREF' => $org['PHONE_HREF'], 'WIDE' => false];
+            foreach ($org['PHONES'] as $phone) {
+                $contacts[] = [
+                    'ICON' => 'phone.svg',
+                    'LABEL' => 'BELVEB_LANDING_HOLDING_PHONE',
+                    'LABEL_TEXT' => $phone['LABEL'],
+                    'TEXT' => $phone['TEXT'],
+                    'HREF' => $phone['HREF'],
+                    'WIDE' => false,
+                ];
             }
             if ($org['ADDRESS'] !== '') {
                 $contacts[] = ['ICON' => 'pin.svg', 'LABEL' => 'BELVEB_LANDING_HOLDING_ADDRESS', 'TEXT' => $org['ADDRESS'], 'WIDE' => true];
@@ -111,7 +126,13 @@ $icons = SITE_TEMPLATE_PATH . '/images/about/holding/';
                                             <img src="<?= htmlspecialcharsbx($icons . $contact['ICON']) ?>" alt="" width="18" height="18">
                                         </span>
                                         <span class="belveb-holding__contact-copy">
-                                            <span class="belveb-holding__contact-label"><?= htmlspecialcharsbx((string) GetMessage($contact['LABEL'])) ?></span>
+                                            <?php
+                                            $contactLabel = trim((string) ($contact['LABEL_TEXT'] ?? ''));
+                                            if ($contactLabel === '') {
+                                                $contactLabel = (string) GetMessage($contact['LABEL']);
+                                            }
+                                            ?>
+                                            <span class="belveb-holding__contact-label"><?= htmlspecialcharsbx($contactLabel) ?></span>
                                             <?php if (($contact['HREF'] ?? '') !== '') { ?>
                                                 <a href="<?= htmlspecialcharsbx($contact['HREF']) ?>"<?= !empty($contact['EXTERNAL']) ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= htmlspecialcharsbx($contact['TEXT']) ?></a>
                                             <?php } else { ?>

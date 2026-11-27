@@ -59,10 +59,24 @@ $arTemplateParameters = \Belveb\Landing\Parameters::template(
                 )
                 ->addChild(
                     (new \Belveb\Landing\FieldBuilder())
-                        ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
-                        ->setTypeValue(\Belveb\Landing\FieldBuilder::STRING)
-                        ->setCode('phone')
-                        ->setName(GetMessage('BELVEB_LANDING_HOLDING_ITEM_PHONE'))
+                        ->setType(\Belveb\Landing\FieldBuilder::OBJECT)
+                        ->setCode('phones')
+                        ->setName(GetMessage('BELVEB_LANDING_HOLDING_ITEM_PHONES'))
+                        ->setMultiple()
+                        ->addChild(
+                            (new \Belveb\Landing\FieldBuilder())
+                                ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                                ->setTypeValue(\Belveb\Landing\FieldBuilder::STRING)
+                                ->setCode('label')
+                                ->setName(GetMessage('BELVEB_LANDING_HOLDING_ITEM_PHONE_LABEL'))
+                        )
+                        ->addChild(
+                            (new \Belveb\Landing\FieldBuilder())
+                                ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                                ->setTypeValue(\Belveb\Landing\FieldBuilder::STRING)
+                                ->setCode('number')
+                                ->setName(GetMessage('BELVEB_LANDING_HOLDING_ITEM_PHONE_NUMBER'))
+                        )
                 )
                 ->addChild(
                     (new \Belveb\Landing\FieldBuilder())
