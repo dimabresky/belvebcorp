@@ -49,6 +49,8 @@ if ($volnaSectionName !== '') {
             "BUTTON_VARIANT" => "white",
             "COMPONENT_TEMPLATE" => ".default",
             "BADGE" => "Регистрация открыта",
+            "REGISTRATION_OPEN" => "Y",
+            "REGISTRATION_CLOSED" => "Регистрация закрыта",
             "TITLE" => "Лови волну! БелВЭБволну!",
             "ACCENT" => "",
             "TEXT" => "",

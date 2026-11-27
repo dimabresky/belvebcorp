@@ -41,6 +41,7 @@ final class AssociationsIblockInstaller
             $id = $found;
         }
 
+        $this->ensurePageUrls($id);
         $this->ensureCombinedList($id);
         $this->ensureFields($id);
         $this->ensureProperty($id, $this->stringProperty('SHORT_NAME', 'BELVEB_ASSOCIATIONS_PROP_SHORT_NAME', 'BELVEB_ASSOCIATIONS_PROP_SHORT_NAME_HINT', 100));
@@ -61,6 +62,7 @@ final class AssociationsIblockInstaller
         $this->ensureProperty($id, $this->stringProperty('DEPUTY_POSITION', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_POSITION', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_POSITION_HINT', 1200));
         $this->ensureProperty($id, $this->stringProperty('DEPUTY_PHONE', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHONE', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_PHONE_HINT', 1300));
         $this->ensureProperty($id, $this->stringProperty('DEPUTY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_EMAIL', 'BELVEB_ASSOCIATIONS_PROP_DEPUTY_EMAIL_HINT', 1400));
+        $this->ensureProperty($id, $this->groupProperty());
 
         return [
             'id' => $id,
@@ -131,8 +133,8 @@ final class AssociationsIblockInstaller
             'WORKFLOW' => 'N',
             'BIZPROC' => 'N',
             'LIST_MODE' => \Bitrix\Iblock\IblockTable::LIST_MODE_COMBINED,
-            'LIST_PAGE_URL' => '#SITE_DIR#resources/obedineniya/',
-            'DETAIL_PAGE_URL' => '#SITE_DIR#resources/obedineniya/#ELEMENT_CODE#/',
+            'LIST_PAGE_URL' => '#SITE_DIR#about/obedineniya/',
+            'DETAIL_PAGE_URL' => '#SITE_DIR#about/obedineniya/#ELEMENT_CODE#/',
             'SECTION_PAGE_URL' => '',
         ]);
         if (!$id) {
@@ -140,6 +142,18 @@ final class AssociationsIblockInstaller
         }
 
         return (int) $id;
+    }
+
+    private function ensurePageUrls(int $iblockId): void
+    {
+        $iblock = new \CIBlock();
+        $updated = $iblock->Update($iblockId, [
+            'LIST_PAGE_URL' => '#SITE_DIR#about/obedineniya/',
+            'DETAIL_PAGE_URL' => '#SITE_DIR#about/obedineniya/#ELEMENT_CODE#/',
+        ]);
+        if (!$updated) {
+            throw new RuntimeException('Iblock urls were not updated. ' . $this->lastError($iblock->LAST_ERROR));
+        }
     }
 
     private function ensureCombinedList(int $iblockId): void
@@ -197,6 +211,7 @@ final class AssociationsIblockInstaller
         ])->Fetch();
         if (is_array($found)) {
             $this->alignFileProperty($iblockId, $found, $fields);
+            $this->alignGroupHint($found, $fields);
 
             return;
         }
@@ -236,6 +251,25 @@ final class AssociationsIblockInstaller
         ]);
         if (!$updated) {
             throw new RuntimeException('APPLY_URL was not updated. ' . $property->LAST_ERROR);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $found
+     * @param array<string, mixed> $fields
+     */
+    private function alignGroupHint(array $found, array $fields): void
+    {
+        if (($fields['CODE'] ?? '') !== 'GROUPS') {
+            return;
+        }
+        $hint = (string) ($fields['HINT'] ?? '');
+        if ($hint === '' || (string) ($found['HINT'] ?? '') === $hint) {
+            return;
+        }
+        $property = new \CIBlockProperty();
+        if (!$property->Update((int) $found['ID'], ['HINT' => $hint])) {
+            throw new RuntimeException('GROUPS hint was not updated. ' . $property->LAST_ERROR);
         }
     }
 
@@ -286,6 +320,26 @@ final class AssociationsIblockInstaller
             'MULTIPLE' => 'N',
             'FILTRABLE' => 'N',
             'SORT' => $sort,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function groupProperty(): array
+    {
+        return [
+            'NAME' => $this->phrase('BELVEB_ASSOCIATIONS_PROP_GROUPS'),
+            'CODE' => 'GROUPS',
+            'HINT' => $this->phrase('BELVEB_ASSOCIATIONS_PROP_GROUPS_HINT'),
+            'PROPERTY_TYPE' => 'S',
+            'USER_TYPE' => 'belveb_association_group',
+            'IS_REQUIRED' => 'N',
+            'MULTIPLE' => 'Y',
+            'MULTIPLE_CNT' => 1,
+            'WITH_DESCRIPTION' => 'N',
+            'FILTRABLE' => 'N',
+            'SORT' => 1500,
         ];
     }
 

@@ -36,21 +36,34 @@ if ($everestSectionName !== '') {
     </div>
     <?php
     $APPLICATION->IncludeComponent(
-        'belveb:resource.promo',
-        '',
-        [
-            'THEME' => 'hero',
-            'BADGE' => 'Регистрация открыта',
-            'TITLE' => 'ЭВЕРЕСТ',
-            'ACCENT' => '4.0',
-            'TEXT' => 'Покоряем вершину вместе — шаг за шагом.',
-            'BUTTON_VARIANT' => 'default',
-            'BUTTON_TEXT' => 'Как принять участие',
-            'BUTTON_LINK' => '#everest-steps',
-            'IMAGE' => SITE_TEMPLATE_PATH . '/images/everest/banner.svg',
-        ],
-        false
-    );
+	"belveb:resource.promo", 
+	".default", 
+	[
+		"THEME" => "hero",
+		"BADGE" => "Регистрация открыта",
+		"REGISTRATION_OPEN" => "Y",
+		"REGISTRATION_CLOSED" => "Регистрация закрыта",
+		"TITLE" => "ЭВЕРЕСТ",
+		"ACCENT" => "4.0",
+		"TEXT" => "Покоряем вершину вместе — шаг за шагом.",
+		"BUTTON_VARIANT" => "default",
+		"BUTTON_TEXT" => "Как принять участие",
+		"BUTTON_LINK" => "#everest-steps",
+		"IMAGE" => SITE_TEMPLATE_PATH."/images/everest/banner.svg",
+		"COMPONENT_TEMPLATE" => ".default",
+		"FILL" => "cover",
+		"TITLE_COLOR" => "",
+		"TEXT_COLOR" => "",
+		"VALUE" => "",
+		"ASIDE" => "",
+		"IMAGE_ALT" => "",
+		"LOGO" => "",
+		"ICON" => "",
+		"ASIDE_ICON" => "",
+		"QR" => ""
+	],
+	false
+);
     ?>
     <?php
     // Tab files are included here, not inside the component template.

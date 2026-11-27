@@ -32,12 +32,15 @@ final class CoverService
         }
 
         if ($theme !== '') {
-            $found = CoverThemes::find($theme);
+            $found = CoverThemes::byCode($theme);
             if ($found === null) {
                 return self::fallback($dim);
             }
             if ($found['type'] === 'gradient') {
                 return self::payload($theme, 'theme', $found['css'], '', $dim, false);
+            }
+            if ($found['image'] !== '') {
+                return self::payload($theme, 'theme', '', $found['image'], $dim, false);
             }
             $url = self::resize($found['fileId'], 1920, 640);
             if ($url === '') {
@@ -110,7 +113,12 @@ final class CoverService
                 $fields['UF_COVER_FILE'] = self::removeFile($oldFile);
             }
         } else {
-            $found = CoverThemes::find($theme);
+            $currentTheme = trim((string) ($row['UF_COVER_THEME'] ?? ''));
+            if ($theme === $currentTheme) {
+                $found = CoverThemes::byCode($theme);
+            } else {
+                $found = CoverThemes::find($theme);
+            }
             if ($found === null) {
                 throw new CoverException('theme', self::phrase('BELVEB_PROFILE_ERROR_COVER_THEME'));
             }

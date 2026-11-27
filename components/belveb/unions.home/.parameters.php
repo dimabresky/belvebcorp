@@ -43,7 +43,7 @@ $parameters = [
         'PARENT' => 'BASE',
         'NAME' => GetMessage('BELVEB_UNIONS_HOME_LIST_URL'),
         'TYPE' => 'STRING',
-        'DEFAULT' => '/resources/obedineniya/',
+        'DEFAULT' => '/about/obedineniya/',
     ],
 ];
 for ($index = 1; $index <= 5; $index++) {

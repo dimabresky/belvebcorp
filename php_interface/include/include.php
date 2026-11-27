@@ -36,6 +36,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Auth\Directory' => '/local/php_interface/include/classes/Auth/Directory.php',
     'Belveb\Auth\Login' => '/local/php_interface/include/classes/Auth/Login.php',
     'Belveb\Auth\Settings' => '/local/php_interface/include/classes/Auth/Settings.php',
+    'Belveb\Associations\GroupPropertyType' => '/local/php_interface/include/classes/Associations/GroupPropertyType.php',
     'Belveb\AssociationsCatalogSeeder' => '/local/php_interface/include/classes/AssociationsCatalogSeeder.php',
     'Belveb\AssociationsIblockInstaller' => '/local/php_interface/include/classes/AssociationsIblockInstaller.php',
     'Belveb\AwardCategoriesIblockInstaller' => '/local/php_interface/include/classes/AwardCategoriesIblockInstaller.php',

@@ -16,7 +16,7 @@ class BelvebChronicleComponent extends CBitrixComponent
     }
 
     /**
-     * @return array{state: string, src: string, title: string}
+     * @return array{state: string, src: string, title: string, edit?: string, editTitle?: string}
      */
     private function load(): array
     {

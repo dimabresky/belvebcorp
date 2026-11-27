@@ -375,6 +375,7 @@ $topMenu = [
     <main class="page-main">
         <?php
         $hidePageHead = $APPLICATION->GetPageProperty('hide_page_head') === 'Y'
+            || $APPLICATION->GetDirProperty('hide_page_head') === 'Y'
             || \CSite::InDir('/index.php')
             || \CSite::InDir('/resources/');
         if (!$hidePageHead) {

@@ -392,8 +392,8 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             <div v-if="coverThemes.length" class="mt-4">
                 <p class="text-caption text-muted">{{ msg('BELVEB_PROFILE_COVER_THEMES') }}</p>
                 <div class="mt-2 grid grid-cols-3 gap-2" role="radiogroup" :aria-label="msg('BELVEB_PROFILE_COVER_THEMES')">
-                    <button v-for="(theme, index) in coverThemes" :key="theme.code" :id="index === 0 ? 'profile-cover-theme-0' : null" type="button" class="relative text-center" role="radio" :aria-checked="themePicked(theme) ? 'true' : 'false'" @click="pickTheme(theme)">
-                        <span class="block h-16 overflow-hidden rounded-[12px] border-2" :class="themePicked(theme) ? 'border-primary' : 'border-transparent'" :style="themeStyle(theme)"></span>
+                    <button v-for="(theme, index) in coverThemes" :key="theme.code" :id="index === 0 ? 'profile-cover-theme-0' : null" type="button" class="relative cursor-pointer text-center" role="radio" :aria-checked="themePicked(theme) ? 'true' : 'false'" @click="pickTheme(theme)">
+                        <span class="block h-16 overflow-hidden rounded-[12px]" :class="themePicked(theme) ? 'border-2 border-primary' : ''" :style="themeStyle(theme)"></span>
                         <span class="mt-1 block text-[12px] leading-4 text-foreground">{{ theme.name }}</span>
                         <span v-if="themePicked(theme)" class="absolute top-1 right-1 inline-flex size-5 items-center justify-center rounded-full bg-primary text-white">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>

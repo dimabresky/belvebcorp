@@ -22,15 +22,18 @@ final class ProfileCoverInstaller
     private const BLOCK = 'BelvebProfileCoverTheme';
 
     /**
-     * @return array{id: int, created: list<string>}
+     * @param array<string, mixed> $options
+     * @return array{id: int, created: list<string>, updated: list<string>}
      */
-    public function install(): array
+    public function install(array $options = []): array
     {
         if (!Loader::includeModule('highloadblock')) {
             throw new RuntimeException('Module highloadblock is required');
         }
 
+        $sync = !empty($options['sync']);
         $created = [];
+        $updated = [];
         $block = $this->ensureBlock();
         if ($block['created']) {
             $created[] = 'block';
@@ -52,8 +55,12 @@ final class ProfileCoverInstaller
             }
         }
         $this->ensureIndexes();
-        foreach ($this->seed($typeFieldId) as $code) {
+        $seedResult = $this->seed($typeFieldId, $sync);
+        foreach ($seedResult['created'] as $code) {
             $created[] = 'theme:' . $code;
+        }
+        foreach ($seedResult['updated'] as $code) {
+            $updated[] = 'theme:' . $code;
         }
         foreach ($this->userFields() as $field) {
             $added = $this->ensureField('USER', $field, false);
@@ -62,7 +69,56 @@ final class ProfileCoverInstaller
             }
         }
 
-        return ['id' => $block['id'], 'created' => $created];
+        CoverThemes::clearCache();
+
+        return ['id' => $block['id'], 'created' => $created, 'updated' => $updated];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function cleanup(bool $dryRun): array
+    {
+        if (!Loader::includeModule('highloadblock')) {
+            throw new RuntimeException('Module highloadblock is required');
+        }
+
+        $reference = [];
+        foreach (CoverThemes::presets() as $preset) {
+            $reference[$preset['code']] = true;
+        }
+        foreach (CoverThemes::pictureSeeds() as $seed) {
+            $reference[$seed['code']] = true;
+        }
+
+        $rows = CoverThemeTable::getList([
+            'select' => ['ID', 'UF_CODE', 'UF_IMAGE'],
+        ])->fetchAll();
+
+        $deleted = [];
+        foreach ($rows as $row) {
+            $code = trim((string) ($row['UF_CODE'] ?? ''));
+            if ($code !== '' && isset($reference[$code])) {
+                continue;
+            }
+
+            $id = (int) $row['ID'];
+            $fileId = (int) ($row['UF_IMAGE'] ?? 0);
+            $deleted[] = 'ID=' . $id . ', CODE=' . ($code !== '' ? $code : '(empty)') . ', IMAGE=' . $fileId;
+
+            if (!$dryRun) {
+                if ($fileId > 0) {
+                    \CFile::Delete($fileId);
+                }
+                CoverThemeTable::delete($id);
+            }
+        }
+
+        if (!$dryRun && $deleted !== []) {
+            CoverThemes::clearCache();
+        }
+
+        return $deleted;
     }
 
     /**
@@ -177,60 +233,159 @@ final class ProfileCoverInstaller
     }
 
     /**
-     * @return list<string>
+     * @return array{created: list<string>, updated: list<string>}
      */
-    private function seed(int $typeFieldId): array
+    private function seed(int $typeFieldId, bool $sync): array
     {
-        $gradient = \CUserFieldEnum::GetList([], [
-            'USER_FIELD_ID' => $typeFieldId,
-            'XML_ID' => 'gradient',
-        ])->Fetch();
-        $typeId = is_array($gradient) ? (int) $gradient['ID'] : 0;
-        if ($typeId < 1) {
-            throw new RuntimeException('Gradient enumeration is missing');
-        }
+        $gradientId = $this->resolveEnumId($typeFieldId, 'gradient');
+        $imageId = $this->resolveEnumId($typeFieldId, 'image');
 
         $created = [];
-        foreach ($this->themes() as $theme) {
-            if ($theme['code'] === 'custom') {
+        $updated = [];
+
+        foreach (CoverThemes::presets() as $preset) {
+            if ($preset['code'] === 'custom') {
                 throw new RuntimeException('Theme code custom is reserved');
             }
+
             $found = CoverThemeTable::getList([
-                'filter' => ['=UF_CODE' => $theme['code']],
+                'filter' => ['=UF_CODE' => $preset['code']],
                 'select' => ['ID'],
                 'limit' => 1,
             ])->fetch();
+
             if (is_array($found)) {
+                if ($sync) {
+                    $id = (int) $found['ID'];
+                    CoverThemeTable::update($id, [
+                        'UF_NAME' => $preset['name'],
+                        'UF_TYPE' => $gradientId,
+                        'UF_CSS' => $preset['css'],
+                        'UF_SORT' => $preset['sort'],
+                        'UF_ACTIVE' => 1,
+                    ]);
+                    $updated[] = $preset['code'];
+                }
                 continue;
             }
 
             $result = CoverThemeTable::add([
-                'UF_NAME' => $theme['name'],
-                'UF_CODE' => $theme['code'],
-                'UF_TYPE' => $typeId,
-                'UF_CSS' => $theme['css'],
-                'UF_SORT' => $theme['sort'],
+                'UF_NAME' => $preset['name'],
+                'UF_CODE' => $preset['code'],
+                'UF_TYPE' => $gradientId,
+                'UF_CSS' => $preset['css'],
+                'UF_SORT' => $preset['sort'],
                 'UF_ACTIVE' => 1,
             ]);
             if (!$result->isSuccess()) {
-                throw new RuntimeException($theme['code'] . ' was not seeded. ' . implode('; ', $result->getErrorMessages()));
+                throw new RuntimeException($preset['code'] . ' was not seeded. ' . implode('; ', $result->getErrorMessages()));
             }
-            $created[] = $theme['code'];
+            $created[] = $preset['code'];
         }
 
-        foreach (['neon', 'ocean', 'sunset', 'forest'] as $code) {
+        foreach (CoverThemes::pictureSeeds() as $seed) {
+            if ($seed['code'] === 'custom') {
+                throw new RuntimeException('Theme code custom is reserved');
+            }
+
             $found = CoverThemeTable::getList([
-                'filter' => ['=UF_CODE' => $code, '=UF_ACTIVE' => 1],
-                'select' => ['ID'],
+                'filter' => ['=UF_CODE' => $seed['code']],
+                'select' => ['ID', 'UF_IMAGE'],
                 'limit' => 1,
             ])->fetch();
-            if (!is_array($found)) {
+
+            $fileId = 0;
+            if (is_array($found)) {
+                $existingFileId = (int) ($found['UF_IMAGE'] ?? 0);
+                
+                if (!$sync) {
+                    continue;
+                }
+                
+                $id = (int) $found['ID'];
+                if ($existingFileId > 0 && $this->fileReadable($existingFileId)) {
+                    CoverThemeTable::update($id, [
+                        'UF_NAME' => $seed['name'],
+                        'UF_TYPE' => $imageId,
+                        'UF_SORT' => $seed['sort'],
+                        'UF_ACTIVE' => 1,
+                    ]);
+                } else {
+                    $fileId = $this->uploadPicture($seed['file']);
+                    CoverThemeTable::update($id, [
+                        'UF_NAME' => $seed['name'],
+                        'UF_TYPE' => $imageId,
+                        'UF_IMAGE' => $fileId,
+                        'UF_SORT' => $seed['sort'],
+                        'UF_ACTIVE' => 1,
+                    ]);
+                }
+                $updated[] = $seed['code'];
                 continue;
             }
-            CoverThemeTable::update((int) $found['ID'], ['UF_ACTIVE' => 0]);
+
+            $fileId = $this->uploadPicture($seed['file']);
+            $result = CoverThemeTable::add([
+                'UF_NAME' => $seed['name'],
+                'UF_CODE' => $seed['code'],
+                'UF_TYPE' => $imageId,
+                'UF_IMAGE' => $fileId,
+                'UF_SORT' => $seed['sort'],
+                'UF_ACTIVE' => 1,
+            ]);
+            if (!$result->isSuccess()) {
+                throw new RuntimeException($seed['code'] . ' was not seeded. ' . implode('; ', $result->getErrorMessages()));
+            }
+            $created[] = $seed['code'];
         }
 
-        return $created;
+        return ['created' => $created, 'updated' => $updated];
+    }
+
+    private function resolveEnumId(int $typeFieldId, string $xmlId): int
+    {
+        $enum = \CUserFieldEnum::GetList([], [
+            'USER_FIELD_ID' => $typeFieldId,
+            'XML_ID' => $xmlId,
+        ])->Fetch();
+        $id = is_array($enum) ? (int) $enum['ID'] : 0;
+        if ($id < 1) {
+            throw new RuntimeException('Enumeration ' . $xmlId . ' is missing');
+        }
+
+        return $id;
+    }
+
+    private function uploadPicture(string $fileName): int
+    {
+        $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+        $path = $documentRoot . '/local/templates/belvebcorp/images/profile/' . $fileName;
+        if (!is_file($path) || !is_readable($path)) {
+            throw new RuntimeException('Picture file not found: ' . $fileName);
+        }
+
+        $arr = \CFile::MakeFileArray($path);
+        if (!is_array($arr)) {
+            throw new RuntimeException('MakeFileArray failed for: ' . $fileName);
+        }
+
+        $arr['MODULE_ID'] = 'belveb';
+        $fileId = (int) \CFile::SaveFile($arr, 'belveb/profile_cover');
+        if ($fileId < 1) {
+            throw new RuntimeException('SaveFile failed for: ' . $fileName);
+        }
+
+        return $fileId;
+    }
+
+    private function fileReadable(int $fileId): bool
+    {
+        if ($fileId < 1) {
+            return false;
+        }
+        $file = \CFile::GetFileArray($fileId);
+
+        return is_array($file) && !empty($file['SRC']);
     }
 
     /**
@@ -262,14 +417,6 @@ final class ProfileCoverInstaller
             $this->userField('UF_COVER_FILE', 'file', 'BELVEB_COVER_USER_FILE', false, 200, $this->fileSettings()),
             $this->userField('UF_COVER_DIM', 'integer', 'BELVEB_COVER_USER_DIM', false, 300, $this->integerSettings(40, 0, 80)),
         ];
-    }
-
-    /**
-     * @return list<array{code: string, name: string, css: string, sort: int}>
-     */
-    private function themes(): array
-    {
-        return CoverThemes::presets();
     }
 
     /**

@@ -8,7 +8,39 @@
     };
 
     ready(function () {
+        const desktop = window.matchMedia('(width >= 64rem)');
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
         document.querySelectorAll('[data-canteen]').forEach(function (root) {
+            const panel = root.querySelector('.canteen-panel');
+            const body = root.querySelector('.canteen-panel__body');
+            if (panel && body) {
+                const opened = function () {
+                    return desktop.matches ? root.hasAttribute('data-open') : root.classList.contains('is-open');
+                };
+                const conceal = function () {
+                    body.style.overflow = 'hidden';
+                };
+                const reveal = function () {
+                    body.style.overflow = opened() ? 'visible' : 'hidden';
+                };
+                reveal();
+                panel.addEventListener('transitionend', function (event) {
+                    if (event.target !== panel || event.propertyName !== 'grid-template-rows') {
+                        return;
+                    }
+                    reveal();
+                });
+                new MutationObserver(function () {
+                    if (!opened()) {
+                        conceal();
+                        return;
+                    }
+                    if (reduced.matches) {
+                        reveal();
+                    }
+                }).observe(root, { attributes: true, attributeFilter: ['class', 'data-open'] });
+                desktop.addEventListener('change', reveal);
+            }
             const when = root.querySelector('[data-canteen-when]');
             root.querySelectorAll('[data-canteen-tab]').forEach(function (tab) {
                 tab.addEventListener('click', function () {

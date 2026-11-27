@@ -29,6 +29,10 @@ AddEventHandler('main', 'OnEventLogGetAuditTypes', ['Belveb\\Vacancies\\Vacancie
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\GalleryPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Media\\CounterPropertyType', 'getUserTypeDescription']);
 AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Canteen\\DishPropertyType', 'getUserTypeDescription']);
+AddEventHandler('iblock', 'OnIBlockPropertyBuildList', ['Belveb\\Associations\\GroupPropertyType', 'getUserTypeDescription']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\Associations\\GroupPropertyType', 'onBeforeUpdate']);
+AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Associations\\GroupPropertyType', 'onAfterUpdate']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Associations\\GroupPropertyType', 'onBeforeDelete']);
 AddEventHandler('iblock', 'OnBeforeIBlockElementDelete', ['Belveb\\Media\\MediaEvents', 'onBeforeIBlockElementDelete']);
 AddEventHandler('iblock', 'OnAfterIBlockElementDelete', ['Belveb\\Media\\MediaEvents', 'onAfterIBlockElementDelete']);
 AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Media\\MediaEvents', 'onAfterIBlockElementUpdate']);
@@ -51,3 +55,6 @@ EventManager::getInstance()->addEventHandlerCompatible('iblock', 'OnBeforeIBlock
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBookingCreated', ['Belveb\\Notify\\BookingNotifier', 'onCreated']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebBirthdayCongratulated', ['Belveb\\Notify\\BirthdayNotifier', 'onCongratulated']);
 EventManager::getInstance()->addEventHandler('', 'OnBelvebEmployeeWelcomed', ['Belveb\\Notify\\WelcomeNotifier', 'onWelcomed']);
+EventManager::getInstance()->addEventHandler('', 'BelvebProfileCoverThemeOnAfterAdd', ['Belveb\\Profile\\CoverThemes', 'clearCache']);
+EventManager::getInstance()->addEventHandler('', 'BelvebProfileCoverThemeOnAfterUpdate', ['Belveb\\Profile\\CoverThemes', 'clearCache']);
+EventManager::getInstance()->addEventHandler('', 'BelvebProfileCoverThemeOnAfterDelete', ['Belveb\\Profile\\CoverThemes', 'clearCache']);

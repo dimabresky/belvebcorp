@@ -25,14 +25,6 @@ $paint = static function (string $value): string {
 
     return $value;
 };
-$style = static function (string $property, string $value): string {
-    if ($value === '') {
-        return '';
-    }
-
-    return $property . ':' . htmlspecialcharsbx($value);
-};
-
 $title = \Belveb\Landing\Values::text($data['title'] ?? '', 240);
 $subtitle = \Belveb\Landing\Values::text($data['subtitle'] ?? '', 120);
 $text = \Belveb\Landing\Values::text($data['text'] ?? '', 1000);
@@ -51,7 +43,14 @@ $imageBg = \Belveb\Landing\Values::color($data['image_bg'] ?? '');
 if ($title === '' && $subtitle === '' && $text === '' && $image === '' && $mediaText === '') {
     return;
 }
-$buttonStyle = trim($style('color', $buttonColor) . ';' . $style('background-color', $buttonBg), ';');
+$buttonVars = [];
+if ($buttonColor !== '') {
+    $buttonVars[] = '--belveb-pitch-color:' . htmlspecialcharsbx($buttonColor);
+}
+if ($buttonBg !== '') {
+    $buttonVars[] = '--belveb-pitch-bg:' . htmlspecialcharsbx($buttonBg);
+}
+$buttonStyle = implode(';', $buttonVars);
 $mediaStyle = $imageBg !== '' ? ' style="background-color:' . htmlspecialcharsbx($imageBg) . '"' : '';
 ?>
 <section class="belveb-pitch" data-belveb-pitch>

@@ -86,8 +86,11 @@
     font-weight: 500;
     line-height: 15px;
     cursor: pointer;
+    transition: background-color .3s, color .3s;
 }
 
+.belveb-resources__tab:hover,
+.belveb-resources__tab:focus-visible,
 .belveb-resources__tab.is-active {
     background: var(--color-primary);
     color: #fff;
@@ -95,10 +98,20 @@
 
 .belveb-resources__tab-count {
     color: rgba(13, 12, 84, 0.6);
+    transition: color .3s;
 }
 
+.belveb-resources__tab:hover .belveb-resources__tab-count,
+.belveb-resources__tab:focus-visible .belveb-resources__tab-count,
 .belveb-resources__tab.is-active .belveb-resources__tab-count {
     color: rgba(255, 255, 255, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-resources__tab,
+    .belveb-resources__tab-count {
+        transition: none;
+    }
 }
 
 .belveb-resources__section {
