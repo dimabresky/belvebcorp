@@ -129,7 +129,7 @@ final class CardFieldsInstaller
 
     private function phrase(string $code): string
     {
-        $message = Loc::getMessage($code);
+        $message = Loc::getMessage($code, null, 'ru');
         if (!is_string($message) || $message === '') {
             throw new RuntimeException('Missing phrase ' . $code);
         }
