@@ -246,6 +246,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\UpImport\EmployeeSync' => '/local/php_interface/include/classes/UpImport/EmployeeSync.php',
     'Belveb\UpImport\Encoding' => '/local/php_interface/include/classes/UpImport/Encoding.php',
     'Belveb\UpImport\Groups' => '/local/php_interface/include/classes/UpImport/Groups.php',
+    'Belveb\UpImport\ImportAgent' => '/local/php_interface/include/classes/UpImport/ImportAgent.php',
     'Belveb\UpImport\Importer' => '/local/php_interface/include/classes/UpImport/Importer.php',
     'Belveb\UpImport\Inbox' => '/local/php_interface/include/classes/UpImport/Inbox.php',
     'Belveb\UpImport\Journal' => '/local/php_interface/include/classes/UpImport/Journal.php',
