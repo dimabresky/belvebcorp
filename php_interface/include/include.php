@@ -238,6 +238,18 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Welcome\WelcomeInstaller' => '/local/php_interface/include/classes/Welcome/WelcomeInstaller.php',
     'Belveb\Welcome\WelcomeService' => '/local/php_interface/include/classes/Welcome/WelcomeService.php',
     'Belveb\Welcome\WelcomeTable' => '/local/php_interface/include/classes/Welcome/WelcomeTable.php',
+    'Belveb\UpImport\AbsenceParser' => '/local/php_interface/include/classes/UpImport/AbsenceParser.php',
+    'Belveb\UpImport\AbsenceSync' => '/local/php_interface/include/classes/UpImport/AbsenceSync.php',
+    'Belveb\UpImport\Dates' => '/local/php_interface/include/classes/UpImport/Dates.php',
+    'Belveb\UpImport\DepartmentMap' => '/local/php_interface/include/classes/UpImport/DepartmentMap.php',
+    'Belveb\UpImport\EmployeeParser' => '/local/php_interface/include/classes/UpImport/EmployeeParser.php',
+    'Belveb\UpImport\EmployeeSync' => '/local/php_interface/include/classes/UpImport/EmployeeSync.php',
+    'Belveb\UpImport\Encoding' => '/local/php_interface/include/classes/UpImport/Encoding.php',
+    'Belveb\UpImport\Groups' => '/local/php_interface/include/classes/UpImport/Groups.php',
+    'Belveb\UpImport\Importer' => '/local/php_interface/include/classes/UpImport/Importer.php',
+    'Belveb\UpImport\Inbox' => '/local/php_interface/include/classes/UpImport/Inbox.php',
+    'Belveb\UpImport\Name' => '/local/php_interface/include/classes/UpImport/Name.php',
+    'Belveb\UpImport\Report' => '/local/php_interface/include/classes/UpImport/Report.php',
 ]);
 
 $events = __DIR__ . '/events.php';
