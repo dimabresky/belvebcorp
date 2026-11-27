@@ -62,8 +62,8 @@ final class CoverThemes
     private static function pictures(): array
     {
         return [
-            ['code' => 'dark-gradient', 'name' => 'Тёмный градиент', 'file' => 'cover-dark-gradient.png'],
-            ['code' => 'nebula', 'name' => 'Туманность', 'file' => 'cover-nebula.png'],
+            ['code' => 'dark-gradient', 'name' => 'Тёмный градиент', 'file' => 'cover-dark-gradient.webp'],
+            ['code' => 'nebula', 'name' => 'Туманность', 'file' => 'cover-nebula.webp'],
         ];
     }
 
