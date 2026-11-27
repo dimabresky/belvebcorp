@@ -16,22 +16,32 @@ final class Importer
 
         $content = file_get_contents($path);
         if ($content === false) {
-            return [
+            $result = [
                 'type' => $type,
                 'success' => false,
                 'error' => 'read_failed',
                 'report' => $report->getSummary(),
+                'file' => basename($path),
             ];
+            if (!$dryRun) {
+                Journal::log($result);
+            }
+            return $result;
         }
 
         $rows = Encoding::parseCsv($content);
         if ($rows === null) {
-            return [
+            $result = [
                 'type' => $type,
                 'success' => false,
                 'error' => 'parse_failed',
                 'report' => $report->getSummary(),
+                'file' => basename($path),
             ];
+            if (!$dryRun) {
+                Journal::log($result);
+            }
+            return $result;
         }
 
         if ($type === 'full' || $type === 'incr') {
@@ -39,24 +49,36 @@ final class Importer
         } elseif ($type === 'absence' || $type === 'chief') {
             self::importAbsences($rows, $report, $dryRun);
         } else {
-            return [
+            $result = [
                 'type' => $type,
                 'success' => false,
                 'error' => 'unknown_type',
                 'report' => $report->getSummary(),
+                'file' => basename($path),
             ];
+            if (!$dryRun) {
+                Journal::log($result);
+            }
+            return $result;
         }
 
         if (!$dryRun) {
             Inbox::markProcessed($path, $dryRun);
         }
 
-        return [
+        $result = [
             'type' => $type,
             'success' => true,
             'error' => '',
             'report' => $report->getSummary(),
+            'file' => basename($path),
         ];
+
+        if (!$dryRun) {
+            Journal::log($result);
+        }
+
+        return $result;
     }
 
     /**

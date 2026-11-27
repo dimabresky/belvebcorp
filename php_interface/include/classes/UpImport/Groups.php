@@ -28,8 +28,13 @@ final class Groups
             $groups[] = $employerId;
         }
 
-        if ($bossId > 0 && ($cat === '1' || self::isBossByPosition($position))) {
-            $groups[] = $bossId;
+        // Boss assignment: primary by CAT=1, fallback by position keywords if CAT is empty
+        if ($bossId > 0) {
+            if ($cat === '1') {
+                $groups[] = $bossId;
+            } elseif ($cat === '' && self::isBossByPosition($position)) {
+                $groups[] = $bossId;
+            }
         }
 
         return array_values(array_unique($groups));
@@ -37,6 +42,7 @@ final class Groups
 
     /**
      * Check if position indicates boss (fallback when CAT is empty).
+     * Per spec: words "начальник", "руководитель", "директор" without leading "заместитель".
      */
     public static function isBossByPosition(string $position): bool
     {

@@ -248,6 +248,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\UpImport\Groups' => '/local/php_interface/include/classes/UpImport/Groups.php',
     'Belveb\UpImport\Importer' => '/local/php_interface/include/classes/UpImport/Importer.php',
     'Belveb\UpImport\Inbox' => '/local/php_interface/include/classes/UpImport/Inbox.php',
+    'Belveb\UpImport\Journal' => '/local/php_interface/include/classes/UpImport/Journal.php',
     'Belveb\UpImport\Name' => '/local/php_interface/include/classes/UpImport/Name.php',
     'Belveb\UpImport\Report' => '/local/php_interface/include/classes/UpImport/Report.php',
 ]);
