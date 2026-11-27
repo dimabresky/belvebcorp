@@ -28,8 +28,8 @@ class BelvebChronicleComponent extends CBitrixComponent
             'edit' => '',
             'editTitle' => '',
         ];
-        $src = $this->configuredSrc();
         if (!Loader::includeModule('iblock')) {
+            $src = $this->configuredSrc();
             if ($src === '') {
                 $result['state'] = 'error';
 
@@ -50,11 +50,8 @@ class BelvebChronicleComponent extends CBitrixComponent
                 'ACTIVE' => 'Y',
                 'CHECK_PERMISSIONS' => 'N',
             ], false, ['nTopCount' => 1], ['ID', 'NAME'])->Fetch();
-        } elseif ($src === '') {
-            $result['state'] = 'error';
-
-            return $result;
         }
+        $src = '';
         if (is_array($element)) {
             $name = trim((string) ($element['NAME'] ?? ''));
             if ($name !== '') {
@@ -62,16 +59,28 @@ class BelvebChronicleComponent extends CBitrixComponent
             }
             $result['edit'] = $this->editLink($iblockId, (int) $element['ID']);
             $result['editTitle'] = (string) GetMessage('BELVEB_CHRONICLE_EDIT');
+            $property = \CIBlockElement::GetProperty(
+                $iblockId,
+                (int) $element['ID'],
+                ['sort' => 'asc'],
+                ['CODE' => 'DOCUMENT']
+            )->Fetch();
+            $fileId = is_array($property) ? (int) ($property['VALUE'] ?? 0) : 0;
+            $src = $this->pdfSrc($fileId);
+        } elseif ($iblockId < 1) {
+            $src = $this->configuredSrc();
             if ($src === '') {
-                $property = \CIBlockElement::GetProperty(
-                    $iblockId,
-                    (int) $element['ID'],
-                    ['sort' => 'asc'],
-                    ['CODE' => 'DOCUMENT']
-                )->Fetch();
-                $fileId = is_array($property) ? (int) ($property['VALUE'] ?? 0) : 0;
-                $src = $this->pdfSrc($fileId);
+                $result['state'] = 'error';
+
+                return $result;
             }
+            $result['state'] = 'ready';
+            $result['src'] = $src;
+
+            return $result;
+        }
+        if ($src === '') {
+            $src = $this->configuredSrc();
         }
         if ($src === '') {
             return $result;
