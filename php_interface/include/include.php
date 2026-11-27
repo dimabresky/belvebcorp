@@ -205,6 +205,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\UploadLog' => '/local/php_interface/include/classes/UploadLog.php',
     'Belveb\User\Avatar' => '/local/php_interface/include/classes/User/Avatar.php',
     'Belveb\User\AvatarColorInstaller' => '/local/php_interface/include/classes/User/AvatarColorInstaller.php',
+    'Belveb\User\CardFieldsInstaller' => '/local/php_interface/include/classes/User/CardFieldsInstaller.php',
     'Belveb\UserEvents' => '/local/php_interface/include/classes/UserEvents.php',
     'Belveb\Vacancies\Access' => '/local/php_interface/include/classes/Vacancies/Access.php',
     'Belveb\Vacancies\AdminLog' => '/local/php_interface/include/classes/Vacancies/AdminLog.php',
