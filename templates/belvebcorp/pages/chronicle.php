@@ -9,6 +9,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 $APPLICATION->IncludeComponent(
     'belveb:chronicle',
     '',
-    [],
+    [
+        'DOCUMENT' => '/about/chronicle/letopis.pdf',
+    ],
     false
 );
