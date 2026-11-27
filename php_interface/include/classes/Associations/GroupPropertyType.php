@@ -13,6 +13,15 @@ final class GroupPropertyType
 {
     /** @var array<int, list<int>> */
     private static array $previousPhotos = [];
+
+    /** @var array<int, true> */
+    private static array $freshFiles = [];
+
+    /** @var array<int, true> */
+    private static array $trustedFiles = [];
+
+    /** @var array<int, list<int>>|null */
+    private static ?array $photoIndex = null;
     /**
      * @return array<string, mixed>
      */
@@ -45,7 +54,7 @@ final class GroupPropertyType
             $people[] = self::person([]);
         }
 
-        $html = '<div data-assoc-group data-assoc-base="' . htmlspecialcharsbx($base) . '" style="display:flex;flex-direction:column;gap:8px;max-width:980px;margin-bottom:8px">';
+        $html = '<div data-assoc-group data-assoc-base="' . htmlspecialcharsbx($base) . '" data-assoc-next="' . count($people) . '" style="display:flex;flex-direction:column;gap:8px;max-width:980px;margin-bottom:8px">';
         $html .= self::labeled($base . '[title]', self::phrase('BELVEB_ASSOCIATION_GROUP_TITLE', 'Название группы'), $group['title'], 70);
         $html .= '<div data-assoc-people style="display:flex;flex-direction:column;gap:8px">';
         foreach ($people as $index => $person) {
@@ -83,7 +92,7 @@ final class GroupPropertyType
      */
     public static function convertToDb(array $property, array $value): array
     {
-        $group = self::group($value['VALUE'] ?? '', true);
+        $group = self::group($value['VALUE'] ?? '', true, (int) ($property['ELEMENT_ID'] ?? 0));
         if ($group['title'] === '' && $group['people'] === []) {
             return ['VALUE' => '', 'DESCRIPTION' => ''];
         }
@@ -150,9 +159,10 @@ final class GroupPropertyType
         if ($iblockId <= 0) {
             return;
         }
+        self::forgetPhotoIndex();
         $current = self::storedPhotoIds($iblockId, $elementId);
         foreach (array_diff($previous, $current) as $fileId) {
-            \CFile::Delete((int) $fileId);
+            self::deletePhotoIfUnused((int) $fileId, 0);
         }
     }
 
@@ -171,8 +181,9 @@ final class GroupPropertyType
         if (!is_array($element) || !self::isAssociations((int) $element['IBLOCK_ID'])) {
             return;
         }
+        self::forgetPhotoIndex();
         foreach (self::storedPhotoIds((int) $element['IBLOCK_ID'], $elementId) as $fileId) {
-            \CFile::Delete($fileId);
+            self::deletePhotoIfUnused($fileId, $elementId);
         }
     }
 
@@ -241,6 +252,9 @@ final class GroupPropertyType
         return '<script>(function(){if(window.belvebAssociationGroup)return;window.belvebAssociationGroup=true;'
             . 'var meta=' . $payload . ';'
             . 'function key(){return (Date.now().toString(16)+Math.random().toString(16).slice(2)).replace(/[^a-f0-9]/g,"").slice(0,16);}'
+            . 'function nextIndex(group){var next=parseInt(group.getAttribute("data-assoc-next")||"0",10);if(!isFinite(next)||next<0)next=0;'
+            . 'group.querySelectorAll("input[name]").forEach(function(input){var match=String(input.name).match(/\\[people\\]\\[(\\d+)\\]/);'
+            . 'if(match)next=Math.max(next,parseInt(match[1],10)+1);});group.setAttribute("data-assoc-next",String(next+1));return next;}'
             . 'function row(base,index){var token=key();var html=\'<div data-assoc-person style="display:flex;flex-wrap:wrap;gap:8px 12px;padding:8px;border:1px solid #e7e7f0;border-radius:8px">\';'
             . 'meta.fields.forEach(function(field){var name=base+"[people]["+index+"]["+field[0]+"]";'
             . 'html+=\'<label style="display:flex;flex-direction:column;gap:2px;color:#535c69">\'+field[1]+\'<input type="text" size="\'+field[2]+\'" name="\'+name+\'" value=""></label>\';});'
@@ -252,17 +266,17 @@ final class GroupPropertyType
             . 'document.addEventListener("click",function(event){var target=event.target;if(!target||!target.closest)return;'
             . 'var add=target.closest("[data-assoc-add]");if(add){event.preventDefault();var group=add.closest("[data-assoc-group]");'
             . 'if(!group)return;var list=group.querySelector("[data-assoc-people]");'
-            . 'list.insertAdjacentHTML("beforeend",row(group.getAttribute("data-assoc-base"),list.querySelectorAll("[data-assoc-person]").length));return;}'
+            . 'list.insertAdjacentHTML("beforeend",row(group.getAttribute("data-assoc-base"),nextIndex(group)));return;}'
             . 'var remove=target.closest("[data-assoc-remove]");if(!remove)return;event.preventDefault();'
             . 'var person=remove.closest("[data-assoc-person]");var people=person.parentNode;person.remove();'
             . 'if(!people.querySelector("[data-assoc-person]")){var owner=people.closest("[data-assoc-group]");'
-            . 'people.insertAdjacentHTML("beforeend",row(owner.getAttribute("data-assoc-base"),0));}});})();</script>';
+            . 'people.insertAdjacentHTML("beforeend",row(owner.getAttribute("data-assoc-base"),nextIndex(owner)));}});})();</script>';
     }
 
     /**
      * @return array{title: string, people: list<array{name: string, role: string, position: string, department: string, phone: string, email: string, photo: int}>}
      */
-    private static function group(mixed $value, bool $storeFiles = false): array
+    private static function group(mixed $value, bool $storeFiles = false, int $elementId = 0): array
     {
         if (is_string($value) && $value !== '') {
             $decoded = json_decode($value, true);
@@ -278,12 +292,13 @@ final class GroupPropertyType
                 if (!is_array($person)) {
                     continue;
                 }
-                $photoId = self::photoId($person, $storeFiles);
+                $photoId = self::photoId($person, $storeFiles, $elementId);
                 $normalized = self::person($person);
                 $normalized['photo'] = $photoId;
                 if ($normalized['name'] === '') {
-                    if ($storeFiles && $photoId > 0) {
+                    if ($storeFiles && isset(self::$freshFiles[$photoId])) {
                         \CFile::Delete($photoId);
+                        unset(self::$freshFiles[$photoId]);
                     }
                     continue;
                 }
@@ -320,31 +335,135 @@ final class GroupPropertyType
     /**
      * @param array<string, mixed> $value
      */
-    private static function photoId(array $value, bool $storeFiles): int
+    private static function photoId(array $value, bool $storeFiles, int $elementId): int
     {
         $current = max(0, (int) ($value['photo'] ?? 0));
         if (!$storeFiles) {
             return $current;
         }
-        $delete = ($value['photo_del'] ?? '') === 'Y';
         $upload = self::upload((string) ($value['photo_key'] ?? ''));
         if ($upload !== null) {
             $saved = self::saveUpload($upload);
             if ($saved > 0) {
-                if ($current > 0 && $current !== $saved) {
-                    \CFile::Delete($current);
-                }
+                self::$freshFiles[$saved] = true;
 
                 return $saved;
             }
         }
-        if ($delete && $current > 0) {
-            \CFile::Delete($current);
-
+        if (($value['photo_del'] ?? '') === 'Y') {
             return 0;
         }
 
-        return $current;
+        return self::keepPhoto($current, $elementId);
+    }
+
+    /**
+     * The form may keep a file that already belongs to this element.
+     * A file still used by another element is copied. Every other id is dropped.
+     */
+    private static function keepPhoto(int $fileId, int $elementId): int
+    {
+        if ($fileId <= 0 || !self::isPeoplePhoto($fileId)) {
+            return 0;
+        }
+        if (
+            ($elementId > 0 && self::elementHasPhoto($elementId, $fileId))
+            || isset(self::$trustedFiles[$fileId])
+        ) {
+            return $fileId;
+        }
+        if (!self::photoReferenced($fileId, $elementId)) {
+            return 0;
+        }
+        $copy = (int) \CFile::CopyFile($fileId);
+        if ($copy > 0 && self::isPeoplePhoto($copy)) {
+            self::$freshFiles[$copy] = true;
+
+            return $copy;
+        }
+        if ($copy > 0) {
+            \CFile::Delete($copy);
+        }
+
+        return 0;
+    }
+
+    public static function trustFile(int $fileId): void
+    {
+        if ($fileId > 0 && self::isPeoplePhoto($fileId)) {
+            self::$trustedFiles[$fileId] = true;
+        }
+    }
+
+    private static function isPeoplePhoto(int $fileId): bool
+    {
+        $file = \CFile::GetFileArray($fileId);
+        if (!is_array($file) || (string) ($file['MODULE_ID'] ?? '') !== 'iblock') {
+            return false;
+        }
+        $subdir = ltrim(str_replace('\\', '/', (string) ($file['SUBDIR'] ?? '')), '/');
+
+        return $subdir === 'associations/people' || str_starts_with($subdir, 'associations/people/');
+    }
+
+    private static function deletePhotoIfUnused(int $fileId, int $exceptElementId): void
+    {
+        if ($fileId <= 0 || !self::isPeoplePhoto($fileId) || self::photoReferenced($fileId, $exceptElementId)) {
+            return;
+        }
+        \CFile::Delete($fileId);
+    }
+
+    private static function elementHasPhoto(int $elementId, int $fileId): bool
+    {
+        return in_array($fileId, self::photoIndex()[$elementId] ?? [], true);
+    }
+
+    private static function photoReferenced(int $fileId, int $exceptElementId): bool
+    {
+        foreach (self::photoIndex() as $elementId => $ids) {
+            if ($elementId === $exceptElementId) {
+                continue;
+            }
+            if (in_array($fileId, $ids, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function forgetPhotoIndex(): void
+    {
+        self::$photoIndex = null;
+    }
+
+    /**
+     * @return array<int, list<int>>
+     */
+    private static function photoIndex(): array
+    {
+        if (self::$photoIndex !== null) {
+            return self::$photoIndex;
+        }
+        self::$photoIndex = [];
+        $iblockId = self::associationsIblockId();
+        if ($iblockId <= 0) {
+            return self::$photoIndex;
+        }
+        $elements = \CIBlockElement::GetList(
+            [],
+            ['IBLOCK_ID' => $iblockId, 'CHECK_PERMISSIONS' => 'N'],
+            false,
+            false,
+            ['ID']
+        );
+        while ($element = $elements->Fetch()) {
+            $elementId = (int) $element['ID'];
+            self::$photoIndex[$elementId] = self::storedPhotoIds($iblockId, $elementId);
+        }
+
+        return self::$photoIndex;
     }
 
     private static function photoField(string $prefix, int $photoId): string
@@ -438,6 +557,13 @@ final class GroupPropertyType
 
     private static function isAssociations(int $iblockId): bool
     {
+        $id = self::associationsIblockId();
+
+        return $id > 0 && $iblockId === $id;
+    }
+
+    private static function associationsIblockId(): int
+    {
         static $id = null;
         if ($id === null) {
             $id = 0;
@@ -451,7 +577,7 @@ final class GroupPropertyType
             }
         }
 
-        return $id > 0 && $iblockId === $id;
+        return $id;
     }
 
     /**

@@ -513,6 +513,9 @@ TEXT,
         $file = $this->sampleFile($name);
         $file['MODULE_ID'] = 'iblock';
         $saved = (int) \CFile::SaveFile($file, 'associations/people');
+        if ($saved > 0) {
+            \Belveb\Associations\GroupPropertyType::trustFile($saved);
+        }
 
         return $saved > 0 ? $saved : 0;
     }

@@ -41,7 +41,7 @@ if ($everestSectionName !== '') {
 	[
 		"THEME" => "hero",
 		"BADGE" => "Регистрация открыта",
-		"REGISTRATION_OPEN" => "N",
+		"REGISTRATION_OPEN" => "Y",
 		"REGISTRATION_CLOSED" => "Регистрация закрыта",
 		"TITLE" => "ЭВЕРЕСТ",
 		"ACCENT" => "4.0",
