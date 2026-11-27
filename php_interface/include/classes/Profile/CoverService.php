@@ -39,6 +39,9 @@ final class CoverService
             if ($found['type'] === 'gradient') {
                 return self::payload($theme, 'theme', $found['css'], '', $dim, false);
             }
+            if ($found['image'] !== '') {
+                return self::payload($theme, 'theme', '', $found['image'], $dim, false);
+            }
             $url = self::resize($found['fileId'], 1920, 640);
             if ($url === '') {
                 return self::fallback($dim);

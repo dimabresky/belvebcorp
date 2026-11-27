@@ -3,8 +3,8 @@
 namespace Belveb\Profile;
 
 /**
- * The three cover gradients from the profile banner frame.
- * A gradient that is not a plain CSS gradient is left out.
+ * Cover themes in the profile banner picker.
+ * Plain CSS gradients stay in presets(). Pictures are files in the site template.
  */
 final class CoverThemes
 {
@@ -42,7 +42,36 @@ final class CoverThemes
             ];
         }
 
+        foreach (self::pictures() as $picture) {
+            $items[] = [
+                'code' => $picture['code'],
+                'name' => $picture['name'],
+                'type' => 'image',
+                'css' => '',
+                'image' => self::pictureUrl($picture['file']),
+                'fileId' => 0,
+            ];
+        }
+
         return $items;
+    }
+
+    /**
+     * @return list<array{code: string, name: string, file: string}>
+     */
+    private static function pictures(): array
+    {
+        return [
+            ['code' => 'dark-gradient', 'name' => 'Тёмный градиент', 'file' => 'cover-dark-gradient.png'],
+            ['code' => 'nebula', 'name' => 'Туманность', 'file' => 'cover-nebula.png'],
+        ];
+    }
+
+    private static function pictureUrl(string $file): string
+    {
+        $path = defined('SITE_TEMPLATE_PATH') ? (string) SITE_TEMPLATE_PATH : '';
+
+        return $path . '/images/profile/' . $file;
     }
 
     /**
