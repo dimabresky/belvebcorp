@@ -128,11 +128,11 @@
             return;
         }
 
-        var close = function () {
-            if (modal.hidden) {
-                return;
-            }
+        var motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var finish = function () {
             modal.hidden = true;
+            modal.classList.remove('is-open');
             document.body.classList.remove('belveb-fav-resources-open');
             if (modal.parentNode !== root) {
                 root.appendChild(modal);
@@ -142,11 +142,39 @@
             }
         };
 
+        var close = function () {
+            if (modal.hidden || !modal.classList.contains('is-open')) {
+                return;
+            }
+            modal.classList.remove('is-open');
+            if (motion) {
+                finish();
+                return;
+            }
+            var onEnd = function (event) {
+                if (event.target !== modal || event.propertyName !== 'opacity') {
+                    return;
+                }
+                modal.removeEventListener('transitionend', onEnd);
+                finish();
+            };
+            modal.addEventListener('transitionend', onEnd);
+        };
+
         var open = function () {
             lastFocus = document.activeElement;
             document.body.appendChild(modal);
             modal.hidden = false;
             document.body.classList.add('belveb-fav-resources-open');
+            if (motion) {
+                modal.classList.add('is-open');
+            } else {
+                window.requestAnimationFrame(function () {
+                    window.requestAnimationFrame(function () {
+                        modal.classList.add('is-open');
+                    });
+                });
+            }
             var closeButton = modal.querySelector('[data-fav-close-icon]');
             if (closeButton) {
                 closeButton.focus();

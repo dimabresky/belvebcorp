@@ -16,6 +16,12 @@
     border: 1px solid #e7e7f0;
     border-radius: 15px;
     background: #fff;
+    transition: border-color .3s;
+}
+
+.belveb-discount__filter:hover,
+.belveb-discount__filter.is-open {
+    border-color: #6177f3;
 }
 
 .belveb-discount__filter--category {
@@ -109,9 +115,11 @@
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
+    transition: color .3s;
 }
 
-.belveb-discount__option:hover {
+.belveb-discount__option:hover,
+.belveb-discount__option:focus-visible {
     color: #5b78fb;
 }
 
@@ -269,5 +277,16 @@
 @media (min-width: 64rem) {
     .belveb-discount__grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-discount__filter,
+    .belveb-discount__toggle img,
+    .belveb-discount__option,
+    .belveb-discount__photo,
+    .belveb-discount__name,
+    .belveb-discount__button {
+        transition: none;
     }
 }

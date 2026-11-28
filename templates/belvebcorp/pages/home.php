@@ -6,20 +6,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @global CMain $APPLICATION */
 
-$shopCategories = [
-    GetMessage('BELVEB_HOME_SHOP_ALL'),
-    GetMessage('BELVEB_HOME_SHOP_STATIONERY'),
-    GetMessage('BELVEB_HOME_SHOP_TECH'),
-    GetMessage('BELVEB_HOME_SHOP_SOUVENIRS'),
-];
-
-$products = [
-    ['image' => 'shop-hoodie.png', 'name' => GetMessage('BELVEB_HOME_PRODUCT_1_NAME'), 'price' => GetMessage('BELVEB_HOME_PRODUCT_1_PRICE')],
-    ['image' => 'shop-mug.png', 'name' => GetMessage('BELVEB_HOME_PRODUCT_2_NAME'), 'price' => GetMessage('BELVEB_HOME_PRODUCT_2_PRICE')],
-    ['image' => 'shop-powerbank.png', 'name' => GetMessage('BELVEB_HOME_PRODUCT_3_NAME'), 'price' => GetMessage('BELVEB_HOME_PRODUCT_3_PRICE')],
-    ['image' => 'shop-notebook.png', 'name' => GetMessage('BELVEB_HOME_PRODUCT_4_NAME'), 'price' => GetMessage('BELVEB_HOME_PRODUCT_4_PRICE')],
-];
-
 \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/pages/home.css');
 ?>
 <div class="home">
@@ -172,31 +158,7 @@ $products = [
     );
     ?>
 
-    <section class="card belveb-home-shop" aria-labelledby="shop-title">
-        <div class="belveb-home-shop__head">
-            <div class="belveb-home-shop__intro">
-                <div class="belveb-home-shop__brand">
-                    <span class="section-icon"><img src="<?= belvebTemplateImage('icon-bag.svg') ?>" width="24" height="24" alt=""></span>
-                    <h2 id="shop-title" class="section-title min-w-0"><?= GetMessage('BELVEB_HOME_SHOP') ?></h2>
-                </div>
-                <div class="belveb-home-shop__filters">
-                    <?php foreach ($shopCategories as $index => $category) { ?>
-                        <a class="belveb-home-shop__chip<?= $index === 0 ? ' is-active' : '' ?>" href="#"><?= $category ?></a>
-                    <?php } ?>
-                </div>
-            </div>
-            <a class="belveb-home-shop__all" href="#"><?= GetMessage('BELVEB_HOME_SHOP_LINK') ?></a>
-        </div>
-        <div class="belveb-home-shop__cards">
-            <?php foreach ($products as $product) { ?>
-                <a class="belveb-home-shop__card" href="#">
-                    <img class="belveb-home-shop__photo" src="<?= belvebTemplateImage($product['image']) ?>" width="82" height="82" alt="">
-                    <span class="belveb-home-shop__copy">
-                        <span class="belveb-home-shop__name"><?= $product['name'] ?></span>
-                        <span class="belveb-home-shop__price"><?= $product['price'] ?></span>
-                    </span>
-                </a>
-            <?php } ?>
-        </div>
-    </section>
+    <?php
+    $APPLICATION->IncludeComponent('belveb:shop.home', '', [], false);
+    ?>
 </div>

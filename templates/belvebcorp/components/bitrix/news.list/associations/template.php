@@ -183,10 +183,10 @@ if ($items === []) {
             <?php } ?>
         <?php } elseif ($card['DETAIL_URL'] !== '') { ?>
             <div class="border-t border-[#f1f5f9] px-5 py-3">
-                <a class="inline-flex items-center gap-1 text-[15px] font-medium leading-[18px] text-[#6177F3]" href="<?= htmlspecialcharsbx($card['DETAIL_URL']) ?>">
+                <a class="belveb-association-more" href="<?= htmlspecialcharsbx($card['DETAIL_URL']) ?>">
                     <?= GetMessage('BELVEB_ASSOCIATIONS_MORE') ?>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M3 8h10M9 4l4 4-4 4" stroke="#6177F3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </a>
             </div>

@@ -156,6 +156,31 @@
     font-weight: 500;
     line-height: 16px;
     opacity: 0.7;
+    transition: color .3s, opacity .3s;
+}
+
+.belveb-home-unions__more img {
+    transition: transform .3s;
+}
+
+.belveb-home-unions__item:hover .belveb-home-unions__more,
+.belveb-home-unions__item:focus-visible .belveb-home-unions__more {
+    color: #0d0c54;
+    opacity: 1;
+}
+
+.belveb-home-unions__item:hover .belveb-home-unions__more img,
+.belveb-home-unions__item:focus-visible .belveb-home-unions__more img {
+    transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-home-unions__item,
+    .belveb-home-unions__name,
+    .belveb-home-unions__more,
+    .belveb-home-unions__more img {
+        transition: none;
+    }
 }
 
 @media (max-width: 720px) {

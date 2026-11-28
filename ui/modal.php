@@ -13,7 +13,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     :aria-labelledby="labelledBy || undefined"
     :focus-trap="trap"
     overlay-transition="vfm-fade"
-    content-transition="vfm-fade"
+    content-transition="vfm-pop"
     :z-index-fn="zIndex"
     @update:model-value="onModel"
 >

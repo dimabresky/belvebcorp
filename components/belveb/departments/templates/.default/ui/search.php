@@ -18,6 +18,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             >
             <img class="pointer-events-none absolute top-1/2 right-[15px] -translate-y-1/2" :src="images + 'icon-search.svg'" width="20" height="20" alt="">
         </label>
-        <button type="button" class="shrink-0 text-[15px] font-medium text-primary" @click="$emit('reset')">{{ text('BELVEB_DEPARTMENTS_RESET') }}</button>
+        <button type="button" class="departments-reset shrink-0 text-[15px] font-medium text-primary" @click="$emit('reset')">{{ text('BELVEB_DEPARTMENTS_RESET') }}</button>
     </div>
 </template>

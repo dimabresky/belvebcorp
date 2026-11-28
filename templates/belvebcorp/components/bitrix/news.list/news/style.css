@@ -292,6 +292,8 @@
     transition: transform .3s;
 }
 
+.belveb-news__filter-button:hover,
+.belveb-news__filter-button:focus-visible,
 .belveb-news__filter-button[aria-expanded="true"] {
     border-color: #6177f3;
     color: #6177f3;
@@ -498,5 +500,19 @@
 @media (min-width: 700px) and (max-width: 1100px) {
     .belveb-news__grid {
         grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-news__filter-button,
+    .belveb-news__filter-button svg,
+    .belveb-news__menu a,
+    .belveb-news__hero-photo,
+    .belveb-news__thumb img,
+    .belveb-news__card-photo img,
+    .belveb-news__card-title,
+    .belveb-news__more,
+    .belveb-news-pager a {
+        transition: none;
     }
 }

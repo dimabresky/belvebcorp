@@ -273,6 +273,32 @@
     box-shadow: inset 0 0 0 1px rgba(91, 120, 251, 0.6);
 }
 
+.belveb-association-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #6177f3;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 18px;
+    text-decoration: none;
+    transition: color .3s;
+}
+
+.belveb-association-more svg {
+    transition: transform .3s;
+}
+
+.belveb-association-more:hover,
+.belveb-association-more:focus-visible {
+    color: #0d0c54;
+}
+
+.belveb-association-more:hover svg,
+.belveb-association-more:focus-visible svg {
+    transform: translateX(4px);
+}
+
 .belveb-association-file img {
     display: block;
     width: 22px;
@@ -282,7 +308,9 @@
 @media (prefers-reduced-motion: reduce) {
 
     .belveb-association a,
-    .belveb-association-group a {
+    .belveb-association-group a,
+    .belveb-association-more,
+    .belveb-association-more svg {
         transition: none;
     }
 }

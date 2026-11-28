@@ -65,6 +65,13 @@
     background: #4470e2;
     transform: translateY(-50%);
     cursor: pointer;
+    transition: background-color .3s, transform .3s;
+}
+
+.belveb-home-departments__search:not(.is-off) button[type="submit"]:hover,
+.belveb-home-departments__search:not(.is-off) button[type="submit"]:focus-visible {
+    background: #2f59c9;
+    transform: translateY(-50%) scale(1.06);
 }
 
 .belveb-home-departments__clear {
@@ -84,6 +91,12 @@
     line-height: 1;
     transform: translateY(-50%);
     cursor: pointer;
+    transition: color .3s, opacity .3s;
+}
+
+.belveb-home-departments__clear:hover,
+.belveb-home-departments__clear:focus-visible {
+    color: #6177f3;
 }
 
 .belveb-home-departments__search.is-off input {
@@ -342,6 +355,14 @@
     font-size: 16px;
     font-weight: 500;
     cursor: pointer;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.belveb-home-departments__retry:hover:not(:disabled),
+.belveb-home-departments__retry:focus-visible:not(:disabled) {
+    border: 1px solid #6177f3;
+    background: #fff;
+    color: #6177f3;
 }
 
 .belveb-home-departments__retry:disabled {
@@ -413,7 +434,10 @@
 @media (prefers-reduced-motion: reduce) {
     .belveb-home-departments__all,
     .belveb-home-departments__card,
-    .belveb-home-departments__card .dept-tile img {
+    .belveb-home-departments__card .dept-tile img,
+    .belveb-home-departments__retry,
+    .belveb-home-departments__search button[type="submit"],
+    .belveb-home-departments__clear {
         transition: none;
     }
 

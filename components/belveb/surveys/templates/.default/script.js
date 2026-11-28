@@ -62,15 +62,33 @@
             alert.textContent = message;
         };
 
-        var closePopup = function () {
-            if (!popup || popup.hidden) {
-                return;
-            }
+        var motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var finishPopup = function () {
             popup.hidden = true;
             document.body.style.overflow = '';
             if (lastFocus && lastFocus.focus) {
                 lastFocus.focus();
             }
+        };
+
+        var closePopup = function () {
+            if (!popup || popup.hidden || !popup.classList.contains('is-open')) {
+                return;
+            }
+            popup.classList.remove('is-open');
+            if (motion) {
+                finishPopup();
+                return;
+            }
+            var onEnd = function (event) {
+                if (event.target !== popup || event.propertyName !== 'opacity') {
+                    return;
+                }
+                popup.removeEventListener('transitionend', onEnd);
+                finishPopup();
+            };
+            popup.addEventListener('transitionend', onEnd);
         };
 
         var openPopup = function () {
@@ -80,6 +98,15 @@
             lastFocus = document.activeElement;
             popup.hidden = false;
             document.body.style.overflow = 'hidden';
+            if (motion) {
+                popup.classList.add('is-open');
+            } else {
+                window.requestAnimationFrame(function () {
+                    window.requestAnimationFrame(function () {
+                        popup.classList.add('is-open');
+                    });
+                });
+            }
             var cancel = popup.querySelector('[data-survey-cancel]');
             if (cancel) {
                 cancel.focus();

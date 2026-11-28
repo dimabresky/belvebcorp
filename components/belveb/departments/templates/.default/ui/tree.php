@@ -27,7 +27,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <li v-for="item in group.items" :key="item.id">
                         <a
                             :href="item.url"
-                            class="flex items-center justify-between gap-2 rounded-[8px] px-4 py-2.5 text-[15px] font-medium leading-normal"
+                            class="departments-nav-link flex items-center justify-between gap-2 rounded-[8px] px-4 py-2.5 text-[15px] font-medium leading-normal"
                             :class="item.id === currentId ? 'bg-tint text-primary' : 'text-foreground'"
                             :aria-current="item.id === currentId ? 'true' : undefined"
                             @click="onOpen($event, item.url)"

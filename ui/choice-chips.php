@@ -17,7 +17,7 @@ define('BELVEB_CHOICE_CHIPS_UI', true);
         :key="option.code"
         type="button"
         :role="multiple ? 'button' : 'radio'"
-        class="inline-flex h-[39px] cursor-pointer items-center rounded-full border px-4 text-[15px] disabled:cursor-default disabled:opacity-60"
+        class="ui-choice-chip inline-flex h-[39px] cursor-pointer items-center rounded-full border px-4 text-[15px] disabled:cursor-default disabled:opacity-60"
         :class="chipClass(option)"
         :aria-checked="multiple ? undefined : (chosen(option) ? 'true' : 'false')"
         :aria-pressed="multiple ? (chosen(option) ? 'true' : 'false') : undefined"

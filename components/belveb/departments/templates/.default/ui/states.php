@@ -12,14 +12,14 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <button
             v-if="status === 'empty' || status === 'docs-search'"
             type="button"
-            class="mt-5 text-[15px] font-medium text-primary"
+            class="departments-reset mt-5 text-[15px] font-medium text-primary"
             :disabled="busy"
             @click="$emit('reset')"
         >{{ text('BELVEB_DEPARTMENTS_EMPTY_RESET') }}</button>
         <button
             v-else-if="status === 'error' || status === 'missing'"
             type="button"
-            class="mt-5 text-[15px] font-medium text-primary"
+            class="departments-reset mt-5 text-[15px] font-medium text-primary"
             :disabled="busy"
             @click="$emit('retry')"
         >{{ text('BELVEB_DEPARTMENTS_RETRY') }}</button>
