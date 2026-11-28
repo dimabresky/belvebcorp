@@ -34,7 +34,7 @@ final class ShopIblockInstaller
 
         $this->installType();
         $products = $this->ensureIblock(self::PRODUCTS_CODE, 'ShopProducts', 'BELVEB_SHOP_PRODUCTS_NAME', true, ['2' => 'R', '1' => 'X']);
-        $orders = $this->ensureIblock(self::ORDERS_CODE, 'ShopOrders', 'BELVEB_SHOP_ORDERS_NAME', false, ['2' => 'W', '1' => 'X']);
+        $orders = $this->ensureIblock(self::ORDERS_CODE, 'ShopOrders', 'BELVEB_SHOP_ORDERS_NAME', false, ['2' => 'D', '1' => 'X']);
         $this->ensureProperty($products['id'], [
             'NAME' => $this->phrase('BELVEB_SHOP_PROP_MODEL'),
             'CODE' => 'MODEL',
@@ -148,7 +148,10 @@ final class ShopIblockInstaller
             'CHECK_PERMISSIONS' => 'N',
         ])->Fetch();
         if (is_array($found)) {
-            return ['id' => (int) $found['ID'], 'created' => false];
+            $id = (int) $found['ID'];
+            \CIBlock::SetPermission($id, $groups);
+
+            return ['id' => $id, 'created' => false];
         }
         $iblock = new \CIBlock();
         $sites = $this->sites();
