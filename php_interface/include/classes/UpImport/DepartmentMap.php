@@ -42,8 +42,8 @@ final class DepartmentMap
             ? (int) constant('BELVEB_DEPARTMENTS_IBLOCK_ID')
             : 0;
 
-        if ($iblockId < 1) {
-            return ['id' => null, 'notFound' => false];
+        if ($iblockId < 1 || !class_exists(ElementTable::class)) {
+            return ['id' => null, 'notFound' => $indexZp !== ''];
         }
 
         $rows = ElementTable::getList([

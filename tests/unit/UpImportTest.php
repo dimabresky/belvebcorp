@@ -322,11 +322,15 @@ class UpImportTest
     {
         require_once __DIR__ . '/../../php_interface/include/classes/UpImport/DepartmentMap.php';
 
-        // Test that find returns notFound flag
+        // Test that find returns expected structure with notFound flag
+        // In test environment without Bitrix and without the map file, 
+        // find() will return ['id' => null, 'notFound' => true] when indexZp is non-empty
+        
         $result = \Belveb\UpImport\DepartmentMap::find('999999', 'Nonexistent Department', '90001');
-        $this->assert(isset($result['id']), 'Result has id key');
-        $this->assert(isset($result['notFound']), 'Result has notFound key');
-        $this->assert($result['notFound'] === true, 'notFound is true for unknown department');
+        $this->assert(is_array($result), 'Result is an array');
+        $this->assert(array_key_exists('id', $result), 'Result has id key');
+        $this->assert(array_key_exists('notFound', $result), 'Result has notFound key');
+        $this->assert($result['notFound'] === true, 'notFound is true for unknown department with indexZp');
         $this->assert($result['id'] === null, 'id is null for unknown department');
 
         // Test empty indexZp - should not set notFound
