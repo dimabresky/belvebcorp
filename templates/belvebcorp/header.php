@@ -6,6 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\User\Avatar;
 use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UserTable;
 
 /** @global CMain $APPLICATION */
@@ -69,7 +70,10 @@ $topMenu = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php $APPLICATION->ShowTitle(); ?></title>
-    <?php $APPLICATION->ShowHead(); ?>
+    <?php
+    Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/css/interaction.css');
+    $APPLICATION->ShowHead();
+    ?>
 </head>
 <body>
 <?php $APPLICATION->ShowPanel(); ?>
@@ -190,7 +194,7 @@ $topMenu = [
             <ul class="sidebar-actions__list">
                 <?php foreach ($actions as $action) { ?>
                     <li>
-                        <a class="flex items-center gap-[15px]" href="<?= htmlspecialcharsbx($action['href'] ?? '#') ?>">
+                        <a class="sidebar-actions__link flex items-center gap-[15px]" href="<?= htmlspecialcharsbx($action['href'] ?? '#') ?>">
                             <span class="icon-tile">
                                 <img
                                     src="<?= belvebTemplateImage($action['icon']) ?>"

@@ -104,8 +104,14 @@
 .site-menu-nav .site-nav-drop a:hover,
 .site-menu-nav .site-nav-drop a:focus-visible,
 .site-menu-nav .site-nav-drop a.is-selected,
-.site-menu-nav > .site-nav-item.is-selected > .site-menu-link {
+.site-menu-nav > .site-nav-item.is-selected > .site-menu-link,
+.site-menu-link:hover,
+.site-menu-link:focus-visible {
     color: #5b77fb;
+}
+
+.site-menu-link {
+    transition: color .3s, border-color .3s;
 }
 
 .site-menu-nav .site-nav-item.is-open > .site-nav-drop {
@@ -118,7 +124,8 @@
     .site-nav-drop,
     .site-nav > .site-nav-item > .site-nav-link,
     .site-nav-drop a,
-    .site-menu-nav .site-nav-drop a {
+    .site-menu-nav .site-nav-drop a,
+    .site-menu-link {
         transition: none;
     }
 }

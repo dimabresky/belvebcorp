@@ -2,6 +2,37 @@
     overflow-x: auto;
 }
 
+#employers-list tr {
+    transition: background-color .3s;
+}
+
+#employers-list a,
+#employers-search a,
+#employers-search button[type="submit"] {
+    transition: color .3s, opacity .3s;
+}
+
+#employers-list a:hover,
+#employers-list a:focus-visible,
+#employers-search a:hover,
+#employers-search a:focus-visible {
+    color: #6177f3;
+}
+
+#employers-search button[type="submit"]:hover,
+#employers-search button[type="submit"]:focus-visible {
+    opacity: .7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #employers-list tr,
+    #employers-list a,
+    #employers-search a,
+    #employers-search button[type="submit"] {
+        transition: none;
+    }
+}
+
 @media (min-width: 64rem) {
     #employers-list th:nth-child(1),
     #employers-list td:nth-child(1) {

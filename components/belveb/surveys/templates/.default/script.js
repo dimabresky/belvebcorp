@@ -62,10 +62,9 @@
             alert.textContent = message;
         };
 
-        var closePopup = function () {
-            if (!popup || popup.hidden) {
-                return;
-            }
+        var motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var finishPopup = function () {
             popup.hidden = true;
             document.body.style.overflow = '';
             if (lastFocus && lastFocus.focus) {
@@ -73,13 +72,55 @@
             }
         };
 
+        var popupEnd = null;
+        var dropPopupEnd = function () {
+            if (!popupEnd || !popup) {
+                return;
+            }
+            popup.removeEventListener('transitionend', popupEnd);
+            popupEnd = null;
+        };
+
+        var closePopup = function () {
+            if (!popup || popup.hidden || !popup.classList.contains('is-open')) {
+                return;
+            }
+            dropPopupEnd();
+            popup.classList.remove('is-open');
+            if (motion) {
+                finishPopup();
+                return;
+            }
+            popupEnd = function (event) {
+                if (event.target !== popup || event.propertyName !== 'opacity') {
+                    return;
+                }
+                dropPopupEnd();
+                if (popup.classList.contains('is-open')) {
+                    return;
+                }
+                finishPopup();
+            };
+            popup.addEventListener('transitionend', popupEnd);
+        };
+
         var openPopup = function () {
             if (!popup) {
                 return;
             }
+            dropPopupEnd();
             lastFocus = document.activeElement;
             popup.hidden = false;
             document.body.style.overflow = 'hidden';
+            if (motion) {
+                popup.classList.add('is-open');
+            } else {
+                window.requestAnimationFrame(function () {
+                    window.requestAnimationFrame(function () {
+                        popup.classList.add('is-open');
+                    });
+                });
+            }
             var cancel = popup.querySelector('[data-survey-cancel]');
             if (cancel) {
                 cancel.focus();

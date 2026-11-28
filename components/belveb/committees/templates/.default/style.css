@@ -300,6 +300,13 @@
     font-size: 16px;
     line-height: 1.2;
     text-decoration: none;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.belveb-committee__file:hover,
+.belveb-committee__file:focus-visible {
+    border-color: #5b78fb;
+    color: #5b78fb;
 }
 
 .belveb-committee__file img {
@@ -307,12 +314,25 @@
     flex: 0 0 14px;
     width: 14px;
     height: 14px;
+    transition: filter .3s;
 }
 
 .belveb-committee__file--regulation {
     border-color: #0a3d91;
     background: #0d0c54;
     color: #fff;
+}
+
+.belveb-committee__file--regulation:hover,
+.belveb-committee__file--regulation:focus-visible {
+    border-color: #0d0c54;
+    background: #fff;
+    color: #0d0c54;
+}
+
+.belveb-committee__file--regulation:hover img,
+.belveb-committee__file--regulation:focus-visible img {
+    filter: brightness(0);
 }
 
 .belveb-committee__empty {
@@ -326,7 +346,9 @@
     .belveb-committee::before,
     .belveb-committee__body,
     .belveb-committee__summary,
-    .belveb-committee__chevron {
+    .belveb-committee__chevron,
+    .belveb-committee__file,
+    .belveb-committee__file img {
         transition: none;
     }
 }

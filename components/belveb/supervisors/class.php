@@ -16,7 +16,7 @@ use Bitrix\Main\Page\Asset;
 
 class BelvebSupervisorsComponent extends CBitrixComponent implements Controllerable, Errorable
 {
-    private const TABS = ['committees', 'council'];
+    private const TABS = ['council', 'committees'];
 
     private ErrorCollection $errors;
 
@@ -74,9 +74,11 @@ class BelvebSupervisorsComponent extends CBitrixComponent implements Controllera
         $asset = Asset::getInstance();
         $asset->addCss(SITE_TEMPLATE_PATH . '/components/bitrix/news.list/board/style.css');
         $asset->addJs(SITE_TEMPLATE_PATH . '/components/bitrix/news.list/board/script.js');
+        $asset->addCss('/local/components/belveb/committees/templates/.default/style.css');
+        $asset->addJs('/local/components/belveb/committees/templates/.default/script.js');
         $this->arResult = [
-            'ACTIVE' => 'committees',
-            'HTML' => $this->fragment('committees'),
+            'ACTIVE' => 'council',
+            'HTML' => $this->fragment('council'),
         ];
         $this->includeComponentTemplate();
     }

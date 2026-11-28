@@ -11,7 +11,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             :key="option.id"
             type="button"
             role="tab"
-            class="inline-flex h-8 items-center rounded-full px-4 text-[15px] font-medium"
+            class="new-tab inline-flex h-8 items-center rounded-full px-4 text-[15px] font-medium"
             :class="option.id === modelValue ? 'bg-surface text-foreground' : 'text-muted'"
             :aria-selected="option.id === modelValue ? 'true' : 'false'"
             @click="$emit('update:modelValue', option.id)"

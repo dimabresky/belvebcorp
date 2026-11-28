@@ -1,0 +1,34 @@
+<?php
+
+$MESS['BELVEB_SHOP_SORT'] = 'Сортировка';
+$MESS['BELVEB_SHOP_SORT_POPULAR'] = 'По популярности';
+$MESS['BELVEB_SHOP_SORT_NEW'] = 'Сначала новые';
+$MESS['BELVEB_SHOP_SORT_AZ'] = 'По алфавиту А - Я';
+$MESS['BELVEB_SHOP_SORT_ZA'] = 'По алфавиту Я - А';
+$MESS['BELVEB_SHOP_TYPE'] = 'Тип товара';
+$MESS['BELVEB_SHOP_ALL'] = 'Все товары';
+$MESS['BELVEB_SHOP_MORE'] = 'Подробнее';
+$MESS['BELVEB_SHOP_MODEL'] = 'Модель';
+$MESS['BELVEB_SHOP_ORDER'] = 'Заказать';
+$MESS['BELVEB_SHOP_RELATED'] = 'Похожие товары';
+$MESS['BELVEB_SHOP_EMPTY'] = 'Товаров не найдено.';
+$MESS['BELVEB_SHOP_MISSING'] = 'Товар не найден.';
+$MESS['BELVEB_SHOP_DELETE_CONFIRM'] = 'Удалить товар?';
+$MESS['BELVEB_SHOP_POPUP_TITLE'] = 'Оформить заказ';
+$MESS['BELVEB_SHOP_POPUP_TEXT'] = 'Оставьте контакты и мы свяжемся с вами';
+$MESS['BELVEB_SHOP_FIO'] = 'ФИО';
+$MESS['BELVEB_SHOP_PHONE'] = 'Номер телефона';
+$MESS['BELVEB_SHOP_EMAIL'] = 'Электронная почта';
+$MESS['BELVEB_SHOP_FIO_PLACEHOLDER'] = 'Введите ваше имя';
+$MESS['BELVEB_SHOP_PHONE_PLACEHOLDER'] = '+375 (__) ___-__-__';
+$MESS['BELVEB_SHOP_EMAIL_PLACEHOLDER'] = 'Введите электронную почту';
+$MESS['BELVEB_SHOP_CANCEL'] = 'Отмена';
+$MESS['BELVEB_SHOP_REQUIRED'] = 'Заполните обязательные поля.';
+$MESS['BELVEB_SHOP_EMAIL_ERROR'] = 'Проверьте электронную почту.';
+$MESS['BELVEB_SHOP_FAILED'] = 'Не удалось оформить заказ.';
+$MESS['BELVEB_SHOP_DONE'] = 'Заказ отправлен. Мы свяжемся с вами.';
+$MESS['BELVEB_SHOP_CLOSE'] = 'Закрыть';
+$MESS['BELVEB_SHOP_ZOOM'] = 'Открыть фото';
+$MESS['BELVEB_SHOP_POINTS_1'] = 'балл';
+$MESS['BELVEB_SHOP_POINTS_2'] = 'балла';
+$MESS['BELVEB_SHOP_POINTS_5'] = 'баллов';

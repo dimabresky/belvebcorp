@@ -50,6 +50,13 @@
     background: transparent;
     transform: translateY(-50%);
     cursor: pointer;
+    transition: opacity .3s, transform .3s;
+}
+
+.belveb-resources__search-button:hover,
+.belveb-resources__search-button:focus-visible {
+    opacity: .7;
+    transform: translateY(-50%) scale(1.08);
 }
 
 .belveb-resources__note {
@@ -109,8 +116,20 @@
 
 @media (prefers-reduced-motion: reduce) {
     .belveb-resources__tab,
-    .belveb-resources__tab-count {
+    .belveb-resources__tab-count,
+    .belveb-resources__star,
+    .belveb-resources__card,
+    .belveb-resources__search-button,
+    .belveb-resources__popup,
+    .belveb-resources__dialog,
+    .belveb-resources__popup-close,
+    .belveb-resources__popup-favorite,
+    .belveb-resources__popup-go {
         transition: none;
+    }
+
+    .belveb-resources__dialog {
+        transform: none;
     }
 }
 
@@ -253,6 +272,13 @@
     border: 0;
     background: transparent;
     cursor: pointer;
+    transition: transform .3s, opacity .3s;
+}
+
+.belveb-resources__star:hover,
+.belveb-resources__star:focus-visible {
+    transform: scale(1.15);
+    opacity: .75;
 }
 
 .belveb-resources__name {
@@ -318,15 +344,21 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
     background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .3s, visibility .3s;
 }
 
 .belveb-resources__popup.is-open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
 }
 
 .belveb-resources__dialog {
@@ -338,16 +370,39 @@
     border-radius: 16px;
     background: #fff;
     box-shadow: 0 20px 12.5px rgba(0, 0, 0, 0.1), 0 8px 5px rgba(0, 0, 0, 0.1);
+    transform: translateY(12px);
+    transition: transform .3s;
+}
+
+.belveb-resources__popup.is-open .belveb-resources__dialog {
+    transform: none;
 }
 
 .belveb-resources__popup-close {
     position: absolute;
     top: 16px;
     right: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
     border: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     background: transparent;
+    line-height: 0;
     cursor: pointer;
+    transition: background-color .3s;
+}
+
+.belveb-resources__popup-close img {
+    display: block;
+}
+
+.belveb-resources__popup-close:hover,
+.belveb-resources__popup-close:focus-visible {
+    background-color: #e9ecff;
 }
 
 .belveb-resources__popup-title {
@@ -392,6 +447,13 @@
     font-size: 15px;
     line-height: 20px;
     text-decoration: none;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.belveb-resources__popup-favorite:hover,
+.belveb-resources__popup-favorite:focus-visible {
+    border-color: #5b78fb;
+    color: #5b78fb;
 }
 
 .belveb-resources__popup-favorite {
@@ -407,8 +469,15 @@
 .belveb-resources__popup-go {
     flex: 1;
     gap: 8px;
+    border: 1px solid var(--color-primary);
     background: var(--color-primary);
     color: #fff;
+}
+
+.belveb-resources__popup-go:hover:not(.is-disabled),
+.belveb-resources__popup-go:focus-visible:not(.is-disabled) {
+    background: #fff;
+    color: #6177f3;
 }
 
 .belveb-resources__popup-go.is-disabled {

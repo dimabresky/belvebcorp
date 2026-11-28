@@ -70,6 +70,12 @@
     color: var(--color-primary);
     font-weight: 700;
     text-decoration: underline;
+    transition: color .3s;
+}
+
+.notify-bell-html a:hover,
+.notify-bell-html a:focus-visible {
+    color: #0d0c54;
 }
 
 .notify-bell-spinner {
@@ -93,7 +99,8 @@
     .notify-bell-skel,
     .notify-bell-spinner,
     .notify-bell-card,
-    .notify-bell-list-enter-active {
+    .notify-bell-list-enter-active,
+    .notify-bell-html a {
         animation: none;
         transition: none;
     }

@@ -707,6 +707,14 @@
     padding: 16px;
     inset: 0;
     background: rgba(0, 0, 0, .4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s, visibility .3s;
+}
+
+.belveb-surveys__popup.is-open {
+    opacity: 1;
+    visibility: visible;
 }
 
 .belveb-surveys__popup[hidden] {
@@ -724,6 +732,12 @@
     padding: 45px;
     border-radius: 20px;
     background: #fff;
+    transform: translateY(12px);
+    transition: transform .3s;
+}
+
+.belveb-surveys__popup.is-open .belveb-surveys__dialog {
+    transform: none;
 }
 
 .belveb-surveys__confirm-copy {
@@ -915,7 +929,9 @@
     .belveb-surveys__confirm-cancel,
     .belveb-surveys__confirm-send,
     .belveb-surveys__thanks-back,
-    .belveb-surveys__thanks-home {
+    .belveb-surveys__thanks-home,
+    .belveb-surveys__popup,
+    .belveb-surveys__dialog {
         transition: none;
     }
 }

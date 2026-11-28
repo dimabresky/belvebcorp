@@ -160,6 +160,14 @@
     justify-content: center;
     padding: 24px 16px;
     inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s, visibility .3s;
+}
+
+.belveb-fav-resources__modal.is-open {
+    opacity: 1;
+    visibility: visible;
 }
 
 .belveb-fav-resources__modal[hidden] {
@@ -185,6 +193,12 @@
     border-radius: 20px;
     background: #fff;
     padding: 24px;
+    transform: translateY(12px);
+    transition: transform .3s;
+}
+
+.belveb-fav-resources__modal.is-open .belveb-fav-resources__dialog {
+    transform: none;
 }
 
 .belveb-fav-resources__dialog-head {
@@ -213,7 +227,15 @@
     height: 32px;
     border: 0;
     background: transparent;
+    border-radius: 8px;
     cursor: pointer;
+    transition: background-color .3s, color .3s;
+}
+
+.belveb-fav-resources__dialog-close:hover,
+.belveb-fav-resources__dialog-close:focus-visible {
+    background-color: #e9ecff;
+    color: #6177f3;
 }
 
 .belveb-fav-resources__dialog-body {
@@ -228,5 +250,20 @@ body.belveb-fav-resources-open {
 @media (width >=64rem) {
     .belveb-fav-resources.card {
         padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-fav-resources__item,
+    .belveb-fav-resources__add,
+    .belveb-fav-resources__all,
+    .belveb-fav-resources__dialog-close,
+    .belveb-fav-resources__modal,
+    .belveb-fav-resources__dialog {
+        transition: none;
+    }
+
+    .belveb-fav-resources__dialog {
+        transform: none;
     }
 }

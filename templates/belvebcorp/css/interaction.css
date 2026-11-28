@@ -1,0 +1,126 @@
+@font-face {
+    font-family: "BYN Currency";
+    src: url("/local/templates/belvebcorp/fonts/BYN/bynCurrency.ttf") format("truetype");
+    unicode-range: U+0183;
+    font-style: normal;
+    font-display: swap;
+}
+
+html,
+body,
+body:not(:has(.site-frame)),
+.belveb-avatar,
+.job-instruction {
+    font-family: "BYN Currency", "Cera Pro", sans-serif;
+}
+
+.font-support {
+    font-family: "BYN Currency", Manrope, sans-serif;
+}
+
+.site-header .logo-frame {
+    transition: opacity .3s;
+}
+
+.site-header .logo-frame:hover,
+.site-header .logo-frame:focus-visible {
+    opacity: .8;
+}
+
+.icon-button,
+.header-search-close,
+.header-profile {
+    transition: background-color .3s, box-shadow .3s, opacity .3s;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible,
+.header-search-close:hover,
+.header-search-close:focus-visible {
+    background-color: #e9ecff;
+}
+
+.header-profile:hover,
+.header-profile:focus-visible {
+    opacity: .8;
+}
+
+.sidebar-block-toggle {
+    border-radius: 8px;
+    transition: color .3s;
+}
+
+.sidebar-block-toggle:hover,
+.sidebar-block-toggle:focus-visible {
+    color: #6177f3;
+}
+
+.sidebar-actions__link {
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color .3s, color .3s;
+}
+
+.sidebar-actions__link:hover,
+.sidebar-actions__link:focus-visible {
+    background-color: #e9ecff;
+    color: #6177f3;
+}
+
+.site-footer a {
+    color: inherit;
+    text-decoration: none;
+    transition: color .3s;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+    color: #6177f3;
+}
+
+.belveb-breadcrumb__link {
+    transition: color .3s;
+}
+
+.belveb-breadcrumb__link:hover,
+.belveb-breadcrumb__link:focus-visible {
+    color: #6177f3;
+}
+
+.vfm-pop-enter-active,
+.vfm-pop-leave-active {
+    transition: opacity .3s, transform .3s;
+}
+
+.vfm-pop-enter-from,
+.vfm-pop-leave-to {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.ui-choice-chip {
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.ui-choice-chip:hover:not(:disabled):not([aria-checked="true"]):not([aria-pressed="true"]),
+.ui-choice-chip:focus-visible:not(:disabled):not([aria-checked="true"]):not([aria-pressed="true"]) {
+    border-color: #6177f3;
+    color: #6177f3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header .logo-frame,
+    .icon-button,
+    .header-search-close,
+    .header-profile,
+    .sidebar-block-toggle,
+    .sidebar-actions__link,
+    .site-footer a,
+    .belveb-breadcrumb__link,
+    .ui-choice-chip,
+    .vfm-pop-enter-active,
+    .vfm-pop-leave-active {
+        transition: none;
+    }
+}
