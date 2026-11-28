@@ -11,7 +11,6 @@ final class ImportAgent
     private const CALL = '\\Belveb\\UpImport\\ImportAgent::run();';
     private const DEFAULT_INTERVAL = 900; // 15 minutes
     private const FILE_READY_AGE = 10; // seconds
-    private const LOCK_TIMEOUT = 3600; // 1 hour
 
     /**
      * Agent entry point.
@@ -40,7 +39,7 @@ final class ImportAgent
                 return self::CALL;
             }
 
-            $lock = self::acquireLock();
+            $lock = Importer::acquireLock();
             if ($lock === null) {
                 Journal::write('WARN', 'Import already running (lock held), skipping this run', 'agent');
                 return self::CALL;
@@ -61,7 +60,7 @@ final class ImportAgent
                     'agent'
                 );
             } finally {
-                self::releaseLock($lock);
+                Importer::releaseLock($lock);
             }
 
         } catch (\Throwable $e) {
@@ -153,59 +152,6 @@ final class ImportAgent
         }
 
         return $ready;
-    }
-
-    /**
-     * Acquire import lock.
-     * Returns lock file handle on success, null if lock is held.
-     *
-     * @return resource|null
-     */
-    public static function acquireLock()
-    {
-        $lockDir = sys_get_temp_dir();
-        $lockFile = $lockDir . '/belveb_up_import.lock';
-
-        // Check if stale lock exists
-        if (is_file($lockFile)) {
-            $mtime = filemtime($lockFile);
-            if ($mtime !== false && (time() - $mtime) > self::LOCK_TIMEOUT) {
-                // Stale lock - remove it
-                @unlink($lockFile);
-            }
-        }
-
-        $fp = @fopen($lockFile, 'c');
-        if ($fp === false) {
-            return null;
-        }
-
-        if (!flock($fp, LOCK_EX | LOCK_NB)) {
-            fclose($fp);
-            return null;
-        }
-
-        // Write PID for debugging
-        ftruncate($fp, 0);
-        fwrite($fp, (string) getmypid());
-        fflush($fp);
-
-        return $fp;
-    }
-
-    /**
-     * Release import lock.
-     *
-     * @param resource $lock Lock file handle
-     */
-    public static function releaseLock($lock): void
-    {
-        if (!is_resource($lock)) {
-            return;
-        }
-
-        flock($lock, LOCK_UN);
-        fclose($lock);
     }
 
     /**

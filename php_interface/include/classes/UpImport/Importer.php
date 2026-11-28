@@ -8,6 +8,8 @@ namespace Belveb\UpImport;
  */
 final class Importer
 {
+    private const LOCK_TIMEOUT = 3600; // 1 hour
+
     /**
      * Import single file with exception handling.
      *
@@ -89,10 +91,12 @@ final class Importer
                 $parsed = EmployeeParser::parse($row);
                 if ($parsed === null) {
                     $tab = $row['TabNumber'] ?? '';
+                    $fio = trim($row['FIO'] ?? '');
+                    $errorCode = $tab === '' ? 'empty_tab' : ($fio === '' ? 'empty_fio' : 'empty_tab');
                     $report->recordEmployee([
                         'action' => 'skipped',
                         'tab' => $tab,
-                        'error' => 'empty_tab',
+                        'error' => $errorCode,
                     ]);
                     continue;
                 }
@@ -206,12 +210,13 @@ final class Importer
 
     /**
      * Import all files from inbox.
+     * Only processes files that are "ready" (mtime older than 10 seconds).
      *
      * @return array<string, mixed>
      */
     public static function importInbox(string $inbox, bool $dryRun): array
     {
-        $files = Inbox::findFiles($inbox);
+        $files = self::getReadyFiles($inbox);
         $results = [];
 
         foreach ($files as $path) {
@@ -220,5 +225,120 @@ final class Importer
         }
 
         return $results;
+    }
+
+    /**
+     * Get list of ready CSV files from inbox.
+     * A file is ready if:
+     * - It's a .csv file
+     * - mtime is older than 10 seconds (not still uploading)
+     * - It's not a .bak file
+     *
+     * @return list<string>
+     */
+    private static function getReadyFiles(string $inbox): array
+    {
+        if (!is_dir($inbox)) {
+            return [];
+        }
+
+        $items = scandir($inbox);
+        if ($items === false) {
+            return [];
+        }
+
+        $ready = [];
+        $now = time();
+
+        foreach ($items as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+
+            $path = $inbox . '/' . $item;
+
+            // Must be a file
+            if (!is_file($path)) {
+                continue;
+            }
+
+            // Must end with .csv (not .bak or .csv.bak)
+            if (!str_ends_with(strtolower($item), '.csv')) {
+                continue;
+            }
+
+            // Must be "stable" (not still uploading)
+            $mtime = filemtime($path);
+            if ($mtime === false || ($now - $mtime) < 10) {
+                continue;
+            }
+
+            $ready[] = $path;
+        }
+
+        // Sort by type priority
+        usort($ready, static function ($a, $b) {
+            $typeA = EmployeeParser::detectType($a);
+            $typeB = EmployeeParser::detectType($b);
+
+            $order = ['full' => 1, 'incr' => 2, 'absence' => 3, 'chief' => 4, 'unknown' => 5];
+
+            return ($order[$typeA] ?? 99) <=> ($order[$typeB] ?? 99);
+        });
+
+        return $ready;
+    }
+
+    /**
+     * Acquire import lock.
+     * Returns lock file handle on success, null if lock is held.
+     *
+     * @return resource|null
+     */
+    public static function acquireLock()
+    {
+        $lockDir = sys_get_temp_dir();
+        $lockFile = $lockDir . '/belveb_up_import.lock';
+
+        // Check if stale lock exists
+        if (is_file($lockFile)) {
+            $mtime = filemtime($lockFile);
+            if ($mtime !== false && (time() - $mtime) > self::LOCK_TIMEOUT) {
+                // Stale lock - remove it
+                @unlink($lockFile);
+            }
+        }
+
+        $fp = @fopen($lockFile, 'c');
+        if ($fp === false) {
+            return null;
+        }
+
+        if (!flock($fp, LOCK_EX | LOCK_NB)) {
+            fclose($fp);
+            return null;
+        }
+
+        // Write PID for debugging
+        ftruncate($fp, 0);
+        fwrite($fp, (string) getmypid());
+        fflush($fp);
+
+        return $fp;
+    }
+
+    /**
+     * Release import lock.
+     *
+     * @param resource|null $lock Lock file handle
+     */
+    public static function releaseLock($lock): void
+    {
+        if (!is_resource($lock)) {
+            return;
+        }
+
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
 }

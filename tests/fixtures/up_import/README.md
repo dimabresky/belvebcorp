@@ -17,13 +17,13 @@ All files are in Windows-1251 (cp1251) encoding with CRLF line endings, semicolo
 Run dry-run import on these fixtures:
 
 ```bash
-php tools/up_import.php --local --dry-run --inbox=tests/fixtures/up_import
+php local/tools/up_import.php --local --dry-run --inbox=local/tests/fixtures/up_import
 ```
 
 For single file testing:
 
 ```bash
-php tools/up_import.php --local --dry-run --file=tests/fixtures/up_import/ZP_Full.csv
+php local/tools/up_import.php --local --dry-run --file=local/tests/fixtures/up_import/ZP_Full.csv
 ```
 
 ## Test Scenarios (from README.md in test data)

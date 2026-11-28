@@ -12,8 +12,9 @@ final class DepartmentMap
     /**
      * Find department element ID by IndexZP and name.
      * Returns null if not found or multiple matches.
+     * Logs a warning if department is not found.
      */
-    public static function find(string $indexZp, string $name): ?int
+    public static function find(string $indexZp, string $name, string $tabNumber = ''): ?int
     {
         self::load();
 
@@ -57,6 +58,16 @@ final class DepartmentMap
 
         if (count($rows) === 1) {
             return (int) $rows[0]['ID'];
+        }
+
+        // Department not found - log warning
+        if ($tabNumber !== '' && $indexZp !== '') {
+            Journal::write(
+                'WARN',
+                sprintf('Unknown department: TabNum: %s | IndexZP: %s', $tabNumber, $indexZp),
+                '',
+                false
+            );
         }
 
         return null;

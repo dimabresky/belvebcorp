@@ -43,7 +43,7 @@
 
 ## Агенты
 
-Периодические агенты (`Belveb\Notify\CleanupAgent`, `Belveb\Notify\DispatchAgent`) на хитах не запускаются, пока на сайт никто не заходит. Для dev и прода в `/bitrix/php_interface/dbconn.php` (файл вне репозитория):
+Периодические агенты (`Belveb\Notify\CleanupAgent`, `Belveb\Notify\DispatchAgent`, `Belveb\UpImport\ImportAgent`) на хитах не запускаются, пока на сайт никто не заходит. Для dev и прода в `/bitrix/php_interface/dbconn.php` (файл вне репозитория):
 
 ```php
 define('BX_CRONTAB_SUPPORT', true);
@@ -56,6 +56,12 @@ Crontab пользователя веб-сервера, раз в минуту (
 ```
 
 Без cron очередь рассылки двигается на первом заходе. В админке «Настройки → Инструменты → Агенты» у `\Belveb\Notify\DispatchAgent::run();` дата последнего запуска обновляется раз в минуту.
+
+Альтернатива для UP Import: запуск напрямую через cron:
+
+```text
+*/15 * * * * /usr/bin/php -f /home/bitrix/www/local/tools/up_import.php --local --inbox=/path/to/inbox > /dev/null 2>&1
+```
 
 ## Автоматическое развёртывание на dev
 
