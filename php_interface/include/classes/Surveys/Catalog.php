@@ -1194,33 +1194,40 @@ final class Catalog
      */
     private function fillFinishedVote(int $voteId, array $questions): int
     {
+        global $USER;
+
         $saved = 0;
+        $originalId = (int) $USER->GetID();
         $comments = [
             'Понравилась живая программа.',
             'Хотелось больше времени на общение.',
             'Онлайн-часть удобно пересматривать.',
             'Формат подошёл для рабочего графика.',
         ];
-        foreach ($this->demoVoters() as $index => $userId) {
-            $ballot = [];
-            foreach ($questions as $question) {
-                if ($question['type'] === 'text') {
-                    $ballot['vote_memo_' . $question['textId']] = $comments[$index % count($comments)];
-                    continue;
+        try {
+            foreach ($this->demoVoters() as $index => $userId) {
+                $ballot = [];
+                foreach ($questions as $question) {
+                    if ($question['type'] === 'text') {
+                        $ballot['vote_memo_' . $question['textId']] = $comments[$index % count($comments)];
+                        continue;
+                    }
+                    if ($question['answers'] === []) {
+                        continue;
+                    }
+                    $answerId = $question['answers'][$index % count($question['answers'])];
+                    if ($question['type'] === 'checkbox') {
+                        $ballot['vote_checkbox_' . $question['id']] = [$answerId];
+                        continue;
+                    }
+                    $ballot['vote_radio_' . $question['id']] = $answerId;
                 }
-                if ($question['answers'] === []) {
-                    continue;
+                if ($this->voteAs($userId, $voteId, $ballot)) {
+                    $saved++;
                 }
-                $answerId = $question['answers'][$index % count($question['answers'])];
-                if ($question['type'] === 'checkbox') {
-                    $ballot['vote_checkbox_' . $question['id']] = [$answerId];
-                    continue;
-                }
-                $ballot['vote_radio_' . $question['id']] = $answerId;
             }
-            if ($this->voteAs($userId, $voteId, $ballot)) {
-                $saved++;
-            }
+        } finally {
+            $this->restoreUser($originalId);
         }
 
         return $saved;
@@ -1308,6 +1315,24 @@ final class Catalog
             return (new \Bitrix\Vote\Vote($voteId))->voteFor($ballot) === true;
         } finally {
             $current->setValue(null, null);
+        }
+    }
+
+    private function restoreUser(int $userId): void
+    {
+        global $USER;
+
+        $current = new \ReflectionProperty(\Bitrix\Vote\User::class, 'instance');
+        $current->setValue(null, null);
+        if ($userId < 1) {
+            if ($USER->IsAuthorized()) {
+                $USER->Logout();
+            }
+
+            return;
+        }
+        if ((int) $USER->GetID() !== $userId) {
+            $USER->Authorize($userId, false, false);
         }
     }
 
