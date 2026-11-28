@@ -37,3 +37,6 @@ jobs:
 
       - name: Run Groups unit tests
         run: php tests/unit/GroupsTest.php
+
+      - name: Run EmployeeSync unit tests
+        run: php tests/unit/EmployeeSyncTest.php

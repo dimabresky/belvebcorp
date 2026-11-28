@@ -12,6 +12,19 @@ use CUser;
 final class EmployeeSync
 {
     /**
+     * Whether the UP row marks the employee as dismissed (Image=Y or DTEOUT before today).
+     *
+     * @param array<string, mixed> $parsed
+     */
+    public static function isDismissedEmployee(array $parsed): bool
+    {
+        $imageCode = $parsed['image'] ?? '';
+        $dateOut = $parsed['dateOut'] ?? null;
+
+        return $imageCode === 'Y' || ($dateOut instanceof Date && Dates::isPast($dateOut));
+    }
+
+    /**
      * Sync employee: create or update user.
      *
      * @param array<string, mixed> $parsed
@@ -68,6 +81,10 @@ final class EmployeeSync
             return ['action' => 'skipped', 'userId' => 0, 'error' => 'empty_name'];
         }
 
+        if (self::isDismissedEmployee($parsed)) {
+            return ['action' => 'skipped', 'userId' => 0, 'error' => 'dismissed_new'];
+        }
+
         $login = self::generateLogin($tab);
         $password = self::generatePassword();
 
@@ -113,11 +130,10 @@ final class EmployeeSync
         $buildResult = self::buildFields($parsed, false, $dryRun);
         $fields = $buildResult['fields'];
 
-        $imageCode = $parsed['image'] ?? '';
         $dateOut = $parsed['dateOut'] ?? null;
         $isDeactivating = false;
 
-        if ($imageCode === 'Y' || ($dateOut instanceof Date && Dates::isPast($dateOut))) {
+        if (self::isDismissedEmployee($parsed)) {
             if ($existing['ACTIVE'] === 'Y') {
                 $fields['ACTIVE'] = 'N';
                 $isDeactivating = true;

@@ -131,7 +131,7 @@ final class Journal
         $mode = $dryRun ? '[DRY-RUN]' : '';
 
         $message = sprintf('%s Row error: %s | %s | Code: %s | Reason: %s', $mode, $file, $tab, $baseCode, $reason);
-        if ($extraData !== '' && $baseCode === 'unknown_department') {
+        if ($extraData !== '' && ($baseCode === 'unknown_department' || $baseCode === 'dismissed_new')) {
             $message .= sprintf(' | IndexZP: %s', $extraData);
         }
 
@@ -300,6 +300,7 @@ final class Journal
             'empty_fio' => 'Empty FIO (last name, first name, middle name all empty)',
             'dup_tab' => 'Duplicate tab number in this file (first occurrence was processed)',
             'duplicate_in_db' => 'Multiple users with this tab number already exist in DB',
+            'dismissed_new' => 'New employee row is already dismissed (Image=Y or DTEOUT in the past); user was not created',
             'admin_deactivated' => 'User was manually deactivated by admin, not reactivating',
             'unknown_department' => 'Department not found in map or iblock 18',
             'save' => 'Failed to save user record',

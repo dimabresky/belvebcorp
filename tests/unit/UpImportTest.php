@@ -13,8 +13,11 @@ require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Dates.php'
 require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Name.php';
 require_once __DIR__ . '/../../php_interface/include/classes/UpImport/EmployeeParser.php';
 require_once __DIR__ . '/../../php_interface/include/classes/UpImport/AbsenceParser.php';
+require_once __DIR__ . '/stubs/BitrixUserSync.php';
+require_once __DIR__ . '/../../php_interface/include/classes/UpImport/EmployeeSync.php';
 
 use Belveb\UpImport\Encoding;
+use Belveb\UpImport\EmployeeSync;
 use Belveb\UpImport\Dates;
 use Belveb\UpImport\Name;
 use Belveb\UpImport\EmployeeParser;
@@ -56,6 +59,7 @@ class UpImportTest
         $this->testAgentLock();
         $this->testDepartmentMapNotFound();
         $this->testAbsenceSkipReasonBeginDateEndDate();
+        $this->testDismissedEmployeeDetection();
 
         echo "\n" . str_repeat("=", 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -363,6 +367,36 @@ class UpImportTest
         $this->assertEquals('vacation', $result['typeCode'], 'Type code mapped');
         $this->assert($result['start'] instanceof \Bitrix\Main\Type\Date, 'Start date is Date object');
         $this->assertEquals('2026-01-05', $result['start']->format('Y-m-d'), 'Start date correct');
+    }
+
+    private function testDismissedEmployeeDetection(): void
+    {
+        $this->assert(
+            EmployeeSync::isDismissedEmployee(['image' => 'Y', 'dateOut' => null]),
+            'Image=Y is dismissed'
+        );
+        $this->assert(
+            EmployeeSync::isDismissedEmployee([
+                'image' => 'A',
+                'dateOut' => new \Bitrix\Main\Type\Date('2020-01-01', 'Y-m-d'),
+            ]),
+            'Past DTEOUT is dismissed'
+        );
+        $this->assert(
+            !EmployeeSync::isDismissedEmployee(['image' => 'A', 'dateOut' => null]),
+            'Empty DTEOUT is not dismissed'
+        );
+        $this->assert(
+            !EmployeeSync::isDismissedEmployee([
+                'image' => 'A',
+                'dateOut' => new \Bitrix\Main\Type\Date('2099-01-01', 'Y-m-d'),
+            ]),
+            'Future DTEOUT is not dismissed'
+        );
+        $this->assert(
+            !EmployeeSync::isDismissedEmployee(['image' => 'A', 'dateOut' => new \Bitrix\Main\Type\Date()]),
+            'Today DTEOUT is not dismissed'
+        );
     }
 }
 

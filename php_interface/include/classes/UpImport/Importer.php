@@ -119,6 +119,13 @@ final class Importer
                 $result = EmployeeSync::sync($parsed, $dryRun);
                 $result['tab'] = $tab;
 
+                if (($result['error'] ?? '') === 'dismissed_new') {
+                    $indexZp = $parsed['indexZp'] ?? '';
+                    $result['error'] = $indexZp !== ''
+                        ? 'dismissed_new:' . $indexZp
+                        : 'dismissed_new';
+                }
+
                 // Log unknown department (not counted in report errors)
                 if (isset($result['unknownDepartment'])) {
                     $unknownDept = $result['unknownDepartment'];
