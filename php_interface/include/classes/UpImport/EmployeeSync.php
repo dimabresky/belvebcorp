@@ -1,0 +1,279 @@
+<?php
+
+namespace Belveb\UpImport;
+
+use Belveb\Awards\Employee;
+use Belveb\Departments\Employees as DeptEmployees;
+use Belveb\Welcome\Board;
+use Bitrix\Main\Type\Date;
+use Bitrix\Main\UserTable;
+use CUser;
+
+final class EmployeeSync
+{
+    /**
+     * Sync employee: create or update user.
+     *
+     * @param array<string, mixed> $parsed
+     * @param bool $dryRun
+     * @return array{action: string, userId: int, error: string}
+     */
+    public static function sync(array $parsed, bool $dryRun): array
+    {
+        $tab = $parsed['tab'] ?? '';
+        if ($tab === '') {
+            return ['action' => 'skipped', 'userId' => 0, 'error' => 'empty_tab'];
+        }
+
+        $existingUsers = self::findByTab($tab);
+        if (count($existingUsers) > 1) {
+            return ['action' => 'skipped', 'userId' => 0, 'error' => 'duplicate_in_db'];
+        }
+
+        if ($existingUsers === []) {
+            return self::create($parsed, $dryRun);
+        }
+
+        return self::update($existingUsers[0], $parsed, $dryRun);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function findByTab(string $tab): array
+    {
+        $field = Employee::tabNumberField();
+        if ($field === null) {
+            return [];
+        }
+
+        $rows = UserTable::getList([
+            'filter' => ['=' . $field => $tab],
+            'select' => ['ID', 'ACTIVE', $field],
+        ])->fetchAll();
+
+        return array_values(array_filter($rows, 'is_array'));
+    }
+
+    /**
+     * @param array<string, mixed> $parsed
+     */
+    private static function create(array $parsed, bool $dryRun): array
+    {
+        $tab = $parsed['tab'];
+        $lastName = $parsed['lastName'];
+        $name = $parsed['name'];
+
+        if ($lastName === '' || $name === '') {
+            return ['action' => 'skipped', 'userId' => 0, 'error' => 'empty_name'];
+        }
+
+        $login = self::generateLogin($tab);
+        $password = self::generatePassword();
+
+        $fields = self::buildFields($parsed, true);
+        $fields['LOGIN'] = $login;
+        $fields['PASSWORD'] = $password;
+        $fields['CONFIRM_PASSWORD'] = $password;
+        $fields['ACTIVE'] = 'Y';
+
+        if ($dryRun) {
+            return ['action' => 'created', 'userId' => 0, 'error' => ''];
+        }
+
+        $user = new CUser();
+        $userId = $user->Add($fields);
+
+        if (!$userId) {
+            return ['action' => 'failed', 'userId' => 0, 'error' => 'save'];
+        }
+
+        self::assignGroups((int) $userId, $parsed);
+        self::afterSync();
+
+        return ['action' => 'created', 'userId' => (int) $userId, 'error' => ''];
+    }
+
+    /**
+     * @param array<string, mixed> $existing
+     * @param array<string, mixed> $parsed
+     */
+    private static function update(array $existing, array $parsed, bool $dryRun): array
+    {
+        $userId = (int) $existing['ID'];
+
+        if (self::isAdminDeactivated($userId)) {
+            return ['action' => 'skipped', 'userId' => $userId, 'error' => 'admin_deactivated'];
+        }
+
+        $fields = self::buildFields($parsed, false);
+
+        $imageCode = $parsed['image'] ?? '';
+        $dateOut = $parsed['dateOut'] ?? null;
+
+        if ($imageCode === 'Y' || ($dateOut instanceof Date && Dates::isPast($dateOut))) {
+            if ($existing['ACTIVE'] === 'Y') {
+                $fields['ACTIVE'] = 'N';
+            }
+        } elseif ($dateOut === null || Dates::isTodayOrFuture($dateOut)) {
+            if ($existing['ACTIVE'] === 'N' && !self::isAdminDeactivated($userId)) {
+                $fields['ACTIVE'] = 'Y';
+            }
+        }
+
+        if ($fields === []) {
+            self::assignGroups($userId, $parsed);
+
+            return ['action' => 'updated', 'userId' => $userId, 'error' => ''];
+        }
+
+        if ($dryRun) {
+            return ['action' => 'updated', 'userId' => $userId, 'error' => ''];
+        }
+
+        $user = new CUser();
+        $success = $user->Update($userId, $fields);
+
+        if (!$success) {
+            return ['action' => 'failed', 'userId' => $userId, 'error' => 'save'];
+        }
+
+        self::assignGroups($userId, $parsed);
+        self::afterSync();
+
+        return ['action' => 'updated', 'userId' => $userId, 'error' => ''];
+    }
+
+    /**
+     * @param array<string, mixed> $parsed
+     * @return array<string, mixed>
+     */
+    private static function buildFields(array $parsed, bool $isNew): array
+    {
+        $fields = [];
+
+        $fields['LAST_NAME'] = $parsed['lastName'];
+        $fields['NAME'] = $parsed['name'];
+        $fields['SECOND_NAME'] = $parsed['secondName'];
+
+        if ($parsed['position'] !== '' || $isNew) {
+            $fields['WORK_POSITION'] = $parsed['position'];
+        }
+
+        $tabField = Employee::tabNumberField();
+        if ($tabField !== null) {
+            $fields[$tabField] = $parsed['tab'];
+        }
+
+        $legacyTab = 'UF_TABEL_NUM';
+        if (self::hasUserField($legacyTab) && $tabField !== $legacyTab) {
+            $fields[$legacyTab] = $parsed['tab'];
+        }
+
+        if (self::hasUserField('UF_START_DATE')) {
+            $fields['UF_START_DATE'] = $parsed['dateIn'];
+        }
+
+        $dateOutField = Employee::dismissField();
+        if ($dateOutField !== null) {
+            $fields[$dateOutField] = $parsed['dateOut'];
+        }
+
+        if (self::hasUserField('UF_PERSONAL_BIRTHDAY')) {
+            $fields['UF_PERSONAL_BIRTHDAY'] = $parsed['birthday'];
+        }
+
+        $deptId = DepartmentMap::find($parsed['indexZp'], $parsed['leaf']);
+        if ($deptId > 0) {
+            if (self::hasUserField('UF_DEPARTMENT')) {
+                $fields['UF_DEPARTMENT'] = $deptId;
+            }
+        }
+
+        return array_filter($fields, static fn($v) => $v !== null);
+    }
+
+    /**
+     * @param array<string, mixed> $parsed
+     */
+    private static function assignGroups(int $userId, array $parsed): void
+    {
+        $groups = Groups::assign(
+            $parsed['indexZp'],
+            $parsed['leaf'],
+            $parsed['cat'],
+            $parsed['position']
+        );
+
+        Groups::updateUserGroups($userId, $groups);
+    }
+
+    private static function generateLogin(string $tab): string
+    {
+        $base = 'up' . $tab;
+        $suffix = 2;
+
+        while (self::loginExists($base)) {
+            $base = 'up' . $tab . '_' . $suffix;
+            $suffix++;
+        }
+
+        return $base;
+    }
+
+    private static function loginExists(string $login): bool
+    {
+        $row = UserTable::getList([
+            'filter' => ['=LOGIN' => $login],
+            'select' => ['ID'],
+            'limit' => 1,
+        ])->fetch();
+
+        return is_array($row);
+    }
+
+    private static function generatePassword(): string
+    {
+        $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+        $password = '';
+        for ($i = 0; $i < 16; $i++) {
+            $password .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+
+        return $password;
+    }
+
+    private static function isAdminDeactivated(int $userId): bool
+    {
+        return false;
+    }
+
+    private static function hasUserField(string $code): bool
+    {
+        static $cache = [];
+
+        if (array_key_exists($code, $cache)) {
+            return $cache[$code];
+        }
+
+        $row = \CUserTypeEntity::GetList([], [
+            'ENTITY_ID' => 'USER',
+            'FIELD_NAME' => $code,
+        ])->Fetch();
+
+        $cache[$code] = is_array($row);
+
+        return $cache[$code];
+    }
+
+    private static function afterSync(): void
+    {
+        if (class_exists(DeptEmployees::class)) {
+            DeptEmployees::forget();
+        }
+
+        if (class_exists(Board::class)) {
+            Board::forget();
+        }
+    }
+}
