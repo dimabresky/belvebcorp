@@ -1297,6 +1297,11 @@ final class Catalog
      */
     private function voteAs(int $userId, int $voteId, array $ballot): bool
     {
+        global $USER;
+
+        if ((int) $USER->GetID() !== $userId && !$USER->Authorize($userId, false, false, null, false)) {
+            return false;
+        }
         $current = new \ReflectionProperty(\Bitrix\Vote\User::class, 'instance');
         $current->setValue(null, \Bitrix\Vote\User::loadFromId($userId));
         try {
