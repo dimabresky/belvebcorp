@@ -94,7 +94,7 @@ final class EmployeeSync
             return ['action' => 'failed', 'userId' => 0, 'error' => 'save'];
         }
 
-        self::assignGroups((int) $userId, $parsed);
+        self::assignGroups((int) $userId, $parsed, true);
         self::afterSync();
 
         $result['userId'] = (int) $userId;
@@ -134,7 +134,9 @@ final class EmployeeSync
         }
 
         if ($fields === []) {
-            self::assignGroups($userId, $parsed);
+            if (!$dryRun) {
+                self::assignGroups($userId, $parsed, false);
+            }
             return $result;
         }
 
@@ -149,7 +151,7 @@ final class EmployeeSync
             return ['action' => 'failed', 'userId' => $userId, 'error' => 'save'];
         }
 
-        self::assignGroups($userId, $parsed);
+        self::assignGroups($userId, $parsed, false);
         self::afterSync();
 
         return $result;
@@ -215,7 +217,7 @@ final class EmployeeSync
     /**
      * @param array<string, mixed> $parsed
      */
-    private static function assignGroups(int $userId, array $parsed): void
+    private static function assignGroups(int $userId, array $parsed, bool $isNewUser): void
     {
         $groups = Groups::assign(
             $parsed['indexZp'],
@@ -224,7 +226,7 @@ final class EmployeeSync
             $parsed['position']
         );
 
-        Groups::updateUserGroups($userId, $groups);
+        Groups::syncUserGroups($userId, $groups, !$isNewUser);
     }
 
     private static function generateLogin(string $tab): string

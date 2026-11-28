@@ -34,3 +34,6 @@ jobs:
 
       - name: Run DepartmentMap unit tests
         run: php tests/unit/DepartmentMapTest.php
+
+      - name: Run Groups unit tests
+        run: php tests/unit/GroupsTest.php
