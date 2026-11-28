@@ -7,6 +7,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var CBitrixComponentTemplate $this */
 /** @var array<string, mixed> $arResult */
 
+if (($arResult['MODE'] ?? '') === 'missing') {
+    echo '<p class="belveb-shop__empty">' . htmlspecialcharsbx((string) GetMessage('BELVEB_SHOP_MISSING')) . '</p>';
+    return;
+}
+
 $folder = $this->GetFolder();
 $sorts = [
     'popular' => (string) GetMessage('BELVEB_SHOP_SORT_POPULAR'),
@@ -21,11 +26,6 @@ foreach ($arResult['SECTIONS'] as $item) {
     if ($item['CODE'] === $section) {
         $sectionLabel = (string) $item['NAME'];
     }
-}
-
-if (($arResult['MODE'] ?? '') === 'missing') {
-    echo '<p class="belveb-shop__empty">' . htmlspecialcharsbx((string) GetMessage('BELVEB_SHOP_MISSING')) . '</p>';
-    return;
 }
 
 if (!empty($arResult['AJAX'])) {
@@ -121,7 +121,11 @@ if (!empty($product['EDIT_LINK']) && (int) $arResult['IBLOCK_ID'] > 0) {
                 <?php } ?>
                 <span class="belveb-shop__price"><?= htmlspecialcharsbx(\Belveb\Shop\Catalog::money($sale, (string) $product['CURRENCY'])) ?></span>
             </p>
-            <p class="belveb-shop__detail-text"><?= htmlspecialcharsbx((string) ($product['DETAIL'] !== '' ? $product['DETAIL'] : $product['PREVIEW'])) ?></p>
+            <?php
+            $detailText = (string) ($product['DETAIL'] !== '' ? $product['DETAIL'] : $product['PREVIEW']);
+            $detailType = (string) ($product['DETAIL'] !== '' ? ($product['DETAIL_TYPE'] ?? 'text') : ($product['PREVIEW_TYPE'] ?? 'text'));
+            ?>
+            <div class="belveb-shop__detail-text"><?= \Belveb\Shop\Catalog::rich($detailText, $detailType) ?></div>
             <button class="belveb-shop__order" type="button" data-shop-open><?= htmlspecialcharsbx((string) GetMessage('BELVEB_SHOP_ORDER')) ?></button>
         </div>
     </article>

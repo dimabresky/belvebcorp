@@ -36,6 +36,15 @@ final class Catalog
         return self::points($count);
     }
 
+    public static function rich(string $text, string $type): string
+    {
+        if (strtolower($type) === 'html') {
+            return $text;
+        }
+
+        return nl2br(htmlspecialcharsbx($text), false);
+    }
+
     public static function sale(int $price, int $discount): int
     {
         if ($price < 1 || $discount < 1) {
@@ -99,6 +108,7 @@ final class Catalog
             'NAME',
             'CODE',
             'PREVIEW_TEXT',
+            'PREVIEW_TEXT_TYPE',
             'PREVIEW_PICTURE',
             'IBLOCK_SECTION_ID',
             'PROPERTY_MODEL',
@@ -136,7 +146,9 @@ final class Catalog
             'NAME',
             'CODE',
             'PREVIEW_TEXT',
+            'PREVIEW_TEXT_TYPE',
             'DETAIL_TEXT',
+            'DETAIL_TEXT_TYPE',
             'DETAIL_PICTURE',
             'PREVIEW_PICTURE',
             'IBLOCK_SECTION_ID',
@@ -150,6 +162,7 @@ final class Catalog
         }
         $card = $this->card($row);
         $card['DETAIL'] = trim((string) $row['DETAIL_TEXT']);
+        $card['DETAIL_TYPE'] = (string) ($row['DETAIL_TEXT_TYPE'] ?? 'text');
         $detail = (int) $row['DETAIL_PICTURE'];
         if ($detail > 0) {
             $path = (string) \CFile::GetPath($detail);
@@ -326,6 +339,7 @@ final class Catalog
             'NAME' => (string) $row['NAME'],
             'CODE' => (string) $row['CODE'],
             'PREVIEW' => trim((string) $row['PREVIEW_TEXT']),
+            'PREVIEW_TYPE' => (string) ($row['PREVIEW_TEXT_TYPE'] ?? 'text'),
             'IMAGE' => $picture > 0 ? (string) \CFile::GetPath($picture) : '',
             'MODEL' => trim((string) ($row['PROPERTY_MODEL_VALUE'] ?? '')),
             'PRICE' => (int) ($row['PROPERTY_PRICE_VALUE'] ?? 0),
