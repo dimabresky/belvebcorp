@@ -93,26 +93,12 @@ test.describe('Deterministic health checks', () => {
   });
 
   test('404 page returns correct status', async ({ page }) => {
-    // Known site bug: несуществующие URL отдают HTTP 200 с пустым телом вместо 404.
-    // Этот тест помечен как ожидаемо падающий (test.fail), чтобы не блокировать CI.
-    // Когда баг будет исправлен, тест начнёт проходить и это будет сигналом об улучшении.
-    test.fail();
-    
     const response = await page.goto('/this-page-does-not-exist-12345/', {
       waitUntil: 'domcontentloaded'
     });
     
     const status = response?.status();
     const content = await page.content();
-    
-    // Описание бага для документации
-    if (status === 200 && content.trim().length < 100) {
-      throw new Error(
-        'SITE BUG (expected): несуществующая страница отдаёт HTTP 200 с пустым телом вместо 404. ' +
-        `URL: /this-page-does-not-exist-12345/, Status: ${status}, Body length: ${content.trim().length}. ` +
-        'Этот тест ожидаемо падает (test.fail) пока баг не исправлен.'
-      );
-    }
     
     expect(status).toBe(404);
     
