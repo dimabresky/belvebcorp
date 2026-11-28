@@ -292,26 +292,28 @@ class UpImportTest
 
     private function testAgentLock(): void
     {
+        require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Importer.php';
         require_once __DIR__ . '/../../php_interface/include/classes/UpImport/ImportAgent.php';
+        require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Inbox.php';
 
         // Acquire lock
-        $lock1 = \Belveb\UpImport\ImportAgent::acquireLock();
+        $lock1 = \Belveb\UpImport\Importer::acquireLock();
         $this->assert($lock1 !== null, 'First lock acquired');
         $this->assert(is_resource($lock1), 'Lock is a resource');
 
         // Try to acquire again - should fail
-        $lock2 = \Belveb\UpImport\ImportAgent::acquireLock();
+        $lock2 = \Belveb\UpImport\Importer::acquireLock();
         $this->assert($lock2 === null, 'Second lock fails (already held)');
 
         // Release first lock
-        \Belveb\UpImport\ImportAgent::releaseLock($lock1);
+        \Belveb\UpImport\Importer::releaseLock($lock1);
 
         // Now should succeed
-        $lock3 = \Belveb\UpImport\ImportAgent::acquireLock();
+        $lock3 = \Belveb\UpImport\Importer::acquireLock();
         $this->assert($lock3 !== null, 'Lock acquired after release');
 
         // Cleanup
-        \Belveb\UpImport\ImportAgent::releaseLock($lock3);
+        \Belveb\UpImport\Importer::releaseLock($lock3);
     }
 }
 

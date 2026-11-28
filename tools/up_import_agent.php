@@ -16,7 +16,9 @@
 
 use Belveb\UpImport\ImportAgent;
 
-$_SERVER['DOCUMENT_ROOT'] = realpath(__DIR__ . '/..');
+if (!isset($_SERVER['DOCUMENT_ROOT'])) {
+    $_SERVER['DOCUMENT_ROOT'] = realpath(__DIR__ . '/../..');
+}
 $DOCUMENT_ROOT = $_SERVER['DOCUMENT_ROOT'];
 
 define('NO_KEEP_STATISTIC', true);

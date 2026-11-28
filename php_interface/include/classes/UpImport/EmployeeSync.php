@@ -110,10 +110,12 @@ final class EmployeeSync
 
         $imageCode = $parsed['image'] ?? '';
         $dateOut = $parsed['dateOut'] ?? null;
+        $isDeactivating = false;
 
         if ($imageCode === 'Y' || ($dateOut instanceof Date && Dates::isPast($dateOut))) {
             if ($existing['ACTIVE'] === 'Y') {
                 $fields['ACTIVE'] = 'N';
+                $isDeactivating = true;
             }
         } elseif ($dateOut === null || Dates::isTodayOrFuture($dateOut)) {
             if ($existing['ACTIVE'] === 'N' && !self::isAdminDeactivated($userId)) {
@@ -128,7 +130,7 @@ final class EmployeeSync
         }
 
         if ($dryRun) {
-            return ['action' => 'updated', 'userId' => $userId, 'error' => ''];
+            return ['action' => $isDeactivating ? 'deactivated' : 'updated', 'userId' => $userId, 'error' => ''];
         }
 
         $user = new CUser();
@@ -141,7 +143,7 @@ final class EmployeeSync
         self::assignGroups($userId, $parsed);
         self::afterSync();
 
-        return ['action' => 'updated', 'userId' => $userId, 'error' => ''];
+        return ['action' => $isDeactivating ? 'deactivated' : 'updated', 'userId' => $userId, 'error' => ''];
     }
 
     /**
@@ -179,11 +181,11 @@ final class EmployeeSync
             $fields[$dateOutField] = $parsed['dateOut'];
         }
 
-        if (self::hasUserField('UF_PERSONAL_BIRTHDAY')) {
-            $fields['UF_PERSONAL_BIRTHDAY'] = $parsed['birthday'];
+        if ($parsed['birthday'] !== null || $isNew) {
+            $fields['PERSONAL_BIRTHDAY'] = $parsed['birthday'];
         }
 
-        $deptId = DepartmentMap::find($parsed['indexZp'], $parsed['leaf']);
+        $deptId = DepartmentMap::find($parsed['indexZp'], $parsed['leaf'], $parsed['tab']);
         if ($deptId > 0) {
             if (self::hasUserField('UF_DEPARTMENT')) {
                 $fields['UF_DEPARTMENT'] = $deptId;
@@ -243,9 +245,27 @@ final class EmployeeSync
         return $password;
     }
 
+    /**
+     * Check if user was manually deactivated by admin.
+     * Uses UF_UP_MANUAL_DEACTIVATED flag (1 = manually deactivated, do not reactivate).
+     */
     private static function isAdminDeactivated(int $userId): bool
     {
-        return false;
+        if (!self::hasUserField('UF_UP_MANUAL_DEACTIVATED')) {
+            return false;
+        }
+
+        $row = UserTable::getList([
+            'filter' => ['=ID' => $userId],
+            'select' => ['ID', 'UF_UP_MANUAL_DEACTIVATED'],
+            'limit' => 1,
+        ])->fetch();
+
+        if (!is_array($row)) {
+            return false;
+        }
+
+        return !empty($row['UF_UP_MANUAL_DEACTIVATED']);
     }
 
     private static function hasUserField(string $code): bool
