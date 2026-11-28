@@ -11,32 +11,31 @@ final class DepartmentMap
 
     /**
      * Find department element ID by IndexZP and name.
-     * Returns null if not found or multiple matches.
-     * Logs a warning if department is not found.
+     * Returns array with 'id' (int|null) and 'notFound' (bool).
      */
-    public static function find(string $indexZp, string $name, string $tabNumber = ''): ?int
+    public static function find(string $indexZp, string $name, string $tabNumber = ''): array
     {
         self::load();
 
         $normalized = self::normalize($name);
         if ($normalized === '') {
-            return null;
+            return ['id' => null, 'notFound' => false];
         }
 
         $map = self::$cache ?? [];
         $key = $indexZp . '|' . $normalized;
         if (isset($map[$key])) {
-            return (int) $map[$key];
+            return ['id' => (int) $map[$key], 'notFound' => false];
         }
 
         $byName = $map['_name_' . $normalized] ?? null;
         if ($byName !== null) {
-            return (int) $byName;
+            return ['id' => (int) $byName, 'notFound' => false];
         }
 
         $byIndex = $map['_index_' . $indexZp] ?? null;
         if ($byIndex !== null) {
-            return (int) $byIndex;
+            return ['id' => (int) $byIndex, 'notFound' => false];
         }
 
         $iblockId = defined('BELVEB_DEPARTMENTS_IBLOCK_ID')
@@ -44,7 +43,7 @@ final class DepartmentMap
             : 0;
 
         if ($iblockId < 1) {
-            return null;
+            return ['id' => null, 'notFound' => false];
         }
 
         $rows = ElementTable::getList([
@@ -57,20 +56,10 @@ final class DepartmentMap
         ])->fetchAll();
 
         if (count($rows) === 1) {
-            return (int) $rows[0]['ID'];
+            return ['id' => (int) $rows[0]['ID'], 'notFound' => false];
         }
 
-        // Department not found - log warning
-        if ($tabNumber !== '' && $indexZp !== '') {
-            Journal::write(
-                'WARN',
-                sprintf('Unknown department: TabNum: %s | IndexZP: %s', $tabNumber, $indexZp),
-                '',
-                false
-            );
-        }
-
-        return null;
+        return ['id' => null, 'notFound' => $indexZp !== ''];
     }
 
     /**

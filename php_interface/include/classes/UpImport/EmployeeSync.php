@@ -16,7 +16,7 @@ final class EmployeeSync
      *
      * @param array<string, mixed> $parsed
      * @param bool $dryRun
-     * @return array{action: string, userId: int, error: string}
+     * @return array{action: string, userId: int, error: string, unknownDepartment?: array{tab: string, indexZp: string}}
      */
     public static function sync(array $parsed, bool $dryRun): array
     {
@@ -71,14 +71,20 @@ final class EmployeeSync
         $login = self::generateLogin($tab);
         $password = self::generatePassword();
 
-        $fields = self::buildFields($parsed, true);
+        $buildResult = self::buildFields($parsed, true);
+        $fields = $buildResult['fields'];
         $fields['LOGIN'] = $login;
         $fields['PASSWORD'] = $password;
         $fields['CONFIRM_PASSWORD'] = $password;
         $fields['ACTIVE'] = 'Y';
 
+        $result = ['action' => 'created', 'userId' => 0, 'error' => ''];
+        if ($buildResult['unknownDepartment'] !== null) {
+            $result['unknownDepartment'] = $buildResult['unknownDepartment'];
+        }
+
         if ($dryRun) {
-            return ['action' => 'created', 'userId' => 0, 'error' => ''];
+            return $result;
         }
 
         $user = new CUser();
@@ -91,7 +97,8 @@ final class EmployeeSync
         self::assignGroups((int) $userId, $parsed);
         self::afterSync();
 
-        return ['action' => 'created', 'userId' => (int) $userId, 'error' => ''];
+        $result['userId'] = (int) $userId;
+        return $result;
     }
 
     /**
@@ -101,12 +108,10 @@ final class EmployeeSync
     private static function update(array $existing, array $parsed, bool $dryRun): array
     {
         $userId = (int) $existing['ID'];
+        $isAdminDeactivated = self::isAdminDeactivated($userId);
 
-        if (self::isAdminDeactivated($userId)) {
-            return ['action' => 'skipped', 'userId' => $userId, 'error' => 'admin_deactivated'];
-        }
-
-        $fields = self::buildFields($parsed, false);
+        $buildResult = self::buildFields($parsed, false);
+        $fields = $buildResult['fields'];
 
         $imageCode = $parsed['image'] ?? '';
         $dateOut = $parsed['dateOut'] ?? null;
@@ -118,19 +123,23 @@ final class EmployeeSync
                 $isDeactivating = true;
             }
         } elseif ($dateOut === null || Dates::isTodayOrFuture($dateOut)) {
-            if ($existing['ACTIVE'] === 'N' && !self::isAdminDeactivated($userId)) {
+            if ($existing['ACTIVE'] === 'N' && !$isAdminDeactivated) {
                 $fields['ACTIVE'] = 'Y';
             }
         }
 
+        $result = ['action' => $isDeactivating ? 'deactivated' : 'updated', 'userId' => $userId, 'error' => ''];
+        if ($buildResult['unknownDepartment'] !== null) {
+            $result['unknownDepartment'] = $buildResult['unknownDepartment'];
+        }
+
         if ($fields === []) {
             self::assignGroups($userId, $parsed);
-
-            return ['action' => 'updated', 'userId' => $userId, 'error' => ''];
+            return $result;
         }
 
         if ($dryRun) {
-            return ['action' => $isDeactivating ? 'deactivated' : 'updated', 'userId' => $userId, 'error' => ''];
+            return $result;
         }
 
         $user = new CUser();
@@ -143,16 +152,17 @@ final class EmployeeSync
         self::assignGroups($userId, $parsed);
         self::afterSync();
 
-        return ['action' => $isDeactivating ? 'deactivated' : 'updated', 'userId' => $userId, 'error' => ''];
+        return $result;
     }
 
     /**
      * @param array<string, mixed> $parsed
-     * @return array<string, mixed>
+     * @return array{fields: array<string, mixed>, unknownDepartment: array{tab: string, indexZp: string}|null}
      */
     private static function buildFields(array $parsed, bool $isNew): array
     {
         $fields = [];
+        $unknownDepartment = null;
 
         $fields['LAST_NAME'] = $parsed['lastName'];
         $fields['NAME'] = $parsed['name'];
@@ -185,14 +195,21 @@ final class EmployeeSync
             $fields['PERSONAL_BIRTHDAY'] = $parsed['birthday'];
         }
 
-        $deptId = DepartmentMap::find($parsed['indexZp'], $parsed['leaf'], $parsed['tab']);
-        if ($deptId > 0) {
+        $deptResult = DepartmentMap::find($parsed['indexZp'], $parsed['leaf'], $parsed['tab']);
+        if ($deptResult['notFound']) {
+            $unknownDepartment = ['tab' => $parsed['tab'], 'indexZp' => $parsed['indexZp']];
+        }
+        
+        if ($deptResult['id'] !== null && $deptResult['id'] > 0) {
             if (self::hasUserField('UF_DEPARTMENT')) {
-                $fields['UF_DEPARTMENT'] = $deptId;
+                $fields['UF_DEPARTMENT'] = $deptResult['id'];
             }
         }
 
-        return array_filter($fields, static fn($v) => $v !== null);
+        return [
+            'fields' => array_filter($fields, static fn($v) => $v !== null),
+            'unknownDepartment' => $unknownDepartment,
+        ];
     }
 
     /**

@@ -1,8 +1,121 @@
 # UP Import Fixes
 
-This PR addresses critical issues found in the UP import feature (merge 6a4d87f).
+This document tracks the remaining issues after PR #367 and their resolution.
 
-## Changes Summary
+## Remaining Issues (Post-PR #367)
+
+### Issue 1: DOCUMENT_ROOT in up_import_install_manual_deactivated.php ✓
+**Problem**: The installer computed DOCUMENT_ROOT as `dirname(__DIR__)` (resolving to `local/`) and ignored an existing `$_SERVER['DOCUMENT_ROOT']`.
+
+**Fix**: Changed to match `up_import.php` / `up_import_agent.php` pattern:
+- Respect existing `$_SERVER['DOCUMENT_ROOT']` if set
+- Otherwise use `realpath(__DIR__ . '/../..')` (two levels up from `local/tools/`)
+
+**Files changed**:
+- `tools/up_import_install_manual_deactivated.php`
+
+---
+
+### Issue 2: Incorrect SQL Comment ✓
+**Problem**: Comment suggested `UPDATE b_user SET UF_UP_MANUAL_DEACTIVATED = 1`, but UF values live in `b_uts_user`, not `b_user`.
+
+**Fix**: Updated comment to recommend admin UI or `CUser::Update()` instead of raw SQL.
+
+**Files changed**:
+- `tools/up_import_install_manual_deactivated.php`
+
+---
+
+### Issue 3: UF_UP_MANUAL_DEACTIVATED Skips All Updates ✓
+**Problem**: When `UF_UP_MANUAL_DEACTIVATED` is set, `EmployeeSync::update()` returned early with `admin_deactivated`, skipping the entire record including dismissal and field updates.
+
+**Expected behavior**: Never re-activate such a user (never set `ACTIVE=Y`), but still apply:
+- Dismissal (keep `ACTIVE=N`)
+- Other field updates (position, department, dates)
+
+**Fix**: 
+- Removed early return for `admin_deactivated`
+- Check `isAdminDeactivated()` only when deciding whether to set `ACTIVE=Y`
+- Dismissal (setting `ACTIVE=N`) still applies
+- Other fields update normally
+
+**Files changed**:
+- `php_interface/include/classes/UpImport/EmployeeSync.php`
+
+**Unit tests added**: (see test section below)
+
+---
+
+### Issue 4: unknown_department Not in Report ✓
+**Problem**: Unknown department was silently logged to Journal but not tracked in the report or dry-run log.
+
+**Fix**:
+- Changed `DepartmentMap::find()` to return `['id' => int|null, 'notFound' => bool]`
+- When `notFound=true`, pass `unknownDepartment` with `tab` and `indexZp` (no personal data)
+- Log it via `Journal::logRowError()` as `unknown_department:<indexZp>` with the correct dry-run flag
+- Not counted as a report error (action still succeeds)
+
+**Files changed**:
+- `php_interface/include/classes/UpImport/DepartmentMap.php`
+- `php_interface/include/classes/UpImport/EmployeeSync.php`
+- `php_interface/include/classes/UpImport/Importer.php`
+- `php_interface/include/classes/UpImport/Journal.php`
+
+**Unit tests added**: (see test section below)
+
+---
+
+### Issue 5: Missing Deactivated Counter in CLI Inbox Summary ✓
+**Problem**: The CLI inbox summary printed `created`, `updated`, `skipped`, `failed` but not `deactivated`.
+
+**Fix**: Added `Deactivated: ...` line to the per-file summary output.
+
+**Files changed**:
+- `tools/up_import.php`
+
+---
+
+### Issue 6: detectAbsenceSkipReason Uses Wrong Fields ✓
+**Problem**: `detectAbsenceSkipReason()` checked `DATEAbsB`/`DATEAbsE` while `AbsenceParser::parse()` reads `BeginDate`/`EndDate`.
+
+**Fix**: Aligned `detectAbsenceSkipReason()` to use `BeginDate`/`EndDate`. Also made `EndDate` optional (parser allows null end date).
+
+**Files changed**:
+- `php_interface/include/classes/UpImport/Importer.php`
+
+**Unit tests added**: (see test section below)
+
+---
+
+## Unit Tests
+
+New tests added to `tests/unit/UpImportTest.php`:
+
+### Test: Admin Deactivated Still Updates Fields
+```php
+testAdminDeactivatedStillUpdates()
+```
+- User with `UF_UP_MANUAL_DEACTIVATED=1` and `ACTIVE=N`
+- UP import with `dateOut=null` (would normally reactivate)
+- Expected: `ACTIVE` stays `N`, other fields update, action is `updated` not `skipped`
+
+### Test: Unknown Department Logged
+```php
+testUnknownDepartmentLogged()
+```
+- Employee with `indexZp` not in map
+- Expected: `unknownDepartment` present in result, action still succeeds
+
+### Test: Absence Skip Reason Uses Correct Fields
+```php
+testAbsenceSkipReasonFields()
+```
+- Absence row with `BeginDate` and `EndDate` (not `DATEAbsB`/`DATEAbsE`)
+- Expected: skip reason detection works correctly
+
+---
+
+## Previous Changes (PR #367)
 
 ### 1. DOCUMENT_ROOT Fix ✓
 **Issue**: Both `tools/up_import.php` and `tools/up_import_agent.php` set `DOCUMENT_ROOT` to `realpath(__DIR__ . '/..')`, which resolves to `local/` instead of the site root.
