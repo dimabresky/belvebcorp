@@ -47,8 +47,10 @@ $iblockId = (int) ($arResult['IBLOCK_ID'] ?? 0);
                 <?php if ($item['MODEL'] !== '') { ?>
                     <p class="belveb-shop__model"><?= htmlspecialcharsbx((string) GetMessage('BELVEB_SHOP_MODEL')) ?>: <?= htmlspecialcharsbx((string) $item['MODEL']) ?></p>
                 <?php } ?>
-                <?php if ($item['PREVIEW'] !== '') { ?>
-                    <p class="belveb-shop__preview"><?= \Belveb\Shop\Catalog::rich((string) $item['PREVIEW'], (string) ($item['PREVIEW_TYPE'] ?? 'text')) ?></p>
+                <?php
+                $preview = \Belveb\Shop\Catalog::plain((string) $item['PREVIEW']);
+                if ($preview !== '') { ?>
+                    <p class="belveb-shop__preview"><?= $preview ?></p>
                 <?php } ?>
                 <?php
                 $price = (int) $item['PRICE'];

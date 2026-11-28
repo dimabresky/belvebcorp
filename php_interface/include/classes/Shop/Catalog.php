@@ -45,6 +45,14 @@ final class Catalog
         return nl2br(htmlspecialcharsbx($text), false);
     }
 
+    public static function plain(string $text): string
+    {
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+
+        return htmlspecialcharsbx($text);
+    }
+
     public static function sale(int $price, int $discount): int
     {
         if ($price < 1 || $discount < 1) {
