@@ -142,26 +142,40 @@
             }
         };
 
+        var modalEnd = null;
+        var dropModalEnd = function () {
+            if (!modalEnd) {
+                return;
+            }
+            modal.removeEventListener('transitionend', modalEnd);
+            modalEnd = null;
+        };
+
         var close = function () {
             if (modal.hidden || !modal.classList.contains('is-open')) {
                 return;
             }
+            dropModalEnd();
             modal.classList.remove('is-open');
             if (motion) {
                 finish();
                 return;
             }
-            var onEnd = function (event) {
+            modalEnd = function (event) {
                 if (event.target !== modal || event.propertyName !== 'opacity') {
                     return;
                 }
-                modal.removeEventListener('transitionend', onEnd);
+                dropModalEnd();
+                if (modal.classList.contains('is-open')) {
+                    return;
+                }
                 finish();
             };
-            modal.addEventListener('transitionend', onEnd);
+            modal.addEventListener('transitionend', modalEnd);
         };
 
         var open = function () {
+            dropModalEnd();
             lastFocus = document.activeElement;
             document.body.appendChild(modal);
             modal.hidden = false;
