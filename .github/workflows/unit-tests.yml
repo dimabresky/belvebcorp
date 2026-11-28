@@ -31,3 +31,6 @@ jobs:
 
       - name: Run UP Import unit tests
         run: php tests/unit/UpImportTest.php
+
+      - name: Run DepartmentMap unit tests
+        run: php tests/unit/DepartmentMapTest.php
