@@ -52,6 +52,8 @@ class UpImportTest
         $this->testAbsenceTypeMappingTraining();
         $this->testAbsenceTypeMappingOther();
         $this->testTabNormalization();
+        $this->testAgentGetReadyFiles();
+        $this->testAgentLock();
 
         echo "\n" . str_repeat("=", 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -242,6 +244,74 @@ class UpImportTest
         $this->assertEquals('90001', EmployeeParser::normalizeTab(' 090001 '), 'Tab with spaces');
         $this->assertEquals('', EmployeeParser::normalizeTab(''), 'Empty tab');
         $this->assertEquals('0', EmployeeParser::normalizeTab('0000'), 'All zeros');
+    }
+
+    private function testAgentGetReadyFiles(): void
+    {
+        $tmpDir = sys_get_temp_dir() . '/up_import_test_' . time();
+        @mkdir($tmpDir, 0755, true);
+
+        try {
+            // Create test files with old mtime
+            file_put_contents($tmpDir . '/file1.csv', 'test');
+            file_put_contents($tmpDir . '/file2.CSV', 'test'); 
+            file_put_contents($tmpDir . '/file3.csv.bak', 'test'); // Should be ignored
+            file_put_contents($tmpDir . '/file4.txt', 'test');     // Should be ignored
+            
+            // Set old mtime (20 seconds ago) so files are "ready"
+            $oldTime = time() - 20;
+            touch($tmpDir . '/file1.csv', $oldTime);
+            touch($tmpDir . '/file2.CSV', $oldTime);
+            touch($tmpDir . '/file3.csv.bak', $oldTime);
+            touch($tmpDir . '/file4.txt', $oldTime);
+
+            // Create fresh file (should NOT be ready)
+            file_put_contents($tmpDir . '/fresh.csv', 'test');
+
+            // Load ImportAgent class
+            require_once __DIR__ . '/../../php_interface/include/classes/UpImport/ImportAgent.php';
+            $ready = \Belveb\UpImport\ImportAgent::getReadyFiles($tmpDir);
+
+            // Should have file1.csv and file2.CSV only
+            $this->assert(count($ready) === 2, 'Exactly 2 CSV files ready');
+            $this->assert(in_array($tmpDir . '/file1.csv', $ready), 'file1.csv is ready');
+            $this->assert(in_array($tmpDir . '/file2.CSV', $ready), 'file2.CSV is ready');
+            $this->assert(!in_array($tmpDir . '/file3.csv.bak', $ready), '.bak files excluded');
+            $this->assert(!in_array($tmpDir . '/file4.txt', $ready), 'Non-CSV files excluded');
+            $this->assert(!in_array($tmpDir . '/fresh.csv', $ready), 'Fresh file excluded (too recent)');
+        } finally {
+            // Cleanup
+            @unlink($tmpDir . '/file1.csv');
+            @unlink($tmpDir . '/file2.CSV');
+            @unlink($tmpDir . '/file3.csv.bak');
+            @unlink($tmpDir . '/file4.txt');
+            @unlink($tmpDir . '/fresh.csv');
+            @rmdir($tmpDir);
+        }
+    }
+
+    private function testAgentLock(): void
+    {
+        require_once __DIR__ . '/../../php_interface/include/classes/UpImport/ImportAgent.php';
+
+        // Acquire lock
+        $lock1 = \Belveb\UpImport\ImportAgent::acquireLock();
+        $this->assert($lock1 !== null, 'First lock acquired');
+        $this->assert(is_resource($lock1), 'Lock is a resource');
+
+        // Try to acquire again - should fail
+        $lock2 = \Belveb\UpImport\ImportAgent::acquireLock();
+        $this->assert($lock2 === null, 'Second lock fails (already held)');
+
+        // Release first lock
+        \Belveb\UpImport\ImportAgent::releaseLock($lock1);
+
+        // Now should succeed
+        $lock3 = \Belveb\UpImport\ImportAgent::acquireLock();
+        $this->assert($lock3 !== null, 'Lock acquired after release');
+
+        // Cleanup
+        \Belveb\UpImport\ImportAgent::releaseLock($lock3);
     }
 }
 
