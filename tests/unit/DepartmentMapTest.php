@@ -8,6 +8,7 @@
 require_once __DIR__ . '/stubs/BitrixDate.php';
 require_once __DIR__ . '/stubs/BitrixElementTable.php';
 
+require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Journal.php';
 require_once __DIR__ . '/../../php_interface/include/classes/UpImport/DepartmentMap.php';
 
 use Belveb\UpImport\DepartmentMap;
@@ -23,15 +24,16 @@ class DepartmentMapTest
         echo "DepartmentMap Unit Tests\n";
         echo str_repeat("=", 50) . "\n\n";
 
+        $this->testIblockNotConfigured();
         $this->testMatchByXmlId();
         $this->testAmbiguousXmlId();
+        $this->testDuplicateXmlIdSkipsName();
         $this->testFallbackByName();
         $this->testAmbiguousName();
         $this->testEmptyIndexZp();
         $this->testNotFound();
         $this->testNormalizedNameMatch();
-        $this->testEmptyName();
-        $this->testIblockNotConfigured();
+        $this->testEmptyNameMatchesXmlId();
         $this->testGroupMapping();
 
         echo "\n" . str_repeat("=", 50) . "\n";
@@ -161,7 +163,21 @@ class DepartmentMapTest
         $this->assertEquals(false, $result['notFound'], 'Normalized match not marked notFound');
     }
 
-    private function testEmptyName(): void
+    private function testDuplicateXmlIdSkipsName(): void
+    {
+        MockElementTable::setData([
+            ['ID' => 103, 'XML_ID' => '3000', 'NAME' => 'Department A', 'ACTIVE' => 'Y'],
+            ['ID' => 104, 'XML_ID' => '3000', 'NAME' => 'Department B', 'ACTIVE' => 'Y'],
+        ]);
+
+        DepartmentMap::reset();
+        $result = DepartmentMap::find('3000', 'Department A', '90009');
+
+        $this->assertEquals(null, $result['id'], 'Duplicate XML_ID does not fall through to NAME');
+        $this->assertEquals(true, $result['notFound'], 'Duplicate XML_ID is unknown_department');
+    }
+
+    private function testEmptyNameMatchesXmlId(): void
     {
         MockElementTable::setData([
             ['ID' => 100, 'XML_ID' => '1000', 'NAME' => 'IT Department', 'ACTIVE' => 'Y'],
@@ -169,28 +185,62 @@ class DepartmentMapTest
 
         DepartmentMap::reset();
         $result = DepartmentMap::find('1000', '', '90006');
-        
-        $this->assertEquals(null, $result['id'], 'Empty name returns null');
-        $this->assertEquals(false, $result['notFound'], 'Empty name not marked notFound');
+
+        $this->assertEquals(100, $result['id'], 'Empty name still matches XML_ID');
+        $this->assertEquals(false, $result['notFound'], 'XML_ID match with empty name is found');
+
+        $bothEmpty = DepartmentMap::find('', '   ', '90006');
+        $this->assertEquals(null, $bothEmpty['id'], 'Empty IndexZP and name return null');
+        $this->assertEquals(false, $bothEmpty['notFound'], 'Empty IndexZP and name are not unknown_department');
     }
 
     private function testIblockNotConfigured(): void
     {
-        $reflection = new ReflectionClass(DepartmentMap::class);
-        $property = $reflection->getProperty('loggedWarning');
-        $property->setAccessible(true);
-        $property->setValue(null, false);
-
         if (defined('BELVEB_DEPARTMENTS_IBLOCK_ID')) {
-            $this->assert(true, 'BELVEB_DEPARTMENTS_IBLOCK_ID already defined (skipping unconfigured test)');
+            $this->assert(false, 'BELVEB_DEPARTMENTS_IBLOCK_ID already defined');
             return;
         }
 
-        DepartmentMap::reset();
-        $result = DepartmentMap::find('1000', 'Some Department', '90007');
-        
-        $this->assertEquals(null, $result['id'], 'No iblock configured returns null');
-        $this->assertEquals(false, $result['notFound'], 'No iblock configured not marked notFound');
+        $logDir = sys_get_temp_dir() . '/belveb-deptmap-' . getmypid();
+        if (!defined('BELVEB_UP_LOG_DIR')) {
+            define('BELVEB_UP_LOG_DIR', $logDir);
+        }
+
+        $warning = 'UP Import: BELVEB_DEPARTMENTS_IBLOCK_ID not set or invalid, skipping department assignment';
+        $date = date('Y-m-d');
+        $liveLog = BELVEB_UP_LOG_DIR . '/import_' . $date . '.log';
+        $dryLog = BELVEB_UP_LOG_DIR . '/import_' . $date . '_dryrun.log';
+
+        try {
+            DepartmentMap::reset();
+            $result = DepartmentMap::find('1000', 'Some Department', '90007');
+            DepartmentMap::find('2000', 'Other Department', '90008');
+
+            $this->assertEquals(null, $result['id'], 'No iblock configured returns null');
+            $this->assertEquals(false, $result['notFound'], 'No iblock configured not marked notFound');
+
+            $live = is_file($liveLog) ? (string) file_get_contents($liveLog) : '';
+            $this->assert(substr_count($live, '[WARN]') === 1, 'Missing iblock writes one WARN');
+            $this->assert(str_contains($live, $warning), 'WARN names the missing departments iblock');
+
+            DepartmentMap::reset();
+            DepartmentMap::find('1000', 'Some Department', '90007', true);
+
+            $dry = is_file($dryLog) ? (string) file_get_contents($dryLog) : '';
+            $liveAfter = is_file($liveLog) ? (string) file_get_contents($liveLog) : '';
+            $this->assert(str_contains($dry, '[WARN]'), 'Dry-run WARN goes to the dry-run log');
+            $this->assert(substr_count($liveAfter, '[WARN]') === 1, 'Dry-run does not append the live journal');
+        } finally {
+            if (is_file($liveLog)) {
+                unlink($liveLog);
+            }
+            if (is_file($dryLog)) {
+                unlink($dryLog);
+            }
+            if (is_dir($logDir)) {
+                rmdir($logDir);
+            }
+        }
     }
 
     private function testGroupMapping(): void
