@@ -56,9 +56,49 @@ final class Groups
     }
 
     /**
-     * Update user groups, preserving editor_career, editor_absence, and admin.
+     * Apply computed import groups to a user.
+     *
+     * New users: replace membership with computed groups plus editor_career, editor_absence, and admins (group 1).
+     * Existing users: add computed groups only; never remove any current membership.
+     *
+     * @param list<int> $computedGroups
      */
-    public static function updateUserGroups(int $userId, array $newGroups): void
+    public static function syncUserGroups(int $userId, array $computedGroups, bool $additiveOnly): void
+    {
+        if ($additiveOnly) {
+            self::appendComputedGroups($userId, $computedGroups);
+            return;
+        }
+
+        self::assignComputedGroupsForNewUser($userId, $computedGroups);
+    }
+
+    /**
+     * @param list<int> $computedGroups
+     */
+    private static function appendComputedGroups(int $userId, array $computedGroups): void
+    {
+        if ($computedGroups === []) {
+            return;
+        }
+
+        $current = self::getUserGroups($userId);
+        $toAdd = array_diff($computedGroups, $current);
+
+        foreach ($toAdd as $groupId) {
+            UserGroupTable::add([
+                'USER_ID' => $userId,
+                'GROUP_ID' => $groupId,
+                'DATE_ACTIVE_FROM' => null,
+                'DATE_ACTIVE_TO' => null,
+            ]);
+        }
+    }
+
+    /**
+     * @param list<int> $computedGroups
+     */
+    private static function assignComputedGroupsForNewUser(int $userId, array $computedGroups): void
     {
         $current = self::getUserGroups($userId);
         $preserve = [];
@@ -70,11 +110,10 @@ final class Groups
             }
         }
 
-        $final = array_values(array_unique(array_merge($preserve, $newGroups)));
+        $final = array_values(array_unique(array_merge($preserve, $computedGroups)));
 
-        $existing = $current;
-        $toAdd = array_diff($final, $existing);
-        $toRemove = array_diff($existing, $final);
+        $toAdd = array_diff($final, $current);
+        $toRemove = array_diff($current, $final);
 
         foreach ($toRemove as $groupId) {
             if ($groupId === 1) {
