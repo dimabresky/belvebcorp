@@ -16,9 +16,14 @@ class BelvebShopHomeComponent extends CBitrixComponent
             global $CACHE_MANAGER;
             $CACHE_MANAGER->RegisterTag('iblock_id_' . $iblockId);
         }
+        $sections = $catalog->sections();
+        $groups = ['' => $catalog->products('', 'popular', 4)];
+        foreach ($sections as $section) {
+            $groups[(string) $section['CODE']] = $catalog->products((string) $section['CODE'], 'popular', 4);
+        }
         $this->arResult = [
-            'SECTIONS' => $catalog->sections(),
-            'ITEMS' => $catalog->products('', 'popular', 4),
+            'SECTIONS' => $sections,
+            'GROUPS' => $groups,
         ];
         $this->includeComponentTemplate();
     }
