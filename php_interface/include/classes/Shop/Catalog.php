@@ -66,7 +66,7 @@ final class Catalog
     }
 
     /**
-     * @return list<array{CODE: string, NAME: string}>
+     * @return list<array{ID: int, CODE: string, NAME: string}>
      */
     public function sections(): array
     {
@@ -85,10 +85,42 @@ final class Catalog
             if ($code === '') {
                 continue;
             }
-            $sections[] = ['CODE' => $code, 'NAME' => (string) $row['NAME']];
+            $sections[] = [
+                'ID' => (int) $row['ID'],
+                'CODE' => $code,
+                'NAME' => (string) $row['NAME'],
+            ];
         }
 
         return $sections;
+    }
+
+    /**
+     * @return array{SECTIONS: list<array{ID: int, CODE: string, NAME: string}>, GROUPS: array<string, list<array<string, mixed>>>}
+     */
+    public function homeGroups(int $limit = 4): array
+    {
+        $sections = $this->sections();
+        $codes = [];
+        $groups = ['' => []];
+        foreach ($sections as $section) {
+            $codes[$section['ID']] = $section['CODE'];
+            $groups[$section['CODE']] = [];
+        }
+        foreach ($this->products('', 'popular') as $item) {
+            if (count($groups['']) < $limit) {
+                $groups[''][] = $item;
+            }
+            $code = $codes[(int) ($item['SECTION_ID'] ?? 0)] ?? '';
+            if ($code !== '' && count($groups[$code]) < $limit) {
+                $groups[$code][] = $item;
+            }
+        }
+
+        return [
+            'SECTIONS' => $sections,
+            'GROUPS' => $groups,
+        ];
     }
 
     /**

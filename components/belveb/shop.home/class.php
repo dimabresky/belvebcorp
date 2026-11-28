@@ -5,26 +5,33 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Shop\Catalog;
+use Bitrix\Main\Application;
 
 class BelvebShopHomeComponent extends CBitrixComponent
 {
+    /**
+     * @param array<string, mixed> $arParams
+     * @return array<string, mixed>
+     */
+    public function onPrepareComponentParams($arParams): array
+    {
+        $arParams['CACHE_TIME'] = max(0, (int) ($arParams['CACHE_TIME'] ?? 3600));
+
+        return $arParams;
+    }
+
     public function executeComponent(): void
     {
+        if (!$this->startResultCache()) {
+            return;
+        }
+
         $catalog = new Catalog();
         $iblockId = $catalog->productsId();
+        $this->arResult = $catalog->homeGroups(4);
         if ($iblockId > 0 && defined('BX_COMP_MANAGED_CACHE')) {
-            global $CACHE_MANAGER;
-            $CACHE_MANAGER->RegisterTag('iblock_id_' . $iblockId);
+            Application::getInstance()->getTaggedCache()->registerTag('iblock_id_' . $iblockId);
         }
-        $sections = $catalog->sections();
-        $groups = ['' => $catalog->products('', 'popular', 4)];
-        foreach ($sections as $section) {
-            $groups[(string) $section['CODE']] = $catalog->products((string) $section['CODE'], 'popular', 4);
-        }
-        $this->arResult = [
-            'SECTIONS' => $sections,
-            'GROUPS' => $groups,
-        ];
         $this->includeComponentTemplate();
     }
 }
