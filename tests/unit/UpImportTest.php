@@ -54,6 +54,8 @@ class UpImportTest
         $this->testTabNormalization();
         $this->testAgentGetReadyFiles();
         $this->testAgentLock();
+        $this->testDepartmentMapNotFound();
+        $this->testAbsenceSkipReasonBeginDateEndDate();
 
         echo "\n" . str_repeat("=", 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -314,6 +316,53 @@ class UpImportTest
 
         // Cleanup
         \Belveb\UpImport\Importer::releaseLock($lock3);
+    }
+
+    private function testDepartmentMapNotFound(): void
+    {
+        require_once __DIR__ . '/../../php_interface/include/classes/UpImport/DepartmentMap.php';
+
+        // Test that find returns expected structure with notFound flag
+        // In test environment without Bitrix and without the map file, 
+        // find() will return ['id' => null, 'notFound' => true] when indexZp is non-empty
+        
+        $result = \Belveb\UpImport\DepartmentMap::find('999999', 'Nonexistent Department', '90001');
+        $this->assert(is_array($result), 'Result is an array');
+        $this->assert(array_key_exists('id', $result), 'Result has id key');
+        $this->assert(array_key_exists('notFound', $result), 'Result has notFound key');
+        $this->assert($result['notFound'] === true, 'notFound is true for unknown department with indexZp');
+        $this->assert($result['id'] === null, 'id is null for unknown department');
+
+        // Test empty indexZp - should not set notFound
+        $result2 = \Belveb\UpImport\DepartmentMap::find('', 'Some Department', '90001');
+        $this->assert($result2['notFound'] === false, 'notFound is false when indexZp is empty');
+    }
+
+    private function testAbsenceSkipReasonBeginDateEndDate(): void
+    {
+        // Test that detectAbsenceSkipReason uses BeginDate/EndDate
+        // We can't call the private method directly, but we can verify the parser uses these fields
+        require_once __DIR__ . '/../../php_interface/include/classes/UpImport/AbsenceParser.php';
+
+        $row = [
+            'TabNumber' => '90001',
+            'NameDayOff' => 'Отпуск',
+            'BeginDate' => '50126',  // Parser expects this
+            'EndDate' => '100126',   // Parser expects this
+            'Order' => '№123 от 01.01.2026',
+            'FIOFilling' => '',
+            'OrderFilling' => '',
+            'BeginDateFilling' => '',
+            'EndDateFilling' => '',
+            'NamePostsFilling' => '',
+        ];
+
+        $result = \Belveb\UpImport\AbsenceParser::parse($row);
+        $this->assert($result !== null, 'Absence parser uses BeginDate/EndDate');
+        $this->assertEquals('90001', $result['tabNumber'], 'TabNumber parsed');
+        $this->assertEquals('vacation', $result['typeCode'], 'Type code mapped');
+        $this->assert($result['start'] instanceof \Bitrix\Main\Type\Date, 'Start date is Date object');
+        $this->assertEquals('2026-01-05', $result['start']->format('Y-m-d'), 'Start date correct');
     }
 }
 

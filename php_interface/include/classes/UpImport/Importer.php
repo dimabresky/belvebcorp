@@ -118,6 +118,13 @@ final class Importer
                 // Sync employee
                 $result = EmployeeSync::sync($parsed, $dryRun);
                 $result['tab'] = $tab;
+
+                // Log unknown department (not counted in report errors)
+                if (isset($result['unknownDepartment'])) {
+                    $unknownDept = $result['unknownDepartment'];
+                    Journal::logRowError($filename, $unknownDept['tab'], 'unknown_department:' . $unknownDept['indexZp'], $dryRun);
+                }
+
                 $report->recordEmployee($result);
 
             } catch (\Throwable $e) {
@@ -192,17 +199,24 @@ final class Importer
             return 'empty_type';
         }
 
-        // Check dates
-        $dateFrom = trim($row['DATEAbsB'] ?? '');
-        $dateTo = trim($row['DATEAbsE'] ?? '');
-        if ($dateFrom === '' || $dateTo === '') {
+        // Check dates - use BeginDate/EndDate as parser does
+        $dateFrom = trim($row['BeginDate'] ?? '');
+        $dateTo = trim($row['EndDate'] ?? '');
+        if ($dateFrom === '') {
             return 'invalid_dates';
         }
 
         $from = Dates::parse($dateFrom);
-        $to = Dates::parse($dateTo);
-        if ($from === null || $to === null || $to->getTimestamp() < $from->getTimestamp()) {
+        if ($from === null) {
             return 'invalid_dates';
+        }
+
+        // EndDate is optional
+        if ($dateTo !== '') {
+            $to = Dates::parse($dateTo);
+            if ($to === null || $to->getTimestamp() < $from->getTimestamp()) {
+                return 'invalid_dates';
+            }
         }
 
         return 'type';

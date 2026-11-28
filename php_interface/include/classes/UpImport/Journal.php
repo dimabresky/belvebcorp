@@ -117,18 +117,27 @@ final class Journal
      *
      * @param string $file Filename
      * @param string $tabNum Tab number (empty string if unavailable)
-     * @param string $errorCode Error code
+     * @param string $errorCode Error code (may contain data like "unknown_department:12345")
      * @param bool $dryRun Whether this is a dry-run
      */
     public static function logRowError(string $file, string $tabNum, string $errorCode, bool $dryRun = false): void
     {
-        $reason = self::errorReason($errorCode);
+        $parts = explode(':', $errorCode, 2);
+        $baseCode = $parts[0];
+        $extraData = $parts[1] ?? '';
+
+        $reason = self::errorReason($baseCode);
         $tab = $tabNum !== '' ? "TabNum: {$tabNum}" : 'TabNum: (empty)';
         $mode = $dryRun ? '[DRY-RUN]' : '';
 
+        $message = sprintf('%s Row error: %s | %s | Code: %s | Reason: %s', $mode, $file, $tab, $baseCode, $reason);
+        if ($extraData !== '' && $baseCode === 'unknown_department') {
+            $message .= sprintf(' | IndexZP: %s', $extraData);
+        }
+
         self::write(
             self::LEVEL_WARN,
-            sprintf('%s Row error: %s | %s | Code: %s | Reason: %s', $mode, $file, $tab, $errorCode, $reason),
+            $message,
             $file,
             $dryRun
         );

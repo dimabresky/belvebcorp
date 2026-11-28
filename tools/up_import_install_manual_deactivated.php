@@ -10,8 +10,8 @@
  *   php tools/up_import_install_manual_deactivated.php --local [--dry-run]
  * 
  * To manually mark a user as "do not reactivate":
- *   Set UF_UP_MANUAL_DEACTIVATED = 1 in the user profile
- *   Or via SQL: UPDATE b_user SET UF_UP_MANUAL_DEACTIVATED = 1 WHERE ID = <user_id>
+ *   Open the user profile in admin panel and check the UF_UP_MANUAL_DEACTIVATED checkbox
+ *   Or via CUser::Update with UF_UP_MANUAL_DEACTIVATED = 1
  */
 
 // Access: CLI only. This directory is reachable by HTTP, so a browser gets 403.
@@ -36,10 +36,10 @@ if (!in_array('--local', $argv ?? [], true)) {
 
 $dryRun = in_array('--dry-run', $argv ?? [], true);
 
-$documentRoot = dirname(__DIR__);
 if (!isset($_SERVER['DOCUMENT_ROOT'])) {
-    $_SERVER['DOCUMENT_ROOT'] = $documentRoot;
+    $_SERVER['DOCUMENT_ROOT'] = realpath(__DIR__ . '/../..');
 }
+$DOCUMENT_ROOT = $_SERVER['DOCUMENT_ROOT'];
 
 define('NO_KEEP_STATISTIC', true);
 define('NOT_CHECK_PERMISSIONS', true);
@@ -47,7 +47,7 @@ define('BX_CRONTAB', true);
 define('NO_AGENT_CHECK', true);
 define('DisableEventsCheck', true);
 
-require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
+require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php';
 
 $fieldName = 'UF_UP_MANUAL_DEACTIVATED';
 

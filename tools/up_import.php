@@ -96,6 +96,7 @@ foreach ($results as $result) {
     $report = $result['report'];
     echo "  Created: " . $report['counters']['created'] . "\n";
     echo "  Updated: " . $report['counters']['updated'] . "\n";
+    echo "  Deactivated: " . $report['counters']['deactivated'] . "\n";
     echo "  Skipped: " . $report['counters']['skipped'] . "\n";
     echo "  Failed: " . $report['counters']['failed'] . "\n";
 
