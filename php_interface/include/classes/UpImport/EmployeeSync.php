@@ -71,7 +71,7 @@ final class EmployeeSync
         $login = self::generateLogin($tab);
         $password = self::generatePassword();
 
-        $buildResult = self::buildFields($parsed, true);
+        $buildResult = self::buildFields($parsed, true, $dryRun);
         $fields = $buildResult['fields'];
         $fields['LOGIN'] = $login;
         $fields['PASSWORD'] = $password;
@@ -110,7 +110,7 @@ final class EmployeeSync
         $userId = (int) $existing['ID'];
         $isAdminDeactivated = self::isAdminDeactivated($userId);
 
-        $buildResult = self::buildFields($parsed, false);
+        $buildResult = self::buildFields($parsed, false, $dryRun);
         $fields = $buildResult['fields'];
 
         $imageCode = $parsed['image'] ?? '';
@@ -159,7 +159,7 @@ final class EmployeeSync
      * @param array<string, mixed> $parsed
      * @return array{fields: array<string, mixed>, unknownDepartment: array{tab: string, indexZp: string}|null}
      */
-    private static function buildFields(array $parsed, bool $isNew): array
+    private static function buildFields(array $parsed, bool $isNew, bool $dryRun = false): array
     {
         $fields = [];
         $unknownDepartment = null;
@@ -195,7 +195,7 @@ final class EmployeeSync
             $fields['PERSONAL_BIRTHDAY'] = $parsed['birthday'];
         }
 
-        $deptResult = DepartmentMap::find($parsed['indexZp'], $parsed['leaf'], $parsed['tab']);
+        $deptResult = DepartmentMap::find($parsed['indexZp'], $parsed['leaf'], $parsed['tab'], $dryRun);
         if ($deptResult['notFound']) {
             $unknownDepartment = ['tab' => $parsed['tab'], 'indexZp' => $parsed['indexZp']];
         }
