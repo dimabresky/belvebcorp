@@ -28,10 +28,13 @@ async function publicLogin(page: import('@playwright/test').Page, login: string,
 async function readConsents(page: import('@playwright/test').Page): Promise<ConsentSnapshot> {
   await page.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
   await page.getByRole('button', { name: /Редактировать/i }).click();
+  const inputs = page.locator('input[type="checkbox"][data-consent]');
+  const count = await inputs.count();
   const checked: Record<string, boolean> = {};
-  for (const role of ['photo', 'phone', 'birthday']) {
-    const box = page.locator(`input[type="checkbox"][data-consent="${role}"]`);
-    if (await box.count()) {
+  for (let i = 0; i < count; i += 1) {
+    const box = inputs.nth(i);
+    const role = (await box.getAttribute('data-consent')) || '';
+    if (role) {
       checked[role] = await box.isChecked();
     }
   }

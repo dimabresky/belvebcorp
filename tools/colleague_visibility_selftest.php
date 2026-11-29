@@ -25,7 +25,7 @@ $check = static function (string $name, bool $ok) use (&$failed): void {
 
 $check('photo role listed', in_array(VisibilityAgreements::ROLE_PHOTO, ColleagueVisibility::VISIBILITY_CODES, true));
 $check('three visibility roles', ColleagueVisibility::VISIBILITY_CODES === VisibilityAgreements::ROLES);
-$check('installer code excluded', in_array('SHOW_AVATAR', VisibilityAgreements::INSTALLER_CODES, true));
+$check('ui role without env map', VisibilityAgreements::uiRoleForAgreementId(42) === 'a42');
 $check('label parts', Consents::parts('Я даю %согласие% на обработку') === [
     'before' => 'Я даю ',
     'link' => 'согласие',

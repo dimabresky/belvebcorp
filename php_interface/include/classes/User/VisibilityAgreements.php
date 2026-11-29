@@ -2,14 +2,10 @@
 
 namespace Belveb\User;
 
-use Bitrix\Main\Config\Option;
 use Bitrix\Main\UserConsent\Internals\AgreementTable;
 
 /**
- * Maps colleague-visibility roles to Bitrix UserConsent agreement IDs from the admin panel.
- *
- * Priority: .env ids (BELVEB_VISIBILITY_AGREEMENT_*_ID) → site option belveb / visibility_map JSON
- * → active agreements whose CODE is not in {@see INSTALLER_CODES}, in ID order (needs exactly three).
+ * Active UserConsent agreements for UI; colleague visibility roles from local/.env agreement ids only.
  */
 final class VisibilityAgreements
 {
@@ -26,7 +22,7 @@ final class VisibilityAgreements
         self::ROLE_BIRTHDAY,
     ];
 
-    /** @var list<string> Codes created by the portal installer — never treated as admin agreements. */
+    /** @var list<string> Legacy installer codes — install tool may deactivate these. */
     public const INSTALLER_CODES = [
         'SHOW_AVATAR',
         'SHOW_WORK_PHONE',
@@ -35,32 +31,108 @@ final class VisibilityAgreements
         'SHOW_BIRTHDAY',
     ];
 
-    private const OPTION_MODULE = 'belveb';
-
-    private const OPTION_NAME = 'visibility_map';
-
     /** @var array<string, int>|null */
-    private static ?array $resolved = null;
+    private static ?array $resolvedMap = null;
+
+    /** @var list<array{id: int, code: string, name: string, label: string}>|null */
+    private static ?array $resolvedActive = null;
 
     /**
-     * @return array<string, int> role => agreement id
+     * All active agreements from the admin (ACTIVE=Y), SORT then ID.
+     *
+     * @return list<array{id: int, code: string, name: string, label: string}>
      */
-    public static function map(): array
+    public static function activeAgreements(): array
     {
-        if (self::$resolved !== null) {
-            return self::$resolved;
+        if (self::$resolvedActive !== null) {
+            return self::$resolvedActive;
         }
         try {
-            self::$resolved = self::resolve();
+            self::$resolvedActive = self::loadActive();
         } catch (\Throwable $exception) {
             $message = $exception->getMessage();
             if ($message !== '') {
                 AddMessage2Log($message, 'belveb.consent');
             }
-            self::$resolved = [];
+            self::$resolvedActive = [];
         }
 
-        return self::$resolved;
+        return self::$resolvedActive;
+    }
+
+    /**
+     * @return list<array{id: int, code: string, name: string, label: string}>
+     */
+    private static function loadActive(): array
+    {
+        $rows = [];
+        $list = AgreementTable::getList([
+            'filter' => ['=ACTIVE' => 'Y'],
+            'select' => ['ID', 'CODE', 'NAME', 'LABEL_TEXT'],
+            'order' => ['SORT' => 'ASC', 'ID' => 'ASC'],
+        ]);
+        while ($row = $list->fetch()) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $id = (int) ($row['ID'] ?? 0);
+            if ($id < 1) {
+                continue;
+            }
+            $label = trim((string) ($row['LABEL_TEXT'] ?? ''));
+            $name = trim((string) ($row['NAME'] ?? ''));
+            if ($label === '') {
+                $label = $name;
+            }
+            $rows[] = [
+                'id' => $id,
+                'code' => trim((string) ($row['CODE'] ?? '')),
+                'name' => $name,
+                'label' => $label,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Colleague visibility: role => active agreement id from BELVEB_VISIBILITY_AGREEMENT_*_ID (fail-closed when unset).
+     *
+     * @return array<string, int>
+     */
+    public static function map(): array
+    {
+        if (self::$resolvedMap !== null) {
+            return self::$resolvedMap;
+        }
+        try {
+            self::$resolvedMap = self::verifyActive(self::fromEnv());
+        } catch (\Throwable $exception) {
+            $message = $exception->getMessage();
+            if ($message !== '') {
+                AddMessage2Log($message, 'belveb.consent');
+            }
+            self::$resolvedMap = [];
+        }
+
+        return self::$resolvedMap;
+    }
+
+    /**
+     * Profile/auth switch key: env-bound visibility role or {@code a<agreement id>} for other active agreements.
+     */
+    public static function uiRoleForAgreementId(int $id): string
+    {
+        if ($id < 1) {
+            return '';
+        }
+        foreach (self::map() as $role => $agreementId) {
+            if ($agreementId === $id) {
+                return $role;
+            }
+        }
+
+        return 'a' . $id;
     }
 
     /**
@@ -69,27 +141,6 @@ final class VisibilityAgreements
     public static function ids(): array
     {
         return array_values(self::map());
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function resolve(): array
-    {
-        $fromEnv = self::fromEnv();
-        if (count($fromEnv) === count(self::ROLES)) {
-            return self::verifyActive($fromEnv);
-        }
-        $fromOption = self::fromOption();
-        if (count($fromOption) === count(self::ROLES)) {
-            return self::verifyActive($fromOption);
-        }
-        $fallback = self::fromActiveExcludingInstaller();
-        if (count($fallback) === count(self::ROLES)) {
-            return $fallback;
-        }
-
-        return self::verifyActive(array_merge($fromEnv, $fromOption, $fallback));
     }
 
     /**
@@ -116,66 +167,6 @@ final class VisibilityAgreements
         }
 
         return (int) belvebEnv($name);
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function fromOption(): array
-    {
-        $raw = (string) Option::get(self::OPTION_MODULE, self::OPTION_NAME, '');
-        if ($raw === '') {
-            return [];
-        }
-        $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
-            return [];
-        }
-        $map = [];
-        foreach (self::ROLES as $role) {
-            $id = (int) ($decoded[$role] ?? 0);
-            if ($id > 0) {
-                $map[$role] = $id;
-            }
-        }
-
-        return $map;
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function fromActiveExcludingInstaller(): array
-    {
-        $installer = array_fill_keys(self::INSTALLER_CODES, true);
-        $candidates = [];
-        $list = AgreementTable::getList([
-            'filter' => ['=ACTIVE' => 'Y'],
-            'select' => ['ID', 'CODE'],
-            'order' => ['ID' => 'ASC'],
-        ]);
-        while ($row = $list->fetch()) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $code = trim((string) ($row['CODE'] ?? ''));
-            if ($code !== '' && isset($installer[$code])) {
-                continue;
-            }
-            $id = (int) ($row['ID'] ?? 0);
-            if ($id > 0) {
-                $candidates[] = $id;
-            }
-        }
-        if (count($candidates) !== count(self::ROLES)) {
-            return [];
-        }
-        $map = [];
-        foreach (self::ROLES as $index => $role) {
-            $map[$role] = $candidates[$index];
-        }
-
-        return $map;
     }
 
     /**
