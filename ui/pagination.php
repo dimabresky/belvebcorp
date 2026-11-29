@@ -34,7 +34,7 @@ define('BELVEB_PAGINATION_UI', true);
     </button>
 </nav>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('ui-pagination', {
     props: {
         page: {type: Number, required: true},

@@ -20,7 +20,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <slot></slot>
 </vue-final-modal>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('ui-modal', {
     props: {
         panelClass: {type: String, default: 'w-full max-w-[448px]'},

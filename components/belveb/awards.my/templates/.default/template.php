@@ -42,7 +42,7 @@ $payload = [
     'images' => $this->GetFolder() . '/images/',
 ];
 ?>
-<script data-skip-moving="true">
+<script>
 BX.message(<?= Json::encode($messages) ?>);
 </script>
 <div id="awards-my-root" class="mt-[30px] w-full" data-awards-my>

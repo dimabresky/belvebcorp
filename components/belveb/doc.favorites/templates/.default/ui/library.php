@@ -201,7 +201,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </ui-modal>
 </section>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
     props: {
         payload: {type: Object, required: true},

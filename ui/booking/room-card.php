@@ -69,7 +69,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
 </article>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-room-card', {
     props: {
         room: {type: Object, required: true},

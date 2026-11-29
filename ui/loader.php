@@ -24,7 +24,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
   }
 }
 </style>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('ui-loader', {
     template: '#ui-loader',
 });

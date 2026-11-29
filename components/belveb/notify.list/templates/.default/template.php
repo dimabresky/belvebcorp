@@ -80,7 +80,7 @@ $payload = [
 ];
 ?>
 <div class="w-full" data-notify-list>
-    <script data-skip-moving="true">
+    <script>
     BX.message(<?= Json::encode($messages) ?>);
     </script>
     <div id="notify-list-root" class="w-full"></div>

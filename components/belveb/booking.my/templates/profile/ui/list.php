@@ -102,7 +102,7 @@ $icon = static function (string $file): string {
     ></booking-edit-modal>
 </div>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-profile-list', {
     props: {
         payload: {type: Object, required: true},

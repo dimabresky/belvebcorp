@@ -110,7 +110,7 @@ $icon = static function (string $file): string {
 </ui-modal>
 </template>
 <?php include __DIR__ . '/format.php'; ?>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-edit-modal', {
     props: {
         draft: {type: Object, required: true},

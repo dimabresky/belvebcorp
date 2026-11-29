@@ -10,7 +10,7 @@ if (defined('BELVEB_BOOKING_FORMAT')) {
 
 define('BELVEB_BOOKING_FORMAT', true);
 ?>
-<script data-skip-moving="true">
+<script>
 function bookingMinutes(from, to) {
     function total(value) {
         var bits = String(value || '').split(':');

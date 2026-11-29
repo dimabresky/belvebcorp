@@ -13,7 +13,7 @@ define('BELVEB_PHOTOSWIPE_UI', true);
 <template id="ui-photoswipe">
 <div ref="gallery"><slot></slot></div>
 </template>
-<script data-skip-moving="true">
+<script>
 // PhotoSwipe 5 over the links `a[data-pswp-width]` inside the slot. The bundle comes from
 // js/photoswipe/photoswipe.js (BX.BelvebPhotoSwipe) and is loaded by the page component.
 BX.Vue3.BitrixVue.mutableComponent('ui-photoswipe', {

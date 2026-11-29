@@ -93,7 +93,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </button>
 </div>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
     props: {
         filter: {type: Object, required: true},
@@ -323,7 +323,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-search-bar', {
     <button type="button" class="btn btn-empty" @click="$emit('reset')"><?= GetMessage('BELVEB_BOOKING_RESET') ?></button>
 </div>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-filter-chips', {
     props: {
         filter: {type: Object, required: true},

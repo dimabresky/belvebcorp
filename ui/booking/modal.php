@@ -22,7 +22,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <booking-people-picker v-if="open" :selected="selected" @toggle="toggle" @close="open = false"></booking-people-picker>
 </div>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-participants', {
     props: {
         selected: {type: Array, required: true},
@@ -59,7 +59,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-participants', {
     </select>
 </label>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
     props: {
         rule: {type: String, required: true},
@@ -85,7 +85,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-repeat', {
     </div>
 </div>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
     props: {
         hits: {type: Array, required: true},
@@ -168,7 +168,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-conflict-card', {
     </template>
 </div>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
     props: {
         date: {type: String, required: true},
@@ -302,7 +302,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
     </div>
 </div>
 </template>
-<script data-skip-moving="true">
+<script>
 BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
     props: {
         mode: {type: String, required: true},
