@@ -36,9 +36,8 @@ if (!in_array('--local', $argv ?? [], true)) {
 
 $dryRun = in_array('--dry-run', $argv ?? [], true);
 
-if (!isset($_SERVER['DOCUMENT_ROOT'])) {
-    $_SERVER['DOCUMENT_ROOT'] = realpath(__DIR__ . '/../..');
-}
+$_SERVER['DOCUMENT_ROOT'] = '/home/bitrix/www';
+
 $DOCUMENT_ROOT = $_SERVER['DOCUMENT_ROOT'];
 
 define('NO_KEEP_STATISTIC', true);
