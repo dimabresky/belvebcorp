@@ -245,6 +245,55 @@ if ($items === []) {
         return loadScript(templateJs + 'notify/format.js');
     }
 
+    function scriptNeeded(panel, text) {
+        if (panel.querySelector('#doc-favorites-app')) {
+            return text.indexOf('doc-favorites') !== -1
+                || text.indexOf('BELVEB_DOC_') !== -1
+                || text.indexOf('ui-modal') !== -1;
+        }
+        if (panel.querySelector('#notify-list-root')) {
+            return text.indexOf('NotifyList') !== -1
+                || text.indexOf('BELVEB_NOTIFY') !== -1
+                || text.indexOf('ui-pager') !== -1
+                || text.indexOf('ui-modal') !== -1;
+        }
+        if (panel.querySelector('#awards-my-root')) {
+            return text.indexOf('AwardsMy') !== -1
+                || text.indexOf('BELVEB_AWARDS') !== -1
+                || text.indexOf('ui-loader') !== -1;
+        }
+        if (panel.querySelector('#booking-app')) {
+            return text.indexOf('booking') !== -1
+                || text.indexOf('BELVEB_BOOKING') !== -1
+                || text.indexOf('ui-modal') !== -1
+                || text.indexOf('ui-photoswipe') !== -1
+                || text.indexOf('ui-loader') !== -1
+                || text.indexOf('ui-pagination') !== -1
+                || text.indexOf('flutter-tabs') !== -1;
+        }
+        return false;
+    }
+
+    function pullScripts(parsed, next) {
+        var nodes = parsed.querySelectorAll('script');
+        Array.prototype.forEach.call(nodes, function (script) {
+            if (next.contains(script)) {
+                return;
+            }
+            var type = (script.getAttribute('type') || '').toLowerCase();
+            if (type && type !== 'text/javascript' && type !== 'application/javascript') {
+                return;
+            }
+            var text = script.textContent || '';
+            if (!text || text.indexOf('belvebProfileTabs') !== -1 || !scriptNeeded(next, text)) {
+                return;
+            }
+            var copy = parsed.createElement('script');
+            copy.textContent = text;
+            next.appendChild(copy);
+        });
+    }
+
     function boot(root, ticket) {
         Object.keys(styles).forEach(function (id) {
             if (root.querySelector('#' + id)) {
@@ -307,6 +356,7 @@ if ($items === []) {
                 if (!next) {
                     throw new Error('panel');
                 }
+                pullScripts(parsed, next);
                 release();
                 panel.replaceChildren();
                 while (next.firstChild) {
