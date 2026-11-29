@@ -30,6 +30,12 @@ final class SetupAccessRunner
     /** @var list<array{object: string, before: string, after: string, action: string}> */
     private array $rows = [];
 
+    /** @var array<int, string> dry-run placeholder id (negative) => "new:<string_id>" */
+    private array $placeholders = [];
+
+    /** One backup directory per run. */
+    private ?string $backupDir = null;
+
     public function __construct(
         string $matrixPath,
         bool $apply = false,
@@ -116,6 +122,18 @@ final class SetupAccessRunner
                 }
             }
         }
+
+        // Groups referenced only by STRING_ID (e.g. "boss" in @auth) are not in matrix.groups.
+        $extra = $this->matrix['authorized_groups_alias']['@auth'] ?? [];
+        foreach (is_array($extra) ? $extra : [] as $stringId) {
+            if (!is_string($stringId) || $stringId === '' || isset($this->stringIdToId[$stringId])) {
+                continue;
+            }
+            $resolved = $this->findGroupIdByStringId($stringId);
+            if ($resolved !== null) {
+                $this->stringIdToId[$stringId] = $resolved;
+            }
+        }
     }
 
     private function findGroupIdByStringId(string $stringId): ?int
@@ -167,6 +185,15 @@ final class SetupAccessRunner
             ];
 
             $this->row("group:{$stringId}", '—', json_encode($fields, JSON_UNESCAPED_UNICODE), 'set');
+
+            if (!$this->apply) {
+                // Placeholder so that the dry-run shows the rights of groups that do not exist yet.
+                $placeholder = -1 - count($this->placeholders);
+                $this->placeholders[$placeholder] = 'new:' . $stringId;
+                $this->stringIdToId[$stringId] = $placeholder;
+                $this->roleToGroupId[$role] = $placeholder;
+                continue;
+            }
 
             if ($this->apply) {
                 $group = new CGroup();
@@ -230,13 +257,13 @@ final class SetupAccessRunner
             }
 
             $merged = AccessMatrix::mergeIblockPermissions($current, $add);
-            $before = AccessMatrix::formatPermissions($current);
-            $after = AccessMatrix::formatPermissions($merged['merged']);
+            $before = $this->format($current);
+            $after = $this->format($merged['merged']);
             $action = $merged['changed'] ? 'set' : 'noop';
             $this->row("iblock:{$key}", $before, $after, $action);
 
             if ($merged['changed'] && $this->apply) {
-                CIBlock::SetGroupPermissions($iblockId, $merged['merged']);
+                CIBlock::SetPermission($iblockId, $merged['merged']);
             }
         }
     }
@@ -305,51 +332,93 @@ final class SetupAccessRunner
                 continue;
             }
 
-            $current = $APPLICATION->GetFileAccessPermission([$siteId, $path], [], true);
-            if (!is_array($current)) {
-                $current = [];
-            }
+            // GetFileAccessPermission() returns the effective right of the CURRENT user
+            // (task ids in task mode), not the per-group table. Read $PERM from the file.
+            $current = $this->readFolderPermissions($path);
 
+            $rules = AccessMatrix::expandGuestDeny($rules);
             $additions = AccessMatrix::expandFolderRules($rules, $this->stringIdToId, $authGroups);
             $protect = $path === '/bitrix/admin/';
-            $merged = AccessMatrix::mergeFolderPermissions($current, $additions, $protect);
+            $merged = AccessMatrix::applyFolderRules($current, $additions, $protect);
 
-            $before = AccessMatrix::formatPermissions($current);
-            $after = AccessMatrix::formatPermissions($merged['merged']);
+            $before = $this->format($current);
+            $after = $this->format($merged['merged']);
             $action = $merged['changed'] ? 'set' : 'noop';
             $this->row("folder:{$path}", $before, $after, $action);
 
             if ($merged['changed'] && $this->apply) {
-                $this->backupAccessFile($path);
+                if (!$this->backupAccessFile($path)) {
+                    fwrite(STDERR, "Backup failed for {$path}, folder skipped\n");
+                    continue;
+                }
                 $APPLICATION->SetFileAccessPermission([$siteId, $path], $merged['merged']);
             }
         }
     }
 
-    private function backupAccessFile(string $publicPath): void
+    /**
+     * @return array{file: string, key: string}
+     */
+    private function accessLocation(string $publicPath): array
     {
+        return AccessMatrix::accessLocation((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), $publicPath);
+    }
+
+    /**
+     * @return array<int|string, string> group id or "*" => letter
+     */
+    private function readFolderPermissions(string $publicPath): array
+    {
+        $location = $this->accessLocation($publicPath);
+        if (!is_file($location['file'])) {
+            return [];
+        }
+        $read = static function (string $file): array {
+            $PERM = [];
+            include $file;
+
+            return is_array($PERM) ? $PERM : [];
+        };
+        $perm = $read($location['file'])[$location['key']] ?? [];
+        $result = [];
+        foreach (is_array($perm) ? $perm : [] as $group => $value) {
+            if (is_int($value) || ctype_digit((string) $value)) {
+                $value = (string) \CTask::GetLetter((int) $value);
+            }
+            $result[$group] = strtoupper((string) $value);
+        }
+
+        return $result;
+    }
+
+    private function backupAccessFile(string $publicPath): bool
+    {
+        $location = $this->accessLocation($publicPath);
+        if (!is_file($location['file'])) {
+            return true;
+        }
         $docRoot = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-        if ($docRoot === '') {
-            return;
+        if ($this->backupDir === null) {
+            $this->backupDir = $docRoot . '/upload/belveb_access_backup/' . date('Y-m-d_His');
+        }
+        if (!is_dir($this->backupDir) && !mkdir($this->backupDir, 0750, true)) {
+            return false;
+        }
+        $relative = ltrim(substr($location['file'], strlen($docRoot)), '/');
+        $dest = $this->backupDir . '/' . str_replace('/', '__', $relative);
+        if (is_file($dest)) {
+            return true; // the same parent file was already saved in this run
         }
 
-        $trimmed = trim($publicPath, '/');
-        $accessPath = $trimmed === ''
-            ? $docRoot . '/.access.php'
-            : $docRoot . '/' . $trimmed . '/.access.php';
+        return copy($location['file'], $dest);
+    }
 
-        if (!is_file($accessPath)) {
-            return;
-        }
-
-        $date = date('Y-m-d_His');
-        $backupDir = $docRoot . '/upload/belveb_access_backup/' . $date;
-        if (!is_dir($backupDir)) {
-            mkdir($backupDir, 0755, true);
-        }
-
-        $dest = $backupDir . '/.access.php';
-        @copy($accessPath, $dest);
+    /**
+     * @param array<int|string, string> $permissions
+     */
+    private function format(array $permissions): string
+    {
+        return AccessMatrix::formatPermissions(AccessMatrix::labelPlaceholders($permissions, $this->placeholders));
     }
 
     private function stepModules(): void

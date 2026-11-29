@@ -26,6 +26,13 @@ final class AccessMatrixTest
         $this->testMergeFolderAuthAlias();
         $this->testMergeFolderProtectAdmin();
         $this->testMergeModuleLevel();
+        $this->testApplyFolderRulesSetsDeny();
+        $this->testApplyFolderRulesKeepsOthersAndAdmin();
+        $this->testApplyFolderRulesIdempotent();
+        $this->testExpandGuestDeny();
+        $this->testExpandFolderRulesStarAndPlaceholder();
+        $this->testAccessLocation();
+        $this->testLabelPlaceholders();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -96,6 +103,80 @@ final class AccessMatrixTest
         $noop = AccessMatrix::mergeModuleLevel('main', 'V', 'T');
         $this->assert(!$noop['changed'], 'Does not lower V to T');
         $this->assert($noop['level'] === 'V', 'Keeps V');
+    }
+
+    private function testApplyFolderRulesSetsDeny(): void
+    {
+        // /employers/ before: inherits R for everybody ("*" = R written by the installer).
+        $rules = AccessMatrix::expandFolderRules(
+            AccessMatrix::expandGuestDeny(['G2' => 'D', '@auth' => 'R']),
+            ['employer' => 6, 'boss' => 5],
+            ['employer', 'boss']
+        );
+        $result = AccessMatrix::applyFolderRules(['*' => 'R'], $rules);
+        $this->assert($result['changed'], 'Folder rules change the entry');
+        $this->assert($result['merged'][2] === 'D', 'Guest group 2 set to D (not skipped as "lower")');
+        $this->assert($result['merged']['*'] === 'D', '"*" set to D, so unlisted groups do not inherit R');
+        $this->assert($result['merged'][6] === 'R' && $result['merged'][5] === 'R', 'employer and boss get R');
+    }
+
+    private function testApplyFolderRulesKeepsOthersAndAdmin(): void
+    {
+        // /bitrix/admin/: existing "*" = D and 1 = W must survive; only the role group is added.
+        $current = ['*' => 'D', 1 => 'W', 8 => 'R'];
+        $result = AccessMatrix::applyFolderRules($current, [7 => 'R', 1 => 'D'], true);
+        $this->assert($result['merged']['*'] === 'D', 'Existing "*" kept');
+        $this->assert($result['merged'][1] === 'W', 'Group 1 never touched');
+        $this->assert($result['merged'][8] === 'R', 'Group not in the matrix kept');
+        $this->assert($result['merged'][7] === 'R', 'Role group added');
+    }
+
+    private function testApplyFolderRulesIdempotent(): void
+    {
+        $first = AccessMatrix::applyFolderRules(['*' => 'R'], ['*' => 'D', 2 => 'D', 6 => 'R']);
+        $second = AccessMatrix::applyFolderRules($first['merged'], ['*' => 'D', 2 => 'D', 6 => 'R']);
+        $this->assert(!$second['changed'], 'Second run is noop');
+    }
+
+    private function testExpandGuestDeny(): void
+    {
+        $this->assert(AccessMatrix::expandGuestDeny(['G2' => 'D'])['*'] === 'D', 'G2=D adds *=D');
+        $this->assert(!isset(AccessMatrix::expandGuestDeny(['G2' => 'R'])['*']), 'G2=R does not touch *');
+        $this->assert(AccessMatrix::expandGuestDeny(['G2' => 'D', '*' => 'R'])['*'] === 'R', 'Explicit * wins');
+    }
+
+    private function testExpandFolderRulesStarAndPlaceholder(): void
+    {
+        $expanded = AccessMatrix::expandFolderRules(
+            ['*' => 'D', 'G2' => 'R', 'editor_everest' => 'W', 'unknown' => 'W'],
+            ['editor_everest' => -3],
+            []
+        );
+        $this->assert($expanded['*'] === 'D', '"*" passes through');
+        $this->assert($expanded[2] === 'R', 'G2 -> 2');
+        $this->assert($expanded[-3] === 'W', 'Dry-run placeholder id is used');
+        $this->assert(count($expanded) === 3, 'Unknown string id skipped');
+    }
+
+    private function testAccessLocation(): void
+    {
+        $employers = AccessMatrix::accessLocation('/www/', '/employers/');
+        $this->assert($employers['file'] === '/www/.access.php' && $employers['key'] === 'employers', '/employers/ -> /.access.php[employers]');
+        $admin = AccessMatrix::accessLocation('/www', '/bitrix/admin/');
+        $this->assert($admin['file'] === '/www/bitrix/.access.php' && $admin['key'] === 'admin', '/bitrix/admin/ -> /bitrix/.access.php[admin]');
+        $root = AccessMatrix::accessLocation('/www', '/');
+        $this->assert($root['file'] === '/www/.access.php' && $root['key'] === '/', 'root -> /.access.php[/]');
+        $logs = AccessMatrix::accessLocation('/www', '/upload/up/logs/');
+        $this->assert($logs['file'] === '/www/upload/up/.access.php' && $logs['key'] === 'logs', 'nested folder');
+    }
+
+    private function testLabelPlaceholders(): void
+    {
+        $formatted = AccessMatrix::formatPermissions(
+            AccessMatrix::labelPlaceholders([2 => 'R', -1 => 'W'], [-1 => 'new:editor_everest'])
+        );
+        $this->assert(str_contains($formatted, 'new:editor_everest=W'), 'Placeholder shown as new:<code>');
+        $this->assert(str_contains($formatted, '2=R'), 'Real id kept');
     }
 }
 
