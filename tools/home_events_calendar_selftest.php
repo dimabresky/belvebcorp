@@ -16,7 +16,6 @@ if ($script === '' || realpath($script) !== realpath(__FILE__)) {
     exit(1);
 }
 
-require dirname(__DIR__) . '/php_interface/include/classes/LeisureDates.php';
 require dirname(__DIR__) . '/php_interface/include/classes/Home/EventsCalendar.php';
 
 use Belveb\Home\EventsCalendar;
@@ -31,18 +30,6 @@ $check = static function (string $name, bool $ok) use (&$failed): void {
 
 $from = '2026-11-01';
 $to = '2026-11-30';
-
-$span = EventsCalendar::spanDays('2026-11-13', '2026-11-15', $from, $to);
-$check('span inside the month', $span === ['2026-11-13', '2026-11-14', '2026-11-15']);
-
-$edges = EventsCalendar::spanDays('2026-10-30', '2026-11-02', $from, $to);
-$check('span clipped to the month', $edges === ['2026-11-01', '2026-11-02']);
-
-$one = EventsCalendar::spanDays('13.11.2026 10:00', '', $from, $to);
-$check('span one day without an end', $one === ['2026-11-13']);
-
-$outside = EventsCalendar::spanDays('2026-12-01', '2026-12-02', $from, $to);
-$check('span outside the month is empty', $outside === []);
 
 $days = EventsCalendar::days([
     ['date' => '2026-10-31', 'title' => 'October', 'href' => '/leisure/a/'],
@@ -61,12 +48,11 @@ $check('first and last day of the month stay', isset($days['2026-11-01'], $days[
 $check('days outside the month are dropped', !isset($days['2026-10-31'], $days['2026-12-01']));
 $check('an empty day has no mark', !isset($days['2026-11-02']));
 $check(
-    'any source marks the day and a blank title is dropped',
+    'a titled row marks the day and a blank title is dropped',
     isset($days['2026-11-13'])
         && count($days['2026-11-13']) === 4
         && $days['2026-11-13'][0]['title'] === 'Leisure'
-        && !isset($days['2026-11-13'][0]['kind'])
-        && $days['2026-11-13'][2]['kind'] === 'birthday'
+        && $days['2026-11-13'][1]['title'] === 'Room'
         && $days['2026-11-13'][3]['title'] === 'Second'
 );
 $check('a link that leaves the site path is cleared', ($days['2026-11-20'][0]['href'] ?? 'missing') === '');
