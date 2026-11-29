@@ -30,6 +30,9 @@
 .doc-favorites-title {
     height: 28px;
     margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
 }
 
 .doc-add,
@@ -46,6 +49,8 @@
 
 .doc-add,
 .doc-add-folder {
+    box-sizing: border-box;
+    height: 40px;
     font-size: 18px;
     line-height: 17px;
 }
@@ -344,8 +349,24 @@
     }
 }
 
+.doc-folders {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 12px;
+}
+
 .doc-folder {
-    width: 199px;
+    width: 140px;
+}
+
+.doc-file-name {
+    display: block;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    color: #252525;
+    overflow-wrap: anywhere;
 }
 
 .doc-folder-name {
@@ -399,7 +420,7 @@
     background: transparent;
     cursor: pointer;
     text-align: center;
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 500;
     line-height: 18px;
     color: var(--color-heading);
@@ -520,7 +541,7 @@
     background: transparent;
     text-align: center;
     font: inherit;
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 500;
     line-height: 18px;
     color: var(--color-heading);
@@ -596,9 +617,9 @@
     background: transparent;
     text-align: left;
     font: inherit;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 500;
-    line-height: 22px;
+    line-height: 20px;
     color: #252525;
     caret-color: #6177f3;
     outline: none;

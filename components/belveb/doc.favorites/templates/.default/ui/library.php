@@ -9,7 +9,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="flex flex-col gap-[30px]">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-start gap-[10px]">
-                <h2 id="doc-favorites-title" class="doc-favorites-title text-[30px] font-bold leading-[28px] tracking-[-0.8px] text-foreground"><?= GetMessage('BELVEB_DOC_TITLE') ?></h2>
+                <h2 id="doc-favorites-title" class="doc-favorites-title tracking-[-0.8px] text-foreground"><?= GetMessage('BELVEB_DOC_TITLE') ?></h2>
                 <div ref="hintRoot" class="doc-info relative">
                     <button type="button" :aria-expanded="hintOpen ? 'true' : 'false'" aria-controls="doc-favorites-hint" aria-label="<?= GetMessage('BELVEB_DOC_INFO') ?>" @click.stop="hintOpen = !hintOpen">
                         <img :src="payload.assets.info" alt="">
@@ -20,11 +20,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-[15px]">
-                <button v-if="!showZone" type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] font-medium text-white" :disabled="payload.error !== ''" @click="openUpload">
+                <button v-if="!showZone" type="button" class="btn doc-add gap-[10px] rounded-[10px] bg-primary px-[10px] font-medium text-white" :disabled="payload.error !== ''" @click="openUpload">
                     <span class="doc-btn-icon" :style="iconMask(payload.assets.addDocument)"></span>
                     <?= GetMessage('BELVEB_DOC_ADD') ?>
                 </button>
-                <button v-if="!current" type="button" class="btn doc-add-folder h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
+                <button v-if="!current" type="button" class="btn doc-add-folder gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
                     <span class="doc-btn-icon" :style="iconMask(payload.assets.addFolder)"></span>
                     <?= GetMessage('BELVEB_DOC_ADD_FOLDER') ?>
                 </button>
@@ -50,7 +50,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <img :src="payload.assets.folderSm" width="48" height="43" alt="">
             <p class="text-[20px] font-medium leading-[22px] text-heading">{{ current.name }}</p>
         </div>
-        <div v-if="!showZone && !current && folders.length" class="flex flex-wrap gap-[30px]">
+        <div v-if="!showZone && !current && folders.length" class="doc-folders">
             <div v-for="folder in folders" :key="folder.id" class="doc-folder flex flex-col items-center gap-[15px]">
                 <button type="button" class="doc-folder-open" :disabled="renaming" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
                     <span class="doc-folder-art">
@@ -111,7 +111,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     </span>
                 </span>
                 <span class="min-w-0 flex-1">
-                    <span v-if="editingKind !== 'file' || editingId !== file.id" class="block break-words text-[20px] font-medium leading-[22px] text-[#252525]">{{ file.name }}</span>
+                    <span v-if="editingKind !== 'file' || editingId !== file.id" class="doc-file-name">{{ file.name }}</span>
                     <div v-else class="doc-file-edit">
                         <div class="doc-file-edit-row">
                             <label class="doc-file-field">
