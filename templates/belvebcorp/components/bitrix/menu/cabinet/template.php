@@ -110,15 +110,44 @@ if ($items === []) {
         }
     }
 
+    function styleKey(href) {
+        try {
+            var url = new URL(href, location.origin);
+            return url.pathname + url.search;
+        } catch (error) {
+            return href;
+        }
+    }
+
     function ensureStyle(href) {
-        if (!href || document.querySelector('link[data-profile-tab-style="' + href + '"]')) {
+        if (!href) {
             return;
+        }
+        var key = styleKey(href);
+        var links = document.querySelectorAll('link[rel="stylesheet"]');
+        for (var i = 0; i < links.length; i++) {
+            if (styleKey(links[i].href) === key) {
+                return;
+            }
         }
         var link = document.createElement('link');
         link.rel = 'stylesheet';
         link.href = href;
-        link.setAttribute('data-profile-tab-style', href);
+        link.setAttribute('data-profile-tab-style', key);
         document.head.appendChild(link);
+    }
+
+    function pullStyles(parsed) {
+        parsed.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
+            var href = link.getAttribute('href') || '';
+            if (href.indexOf('/bitrix/cache/css/') !== -1 && href.indexOf('/page_') === -1) {
+                return;
+            }
+            if (href.indexOf('/bitrix/cache/css/') === -1 && href.indexOf('/local/') === -1) {
+                return;
+            }
+            ensureStyle(href);
+        });
     }
 
     function loadScript(src) {
@@ -356,6 +385,7 @@ if ($items === []) {
                 if (!next) {
                     throw new Error('panel');
                 }
+                pullStyles(parsed);
                 pullScripts(parsed, next);
                 release();
                 panel.replaceChildren();
