@@ -42,6 +42,7 @@ final class ResourcesIblockInstaller
         }
 
         $this->ensureCombinedList($id);
+        $this->ensureCodeTranslit($id);
         $this->ensureProperty($id, $this->linkProperty());
         $this->ensureProperty($id, $this->authProperty());
         $this->ensureProperty($id, $this->markerProperty());
@@ -142,12 +143,19 @@ final class ResourcesIblockInstaller
             throw new RuntimeException('Iblock was not created. ' . $this->lastError($iblock->LAST_ERROR));
         }
 
-        \CIBlock::SetFields((int) $id, [
+        $this->ensureCodeTranslit((int) $id);
+
+        return (int) $id;
+    }
+
+    private function ensureCodeTranslit(int $iblockId): void
+    {
+        \CIBlock::SetFields($iblockId, [
             'CODE' => [
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => [
                     'UNIQUE' => 'Y',
-                    'TRANSLITERATION' => 'N',
+                    'TRANSLITERATION' => 'Y',
                     'TRANS_LEN' => 100,
                     'TRANS_CASE' => 'L',
                     'TRANS_SPACE' => '-',
@@ -156,13 +164,7 @@ final class ResourcesIblockInstaller
                     'USE_GOOGLE' => 'N',
                 ],
             ],
-            'PREVIEW_TEXT' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => '',
-            ],
         ]);
-
-        return (int) $id;
     }
 
     private function ensureCombinedList(int $iblockId): void

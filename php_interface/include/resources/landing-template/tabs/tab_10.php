@@ -1,0 +1,39 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+
+/** @global CMain $APPLICATION */
+?>
+<div class="flex flex-col gap-10">
+    <? $APPLICATION->IncludeComponent(
+        "belveb:landing",
+        "text.html",
+        [
+            "ITEMS" =>
+                "eyJkYXRhIjp7ImRhdGEiOnsiaHRtbCI6IjxoMj7QldGB0YLRjCDQuNC00LXRj
+            z8g0KDQsNGB0YHQutCw0LbQuCDQuCDQt9Cw0LHQtdGA0Lgg0L3QvtCy0YvQuSB
+            NYWNib29rITwvaDI
+            +XG48cD4yNCDQuNGO0LvRjyDQvdCwINCR0LXQu9CS0K3QkdCy0L7Qu9C90LUg0
+            L/RgNC
+            +0LnQtNGR0YIgVkVCVEVDSCBTdW1tZXIgUGl0Y2ggRGF5LuKAqNCj0YfQsNGB0
+            YLQstC
+            +0LLQsNGC0Ywg0LzQvtC20LXRgiDQu9GO0LHQvtC5INC20LXQu9Cw0Y7RidC40
+            LkhINCU0L7RgdGC0LDRgtC+0YfQvdC+INC/
+            0L7QtNC10LvQuNGC0YzRgdGPINGB0LLQvtC10Lkg0LjQtNC10LXQuSwg0LbQtd
+            C70LDRgtC10LvRjNC90L4g4oCUINC00L4gMTAg0LjRjtC70Y8uPC9wPlxuPHA
+            +PGI
+            +0J7RgNCz0LDQvdC40LfQsNGC0L7RgDogPGEgaHJlZj1cIiNcIj5WRUJURUNIP
+            C9hPjwvYj48L3A+In19fQ==",
+            "COMPONENT_TEMPLATE" => "text.html"
+        ],
+        false
+    ); ?>
+    <?php
+    $APPLICATION->IncludeComponent('belveb:landing', 'banner.pitch', [
+        'ITEMS' => 'eyJkYXRhIjp7ImRhdGEiOnsidGl0bGUiOiLQn9GA0LjQvdC10YHQuCDQuNC00LXRji5cbtCf0YDQvtC60LDRh9Cw0Lkg0YEg0LzQtdC90YLQvtGA0L7QvC4g0KDQsNGB0YHQutCw0LbQuC4iLCJ0aXRsZV9jb2xvciI6IiMwRDBDNTQiLCJzdWJ0aXRsZSI6ItCX0LDQsdC10YDQuCBNQUMuIiwic3VidGl0bGVfY29sb3IiOiIjNjE3N0YzIiwidGV4dCI6ItCn0YLQviDQvdGD0LbQvdC+INGB0LTQtdC70LDRgtGMINC/0YDRj9C80L4g0YHQtdC50YfQsNGBPyDQn9C10YDQtdGF0L7QtNC4INC/0L4g0YHRgdGL0LvQutC1LCDRh9C40YLQsNC5LCDQt9Cw0L/QvtC70L3Rj9C5INGE0L7RgNC80YMg0Lgg0YPQstC40LTQuNC80YHRjyDQvdCwINCR0LXQu9CS0K3QkdCy0L7Qu9C90LUuIiwidGV4dF9jb2xvciI6IiMzMzM3NDAiLCJiYWNrZ3JvdW5kIjoiI0U5RUNGRiIsImJ1dHRvbiI6ItCl0L7Rh9GDINGD0YfQsNGB0YLQstC+0LLQsNGC0YwhIiwiYnV0dG9uX2NvbG9yIjoiI0ZGRkZGRiIsImJ1dHRvbl9iZyI6IiMwRDBDNTQiLCJsaW5rIjoiI2JlbHZlYnZvbG5hLXN0ZXBzIiwibmV3X3RhYiI6ZmFsc2UsImltYWdlIjoiL2xvY2FsL3RlbXBsYXRlcy9iZWx2ZWJjb3JwL2ltYWdlcy9iZWx2ZWJ2b2xuYS9waXRjaC1tYWMucG5nIiwiaW1hZ2VfYmciOiIjMEQwQzU0In19fQ==',
+    ], false);
+    ?>
+
+</div>

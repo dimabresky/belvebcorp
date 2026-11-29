@@ -2,13 +2,18 @@
 
 namespace Belveb\Resources;
 
-use Belveb\Landing\Payload;
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /**
- * Creates /resources/<code>/ once. An existing file or directory is left untouched.
+ * Copies the landing template to /resources/<code>/ once.
+ * An existing file or directory is left untouched.
  */
 final class LandingPage
 {
+    private const IMAGE_ROOT = '/local/templates/belvebcorp/images/';
+
     public function __construct(private string $documentRoot)
     {
     }
@@ -29,7 +34,8 @@ final class LandingPage
         }
 
         $resources = $this->resourcesDir();
-        if ($resources === null) {
+        $template = $this->templateDir();
+        if ($resources === null || $template === null) {
             return 'rejected';
         }
 
@@ -39,7 +45,13 @@ final class LandingPage
         }
 
         $stage = $resources . DIRECTORY_SEPARATOR . '.landing-' . bin2hex(random_bytes(8));
-        if (file_exists($stage) || !mkdir($stage, 0755) || !mkdir($stage . DIRECTORY_SEPARATOR . 'tabs', 0755)) {
+        if (file_exists($stage) || !mkdir($stage, 0755)) {
+            $this->removeStage($resources, $stage);
+
+            return 'rejected';
+        }
+
+        if (!$this->copyTemplate($template, $stage, $code)) {
             $this->removeStage($resources, $stage);
 
             return 'rejected';
@@ -49,13 +61,9 @@ final class LandingPage
         $files = [
             'index.php' => $this->index($code, $title),
             '.section.php' => $this->section($title),
-            'body.php' => $this->body($code, $title),
-            'tabs/tab_1.php' => $this->tab($this->description($title)),
-            'tabs/tab_2.php' => $this->tab($this->materials()),
         ];
         foreach ($files as $name => $contents) {
-            $path = $stage . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $name);
-            if (file_put_contents($path, $contents, LOCK_EX) === false) {
+            if (file_put_contents($stage . DIRECTORY_SEPARATOR . $name, $contents, LOCK_EX) === false) {
                 $this->removeStage($resources, $stage);
 
                 return 'rejected';
@@ -92,6 +100,98 @@ final class LandingPage
         return $real;
     }
 
+    private function templateDir(): ?string
+    {
+        $path = __DIR__ . '/../../resources/landing-template';
+        if (is_link($path)) {
+            return null;
+        }
+        $real = realpath($path);
+        if ($real === false || !is_dir($real) || !is_file($real . '/body.php')) {
+            return null;
+        }
+
+        return $real;
+    }
+
+    private function copyTemplate(string $template, string $stage, string $code): bool
+    {
+        $prefix = rtrim($template, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($template, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        foreach ($iterator as $item) {
+            $path = $item->getPathname();
+            if (!str_starts_with($path, $prefix) || is_link($path)) {
+                return false;
+            }
+            $relative = substr($path, strlen($prefix));
+            if ($relative === '' || str_contains($relative, '..') || basename($relative)[0] === '.') {
+                continue;
+            }
+            $target = $stage . DIRECTORY_SEPARATOR . $relative;
+            if ($item->isDir()) {
+                if (!is_dir($target) && !mkdir($target, 0755)) {
+                    return false;
+                }
+                continue;
+            }
+            if (!$item->isFile()) {
+                return false;
+            }
+            $extension = strtolower(pathinfo($relative, PATHINFO_EXTENSION));
+            if (!in_array($extension, ['php', 'png', 'svg', 'jpg', 'jpeg', 'webp', 'gif'], true)) {
+                continue;
+            }
+            $contents = file_get_contents($path);
+            if ($contents === false) {
+                return false;
+            }
+            if ($extension === 'php') {
+                $contents = $this->rewrite($contents, $code);
+                if ($contents === null) {
+                    return false;
+                }
+            }
+            if (file_put_contents($target, $contents, LOCK_EX) === false) {
+                return false;
+            }
+        }
+
+        return is_file($stage . '/body.php') && is_dir($stage . '/tabs') && is_dir($stage . '/images');
+    }
+
+    private function rewrite(string $contents, string $code): ?string
+    {
+        $from = [
+            self::IMAGE_ROOT . 'everest/',
+            self::IMAGE_ROOT . 'belvebvolna/',
+        ];
+        $to = [
+            '/resources/' . $code . '/images/everest/',
+            '/resources/' . $code . '/images/belvebvolna/',
+        ];
+        $rewritten = preg_replace_callback(
+            '/[A-Za-z0-9+\/=]{40,}/',
+            static function (array $match) use ($from, $to): string {
+                $raw = base64_decode($match[0], true);
+                if ($raw === false || !str_contains($raw, self::IMAGE_ROOT)) {
+                    return $match[0];
+                }
+
+                return base64_encode(str_replace($from, $to, $raw));
+            },
+            $contents
+        );
+        if (!is_string($rewritten)) {
+            return null;
+        }
+
+        return str_replace('__CODE__', $code, $rewritten);
+    }
+
     private function title(string $title): string
     {
         $title = trim(strip_tags($title));
@@ -116,152 +216,6 @@ final class LandingPage
         return "<?php\n\n\$sSectionName = " . var_export($title, true) . ";\n\$arDirProperties = [];\n";
     }
 
-    private function body(string $code, string $title): string
-    {
-        $promo = $this->call('belveb:resource.promo', '', [
-            'THEME' => 'hero',
-            'FILL' => 'gradient',
-            'TITLE' => $title,
-            'TITLE_COLOR' => '#FFFFFF',
-        ]);
-
-        return "<?php\n\nif (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {\n    die();\n}\n\n"
-            . "/** @global CMain \$APPLICATION */\n"
-            . "\$belvebResourceCode = " . var_export($code, true) . ";\n?>\n"
-            . "<div class=\"flex w-full flex-col gap-6\">\n    <?php\n    " . $promo . "    ?>\n"
-            . "    <div data-resource-tabs>\n        <?php\n"
-            . "        \$belvebResourceTabs = \$APPLICATION->IncludeComponent(\n"
-            . "            'belveb:resource.tabs',\n"
-            . "            '',\n"
-            . "            [\n"
-            . "                'TABS_DIR' => \$_SERVER['DOCUMENT_ROOT'] . '/resources/' . \$belvebResourceCode . '/tabs',\n"
-            . "                'TAB_NAME' => [\n"
-            . "                    'Описание',\n"
-            . "                    'Материалы',\n"
-            . "                ],\n"
-            . "                'INCLUDE_PANELS' => 'N',\n"
-            . "            ],\n"
-            . "            false,\n"
-            . "            [],\n"
-            . "            true\n"
-            . "        );\n"
-            . "        \$belvebResourcePanels = is_array(\$belvebResourceTabs['TABS'] ?? null) ? \$belvebResourceTabs['TABS'] : [];\n"
-            . "        foreach (\$belvebResourcePanels as \$belvebResourceIndex => \$belvebResourceTab) {\n"
-            . "            if (!is_array(\$belvebResourceTab) || !class_exists('BelvebResourceTabs')) {\n"
-            . "                continue;\n"
-            . "            }\n"
-            . "            \$belvebResourceFile = BelvebResourceTabs::panelFile((string) (\$belvebResourceTab['PATH'] ?? ''));\n"
-            . "            if (\$belvebResourceFile === null) {\n"
-            . "                continue;\n"
-            . "            }\n"
-            . "            ?>\n"
-            . "            <div role=\"tabpanel\" data-resource-panel=\"<?= (int) \$belvebResourceIndex ?>\"<?= (int) \$belvebResourceIndex === 0 ? '' : ' class=\"hidden\"' ?>>\n"
-            . "                <?php include \$belvebResourceFile; ?>\n"
-            . "            </div>\n"
-            . "            <?php\n"
-            . "        }\n"
-            . "        ?>\n    </div>\n</div>\n";
-    }
-
-    /**
-     * @param array<string, mixed> $params
-     */
-    private function call(string $component, string $template, array $params): string
-    {
-        return "\$APPLICATION->IncludeComponent(\n            "
-            . var_export($component, true) . ",\n            "
-            . var_export($template, true) . ",\n            "
-            . var_export($params, true)
-            . ",\n            false\n        );\n";
-    }
-
-    /**
-     * @param list<string> $calls
-     */
-    private function tab(array $calls): string
-    {
-        return "<?php\n\nif (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {\n    die();\n}\n\n"
-            . "/** @global CMain \$APPLICATION */\n?>\n<div class=\"flex flex-col gap-10\">\n    <?php\n    "
-            . implode("    ", $calls)
-            . "    ?>\n</div>\n";
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function description(string $title): array
-    {
-        $safe = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-
-        return [
-            $this->call('belveb:landing', 'text.html', [
-                'ITEMS' => Payload::encode([
-                    'html' => '<p>Это тестовый текст страницы «' . $safe . '». Замените его своим содержанием или добавьте на вкладку другой блок landing.</p>',
-                ]),
-            ]),
-            $this->call('belveb:landing', 'steps.number', [
-                'ITEMS' => Payload::encode([
-                    'title' => 'Как устроена страница',
-                    'subtitle' => '<p>Три шага, чтобы заменить тестовые блоки.</p>',
-                    'gradient_start' => '#93A3F9',
-                    'gradient_end' => '#5B78FB',
-                    'gradient_radial' => false,
-                    'items' => [
-                        ['number' => '1', 'name' => 'Откройте вкладку', 'subtitle' => 'В режиме правки выберите нужную вкладку страницы.'],
-                        ['number' => '2', 'name' => 'Измените блок', 'subtitle' => 'У тестового компонента уже заполнены параметры.'],
-                        ['number' => '3', 'name' => 'Добавьте компонент', 'subtitle' => 'На вкладку можно поставить любой созданный компонент landing.'],
-                    ],
-                    'desc' => '',
-                    'anchor' => '',
-                ]),
-            ]),
-        ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function materials(): array
-    {
-        return [
-            $this->call('belveb:landing', 'cards.number', [
-                'ITEMS' => Payload::encode([
-                    'title' => 'Материалы',
-                    'items' => [
-                        [
-                            'sort' => '10',
-                            'name' => 'Первая карточка',
-                            'number' => '01',
-                            'text' => 'Тестовое описание. Замените текст, число и фон в параметрах компонента.',
-                            'background' => 'linear-gradient(135deg, #5B78FB 0%, #93A3F9 100%)',
-                        ],
-                        [
-                            'sort' => '20',
-                            'name' => 'Вторая карточка',
-                            'number' => '02',
-                            'text' => 'Ещё один заполненный пример. Карточку можно удалить или дополнить.',
-                            'background' => 'linear-gradient(135deg, #333740 0%, #6177F3 100%)',
-                        ],
-                    ],
-                ]),
-            ]),
-            $this->call('belveb:landing', 'faq.list', [
-                'ITEMS' => Payload::encode([
-                    'items' => [
-                        [
-                            'question' => 'Это уже настоящая страница?',
-                            'answer' => 'Да. Папка создана один раз. Повторное сохранение элемента её не перезаписывает.',
-                        ],
-                        [
-                            'question' => 'Как добавить свой блок?',
-                            'answer' => 'В режиме правки добавьте на вкладку компонент landing и заполните его параметры.',
-                        ],
-                    ],
-                ]),
-            ]),
-        ];
-    }
-
     private function removeStage(string $resources, string $stage): void
     {
         $prefix = rtrim($resources, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
@@ -269,38 +223,23 @@ final class LandingPage
             return;
         }
         $name = substr($stage, strlen($prefix));
-        if (preg_match('/^\.landing-[a-f0-9]{16}$/', $name) !== 1) {
-            return;
-        }
-        if (is_link($stage)) {
-            unlink($stage);
-
-            return;
-        }
-        if (!is_dir($stage)) {
+        if (preg_match('/^\.landing-[a-f0-9]{16}$/', $name) !== 1 || is_link($stage) || !is_dir($stage)) {
             return;
         }
 
-        $tabs = $stage . DIRECTORY_SEPARATOR . 'tabs';
-        if (is_dir($tabs) && !is_link($tabs)) {
-            foreach (scandir($tabs) ?: [] as $item) {
-                if ($item === '.' || $item === '..') {
-                    continue;
-                }
-                $path = $tabs . DIRECTORY_SEPARATOR . $item;
-                if (is_file($path) || is_link($path)) {
-                    unlink($path);
-                }
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($stage, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($iterator as $item) {
+            $path = $item->getPathname();
+            if (!str_starts_with($path, $stage . DIRECTORY_SEPARATOR)) {
+                return;
             }
-            rmdir($tabs);
-        }
-        foreach (scandir($stage) ?: [] as $item) {
-            if ($item === '.' || $item === '..') {
-                continue;
-            }
-            $path = $stage . DIRECTORY_SEPARATOR . $item;
-            if (is_file($path) || is_link($path)) {
+            if ($item->isLink() || $item->isFile()) {
                 unlink($path);
+            } elseif ($item->isDir()) {
+                rmdir($path);
             }
         }
         rmdir($stage);
