@@ -2,13 +2,10 @@
 
 namespace Belveb\User;
 
-use Bitrix\Main\Config\Option;
 use Bitrix\Main\UserConsent\Internals\AgreementTable;
 
 /**
- * Active UserConsent agreements for UI; optional role mapping for colleague visibility.
- *
- * Visibility map (photo, phone, birthday): optional .env / site option override, else auto-detect from CODE and text.
+ * Active UserConsent agreements for UI; colleague visibility roles from local/.env agreement ids only.
  */
 final class VisibilityAgreements
 {
@@ -33,10 +30,6 @@ final class VisibilityAgreements
         'SHOW_PHONE',
         'SHOW_BIRTHDAY',
     ];
-
-    private const OPTION_MODULE = 'belveb';
-
-    private const OPTION_NAME = 'visibility_map';
 
     /** @var array<string, int>|null */
     private static ?array $resolvedMap = null;
@@ -103,7 +96,9 @@ final class VisibilityAgreements
     }
 
     /**
-     * @return array<string, int> visibility role => agreement id (subset of active agreements)
+     * Colleague visibility: role => active agreement id from BELVEB_VISIBILITY_AGREEMENT_*_ID (fail-closed when unset).
+     *
+     * @return array<string, int>
      */
     public static function map(): array
     {
@@ -111,7 +106,7 @@ final class VisibilityAgreements
             return self::$resolvedMap;
         }
         try {
-            self::$resolvedMap = self::resolveVisibilityMap();
+            self::$resolvedMap = self::verifyActive(self::fromEnv());
         } catch (\Throwable $exception) {
             $message = $exception->getMessage();
             if ($message !== '') {
@@ -124,76 +119,28 @@ final class VisibilityAgreements
     }
 
     /**
+     * Profile/auth switch key: env-bound visibility role or {@code a<agreement id>} for other active agreements.
+     */
+    public static function uiRoleForAgreementId(int $id): string
+    {
+        if ($id < 1) {
+            return '';
+        }
+        foreach (self::map() as $role => $agreementId) {
+            if ($agreementId === $id) {
+                return $role;
+            }
+        }
+
+        return 'a' . $id;
+    }
+
+    /**
      * @return list<int>
      */
     public static function ids(): array
     {
         return array_values(self::map());
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function resolveVisibilityMap(): array
-    {
-        $map = self::verifyActive(self::fromEnv());
-        foreach (self::verifyActive(self::fromOption()) as $role => $id) {
-            $map[$role] = $id;
-        }
-        foreach (self::activeAgreements() as $row) {
-            $role = self::detectRole($row['code'], $row['name'], $row['label']);
-            if ($role === null || isset($map[$role])) {
-                continue;
-            }
-            $map[$role] = $row['id'];
-        }
-
-        return $map;
-    }
-
-    public static function detectRole(string $code, string $name, string $label): ?string
-    {
-        $code = strtoupper(trim($code));
-        $text = mb_strtolower($name . ' ' . $label);
-
-        $byCode = [
-            'SHOW_AVATAR' => self::ROLE_PHOTO,
-            'SHOW_PHONE' => self::ROLE_PHONE,
-            'SHOW_WORK_PHONE' => self::ROLE_PHONE,
-            'SHOW_MOBILE' => self::ROLE_PHONE,
-            'SHOW_BIRTHDAY' => self::ROLE_BIRTHDAY,
-            'PHOTO' => self::ROLE_PHOTO,
-            'AVATAR' => self::ROLE_PHOTO,
-            'PHONE' => self::ROLE_PHONE,
-            'BIRTHDAY' => self::ROLE_BIRTHDAY,
-        ];
-        if ($code !== '' && isset($byCode[$code])) {
-            return $byCode[$code];
-        }
-        if ($code !== '') {
-            if (str_contains($code, 'AVATAR') || str_contains($code, 'PHOTO')) {
-                return self::ROLE_PHOTO;
-            }
-            if (str_contains($code, 'PHONE') || str_contains($code, 'MOBILE')) {
-                return self::ROLE_PHONE;
-            }
-            if (str_contains($code, 'BIRTHDAY') || str_contains($code, 'BIRTHDAY')) {
-                return self::ROLE_BIRTHDAY;
-            }
-        }
-        if ($text !== '') {
-            if (preg_match('/(?:фото|изображен|аватар|\bphoto\b|\bavatar\b|\bimage\b)/u', $text) === 1) {
-                return self::ROLE_PHOTO;
-            }
-            if (preg_match('/(?:телефон|\bphone\b|мобильн|рабоч|\bmobile\b)/u', $text) === 1) {
-                return self::ROLE_PHONE;
-            }
-            if (preg_match('/(?:рожден|\bbirthday\b|день рожд|дата рожд)/u', $text) === 1) {
-                return self::ROLE_BIRTHDAY;
-            }
-        }
-
-        return null;
     }
 
     /**
@@ -220,30 +167,6 @@ final class VisibilityAgreements
         }
 
         return (int) belvebEnv($name);
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function fromOption(): array
-    {
-        $raw = (string) Option::get(self::OPTION_MODULE, self::OPTION_NAME, '');
-        if ($raw === '') {
-            return [];
-        }
-        $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
-            return [];
-        }
-        $map = [];
-        foreach (self::ROLES as $role) {
-            $id = (int) ($decoded[$role] ?? 0);
-            if ($id > 0) {
-                $map[$role] = $id;
-            }
-        }
-
-        return $map;
     }
 
     /**

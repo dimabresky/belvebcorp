@@ -45,9 +45,7 @@ final class Consents
                 }
             }
             $code = trim((string) ($item['code'] ?? ''));
-            $name = (string) ($item['name'] ?? '');
-            $visibilityRole = VisibilityAgreements::detectRole($code, $name, $label);
-            $role = $visibilityRole ?? ('a' . $id);
+            $role = VisibilityAgreements::uiRoleForAgreementId($id);
             $parts = self::parts($label);
             $url = $agreement->hasErrors() ? '' : self::url((string) ($agreement->getUrl() ?? ''));
             $rows[] = [

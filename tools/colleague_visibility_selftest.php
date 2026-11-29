@@ -25,11 +25,7 @@ $check = static function (string $name, bool $ok) use (&$failed): void {
 
 $check('photo role listed', in_array(VisibilityAgreements::ROLE_PHOTO, ColleagueVisibility::VISIBILITY_CODES, true));
 $check('three visibility roles', ColleagueVisibility::VISIBILITY_CODES === VisibilityAgreements::ROLES);
-$check('detect photo by text', VisibilityAgreements::detectRole('', 'Согласие на фото', '') === VisibilityAgreements::ROLE_PHOTO);
-$check('detect phone by text', VisibilityAgreements::detectRole('', '', 'Обработка телефона') === VisibilityAgreements::ROLE_PHONE);
-$check('detect birthday by text', VisibilityAgreements::detectRole('', 'День рождения', '') === VisibilityAgreements::ROLE_BIRTHDAY);
-$check('detect unknown', VisibilityAgreements::detectRole('', 'Другой документ', 'Без ключевых слов') === null);
-$check('detect by SHOW_AVATAR code', VisibilityAgreements::detectRole('SHOW_AVATAR', '', '') === VisibilityAgreements::ROLE_PHOTO);
+$check('ui role without env map', VisibilityAgreements::uiRoleForAgreementId(42) === 'a42');
 $check('label parts', Consents::parts('Я даю %согласие% на обработку') === [
     'before' => 'Я даю ',
     'link' => 'согласие',
