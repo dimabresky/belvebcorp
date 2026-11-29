@@ -34,7 +34,6 @@ class DepartmentMapTest
         $this->testNotFound();
         $this->testNormalizedNameMatch();
         $this->testEmptyNameMatchesXmlId();
-        $this->testGroupMapping();
 
         echo "\n" . str_repeat("=", 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -243,46 +242,6 @@ class DepartmentMapTest
         }
     }
 
-    private function testGroupMapping(): void
-    {
-        $configFile = __DIR__ . '/../../php_interface/include/config/up_department_map.php';
-        $originalExists = file_exists($configFile);
-        $originalContent = $originalExists ? file_get_contents($configFile) : null;
-
-        try {
-            $testConfig = <<<'PHP'
-<?php
-return [
-    '_group_1000|it department' => 'employer',
-    '_group__name_hr department' => 'employer',
-    '_group__index_3000' => 'employer',
-];
-PHP;
-            file_put_contents($configFile, $testConfig);
-
-            DepartmentMap::reset();
-
-            $group1 = DepartmentMap::getGroup('1000', 'IT Department');
-            $this->assertEquals('employer', $group1, 'Group by IndexZP|name');
-
-            $group2 = DepartmentMap::getGroup('2000', 'HR Department');
-            $this->assertEquals('employer', $group2, 'Group by _name_');
-
-            $group3 = DepartmentMap::getGroup('3000', 'Unknown Name');
-            $this->assertEquals('employer', $group3, 'Group by _index_');
-
-            $group4 = DepartmentMap::getGroup('9999', 'Unknown Everything');
-            $this->assertEquals('employer', $group4, 'Group fallback to employer');
-
-        } finally {
-            if ($originalExists && $originalContent !== null) {
-                file_put_contents($configFile, $originalContent);
-            } elseif (!$originalExists && file_exists($configFile)) {
-                unlink($configFile);
-            }
-            DepartmentMap::reset();
-        }
-    }
 }
 
 $test = new DepartmentMapTest();

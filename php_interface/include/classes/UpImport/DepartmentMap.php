@@ -18,9 +18,6 @@ final class DepartmentMap
     /** @var bool */
     private static bool $loggedWarning = false;
 
-    /** @var array<string, mixed>|null */
-    private static ?array $groupMapCache = null;
-
     /**
      * Find department element ID by IndexZP and name.
      * Returns array with 'id' (int|null) and 'notFound' (bool).
@@ -67,35 +64,6 @@ final class DepartmentMap
         }
 
         return ['id' => null, 'notFound' => $indexZp !== ''];
-    }
-
-    /**
-     * Get group string ID for department.
-     */
-    public static function getGroup(string $indexZp, string $name): string
-    {
-        self::loadGroupMap();
-
-        $map = self::$groupMapCache ?? [];
-        $normalized = self::normalize($name);
-        $key = $indexZp . '|' . $normalized;
-
-        $group = $map['_group_' . $key] ?? null;
-        if ($group !== null) {
-            return (string) $group;
-        }
-
-        $group = $map['_group__name_' . $normalized] ?? null;
-        if ($group !== null) {
-            return (string) $group;
-        }
-
-        $group = $map['_group__index_' . $indexZp] ?? null;
-        if ($group !== null) {
-            return (string) $group;
-        }
-
-        return 'employer';
     }
 
     /**
@@ -181,34 +149,6 @@ final class DepartmentMap
     }
 
     /**
-     * Load group mapping from config file (for _group_* entries only).
-     */
-    private static function loadGroupMap(): void
-    {
-        if (self::$groupMapCache !== null) {
-            return;
-        }
-
-        $file = __DIR__ . '/../config/up_department_map.php';
-        if (!is_file($file)) {
-            self::$groupMapCache = [];
-
-            return;
-        }
-
-        $map = require $file;
-        if (!is_array($map)) {
-            self::$groupMapCache = [];
-
-            return;
-        }
-
-        self::$groupMapCache = array_filter($map, static function ($key) {
-            return is_string($key) && str_starts_with($key, '_group_');
-        }, ARRAY_FILTER_USE_KEY);
-    }
-
-    /**
      * Reset cache (for testing).
      */
     public static function reset(): void
@@ -216,7 +156,6 @@ final class DepartmentMap
         self::$xmlIdCache = null;
         self::$duplicateXmlIds = [];
         self::$nameCache = null;
-        self::$groupMapCache = null;
         self::$loggedWarning = false;
     }
 }

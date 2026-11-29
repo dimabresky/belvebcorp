@@ -8,10 +8,8 @@
 require_once __DIR__ . '/stubs/BitrixUserGroup.php';
 
 require_once __DIR__ . '/../../php_interface/include/classes/UpImport/Groups.php';
-require_once __DIR__ . '/../../php_interface/include/classes/UpImport/DepartmentMap.php';
 
 use Belveb\UpImport\Groups;
-use Belveb\UpImport\DepartmentMap;
 
 class GroupsTest
 {
@@ -29,6 +27,7 @@ class GroupsTest
         echo str_repeat("=", 50) . "\n\n";
 
         $this->testIsBossByPosition();
+        $this->testAssignEmployerAlways();
         $this->testAssignEmployerAndBoss();
         $this->testUpdateKeepsUnrelatedGroups();
         $this->testUpdateAddsEmployerAndBoss();
@@ -69,7 +68,6 @@ class GroupsTest
     {
         MockUserGroupTable::reset();
         Groups::reset();
-        DepartmentMap::reset();
     }
 
     private function testIsBossByPosition(): void
@@ -77,6 +75,12 @@ class GroupsTest
         $this->assert(Groups::isBossByPosition('Начальник отдела'), 'Position with начальник');
         $this->assert(Groups::isBossByPosition('Заместитель директора') === false, 'Deputy excluded');
         $this->assert(Groups::isBossByPosition('Инженер') === false, 'Plain engineer not boss');
+    }
+
+    private function testAssignEmployerAlways(): void
+    {
+        $groups = Groups::assign('9999', 'Unknown', '', 'Инженер');
+        $this->assertEquals([self::EMPLOYER_ID], $groups, 'Every row gets employer without boss');
     }
 
     private function testAssignEmployerAndBoss(): void
