@@ -29,7 +29,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     type="button"
                     role="tab"
                     class="notify-list-tab"
-                    :class="tab === tabItem.id ? 'font-medium text-heading' : 'font-normal text-muted'"
                     :aria-selected="tab === tabItem.id ? 'true' : 'false'"
                     :data-notify-list-tab="tabItem.id"
                     :data-notify-list-count="tabItem.count"

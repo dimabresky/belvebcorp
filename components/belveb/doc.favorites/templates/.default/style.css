@@ -344,12 +344,16 @@
     }
 }
 
+.doc-folder {
+    width: 199px;
+}
+
 .doc-folder-name {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    max-width: 199px;
+    width: 100%;
 }
 
 .doc-folder-tools {
@@ -388,6 +392,7 @@
 }
 
 .doc-folder-label {
+    width: 100%;
     min-width: 0;
     padding: 0;
     border: 0;
@@ -474,7 +479,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    width: 199px;
+    width: 100%;
 }
 
 .doc-folder-edit-row {
