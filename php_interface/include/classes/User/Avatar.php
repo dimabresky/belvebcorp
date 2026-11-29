@@ -105,19 +105,31 @@ final class Avatar
      * @param array<string, mixed> $user
      * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}
      */
-    public static function view(array $user, int $size): array
+    public static function view(array $user, int $size, ?ColleagueVisibility $visibility = null): array
     {
-        $rows = self::viewMany([$user], $size);
+        $rows = self::viewMany([$user], $size, $visibility);
 
-        return $rows[0] ?? self::pack(['ID' => 0], self::stableCode(0), $size);
+        return $rows[0] ?? self::pack(['ID' => 0], self::stableCode(0), $size, $visibility);
     }
 
     /**
      * @param list<array<string, mixed>> $users
      * @return list<array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}>
      */
-    public static function viewMany(array $users, int $size): array
+    public static function viewMany(array $users, int $size, ?ColleagueVisibility $visibility = null): array
     {
+        $visibility ??= ColleagueVisibility::viewer();
+        $subjectIds = [];
+        foreach ($users as $user) {
+            if (!is_array($user)) {
+                continue;
+            }
+            $id = (int) ($user['ID'] ?? 0);
+            if ($id > 0) {
+                $subjectIds[] = $id;
+            }
+        }
+        $visibility->preload($subjectIds);
         $ready = self::storageReady();
         $today = new Date();
         $writes = 0;
@@ -136,7 +148,7 @@ final class Avatar
             } else {
                 $code = self::stableCode($id > 0 ? $id : (string) ($user['NAME'] ?? '') . (string) ($user['LAST_NAME'] ?? ''));
             }
-            $views[] = self::pack($user, $code, $size, $today);
+            $views[] = self::pack($user, $code, $size, $visibility, $today);
         }
 
         return $views;
@@ -147,7 +159,7 @@ final class Avatar
      *
      * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}
      */
-    public static function unnamed(int $id, string $name, int $size): array
+    public static function unnamed(int $id, string $name, int $size, ?ColleagueVisibility $visibility = null): array
     {
         $parts = preg_split('/\s+/u', trim($name)) ?: [];
 
@@ -155,7 +167,7 @@ final class Avatar
             'ID' => $id,
             'LAST_NAME' => (string) ($parts[0] ?? ''),
             'NAME' => (string) ($parts[1] ?? ''),
-        ], self::stableCode($id > 0 ? $id : $name), $size);
+        ], self::stableCode($id > 0 ? $id : $name), $size, $visibility);
     }
 
     public static function storageReady(): bool
@@ -182,8 +194,14 @@ final class Avatar
      * @param array<string, mixed> $user
      * @return array{id: int, photo: string, initials: string, color: string, bg: string, text: string, alt: string, birthday: bool}
      */
-    private static function pack(array $user, string $code, int $size, ?Date $today = null): array
-    {
+    private static function pack(
+        array $user,
+        string $code,
+        int $size,
+        ?ColleagueVisibility $visibility = null,
+        ?Date $today = null
+    ): array {
+        $visibility ??= ColleagueVisibility::viewer();
         $pair = self::PALETTE[$code];
         $last = trim((string) ($user['LAST_NAME'] ?? ''));
         $name = trim((string) ($user['NAME'] ?? ''));
@@ -195,16 +213,22 @@ final class Avatar
         }
 
         $personal = $user['PERSONAL_BIRTHDAY'] ?? null;
+        $id = (int) ($user['ID'] ?? 0);
+        $showPhoto = $visibility->canSeeAvatar($id);
+        $photoSrc = $showPhoto ? self::photo((int) ($user['PERSONAL_PHOTO'] ?? 0), $size) : '';
+        $birthday = $personal instanceof Date
+            && $visibility->canSeeBirthday($id)
+            && Calendar::isToday($personal, $today ?? new Date());
 
         return [
-            'id' => (int) ($user['ID'] ?? 0),
-            'photo' => self::photo((int) ($user['PERSONAL_PHOTO'] ?? 0), $size),
+            'id' => $id,
+            'photo' => $photoSrc,
             'initials' => self::initials($last, $name, (string) ($user['LOGIN'] ?? ''), (string) ($user['EMAIL'] ?? '')),
             'color' => $code,
             'bg' => $pair['bg'],
             'text' => $pair['text'],
             'alt' => $alt,
-            'birthday' => $personal instanceof Date && Calendar::isToday($personal, $today ?? new Date()),
+            'birthday' => $birthday,
         ];
     }
 

@@ -5,7 +5,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Absence\AbsenceException;
+use Belveb\Auth\ConsentSync;
+use Belveb\Auth\Consents;
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Belveb\Absence\AbsenceService;
 use Belveb\People\Search;
 use Belveb\Profile\CoverException;
@@ -170,12 +173,18 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
         $person = $this->person($fresh);
 
+        if (!$this->syncConsents($userId)) {
+            return null;
+        }
+
         return [
             'PHONE' => $person['PHONE'],
             'PHONE_HREF' => $person['PHONE_HREF'],
             'MOBILE' => $person['MOBILE'],
             'MOBILE_HREF' => $person['MOBILE_HREF'],
             'PHOTO' => $person['PHOTO'],
+            'CONSENTS' => $this->consentsPayload($userId),
+            'COLLEAGUE_HINTS' => $this->colleagueHints($userId),
         ];
     }
 
@@ -340,10 +349,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return $card;
         }
 
-        $card = $this->person($row);
+        $visibility = ColleagueVisibility::viewer($userId);
+        $card = $this->person($row, $visibility);
         $bossId = $this->userIdValue($row['UF_BOSS_ID'] ?? 0);
         $boss = ($bossId > 0 && $bossId !== $userId) ? $this->user($bossId, true) : null;
-        $card['MANAGER'] = $boss === null ? null : $this->manager($boss);
+        $card['MANAGER'] = $boss === null ? null : $this->manager($boss, $visibility);
+        $card['CONSENTS'] = $this->consentsPayload($userId);
+        $card['COLLEAGUE_HINTS'] = $this->colleagueHints($userId);
 
         return $card;
     }
@@ -372,6 +384,16 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'INSTRUCTION' => null,
             'MANAGER' => null,
             'COVER' => CoverService::fallback(),
+            'CONSENTS' => [
+                'gate' => false,
+                'agreements' => [],
+                'checked' => [],
+            ],
+            'COLLEAGUE_HINTS' => [
+                'avatar' => false,
+                'workPhone' => false,
+                'mobile' => false,
+            ],
         ];
     }
 
@@ -379,8 +401,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    private function person(array $row): array
+    private function person(array $row, ?ColleagueVisibility $visibility = null): array
     {
+        $visibility ??= ColleagueVisibility::viewer();
+        $userId = (int) ($row['ID'] ?? 0);
         $phone = $this->text($row['WORK_PHONE'] ?? '');
         $mobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
@@ -391,7 +415,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'POSITION' => $this->text($row['WORK_POSITION'] ?? ''),
             'TABEL' => $this->text($row['UF_TABEL_NUM'] ?? ''),
             'PHOTO' => $this->photo($row['PERSONAL_PHOTO'] ?? 0),
-            'AVATAR' => Avatar::view($row, 130),
+            'AVATAR' => Avatar::view($row, 130, $visibility),
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
@@ -412,15 +436,22 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    private function manager(array $row): array
+    private function manager(array $row, ColleagueVisibility $visibility): array
     {
-        $phone = $this->text($row['WORK_PHONE'] ?? '');
+        $id = (int) ($row['ID'] ?? 0);
+        $phones = $visibility->phones(
+            $id,
+            $this->text($row['WORK_PHONE'] ?? ''),
+            $this->text($row['PERSONAL_MOBILE'] ?? ''),
+            $this->text($row['PERSONAL_PHONE'] ?? '')
+        );
+        $phone = $phones['work'] !== '' ? $phones['work'] : $phones['mobile'];
 
         return [
             'NAME' => $this->fullName($row),
             'POSITION' => $this->text($row['WORK_POSITION'] ?? ''),
-            'PHOTO' => $this->photo($row['PERSONAL_PHOTO'] ?? 0),
-            'AVATAR' => Avatar::view($row, 60),
+            'PHOTO' => $visibility->canSeeAvatar($id) ? $this->photo($row['PERSONAL_PHOTO'] ?? 0) : '',
+            'AVATAR' => Avatar::view($row, 60, $visibility),
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
@@ -574,6 +605,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $key = match ($code) {
             'phone' => 'BELVEB_PROFILE_ERROR_PHONE',
             'photo' => 'BELVEB_PROFILE_ERROR_PHOTO',
+            'consent' => 'BELVEB_PROFILE_ERROR_CONSENT',
             'forbidden' => 'BELVEB_PROFILE_ERROR_FORBIDDEN',
             default => 'BELVEB_PROFILE_ERROR_SAVE',
         };
@@ -822,5 +854,53 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         return 'tel:' . $digits;
+    }
+
+    private function syncConsents(int $userId): bool
+    {
+        $values = $this->request->toArray();
+        if (!array_key_exists('gate', $values) && !array_key_exists('agreementIds', $values)) {
+            return true;
+        }
+        $gate = $this->flag((string) ($this->request['gate'] ?? ''));
+        $ids = $this->request['agreementIds'] ?? [];
+        if (!is_array($ids)) {
+            $this->fail('consent');
+
+            return false;
+        }
+        if (!ConsentSync::apply($userId, $gate, $ids, '/profile/', true)) {
+            $this->fail('consent');
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @return array{gate: bool, agreements: list<array<string, mixed>>, checked: list<int>}
+     */
+    private function consentsPayload(int $userId): array
+    {
+        return [
+            'gate' => ConsentSync::gateOn($userId),
+            'agreements' => Consents::rows(),
+            'checked' => ConsentSync::acceptedIds($userId),
+        ];
+    }
+
+    /**
+     * @return array{avatar: bool, workPhone: bool, mobile: bool}
+     */
+    private function colleagueHints(int $userId): array
+    {
+        $see = ColleagueVisibility::viewer($userId)->colleaguesSee($userId);
+
+        return [
+            'avatar' => !$see['avatar'],
+            'workPhone' => !$see['workPhone'],
+            'mobile' => !$see['mobile'],
+        ];
     }
 }

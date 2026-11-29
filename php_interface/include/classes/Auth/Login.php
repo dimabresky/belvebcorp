@@ -2,8 +2,6 @@
 
 namespace Belveb\Auth;
 
-use Bitrix\Main\UserConsent\Consent;
-
 final class Login
 {
     private static bool $allowBitrixLogin = false;
@@ -14,7 +12,7 @@ final class Login
     public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/', bool $gate = false): string
     {
         $login = trim($login);
-        $chosen = self::accepted($gate, Consents::ids(), $agreementIds);
+        $chosen = self::accepted(Consents::ids(), $agreementIds);
         if ($chosen === null) {
             self::log('consents');
             throw new AuthException('failed');
@@ -49,7 +47,7 @@ final class Login
             self::log($bitrix ? 'login' : 'user');
             throw new AuthException('failed');
         }
-        if (!self::record($userId, $chosen) || !self::keepGate($userId, $gate)) {
+        if (!ConsentSync::apply($userId, $gate, $chosen, '/auth/', $gate === true)) {
             if ($bitrix) {
                 self::logout();
             }
@@ -79,12 +77,13 @@ final class Login
      * @param list<int|string> $posted
      * @return list<int>|null
      */
-    public static function accepted(bool $gate, array $active, array $posted): ?array
+    /**
+     * @param list<int|string> $active
+     * @param list<int|string> $posted
+     * @return list<int>|null
+     */
+    public static function accepted(array $active, array $posted): ?array
     {
-        if ($gate !== true) {
-            return [];
-        }
-
         return Consents::chosen($active, $posted);
     }
 
@@ -148,32 +147,6 @@ final class Login
         }
 
         return $url;
-    }
-
-    /**
-     * @param list<int> $ids
-     */
-    private static function record(int $userId, array $ids): bool
-    {
-        foreach ($ids as $id) {
-            if (is_array(Consent::getByContext($id, null, null, ['USER_ID' => $userId]))) {
-                continue;
-            }
-            $saved = Consent::addByContext($id, null, null, [
-                'USER_ID' => $userId,
-                'URL' => '/auth/',
-            ]);
-            if ($saved === null) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static function keepGate(int $userId, bool $gate): bool
-    {
-        return \CUserOptions::SetOption('belveb.auth', 'gate', $gate ? 'Y' : 'N', false, $userId) === true;
     }
 
     /**

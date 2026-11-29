@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
-use Bitrix\Main\Type\Date;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\UserTable;
 use Bitrix\Main\UserUtils;
 
@@ -136,15 +136,16 @@ class EmployersDirectoryComponent extends CBitrixComponent
      */
     private function rows(array $users): array
     {
+        $visibility = ColleagueVisibility::viewer();
         $views = [];
-        foreach (Avatar::viewMany($users, 50) as $view) {
+        foreach (Avatar::viewMany($users, 50, $visibility) as $view) {
             $views[$view['id']] = $view;
         }
 
         $rows = [];
         foreach ($users as $user) {
             $id = (int) ($user['ID'] ?? 0);
-            $rows[] = $this->row($user, $views[$id] ?? Avatar::unnamed($id, $this->fullName($user), 50));
+            $rows[] = $this->row($user, $views[$id] ?? Avatar::unnamed($id, $this->fullName($user), 50, $visibility), $visibility);
         }
 
         return $rows;
@@ -155,20 +156,28 @@ class EmployersDirectoryComponent extends CBitrixComponent
      * @param array<string, mixed> $avatar
      * @return array<string, mixed>
      */
-    private function row(array $user, array $avatar): array
+    private function row(array $user, array $avatar, ColleagueVisibility $visibility): array
     {
+        $id = (int) ($user['ID'] ?? 0);
+        $phoneFields = $visibility->phones(
+            $id,
+            $this->text($user['WORK_PHONE'] ?? ''),
+            $this->text($user['PERSONAL_MOBILE'] ?? ''),
+            $this->text($user['PERSONAL_PHONE'] ?? '')
+        );
+
         return [
-            'id' => (int) ($user['ID'] ?? 0),
+            'id' => $id,
             'name' => $this->fullName($user),
             'position' => $this->text($user['WORK_POSITION'] ?? ''),
             'department' => $this->text($user['WORK_DEPARTMENT'] ?? ''),
             'avatar' => $avatar,
             'email' => $this->text($user['EMAIL'] ?? ''),
             'emailHref' => $this->mailHref($this->text($user['EMAIL'] ?? '')),
-            'phones' => $this->phones($user),
+            'phones' => $this->phonesFrom($phoneFields['work'], $phoneFields['mobile']),
             'inner' => $this->text($user['UF_INNER_PHONE'] ?? ''),
             'address' => $this->text($user['UF_ADDRESS'] ?? ''),
-            'birthday' => $this->birthday($user['PERSONAL_BIRTHDAY'] ?? null),
+            'birthday' => $visibility->birthdayLabel($user['PERSONAL_BIRTHDAY'] ?? null, $id),
         ];
     }
 
@@ -176,16 +185,8 @@ class EmployersDirectoryComponent extends CBitrixComponent
      * @param array<string, mixed> $user
      * @return list<array{text: string, href: string}>
      */
-    private function phones(array $user): array
+    private function phonesFrom(string $work, string $mobile): array
     {
-        $work = $this->text($user['WORK_PHONE'] ?? '');
-        $mobile = $this->text($user['PERSONAL_MOBILE'] ?? '');
-        if ($mobile === '') {
-            $mobile = $this->text($user['PERSONAL_PHONE'] ?? '');
-        }
-        if ($mobile === $work) {
-            $mobile = '';
-        }
         $phones = [];
         foreach ([$work, $mobile] as $phone) {
             if ($phone === '') {
@@ -223,18 +224,6 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
 
         return trim((string) $value);
-    }
-
-    private function birthday(mixed $value): string
-    {
-        if (!$value instanceof Date) {
-            return '';
-        }
-        if ($value->getTimestamp() <= 0) {
-            return '';
-        }
-
-        return $value->format('d.m');
     }
 
     private function phoneHref(string $phone): string

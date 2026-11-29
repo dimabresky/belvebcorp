@@ -13,14 +13,15 @@ final class Card
     /**
      * @param array<string, mixed> $row
      * @param array<string, mixed>|null $avatarView
-     * @return array{id: int, name: string, first: string, position: string, department: string, avatar: array<string, mixed>, date: string, dateLabel: string}
+     * @return array{id: int, name: string, first: string, position: string, department: string, avatar: array<string, mixed>, celebration: string, dateLabel: string, mmdd: string, isToday: bool}
      */
-    public static function fromRow(array $row, ?array $avatarView, int $avatarSize = 80): array
+    public static function fromRow(array $row, ?array $avatarView, int $avatarSize = 80, ?Date $today = null): array
     {
         $id = (int) ($row['ID'] ?? 0);
         $name = self::fullName($row);
         $celebrated = $row['CELEBRATED'] ?? null;
-        $date = $celebrated instanceof Date ? $celebrated->format('Y-m-d') : '';
+        $birthday = $row['PERSONAL_BIRTHDAY'] ?? null;
+        $today ??= new Date();
 
         return [
             'id' => $id,
@@ -29,8 +30,10 @@ final class Card
             'position' => trim((string) ($row['WORK_POSITION'] ?? '')),
             'department' => trim((string) ($row['WORK_DEPARTMENT'] ?? '')),
             'avatar' => $avatarView ?? Avatar::unnamed($id, $name, $avatarSize),
-            'date' => $date,
-            'dateLabel' => $celebrated instanceof Date ? FormatDate('j F', $celebrated->getTimestamp()) : '',
+            'celebration' => $celebrated instanceof Date ? $celebrated->format('Y-m-d') : '',
+            'dateLabel' => $birthday instanceof Date ? FormatDate('j F', $birthday->getTimestamp()) : '',
+            'mmdd' => $birthday instanceof Date ? $birthday->format('m-d') : '',
+            'isToday' => $birthday instanceof Date && Calendar::isToday($birthday, $today),
         ];
     }
 

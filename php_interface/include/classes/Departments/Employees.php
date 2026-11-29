@@ -4,6 +4,7 @@ namespace Belveb\Departments;
 
 use Belveb\People\Employees as People;
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
 use Bitrix\Main\Localization\Loc;
@@ -43,7 +44,7 @@ final class Employees
             return [];
         }
 
-        return self::roster()['by'][$elementId] ?? [];
+        return self::presentList(self::roster()['by'][$elementId] ?? []);
     }
 
     /**
@@ -55,7 +56,7 @@ final class Employees
             return [];
         }
 
-        return self::roster()['heads'][$elementId] ?? [];
+        return self::presentList(self::roster()['heads'][$elementId] ?? []);
     }
 
     public static function count(int $elementId): int
@@ -212,7 +213,7 @@ final class Employees
                 if (!isset($users[$userId])) {
                     continue;
                 }
-                $headCards[] = self::card($users[$userId], $name);
+                $headCards[] = ['user' => $users[$userId], 'department' => $name];
                 if (!isset($labels[$id])) {
                     $labels[$id] = self::short($users[$userId]);
                 }
@@ -224,11 +225,11 @@ final class Employees
             $rest = [];
             foreach ($members[$id] ?? [] as $user) {
                 $userId = (int) $user['ID'];
-                $card = self::card($user, $name);
+                $item = ['user' => $user, 'department' => $name];
                 if (isset($order[$userId])) {
-                    $first[$order[$userId]] = $card;
+                    $first[$order[$userId]] = $item;
                 } else {
-                    $rest[] = $card;
+                    $rest[] = $item;
                 }
             }
             ksort($first);
@@ -275,17 +276,53 @@ final class Employees
     }
 
     /**
+     * @param list<array{user: array<string, mixed>, department: string}> $items
+     * @return list<array<string, mixed>>
+     */
+    private static function presentList(array $items): array
+    {
+        if ($items === []) {
+            return [];
+        }
+        $visibility = ColleagueVisibility::viewer();
+        $users = [];
+        foreach ($items as $item) {
+            if (!is_array($item['user'] ?? null)) {
+                continue;
+            }
+            $users[] = $item['user'];
+        }
+        $visibility->preload(array_map(static fn (array $user): int => (int) ($user['ID'] ?? 0), $users));
+        $cards = [];
+        foreach ($items as $item) {
+            if (!is_array($item['user'] ?? null)) {
+                continue;
+            }
+            $cards[] = self::card($item['user'], (string) ($item['department'] ?? ''), $visibility);
+        }
+
+        return $cards;
+    }
+
+    /**
      * @param array<string, mixed> $user
      * @return array<string, mixed>
      */
-    private static function card(array $user, string $department): array
+    private static function card(array $user, string $department, ColleagueVisibility $visibility): array
     {
+        $id = (int) ($user['ID'] ?? 0);
         $name = self::fullName($user);
-        $phone = self::phone($user);
+        $phones = $visibility->phones(
+            $id,
+            self::scalar($user['WORK_PHONE'] ?? ''),
+            self::scalar($user['PERSONAL_MOBILE'] ?? ''),
+            self::scalar($user['PERSONAL_PHONE'] ?? '')
+        );
+        $phone = $phones['work'] !== '' ? $phones['work'] : ($phones['mobile'] !== '' ? $phones['mobile'] : '');
         $email = trim((string) ($user['EMAIL'] ?? ''));
 
         return [
-            'id' => (int) ($user['ID'] ?? 0),
+            'id' => $id,
             'name' => $name,
             'position' => trim((string) ($user['WORK_POSITION'] ?? '')),
             'department' => $department,
@@ -293,9 +330,18 @@ final class Employees
             'tel' => self::tel($phone),
             'email' => $email,
             'mailto' => self::mailto($email),
-            'avatar' => Avatar::view($user, 96),
+            'avatar' => Avatar::view($user, 96, $visibility),
             'directoryUrl' => self::DIRECTORY,
         ];
+    }
+
+    private static function scalar(mixed $value): string
+    {
+        if (is_array($value)) {
+            $value = reset($value);
+        }
+
+        return trim((string) $value);
     }
 
     /**
@@ -335,25 +381,6 @@ final class Employees
         }
 
         return trim($name . ($second !== '' ? ' ' . $second : ''));
-    }
-
-    /**
-     * @param array<string, mixed> $user
-     */
-    private static function phone(array $user): string
-    {
-        foreach (['WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE'] as $key) {
-            $value = $user[$key] ?? '';
-            if (!is_scalar($value)) {
-                continue;
-            }
-            $value = trim((string) $value);
-            if ($value !== '') {
-                return $value;
-            }
-        }
-
-        return '';
     }
 
     private static function tel(string $phone): string

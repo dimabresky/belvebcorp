@@ -136,7 +136,7 @@ BX.ready(function () {
                 todayPeople: function () {
                     var today = this.today;
                     return this.people.filter(function (person) {
-                        return person.date === today;
+                        return person.celebration === today;
                     });
                 },
                 counts: function () {
@@ -162,7 +162,7 @@ BX.ready(function () {
                 periodPeople: function () {
                     var self = this;
                     return this.people.filter(function (person) {
-                        return self.inPeriod(person.date);
+                        return self.inPeriod(person.celebration);
                     });
                 },
                 visible: function () {
@@ -209,11 +209,11 @@ BX.ready(function () {
                     var order = [];
                     var map = {};
                     this.visible.forEach(function (person) {
-                        if (!map[person.date]) {
-                            map[person.date] = [];
-                            order.push(person.date);
+                        if (!map[person.celebration]) {
+                            map[person.celebration] = [];
+                            order.push(person.celebration);
                         }
-                        map[person.date].push(person);
+                        map[person.celebration].push(person);
                     });
                     return order.map(function (date) {
                         var items = map[date];

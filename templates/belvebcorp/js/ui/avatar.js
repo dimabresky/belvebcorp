@@ -32,7 +32,7 @@ BX.Vue3.BitrixVue.mutableComponent('belveb-avatar', {
         },
     },
     template: [
-        '<span class="belveb-avatar" :class="{\'belveb-avatar--ring\': ring}" :style="box" data-avatar :data-avatar-color="view.color || \'\'" :data-avatar-initials="view.initials || \'\'" :role="shown ? null : \'img\'" :aria-label="shown ? null : (view.alt || \'\')">',
+        '<span class="belveb-avatar" :class="{\'belveb-avatar--ring\': ring}" :style="box" data-avatar :data-avatar-photo="shown ? \'1\' : \'0\'" :data-avatar-color="view.color || \'\'" :data-avatar-initials="view.initials || \'\'" :role="shown ? null : \'img\'" :aria-label="shown ? null : (view.alt || \'\')">',
         '<img v-if="shown" :src="view.photo" :alt="view.alt || \'\'" loading="lazy" @error="broken = true">',
         '<span v-if="view.initials" aria-hidden="true">{{ view.initials }}</span>',
         '<img v-else class="belveb-avatar__mark" :src="icon" alt="">',

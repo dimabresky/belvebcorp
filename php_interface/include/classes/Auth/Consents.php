@@ -14,7 +14,7 @@ final class Consents
     {
         $list = AgreementTable::getList([
             'filter' => ['=ACTIVE' => 'Y'],
-            'select' => ['ID'],
+            'select' => ['ID', 'CODE'],
             'order' => ['ID' => 'ASC'],
         ]);
         $rows = [];
@@ -30,6 +30,7 @@ final class Consents
             $parts = self::parts((string) $agreement->getLabel());
             $rows[] = [
                 'id' => $id,
+                'code' => trim((string) ($item['CODE'] ?? '')),
                 'before' => $parts['before'],
                 'link' => $parts['link'],
                 'after' => $parts['after'],
@@ -51,6 +52,23 @@ final class Consents
         }
 
         return $ids;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public static function codeMap(): array
+    {
+        $map = [];
+        foreach (self::rows() as $row) {
+            $code = trim((string) ($row['code'] ?? ''));
+            $id = (int) ($row['id'] ?? 0);
+            if ($code !== '' && $id > 0) {
+                $map[$code] = $id;
+            }
+        }
+
+        return $map;
     }
 
     /**

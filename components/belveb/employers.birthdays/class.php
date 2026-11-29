@@ -9,6 +9,7 @@ use Belveb\Birthday\Calendar;
 use Belveb\Birthday\Card;
 use Belveb\Birthday\Congratulations;
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\Type\Date;
 
 class EmployersBirthdaysComponent extends CBitrixComponent
@@ -28,9 +29,10 @@ class EmployersBirthdaysComponent extends CBitrixComponent
         $to = Calendar::compare($week[1], $month[1]) >= 0 ? $week[1] : $month[1];
         $me = (int) $USER->GetID();
         $done = Congratulations::doneFor($me, $from, $to);
-        $rows = Birthdays::between($from, $to);
+        $visibility = ColleagueVisibility::viewer($me);
+        $rows = Birthdays::visibleTo(Birthdays::between($from, $to), $visibility);
         $views = [];
-        foreach (Avatar::viewMany($rows, 80) as $view) {
+        foreach (Avatar::viewMany($rows, 80, $visibility) as $view) {
             $views[(int) $view['id']] = $view;
         }
 
@@ -41,17 +43,13 @@ class EmployersBirthdaysComponent extends CBitrixComponent
             if ($id < 1 || $id === $me) {
                 continue;
             }
-            $celebrated = $row['CELEBRATED'];
-            if (!$celebrated instanceof Date) {
-                continue;
-            }
-            $card = Card::fromRow($row, $views[$id] ?? null, 80);
-            if ($card['date'] === '') {
+            $card = Card::fromRow($row, $views[$id] ?? null, 80, $today);
+            if ($card['celebration'] === '') {
                 continue;
             }
             $state = '';
-            if ($card['date'] === $todayIso) {
-                $state = isset($done[$id . '|' . $card['date']]) ? 'done' : 'open';
+            if ($card['celebration'] === $todayIso) {
+                $state = isset($done[$id . '|' . $card['celebration']]) ? 'done' : 'open';
             }
             $card['state'] = $state;
             $people[] = $card;
