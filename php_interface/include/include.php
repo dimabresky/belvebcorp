@@ -36,6 +36,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Auth\AdminEvents' => '/local/php_interface/include/classes/Auth/AdminEvents.php',
     'Belveb\Auth\AdminLog' => '/local/php_interface/include/classes/Auth/AdminLog.php',
     'Belveb\Auth\AuthException' => '/local/php_interface/include/classes/Auth/AuthException.php',
+    'Belveb\Auth\AuthConsentCookie' => '/local/php_interface/include/classes/Auth/AuthConsentCookie.php',
     'Belveb\Auth\ConsentSync' => '/local/php_interface/include/classes/Auth/ConsentSync.php',
     'Belveb\Auth\Consents' => '/local/php_interface/include/classes/Auth/Consents.php',
     'Belveb\Auth\Directory' => '/local/php_interface/include/classes/Auth/Directory.php',

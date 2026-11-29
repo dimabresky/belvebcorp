@@ -1,4 +1,46 @@
 (function () {
+    var COOKIE_NAME = 'belveb_auth_consents';
+    var LEGACY_STORAGE = 'belveb.auth.consents';
+    var COOKIE_MAX_AGE = 31536000;
+
+    function readCookie(name) {
+        var prefix = name + '=';
+        var parts = document.cookie.split(';');
+        for (var i = 0; i < parts.length; i++) {
+            var chunk = parts[i].replace(/^\s+/, '');
+            if (chunk.indexOf(prefix) === 0) {
+                return decodeURIComponent(chunk.substring(prefix.length));
+            }
+        }
+        return null;
+    }
+
+    function writeCookie(name, value) {
+        document.cookie = name + '=' + encodeURIComponent(value)
+            + '; path=/; max-age=' + String(COOKIE_MAX_AGE)
+            + '; samesite=lax';
+    }
+
+    function migrateLegacyStorage() {
+        var legacy = null;
+        try {
+            legacy = localStorage.getItem(LEGACY_STORAGE);
+        } catch (error) {
+            return;
+        }
+        if (legacy === null) {
+            return;
+        }
+        try {
+            if (readCookie(COOKIE_NAME) === null) {
+                writeCookie(COOKIE_NAME, legacy);
+            }
+            localStorage.removeItem(LEGACY_STORAGE);
+        } catch (error) {
+            return;
+        }
+    }
+
     function boot() {
         var node = document.getElementById('belveb-auth-data');
         var root = document.getElementById('belveb-auth');
@@ -70,7 +112,7 @@
                         }
                     }, this);
                     try {
-                        localStorage.setItem('belveb.auth.consents', JSON.stringify(next));
+                        writeCookie(COOKIE_NAME, JSON.stringify(next));
                     } catch (error) {
                         return;
                     }
@@ -132,12 +174,8 @@
                     });
                 },
                 applyLocal: function () {
-                    var stored = null;
-                    try {
-                        stored = localStorage.getItem('belveb.auth.consents');
-                    } catch (error) {
-                        stored = null;
-                    }
+                    migrateLegacyStorage();
+                    var stored = readCookie(COOKIE_NAME);
                     if (stored === null) {
                         return;
                     }
@@ -196,6 +234,7 @@
                             self.failed = true;
                             return;
                         }
+                        self.store();
                         window.location.href = redirect;
                     }).catch(function () {
                         self.pending = false;

@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Auth\Account;
+use Belveb\Auth\AuthConsentCookie;
 use Belveb\Auth\AuthException;
 use Belveb\Auth\ConsentSync;
 use Belveb\UploadLog;
@@ -108,6 +109,8 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
 
             return null;
         }
+
+        AuthConsentCookie::syncFromLogin($agreementIds, Consents::ids());
 
         return ['redirect' => $redirect];
     }
