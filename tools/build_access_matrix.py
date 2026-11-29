@@ -61,7 +61,6 @@ GUEST_PUBLIC = [
     ("/resources/edi/", "guest-013"),
     ("/resources/blagotvoritelnost/", "guest-014"),
     ("/canteen/", "guest-015"),
-    ("/employers/media/", "guest-016"),
 ]
 
 GUEST_DENY = [
@@ -97,7 +96,6 @@ AUTH_ROLES_PREFIX = {
 
 # Hand-crafted tail checks (admin/ajax) from ACCESS_MATRIX.json brief
 TAIL_CHECKS: list[dict] = [
-    {"role": "GUEST", "kind": "public", "url": "/employers/media/", "expect": "allow", "source": "Роли п.14 «Видит»", "note": "вопрос по Медиатеке", "id": "guest-016"},
     {"role": "GUEST", "kind": "admin", "url": "/bitrix/admin/", "expect": "deny", "source": "Матрица 4", "id": "guest-029"},
     {"role": "GUEST", "kind": "ajax", "url": "/local/ajax/resources_search.php", "expect": "deny", "source": "AGENTS.md: гость → 403 JSON", "id": "guest-030"},
 ]
@@ -115,8 +113,6 @@ def build_checks() -> list[dict]:
     checks: list[dict] = []
 
     for url, cid in GUEST_PUBLIC:
-        if cid == "guest-016":
-            continue
         entry = {
             "role": "GUEST",
             "kind": "public",
@@ -128,6 +124,18 @@ def build_checks() -> list[dict]:
         if cid == "guest-008":
             entry["note"] = "сейчас 500 у гостя — баг"
         checks.append(entry)
+
+    checks.append(
+        {
+            "role": "GUEST",
+            "kind": "public",
+            "url": "/employers/media/",
+            "expect": "deny",
+            "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+            "note": "гостю закрыт весь /employers/ (решение 2026-11-29)",
+            "id": "guest-016",
+        }
+    )
 
     for url, cid in GUEST_DENY:
         checks.append(
@@ -141,8 +149,7 @@ def build_checks() -> list[dict]:
             }
         )
 
-    checks.extend(TAIL_CHECKS[:1])  # guest-016 with note
-    checks.extend(TAIL_CHECKS[1:])
+    checks.extend(TAIL_CHECKS)
 
     role_start_ids = {
         "ADMIN": 31,

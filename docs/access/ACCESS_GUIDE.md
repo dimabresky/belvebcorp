@@ -6,9 +6,13 @@
 
 | Область | Значение | Где менять |
 |---|---|---|
-| Медиатека для гостя | `/employers/media/` → `G2=R` | `folders["/employers/media/"]` в матрице |
+| `/employers/` для гостя | `G2=D`, подпапки наследуют | `folders["/employers/"]` |
 | Скидки для ContentManager | `iblock_rights.discounts.content_manager=W` | `iblock_rights.discounts` |
 | Заказы для ShopManager | `iblock_rights.shop_orders.shop_manager=R` | `iblock_rights.shop_orders` |
+
+### Матрица 1 — Медиатека (общая)
+
+Медиатека живёт в `/employers/media/`; решение 2026-11-29: весь `/employers/` закрыт для неавторизованных, медиатека гостю не видна. Отдельной записи `folders["/employers/media/"]` в матрице нет — права наследуются от `/employers/`.
 
 **TechSupport / СУС:** страницы настроек СУС пока нет, отложено (TZ-2). `belveb_auth_settings` доступна только админу; в e2e для tech_support на этот URL ожидается deny (`tech_support-482`).
 

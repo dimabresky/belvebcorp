@@ -349,10 +349,6 @@
    "G2": "D",
    "@auth": "R"
   },
-  "/employers/media/": {
-   "G2": "R",
-   "_note": "Матрица 1: Медиатека гость 👁, но список «не видит: Раздел Сотрудники». По умолчанию открыто гостю — подтвердить"
-  },
   "/profile/": {
    "G2": "D",
    "@auth": "R"
@@ -584,6 +580,15 @@
   {
    "role": "GUEST",
    "kind": "public",
+   "url": "/employers/media/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "note": "гостю закрыт весь /employers/ (решение 2026-11-29)",
+   "id": "guest-016"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
    "url": "/employers/",
    "expect": "deny",
    "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
@@ -676,15 +681,6 @@
    "expect": "deny",
    "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
    "id": "guest-028"
-  },
-  {
-   "role": "GUEST",
-   "kind": "public",
-   "url": "/employers/media/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
-   "note": "вопрос по Медиатеке",
-   "id": "guest-016"
   },
   {
    "role": "GUEST",
