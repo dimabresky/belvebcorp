@@ -1,0 +1,19 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+?>
+<div class="flex flex-col gap-10">
+    <?php
+    $APPLICATION->IncludeComponent(
+	"belveb:landing", 
+	"files.list", 
+	[
+		"ITEMS" => "eyJkYXRhIjp7ImRhdGEiOnsiZmlsZXMiOlt7ImZpbGUiOiIvbG9jYWwvdG9vbHMvY2hhcml0eS1zYW1wbGVzL2xlYWZsZXQucGRmIiwibmFtZSI6ItCY0L3RgdGC0YDRg9C60YbQuNGPINC+INC80LXRgNCw0YUg0LHQtdC30L7Qv9Cw0YHQvdC+0YHRgtC4In0seyJmaWxlIjoiL2xvY2FsL3Rvb2xzL2NoYXJpdHktc2FtcGxlcy9sZWFmbGV0LnBkZiIsIm5hbWUiOiLQn9C+0LvQvtC20LXQvdC40LUg0L4g0LrQsNGA0LDQvtC60LUt0LrQvtC90LrRg9GA0YHQtSDQndCwINC+0LTQvdC+0Lkg0LLQvtC70L3QtSJ9LHsiZmlsZSI6Ii9sb2NhbC90b29scy9jaGFyaXR5LXNhbXBsZXMvbGVhZmxldC5wZGYiLCJuYW1lIjoi0J/QvtC70L7QttC10L3QuNC1INC+INC60L7QvdC60YPRgNGB0LUg0JHQtdC70JLQrdCR0YjQvtGDIn0seyJmaWxlIjoiL2xvY2FsL3Rvb2xzL2NoYXJpdHktc2FtcGxlcy9sZWFmbGV0LnBkZiIsIm5hbWUiOiLQn9C+0LvQvtC20LXQvdC40LUg0L4g0LrQvtC90LrRg9GA0YHQtSDQkdC10LvQktCt0JHQutCw0YTQtSJ9XX19fQ==",
+		"COMPONENT_TEMPLATE" => "files.list"
+	],
+	false
+);
+    ?>
+</div>

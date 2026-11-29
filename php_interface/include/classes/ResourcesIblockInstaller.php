@@ -42,10 +42,12 @@ final class ResourcesIblockInstaller
         }
 
         $this->ensureCombinedList($id);
+        $this->ensureCodeTranslit($id);
         $this->ensureProperty($id, $this->linkProperty());
         $this->ensureProperty($id, $this->authProperty());
         $this->ensureProperty($id, $this->markerProperty());
         $this->ensureProperty($id, $this->iconProperty());
+        $this->ensureProperty($id, $this->landingProperty());
         $this->ensureSectionField($id, $this->colorField(
             'UF_BADGE_BG',
             $this->phrase('BELVEB_RESOURCES_UF_BADGE_BG'),
@@ -141,27 +143,34 @@ final class ResourcesIblockInstaller
             throw new RuntimeException('Iblock was not created. ' . $this->lastError($iblock->LAST_ERROR));
         }
 
-        \CIBlock::SetFields((int) $id, [
-            'CODE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => [
+        $this->ensureCodeTranslit((int) $id);
+
+        return (int) $id;
+    }
+
+    private function ensureCodeTranslit(int $iblockId): void
+    {
+        $fields = \CIBlock::GetFields($iblockId);
+        if (!is_array($fields)) {
+            throw new RuntimeException('Iblock fields were not loaded.');
+        }
+
+        $code = is_array($fields['CODE'] ?? null) ? $fields['CODE'] : [];
+        $defaults = is_array($code['DEFAULT_VALUE'] ?? null) ? $code['DEFAULT_VALUE'] : [];
+        \CIBlock::SetFields($iblockId, array_replace_recursive($fields, [
+            'CODE' => array_replace($code, [
+                'DEFAULT_VALUE' => array_replace($defaults, [
                     'UNIQUE' => 'Y',
-                    'TRANSLITERATION' => 'N',
+                    'TRANSLITERATION' => 'Y',
                     'TRANS_LEN' => 100,
                     'TRANS_CASE' => 'L',
                     'TRANS_SPACE' => '-',
                     'TRANS_OTHER' => '-',
                     'TRANS_EAT' => 'Y',
                     'USE_GOOGLE' => 'N',
-                ],
-            ],
-            'PREVIEW_TEXT' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => '',
-            ],
-        ]);
-
-        return (int) $id;
+                ]),
+            ]),
+        ]));
     }
 
     private function ensureCombinedList(int $iblockId): void
@@ -280,6 +289,32 @@ final class ResourcesIblockInstaller
             'MULTIPLE' => 'N',
             'FILTRABLE' => 'N',
             'SORT' => 400,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function landingProperty(): array
+    {
+        return [
+            'NAME' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING'),
+            'CODE' => 'LANDING',
+            'HINT' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_HINT'),
+            'PROPERTY_TYPE' => 'L',
+            'LIST_TYPE' => 'C',
+            'IS_REQUIRED' => 'N',
+            'MULTIPLE' => 'N',
+            'FILTRABLE' => 'Y',
+            'SORT' => 500,
+            'VALUES' => [
+                [
+                    'VALUE' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_YES'),
+                    'XML_ID' => 'Y',
+                    'DEF' => 'N',
+                    'SORT' => 100,
+                ],
+            ],
         ];
     }
 

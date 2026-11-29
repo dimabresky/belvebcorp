@@ -42,6 +42,10 @@ AddEventHandler('iblock', 'OnStartIBlockElementAdd', ['Belveb\\ResourcesIconEven
 AddEventHandler('iblock', 'OnStartIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onStartUpdate']);
 AddEventHandler('iblock', 'OnBeforeIBlockElementAdd', ['Belveb\\ResourcesIconEvents', 'onBeforeAdd']);
 AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onBeforeUpdate']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementAdd', ['Belveb\\Resources\\LandingEvents', 'onBeforeSave']);
+AddEventHandler('iblock', 'OnBeforeIBlockElementUpdate', ['Belveb\\Resources\\LandingEvents', 'onBeforeSave']);
+AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\Resources\\LandingEvents', 'onAfterSave']);
+AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\Resources\\LandingEvents', 'onAfterSave']);
 AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\ResourcesIconEvents', 'onAfterAdd']);
 AddEventHandler('iblock', 'OnAfterIBlockElementUpdate', ['Belveb\\ResourcesIconEvents', 'onAfterUpdate']);
 AddEventHandler('iblock', 'OnAfterIBlockElementAdd', ['Belveb\\Canteen\\MenuEvents', 'onAfterAdd']);

@@ -1,0 +1,3 @@
+<?php
+
+$MESS['BELVEB_RESOURCE_LANDING_PARENT'] = 'Ресурсы';
