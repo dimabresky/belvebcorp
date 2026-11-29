@@ -2,7 +2,7 @@
 
 $MESS['BELVEB_BIRTHDAY_ERROR_STORAGE'] = 'Поздравления временно недоступны. Попробуйте позже';
 $MESS['BELVEB_BIRTHDAY_ERROR_SELF'] = 'Себя поздравить нельзя';
-$MESS['BELVEB_BIRTHDAY_ERROR_RECIPIENT'] = 'Сотрудник не найден';
+$MESS['BELVEB_BIRTHDAY_ERROR_RECIPIENT'] = 'Работник не найден';
 $MESS['BELVEB_BIRTHDAY_ERROR_WINDOW'] = 'Сейчас поздравить этого коллегу нельзя';
 $MESS['BELVEB_BIRTHDAY_ERROR_MESSAGE'] = 'Напишите поздравление — до 2500 символов';
 $MESS['BELVEB_BIRTHDAY_ERROR_STICKER'] = 'Выберите стикер';

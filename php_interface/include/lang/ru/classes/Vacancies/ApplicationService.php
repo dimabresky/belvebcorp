@@ -1,6 +1,6 @@
 <?php
 
-$MESS['BELVEB_VACANCIES_ERR_NOT_EMPLOYEE'] = 'Откликнуться может только сотрудник';
+$MESS['BELVEB_VACANCIES_ERR_NOT_EMPLOYEE'] = 'Откликнуться может только работник';
 $MESS['BELVEB_VACANCIES_ERR_VACANCY_CLOSED'] = 'Вакансия снята с публикации';
 $MESS['BELVEB_VACANCIES_ERR_CONSENT_REQUIRED'] = 'Нужно согласие на обработку данных';
 $MESS['BELVEB_VACANCIES_ERR_COMMENT_TOO_LONG'] = 'Комментарий длиннее 2000 символов';

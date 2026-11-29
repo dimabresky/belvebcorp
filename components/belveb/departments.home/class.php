@@ -142,7 +142,7 @@ class DepartmentsHomeComponent extends CBitrixComponent implements Controllerabl
     }
 
     /**
-     * 0 сотрудников, 1 сотрудник, 2–4 сотрудника, 5+ and 11–14 сотрудников.
+     * 0 работников, 1 работник, 2–4 работника, 5+ and 11–14 работников.
      */
     public static function staffLabel(int $count): string
     {

@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 $arComponentDescription = [
     'NAME' => 'Избранные документы',
-    'DESCRIPTION' => 'Личные папки и файлы сотрудника',
+    'DESCRIPTION' => 'Личные папки и файлы работника',
     'PATH' => [
         'ID' => 'belveb',
         'NAME' => 'belveb',
