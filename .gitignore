@@ -2,3 +2,4 @@ node_modules/
 bitrix-mcp-server/
 .env
 vendor/
+__pycache__/
