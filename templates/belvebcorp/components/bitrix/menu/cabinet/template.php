@@ -75,6 +75,7 @@ if ($items === []) {
     var awardsJs = '/local/components/belveb/awards.my/templates/.default/script.js';
     var currentKey = tabKey(location.href);
     var request = 0;
+    var sectionStyles = {page: false, paths: {}};
 
     function tabKey(url) {
         var path = new URL(url, location.origin).pathname;
@@ -138,6 +139,7 @@ if ($items === []) {
     }
 
     function pullStyles(parsed) {
+        var loaded = {page: false, paths: {}};
         parsed.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
             var href = link.getAttribute('href') || '';
             if (href.indexOf('/bitrix/cache/css/') !== -1 && href.indexOf('/page_') === -1) {
@@ -146,8 +148,17 @@ if ($items === []) {
             if (href.indexOf('/bitrix/cache/css/') === -1 && href.indexOf('/local/') === -1) {
                 return;
             }
+            if (href.indexOf('/page_') !== -1) {
+                loaded.page = true;
+            }
+            try {
+                loaded.paths[new URL(href, location.origin).pathname] = true;
+            } catch (error) {
+                loaded.paths[href] = true;
+            }
             ensureStyle(href);
         });
+        return loaded;
     }
 
     function loadScript(src) {
@@ -325,9 +336,14 @@ if ($items === []) {
 
     function boot(root, ticket) {
         Object.keys(styles).forEach(function (id) {
-            if (root.querySelector('#' + id)) {
-                ensureStyle(styles[id]);
+            if (!root.querySelector('#' + id)) {
+                return;
             }
+            var path = styleKey(styles[id]).split('?')[0];
+            if (sectionStyles.page || sectionStyles.paths[path]) {
+                return;
+            }
+            ensureStyle(styles[id]);
         });
         var extras = Promise.resolve();
         if (root.querySelector('#booking-app')) {
@@ -385,7 +401,7 @@ if ($items === []) {
                 if (!next) {
                     throw new Error('panel');
                 }
-                pullStyles(parsed);
+                sectionStyles = pullStyles(parsed);
                 pullScripts(parsed, next);
                 release();
                 panel.replaceChildren();
