@@ -31,7 +31,8 @@ tests/e2e/
 │       ├── home.spec.ts
 │       ├── navigation.spec.ts
 │       ├── sections.spec.ts
-│       └── shop.spec.ts
+│       ├── shop.spec.ts
+│       └── top-menu.spec.ts
 ├── package.json
 ├── playwright.config.ts
 └── README.md                 # Этот файл
@@ -126,6 +127,7 @@ SITE_URL=http://другой-сервер npm test
 | `sections.spec.ts` | Новости, ресурсы, бронирование, профиль |
 | `api-readonly.spec.ts` | `belveb:notify` component actions без записи |
 | `shop.spec.ts` | `/shop/` для гостя, admin и USER без 5xx и PHP-ошибок |
+| `top-menu.spec.ts` | Пункты `nav.site-nav` в шапке: валидный `href`, GET same-origin &lt; 400 |
 
 ### Тест прав ролей
 
@@ -514,6 +516,7 @@ AI-тесты используют вызовы LLM API. Ориентирово�
 
 - **404 страница возвращает 200**: несуществующие URL отдают HTTP 200 с пустым body вместо 404 (тест `health.spec.ts` документирует это)
 - **`/shop/` для гостя — HTTP 500**: в `shop.spec.ts` проверяется открытие витрины без 5xx; на dev сейчас падает у гостя (см. PR с расследованием; матрица `guest-008` в access-тестах отдельно)
+- **Верхнее меню с `href="#"`**: на dev у пунктов «О Банке», «Новости», «Подразделения» нет реальной ссылки; ловит `top-menu.spec.ts`
 
 ## Ссылки
 
