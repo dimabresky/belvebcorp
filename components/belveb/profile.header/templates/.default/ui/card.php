@@ -121,12 +121,14 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-phone"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</label>
                         <input id="profile-phone" class="<?= $field ?>" :class="phoneError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.phone" :aria-invalid="phoneError ? 'true' : 'false'" @input="onPhone">
-                        <p v-if="saved.hints.workPhone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_WORK_PHONE') }}</p>
+                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.workPhone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
+                        <p v-if="!draft && saved.hints.workPhone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_WORK_PHONE') }}</p>
                         <p v-if="phoneError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-mobile"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</label>
                         <input id="profile-mobile" class="<?= $field ?>" :class="mobileError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.mobile" :aria-invalid="mobileError ? 'true' : 'false'" @input="onMobile">
+                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.mobile ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
                     <div>
@@ -197,17 +199,18 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         <section class="profile-edit-notes__card">
             <h2 class="text-heading">{{ msg('BELVEB_PROFILE_VIS_TITLE') }}</h2>
             <p class="text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
-            <label class="flex items-start gap-3">
-                <input type="checkbox" class="mt-1" data-consent="gate" v-model="draft.consents.gate">
-                <span class="text-[15px] leading-5 text-heading">{{ msg('BELVEB_PROFILE_VIS_GATE') }}</span>
-            </label>
-            <label v-for="item in consentRows" :key="item.id" class="flex items-start gap-3">
-                <input type="checkbox" class="mt-1" :data-consent="item.code || ('id-' + item.id)" v-model="draft.consents.checked[item.id]">
-                <span class="text-[15px] leading-5 text-heading">
-                    <template v-if="item.url && item.link">{{ item.before }}<a class="text-primary underline" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.link }}</a>{{ item.after }}</template>
-                    <template v-else>{{ item.before }}{{ item.link }}{{ item.after }}</template>
-                </span>
-            </label>
+            <div v-for="item in visibility" :key="item.key" class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.key">{{ msg(item.title) }}</p>
+                    <p class="text-caption">{{ msg(item.hint) }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" class="sr-only" tabindex="-1" :data-consent="item.consent" v-model="draft.pv[item.key]">
+                    <button type="button" class="relative h-6 w-11 shrink-0 rounded-full" :class="draft && draft.pv[item.key] ? 'bg-accent' : 'bg-border'" role="switch" :data-consent="item.consent" :aria-checked="draft && draft.pv[item.key] ? 'true' : 'false'" :aria-labelledby="'profile-vis-' + item.key" @click="toggleVis(item.key)">
+                        <span class="absolute top-0.5 size-5 rounded-full bg-white" :class="draft && draft.pv[item.key] ? 'right-0.5' : 'left-0.5'"></span>
+                    </button>
+                </div>
+            </div>
         </section>
         <section class="profile-edit-notes__card profile-edit-notes__info">
             <h2 class="text-heading">{{ msg('BELVEB_PROFILE_WHAT_TITLE') }}</h2>
@@ -617,6 +620,56 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         return {
             gate: !!(raw && raw.gate),
             checked: checked,
+            codes: raw && raw.codes && typeof raw.codes === 'object' ? Object.assign({}, raw.codes) : {},
+        };
+    }
+
+    function copyPv(pv) {
+        return {
+            avatar: !!(pv && pv.avatar),
+            workPhone: !!(pv && pv.workPhone),
+            mobile: !!(pv && pv.mobile),
+            birthday: !!(pv && pv.birthday),
+        };
+    }
+
+    function pvFromConsents(consents) {
+        var codes = (consents && consents.codes) || {};
+        var checked = (consents && consents.checked) || {};
+        var on = function (code) {
+            var id = codes[code];
+            return id > 0 && checked[id] === true;
+        };
+
+        return {
+            avatar: on('SHOW_AVATAR'),
+            workPhone: on('SHOW_WORK_PHONE'),
+            mobile: on('SHOW_MOBILE'),
+            birthday: on('SHOW_BIRTHDAY'),
+        };
+    }
+
+    function consentsFromPv(pv, codes) {
+        var checked = {};
+        var pairs = [
+            ['avatar', 'SHOW_AVATAR'],
+            ['workPhone', 'SHOW_WORK_PHONE'],
+            ['mobile', 'SHOW_MOBILE'],
+            ['birthday', 'SHOW_BIRTHDAY'],
+        ];
+        pairs.forEach(function (pair) {
+            if (!pv[pair[0]]) {
+                return;
+            }
+            var id = parseInt(codes[pair[1]], 10);
+            if (id > 0) {
+                checked[id] = true;
+            }
+        });
+
+        return {
+            gate: !!(pv.avatar || pv.mobile || pv.birthday),
+            checked: checked,
         };
     }
 
@@ -669,6 +722,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             } : null,
             cover: coverCard(card.COVER),
             consents: cloneConsents(card.CONSENTS || {}),
+            pv: pvFromConsents(cloneConsents(card.CONSENTS || {})),
             hints: {
                 avatar: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.avatar),
                 workPhone: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.workPhone),
@@ -844,13 +898,15 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 absError: '',
                 absBusy: false,
                 absPeopleOpen: false,
+                visibility: [
+                    {key: 'avatar', consent: 'SHOW_AVATAR', title: 'BELVEB_PROFILE_VIS_AVATAR', hint: 'BELVEB_PROFILE_VIS_AVATAR_HINT'},
+                    {key: 'workPhone', consent: 'SHOW_WORK_PHONE', title: 'BELVEB_PROFILE_VIS_PHONE', hint: 'BELVEB_PROFILE_VIS_PHONE_HINT'},
+                    {key: 'mobile', consent: 'SHOW_MOBILE', title: 'BELVEB_PROFILE_VIS_MOBILE', hint: 'BELVEB_PROFILE_VIS_MOBILE_HINT'},
+                    {key: 'birthday', consent: 'SHOW_BIRTHDAY', title: 'BELVEB_PROFILE_VIS_BIRTH', hint: 'BELVEB_PROFILE_VIS_BIRTH_HINT'},
+                ],
             };
         },
         computed: {
-            consentRows: function () {
-                var consents = this.saved.consents || {};
-                return Array.isArray(consents.agreements) ? consents.agreements : [];
-            },
             canEdit: function () {
                 return !!this.payload.canEdit;
             },
@@ -941,7 +997,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     return [];
                 }
                 var list = [];
-                if (this.consentsDirty()) {
+                if (this.pvDirty()) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_CONSENTS'));
                 }
 
@@ -1091,7 +1147,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.draft = {
                     phone: this.saved.phone,
                     mobile: this.saved.mobile,
-                    consents: cloneConsents(this.saved.consents),
+                    pv: copyPv(this.saved.pv),
                 };
                 this.photoFile = null;
                 this.photoRemoved = false;
@@ -1159,35 +1215,22 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 event.target.value = this.draft[key];
                 this[key + 'Error'] = false;
             },
-            consentsDirty: function () {
+            pvDirty: function () {
                 if (!this.draft) {
                     return false;
                 }
-                if (!!this.draft.consents.gate !== !!this.saved.consents.gate) {
-                    return true;
-                }
-                var left = this.draft.consents.checked || {};
-                var right = this.saved.consents.checked || {};
-                var keys = {};
-                Object.keys(left).forEach(function (key) { keys[key] = true; });
-                Object.keys(right).forEach(function (key) { keys[key] = true; });
-                return Object.keys(keys).some(function (key) {
+                var left = this.draft.pv || {};
+                var right = this.saved.pv || {};
+
+                return ['avatar', 'workPhone', 'mobile', 'birthday'].some(function (key) {
                     return !!left[key] !== !!right[key];
                 });
             },
-            chosenAgreementIds: function () {
-                var out = [];
-                if (!this.draft) {
-                    return out;
+            toggleVis: function (key) {
+                if (!this.draft || !this.draft.pv) {
+                    return;
                 }
-                var checked = this.draft.consents.checked || {};
-                Object.keys(checked).forEach(function (key) {
-                    if (checked[key] === true) {
-                        out.push(parseInt(key, 10));
-                    }
-                });
-
-                return out.filter(function (id) { return id > 0; });
+                this.draft.pv[key] = !this.draft.pv[key];
             },
             openPhoto: function () {
                 this.photoModal = {
@@ -1762,7 +1805,11 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 return msg('BELVEB_PROFILE_ABS_NUM_LINE').replace('#NUM#', num);
             },
             keepPrototype: function () {
-                this.saved.consents = cloneConsents(this.draft.consents);
+                var codes = this.saved.consents.codes || {};
+                var built = consentsFromPv(this.draft.pv, codes);
+                this.saved.pv = copyPv(this.draft.pv);
+                this.saved.consents.gate = built.gate;
+                this.saved.consents.checked = built.checked;
             },
             save: function () {
                 if (!this.draft || !this.isDirty || this.saving) {
@@ -1776,7 +1823,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 var phoneChanged = this.draft.phone !== this.saved.phone;
                 var mobileChanged = this.draft.mobile !== this.saved.mobile;
                 var photoChanged = !!this.photoFile || (this.photoRemoved && !!this.saved.photo);
-                var consentsChanged = this.consentsDirty();
+                var consentsChanged = this.pvDirty();
                 if (!phoneChanged && !mobileChanged && !photoChanged && !consentsChanged) {
                     this.leave();
                     return;
@@ -1793,9 +1840,13 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     data.append('removePhoto', 'Y');
                 }
                 if (consentsChanged) {
-                    data.append('gate', this.draft.consents.gate ? 'Y' : 'N');
-                    this.chosenAgreementIds().forEach(function (id) {
-                        data.append('agreementIds[]', String(id));
+                    var codes = this.saved.consents.codes || {};
+                    var built = consentsFromPv(this.draft.pv, codes);
+                    data.append('gate', built.gate ? 'Y' : 'N');
+                    Object.keys(built.checked).forEach(function (id) {
+                        if (built.checked[id] === true) {
+                            data.append('agreementIds[]', String(id));
+                        }
                     });
                 }
                 this.saving = true;
@@ -1819,6 +1870,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         }
                         if (body.data.CONSENTS) {
                             self.saved.consents = cloneConsents(body.data.CONSENTS);
+                            self.saved.pv = pvFromConsents(self.saved.consents);
                         }
                         if (body.data.COLLEAGUE_HINTS) {
                             self.saved.hints = {
