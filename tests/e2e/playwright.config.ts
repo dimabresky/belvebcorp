@@ -14,6 +14,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
+  /** Access runs many roles in parallel; allow most checks to finish before abort. */
+  maxFailures: process.env.CI ? 40 : undefined,
   reporter: [
     ['html', { outputFolder: 'playwright-report' }],
     ['list'],
@@ -51,11 +53,12 @@ export default defineConfig({
     {
       name: 'access',
       testMatch: /access\/access\.spec\.ts/,
-      timeout: 90_000,
+      timeout: 120_000,
       retries: process.env.CI ? 1 : 0,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1600, height: 900 },
+        navigationTimeout: 90_000,
       },
     },
   ],

@@ -139,7 +139,7 @@ npm run test:access
 
 Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` в репозитории (ID dev-стенда); при смене ID на стенде: `php local/tools/setup_access.php --dump-ids` и коммит. Для блока `user` нужны `ROLE_*_LOGIN` в окружении.
 
-**Авторизация по ролям:** перед блоком проверок роли `access.spec.ts` выполняет свежий вход (`describe.beforeAll` → `loginAs`) и пишет `playwright/.auth/role-<role>.json`. Сессии не общие на весь прогон — это снижает idle logout Bitrix (~24 мин). Роли без `ROLE_*_LOGIN/PASSWORD` в env пропускаются.
+**Авторизация по ролям:** перед блоком проверок роли `describe.beforeAll` выполняет вход в **чистом контексте** (`storageState: { cookies: [], origins: [] }`) и сохраняет `playwright/.auth/role-<role>.json` (ADMIN — `role-admin.json`, без проекта `setup`). Каждый тест открывает свой `browser.newContext({ storageState: файл })` — **без** `test.use({ storageState })`, чтобы не читать несуществующий файл до `beforeAll`.
 
 **Параллельность access:** `npm run test:access` — 4 воркера, проверки ролей в `describe` с `mode: 'parallel'`, в CI `retries: 1` только у проекта `access`. Цель — ~10–15 минут.
 

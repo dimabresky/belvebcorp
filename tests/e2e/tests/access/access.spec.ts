@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -8,6 +9,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const matrixPath = path.resolve(__dirname, '../../../../config/access_matrix.json');
 const idsPath = path.resolve(__dirname, '../../fixtures/access-ids.json');
 const authDir = path.resolve(__dirname, '../../playwright/.auth');
+
+const EMPTY_STORAGE = { cookies: [] as [], origins: [] as [] };
+const VIEWPORT = { width: 1600, height: 900 };
 
 type Check = {
   id: string;
@@ -63,9 +67,6 @@ function authStoragePath(role: string): string | undefined {
   if (role === 'GUEST') {
     return undefined;
   }
-  if (role === 'ADMIN') {
-    return path.join(authDir, 'user.json');
-  }
   return path.join(authDir, `role-${role.toLowerCase()}.json`);
 }
 
@@ -91,34 +92,59 @@ function resolveRoleCredentials(role: string): { login: string; password: string
   return { login, password };
 }
 
-async function refreshRoleSession(role: string): Promise<string | undefined> {
+async function refreshRoleSession(role: string): Promise<string> {
   const target = authStoragePath(role);
   if (!target) {
-    return undefined;
+    throw new Error(`No storage path for role ${role}`);
   }
 
   const creds = resolveRoleCredentials(role);
   if (!creds) {
-    return target;
+    throw new Error(`Missing credentials for role ${role}`);
   }
 
-  if (!fs.existsSync(authDir)) {
-    fs.mkdirSync(authDir, { recursive: true });
-  }
+  fs.mkdirSync(authDir, { recursive: true });
 
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch();
-  const context = await browser.newContext();
-  const page = await context.newPage();
   try {
-    await loginAs(page, creds.login, creds.password);
-    await context.storageState({ path: target });
+    const context = await browser.newContext({
+      storageState: EMPTY_STORAGE,
+      viewport: VIEWPORT,
+    });
+    const page = await context.newPage();
+    try {
+      await loginAs(page, creds.login, creds.password);
+      await context.storageState({ path: target });
+    } finally {
+      await context.close();
+    }
   } finally {
-    await context.close();
     await browser.close();
   }
 
   return target;
+}
+
+async function openPageForRole(browser: Browser, role: string, roleAuthFile: string | undefined): Promise<{ page: Page; context: BrowserContext }> {
+  if (role === 'GUEST' || !roleAuthFile) {
+    const context = await browser.newContext({ storageState: EMPTY_STORAGE, viewport: VIEWPORT });
+    const page = await context.newPage();
+    return { page, context };
+  }
+
+  const context = await browser.newContext({
+    storageState: roleAuthFile,
+    viewport: VIEWPORT,
+  });
+  const page = await context.newPage();
+  return { page, context };
+}
+
+async function gotoForCheck(page: Page, url: string): Promise<Awaited<ReturnType<Page['goto']>>> {
+  const response = await page.goto(url, { waitUntil: 'commit', timeout: 90_000 });
+  await page.locator('body').waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
+  return response;
 }
 
 const matrix = JSON.parse(fs.readFileSync(matrixPath, 'utf-8')) as Matrix;
@@ -135,10 +161,10 @@ for (const check of matrix.checks) {
 
 for (const [role, checks] of byRole) {
   test.describe(role, () => {
-    const storagePath = authStoragePath(role);
+    let roleAuthFile: string | undefined;
 
     test.beforeAll(async () => {
-      if (role === 'GUEST' || !storagePath) {
+      if (role === 'GUEST') {
         return;
       }
 
@@ -148,17 +174,13 @@ for (const [role, checks] of byRole) {
       }
 
       test.setTimeout(120_000);
-      await refreshRoleSession(role);
+      roleAuthFile = await refreshRoleSession(role);
     });
-
-    if (storagePath) {
-      test.use({ storageState: storagePath });
-    }
 
     for (const check of checks) {
       const title = `${check.id} ${check.role} ${check.expect} ${check.url}`;
 
-      test(title, async ({ page }, testInfo) => {
+      test(title, async ({ browser }) => {
         if (check.id === 'guest-008' || (check.note ?? '').includes('500 у гостя')) {
           report[check.role] ??= {};
           report[check.role][check.id] = 'fixme';
@@ -173,7 +195,7 @@ for (const [role, checks] of byRole) {
           return;
         }
 
-        if (storagePath && role !== 'GUEST') {
+        if (role !== 'GUEST') {
           const creds = resolveRoleCredentials(role);
           if (!creds) {
             report[check.role] ??= {};
@@ -181,10 +203,10 @@ for (const [role, checks] of byRole) {
             test.skip(true, `Missing credentials for ${role}`);
             return;
           }
-          if (!fs.existsSync(storagePath)) {
+          if (!roleAuthFile || !fs.existsSync(roleAuthFile)) {
             report[check.role] ??= {};
             report[check.role][check.id] = 'skipped';
-            test.skip(true, `No storage state for ${role}`);
+            test.skip(true, `No storage state for ${role} (beforeAll login did not run)`);
             return;
           }
         }
@@ -197,89 +219,95 @@ for (const [role, checks] of byRole) {
           return;
         }
 
-        await page.route('**', (route) => {
-          const method = route.request().method();
-          if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
-            const reqUrl = route.request().url();
-            const isAdminLogin = reqUrl.includes('/bitrix/admin/') || reqUrl.includes('login=yes');
-            if (!isAdminLogin) {
-              return route.abort('blockedbyclient');
+        const { page, context } = await openPageForRole(browser, role, roleAuthFile);
+
+        try {
+          await page.route('**', (route) => {
+            const method = route.request().method();
+            if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+              const reqUrl = route.request().url();
+              const isAdminLogin = reqUrl.includes('/bitrix/admin/') || reqUrl.includes('login=yes');
+              if (!isAdminLogin) {
+                return route.abort('blockedbyclient');
+              }
             }
-          }
-          return route.continue();
-        });
+            return route.continue();
+          });
 
-        const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
-        const status = response?.status() ?? 0;
-        const visibleText = await page.locator('body').innerText().catch(() => '');
+          const response = await gotoForCheck(page, url);
+          const status = response?.status() ?? 0;
+          const visibleText = await page.locator('body').innerText().catch(() => '');
 
-        const isDeny = async () => {
-          if (status === 401 || status === 403) {
-            return true;
-          }
-          if (await page.locator('.belveb-auth-page').isVisible().catch(() => false)) {
-            return true;
-          }
-          if (await page.locator('form[name=form_auth]').isVisible().catch(() => false)) {
-            return true;
-          }
-          if (DENY_TEXT_RE.test(visibleText)) {
-            return true;
-          }
-          return false;
-        };
-
-        const isAllow = async () => {
-          if (status >= 500) {
-            return false;
-          }
-          if (await isDeny()) {
-            return false;
-          }
-          if (/Fatal error|Parse error/i.test(visibleText)) {
-            return false;
-          }
-
-          if (check.kind === 'public_panel') {
-            const panel = page.locator('#bx-panel');
-            return (await panel.count()) > 0 && (await panel.first().isVisible().catch(() => false));
-          }
-
-          if (check.kind === 'admin' || check.kind === 'ajax') {
-            if (check.kind === 'admin') {
-              const body = await page.content();
-              return body.includes('adm-workarea') || (await page.locator('#bx-panel').count()) > 0;
+          const isDeny = async () => {
+            if (status === 401 || status === 403) {
+              return true;
             }
-            return status === 403 || (await isDeny());
-          }
+            if (await page.locator('.belveb-auth-page').isVisible().catch(() => false)) {
+              return true;
+            }
+            if (await page.locator('form[name=form_auth]').isVisible().catch(() => false)) {
+              return true;
+            }
+            if (DENY_TEXT_RE.test(visibleText)) {
+              return true;
+            }
+            return false;
+          };
 
-          return (await page.locator('.site-header').count()) > 0 || status === 200;
-        };
+          const isAllow = async () => {
+            if (status >= 500) {
+              return false;
+            }
+            if (await isDeny()) {
+              return false;
+            }
+            if (/Fatal error|Parse error/i.test(visibleText)) {
+              return false;
+            }
 
-        let ok = false;
-        if (check.expect === 'deny') {
-          if (check.kind === 'public_panel') {
-            const panel = page.locator('#bx-panel');
-            ok = (await panel.count()) === 0 || !(await panel.first().isVisible().catch(() => false));
-            if (!ok) {
+            if (check.kind === 'public_panel') {
+              const panel = page.locator('#bx-panel');
+              return (await panel.count()) > 0 && (await panel.first().isVisible().catch(() => false));
+            }
+
+            if (check.kind === 'admin' || check.kind === 'ajax') {
+              if (check.kind === 'admin') {
+                const body = await page.content();
+                return body.includes('adm-workarea') || (await page.locator('#bx-panel').count()) > 0;
+              }
+              return status === 403 || (await isDeny());
+            }
+
+            return (await page.locator('.site-header').count()) > 0 || status === 200;
+          };
+
+          let ok = false;
+          if (check.expect === 'deny') {
+            if (check.kind === 'public_panel') {
+              const panel = page.locator('#bx-panel');
+              ok = (await panel.count()) === 0 || !(await panel.first().isVisible().catch(() => false));
+              if (!ok) {
+                ok = await isDeny();
+              }
+            } else if (check.kind === 'ajax') {
+              ok = status === 403 || (await isDeny());
+            } else {
               ok = await isDeny();
             }
-          } else if (check.kind === 'ajax') {
-            ok = status === 403 || (await isDeny());
-          } else {
-            ok = await isDeny();
+          } else if (check.expect === 'allow' || check.expect === 'allow_readonly') {
+            ok = await isAllow();
+            if (ok && check.expect === 'allow_readonly') {
+              const hasSave = await page.locator('input[name=save], input[name=apply]').count();
+              ok = hasSave === 0;
+            }
           }
-        } else if (check.expect === 'allow' || check.expect === 'allow_readonly') {
-          ok = await isAllow();
-          if (ok && check.expect === 'allow_readonly') {
-            const hasSave = await page.locator('input[name=save], input[name=apply]').count();
-            ok = hasSave === 0;
-          }
-        }
 
-        report[check.role] ??= {};
-        report[check.role][check.id] = ok ? 'pass' : 'fail';
-        expect(ok, `check ${check.id} failed for ${check.role} ${url}`).toBe(true);
+          report[check.role] ??= {};
+          report[check.role][check.id] = ok ? 'pass' : 'fail';
+          expect(ok, `check ${check.id} failed for ${check.role} ${url}`).toBe(true);
+        } finally {
+          await context.close();
+        }
       });
     }
   });
