@@ -14,25 +14,6 @@ $APPLICATION->IncludeComponent(
     '',
     [
         'THEME' => 'hero',
-        'BADGE' => 'Регистрация открыта',
-        'REGISTRATION_OPEN' => 'Y',
-        'REGISTRATION_CLOSED' => 'Регистрация закрыта',
-        'TITLE' => 'ЭВЕРЕСТ',
-        'ACCENT' => '4.0',
-        'TEXT' => 'Покоряем вершину вместе — шаг за шагом.',
-        'BUTTON_VARIANT' => 'default',
-        'BUTTON_TEXT' => 'Как принять участие',
-        'BUTTON_LINK' => '#everest-steps',
-        'IMAGE' => '/resources/__CODE__/images/everest/banner.svg',
-        'FILL' => 'cover',
-    ],
-    false
-);
-$APPLICATION->IncludeComponent(
-    'belveb:resource.promo',
-    '',
-    [
-        'THEME' => 'hero',
         'FILL' => 'gradient',
         'IMAGE' => '/resources/__CODE__/images/belvebvolna/logo.png',
         'IMAGE_ALT' => 'БелВЭБ Волна, тимбилдинг-фестиваль',
