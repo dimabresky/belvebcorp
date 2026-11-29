@@ -198,7 +198,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         <section class="profile-edit-notes__card">
             <h2 class="text-heading">{{ msg('BELVEB_PROFILE_VIS_TITLE') }}</h2>
             <p class="text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
-            <div v-for="item in consentItems" :key="item.role" class="flex items-start justify-between gap-3">
+            <div v-for="item in consentItems" :key="item.id" class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.role">
                         <template v-if="item.url && item.link">{{ item.before }}<a class="text-primary underline" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.link }}</a>{{ item.after }}</template>
@@ -1131,10 +1131,19 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 if (!this.canEdit || this.editing) {
                     return;
                 }
+                var pv = copyPv(this.saved.pv);
+                this.consentItems.forEach(function (item) {
+                    if (!item || !item.role) {
+                        return;
+                    }
+                    if (!Object.prototype.hasOwnProperty.call(pv, item.role)) {
+                        pv[item.role] = false;
+                    }
+                });
                 this.draft = {
                     phone: this.saved.phone,
                     mobile: this.saved.mobile,
-                    pv: copyPv(this.saved.pv),
+                    pv: pv,
                 };
                 this.photoFile = null;
                 this.photoRemoved = false;
