@@ -26,7 +26,12 @@ tests/e2e/
 │   │   ├── access.setup.ts   # Отдельный setup на каждую роль из матрицы
 │   │   └── access.spec.ts
 │   └── deterministic/        # Детерминированные тесты Playwright
-│       └── health.spec.ts
+│       ├── api-readonly.spec.ts
+│       ├── health.spec.ts
+│       ├── home.spec.ts
+│       ├── navigation.spec.ts
+│       ├── sections.spec.ts
+│       └── shop.spec.ts
 ├── package.json
 ├── playwright.config.ts
 └── README.md                 # Этот файл
@@ -110,6 +115,17 @@ npm run test:ai
 # С альтернативным URL
 SITE_URL=http://другой-сервер npm test
 ```
+
+**Файлы проекта `deterministic` (read-only, Playwright):**
+
+| Файл | Назначение |
+|------|------------|
+| `health.spec.ts` | Базовое здоровье ключевых URL, 404 |
+| `home.spec.ts` | Блоки главной (сотрудники, события, сайдбар) |
+| `navigation.spec.ts` | Обход публичных разделов и ссылок из шапки |
+| `sections.spec.ts` | Новости, ресурсы, бронирование, профиль |
+| `api-readonly.spec.ts` | `belveb:notify` component actions без записи |
+| `shop.spec.ts` | `/shop/` для гостя, admin и USER без 5xx и PHP-ошибок |
 
 ### Тест прав ролей
 
@@ -497,6 +513,7 @@ AI-тесты используют вызовы LLM API. Ориентирово�
 ### Обнаруженные баги сайта
 
 - **404 страница возвращает 200**: несуществующие URL отдают HTTP 200 с пустым body вместо 404 (тест `health.spec.ts` документирует это)
+- **`/shop/` для гостя — HTTP 500**: в `shop.spec.ts` проверяется открытие витрины без 5xx; на dev сейчас падает у гостя (см. PR с расследованием; матрица `guest-008` в access-тестах отдельно)
 
 ## Ссылки
 
