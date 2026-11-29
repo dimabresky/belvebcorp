@@ -44,6 +44,8 @@ jobs:
           SITE_URL: ${{ vars.DEV_SITE_URL || 'http://177.177.212.67' }}
           DEV_SITE_LOGIN: ${{ secrets.DEV_SITE_LOGIN }}
           DEV_SITE_PASSWORD: ${{ secrets.DEV_SITE_PASSWORD }}
+          ROLE_USER_LOGIN: ${{ secrets.ROLE_USER_LOGIN }}
+          ROLE_USER_PASSWORD: ${{ secrets.ROLE_USER_PASSWORD }}
           CI: true
         run: npm run test:deterministic
 

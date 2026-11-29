@@ -20,7 +20,11 @@ tests/e2e/
 │   ├── spec-parser.ts        # Парсер Markdown спецификаций
 │   └── types.ts              # TypeScript типы
 ├── tests/
-│   ├── auth.setup.ts         # Аутентификация в Bitrix
+│   ├── auth.setup.ts         # Аутентификация DEV_SITE (admin) → playwright/.auth/user.json
+│   ├── role-user.setup.ts    # Сотрудник USER → playwright/.auth/role-user.json (опционально)
+│   ├── access/
+│   │   ├── access.setup.ts   # Отдельный setup на каждую роль из матрицы
+│   │   └── access.spec.ts
 │   └── deterministic/        # Детерминированные тесты Playwright
 │       └── health.spec.ts
 ├── package.json
@@ -76,6 +80,7 @@ OPENAI_API_KEY=sk-...     # если openai
 **Обязательные секреты:**
 - `DEV_SITE_LOGIN` — логин для Bitrix (опционально, тесты работают и без авторизации)
 - `DEV_SITE_PASSWORD` — пароль (опционально)
+- `ROLE_USER_LOGIN` / `ROLE_USER_PASSWORD` — учётка сотрудника USER для теста профиля в E2E Tests (те же секреты, что в `access-tests.yml`; без них профиль логинится заново через `DEV_SITE_*` в `beforeEach`)
 - `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` или `GOOGLE_GENERATIVE_AI_API_KEY` — API-ключ для AI-тестов (опционально для assistant-driven mode)
 
 **Опциональные переменные (Variables):**
@@ -117,6 +122,10 @@ npm run test:access
 ```
 
 Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` в репозитории (ID dev-стенда); при смене ID на стенде: `php local/tools/setup_access.php --dump-ids` и коммит. Для блока `user` нужны `ROLE_*_LOGIN` в окружении.
+
+**Setup по ролям:** `access.setup.ts` генерирует отдельный Playwright-setup на каждую роль (таймаут 90 с на роль). Роль без переменных в env пропускается с понятным сообщением и не блокирует остальные. Состояния сохраняются в `playwright/.auth/role-<role>.json`.
+
+**Таймауты Playwright:** глобально `navigationTimeout: 60_000` мс; проекты `deterministic` и `access` — `timeout: 60_000` мс на тест (медленный dev-стенд).
 
 Проверки с `requires: TZ-1|TZ-3|feature:*` — `test.fixme`, пока в env нет `ACCESS_ENABLED_REQUIRES=TZ-1,TZ-3,...`.
 
@@ -451,6 +460,7 @@ AI-тесты используют вызовы LLM API. Ориентирово�
 - Проверьте корректность логина/пароля, если используете аутентификацию
 - Успешный вход определяется по `BX.message('USER_ID')` на **публичном сайте** после перехода на `SITE_URL`, а не по наличию `.adm-header` в `/bitrix/admin/`
 - `auth.setup` дополнительно проверяет закрытую страницу `/profile/`: должен быть `header.site-header`, не должно быть `.belveb-auth-page`
+- Тест профиля в `sections.spec.ts` идёт под сессией **USER** (`role-user.setup.ts` + `playwright/.auth/role-user.json`), потому что сессия admin из общего setup может слетать после длительного прогона. Перед `/profile/` в лог пишется `BX.message('USER_ID')`. Если `ROLE_USER_*` нет — в `beforeEach` выполняется свежий вход через `DEV_SITE_*`
 - **Никогда не используйте админ-панель** (`/bitrix/admin/`) для проверки «вошли на портал» в тестах — главная может быть открыта гостям
 
 #### Диагностика падения входа в CI или локально

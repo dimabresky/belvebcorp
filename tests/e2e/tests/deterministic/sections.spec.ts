@@ -1,4 +1,15 @@
 import { test, expect } from '@playwright/test';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { loginAs } from '../lib/login';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const userRoleAuthFile = path.resolve(__dirname, '../../playwright/.auth/role-user.json');
+
+/** Credentials in env: setup (`role-user.setup.ts`) writes the file before deterministic tests run. */
+function shouldUseUserRoleStorage(): boolean {
+  return Boolean(process.env.ROLE_USER_LOGIN && process.env.ROLE_USER_PASSWORD);
+}
 
 /**
  * Sections tests: News, Resources, Booking, Profile
@@ -240,14 +251,49 @@ test.describe('Booking section (read-only)', () => {
 });
 
 test.describe('Profile section (read-only)', () => {
+  const useUserRole = shouldUseUserRoleStorage();
+
+  if (useUserRole) {
+    test.use({ storageState: userRoleAuthFile });
+  }
+
+  test.beforeEach(async ({ page }) => {
+    if (useUserRole) {
+      return;
+    }
+
+    const login = process.env.DEV_SITE_LOGIN;
+    const password = process.env.DEV_SITE_PASSWORD;
+    if (!login || !password) {
+      test.skip(
+        true,
+        'No USER role storage (ROLE_USER_*) and no DEV_SITE_LOGIN/DEV_SITE_PASSWORD for fallback login'
+      );
+      return;
+    }
+
+    await loginAs(page, login, password);
+  });
+
   test('profile page opens with cabinet tabs', async ({ page }) => {
-    await page.goto('/profile/');
+    const baseURL = process.env.SITE_URL || 'http://177.177.212.67';
+    await page.goto(baseURL);
     await page.waitForLoadState('domcontentloaded');
 
+    const userId = await page.evaluate(() => {
+      const bx = (window as unknown as { BX?: { message?: (key: string) => string } }).BX;
+      return bx?.message?.('USER_ID') ?? '';
+    });
+    console.log(`profile test diagnostic: BX.message('USER_ID')=${userId || '(empty)'}`);
+
     const response = await page.goto('/profile/');
+    await page.waitForLoadState('domcontentloaded');
     const status = response?.status() || 0;
 
     expect(status, 'Profile page should return 200').toBe(200);
+
+    const authPageVisible = await page.locator('.belveb-auth-page').isVisible({ timeout: 3000 }).catch(() => false);
+    expect(authPageVisible, 'Profile should not show guest login (session may have expired)').toBe(false);
 
     // Check for profile structure
     const hasHeader = await page.locator('header.site-header').isVisible({ timeout: 5000 }).catch(() => false);
