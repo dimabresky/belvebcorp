@@ -186,7 +186,10 @@ test.describe('Booking section (read-only)', () => {
     // BookingService::allowed() which requires user to be in staff() list or have canManage permission
     // (php_interface/include/classes/Booking/BookingService.php:272-275, 1343-1353).
     // 
-    // Admin auth tests (notify API, profile) pass in the same CI run, proving auth works.
+    // TODO: Symptom "link Войти" for an admin may be caused by DEV_SITE_LOGIN not actually
+    // logging into the public site (setup used to accept .adm-header as success). Remove
+    // test.fail() after the CI account is fixed and loginAs strictly passes in auth.setup.
+    //
     // But /booking/ shows "link Войти" (Login) instead of Vue app, indicating the ADDITIONAL
     // staff check fails even for authenticated admin user.
     //

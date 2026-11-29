@@ -43,7 +43,8 @@ setup('authenticate roles', async ({ browser }) => {
     const context = await browser.newContext();
     const rolePage = await context.newPage();
     try {
-      await loginAs(rolePage, login, password);
+      const authCheck = await loginAs(rolePage, login, password);
+      console.log(`Role ${role} authenticated: userId=${authCheck.userId}`);
       await context.storageState({ path: target });
       console.log(`Saved storage state for ${role} -> ${target}`);
     } finally {
