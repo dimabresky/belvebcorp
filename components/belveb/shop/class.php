@@ -11,11 +11,11 @@ class BelvebShopComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
-        global $USER;
+        global $APPLICATION, $USER;
 
         Loc::loadMessages(__FILE__);
         if (!$USER->IsAuthorized()) {
-            $USER->AuthForm(Loc::getMessage('BELVEB_SHOP_AUTH'));
+            $APPLICATION->AuthForm(Loc::getMessage('BELVEB_SHOP_AUTH'));
 
             return;
         }
