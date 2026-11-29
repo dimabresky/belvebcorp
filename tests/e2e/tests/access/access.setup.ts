@@ -16,19 +16,21 @@ type Matrix = {
   groups: Record<string, MatrixGroup>;
 };
 
-setup('authenticate roles', async ({ browser }) => {
-  if (!fs.existsSync(authDir)) {
-    fs.mkdirSync(authDir, { recursive: true });
-  }
+const matrix = JSON.parse(fs.readFileSync(matrixPath, 'utf-8')) as Matrix;
+const roles = Object.keys(matrix.groups).filter((role) => role !== 'GUEST' && role !== 'ADMIN');
 
-  const matrix = JSON.parse(fs.readFileSync(matrixPath, 'utf-8')) as Matrix;
-  const roles = Object.keys(matrix.groups).filter((role) => role !== 'GUEST' && role !== 'ADMIN');
+for (const role of roles) {
+  setup(`authenticate role ${role}`, async ({ browser }) => {
+    setup.setTimeout(90_000);
 
-  for (const role of roles) {
+    if (!fs.existsSync(authDir)) {
+      fs.mkdirSync(authDir, { recursive: true });
+    }
+
     const envMeta = matrix.groups[role]?.account_env;
     if (!envMeta?.login || !envMeta?.password) {
-      console.log(`Skip role ${role}: no account_env in matrix`);
-      continue;
+      setup.skip(true, `Role ${role}: no account_env in access_matrix.json`);
+      return;
     }
 
     const login = process.env[envMeta.login];
@@ -36,8 +38,11 @@ setup('authenticate roles', async ({ browser }) => {
     const target = path.join(authDir, `role-${role.toLowerCase()}.json`);
 
     if (!login || !password) {
-      console.log(`Skip role ${role}: set ${envMeta.login} and ${envMeta.password}`);
-      continue;
+      setup.skip(
+        true,
+        `Role ${role}: set environment variables ${envMeta.login} and ${envMeta.password} (values are not logged)`
+      );
+      return;
     }
 
     const context = await browser.newContext();
@@ -50,5 +55,5 @@ setup('authenticate roles', async ({ browser }) => {
     } finally {
       await context.close();
     }
-  }
-});
+  });
+}

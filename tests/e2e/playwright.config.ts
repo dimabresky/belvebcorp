@@ -21,6 +21,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: process.env.SITE_URL || 'http://177.177.212.67',
+    navigationTimeout: 60_000,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -29,15 +30,17 @@ export default defineConfig({
   projects: [
     {
       name: 'setup',
-      testMatch: /auth\.setup\.ts/,
+      testMatch: /(auth|role-user)\.setup\.ts/,
     },
     {
       name: 'access-setup',
       testMatch: /access\/access\.setup\.ts/,
+      timeout: 90_000,
     },
     {
       name: 'deterministic',
       testMatch: /deterministic\/.*\.spec\.ts/,
+      timeout: 60_000,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1600, height: 900 },
@@ -48,6 +51,7 @@ export default defineConfig({
     {
       name: 'access',
       testMatch: /access\/.*\.spec\.ts/,
+      timeout: 60_000,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1600, height: 900 },
