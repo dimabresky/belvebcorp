@@ -4,6 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loginAs } from '../lib/login';
+import {
+  formatCheckFailureMessage,
+  gotoForCheck,
+  isAccessDenied,
+  isSuccessHttpStatus,
+} from './access-detect';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const matrixPath = path.resolve(__dirname, '../../../../config/access_matrix.json');
@@ -34,8 +40,6 @@ type Matrix = {
 };
 
 const report: Record<string, Record<string, 'pass' | 'fail' | 'skipped' | 'fixme'>> = {};
-
-const DENY_TEXT_RE = /Доступ\s+запрещ[её]н|Недостаточно\s+прав/i;
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -141,12 +145,6 @@ async function openPageForRole(browser: Browser, role: string, roleAuthFile: str
   return { page, context };
 }
 
-async function gotoForCheck(page: Page, url: string): Promise<Awaited<ReturnType<Page['goto']>>> {
-  const response = await page.goto(url, { waitUntil: 'commit', timeout: 90_000 });
-  await page.locator('body').waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
-  return response;
-}
-
 const matrix = JSON.parse(fs.readFileSync(matrixPath, 'utf-8')) as Matrix;
 const ids = fs.existsSync(idsPath)
   ? (JSON.parse(fs.readFileSync(idsPath, 'utf-8')) as Record<string, unknown>)
@@ -236,26 +234,14 @@ for (const [role, checks] of byRole) {
 
           const response = await gotoForCheck(page, url);
           const status = response?.status() ?? 0;
+          const finalUrl = page.url();
           const visibleText = await page.locator('body').innerText().catch(() => '');
+          const denyCtx = { status, finalUrl, visibleText };
 
-          const isDeny = async () => {
-            if (status === 401 || status === 403) {
-              return true;
-            }
-            if (await page.locator('.belveb-auth-page').isVisible().catch(() => false)) {
-              return true;
-            }
-            if (await page.locator('form[name=form_auth]').isVisible().catch(() => false)) {
-              return true;
-            }
-            if (DENY_TEXT_RE.test(visibleText)) {
-              return true;
-            }
-            return false;
-          };
+          const isDeny = async () => isAccessDenied(page, denyCtx);
 
           const isAllow = async () => {
-            if (status >= 500) {
+            if (!isSuccessHttpStatus(status)) {
               return false;
             }
             if (await isDeny()) {
@@ -267,6 +253,7 @@ for (const [role, checks] of byRole) {
 
             if (check.kind === 'public_panel') {
               const panel = page.locator('#bx-panel');
+              await panel.first().waitFor({ state: 'attached', timeout: 15_000 }).catch(() => {});
               return (await panel.count()) > 0 && (await panel.first().isVisible().catch(() => false));
             }
 
@@ -278,7 +265,7 @@ for (const [role, checks] of byRole) {
               return status === 403 || (await isDeny());
             }
 
-            return (await page.locator('.site-header').count()) > 0 || status === 200;
+            return (await page.locator('.site-header').count()) > 0;
           };
 
           let ok = false;
@@ -304,7 +291,10 @@ for (const [role, checks] of byRole) {
 
           report[check.role] ??= {};
           report[check.role][check.id] = ok ? 'pass' : 'fail';
-          expect(ok, `check ${check.id} failed for ${check.role} ${url}`).toBe(true);
+          expect(
+            ok,
+            formatCheckFailureMessage(check.id, check.role, url, status, finalUrl)
+          ).toBe(true);
         } finally {
           await context.close();
         }
