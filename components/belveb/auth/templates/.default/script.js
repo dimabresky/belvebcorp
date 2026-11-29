@@ -120,6 +120,9 @@
                 applyMaster: function () {
                     var on = this.master === true;
                     var self = this;
+                    if (on && this.agreements.length > 0) {
+                        this.open = true;
+                    }
                     self.syncingMaster = true;
                     this.agreements.forEach(function (item) {
                         self.checked[item.id] = on;
