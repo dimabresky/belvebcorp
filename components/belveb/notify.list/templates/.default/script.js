@@ -328,6 +328,10 @@
                         read: Number(data.read) || 0,
                     };
                     this.newer = Number(data.newer) || 0;
+                    var self = this;
+                    this.$nextTick(function () {
+                        self.placeTabs(true);
+                    });
                     if (typeof data.latestId === 'number' && data.latestId > this.latestId) {
                         this.latestId = data.latestId;
                     }
@@ -385,13 +389,50 @@
                     this.load();
                 },
                 setTab: function (tab) {
+                    var self = this;
                     if (tab === this.tab || this.busy) {
                         return;
                     }
                     this.tab = tab;
                     this.page = 1;
                     this.selected = {};
+                    this.$nextTick(function () {
+                        self.placeTabs(true);
+                    });
                     this.load();
+                },
+                placeTabs: function (animate) {
+                    var bar = this.$el && this.$el.querySelector('.notify-list-tabs');
+                    var thumb = bar && bar.querySelector('.notify-list-tabs__thumb');
+                    var active = bar && bar.querySelector('.notify-list-tab[aria-selected="true"]');
+                    if (!bar || !thumb || !active) {
+                        return;
+                    }
+                    var top = active.offsetTop + 'px';
+                    var height = active.offsetHeight + 'px';
+                    var width = active.offsetWidth + 'px';
+                    var transform = 'translateX(' + active.offsetLeft + 'px)';
+                    if (
+                        thumb.style.top === top
+                        && thumb.style.height === height
+                        && thumb.style.width === width
+                        && thumb.style.transform === transform
+                    ) {
+                        bar.classList.add('is-ready');
+                        return;
+                    }
+                    if (!animate) {
+                        thumb.style.transition = 'none';
+                    }
+                    thumb.style.top = top;
+                    thumb.style.height = height;
+                    thumb.style.width = width;
+                    thumb.style.transform = transform;
+                    if (!animate) {
+                        thumb.offsetWidth;
+                        thumb.style.transition = '';
+                    }
+                    bar.classList.add('is-ready');
                 },
                 setPage: function (page) {
                     if (page === this.page || this.busy) {
@@ -574,14 +615,25 @@
                 },
             },
             mounted: function () {
+                var self = this;
                 document.addEventListener('visibilitychange', this.onVisibility);
+                this.onTabsResize = function () {
+                    self.placeTabs(false);
+                };
+                window.addEventListener('resize', this.onTabsResize);
                 this.schedulePoll(this.pollAfter);
                 this.startTick();
-                this.$nextTick(this.syncIndeterminate);
+                this.$nextTick(function () {
+                    self.syncIndeterminate();
+                    self.placeTabs(false);
+                });
                 this.scrollFromQuery();
             },
             beforeUnmount: function () {
                 document.removeEventListener('visibilitychange', this.onVisibility);
+                if (this.onTabsResize) {
+                    window.removeEventListener('resize', this.onTabsResize);
+                }
                 this.clearPoll();
                 this.stopTick();
                 this.clearSkeleton();
@@ -593,19 +645,21 @@
         };
     };
 
-    BX.ready(function () {
+    BX.Belveb.NotifyList.mount = function () {
         var node = document.getElementById('notify-list-data');
         var root = document.getElementById('notify-list-root');
         if (!node || !root || !BX.Vue3 || !BX.Vue3.BitrixVue) {
             return;
         }
+        if (BX.Belveb.NotifyList.app) {
+            BX.Belveb.NotifyList.app.unmount();
+            BX.Belveb.NotifyList.app = null;
+        }
         var payload = JSON.parse(node.textContent);
-        var started = false;
         var start = function () {
-            if (started) {
+            if (BX.Belveb.NotifyList.app) {
                 return;
             }
-            started = true;
             var bitrixVue = BX.Vue3.BitrixVue;
             var app = bitrixVue.createApp(BX.Belveb.NotifyList.create(payload));
             Object.keys(bitrixVue.components).forEach(function (name) {
@@ -615,11 +669,16 @@
                 BX.BelvebModal.install(app);
             }
             app.mount('#notify-list-root');
+            BX.Belveb.NotifyList.app = app;
         };
         if (BX.BelvebModal || !payload.modalJs) {
             start();
             return;
         }
         BX.load([payload.modalJs], start, document, start);
+    };
+
+    BX.ready(function () {
+        BX.Belveb.NotifyList.mount();
     });
 })();

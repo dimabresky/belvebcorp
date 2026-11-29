@@ -20,12 +20,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-[15px]">
-                <button v-if="!showZone" type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" :disabled="payload.error !== ''" @click="openUpload">
-                    <img :src="payload.assets.addDocument" width="25" height="25" alt="">
+                <button v-if="!showZone" type="button" class="btn doc-add h-[50px] gap-[10px] rounded-[10px] bg-primary px-[10px] font-medium text-white" :disabled="payload.error !== ''" @click="openUpload">
+                    <span class="doc-btn-icon" :style="iconMask(payload.assets.addDocument)"></span>
                     <?= GetMessage('BELVEB_DOC_ADD') ?>
                 </button>
-                <button v-if="!current" type="button" class="btn doc-add-folder h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] text-[20px] leading-[18px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
-                    <img :src="payload.assets.addFolder" width="25" height="25" alt="">
+                <button v-if="!current" type="button" class="btn doc-add-folder h-[50px] gap-[10px] rounded-[10px] border border-[#c3c2d3] bg-transparent px-[10px] font-medium text-heading" :disabled="creating || payload.error !== ''" @click="addFolder">
+                    <span class="doc-btn-icon" :style="iconMask(payload.assets.addFolder)"></span>
                     <?= GetMessage('BELVEB_DOC_ADD_FOLDER') ?>
                 </button>
             </div>
@@ -53,17 +53,34 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div v-if="!showZone && !current && folders.length" class="flex flex-wrap gap-[30px]">
             <div v-for="folder in folders" :key="folder.id" class="doc-folder flex flex-col items-center gap-[15px]">
                 <button type="button" class="doc-folder-open" :disabled="renaming" :aria-label="payloadOpen + ' ' + folder.name" @click="openFolder(folder.id)">
-                    <img class="doc-folder-idle" :src="filled(folder) ? payload.assets.folderFull : payload.assets.folderEmpty" width="100" height="100" alt="">
-                    <img class="doc-folder-hover" :src="filled(folder) ? payload.assets.folderFullHover : payload.assets.folderEmptyHover" width="100" height="100" alt="">
+                    <span class="doc-folder-art">
+                        <span class="doc-folder-scale">
+                            <img v-if="!filled(folder)" class="doc-folder-empty" :src="payload.assets.folderEmpty" width="150" height="134.304" alt="">
+                            <template v-else>
+                                <img class="doc-folder-back" :src="payload.assets.folderBack" width="150" height="134" alt="">
+                                <span class="doc-folder-sheet doc-folder-sheet--xls">
+                                    <img :src="payload.assets.folderSheet" width="45" height="60" alt="">
+                                    <span>xls</span>
+                                </span>
+                                <span class="doc-folder-sheet doc-folder-sheet--doc">
+                                    <img :src="payload.assets.folderSheet" width="45" height="60" alt="">
+                                    <span>doc</span>
+                                </span>
+                                <img class="doc-folder-front" :src="payload.assets.folderFront" width="150" height="101" alt="">
+                            </template>
+                        </span>
+                    </span>
                 </button>
                 <div v-if="editingKind !== 'folder' || editingId !== folder.id" class="doc-folder-name">
                     <button type="button" class="doc-folder-label" @click="beginRename(folder)">{{ folder.name }}</button>
-                    <button type="button" class="doc-name-btn" :aria-label="renameText + ' ' + folder.name" @click="beginRename(folder)">
-                        <span class="doc-name-icon" :style="iconMask(payload.assets.pencil)"></span>
-                    </button>
-                    <button type="button" class="doc-name-btn is-delete" :aria-label="deleteText + ' ' + folder.name" @click="removeFolder(folder)">
-                        <span class="doc-name-icon" :style="iconMask(payload.assets.trash)"></span>
-                    </button>
+                    <div class="doc-folder-tools">
+                        <button type="button" class="doc-name-btn" :aria-label="renameText + ' ' + folder.name" @click="beginRename(folder)">
+                            <span class="doc-name-icon" :style="iconMask(payload.assets.pencil)"></span>
+                        </button>
+                        <button type="button" class="doc-name-btn is-delete" :aria-label="deleteText + ' ' + folder.name" @click="removeFolder(folder)">
+                            <span class="doc-name-icon" :style="iconMask(payload.assets.trash)"></span>
+                        </button>
+                    </div>
                 </div>
                 <div v-else class="doc-folder-edit">
                     <div class="doc-folder-edit-row">
@@ -85,7 +102,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </div>
             </div>
         </div>
-        <div v-if="!showZone && visibleFiles.length" class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <div v-if="!showZone && visibleFiles.length" class="doc-files">
             <article v-for="file in listedFiles" :key="file.id" class="doc-file flex min-w-0 items-center gap-[13px] rounded-[15px] border border-[#c3c2d3] py-3 pr-11 pl-[11px]" :class="{ 'is-editing': editingKind === 'file' && editingId === file.id }">
                 <span class="flex size-20 shrink-0 items-center justify-center rounded-[10px] bg-tint">
                     <span class="relative">
@@ -114,15 +131,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <p v-if="renameError" :id="'doc-file-error-' + file.id" class="doc-folder-error">{{ renameMessage(renameError) }}</p>
                     </div>
                     <span class="mt-[5px] flex items-center gap-[9px]">
-                        <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="downloadText + ' ' + file.name" @click="download(file)">
-                            <span class="size-[25px]" :style="mask(payload.assets.download, '#acacac')"></span>
+                        <button type="button" class="doc-file-tool" :aria-label="downloadText + ' ' + file.name" @click="download(file)">
+                            <span class="doc-file-tool-icon" :style="iconMask(payload.assets.download)"></span>
                         </button>
-                        <button v-if="file.source === 'upload' && (editingKind !== 'file' || editingId !== file.id)" type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="renameText + ' ' + file.name" @click="beginFileRename(file)">
-                            <span class="size-[25px]" :style="mask(payload.assets.pencil, '#acacac')"></span>
+                        <button v-if="file.source === 'upload' && (editingKind !== 'file' || editingId !== file.id)" type="button" class="doc-file-tool" :aria-label="renameText + ' ' + file.name" @click="beginFileRename(file)">
+                            <span class="doc-file-tool-icon" :style="iconMask(payload.assets.pencil)"></span>
                         </button>
                         <img v-if="file.favorite" :src="payload.assets.star" width="25" height="25" alt="" aria-hidden="true">
-                        <button type="button" class="inline-flex size-[25px] cursor-pointer" :aria-label="deleteText + ' ' + file.name" @click="remove(file)">
-                            <span class="size-[25px]" :style="mask(payload.assets.trash, '#e24f72')"></span>
+                        <button type="button" class="doc-file-tool is-delete" :aria-label="deleteText + ' ' + file.name" @click="remove(file)">
+                            <span class="doc-file-tool-icon" :style="iconMask(payload.assets.trash)"></span>
                         </button>
                     </span>
                 </span>
@@ -144,7 +161,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <p class="text-[18px] font-medium leading-[22px] text-heading"><?= GetMessage('BELVEB_DOC_DROP') ?></p>
                         <p class="mt-1 text-[15px] leading-[18px] text-muted"><?= GetMessage('BELVEB_DOC_DROP_HINT') ?></p>
                     </div>
-                    <button type="button" class="btn doc-pick h-[45px] shrink-0 rounded-sm border border-primary bg-white px-4 text-[18px] font-bold text-primary" @click="pick"><?= GetMessage('BELVEB_DOC_ADD') ?></button>
+                    <button type="button" class="btn doc-pick h-[45px] shrink-0 rounded-sm border border-primary bg-white px-4 font-medium text-primary" @click="pick"><?= GetMessage('BELVEB_DOC_ADD') ?></button>
                 </div>
             </div>
         </div>
@@ -167,8 +184,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </div>
         </div>
     </div>
-    <button v-if="!showZone && visibleFiles.length > shown" type="button" class="btn h-[50px] gap-[10px] self-start rounded-[10px] bg-primary px-[10px] text-[20px] leading-[18px] font-medium text-white" @click="moreFiles">
-        <img :src="payload.assets.all" width="25" height="25" alt="">
+    <button v-if="!showZone && visibleFiles.length > shown" type="button" class="btn doc-add h-[50px] gap-[10px] self-start rounded-[10px] bg-primary px-[10px] font-medium text-white" @click="moreFiles">
+        <span class="doc-btn-icon" :style="iconMask(payload.assets.all)"></span>
         <?= GetMessage('BELVEB_DOC_ALL') ?>
     </button>
     <ui-modal v-if="payload.modal && pendingDelete" panel-class="w-full max-w-[448px]" labelled-by="doc-delete-title" initial-focus="#doc-delete-cancel" @close="cancelRemove">
@@ -177,8 +194,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <p class="mt-2 break-words text-[16px] leading-[22px] text-muted">{{ pendingDelete.name }}</p>
             <p v-if="pendingDelete.kind === 'folder' && pendingDelete.hasFiles" class="mt-2 text-[16px] leading-[22px] text-muted">{{ deleteFolderFilesText }}</p>
             <div class="mt-6 flex gap-3">
-                <button type="button" id="doc-delete-cancel" class="h-12 flex-1 cursor-pointer rounded-[8px] border border-border bg-white text-[16px] font-medium leading-[22px] text-foreground hover:bg-tint" @click="cancelRemove"><?= GetMessage('BELVEB_DOC_CANCEL') ?></button>
-                <button type="button" class="h-12 flex-1 cursor-pointer rounded-[8px] bg-primary text-[16px] font-medium leading-[22px] text-white hover:bg-heading disabled:cursor-default disabled:opacity-40 disabled:hover:bg-primary" :disabled="deleting" @click="confirmRemove"><?= GetMessage('BELVEB_DOC_DELETE') ?></button>
+                <button type="button" id="doc-delete-cancel" class="doc-modal-cancel h-12 flex-1 cursor-pointer rounded-[8px] border border-border bg-white text-[16px] font-medium leading-[22px] text-foreground" @click="cancelRemove"><?= GetMessage('BELVEB_DOC_CANCEL') ?></button>
+                <button type="button" class="doc-add h-12 flex-1 cursor-pointer rounded-[8px] bg-primary text-[16px] font-medium leading-[22px] text-white disabled:cursor-default disabled:opacity-40" :disabled="deleting" @click="confirmRemove"><?= GetMessage('BELVEB_DOC_DELETE') ?></button>
             </div>
         </div>
     </ui-modal>
@@ -907,22 +924,6 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             window.location.assign(withSession(payload.downloadUrl, {id: file.id}));
         }
 
-        function mask(url, color) {
-            var image = 'url("' + url + '")';
-
-            return {
-                backgroundColor: color,
-                WebkitMaskImage: image,
-                maskImage: image,
-                WebkitMaskRepeat: 'no-repeat',
-                maskRepeat: 'no-repeat',
-                WebkitMaskPosition: 'center',
-                maskPosition: 'center',
-                WebkitMaskSize: 'contain',
-                maskSize: 'contain',
-            };
-        }
-
         return {
             payload: payload,
             folders: folders,
@@ -967,7 +968,6 @@ BX.Vue3.BitrixVue.mutableComponent('doc-favorites', {
             pendingDelete: pendingDelete,
             deleting: deleting,
             download: download,
-            mask: mask,
             message: message,
             downloadText: BX.message('BELVEB_DOC_DOWNLOAD') || '',
             deleteText: BX.message('BELVEB_DOC_DELETE') || '',

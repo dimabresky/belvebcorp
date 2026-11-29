@@ -1,4 +1,5 @@
 .belveb-charity__filters {
+    position: relative;
     display: inline-flex;
     align-items: center;
     margin-bottom: 24px;
@@ -7,7 +8,20 @@
     background: #e7e7f0;
 }
 
+.belveb-charity__filters-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 999px;
+    background: #fff;
+    pointer-events: none;
+    transition: transform .3s, width .3s, height .3s, top .3s;
+}
+
 .belveb-charity__filter {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -32,6 +46,10 @@
     background: #fff;
     color: #0d0c54;
     font-weight: 500;
+}
+
+.belveb-charity__filters.is-ready .belveb-charity__filter.is-active {
+    background: transparent;
 }
 
 .belveb-charity__count {
@@ -249,6 +267,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .belveb-charity__filter,
+    .belveb-charity__filters-thumb,
     .belveb-charity__file {
         transition: none;
     }

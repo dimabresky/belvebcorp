@@ -30,6 +30,7 @@ $externalIcon = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/charity/icon-ex
 ?>
 <div class="belveb-charity-board" data-charity-board data-charity-status="<?= htmlspecialcharsbx($charityStatus) ?>">
     <div class="belveb-charity__filters" role="tablist">
+        <span class="belveb-charity__filters-thumb" aria-hidden="true"></span>
         <button
             class="belveb-charity__filter<?= $charityStatus === 'active' ? ' is-active' : '' ?>"
             type="button"

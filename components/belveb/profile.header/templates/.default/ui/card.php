@@ -58,11 +58,11 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                             </p>
                         </div>
                         <div v-if="!editing" class="flex w-full shrink-0 flex-col gap-[10px] sm:w-[227px]">
-                            <button v-if="canEdit" type="button" class="btn h-10 gap-[6px] rounded-[24px] bg-white px-4 text-[15px] font-medium leading-[15px] text-heading" @click="enter">
-                                <img :src="assets.editDark" width="13" height="13" alt="">
+                            <button v-if="canEdit" type="button" class="btn profile-cover-edit h-10 gap-[6px] rounded-[24px] bg-white px-4 text-[15px] font-medium leading-[15px] text-heading" @click="enter">
+                                <span class="profile-cover-edit-icon"></span>
                                 {{ msg('BELVEB_PROFILE_EDIT') }}
                             </button>
-                            <a class="btn h-10 rounded-[24px] border border-white bg-transparent px-4 text-[15px] font-medium leading-[15px] text-white" href="#">{{ msg('BELVEB_PROFILE_PAYSLIP') }}</a>
+                            <a class="btn profile-cover-payslip h-10 rounded-[24px] border border-white bg-transparent px-4 text-[15px] font-medium leading-[15px] text-white" href="#">{{ msg('BELVEB_PROFILE_PAYSLIP') }}</a>
                         </div>
                     </div>
                     <p v-if="saved.tabel" class="text-[15px] leading-[18px] text-white/80">
@@ -76,7 +76,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 px-4 py-6 min-[30rem]:grid-cols-2 xl:grid-cols-3 xl:gap-[50px] xl:px-8 xl:py-[34px]">
+        <div class="profile-facts grid grid-cols-1 gap-6 min-[30rem]:grid-cols-2 xl:grid-cols-3 xl:gap-[50px]">
             <div class="flex flex-col gap-3">
                 <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
                     <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
@@ -275,7 +275,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         <p v-else class="mt-4 text-body text-muted">{{ msg('BELVEB_PROFILE_ABS_EMPTY') }}</p>
     </section>
 
-    <section class="rounded-[16px] border border-[#e7e7f0] bg-white px-[13px] py-[30px] shadow-[0_1px_1px_rgba(0,0,0,0.05)]" aria-labelledby="profile-duties">
+    <section class="profile-duties rounded-[16px] border border-[#e7e7f0] bg-white shadow-[0_1px_1px_rgba(0,0,0,0.05)]" aria-labelledby="profile-duties">
         <div class="flex flex-col gap-[19px]">
             <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex min-w-0 items-start gap-3">

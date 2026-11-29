@@ -43,10 +43,10 @@ $payload = [
         'download' => $images . 'download.png',
         'star' => $images . 'star.svg',
         'trash' => $images . 'trash.png',
-        'folderEmpty' => $images . 'folder-empty.png',
-        'folderEmptyHover' => $images . 'folder-empty-hover.png',
-        'folderFull' => $images . 'folder-full.png',
-        'folderFullHover' => $images . 'folder-full-hover.png',
+        'folderEmpty' => $images . 'folder-empty.svg',
+        'folderBack' => $images . 'folder-back.svg',
+        'folderFront' => $images . 'folder-front.svg',
+        'folderSheet' => $images . 'folder-sheet.svg',
         'folderSm' => $images . 'folder-sm.svg',
         'back' => $images . 'back.svg',
         'crumb' => $images . 'crumb.svg',
@@ -75,6 +75,10 @@ BX.ready(function () {
         }
         started = true;
         payload.modal = !!(BX.BelvebModal && BX.BelvebModal.install);
+        if (BX.BelvebDocsApp) {
+            BX.BelvebDocsApp.unmount();
+            BX.BelvebDocsApp = null;
+        }
         var bitrixVue = BX.Vue3.BitrixVue;
         var app = bitrixVue.createApp({
             data: function () {
@@ -89,6 +93,7 @@ BX.ready(function () {
             BX.BelvebModal.install(app);
         }
         app.mount('#doc-favorites-app');
+        BX.BelvebDocsApp = app;
     };
     var loadModal = function () {
         if (BX.BelvebModal || !payload.modalJs) {

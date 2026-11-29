@@ -9,19 +9,19 @@ $icon = static function (string $file): string {
 };
 ?>
 <template id="booking-profile-list">
-<div class="mt-[35px] flex w-full flex-col gap-[35px]">
+<div class="belveb-booking-profile mt-[35px] flex w-full flex-col gap-[35px]">
     <div class="flex flex-col gap-6 xl:flex-row xl:items-center xl:gap-[70px]">
         <h1 class="flex items-center gap-[15px] text-[30px] font-bold leading-7 tracking-[-0.8px] text-foreground">
             <?= GetMessage('BELVEB_BOOKING_PROFILE_TITLE') ?>
             <img src="<?= $icon('icon-info-circle.svg') ?>" width="25" height="25" alt="">
         </h1>
-        <a class="btn h-[50px] w-full gap-[10px] rounded-[10px] border border-muted-soft bg-white px-[10px] text-button-lg text-heading hover:bg-tint xl:w-[310px]" :href="payload.urls.rooms">
+        <a class="btn belveb-booking-profile__go h-[50px] w-full gap-[10px] rounded-[10px] px-[10px] text-button-lg xl:w-[310px]" :href="payload.urls.rooms">
             <img src="<?= $icon('icon-office.svg') ?>" width="29" height="29" alt="">
             <?= GetMessage('BELVEB_BOOKING_GO_ROOMS') ?>
         </a>
     </div>
     <div class="booking-date relative w-full max-w-[260px]">
-        <button type="button" class="flex h-[52px] w-full items-center gap-[10px] rounded-[15px] bg-white px-[10px] pr-8 text-left" @click="showDate">
+        <button type="button" class="belveb-booking-profile__date flex h-[52px] w-full items-center gap-[10px] rounded-[15px] bg-white px-[10px] pr-8 text-left" @click="showDate">
             <img :src="payload.assets.calendar" width="25" height="25" alt="">
             <span class="flex min-w-0 flex-col gap-[5px]">
                 <span class="text-[13px] font-medium leading-[14px] text-muted"><?= GetMessage('BELVEB_BOOKING_DATE') ?></span>
@@ -35,7 +35,7 @@ $icon = static function (string $file): string {
     </div>
     <p v-if="rows.length === 0" class="text-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_NO_BOOKINGS') ?></p>
     <ul v-else class="flex flex-col gap-[15px]">
-        <li v-for="row in pageRows" :key="row.id" class="flex flex-col gap-6 rounded-[20px] border-2 border-border bg-white px-5 py-6 xl:flex-row xl:items-center xl:gap-10 xl:px-[31px]">
+        <li v-for="row in pageRows" :key="row.id" class="belveb-booking-profile__card flex flex-col gap-6 rounded-[20px] border-2 border-border bg-white xl:flex-row xl:items-center xl:gap-10">
             <div class="relative h-[220px] w-full overflow-hidden rounded-[20px] bg-canvas xl:h-[290px] xl:w-[403px] xl:shrink-0">
                 <img v-if="row.room.image" class="h-full w-full object-cover" :src="row.room.image" alt="">
                 <span class="absolute top-[22px] left-[18px] inline-flex h-[35px] items-center rounded-[15px] bg-primary px-[22px] text-[15px] font-medium leading-[22px] text-white"><?= GetMessage('BELVEB_BOOKING_STATUS_BOOKED') ?></span>
@@ -56,11 +56,11 @@ $icon = static function (string $file): string {
                     </div>
                     <div class="flex w-full flex-col gap-[10px] xl:w-[212px]">
                         <button type="button" class="btn btn-soft w-full" @click="openView(row.id)"><?= GetMessage('BELVEB_BOOKING_DETAILS') ?></button>
-                        <button v-if="row.canCancel" type="button" class="btn h-[50px] w-full rounded-[10px] border border-muted-soft bg-white text-button-lg text-foreground hover:bg-tint hover:text-heading" @click="cancel(row.id)"><?= GetMessage('BELVEB_BOOKING_CANCEL_MEETING') ?></button>
-                        <button v-if="row.canCancel && row.repeat && row.repeat.rule !== 'none'" type="button" class="btn h-[50px] w-full rounded-[10px] border border-muted-soft bg-white text-button-lg text-foreground hover:bg-tint hover:text-heading" @click="cancel(row.id, 1)"><?= GetMessage('BELVEB_BOOKING_CANCEL_SERIES') ?></button>
+                        <button v-if="row.canCancel" type="button" class="btn belveb-booking-profile__cancel h-[50px] w-full rounded-[10px] text-button-lg" @click="cancel(row.id)"><?= GetMessage('BELVEB_BOOKING_CANCEL_MEETING') ?></button>
+                        <button v-if="row.canCancel && row.repeat && row.repeat.rule !== 'none'" type="button" class="btn belveb-booking-profile__cancel h-[50px] w-full rounded-[10px] text-button-lg" @click="cancel(row.id, 1)"><?= GetMessage('BELVEB_BOOKING_CANCEL_SERIES') ?></button>
                     </div>
                 </div>
-                <button v-if="allowed(row.id)" type="button" class="inline-flex items-center gap-[10px] text-[15px] font-medium leading-[15px] text-heading hover:text-primary" @click="openEdit(row.id)">
+                <button v-if="allowed(row.id)" type="button" class="belveb-booking-profile__edit inline-flex items-center gap-[10px] text-[15px] font-medium leading-[15px] text-heading" @click="openEdit(row.id)">
                     <span class="inline-flex size-[25px] items-center justify-center rounded-full bg-tint">
                         <img src="<?= $icon('icon-pencil.svg') ?>" width="12" height="12" alt="">
                     </span>

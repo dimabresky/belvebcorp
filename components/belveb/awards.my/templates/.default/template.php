@@ -18,6 +18,7 @@ $keys = [
     'BELVEB_AWARDS_MY_BANNER_TEXT',
     'BELVEB_AWARDS_MY_YEAR',
     'BELVEB_AWARDS_MY_ALL',
+    'BELVEB_AWARDS_MY_MORE',
     'BELVEB_AWARDS_MY_EMPTY',
     'BELVEB_AWARDS_LOAD_ERROR',
     'BELVEB_AWARDS_LOAD_ERROR_TEXT',
@@ -49,8 +50,9 @@ BX.message(<?= Json::encode($messages) ?>);
         <div class="awards-my-list" aria-hidden="true">
             <?php for ($i = 0; $i < $skel; $i++): ?>
                 <div class="awards-my-card">
-                    <span class="awards-skel awards-my-skel-medal"></span>
+                    <span class="awards-skel awards-my-skel-chip"></span>
                     <span class="awards-skel awards-my-skel-title"></span>
+                    <span class="awards-skel awards-my-skel-date"></span>
                 </div>
             <?php endfor; ?>
         </div>
