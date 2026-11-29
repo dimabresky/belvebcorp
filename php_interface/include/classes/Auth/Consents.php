@@ -4,7 +4,6 @@ namespace Belveb\Auth;
 
 use Belveb\User\VisibilityAgreements;
 use Bitrix\Main\UserConsent\Agreement;
-use Bitrix\Main\UserConsent\Internals\AgreementTable;
 
 final class Consents
 {
@@ -30,31 +29,35 @@ final class Consents
      */
     private static function loadRows(): array
     {
-        $map = VisibilityAgreements::map();
-        if ($map === []) {
-            return [];
-        }
-        $order = VisibilityAgreements::ROLES;
         $rows = [];
-        foreach ($order as $role) {
-            $id = (int) ($map[$role] ?? 0);
+        foreach (VisibilityAgreements::activeAgreements() as $item) {
+            $id = (int) ($item['id'] ?? 0);
             if ($id < 1) {
                 continue;
             }
             $agreement = new Agreement($id);
             if ($agreement->hasErrors()) {
-                continue;
+                $label = (string) ($item['label'] ?? '');
+            } else {
+                $label = (string) $agreement->getLabel();
+                if ($label === '') {
+                    $label = (string) ($item['label'] ?? '');
+                }
             }
-            $label = (string) $agreement->getLabel();
+            $code = trim((string) ($item['code'] ?? ''));
+            $name = (string) ($item['name'] ?? '');
+            $visibilityRole = VisibilityAgreements::detectRole($code, $name, $label);
+            $role = $visibilityRole ?? ('a' . $id);
             $parts = self::parts($label);
+            $url = $agreement->hasErrors() ? '' : self::url((string) ($agreement->getUrl() ?? ''));
             $rows[] = [
                 'id' => $id,
                 'role' => $role,
-                'code' => $role,
+                'code' => $code !== '' ? $code : $role,
                 'before' => $parts['before'],
                 'link' => $parts['link'],
                 'after' => $parts['after'],
-                'url' => self::url((string) ($agreement->getUrl() ?? '')),
+                'url' => $url,
                 'label' => $label,
             ];
         }
@@ -67,17 +70,34 @@ final class Consents
      */
     public static function ids(): array
     {
-        return VisibilityAgreements::ids();
+        $ids = [];
+        foreach (VisibilityAgreements::activeAgreements() as $item) {
+            $id = (int) ($item['id'] ?? 0);
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+
+        return array_values($ids);
     }
 
     /**
-     * Role => agreement id for the three visibility agreements only.
+     * UI role key => agreement id (all active agreements shown in profile / auth).
      *
      * @return array<string, int>
      */
     public static function codeMap(): array
     {
-        return VisibilityAgreements::map();
+        $map = [];
+        foreach (self::rows() as $row) {
+            $role = (string) ($row['role'] ?? '');
+            $id = (int) ($row['id'] ?? 0);
+            if ($role !== '' && $id > 0) {
+                $map[$role] = $id;
+            }
+        }
+
+        return $map;
     }
 
     /**

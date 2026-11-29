@@ -6,10 +6,9 @@ use Bitrix\Main\Config\Option;
 use Bitrix\Main\UserConsent\Internals\AgreementTable;
 
 /**
- * Maps colleague-visibility roles to Bitrix UserConsent agreement IDs from the admin panel.
+ * Active UserConsent agreements for UI; optional role mapping for colleague visibility.
  *
- * Priority: .env ids (BELVEB_VISIBILITY_AGREEMENT_*_ID) → site option belveb / visibility_map JSON
- * → active agreements whose CODE is not in {@see INSTALLER_CODES}, in ID order (needs exactly three).
+ * Visibility map (photo, phone, birthday): optional .env / site option override, else auto-detect from CODE and text.
  */
 final class VisibilityAgreements
 {
@@ -26,7 +25,7 @@ final class VisibilityAgreements
         self::ROLE_BIRTHDAY,
     ];
 
-    /** @var list<string> Codes created by the portal installer — never treated as admin agreements. */
+    /** @var list<string> Legacy installer codes — install tool may deactivate these. */
     public const INSTALLER_CODES = [
         'SHOW_AVATAR',
         'SHOW_WORK_PHONE',
@@ -40,27 +39,88 @@ final class VisibilityAgreements
     private const OPTION_NAME = 'visibility_map';
 
     /** @var array<string, int>|null */
-    private static ?array $resolved = null;
+    private static ?array $resolvedMap = null;
+
+    /** @var list<array{id: int, code: string, name: string, label: string}>|null */
+    private static ?array $resolvedActive = null;
 
     /**
-     * @return array<string, int> role => agreement id
+     * All active agreements from the admin (ACTIVE=Y), SORT then ID.
+     *
+     * @return list<array{id: int, code: string, name: string, label: string}>
      */
-    public static function map(): array
+    public static function activeAgreements(): array
     {
-        if (self::$resolved !== null) {
-            return self::$resolved;
+        if (self::$resolvedActive !== null) {
+            return self::$resolvedActive;
         }
         try {
-            self::$resolved = self::resolve();
+            self::$resolvedActive = self::loadActive();
         } catch (\Throwable $exception) {
             $message = $exception->getMessage();
             if ($message !== '') {
                 AddMessage2Log($message, 'belveb.consent');
             }
-            self::$resolved = [];
+            self::$resolvedActive = [];
         }
 
-        return self::$resolved;
+        return self::$resolvedActive;
+    }
+
+    /**
+     * @return list<array{id: int, code: string, name: string, label: string}>
+     */
+    private static function loadActive(): array
+    {
+        $rows = [];
+        $list = AgreementTable::getList([
+            'filter' => ['=ACTIVE' => 'Y'],
+            'select' => ['ID', 'CODE', 'NAME', 'LABEL_TEXT'],
+            'order' => ['SORT' => 'ASC', 'ID' => 'ASC'],
+        ]);
+        while ($row = $list->fetch()) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $id = (int) ($row['ID'] ?? 0);
+            if ($id < 1) {
+                continue;
+            }
+            $label = trim((string) ($row['LABEL_TEXT'] ?? ''));
+            $name = trim((string) ($row['NAME'] ?? ''));
+            if ($label === '') {
+                $label = $name;
+            }
+            $rows[] = [
+                'id' => $id,
+                'code' => trim((string) ($row['CODE'] ?? '')),
+                'name' => $name,
+                'label' => $label,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, int> visibility role => agreement id (subset of active agreements)
+     */
+    public static function map(): array
+    {
+        if (self::$resolvedMap !== null) {
+            return self::$resolvedMap;
+        }
+        try {
+            self::$resolvedMap = self::resolveVisibilityMap();
+        } catch (\Throwable $exception) {
+            $message = $exception->getMessage();
+            if ($message !== '') {
+                AddMessage2Log($message, 'belveb.consent');
+            }
+            self::$resolvedMap = [];
+        }
+
+        return self::$resolvedMap;
     }
 
     /**
@@ -74,22 +134,66 @@ final class VisibilityAgreements
     /**
      * @return array<string, int>
      */
-    private static function resolve(): array
+    private static function resolveVisibilityMap(): array
     {
-        $fromEnv = self::fromEnv();
-        if (count($fromEnv) === count(self::ROLES)) {
-            return self::verifyActive($fromEnv);
+        $map = self::verifyActive(self::fromEnv());
+        foreach (self::verifyActive(self::fromOption()) as $role => $id) {
+            $map[$role] = $id;
         }
-        $fromOption = self::fromOption();
-        if (count($fromOption) === count(self::ROLES)) {
-            return self::verifyActive($fromOption);
-        }
-        $fallback = self::fromActiveExcludingInstaller();
-        if (count($fallback) === count(self::ROLES)) {
-            return $fallback;
+        foreach (self::activeAgreements() as $row) {
+            $role = self::detectRole($row['code'], $row['name'], $row['label']);
+            if ($role === null || isset($map[$role])) {
+                continue;
+            }
+            $map[$role] = $row['id'];
         }
 
-        return self::verifyActive(array_merge($fromEnv, $fromOption, $fallback));
+        return $map;
+    }
+
+    public static function detectRole(string $code, string $name, string $label): ?string
+    {
+        $code = strtoupper(trim($code));
+        $text = mb_strtolower($name . ' ' . $label);
+
+        $byCode = [
+            'SHOW_AVATAR' => self::ROLE_PHOTO,
+            'SHOW_PHONE' => self::ROLE_PHONE,
+            'SHOW_WORK_PHONE' => self::ROLE_PHONE,
+            'SHOW_MOBILE' => self::ROLE_PHONE,
+            'SHOW_BIRTHDAY' => self::ROLE_BIRTHDAY,
+            'PHOTO' => self::ROLE_PHOTO,
+            'AVATAR' => self::ROLE_PHOTO,
+            'PHONE' => self::ROLE_PHONE,
+            'BIRTHDAY' => self::ROLE_BIRTHDAY,
+        ];
+        if ($code !== '' && isset($byCode[$code])) {
+            return $byCode[$code];
+        }
+        if ($code !== '') {
+            if (str_contains($code, 'AVATAR') || str_contains($code, 'PHOTO')) {
+                return self::ROLE_PHOTO;
+            }
+            if (str_contains($code, 'PHONE') || str_contains($code, 'MOBILE')) {
+                return self::ROLE_PHONE;
+            }
+            if (str_contains($code, 'BIRTHDAY') || str_contains($code, 'BIRTHDAY')) {
+                return self::ROLE_BIRTHDAY;
+            }
+        }
+        if ($text !== '') {
+            if (preg_match('/(?:фото|изображен|аватар|\bphoto\b|\bavatar\b|\bimage\b)/u', $text) === 1) {
+                return self::ROLE_PHOTO;
+            }
+            if (preg_match('/(?:телефон|\bphone\b|мобильн|рабоч|\bmobile\b)/u', $text) === 1) {
+                return self::ROLE_PHONE;
+            }
+            if (preg_match('/(?:рожден|\bbirthday\b|день рожд|дата рожд)/u', $text) === 1) {
+                return self::ROLE_BIRTHDAY;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -137,42 +241,6 @@ final class VisibilityAgreements
             if ($id > 0) {
                 $map[$role] = $id;
             }
-        }
-
-        return $map;
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function fromActiveExcludingInstaller(): array
-    {
-        $installer = array_fill_keys(self::INSTALLER_CODES, true);
-        $candidates = [];
-        $list = AgreementTable::getList([
-            'filter' => ['=ACTIVE' => 'Y'],
-            'select' => ['ID', 'CODE'],
-            'order' => ['ID' => 'ASC'],
-        ]);
-        while ($row = $list->fetch()) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $code = trim((string) ($row['CODE'] ?? ''));
-            if ($code !== '' && isset($installer[$code])) {
-                continue;
-            }
-            $id = (int) ($row['ID'] ?? 0);
-            if ($id > 0) {
-                $candidates[] = $id;
-            }
-        }
-        if (count($candidates) !== count(self::ROLES)) {
-            return [];
-        }
-        $map = [];
-        foreach (self::ROLES as $index => $role) {
-            $map[$role] = $candidates[$index];
         }
 
         return $map;

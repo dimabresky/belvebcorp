@@ -6,7 +6,7 @@ use Belveb\Auth\ConsentSync;
 use Bitrix\Main\Type\Date;
 
 /**
- * Colleague-facing profile fields gated by the three admin UserConsent agreements (photo, phone, birthday).
+ * Colleague-facing profile fields gated by detected UserConsent agreements (photo, phone, birthday).
  */
 final class ColleagueVisibility
 {

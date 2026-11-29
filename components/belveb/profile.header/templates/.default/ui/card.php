@@ -626,31 +626,32 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
     }
 
     function copyPv(pv) {
-        return {
-            photo: !!(pv && pv.photo),
-            phone: !!(pv && pv.phone),
-            birthday: !!(pv && pv.birthday),
-        };
+        var out = {};
+        if (!pv || typeof pv !== 'object') {
+            return out;
+        }
+        Object.keys(pv).forEach(function (key) {
+            out[key] = !!pv[key];
+        });
+
+        return out;
     }
 
     function pvFromConsents(consents) {
         var codes = (consents && consents.codes) || {};
         var checked = (consents && consents.checked) || {};
-        var on = function (role) {
-            var id = codes[role];
-            return id > 0 && checked[id] === true;
-        };
+        var pv = {};
+        Object.keys(codes).forEach(function (role) {
+            var id = parseInt(codes[role], 10);
+            pv[role] = id > 0 && checked[id] === true;
+        });
 
-        return {
-            photo: on('photo'),
-            phone: on('phone'),
-            birthday: on('birthday'),
-        };
+        return pv;
     }
 
     function consentsFromPv(pv, codes) {
         var checked = {};
-        ['photo', 'phone', 'birthday'].forEach(function (role) {
+        Object.keys(codes).forEach(function (role) {
             if (!pv[role]) {
                 return;
             }
@@ -1208,7 +1209,12 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 var left = this.draft.pv || {};
                 var right = this.saved.pv || {};
 
-                return ['photo', 'phone', 'birthday'].some(function (key) {
+                var keys = {};
+                Object.keys(left).concat(Object.keys(right)).forEach(function (key) {
+                    keys[key] = true;
+                });
+
+                return Object.keys(keys).some(function (key) {
                     return !!left[key] !== !!right[key];
                 });
             },
