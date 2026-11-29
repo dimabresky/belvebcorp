@@ -6,6 +6,8 @@ use Bitrix\Main\UserConsent\Consent;
 
 final class Login
 {
+    private static bool $allowBitrixLogin = false;
+
     /**
      * @param list<int|string> $agreementIds
      */
@@ -25,23 +27,38 @@ final class Login
             self::log('locked');
             throw new AuthException('failed');
         }
-        try {
-            Directory::check($login, $password);
-        } catch (AuthException $exception) {
-            self::miss();
-            self::log($exception->error);
-            throw new AuthException('failed');
+
+        $bitrix = self::bitrixMode();
+        if ($bitrix) {
+            $userId = self::bitrixUser($login, $password);
+        } else {
+            try {
+                Directory::check($login, $password);
+            } catch (AuthException $exception) {
+                self::miss();
+                self::log($exception->error);
+                throw new AuthException('failed');
+            }
+            $userId = Account::idByLogin($login);
         }
-        $userId = Account::idByLogin($login);
         if ($userId < 1) {
+            if ($bitrix) {
+                self::logout();
+            }
             self::miss();
-            self::log('user');
+            self::log($bitrix ? 'login' : 'user');
             throw new AuthException('failed');
         }
         if (!self::record($userId, $chosen) || !self::keepGate($userId, $gate)) {
+            if ($bitrix) {
+                self::logout();
+            }
             self::miss();
             self::log('consent');
             throw new AuthException('failed');
+        }
+        if ($bitrix) {
+            return self::backUrl($backurl);
         }
 
         global $USER;
@@ -72,13 +89,48 @@ final class Login
     }
 
     /**
-     * shortcut: admin keeps the Bitrix password, public password login is refused
+     * shortcut: admin keeps the Bitrix password; public Login is refused except this component's bitrix-mode call
      *
      * @param array<string, mixed> $fields
      */
     public static function onBeforeUserLogin(array &$fields): bool
     {
+        if (self::$allowBitrixLogin) {
+            return true;
+        }
+
         return defined('ADMIN_SECTION') && ADMIN_SECTION === true;
+    }
+
+    private static function bitrixMode(): bool
+    {
+        return defined('BELVEB_AUTH_MODE') && BELVEB_AUTH_MODE === 'bitrix';
+    }
+
+    private static function bitrixUser(string $login, string $password): int
+    {
+        global $USER;
+
+        self::$allowBitrixLogin = true;
+        try {
+            $signed = is_object($USER) && $USER->Login($login, $password, 'N') === true;
+        } finally {
+            self::$allowBitrixLogin = false;
+        }
+        if ($signed !== true) {
+            return 0;
+        }
+
+        return (int) $USER->GetID();
+    }
+
+    private static function logout(): void
+    {
+        global $USER;
+
+        if (is_object($USER) && $USER->IsAuthorized() === true) {
+            $USER->Logout();
+        }
     }
 
     public static function backUrl(string $url): string
