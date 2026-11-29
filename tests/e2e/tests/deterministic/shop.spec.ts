@@ -4,16 +4,14 @@ import { fileURLToPath } from 'url';
 import { loginAs } from '../lib/login';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const adminAuthFile = path.resolve(__dirname, '../../playwright/.auth/user.json');
 const userRoleAuthFile = path.resolve(__dirname, '../../playwright/.auth/role-user.json');
 
 function shouldUseUserRoleStorage(): boolean {
   return Boolean(process.env.ROLE_USER_LOGIN && process.env.ROLE_USER_PASSWORD);
 }
 
-async function assertShopPageHealthy(
-  page: import('@playwright/test').Page,
-  options: { expectCatalog: boolean }
-): Promise<void> {
+async function assertShopHttpHealthy(page: import('@playwright/test').Page): Promise<void> {
   const response = await page.goto('/shop/', { waitUntil: 'domcontentloaded' });
   const status = response?.status() ?? 0;
   const content = await page.content();
@@ -27,56 +25,96 @@ async function assertShopPageHealthy(
   expect(content).not.toMatch(/Warning:/);
   expect(content).not.toMatch(/Notice:/);
   expect(content).not.toMatch(/Call to undefined method/i);
+}
+
+async function assertGuestShopLoginPage(page: import('@playwright/test').Page): Promise<void> {
+  await expect(
+    page.locator('body.belveb-auth-page'),
+    'Guest /shop/ should show standalone portal login (no site header)'
+  ).toBeVisible();
+  await expect(page.locator('#belveb-auth'), 'Portal auth mount point should be present').toBeVisible();
+  await expect(
+    page.locator('header.site-header'),
+    'Guest /shop/ login page should not include site chrome'
+  ).toHaveCount(0);
+}
+
+async function assertAuthenticatedShopCatalog(page: import('@playwright/test').Page): Promise<void> {
+  const authVisible = await page.locator('body.belveb-auth-page').isVisible({ timeout: 3000 }).catch(() => false);
+  expect(
+    authVisible,
+    'Authenticated /shop/ should not show guest login (session may be missing from storageState)'
+  ).toBe(false);
 
   await expect(page.locator('header.site-header')).toBeVisible();
   await expect(page.locator('main.page-main')).toBeVisible();
 
-  if (options.expectCatalog) {
-    const shopRoot = page.locator('[data-shop]');
-    const shopGrid = page.locator('[data-shop-grid]');
-    const emptyCatalog = page.locator('.belveb-shop__empty');
+  const shopRoot = page.locator('[data-shop]');
+  const shopGrid = page.locator('[data-shop-grid]');
+  const emptyCatalog = page.locator('.belveb-shop__empty');
 
-    const hasCatalog =
-      (await shopRoot.count()) > 0 ||
-      (await shopGrid.count()) > 0 ||
-      (await emptyCatalog.count()) > 0;
+  const hasCatalog =
+    (await shopRoot.count()) > 0 || (await shopGrid.count()) > 0 || (await emptyCatalog.count()) > 0;
 
-    expect(hasCatalog, '/shop/ should render catalog root [data-shop] or grid/empty state').toBe(true);
+  expect(hasCatalog, '/shop/ should render catalog root [data-shop] or grid/empty state').toBe(true);
 
-    if ((await shopRoot.count()) > 0) {
-      await expect(shopRoot).toBeVisible();
-    } else if ((await shopGrid.count()) > 0) {
-      await expect(shopGrid).toBeVisible();
-    } else {
-      await expect(emptyCatalog).toBeVisible();
-    }
+  if ((await shopRoot.count()) > 0) {
+    await expect(shopRoot).toBeVisible();
+  } else if ((await shopGrid.count()) > 0) {
+    await expect(shopGrid).toBeVisible();
   } else {
-    const shopRoot = page.locator('[data-shop]');
-    const authPage = page.locator('.belveb-auth-page');
-    const hasShop = (await shopRoot.count()) > 0 && (await shopRoot.isVisible().catch(() => false));
-    const hasAuth = (await authPage.count()) > 0 && (await authPage.isVisible().catch(() => false));
-    expect(
-      hasShop || hasAuth,
-      'Guest /shop/ should show catalog [data-shop] or portal auth page without PHP failure'
-    ).toBe(true);
+    await expect(emptyCatalog).toBeVisible();
   }
+}
+
+async function ensureAdminSession(page: import('@playwright/test').Page): Promise<void> {
+  const baseURL = process.env.SITE_URL || 'http://177.177.212.67';
+  await page.goto(baseURL);
+  await page.waitForLoadState('domcontentloaded');
+
+  const userId = await page.evaluate(() => {
+    const bx = (window as unknown as { BX?: { message?: (key: string) => string } }).BX;
+    return bx?.message?.('USER_ID') ?? '';
+  });
+
+  if (userId && userId !== '0') {
+    return;
+  }
+
+  const login = process.env.DEV_SITE_LOGIN;
+  const password = process.env.DEV_SITE_PASSWORD;
+  if (!login || !password) {
+    throw new Error(
+      'Admin storageState session is not established and DEV_SITE_LOGIN/DEV_SITE_PASSWORD are not set for fallback login'
+    );
+  }
+
+  await loginAs(page, login, password);
 }
 
 /**
  * Shop page read-only: GET /shop/ only (no order/cart mutations).
- * Catches HTTP 500 for guests on dev (guest-008 note in access matrix).
+ * Guests see belveb:auth via AuthForm (PR #399); authenticated users see the catalog in site chrome.
  */
 test.describe('Shop page (read-only) — guest', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test('guest can open /shop/ without 5xx or PHP errors', async ({ page }) => {
-    await assertShopPageHealthy(page, { expectCatalog: false });
+    await assertShopHttpHealthy(page);
+    await assertGuestShopLoginPage(page);
   });
 });
 
 test.describe('Shop page (read-only) — admin', () => {
+  test.use({ storageState: adminAuthFile });
+
+  test.beforeEach(async ({ page }) => {
+    await ensureAdminSession(page);
+  });
+
   test('admin can open /shop/ catalog without 5xx or PHP errors', async ({ page }) => {
-    await assertShopPageHealthy(page, { expectCatalog: true });
+    await assertShopHttpHealthy(page);
+    await assertAuthenticatedShopCatalog(page);
   });
 });
 
@@ -106,6 +144,7 @@ test.describe('Shop page (read-only) — USER role', () => {
   });
 
   test('USER can open /shop/ catalog without 5xx or PHP errors', async ({ page }) => {
-    await assertShopPageHealthy(page, { expectCatalog: true });
+    await assertShopHttpHealthy(page);
+    await assertAuthenticatedShopCatalog(page);
   });
 });
