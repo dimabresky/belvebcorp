@@ -211,9 +211,6 @@ $topMenu = [
             </div>
         </section>
         <?php $APPLICATION->IncludeComponent('belveb:canteen', '', [], false); ?>
-        <?php if (\CSite::InDir('/profile/')) { ?>
-        <div id="profile-sidebar-edit" class="profile-sidebar-edit"></div>
-        <?php } ?>
         <script>
             (function () {
                 const desktopQuery = window.matchMedia('(width >= 64rem)');

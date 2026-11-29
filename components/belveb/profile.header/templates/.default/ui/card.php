@@ -492,8 +492,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             </div>
         </div>
     </ui-modal>
-
-    </ui-modal>
 </div>
 </template>
 <script>
@@ -808,7 +806,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 mobileError: false,
                 modal: '',
                 pop: null,
-                slotReady: false,
                 lockSvg: LOCK_SVG,
                 photoModal: {file: null, removed: false, preview: '', error: ''},
                 coverModal: {theme: '', file: null, previewUrl: '', fileName: '', dim: 40, reset: false, error: '', busy: false},
@@ -1025,7 +1022,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             },
         },
         mounted: function () {
-            this.slotReady = !!document.getElementById('profile-sidebar-edit');
             this.onDocClick = function (event) {
                 if (!this.pop) {
                     return;

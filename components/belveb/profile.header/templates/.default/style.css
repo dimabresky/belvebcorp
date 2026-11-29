@@ -72,10 +72,6 @@ body.profile-edit .page-sidebar-view {
     display: block;
 }
 
-body.profile-edit .profile-sidebar-edit {
-    display: none;
-}
-
 .profile-edit-notes {
     display: flex;
     flex-direction: column;
