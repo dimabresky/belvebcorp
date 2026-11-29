@@ -27,6 +27,21 @@ test('auth cookie keeps checked state after reload', async ({ page }) => {
   await expect(afterReload).toBeChecked();
 });
 
+test('auth cookie keeps master checkbox after reload', async ({ page }) => {
+  await page.goto(`${baseURL}/auth/`);
+  await page.waitForSelector('#belveb-auth');
+  const master = page.locator('input[data-consent="master"]');
+  await master.check();
+  await expect.poll(async () => {
+    const cookies = await page.context().cookies();
+    const row = cookies.find((cookie) => cookie.name === 'belveb_auth_consents');
+  return !!row && row.value.includes('master');
+  }).toBe(true);
+  await page.reload();
+  await page.waitForSelector('#belveb-auth');
+  await expect(master).toBeChecked();
+});
+
 test('auth cookie keeps unchecked state after reload', async ({ page }) => {
   const firstChild = await openAuthChildren(page);
   await expect(firstChild).toBeVisible({ timeout: 15_000 });

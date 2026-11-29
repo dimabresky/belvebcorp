@@ -16,11 +16,14 @@ final class LoginAgreementIds
     public static function fromRequest(HttpRequest $request, array $fallback = []): array
     {
         $ids = self::fromPost($request->getPostList()->toArray());
+        if ($ids === []) {
+            $ids = self::fromPost($request->toArray());
+        }
         if ($ids !== []) {
             return $ids;
         }
 
-        return $fallback;
+        return array_values($fallback);
     }
 
     /**

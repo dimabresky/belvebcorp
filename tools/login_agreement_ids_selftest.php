@@ -25,6 +25,13 @@ $check('indexed agreementIds fields', LoginAgreementIds::fromPost([
     'agreementIds[1]' => '5',
     'login' => 'x',
 ]) === ['3', '5']);
+$check('nested agreementIds in merged request', LoginAgreementIds::fromPost([
+    'agreementIds' => [11, 12],
+    'sessid' => 'x',
+]) === [11, 12] || LoginAgreementIds::fromPost([
+    'agreementIds' => [11, 12],
+    'sessid' => 'x',
+]) === ['11', '12']);
 
 if ($failed) {
     exit(1);

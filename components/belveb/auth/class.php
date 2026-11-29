@@ -100,7 +100,8 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         string $backurl = '/',
     ): ?array {
         $request = Application::getInstance()->getContext()->getRequest();
-        $agreementIds = LoginAgreementIds::fromRequest($request, $agreementIds);
+        $posted = LoginAgreementIds::fromRequest($request, $agreementIds);
+        $agreementIds = $posted;
         try {
             $redirect = Login::attempt($login, $password, $agreementIds, $backurl);
         } catch (AuthException) {
