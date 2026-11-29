@@ -55,7 +55,7 @@ readonly: true
 ## C. Карточки (только если на вкладке есть карточки; иначе — «пропущено: нет данных»)
 
 1. У карточки есть фото или инициалы, ФИО, плашка; должность и подразделение — если есть.
-2. В DOM и в `#awards-data` нет: `belveb_awards_scan`, `/upload/belveb_awards_scan`, `SNAP_TAB_NUMBER`, `UF_TAB_NUMBER`, `REASON`, `mailto:`, `tel:`.
+2. В DOM и в `#awards-data` нет: `belveb_awards_scan`, `/upload/belveb_awards_scan`, `SNAP_TAB_NUMBER`, `UF_TABEL_NUM`, `REASON`, `mailto:`, `tel:`.
 3. Если карточек > 12: есть пагинация; клик по странице 2 → без перезагрузки, URL `&page=2`, карточки другие, прокрутка к началу сетки; «назад» → страница 1; `?page=999` → последняя страница.
 
 ## D. ЛК «Мои награды»

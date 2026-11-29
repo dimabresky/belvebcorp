@@ -18,13 +18,12 @@ final class Groups
      */
     public static function assign(string $indexZp, string $leaf, string $cat, string $position): array
     {
-        $baseGroup = DepartmentMap::getGroup($indexZp, $leaf);
         $groups = [];
 
         $employerId = self::groupId('employer');
         $bossId = self::groupId('boss');
 
-        if ($employerId > 0 && $baseGroup === 'employer') {
+        if ($employerId > 0) {
             $groups[] = $employerId;
         }
 

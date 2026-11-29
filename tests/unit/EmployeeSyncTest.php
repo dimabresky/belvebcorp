@@ -158,7 +158,7 @@ class EmployeeSyncTest
             [
                 'ID' => 100,
                 'ACTIVE' => 'Y',
-                'UF_TAB_NUMBER' => '91006',
+                'UF_TABEL_NUM' => '91006',
                 'UF_UP_MANUAL_DEACTIVATED' => null,
             ],
         ]);
