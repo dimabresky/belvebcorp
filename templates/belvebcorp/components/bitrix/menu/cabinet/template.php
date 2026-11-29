@@ -75,6 +75,7 @@ if ($items === []) {
     var awardsJs = '/local/components/belveb/awards.my/templates/.default/script.js';
     var currentKey = tabKey(location.href);
     var request = 0;
+    var sectionStyles = {page: false, paths: {}};
 
     function tabKey(url) {
         var path = new URL(url, location.origin).pathname;
@@ -110,15 +111,54 @@ if ($items === []) {
         }
     }
 
+    function styleKey(href) {
+        try {
+            var url = new URL(href, location.origin);
+            return url.pathname + url.search;
+        } catch (error) {
+            return href;
+        }
+    }
+
     function ensureStyle(href) {
-        if (!href || document.querySelector('link[data-profile-tab-style="' + href + '"]')) {
+        if (!href) {
             return;
+        }
+        var key = styleKey(href);
+        var links = document.querySelectorAll('link[rel="stylesheet"]');
+        for (var i = 0; i < links.length; i++) {
+            if (styleKey(links[i].href) === key) {
+                return;
+            }
         }
         var link = document.createElement('link');
         link.rel = 'stylesheet';
         link.href = href;
-        link.setAttribute('data-profile-tab-style', href);
+        link.setAttribute('data-profile-tab-style', key);
         document.head.appendChild(link);
+    }
+
+    function pullStyles(parsed) {
+        var loaded = {page: false, paths: {}};
+        parsed.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
+            var href = link.getAttribute('href') || '';
+            if (href.indexOf('/bitrix/cache/css/') !== -1 && href.indexOf('/page_') === -1) {
+                return;
+            }
+            if (href.indexOf('/bitrix/cache/css/') === -1 && href.indexOf('/local/') === -1) {
+                return;
+            }
+            if (href.indexOf('/page_') !== -1) {
+                loaded.page = true;
+            }
+            try {
+                loaded.paths[new URL(href, location.origin).pathname] = true;
+            } catch (error) {
+                loaded.paths[href] = true;
+            }
+            ensureStyle(href);
+        });
+        return loaded;
     }
 
     function loadScript(src) {
@@ -296,9 +336,14 @@ if ($items === []) {
 
     function boot(root, ticket) {
         Object.keys(styles).forEach(function (id) {
-            if (root.querySelector('#' + id)) {
-                ensureStyle(styles[id]);
+            if (!root.querySelector('#' + id)) {
+                return;
             }
+            var path = styleKey(styles[id]).split('?')[0];
+            if (sectionStyles.page || sectionStyles.paths[path]) {
+                return;
+            }
+            ensureStyle(styles[id]);
         });
         var extras = Promise.resolve();
         if (root.querySelector('#booking-app')) {
@@ -356,6 +401,7 @@ if ($items === []) {
                 if (!next) {
                     throw new Error('panel');
                 }
+                sectionStyles = pullStyles(parsed);
                 pullScripts(parsed, next);
                 release();
                 panel.replaceChildren();
