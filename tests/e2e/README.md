@@ -123,9 +123,17 @@ npm run test:access
 
 Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` в репозитории (ID dev-стенда); при смене ID на стенде: `php local/tools/setup_access.php --dump-ids` и коммит. Для блока `user` нужны `ROLE_*_LOGIN` в окружении.
 
-**Setup по ролям:** `access.setup.ts` генерирует отдельный Playwright-setup на каждую роль (таймаут 90 с на роль). Роль без переменных в env пропускается с понятным сообщением и не блокирует остальные. Состояния сохраняются в `playwright/.auth/role-<role>.json`.
+**Авторизация по ролям:** перед блоком проверок роли `access.spec.ts` выполняет свежий вход (`describe.beforeAll` → `loginAs`) и пишет `playwright/.auth/role-<role>.json`. Сессии не общие на весь прогон — это снижает idle logout Bitrix (~24 мин). Роли без `ROLE_*_LOGIN/PASSWORD` в env пропускаются.
 
-**Таймауты Playwright:** глобально `navigationTimeout: 60_000` мс; проекты `deterministic` и `access` — `timeout: 60_000` мс на тест (медленный dev-стенд).
+**Параллельность access:** `npm run test:access` — 4 воркера, проверки ролей в `describe` с `mode: 'parallel'`, в CI `retries: 1` только у проекта `access`. Цель — ~10–15 минут.
+
+**Отказ доступа:** по видимому тексту страницы (`body.innerText`), не по HTML. Регулярка `запрещ[её]н` / «Недостаточно прав» (ложные срабатывания на `/departments/` из JS-фраз исключены).
+
+**Панель админки:** для ролей с `/bitrix/admin/` в матрице ожидается `#bx-panel` на главной (`kind: public_panel`); USER и GUEST — deny.
+
+**Известный баг:** `guest-008` (`/shop/` → HTTP 500) — `test.fixme`.
+
+**Таймауты:** `navigationTimeout: 60_000` мс; проект `access` — `timeout: 90_000` мс на тест.
 
 Проверки с `requires: TZ-1|TZ-3|feature:*` — `test.fixme`, пока в env нет `ACCESS_ENABLED_REQUIRES=TZ-1,TZ-3,...`.
 

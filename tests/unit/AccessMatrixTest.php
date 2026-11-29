@@ -26,6 +26,7 @@ final class AccessMatrixTest
         $this->testMergeFolderAuthAlias();
         $this->testMergeFolderProtectAdmin();
         $this->testMergeModuleLevel();
+        $this->testApplyModuleLevelFromMatrix();
         $this->testApplyFolderRulesSetsDeny();
         $this->testApplyFolderRulesKeepsOthersAndAdmin();
         $this->testApplyFolderRulesIdempotent();
@@ -103,6 +104,16 @@ final class AccessMatrixTest
         $noop = AccessMatrix::mergeModuleLevel('main', 'V', 'T');
         $this->assert(!$noop['changed'], 'Does not lower V to T');
         $this->assert($noop['level'] === 'V', 'Keeps V');
+    }
+
+    private function testApplyModuleLevelFromMatrix(): void
+    {
+        $lower = AccessMatrix::applyModuleLevelFromMatrix('T', 'R');
+        $this->assert($lower['changed'], 'Matrix can lower tech_support T to R');
+        $this->assert($lower['level'] === 'R', 'Result level R');
+
+        $noop = AccessMatrix::applyModuleLevelFromMatrix('R', 'R');
+        $this->assert(!$noop['changed'], 'Same level is noop');
     }
 
     private function testApplyFolderRulesSetsDeny(): void

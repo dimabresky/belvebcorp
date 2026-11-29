@@ -442,7 +442,7 @@ final class SetupAccessRunner
                 }
 
                 $current = (string) $main->GetGroupRight($moduleId, [$groupId], 'N', 'N');
-                $merge = AccessMatrix::mergeModuleLevel((string) $moduleId, $current, (string) $desired);
+                $merge = AccessMatrix::applyModuleLevelFromMatrix($current, (string) $desired);
                 $action = $merge['changed'] ? 'set' : 'noop';
                 $this->row(
                     "module:{$moduleId}:{$stringId}",

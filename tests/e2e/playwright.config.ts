@@ -35,7 +35,7 @@ export default defineConfig({
     {
       name: 'access-setup',
       testMatch: /access\/access\.setup\.ts/,
-      timeout: 90_000,
+      timeout: 30_000,
     },
     {
       name: 'deterministic',
@@ -50,13 +50,13 @@ export default defineConfig({
     },
     {
       name: 'access',
-      testMatch: /access\/.*\.spec\.ts/,
-      timeout: 60_000,
+      testMatch: /access\/access\.spec\.ts/,
+      timeout: 90_000,
+      retries: process.env.CI ? 1 : 0,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1600, height: 900 },
       },
-      dependencies: ['access-setup', 'setup'],
     },
   ],
 

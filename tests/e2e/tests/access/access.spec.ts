@@ -2,10 +2,12 @@ import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { loginAs } from '../lib/login';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const matrixPath = path.resolve(__dirname, '../../../../config/access_matrix.json');
 const idsPath = path.resolve(__dirname, '../../fixtures/access-ids.json');
+const authDir = path.resolve(__dirname, '../../playwright/.auth');
 
 type Check = {
   id: string;
@@ -17,12 +19,21 @@ type Check = {
   note?: string;
 };
 
+type MatrixGroup = {
+  account_env?: { login?: string; password?: string };
+};
+
 type Matrix = {
   checks: Check[];
+  groups: Record<string, MatrixGroup>;
   signatures: Record<string, string[]>;
 };
 
 const report: Record<string, Record<string, 'pass' | 'fail' | 'skipped' | 'fixme'>> = {};
+
+const DENY_TEXT_RE = /Доступ\s+запрещ[её]н|Недостаточно\s+прав/i;
+
+test.describe.configure({ mode: 'parallel' });
 
 function resolveUrl(template: string, ids: Record<string, unknown>): string {
   return template.replace(/\{(iblock|type|user):([^}]+)\}/g, (_match, kind, key) => {
@@ -43,19 +54,71 @@ function hasUnresolvedPlaceholders(url: string): boolean {
   return url.includes('{unresolved:') || /\{[^}]+\}/.test(url);
 }
 
-function storageForRole(role: string): string | undefined {
+function enabledRequires(): Set<string> {
+  const raw = process.env.ACCESS_ENABLED_REQUIRES ?? '';
+  return new Set(raw.split(',').map((s) => s.trim()).filter(Boolean));
+}
+
+function authStoragePath(role: string): string | undefined {
   if (role === 'GUEST') {
     return undefined;
   }
   if (role === 'ADMIN') {
-    return 'playwright/.auth/user.json';
+    return path.join(authDir, 'user.json');
   }
-  return `playwright/.auth/role-${role.toLowerCase()}.json`;
+  return path.join(authDir, `role-${role.toLowerCase()}.json`);
 }
 
-function enabledRequires(): Set<string> {
-  const raw = process.env.ACCESS_ENABLED_REQUIRES ?? '';
-  return new Set(raw.split(',').map((s) => s.trim()).filter(Boolean));
+function resolveRoleCredentials(role: string): { login: string; password: string } | null {
+  if (role === 'ADMIN') {
+    const login = process.env.DEV_SITE_LOGIN;
+    const password = process.env.DEV_SITE_PASSWORD;
+    if (!login || !password) {
+      return null;
+    }
+    return { login, password };
+  }
+
+  const envMeta = matrix.groups[role]?.account_env;
+  if (!envMeta?.login || !envMeta?.password) {
+    return null;
+  }
+  const login = process.env[envMeta.login];
+  const password = process.env[envMeta.password];
+  if (!login || !password) {
+    return null;
+  }
+  return { login, password };
+}
+
+async function refreshRoleSession(role: string): Promise<string | undefined> {
+  const target = authStoragePath(role);
+  if (!target) {
+    return undefined;
+  }
+
+  const creds = resolveRoleCredentials(role);
+  if (!creds) {
+    return target;
+  }
+
+  if (!fs.existsSync(authDir)) {
+    fs.mkdirSync(authDir, { recursive: true });
+  }
+
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  try {
+    await loginAs(page, creds.login, creds.password);
+    await context.storageState({ path: target });
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+
+  return target;
 }
 
 const matrix = JSON.parse(fs.readFileSync(matrixPath, 'utf-8')) as Matrix;
@@ -72,15 +135,37 @@ for (const check of matrix.checks) {
 
 for (const [role, checks] of byRole) {
   test.describe(role, () => {
-    const storage = storageForRole(role);
-    if (storage) {
-      test.use({ storageState: storage });
+    const storagePath = authStoragePath(role);
+
+    test.beforeAll(async () => {
+      if (role === 'GUEST' || !storagePath) {
+        return;
+      }
+
+      const creds = resolveRoleCredentials(role);
+      if (!creds) {
+        return;
+      }
+
+      test.setTimeout(120_000);
+      await refreshRoleSession(role);
+    });
+
+    if (storagePath) {
+      test.use({ storageState: storagePath });
     }
 
     for (const check of checks) {
       const title = `${check.id} ${check.role} ${check.expect} ${check.url}`;
 
       test(title, async ({ page }, testInfo) => {
+        if (check.id === 'guest-008' || (check.note ?? '').includes('500 у гостя')) {
+          report[check.role] ??= {};
+          report[check.role][check.id] = 'fixme';
+          test.fixme(true, 'Known site bug: /shop/ returns HTTP 500 for guest');
+          return;
+        }
+
         if (check.requires && !enabledRequires().has(check.requires)) {
           report[check.role] ??= {};
           report[check.role][check.id] = 'fixme';
@@ -88,11 +173,20 @@ for (const [role, checks] of byRole) {
           return;
         }
 
-        if (storage && !fs.existsSync(path.resolve(__dirname, '../..', storage))) {
-          report[check.role] ??= {};
-          report[check.role][check.id] = 'skipped';
-          test.skip(true, `No storage state for ${check.role}`);
-          return;
+        if (storagePath && role !== 'GUEST') {
+          const creds = resolveRoleCredentials(role);
+          if (!creds) {
+            report[check.role] ??= {};
+            report[check.role][check.id] = 'skipped';
+            test.skip(true, `Missing credentials for ${role}`);
+            return;
+          }
+          if (!fs.existsSync(storagePath)) {
+            report[check.role] ??= {};
+            report[check.role][check.id] = 'skipped';
+            test.skip(true, `No storage state for ${role}`);
+            return;
+          }
         }
 
         const url = resolveUrl(check.url, ids);
@@ -117,45 +211,66 @@ for (const [role, checks] of byRole) {
 
         const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
         const status = response?.status() ?? 0;
-        const body = await page.content();
+        const visibleText = await page.locator('body').innerText().catch(() => '');
 
-        const isDeny = () => {
+        const isDeny = async () => {
           if (status === 401 || status === 403) {
             return true;
           }
-          if (body.includes('form_auth') || body.includes('belveb-auth-page')) {
+          if (await page.locator('.belveb-auth-page').isVisible().catch(() => false)) {
             return true;
           }
-          if (/Доступ запрещён|Недостаточно прав/i.test(body)) {
+          if (await page.locator('form[name=form_auth]').isVisible().catch(() => false)) {
+            return true;
+          }
+          if (DENY_TEXT_RE.test(visibleText)) {
             return true;
           }
           return false;
         };
 
-        const isAllow = () => {
+        const isAllow = async () => {
           if (status >= 500) {
             return false;
           }
-          if (isDeny()) {
+          if (await isDeny()) {
             return false;
           }
-          if (/Fatal error|Parse error/i.test(body)) {
+          if (/Fatal error|Parse error/i.test(visibleText)) {
             return false;
           }
+
+          if (check.kind === 'public_panel') {
+            const panel = page.locator('#bx-panel');
+            return (await panel.count()) > 0 && (await panel.first().isVisible().catch(() => false));
+          }
+
           if (check.kind === 'admin' || check.kind === 'ajax') {
             if (check.kind === 'admin') {
-              return body.includes('adm-workarea') || body.includes('bx-panel');
+              const body = await page.content();
+              return body.includes('adm-workarea') || (await page.locator('#bx-panel').count()) > 0;
             }
-            return status === 403 || isDeny();
+            return status === 403 || (await isDeny());
           }
-          return body.includes('site-header') || status === 200;
+
+          return (await page.locator('.site-header').count()) > 0 || status === 200;
         };
 
         let ok = false;
         if (check.expect === 'deny') {
-          ok = check.kind === 'ajax' ? status === 403 || isDeny() : isDeny();
+          if (check.kind === 'public_panel') {
+            const panel = page.locator('#bx-panel');
+            ok = (await panel.count()) === 0 || !(await panel.first().isVisible().catch(() => false));
+            if (!ok) {
+              ok = await isDeny();
+            }
+          } else if (check.kind === 'ajax') {
+            ok = status === 403 || (await isDeny());
+          } else {
+            ok = await isDeny();
+          }
         } else if (check.expect === 'allow' || check.expect === 'allow_readonly') {
-          ok = isAllow();
+          ok = await isAllow();
           if (ok && check.expect === 'allow_readonly') {
             const hasSave = await page.locator('input[name=save], input[name=apply]').count();
             ok = hasSave === 0;

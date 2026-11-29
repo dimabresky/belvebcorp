@@ -3,6 +3,7 @@
 use Bitrix\Main\EventManager;
 
 AddEventHandler('main', 'OnProlog', ['Belveb\\AjaxAccessEvents', 'onProlog']);
+AddEventHandler('main', 'OnProlog', ['Belveb\\Access\\IblockAdminGuard', 'onProlog']);
 AddEventHandler('main', 'OnProlog', ['Belveb\\Vacancies\\VacancyAdminEvents', 'onProlog']);
 AddEventHandler('main', 'OnAfterUserAdd', ['Belveb\\UserEvents', 'onAfterUserAdd']);
 AddEventHandler('main', 'OnBeforeUserUpdate', ['Belveb\\UserEvents', 'onBeforeUserUpdate']);

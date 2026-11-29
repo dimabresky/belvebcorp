@@ -159,6 +159,22 @@ final class AccessMatrix
     }
 
     /**
+     * Module levels from the access matrix are authoritative for named groups (not a max-merge).
+     *
+     * @return array{level: string, changed: bool}
+     */
+    public static function applyModuleLevelFromMatrix(string $current, string $desired): array
+    {
+        $current = self::normalizeLetter($current);
+        $desired = self::normalizeLetter($desired);
+        if ($desired === '') {
+            return ['level' => $current, 'changed' => false];
+        }
+
+        return ['level' => $desired, 'changed' => $desired !== $current];
+    }
+
+    /**
      * Expand @auth and G2 tokens to numeric group IDs.
      *
      * @param array<string, string> $rules
