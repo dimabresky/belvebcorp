@@ -200,6 +200,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\ProfileCoverInstaller' => '/local/php_interface/include/classes/ProfileCoverInstaller.php',
     'Belveb\ResourceIcon' => '/local/php_interface/include/classes/ResourceIcon.php',
     'Belveb\ResourcesCatalogSeeder' => '/local/php_interface/include/classes/ResourcesCatalogSeeder.php',
+    'Belveb\Resources\LandingEvents' => '/local/php_interface/include/classes/Resources/LandingEvents.php',
+    'Belveb\Resources\LandingPage' => '/local/php_interface/include/classes/Resources/LandingPage.php',
     'Belveb\ResourcesIconEvents' => '/local/php_interface/include/classes/ResourcesIconEvents.php',
     'Belveb\ResourcesFavorites' => '/local/php_interface/include/classes/ResourcesFavorites.php',
     'Belveb\ResourcesIblockInstaller' => '/local/php_interface/include/classes/ResourcesIblockInstaller.php',

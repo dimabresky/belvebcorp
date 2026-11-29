@@ -46,6 +46,7 @@ final class ResourcesIblockInstaller
         $this->ensureProperty($id, $this->authProperty());
         $this->ensureProperty($id, $this->markerProperty());
         $this->ensureProperty($id, $this->iconProperty());
+        $this->ensureProperty($id, $this->landingProperty());
         $this->ensureSectionField($id, $this->colorField(
             'UF_BADGE_BG',
             $this->phrase('BELVEB_RESOURCES_UF_BADGE_BG'),
@@ -280,6 +281,32 @@ final class ResourcesIblockInstaller
             'MULTIPLE' => 'N',
             'FILTRABLE' => 'N',
             'SORT' => 400,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function landingProperty(): array
+    {
+        return [
+            'NAME' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING'),
+            'CODE' => 'LANDING',
+            'HINT' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_HINT'),
+            'PROPERTY_TYPE' => 'L',
+            'LIST_TYPE' => 'C',
+            'IS_REQUIRED' => 'N',
+            'MULTIPLE' => 'N',
+            'FILTRABLE' => 'Y',
+            'SORT' => 500,
+            'VALUES' => [
+                [
+                    'VALUE' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_YES'),
+                    'XML_ID' => 'Y',
+                    'DEF' => 'N',
+                    'SORT' => 100,
+                ],
+            ],
         ];
     }
 
