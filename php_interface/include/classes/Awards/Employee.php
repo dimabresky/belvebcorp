@@ -6,7 +6,7 @@ use Bitrix\Main\UserTable;
 
 final class Employee
 {
-    private const TAB_DEFAULT = 'UF_TAB_NUMBER';
+    private const TAB_DEFAULT = 'UF_TABEL_NUM';
 
     private const DISMISS_DEFAULT = 'UF_DTEOUT';
 

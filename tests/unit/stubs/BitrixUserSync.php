@@ -82,7 +82,7 @@ namespace {
         public function Fetch(): array|false
         {
             $field = $this->filter['FIELD_NAME'] ?? '';
-            if (in_array($field, ['UF_TAB_NUMBER', 'UF_DTEOUT', 'UF_UP_MANUAL_DEACTIVATED', 'UF_DEPARTMENT', 'UF_START_DATE', 'UF_TABEL_NUM'], true)) {
+            if (in_array($field, ['UF_TABEL_NUM', 'UF_DTEOUT', 'UF_UP_MANUAL_DEACTIVATED', 'UF_DEPARTMENT', 'UF_START_DATE'], true)) {
                 return ['ID' => 1, 'FIELD_NAME' => $field];
             }
 

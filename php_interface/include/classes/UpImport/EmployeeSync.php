@@ -195,11 +195,6 @@ final class EmployeeSync
             $fields[$tabField] = $parsed['tab'];
         }
 
-        $legacyTab = 'UF_TABEL_NUM';
-        if (self::hasUserField($legacyTab) && $tabField !== $legacyTab) {
-            $fields[$legacyTab] = $parsed['tab'];
-        }
-
         if (self::hasUserField('UF_START_DATE')) {
             $fields['UF_START_DATE'] = $parsed['dateIn'];
         }

@@ -60,7 +60,7 @@ Crontab пользователя веб-сервера, раз в минуту (
 Альтернатива для UP Import: запуск напрямую через cron:
 
 ```text
-*/15 * * * * /usr/bin/php -f /home/bitrix/www/local/tools/up_import.php --local --inbox=/path/to/inbox > /dev/null 2>&1
+*/15 * * * * /usr/bin/php /home/bitrix/www/local/tools/up_import.php --local --inbox=/path/to/inbox > /dev/null 2>&1
 ```
 
 ## Импорт УП: подразделение
