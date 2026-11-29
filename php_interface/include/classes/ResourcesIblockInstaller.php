@@ -150,10 +150,16 @@ final class ResourcesIblockInstaller
 
     private function ensureCodeTranslit(int $iblockId): void
     {
-        \CIBlock::SetFields($iblockId, [
-            'CODE' => [
-                'IS_REQUIRED' => 'N',
-                'DEFAULT_VALUE' => [
+        $fields = \CIBlock::GetFields($iblockId);
+        if (!is_array($fields)) {
+            throw new RuntimeException('Iblock fields were not loaded.');
+        }
+
+        $code = is_array($fields['CODE'] ?? null) ? $fields['CODE'] : [];
+        $defaults = is_array($code['DEFAULT_VALUE'] ?? null) ? $code['DEFAULT_VALUE'] : [];
+        \CIBlock::SetFields($iblockId, array_replace_recursive($fields, [
+            'CODE' => array_replace($code, [
+                'DEFAULT_VALUE' => array_replace($defaults, [
                     'UNIQUE' => 'Y',
                     'TRANSLITERATION' => 'Y',
                     'TRANS_LEN' => 100,
@@ -162,9 +168,9 @@ final class ResourcesIblockInstaller
                     'TRANS_OTHER' => '-',
                     'TRANS_EAT' => 'Y',
                     'USE_GOOGLE' => 'N',
-                ],
-            ],
-        ]);
+                ]),
+            ]),
+        ]));
     }
 
     private function ensureCombinedList(int $iblockId): void
