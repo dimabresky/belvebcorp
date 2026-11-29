@@ -57,7 +57,15 @@ final class ColleagueVisibility
     {
         $this->viewerId = max(0, $viewerId);
         $this->viewerAdmin = self::isAdmin($this->viewerId);
-        $this->agreementByCode = Consents::codeMap();
+        try {
+            $this->agreementByCode = Consents::codeMap();
+        } catch (\Throwable $exception) {
+            $message = $exception->getMessage();
+            if ($message !== '') {
+                AddMessage2Log($message, 'belveb.consent');
+            }
+            $this->agreementByCode = [];
+        }
     }
 
     /**
@@ -80,13 +88,36 @@ final class ColleagueVisibility
         if ($missing === []) {
             return;
         }
-        $gates = ConsentSync::gateBatch($missing);
-        $matrix = ConsentSync::acceptedBatch($missing, $agreementIds);
+        try {
+            $gates = ConsentSync::gateBatch($missing);
+            $matrix = ConsentSync::acceptedBatch($missing, $agreementIds);
+        } catch (\Throwable $exception) {
+            $message = $exception->getMessage();
+            if ($message !== '') {
+                AddMessage2Log($message, 'belveb.consent');
+            }
+            $gates = [];
+            $matrix = [];
+        }
         foreach ($missing as $subjectId) {
             $this->gates[$subjectId] = $gates[$subjectId] ?? false;
-            $this->consents[$subjectId] = $matrix[$subjectId] ?? [];
+            $this->consents[$subjectId] = $matrix[$subjectId] ?? $this->emptyConsentMap($agreementIds);
             $this->resolved[$subjectId] = $this->buildFlags($subjectId);
         }
+    }
+
+    /**
+     * @param list<int> $agreementIds
+     * @return array<int, bool>
+     */
+    private function emptyConsentMap(array $agreementIds): array
+    {
+        $map = [];
+        foreach ($agreementIds as $agreementId) {
+            $map[(int) $agreementId] = false;
+        }
+
+        return $map;
     }
 
     public function canSeeAvatar(int $subjectId): bool

@@ -49,7 +49,7 @@ final class VisibilityConsentsInstaller
             'ACTIVE' => 'Y',
             'TYPE' => 'C',
             'AGREEMENT_TEXT' => $this->phrase('BELVEB_CONSENT_' . $code),
-            'LABEL' => $definition['LABEL'],
+            'LABEL_TEXT' => $definition['LABEL'],
             'USE_URL' => 'N',
             'URL' => '',
             'IS_AGREEMENT_TEXT_HTML' => 'N',
