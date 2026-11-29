@@ -94,6 +94,54 @@ final class AccessMatrix
     }
 
     /**
+     * Folder rules from the matrix are authoritative for the groups they name: the letter is SET,
+     * including D (that is how a guest is closed out). Groups the matrix does not name keep their rights.
+     *
+     * @param array<int|string, string> $current group id or "*" => letter (read from .access.php)
+     * @param array<int|string, string> $rules group id or "*" => letter
+     * @param bool $protectAdmin kept for the call signature; group 1 is never touched
+     * @return array{merged: array<int|string, string>, changed: bool}
+     */
+    public static function applyFolderRules(array $current, array $rules, bool $protectAdmin = false): array
+    {
+        $merged = $current;
+        $changed = false;
+        foreach ($rules as $groupId => $letter) {
+            $groupKey = is_numeric($groupId) ? (int) $groupId : (string) $groupId;
+            $incoming = self::normalizeLetter($letter);
+            if ($incoming === '') {
+                continue;
+            }
+            if ($groupKey === 1) {
+                continue; // administrators: never touched (they pass any check anyway)
+            }
+            $existing = isset($merged[$groupKey]) ? self::normalizeLetter((string) $merged[$groupKey]) : null;
+            if ($existing !== $incoming) {
+                $merged[$groupKey] = $incoming;
+                $changed = true;
+            }
+        }
+
+        return ['merged' => $merged, 'changed' => $changed];
+    }
+
+    /**
+     * "G2": "D" also closes "*" (every group without its own entry). Otherwise a signed-in user
+     * whose groups are not listed would inherit R from the parent folder, and a guest would too.
+     *
+     * @param array<string, string> $rules
+     * @return array<string, string>
+     */
+    public static function expandGuestDeny(array $rules): array
+    {
+        if (isset($rules['G2']) && strtoupper(trim((string) $rules['G2'])) === 'D' && !isset($rules['*'])) {
+            $rules['*'] = 'D';
+        }
+
+        return $rules;
+    }
+
+    /**
      * @return array{level: string, changed: bool}
      */
     public static function mergeModuleLevel(string $module, string $current, string $desired): array
@@ -132,8 +180,13 @@ final class AccessMatrix
                 continue;
             }
 
+            if ($key === '*') {
+                $expanded['*'] = $normalized;
+                continue;
+            }
+
             if ($key === 'G2') {
-                $expanded[2] = self::maxFolder($expanded[2] ?? 'D', $normalized);
+                $expanded[2] = $normalized;
                 continue;
             }
 
@@ -183,6 +236,44 @@ final class AccessMatrix
         }
 
         return $add;
+    }
+
+    /**
+     * Where Bitrix stores the rights of a folder or file: in the PARENT directory's .access.php,
+     * under the basename key ("/" for the site root). Same rule as CMain::SetFileAccessPermission.
+     *
+     * @return array{file: string, key: string}
+     */
+    public static function accessLocation(string $documentRoot, string $publicPath): array
+    {
+        $docRoot = rtrim($documentRoot, '/');
+        $path = '/' . trim($publicPath, '/');
+        if ($path === '/') {
+            return ['file' => $docRoot . '/.access.php', 'key' => '/'];
+        }
+        $pos = (int) strrpos($path, '/');
+
+        return [
+            'file' => $docRoot . substr($path, 0, $pos) . '/.access.php',
+            'key' => substr($path, $pos + 1),
+        ];
+    }
+
+    /**
+     * Dry-run placeholder group ids (negative) are shown as "new:<string_id>".
+     *
+     * @param array<int|string, string> $permissions
+     * @param array<int, string> $labels
+     * @return array<int|string, string>
+     */
+    public static function labelPlaceholders(array $permissions, array $labels): array
+    {
+        $named = [];
+        foreach ($permissions as $group => $letter) {
+            $named[is_int($group) && isset($labels[$group]) ? $labels[$group] : $group] = $letter;
+        }
+
+        return $named;
     }
 
     public static function formatPermissions(array $permissions): string
