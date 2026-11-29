@@ -26,7 +26,7 @@
                     backurl: payload.backurl || '/',
                     countPattern: payload.count || '',
                     checked: checked,
-                    gate: false,
+                    master: false,
                     login: '',
                     password: '',
                     open: true,
@@ -34,6 +34,7 @@
                     failed: false,
                     stateLogin: '',
                     stateTimer: null,
+                    syncingMaster: false,
                 };
             },
             computed: {
@@ -47,12 +48,12 @@
                 },
             },
             watch: {
-                gate: function () {
-                    this.store();
-                },
                 checked: {
                     deep: true,
                     handler: function () {
+                        if (!this.syncingMaster) {
+                            this.syncMasterFromChildren();
+                        }
                         this.store();
                     },
                 },
@@ -62,7 +63,7 @@
             },
             methods: {
                 store: function () {
-                    var next = {gate: this.gate === true};
+                    var next = {master: this.master === true};
                     this.agreements.forEach(function (item) {
                         if (this.checked[item.id] === true) {
                             next[item.id] = true;
@@ -73,6 +74,25 @@
                     } catch (error) {
                         return;
                     }
+                },
+                applyMaster: function () {
+                    var on = this.master === true;
+                    var self = this;
+                    self.syncingMaster = true;
+                    this.agreements.forEach(function (item) {
+                        self.checked[item.id] = on;
+                    });
+                    self.syncingMaster = false;
+                    this.store();
+                },
+                syncMasterFromChildren: function () {
+                    if (this.agreements.length === 0) {
+                        this.master = false;
+                        return;
+                    }
+                    this.master = this.agreements.every(function (item) {
+                        return this.checked[item.id] === true;
+                    }, this);
                 },
                 queueState: function () {
                     var self = this;
@@ -99,13 +119,13 @@
                             return;
                         }
                         self.stateLogin = login;
-                        self.gate = data.gate === true;
                         var ids = Array.isArray(data.ids) ? data.ids : [];
                         var checked = {};
                         self.agreements.forEach(function (item) {
                             checked[item.id] = ids.indexOf(item.id) !== -1;
                         });
                         self.checked = checked;
+                        self.syncMasterFromChildren();
                         self.store();
                     }).catch(function () {
                         return;
@@ -133,12 +153,20 @@
                     if (this.stateLogin !== '') {
                         return;
                     }
-                    this.gate = saved.gate === true;
                     var checked = {};
                     this.agreements.forEach(function (item) {
                         checked[item.id] = saved[item.id] === true;
                     });
                     this.checked = checked;
+                    if (saved.master === true || saved.gate === true) {
+                        this.master = true;
+                        this.applyMaster();
+                    } else if (saved.master === false || saved.gate === false) {
+                        this.master = false;
+                        this.applyMaster();
+                    } else {
+                        this.syncMasterFromChildren();
+                    }
                 },
                 submit: function () {
                     if (this.pending) {
@@ -160,7 +188,6 @@
                             password: this.password,
                             agreementIds: ids,
                             backurl: this.backurl,
-                            gate: this.gate === true,
                         },
                     }).then(function (response) {
                         var redirect = response && response.data ? response.data.redirect : '';

@@ -9,9 +9,11 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/php_interface/include/classes/Auth/Consents.php';
 require dirname(__DIR__) . '/php_interface/include/classes/User/ColleagueVisibility.php';
+require dirname(__DIR__) . '/php_interface/include/classes/User/VisibilityAgreements.php';
 
 use Belveb\Auth\Consents;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\VisibilityAgreements;
 
 $failed = false;
 $check = static function (string $name, bool $ok) use (&$failed): void {
@@ -21,9 +23,9 @@ $check = static function (string $name, bool $ok) use (&$failed): void {
     }
 };
 
-$check('avatar code listed', in_array(ColleagueVisibility::CODE_AVATAR, ColleagueVisibility::VISIBILITY_CODES, true));
-$check('phone code listed', in_array(ColleagueVisibility::CODE_PHONE, ColleagueVisibility::VISIBILITY_CODES, true));
-$check('legacy phone codes not active', !in_array(ColleagueVisibility::CODE_WORK_PHONE, ColleagueVisibility::VISIBILITY_CODES, true));
+$check('photo role listed', in_array(VisibilityAgreements::ROLE_PHOTO, ColleagueVisibility::VISIBILITY_CODES, true));
+$check('three visibility roles', ColleagueVisibility::VISIBILITY_CODES === VisibilityAgreements::ROLES);
+$check('installer code excluded', in_array('SHOW_AVATAR', VisibilityAgreements::INSTALLER_CODES, true));
 $check('label parts', Consents::parts('Я даю %согласие% на обработку') === [
     'before' => 'Я даю ',
     'link' => 'согласие',

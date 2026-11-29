@@ -9,7 +9,7 @@ final class Login
     /**
      * @param list<int|string> $agreementIds
      */
-    public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/', bool $gate = false): string
+    public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/'): string
     {
         $login = trim($login);
         $chosen = self::accepted(Consents::ids(), $agreementIds);
@@ -47,7 +47,7 @@ final class Login
             self::log($bitrix ? 'login' : 'user');
             throw new AuthException('failed');
         }
-        if (!ConsentSync::apply($userId, $gate, $chosen, '/auth/', $gate === true)) {
+        if (!ConsentSync::apply($userId, $chosen, '/auth/', true)) {
             if ($bitrix) {
                 self::logout();
             }

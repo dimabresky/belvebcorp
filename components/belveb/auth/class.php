@@ -95,10 +95,9 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         string $password = '',
         array $agreementIds = [],
         string $backurl = '/',
-        bool $gate = false
     ): ?array {
         try {
-            $redirect = Login::attempt($login, $password, $agreementIds, $backurl, $gate);
+            $redirect = Login::attempt($login, $password, $agreementIds, $backurl);
         } catch (AuthException) {
             $this->fail();
 
@@ -114,17 +113,17 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
     }
 
     /**
-     * @return array{gate: bool, ids: list<int>}|null
+     * @return array{ids: list<int>}|null
      */
     public function consentStateAction(string $login = ''): ?array
     {
         $login = trim($login);
         if ($login === '' || mb_strlen($login) > 255) {
-            return ['gate' => false, 'ids' => []];
+            return ['ids' => []];
         }
         $userId = Account::idByLogin($login);
         if ($userId < 1) {
-            return ['gate' => false, 'ids' => []];
+            return ['ids' => []];
         }
 
         return ConsentSync::state($userId);
