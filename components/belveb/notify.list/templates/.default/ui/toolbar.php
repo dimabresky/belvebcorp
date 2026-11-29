@@ -4,9 +4,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<div class="flex w-full flex-col gap-[31px]">
+<div class="notify-list-stack flex w-full flex-col">
     <div class="flex flex-col gap-5">
-        <h1 class="w-full text-[30px] font-bold leading-7 tracking-[-0.8px] text-foreground">{{ text('BELVEB_NOTIFY_LIST_TITLE') }}</h1>
+        <h2 class="notify-list-title w-full tracking-[-0.8px] text-foreground">{{ text('BELVEB_NOTIFY_LIST_TITLE') }}</h2>
         <div class="notify-list-toolbar flex flex-wrap items-center gap-[19px]">
             <label class="notify-list-search relative h-[45px]">
                 <img class="pointer-events-none absolute top-1/2 left-[15px] -translate-y-1/2" :src="icon('search')" width="20" height="20" alt="">
@@ -54,7 +54,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div class="ml-auto flex items-center gap-[15px]">
             <button
                 type="button"
-                class="notify-list-read inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-muted-soft px-2.5 text-[13px] font-medium text-heading disabled:opacity-40"
+                class="notify-list-read inline-flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-muted-soft px-2.5 font-medium text-heading disabled:opacity-40"
                 data-notify-list-read
                 :disabled="busy || !canMarkRead"
                 @click="markSelectedRead"
@@ -64,7 +64,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </button>
             <button
                 type="button"
-                class="notify-list-delete inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-danger px-2.5 text-[13px] font-medium text-danger disabled:opacity-40"
+                class="notify-list-delete inline-flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-danger px-2.5 font-medium text-danger disabled:opacity-40"
                 data-notify-list-delete
                 :disabled="busy || selectedCount === 0"
                 @click="askDelete"

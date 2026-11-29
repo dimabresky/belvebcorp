@@ -131,6 +131,10 @@ button[aria-disabled="true"],
     }
 }
 
+.page-sidebar .sidebar-block {
+    padding: 20px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .site-header .logo-frame,
     .icon-button,

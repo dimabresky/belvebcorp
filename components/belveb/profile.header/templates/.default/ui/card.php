@@ -8,7 +8,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
 $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-border bg-canvas px-3 py-2 text-left text-[15px] font-medium leading-[15px] text-foreground';
 ?>
 <template id="profile-header-card">
-<div class="flex flex-col gap-6" :class="editing ? 'pb-28' : ''">
+<div class="flex flex-col gap-6">
     <p v-if="editing" class="flex gap-3 rounded-[16px] border border-border bg-tint px-4 py-3 text-body text-foreground" role="status">
         <span class="min-w-0">
             <b class="font-medium">{{ msg('BELVEB_PROFILE_EDIT_NOTE_TITLE') }}</b>
@@ -18,21 +18,12 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
     </p>
 
     <section class="overflow-hidden rounded-[16px] border border-[#e7e7f0] bg-white" aria-labelledby="profile-name">
-        <div class="relative min-h-[170px] bg-[#333740] text-white">
+        <div class="profile-cover-frame relative bg-[#333740] text-white">
             <img v-if="shownCover.url && !shownCover.css" class="absolute inset-0 h-full w-full max-w-none object-cover" :class="shownCover.kind === 'default' ? 'profile-cover' : ''" :style="shownCover.kind === 'default' ? null : {objectPosition: 'center'}" :src="shownCover.url" alt="">
             <div v-else-if="shownCover.css" class="absolute inset-0" :style="{backgroundImage: shownCover.css}"></div>
             <div class="absolute inset-0" :style="{background: 'rgba(16,17,49,' + (shownCover.dim / 100) + ')'}"></div>
             <p v-if="!editing && !saved.pv.cover" class="absolute bottom-3 left-4 z-[1] text-[15px] leading-[18px] text-white/80">{{ msg('BELVEB_PROFILE_COVER_HIDDEN') }}</p>
-            <div v-if="editing" class="absolute top-[11px] right-[11px] z-[2] flex flex-wrap justify-end gap-2">
-                <span class="inline-flex h-10 items-center gap-2 rounded-[24px] border border-white/40 bg-black/30 px-3 text-[15px] font-medium text-white">
-                    <span class="badge-online"></span>
-                    {{ msg('BELVEB_PROFILE_MODE') }}
-                </span>
-                <button type="button" class="btn h-10 gap-[6px] rounded-[24px] bg-white px-4 text-[15px] font-medium leading-[15px] text-heading" @click="openCover">
-                    {{ msg('BELVEB_PROFILE_COVER') }}
-                </button>
-            </div>
-            <div class="relative z-[1] flex flex-col gap-4 py-4 pl-4 pr-16 sm:flex-row sm:items-center sm:gap-8 sm:py-[18px] sm:pl-8" :class="editing ? 'pt-16 sm:pt-[18px]' : ''">
+            <div class="relative z-[1] flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
                 <div class="relative w-fit shrink-0">
                     <belveb-avatar class="[--avatar-size:110px] xl:[--avatar-size:130px]" ring :view="profileAvatar"></belveb-avatar>
                     <button v-if="editing" type="button" class="icon-button absolute right-0 bottom-0 size-10 bg-white" :aria-label="msg('BELVEB_PROFILE_EDIT_PHOTO')" @click="openPhoto">
@@ -57,7 +48,23 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                                 <template v-else>{{ saved.position }}</template>
                             </p>
                         </div>
-                        <div v-if="!editing" class="flex w-full shrink-0 flex-col gap-[10px] sm:w-[227px]">
+                        <div v-if="editing" class="profile-cover-save">
+                            <span class="profile-edit-mode">
+                                {{ msg('BELVEB_PROFILE_MODE') }}
+                                <span class="badge-online"></span>
+                            </span>
+                            <button type="button" class="btn profile-cover-edit h-10 rounded-[24px] px-4 text-[15px] font-medium leading-[15px]" @click="openCover">
+                                {{ msg('BELVEB_PROFILE_COVER') }}
+                            </button>
+                            <p class="profile-cover-save__status">
+                                <template v-if="!storedNames && !pageNames">{{ msg('BELVEB_PROFILE_SAVE_EMPTY') }}</template>
+                                <template v-if="storedNames">{{ msg('BELVEB_PROFILE_SAVE_STORED') }} {{ storedNames }}</template>
+                                <template v-if="pageNames">{{ msg('BELVEB_PROFILE_SAVE_PAGE') }} {{ pageNames }}</template>
+                            </p>
+                            <button type="button" class="btn profile-cover-payslip h-10 rounded-[24px] px-4 text-[15px] font-medium leading-[15px]" :disabled="saving" @click="cancel">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
+                            <button type="button" class="btn profile-cover-edit h-10 rounded-[24px] px-4 text-[15px] font-medium leading-[15px]" :disabled="!isDirty || saving" @click="save">{{ storedNames ? msg('BELVEB_PROFILE_SAVE') : msg('BELVEB_PROFILE_KEEP') }}</button>
+                        </div>
+                        <div v-else class="flex w-full shrink-0 flex-col gap-[10px] sm:w-[227px]">
                             <button v-if="canEdit" type="button" class="btn profile-cover-edit h-10 gap-[6px] rounded-[24px] bg-white px-4 text-[15px] font-medium leading-[15px] text-heading" @click="enter">
                                 <span class="profile-cover-edit-icon"></span>
                                 {{ msg('BELVEB_PROFILE_EDIT') }}
@@ -187,6 +194,38 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
 
     </section>
 
+    <div v-if="editing" class="profile-edit-notes">
+        <section class="profile-edit-notes__card">
+            <h2 class="text-heading">{{ msg('BELVEB_PROFILE_VIS_TITLE') }}</h2>
+            <p class="text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
+            <div v-for="item in visibility" :key="item.key" class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.key">{{ msg(item.title) }}</p>
+                    <p class="text-caption">{{ msg(item.hint) }}</p>
+                </div>
+                <button type="button" class="relative h-6 w-11 shrink-0 rounded-full" :class="draft && draft.pv[item.key] ? 'bg-accent' : 'bg-border'" role="switch" :aria-checked="draft && draft.pv[item.key] ? 'true' : 'false'" :aria-labelledby="'profile-vis-' + item.key" @click="toggleVis(item.key)">
+                    <span class="absolute top-0.5 size-5 rounded-full bg-white" :class="draft && draft.pv[item.key] ? 'right-0.5' : 'left-0.5'"></span>
+                </button>
+            </div>
+        </section>
+        <section class="profile-edit-notes__card profile-edit-notes__info">
+            <h2 class="text-heading">{{ msg('BELVEB_PROFILE_WHAT_TITLE') }}</h2>
+            <p class="text-[15px] font-medium text-heading">{{ msg('BELVEB_PROFILE_WHAT_SELF') }}</p>
+            <ul class="flex flex-col gap-2 text-body text-foreground">
+                <li>{{ msg('BELVEB_PROFILE_WHAT_PHOTO') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_PHONE') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_SICK') }}</li>
+            </ul>
+            <p class="text-[15px] font-medium text-heading">{{ msg('BELVEB_PROFILE_WHAT_HR') }}</p>
+            <ul class="flex flex-col gap-2 text-body text-foreground">
+                <li>{{ msg('BELVEB_PROFILE_WHAT_NAME') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_JOB') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_BOSS') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_DUTIES') }}</li>
+            </ul>
+        </section>
+    </div>
+
     <section v-if="editing" class="rounded-[16px] border border-[#e7e7f0] bg-white px-4 py-6 xl:px-8" aria-labelledby="profile-absences">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -278,7 +317,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
     <section class="profile-duties rounded-[16px] border border-[#e7e7f0] bg-white shadow-[0_1px_1px_rgba(0,0,0,0.05)]" aria-labelledby="profile-duties">
         <div class="flex flex-col gap-[19px]">
             <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex min-w-0 items-start gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                     <span class="inline-flex size-[35px] shrink-0 items-center justify-center rounded-full bg-[#eef2ff]">
                         <img :src="assets.duties" width="21" height="21" alt="">
                     </span>
@@ -305,20 +344,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             <p v-else-if="saved.instruction.text" class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
         </div>
     </section>
-
-    <div v-if="editing" class="fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-4">
-        <div class="flex w-full max-w-[1140px] flex-col gap-3 rounded-[16px] border border-border bg-white px-4 py-3 shadow-[0_10px_28px_rgba(16,17,49,0.12)] sm:flex-row sm:items-center sm:justify-between">
-            <div class="min-w-0 text-body text-foreground">
-                <p v-if="!storedNames && !pageNames"><b class="font-medium">{{ msg('BELVEB_PROFILE_SAVE_EMPTY') }}</b></p>
-                <p v-if="storedNames"><b class="font-medium">{{ msg('BELVEB_PROFILE_SAVE_STORED') }}</b> {{ storedNames }}</p>
-                <p v-if="pageNames"><b class="font-medium">{{ msg('BELVEB_PROFILE_SAVE_PAGE') }}</b> {{ pageNames }}</p>
-            </div>
-            <div class="flex flex-wrap gap-3">
-                <button type="button" class="btn btn-ghost h-[45px] text-[20px] leading-5 tracking-[-0.8px]" :disabled="saving" @click="cancel">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
-                <button type="button" class="btn btn-primary" :disabled="!isDirty || saving" @click="save">{{ storedNames ? msg('BELVEB_PROFILE_SAVE') : msg('BELVEB_PROFILE_KEEP') }}</button>
-            </div>
-        </div>
-    </div>
 
     <div v-if="pop" ref="lockTip" class="dish-info-tip profile-lock-tip is-open" :style="{top: pop.top + 'px', left: pop.left + 'px'}" role="tooltip" @click.stop>
         <p class="font-medium">{{ msg('BELVEB_PROFILE_LOCK_READ') }}</p>
@@ -467,40 +492,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             </div>
         </div>
     </ui-modal>
-
-    <teleport v-if="slotReady" to="#profile-sidebar-edit">
-        <div class="flex flex-col gap-5">
-            <section class="sidebar-block card flex flex-col gap-4 px-[21px] py-6">
-                <h2 class="text-heading">{{ msg('BELVEB_PROFILE_VIS_TITLE') }}</h2>
-                <p class="text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
-                <div v-for="item in visibility" :key="item.key" class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.key">{{ msg(item.title) }}</p>
-                        <p class="text-caption">{{ msg(item.hint) }}</p>
-                    </div>
-                    <button type="button" class="relative h-6 w-11 shrink-0 rounded-full" :class="draft && draft.pv[item.key] ? 'bg-accent' : 'bg-border'" role="switch" :aria-checked="draft && draft.pv[item.key] ? 'true' : 'false'" :aria-labelledby="'profile-vis-' + item.key" @click="toggleVis(item.key)">
-                        <span class="absolute top-0.5 size-5 rounded-full bg-white" :class="draft && draft.pv[item.key] ? 'right-0.5' : 'left-0.5'"></span>
-                    </button>
-                </div>
-            </section>
-            <section class="sidebar-block card flex flex-col gap-3 px-[21px] py-6">
-                <h2 class="text-heading">{{ msg('BELVEB_PROFILE_WHAT_TITLE') }}</h2>
-                <p class="text-[15px] font-medium text-heading">{{ msg('BELVEB_PROFILE_WHAT_SELF') }}</p>
-                <ul class="flex flex-col gap-2 text-body text-foreground">
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_PHOTO') }}</li>
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_PHONE') }}</li>
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_SICK') }}</li>
-                </ul>
-                <p class="text-[15px] font-medium text-heading">{{ msg('BELVEB_PROFILE_WHAT_HR') }}</p>
-                <ul class="flex flex-col gap-2 text-body text-foreground">
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_NAME') }}</li>
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_JOB') }}</li>
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_BOSS') }}</li>
-                    <li>{{ msg('BELVEB_PROFILE_WHAT_DUTIES') }}</li>
-                </ul>
-            </section>
-        </div>
-    </teleport>
 </div>
 </template>
 <script>
@@ -815,7 +806,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 mobileError: false,
                 modal: '',
                 pop: null,
-                slotReady: false,
                 lockSvg: LOCK_SVG,
                 photoModal: {file: null, removed: false, preview: '', error: ''},
                 coverModal: {theme: '', file: null, previewUrl: '', fileName: '', dim: 40, reset: false, error: '', busy: false},
@@ -1032,7 +1022,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             },
         },
         mounted: function () {
-            this.slotReady = !!document.getElementById('profile-sidebar-edit');
             this.onDocClick = function (event) {
                 if (!this.pop) {
                     return;

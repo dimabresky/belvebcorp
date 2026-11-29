@@ -8,6 +8,17 @@
     padding-top: 20px;
 }
 
+.notify-list-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+}
+
+.notify-list-stack {
+    gap: 20px;
+}
+
 .notify-list-card {
     padding: 20px;
 }
@@ -100,6 +111,16 @@
 
 .notify-list-tab[aria-selected="true"] {
     color: var(--color-heading, #333740);
+}
+
+.notify-list-read,
+.notify-list-delete {
+    box-sizing: border-box;
+    height: 40px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
 }
 
 .notify-list-tab,

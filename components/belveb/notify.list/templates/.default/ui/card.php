@@ -36,7 +36,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @keydown.enter.prevent="onCardClick($event, item)"
         @keydown.space.prevent="onCardClick($event, item)"
     >
-        <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center justify-between gap-4">
             <p class="min-w-0 flex-1 text-[20px] font-medium leading-[15px] text-foreground">{{ cardTitle(item) }}</p>
             <span v-if="item.isRead" class="shrink-0" :aria-label="text('BELVEB_NOTIFY_LIST_READ_MARK')">
                 <img :src="icon('check')" width="25" height="25" alt="">
