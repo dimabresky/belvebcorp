@@ -12,6 +12,23 @@ final class Consents
      */
     public static function rows(): array
     {
+        try {
+            return self::loadRows();
+        } catch (\Throwable $exception) {
+            $message = $exception->getMessage();
+            if ($message !== '') {
+                AddMessage2Log($message, 'belveb.consent');
+            }
+
+            return [];
+        }
+    }
+
+    /**
+     * @return list<array{id: int, before: string, link: string, after: string, url: string}>
+     */
+    private static function loadRows(): array
+    {
         $list = AgreementTable::getList([
             'filter' => ['=ACTIVE' => 'Y'],
             'select' => ['ID', 'CODE'],
