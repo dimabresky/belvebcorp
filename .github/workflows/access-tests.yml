@@ -1,0 +1,82 @@
+name: Access role tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-access:
+    name: E2E access matrix (read-only)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install dependencies
+        working-directory: tests/e2e
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: tests/e2e
+        run: npx playwright install chromium --with-deps
+
+      - name: Run access Playwright project
+        working-directory: tests/e2e
+        env:
+          SITE_URL: ${{ vars.DEV_SITE_URL || 'http://177.177.212.67' }}
+          DEV_SITE_LOGIN: ${{ secrets.DEV_SITE_LOGIN }}
+          DEV_SITE_PASSWORD: ${{ secrets.DEV_SITE_PASSWORD }}
+          ROLE_USER_LOGIN: ${{ secrets.ROLE_USER_LOGIN }}
+          ROLE_USER_PASSWORD: ${{ secrets.ROLE_USER_PASSWORD }}
+          ROLE_TECH_SUPPORT_LOGIN: ${{ secrets.ROLE_TECH_SUPPORT_LOGIN }}
+          ROLE_TECH_SUPPORT_PASSWORD: ${{ secrets.ROLE_TECH_SUPPORT_PASSWORD }}
+          ROLE_CONTENT_MANAGER_LOGIN: ${{ secrets.ROLE_CONTENT_MANAGER_LOGIN }}
+          ROLE_CONTENT_MANAGER_PASSWORD: ${{ secrets.ROLE_CONTENT_MANAGER_PASSWORD }}
+          ROLE_EDITOR_CAREER_LOGIN: ${{ secrets.ROLE_EDITOR_CAREER_LOGIN }}
+          ROLE_EDITOR_CAREER_PASSWORD: ${{ secrets.ROLE_EDITOR_CAREER_PASSWORD }}
+          ROLE_EDITOR_AWARDS_LOGIN: ${{ secrets.ROLE_EDITOR_AWARDS_LOGIN }}
+          ROLE_EDITOR_AWARDS_PASSWORD: ${{ secrets.ROLE_EDITOR_AWARDS_PASSWORD }}
+          ROLE_EDITOR_EVEREST_LOGIN: ${{ secrets.ROLE_EDITOR_EVEREST_LOGIN }}
+          ROLE_EDITOR_EVEREST_PASSWORD: ${{ secrets.ROLE_EDITOR_EVEREST_PASSWORD }}
+          ROLE_EDITOR_WELLBEING_LOGIN: ${{ secrets.ROLE_EDITOR_WELLBEING_LOGIN }}
+          ROLE_EDITOR_WELLBEING_PASSWORD: ${{ secrets.ROLE_EDITOR_WELLBEING_PASSWORD }}
+          ROLE_EDITOR_TEAMBUILDING_LOGIN: ${{ secrets.ROLE_EDITOR_TEAMBUILDING_LOGIN }}
+          ROLE_EDITOR_TEAMBUILDING_PASSWORD: ${{ secrets.ROLE_EDITOR_TEAMBUILDING_PASSWORD }}
+          ROLE_EDITOR_EDI_LOGIN: ${{ secrets.ROLE_EDITOR_EDI_LOGIN }}
+          ROLE_EDITOR_EDI_PASSWORD: ${{ secrets.ROLE_EDITOR_EDI_PASSWORD }}
+          ROLE_EDITOR_CHARITY_LOGIN: ${{ secrets.ROLE_EDITOR_CHARITY_LOGIN }}
+          ROLE_EDITOR_CHARITY_PASSWORD: ${{ secrets.ROLE_EDITOR_CHARITY_PASSWORD }}
+          ROLE_DEPT_MANAGER_LOGIN: ${{ secrets.ROLE_DEPT_MANAGER_LOGIN }}
+          ROLE_DEPT_MANAGER_PASSWORD: ${{ secrets.ROLE_DEPT_MANAGER_PASSWORD }}
+          ROLE_SHOP_MANAGER_LOGIN: ${{ secrets.ROLE_SHOP_MANAGER_LOGIN }}
+          ROLE_SHOP_MANAGER_PASSWORD: ${{ secrets.ROLE_SHOP_MANAGER_PASSWORD }}
+          ACCESS_ENABLED_REQUIRES: ${{ vars.ACCESS_ENABLED_REQUIRES }}
+          CI: true
+        run: npm run test:access
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-access
+          path: tests/e2e/playwright-report/
+          retention-days: 7
+
+      - name: Upload access report JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: access-report
+          path: tests/e2e/test-results/access-report.json
+          retention-days: 7
+          if-no-files-found: ignore

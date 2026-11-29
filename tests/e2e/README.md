@@ -96,12 +96,29 @@ npm test
 # Только детерминированные Playwright тесты
 npm run test:deterministic
 
+# Тест прав ролей (матрица ACCESS_MATRIX, только GET)
+npm run test:access
+
 # Только AI-тесты
 npm run test:ai
 
 # С альтернативным URL
 SITE_URL=http://другой-сервер npm test
 ```
+
+### Тест прав ролей
+
+Read-only прогон по `config/access_matrix.json`. На сайт ничего не пишется (POST/PUT/DELETE блокируются, кроме логина в setup).
+
+```bash
+cd tests/e2e
+# .env: SITE_URL, DEV_SITE_LOGIN/PASSWORD (ADMIN), ROLE_<ROLE>_LOGIN/PASSWORD для тестовых аккаунтов
+npm run test:access
+```
+
+Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` не коммитится; на стенде генерируется `php local/tools/setup_access.php --dump-ids=tests/e2e/fixtures/access-ids.json`.
+
+Проверки с `requires: TZ-1|TZ-2|TZ-3|feature:*` — `test.fixme`, пока в env нет `ACCESS_ENABLED_REQUIRES=TZ-1,TZ-2,...`.
 
 ### В GitHub Actions
 

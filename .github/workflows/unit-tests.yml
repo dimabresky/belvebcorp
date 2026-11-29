@@ -40,3 +40,6 @@ jobs:
 
       - name: Run EmployeeSync unit tests
         run: php tests/unit/EmployeeSyncTest.php
+
+      - name: Run AccessMatrix unit tests
+        run: php tests/unit/AccessMatrixTest.php

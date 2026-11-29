@@ -29,7 +29,11 @@ export default defineConfig({
   projects: [
     {
       name: 'setup',
-      testMatch: /.*\.setup\.ts/,
+      testMatch: /auth\.setup\.ts/,
+    },
+    {
+      name: 'access-setup',
+      testMatch: /access\/access\.setup\.ts/,
     },
     {
       name: 'deterministic',
@@ -40,6 +44,15 @@ export default defineConfig({
         storageState: 'playwright/.auth/user.json',
       },
       dependencies: ['setup'],
+    },
+    {
+      name: 'access',
+      testMatch: /access\/.*\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1600, height: 900 },
+      },
+      dependencies: ['access-setup', 'setup'],
     },
   ],
 

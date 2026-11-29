@@ -1,0 +1,4211 @@
+{
+ "version": 1,
+ "generated": "2026-11-29",
+ "source": "belvebcorp_доступы.xlsx, лист «Доступы new»",
+ "site_url": "http://177.177.212.67",
+ "staff_groups": [
+  "employer",
+  "boss"
+ ],
+ "authorized_groups_alias": {
+  "@auth": [
+   "employer",
+   "boss",
+   "tech_support",
+   "content_manager",
+   "editor_career",
+   "editor_awards",
+   "editor_everest",
+   "editor_wellbeing",
+   "editor_teambuilding",
+   "editor_edi",
+   "editor_charity",
+   "dept_manager",
+   "shop_manager"
+  ],
+  "_note": "«@auth» = все сотрудники: employer, boss и все ролевые группы. Администраторы проходят всегда"
+ },
+ "groups": {
+  "ADMIN": {
+   "title": "Администраторы",
+   "string_id": null,
+   "id": 1,
+   "status": "exists",
+   "account": "DEV_SITE_LOGIN (секрет репо)",
+   "description": "Полное управление системой"
+  },
+  "TECH_SUPPORT": {
+   "title": "TechSupport (Техспециалист)",
+   "string_id": "tech_support",
+   "id": null,
+   "status": "to_create",
+   "description": "Техническое сопровождение: логи интеграций, параметры СУС и УП 2008, исправление техошибок, просмотр всех профилей без редактирования",
+   "account_env": {
+    "login": "ROLE_TECH_SUPPORT_LOGIN",
+    "password": "ROLE_TECH_SUPPORT_PASSWORD"
+   }
+  },
+  "CONTENT_MANAGER": {
+   "title": "ContentManager (Пресс-служба)",
+   "string_id": "content_manager",
+   "id": null,
+   "status": "to_create",
+   "description": "Новости (создание/редактирование/удаление), раздел «Досуг», баннеры главной, фото и видео в Медиатеке",
+   "account_env": {
+    "login": "ROLE_CONTENT_MANAGER_LOGIN",
+    "password": "ROLE_CONTENT_MANAGER_PASSWORD"
+   }
+  },
+  "EDITOR_CAREER": {
+   "title": "Editor_Career (HR)",
+   "string_id": "editor_career",
+   "id": 7,
+   "status": "exists",
+   "description": "Только «Карьера в банке»: вакансии, просмотр откликов",
+   "account_env": {
+    "login": "ROLE_EDITOR_CAREER_LOGIN",
+    "password": "ROLE_EDITOR_CAREER_PASSWORD"
+   }
+  },
+  "EDITOR_AWARDS": {
+   "title": "Editor_Awards (HR Награды)",
+   "string_id": "editor_awards",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Награды»: награды и категории, фото награждённых, критерии",
+   "account_env": {
+    "login": "ROLE_EDITOR_AWARDS_LOGIN",
+    "password": "ROLE_EDITOR_AWARDS_PASSWORD"
+   }
+  },
+  "EDITOR_EVEREST": {
+   "title": "Editor_Everest (Отв. Эверест)",
+   "string_id": "editor_everest",
+   "id": null,
+   "status": "to_create",
+   "description": "Только страница «Эверест»: текст программы, документы, условия, FAQ, расписание",
+   "account_env": {
+    "login": "ROLE_EDITOR_EVEREST_LOGIN",
+    "password": "ROLE_EDITOR_EVEREST_PASSWORD"
+   }
+  },
+  "EDITOR_WELLBEING": {
+   "title": "Editor_Wellbeing (Отв. Благополучие)",
+   "string_id": "editor_wellbeing",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «БелВЭБ. Благополучие»: контент страницы, ссылки на внешние ресурсы",
+   "account_env": {
+    "login": "ROLE_EDITOR_WELLBEING_LOGIN",
+    "password": "ROLE_EDITOR_WELLBEING_PASSWORD"
+   }
+  },
+  "EDITOR_TEAMBUILDING": {
+   "title": "Editor_Teambuilding (Отв. Тимбилдинг)",
+   "string_id": "editor_teambuilding",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Тимбилдинг»: анонсы, программы, тайминги, правила игр",
+   "account_env": {
+    "login": "ROLE_EDITOR_TEAMBUILDING_LOGIN",
+    "password": "ROLE_EDITOR_TEAMBUILDING_PASSWORD"
+   }
+  },
+  "EDITOR_EDI": {
+   "title": "Editor_EDI (Отв. ЕДИ)",
+   "string_id": "editor_edi",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Единый день информирования»: материалы и документы",
+   "account_env": {
+    "login": "ROLE_EDITOR_EDI_LOGIN",
+    "password": "ROLE_EDITOR_EDI_PASSWORD"
+   }
+  },
+  "EDITOR_CHARITY": {
+   "title": "Editor_Charity (Отв. Благотворительность)",
+   "string_id": "editor_charity",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Благотворительность»: активные сборы, информация о поступивших обращениях",
+   "account_env": {
+    "login": "ROLE_EDITOR_CHARITY_LOGIN",
+    "password": "ROLE_EDITOR_CHARITY_PASSWORD"
+   }
+  },
+  "DEPT_MANAGER": {
+   "title": "DeptManager (Отв. по подразделению)",
+   "string_id": "dept_manager",
+   "id": null,
+   "status": "to_create",
+   "description": "Данные ТОЛЬКО своего отдела: карточки сотрудников, фото, обязанности, документы и описание отдела",
+   "account_env": {
+    "login": "ROLE_DEPT_MANAGER_LOGIN",
+    "password": "ROLE_DEPT_MANAGER_PASSWORD"
+   }
+  },
+  "SHOP_MANAGER": {
+   "title": "ShopManager (Отв. за магазин)",
+   "string_id": "shop_manager",
+   "id": null,
+   "status": "to_create",
+   "description": "Витрина магазина: товары, описания, логотипы, категории",
+   "account_env": {
+    "login": "ROLE_SHOP_MANAGER_LOGIN",
+    "password": "ROLE_SHOP_MANAGER_PASSWORD"
+   }
+  },
+  "USER": {
+   "title": "Сотрудник",
+   "string_id": "employer",
+   "id": 6,
+   "status": "exists",
+   "description": "Базовый функционал: все публичные разделы, Личный кабинет, бронирование переговорных",
+   "account_env": {
+    "login": "ROLE_USER_LOGIN",
+    "password": "ROLE_USER_PASSWORD"
+   }
+  },
+  "GUEST": {
+   "title": "Все пользователи (в том числе неавторизованные)",
+   "string_id": null,
+   "id": 2,
+   "status": "exists",
+   "account": null,
+   "description": "Неавторизованный посетитель"
+  }
+ },
+ "iblocks": {
+  "booking_rooms": {
+   "type": "belveb_booking",
+   "code": "belveb_booking_rooms",
+   "id": 1
+  },
+  "bookings": {
+   "type": "belveb_booking",
+   "code": "belveb_bookings",
+   "id": 2
+  },
+  "resources": {
+   "type": "belveb_resources",
+   "code": "belveb_resources",
+   "id": 3
+  },
+  "charity": {
+   "type": "belveb_resources",
+   "code": "charity",
+   "id": 4
+  },
+  "home_hero": {
+   "type": "belveb_resources",
+   "code": "home_hero",
+   "id": 5
+  },
+  "associations": {
+   "type": "belveb_resources",
+   "code": "(AssociationsIblockInstaller)",
+   "id": 6
+  },
+  "media": {
+   "type": "belveb_resources",
+   "code": "media",
+   "id": 11
+  },
+  "board": {
+   "type": "belveb_about",
+   "code": "board",
+   "id": 13
+  },
+  "committees": {
+   "type": "belveb_about",
+   "code": "(CommitteesIblockInstaller)",
+   "id": 14
+  },
+  "supervisory": {
+   "type": "belveb_about",
+   "code": "(SupervisoryIblockInstaller)",
+   "id": 15
+  },
+  "award_categories": {
+   "type": "belveb_awards",
+   "code": "belveb_award_categories",
+   "id": 16
+  },
+  "canteen": {
+   "type": "belveb_canteen",
+   "code": "canteen",
+   "id": 17
+  },
+  "departments": {
+   "type": "belveb_department",
+   "code": "belveb_department",
+   "id": 18
+  },
+  "vacancies": {
+   "type": "belveb_career",
+   "code": "belveb_vacancies",
+   "id": 20
+  },
+  "news": {
+   "type": "belveb_news",
+   "code": "news",
+   "id": null
+  },
+  "leisure": {
+   "type": "belveb_resources",
+   "code": "leisure",
+   "id": null
+  },
+  "discounts": {
+   "type": "belveb_resources",
+   "code": "discounts",
+   "id": null
+  },
+  "edi": {
+   "type": "belveb_resources",
+   "code": "edi",
+   "id": null
+  },
+  "chronicle": {
+   "type": "belveb_about",
+   "code": "chronicle",
+   "id": null
+  },
+  "job_instructions": {
+   "type": "belveb_resources",
+   "code": "job_instructions",
+   "id": null
+  },
+  "shop_products": {
+   "type": "belveb_shop",
+   "code": "belveb_shop_products",
+   "id": null
+  },
+  "shop_orders": {
+   "type": "belveb_shop",
+   "code": "belveb_shop_orders",
+   "id": null
+  }
+ },
+ "iblock_rights_base": {
+  "G2": "R",
+  "1": "X",
+  "_note": "как в установщиках; скрипт добавляет к базе строки iblock_rights, не убирая существующие права"
+ },
+ "iblock_rights": {
+  "news": {
+   "content_manager": "W"
+  },
+  "leisure": {
+   "content_manager": "W"
+  },
+  "home_hero": {
+   "content_manager": "W"
+  },
+  "media": {
+   "content_manager": "W"
+  },
+  "discounts": {
+   "content_manager": "W",
+   "_note": "в таблице «Скидки» явно не названы; по умолчанию отданы пресс-службе вместе с «Досугом» — подтвердить"
+  },
+  "vacancies": {
+   "editor_career": "W"
+  },
+  "award_categories": {
+   "editor_awards": "W"
+  },
+  "edi": {
+   "editor_edi": "W"
+  },
+  "charity": {
+   "editor_charity": "W"
+  },
+  "shop_products": {
+   "shop_manager": "W"
+  },
+  "shop_orders": {
+   "shop_manager": "R",
+   "_note": "чтение заказов магазину не описано в таблице — по умолчанию R, подтвердить"
+  },
+  "departments": {
+   "dept_manager": "R",
+   "_extended": "RIGHTS_MODE=E: каждому участнику dept_manager — право «Изменение элемента» (U<ID>) на элемент его UF_DEPARTMENT (описание и документы отдела). Карточки сотрудников (b_user) — кодом, TZ-1",
+   "_note": "W на весь инфоблок не давать"
+  },
+  "job_instructions": {
+   "dept_manager": "R",
+   "_extended": "RIGHTS_MODE=E: группе dept_manager_<код отдела> — «Изменение» на раздел/элементы своего отдела"
+  },
+  "bookings": {
+   "_note": "не трогать: управление бронями — только Admin"
+  },
+  "booking_rooms": {
+   "_note": "не трогать: управление переговорными — только Admin"
+  }
+ },
+ "folders": {
+  "/employers/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/employers/media/": {
+   "G2": "R",
+   "_note": "Матрица 1: Медиатека гость 👁, но список «не видит: Раздел Сотрудники». По умолчанию открыто гостю — подтвердить"
+  },
+  "/profile/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/booking/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/surveys/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/bitrix/admin/": {
+   "tech_support": "R",
+   "content_manager": "R",
+   "editor_career": "R",
+   "editor_awards": "R",
+   "editor_everest": "R",
+   "editor_wellbeing": "R",
+   "editor_teambuilding": "R",
+   "editor_edi": "R",
+   "editor_charity": "R",
+   "dept_manager": "R",
+   "shop_manager": "R",
+   "_note": "вход в админ-панель; User/boss сюда не добавлять. Перед записью сверить текущий /bitrix/.access.php (не сужать права админов)"
+  },
+  "/upload/up/logs/": {
+   "tech_support": "R",
+   "_note": "логи импорта УП (BELVEB_UP_LOG_DIR по умолчанию). Просмотр через «Структура сайта» (fileman). Остальным — как сейчас (403)"
+  },
+  "/resources/everest/": {
+   "G2": "R",
+   "editor_everest": "W"
+  },
+  "/resources/blagopoluchie/": {
+   "G2": "R",
+   "editor_wellbeing": "W"
+  },
+  "/resources/belvebvolna/": {
+   "G2": "R",
+   "editor_teambuilding": "W"
+  },
+  "/resources/edi/": {
+   "G2": "R",
+   "editor_edi": "W"
+  },
+  "/resources/blagotvoritelnost/": {
+   "G2": "R",
+   "editor_charity": "W"
+  }
+ },
+ "modules": {
+  "iblock": {
+   "content_manager": "R",
+   "editor_career": "R",
+   "editor_awards": "R",
+   "editor_edi": "R",
+   "editor_charity": "R",
+   "shop_manager": "R",
+   "dept_manager": "R",
+   "tech_support": "R",
+   "_note": "R на модуль = вход в раздел «Контент» админки; что именно видно — решают права самих инфоблоков"
+  },
+  "fileman": {
+   "editor_everest": "F",
+   "editor_wellbeing": "F",
+   "editor_teambuilding": "F",
+   "editor_edi": "F",
+   "editor_charity": "F",
+   "tech_support": "F",
+   "_note": "F = доступ к публичному редактированию страниц, на которые есть право W на папку. Точная буква уровня — по выпадающему списку на вкладке «Доступ» модуля; скрипт берёт её из матрицы"
+  },
+  "main": {
+   "tech_support": "T",
+   "dept_manager": "V",
+   "_note": "T = просмотр всех данных модуля (пользователи, журнал событий) + правка своего профиля, без правки чужих. V = просмотр + изменение профилей ПОДЧИНЁННЫХ групп (поле «Подчинённые группы» в карточке группы) — для DeptManager работает только при группах отделов, см. TZ-1. Остальным ролям main не повышать (по умолчанию P/D)"
+  }
+ },
+ "signatures": {
+  "deny_public": [
+   "HTTP 401/403",
+   "селектор .belveb-auth-page (страница входа портала)",
+   "form[name=form_auth]",
+   "текст «Доступ запрещён»"
+  ],
+  "deny_admin": [
+   "form[name=form_auth] на /bitrix/admin/",
+   "текст «Доступ запрещён» / «Недостаточно прав»",
+   "редирект на страницу входа"
+  ],
+  "allow": [
+   "HTTP 200",
+   "нет признаков deny",
+   "нет Fatal error/Parse error",
+   "header.site-header (публичка) или .adm-workarea (админка)"
+  ],
+  "allow_readonly": [
+   "как allow",
+   "нет input[name=save] и input[name=apply]"
+  ]
+ },
+ "placeholders": {
+  "{iblock:<key>}": "ID инфоблока по iblocks[key] (type+code); резолвит setup_access.php --dump-ids в tests/e2e/fixtures/access-ids.json",
+  "{type:<key>}": "iblocks[key].type",
+  "{user:<ROLE>}": "ID тестового пользователя роли (из access-ids.json)"
+ },
+ "checks": [
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-001"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-002"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-003"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-004"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-005"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-006"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-007"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-008",
+   "note": "сейчас 500 у гостя — баг"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-009"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-010"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-011"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-012"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-013"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-014"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "id": "guest-015"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-017"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-018"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-019"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-020"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-021"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-022"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-023"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-024"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-025"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-026"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-027"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "deny",
+   "source": "Роли п.14 «Не видит»; матрицы 1,3,5",
+   "id": "guest-028"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Роли п.14 «Видит»",
+   "note": "вопрос по Медиатеке",
+   "id": "guest-016"
+  },
+  {
+   "role": "GUEST",
+   "kind": "admin",
+   "url": "/bitrix/admin/",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "guest-029"
+  },
+  {
+   "role": "GUEST",
+   "kind": "ajax",
+   "url": "/local/ajax/resources_search.php",
+   "expect": "deny",
+   "source": "AGENTS.md: гость → 403 JSON",
+   "id": "guest-030"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-031"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-032"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-033"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-034"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-035"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-036"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-037"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-038"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-039"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-040"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-041"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-042"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-043"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-044"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-045"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-046"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-047"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-048"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-049"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-050"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-051"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-052"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-053"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-054"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-055"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-056"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-057"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "admin-058"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-059"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-060"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-061"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-062"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-063"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-064"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-065"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-066"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-067"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-068"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-069"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-070"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-071"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-072"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-073"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-074"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-075"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-076"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-077"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-078"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-079"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-080"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-081"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-082"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-083"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-084"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-085"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "tech_support-086"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-087"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-088"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-089"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-090"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-091"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-092"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-093"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-094"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-095"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-096"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-097"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-098"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-099"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-100"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-101"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-102"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-103"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-104"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-105"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-106"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-107"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-108"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-109"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-110"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-111"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-112"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-113"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "content_manager-114"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-115"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-116"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-117"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-118"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-119"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-120"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-121"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-122"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-123"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-124"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-125"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-126"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-127"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-128"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-129"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-130"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-131"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-132"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-133"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-134"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-135"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-136"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-137"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-138"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-139"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-140"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-141"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_career-142"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-143"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-144"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-145"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-146"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-147"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-148"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-149"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-150"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-151"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-152"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-153"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-154"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-155"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-156"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-157"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-158"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-159"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-160"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-161"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-162"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-163"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-164"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-165"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-166"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-167"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-168"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-169"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_awards-170"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-171"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-172"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-173"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-174"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-175"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-176"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-177"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-178"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-179"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-180"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-181"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-182"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-183"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-184"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-185"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-186"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-187"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-188"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-189"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-190"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-191"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-192"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-193"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-194"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-195"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-196"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-197"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_everest-198"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-199"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-200"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-201"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-202"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-203"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-204"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-205"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-206"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-207"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-208"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-209"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-210"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-211"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-212"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-213"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-214"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-215"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-216"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-217"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-218"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-219"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-220"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-221"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-222"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-223"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-224"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-225"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_wellbeing-226"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-227"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-228"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-229"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-230"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-231"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-232"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-233"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-234"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-235"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-236"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-237"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-238"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-239"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-240"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-241"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-242"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-243"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-244"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-245"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-246"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-247"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-248"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-249"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-250"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-251"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-252"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-253"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_teambuilding-254"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-255"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-256"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-257"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-258"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-259"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-260"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-261"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-262"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-263"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-264"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-265"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-266"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-267"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-268"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-269"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-270"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-271"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-272"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-273"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-274"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-275"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-276"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-277"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-278"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-279"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-280"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-281"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_edi-282"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-283"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-284"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-285"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-286"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-287"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-288"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-289"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-290"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-291"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-292"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-293"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-294"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-295"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-296"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-297"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-298"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-299"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-300"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-301"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-302"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-303"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-304"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-305"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-306"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-307"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-308"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-309"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "editor_charity-310"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-311"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-312"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-313"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-314"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-315"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-316"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-317"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-318"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-319"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-320"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-321"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-322"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-323"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-324"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-325"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-326"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-327"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-328"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-329"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-330"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-331"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-332"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-333"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-334"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-335"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-336"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-337"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "dept_manager-338"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-339"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-340"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-341"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-342"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-343"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-344"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-345"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-346"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-347"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-348"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-349"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-350"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-351"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-352"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-353"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-354"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-355"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-356"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-357"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-358"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-359"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-360"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-361"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-362"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-363"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-364"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-365"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "shop_manager-366"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-367"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/about/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-368"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/about/board/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-369"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/news/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-370"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/leisure/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-371"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/discount/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-372"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/departments/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-373"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/shop/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-374"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/resources/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-375"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/resources/everest/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-376"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/resources/blagopoluchie/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-377"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/resources/belvebvolna/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-378"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/resources/edi/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-379"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/resources/blagotvoritelnost/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-380"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/canteen/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-381"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/employers/media/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-382"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/employers/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-383"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/employers/birthdays/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-384"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/employers/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-385"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/employers/career/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-386"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/employers/absent/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-387"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/employers/new/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-388"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/profile/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-389"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/profile/notifications/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-390"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/profile/bookings/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-391"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/profile/awards/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-392"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/booking/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-393"
+  },
+  {
+   "role": "USER",
+   "kind": "public",
+   "url": "/surveys/",
+   "expect": "allow",
+   "source": "Матрицы 1–3, 5: авторизованный видит всё публичное",
+   "id": "user-394"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/",
+   "expect": "deny",
+   "source": "Матрица 4: доступ в админку ❌",
+   "id": "user-395"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_notify_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-396"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_awards_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-397"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-398"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_applications.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-399"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_settings.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-400"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_absence_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-401"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_auth_settings.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-402"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_admin.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-403"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/settings.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4",
+   "id": "user-404"
+  },
+  {
+   "role": "USER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:news}&type={type:news}&lang=ru",
+   "expect": "deny",
+   "source": "Матрица 1",
+   "id": "user-405"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:news}&type={type:news}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 3 / Матрица 1 ✏️",
+   "id": "content_manager-406"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:leisure}&type={type:leisure}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 3 / Матрица 1 ✏️",
+   "id": "content_manager-407"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:home_hero}&type={type:home_hero}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 3 / Матрица 1 ✏️",
+   "id": "content_manager-408"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:media}&type={type:media}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 3 / Матрица 1 ✏️",
+   "id": "content_manager-409"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:vacancies}&type={type:vacancies}&lang=ru",
+   "expect": "deny",
+   "source": "Только свои разделы",
+   "id": "content_manager-410"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:award_categories}&type={type:award_categories}&lang=ru",
+   "expect": "deny",
+   "source": "Только свои разделы",
+   "id": "content_manager-411"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:shop_products}&type={type:shop_products}&lang=ru",
+   "expect": "deny",
+   "source": "Только свои разделы",
+   "id": "content_manager-412"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:departments}&type={type:departments}&lang=ru",
+   "expect": "deny",
+   "source": "Только свои разделы",
+   "id": "content_manager-413"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:booking_rooms}&type={type:booking_rooms}&lang=ru",
+   "expect": "deny",
+   "source": "Только свои разделы",
+   "id": "content_manager-414"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_notify_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Роль 3",
+   "id": "content_manager-415"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_awards_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Роль 3",
+   "id": "content_manager-416"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Роль 3",
+   "id": "content_manager-417"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_auth_settings.php?lang=ru",
+   "expect": "deny",
+   "source": "Роль 3",
+   "id": "content_manager-418"
+  },
+  {
+   "role": "CONTENT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_admin.php?lang=ru",
+   "expect": "deny",
+   "source": "Роль 3",
+   "id": "content_manager-419"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_list.php?lang=ru",
+   "expect": "allow",
+   "source": "Роль 4",
+   "id": "editor_career-420"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_applications.php?lang=ru",
+   "expect": "allow",
+   "source": "Роль 4",
+   "id": "editor_career-421"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:vacancies}&type={type:vacancies}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 4",
+   "id": "editor_career-422"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_settings.php?lang=ru",
+   "expect": "deny",
+   "source": "Код: Vacancies\\Access::canEditSettings — только админ",
+   "id": "editor_career-423"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:news}&type={type:news}&lang=ru",
+   "expect": "deny",
+   "source": "Матрица 2",
+   "id": "editor_career-424"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:award_categories}&type={type:award_categories}&lang=ru",
+   "expect": "deny",
+   "source": "Матрица 2",
+   "id": "editor_career-425"
+  },
+  {
+   "role": "EDITOR_CAREER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_awards_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 2",
+   "id": "editor_career-426"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_awards_list.php?lang=ru",
+   "expect": "allow",
+   "source": "Роль 5",
+   "id": "editor_awards-427",
+   "note": "нужна правка Awards\\Access::GROUPS",
+   "requires": "TZ-3"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:award_categories}&type={type:award_categories}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 5",
+   "id": "editor_awards-428"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 2",
+   "id": "editor_awards-429"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_notify_list.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 2",
+   "id": "editor_awards-430"
+  },
+  {
+   "role": "EDITOR_AWARDS",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:news}&type={type:news}&lang=ru",
+   "expect": "deny",
+   "source": "Матрица 2",
+   "id": "editor_awards-431"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/everest/index.php",
+   "expect": "allow",
+   "source": "Матрица 2 ✏️ — форма редактора открывается (без сохранения)",
+   "id": "editor_everest-432"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/blagopoluchie/index.php",
+   "expect": "deny",
+   "source": "Матрица 2 👁 чужая страница",
+   "id": "editor_everest-433"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/belvebvolna/index.php",
+   "expect": "deny",
+   "source": "Матрица 2 👁 чужая страница",
+   "id": "editor_everest-434"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/edi/index.php",
+   "expect": "deny",
+   "source": "Матрица 2 👁 чужая страница",
+   "id": "editor_everest-435"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/blagotvoritelnost/index.php",
+   "expect": "deny",
+   "source": "Матрица 2 👁 чужая страница",
+   "id": "editor_everest-436"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/blagopoluchie/index.php",
+   "expect": "allow",
+   "source": "Матрица 2 ✏️ — форма редактора открывается (без сохранения)",
+   "id": "editor_wellbeing-438"
+  },
+  {
+   "role": "EDITOR_TEAMBUILDING",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/belvebvolna/index.php",
+   "expect": "allow",
+   "source": "Матрица 2 ✏️ — форма редактора открывается (без сохранения)",
+   "id": "editor_teambuilding-444"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/edi/index.php",
+   "expect": "allow",
+   "source": "Матрица 2 ✏️ — форма редактора открывается (без сохранения)",
+   "id": "editor_edi-450"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/blagotvoritelnost/index.php",
+   "expect": "allow",
+   "source": "Матрица 2 ✏️ — форма редактора открывается (без сохранения)",
+   "id": "editor_charity-456"
+  },
+  {
+   "role": "EDITOR_EVEREST",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:news}&type={type:news}&lang=ru",
+   "expect": "deny",
+   "source": "Матрица 2",
+   "id": "editor_everest-437"
+  },
+  {
+   "role": "EDITOR_WELLBEING",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_html_edit.php?lang=ru&site=s1&path=/resources/everest/index.php",
+   "expect": "deny",
+   "source": "Матрица 2 👁 чужая страница",
+   "id": "editor_wellbeing-439"
+  },
+  {
+   "role": "EDITOR_EDI",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:edi}&type={type:edi}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 9",
+   "id": "editor_edi-462"
+  },
+  {
+   "role": "EDITOR_CHARITY",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:charity}&type={type:charity}&lang=ru",
+   "expect": "allow",
+   "source": "Роль 10",
+   "id": "editor_charity-463"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:shop_products}&type={type:shop_products}&lang=ru",
+   "expect": "allow",
+   "source": "Матрица 4 ✏️ витрина",
+   "id": "shop_manager-466"
+  },
+  {
+   "role": "SHOP_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:news}&type={type:news}&lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4 «только магазин»",
+   "id": "shop_manager-467"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/",
+   "expect": "allow",
+   "source": "Матрица 4 ✅ (только свой отдел)",
+   "id": "dept_manager-473"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:DEPT_COLLEAGUE}",
+   "expect": "allow",
+   "source": "Матрица 4 ✏️🏢: коллега своего отдела",
+   "id": "dept_manager-474",
+   "note": "main=V + подчинённая группа отдела",
+   "requires": "TZ-1"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_admin.php?lang=ru",
+   "expect": "allow",
+   "source": "Матрица 4 👁 все сотрудники",
+   "id": "tech_support-480"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:USER}",
+   "expect": "allow_readonly",
+   "source": "Матрица 4: просмотр без редактирования",
+   "id": "tech_support-481",
+   "note": "main=R: форма открывается без «Сохранить/Применить»"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_auth_settings.php?lang=ru",
+   "expect": "allow",
+   "source": "Матрица 4: настройка интеграций",
+   "id": "tech_support-482",
+   "note": "сейчас admin-only",
+   "requires": "TZ-2"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "admin",
+   "url": "/bitrix/admin/fileman_admin.php?lang=ru&site=s1&path=%2Fupload%2Fup%2Flogs",
+   "expect": "allow",
+   "source": "Роль 2: логи интеграций (права на папку + fileman)",
+   "id": "tech_support-483"
+  },
+  {
+   "role": "TECH_SUPPORT",
+   "kind": "admin",
+   "url": "/bitrix/admin/event_log.php?lang=ru",
+   "expect": "allow",
+   "source": "Роль 2: журнал событий",
+   "id": "tech_support-484"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_notify_list.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-487"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_awards_list.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-488"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_list.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-489"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_applications.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-490"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_vacancies_settings.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-491"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_absence_list.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-492"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_auth_settings.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-493"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_admin.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-494"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/settings.php?lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-495"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:news}&type={type:news}&lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-496"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:vacancies}&type={type:vacancies}&lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-497"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:shop_products}&type={type:shop_products}&lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-498"
+  },
+  {
+   "role": "ADMIN",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:booking_rooms}&type={type:booking_rooms}&lang=ru",
+   "expect": "allow",
+   "source": "Admin ✅",
+   "id": "admin-499"
+  },
+  {
+   "role": "USER",
+   "kind": "ajax",
+   "url": "payslip:{user:CONTENT_MANAGER}",
+   "expect": "deny",
+   "source": "Матрица 3: чужой расчётный листок",
+   "id": "user-500",
+   "note": "функции расчётного листка в коде нет — проверка заработает, когда появится",
+   "requires": "feature:payslip"
+  }
+ ]
+}

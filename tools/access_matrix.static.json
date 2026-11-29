@@ -1,0 +1,462 @@
+{
+ "version": 1,
+ "generated": "2026-11-29",
+ "source": "belvebcorp_доступы.xlsx, лист «Доступы new»",
+ "site_url": "http://177.177.212.67",
+ "staff_groups": [
+  "employer",
+  "boss"
+ ],
+ "authorized_groups_alias": {
+  "@auth": [
+   "employer",
+   "boss",
+   "tech_support",
+   "content_manager",
+   "editor_career",
+   "editor_awards",
+   "editor_everest",
+   "editor_wellbeing",
+   "editor_teambuilding",
+   "editor_edi",
+   "editor_charity",
+   "dept_manager",
+   "shop_manager"
+  ],
+  "_note": "«@auth» = все сотрудники: employer, boss и все ролевые группы. Администраторы проходят всегда"
+ },
+ "groups": {
+  "ADMIN": {
+   "title": "Администраторы",
+   "string_id": null,
+   "id": 1,
+   "status": "exists",
+   "account": "DEV_SITE_LOGIN (секрет репо)",
+   "description": "Полное управление системой"
+  },
+  "TECH_SUPPORT": {
+   "title": "TechSupport (Техспециалист)",
+   "string_id": "tech_support",
+   "id": null,
+   "status": "to_create",
+   "description": "Техническое сопровождение: логи интеграций, параметры СУС и УП 2008, исправление техошибок, просмотр всех профилей без редактирования",
+   "account_env": {
+    "login": "ROLE_TECH_SUPPORT_LOGIN",
+    "password": "ROLE_TECH_SUPPORT_PASSWORD"
+   }
+  },
+  "CONTENT_MANAGER": {
+   "title": "ContentManager (Пресс-служба)",
+   "string_id": "content_manager",
+   "id": null,
+   "status": "to_create",
+   "description": "Новости (создание/редактирование/удаление), раздел «Досуг», баннеры главной, фото и видео в Медиатеке",
+   "account_env": {
+    "login": "ROLE_CONTENT_MANAGER_LOGIN",
+    "password": "ROLE_CONTENT_MANAGER_PASSWORD"
+   }
+  },
+  "EDITOR_CAREER": {
+   "title": "Editor_Career (HR)",
+   "string_id": "editor_career",
+   "id": 7,
+   "status": "exists",
+   "description": "Только «Карьера в банке»: вакансии, просмотр откликов",
+   "account_env": {
+    "login": "ROLE_EDITOR_CAREER_LOGIN",
+    "password": "ROLE_EDITOR_CAREER_PASSWORD"
+   }
+  },
+  "EDITOR_AWARDS": {
+   "title": "Editor_Awards (HR Награды)",
+   "string_id": "editor_awards",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Награды»: награды и категории, фото награждённых, критерии",
+   "account_env": {
+    "login": "ROLE_EDITOR_AWARDS_LOGIN",
+    "password": "ROLE_EDITOR_AWARDS_PASSWORD"
+   }
+  },
+  "EDITOR_EVEREST": {
+   "title": "Editor_Everest (Отв. Эверест)",
+   "string_id": "editor_everest",
+   "id": null,
+   "status": "to_create",
+   "description": "Только страница «Эверест»: текст программы, документы, условия, FAQ, расписание",
+   "account_env": {
+    "login": "ROLE_EDITOR_EVEREST_LOGIN",
+    "password": "ROLE_EDITOR_EVEREST_PASSWORD"
+   }
+  },
+  "EDITOR_WELLBEING": {
+   "title": "Editor_Wellbeing (Отв. Благополучие)",
+   "string_id": "editor_wellbeing",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «БелВЭБ. Благополучие»: контент страницы, ссылки на внешние ресурсы",
+   "account_env": {
+    "login": "ROLE_EDITOR_WELLBEING_LOGIN",
+    "password": "ROLE_EDITOR_WELLBEING_PASSWORD"
+   }
+  },
+  "EDITOR_TEAMBUILDING": {
+   "title": "Editor_Teambuilding (Отв. Тимбилдинг)",
+   "string_id": "editor_teambuilding",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Тимбилдинг»: анонсы, программы, тайминги, правила игр",
+   "account_env": {
+    "login": "ROLE_EDITOR_TEAMBUILDING_LOGIN",
+    "password": "ROLE_EDITOR_TEAMBUILDING_PASSWORD"
+   }
+  },
+  "EDITOR_EDI": {
+   "title": "Editor_EDI (Отв. ЕДИ)",
+   "string_id": "editor_edi",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Единый день информирования»: материалы и документы",
+   "account_env": {
+    "login": "ROLE_EDITOR_EDI_LOGIN",
+    "password": "ROLE_EDITOR_EDI_PASSWORD"
+   }
+  },
+  "EDITOR_CHARITY": {
+   "title": "Editor_Charity (Отв. Благотворительность)",
+   "string_id": "editor_charity",
+   "id": null,
+   "status": "to_create",
+   "description": "Только «Благотворительность»: активные сборы, информация о поступивших обращениях",
+   "account_env": {
+    "login": "ROLE_EDITOR_CHARITY_LOGIN",
+    "password": "ROLE_EDITOR_CHARITY_PASSWORD"
+   }
+  },
+  "DEPT_MANAGER": {
+   "title": "DeptManager (Отв. по подразделению)",
+   "string_id": "dept_manager",
+   "id": null,
+   "status": "to_create",
+   "description": "Данные ТОЛЬКО своего отдела: карточки сотрудников, фото, обязанности, документы и описание отдела",
+   "account_env": {
+    "login": "ROLE_DEPT_MANAGER_LOGIN",
+    "password": "ROLE_DEPT_MANAGER_PASSWORD"
+   }
+  },
+  "SHOP_MANAGER": {
+   "title": "ShopManager (Отв. за магазин)",
+   "string_id": "shop_manager",
+   "id": null,
+   "status": "to_create",
+   "description": "Витрина магазина: товары, описания, логотипы, категории",
+   "account_env": {
+    "login": "ROLE_SHOP_MANAGER_LOGIN",
+    "password": "ROLE_SHOP_MANAGER_PASSWORD"
+   }
+  },
+  "USER": {
+   "title": "Сотрудник",
+   "string_id": "employer",
+   "id": 6,
+   "status": "exists",
+   "description": "Базовый функционал: все публичные разделы, Личный кабинет, бронирование переговорных",
+   "account_env": {
+    "login": "ROLE_USER_LOGIN",
+    "password": "ROLE_USER_PASSWORD"
+   }
+  },
+  "GUEST": {
+   "title": "Все пользователи (в том числе неавторизованные)",
+   "string_id": null,
+   "id": 2,
+   "status": "exists",
+   "account": null,
+   "description": "Неавторизованный посетитель"
+  }
+ },
+ "iblocks": {
+  "booking_rooms": {
+   "type": "belveb_booking",
+   "code": "belveb_booking_rooms",
+   "id": 1
+  },
+  "bookings": {
+   "type": "belveb_booking",
+   "code": "belveb_bookings",
+   "id": 2
+  },
+  "resources": {
+   "type": "belveb_resources",
+   "code": "belveb_resources",
+   "id": 3
+  },
+  "charity": {
+   "type": "belveb_resources",
+   "code": "charity",
+   "id": 4
+  },
+  "home_hero": {
+   "type": "belveb_resources",
+   "code": "home_hero",
+   "id": 5
+  },
+  "associations": {
+   "type": "belveb_resources",
+   "code": "(AssociationsIblockInstaller)",
+   "id": 6
+  },
+  "media": {
+   "type": "belveb_resources",
+   "code": "media",
+   "id": 11
+  },
+  "board": {
+   "type": "belveb_about",
+   "code": "board",
+   "id": 13
+  },
+  "committees": {
+   "type": "belveb_about",
+   "code": "(CommitteesIblockInstaller)",
+   "id": 14
+  },
+  "supervisory": {
+   "type": "belveb_about",
+   "code": "(SupervisoryIblockInstaller)",
+   "id": 15
+  },
+  "award_categories": {
+   "type": "belveb_awards",
+   "code": "belveb_award_categories",
+   "id": 16
+  },
+  "canteen": {
+   "type": "belveb_canteen",
+   "code": "canteen",
+   "id": 17
+  },
+  "departments": {
+   "type": "belveb_department",
+   "code": "belveb_department",
+   "id": 18
+  },
+  "vacancies": {
+   "type": "belveb_career",
+   "code": "belveb_vacancies",
+   "id": 20
+  },
+  "news": {
+   "type": "belveb_news",
+   "code": "news",
+   "id": null
+  },
+  "leisure": {
+   "type": "belveb_resources",
+   "code": "leisure",
+   "id": null
+  },
+  "discounts": {
+   "type": "belveb_resources",
+   "code": "discounts",
+   "id": null
+  },
+  "edi": {
+   "type": "belveb_resources",
+   "code": "edi",
+   "id": null
+  },
+  "chronicle": {
+   "type": "belveb_about",
+   "code": "chronicle",
+   "id": null
+  },
+  "job_instructions": {
+   "type": "belveb_resources",
+   "code": "job_instructions",
+   "id": null
+  },
+  "shop_products": {
+   "type": "belveb_shop",
+   "code": "belveb_shop_products",
+   "id": null
+  },
+  "shop_orders": {
+   "type": "belveb_shop",
+   "code": "belveb_shop_orders",
+   "id": null
+  }
+ },
+ "iblock_rights_base": {
+  "G2": "R",
+  "1": "X",
+  "_note": "как в установщиках; скрипт добавляет к базе строки iblock_rights, не убирая существующие права"
+ },
+ "iblock_rights": {
+  "news": {
+   "content_manager": "W"
+  },
+  "leisure": {
+   "content_manager": "W"
+  },
+  "home_hero": {
+   "content_manager": "W"
+  },
+  "media": {
+   "content_manager": "W"
+  },
+  "discounts": {
+   "content_manager": "W",
+   "_note": "в таблице «Скидки» явно не названы; по умолчанию отданы пресс-службе вместе с «Досугом» — подтвердить"
+  },
+  "vacancies": {
+   "editor_career": "W"
+  },
+  "award_categories": {
+   "editor_awards": "W"
+  },
+  "edi": {
+   "editor_edi": "W"
+  },
+  "charity": {
+   "editor_charity": "W"
+  },
+  "shop_products": {
+   "shop_manager": "W"
+  },
+  "shop_orders": {
+   "shop_manager": "R",
+   "_note": "чтение заказов магазину не описано в таблице — по умолчанию R, подтвердить"
+  },
+  "departments": {
+   "dept_manager": "R",
+   "_extended": "RIGHTS_MODE=E: каждому участнику dept_manager — право «Изменение элемента» (U<ID>) на элемент его UF_DEPARTMENT (описание и документы отдела). Карточки сотрудников (b_user) — кодом, TZ-1",
+   "_note": "W на весь инфоблок не давать"
+  },
+  "job_instructions": {
+   "dept_manager": "R",
+   "_extended": "RIGHTS_MODE=E: группе dept_manager_<код отдела> — «Изменение» на раздел/элементы своего отдела"
+  },
+  "bookings": {
+   "_note": "не трогать: управление бронями — только Admin"
+  },
+  "booking_rooms": {
+   "_note": "не трогать: управление переговорными — только Admin"
+  }
+ },
+ "folders": {
+  "/employers/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/employers/media/": {
+   "G2": "R",
+   "_note": "Матрица 1: Медиатека гость 👁, но список «не видит: Раздел Сотрудники». По умолчанию открыто гостю — подтвердить"
+  },
+  "/profile/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/booking/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/surveys/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/bitrix/admin/": {
+   "tech_support": "R",
+   "content_manager": "R",
+   "editor_career": "R",
+   "editor_awards": "R",
+   "editor_everest": "R",
+   "editor_wellbeing": "R",
+   "editor_teambuilding": "R",
+   "editor_edi": "R",
+   "editor_charity": "R",
+   "dept_manager": "R",
+   "shop_manager": "R",
+   "_note": "вход в админ-панель; User/boss сюда не добавлять. Перед записью сверить текущий /bitrix/.access.php (не сужать права админов)"
+  },
+  "/upload/up/logs/": {
+   "tech_support": "R",
+   "_note": "логи импорта УП (BELVEB_UP_LOG_DIR по умолчанию). Просмотр через «Структура сайта» (fileman). Остальным — как сейчас (403)"
+  },
+  "/resources/everest/": {
+   "G2": "R",
+   "editor_everest": "W"
+  },
+  "/resources/blagopoluchie/": {
+   "G2": "R",
+   "editor_wellbeing": "W"
+  },
+  "/resources/belvebvolna/": {
+   "G2": "R",
+   "editor_teambuilding": "W"
+  },
+  "/resources/edi/": {
+   "G2": "R",
+   "editor_edi": "W"
+  },
+  "/resources/blagotvoritelnost/": {
+   "G2": "R",
+   "editor_charity": "W"
+  }
+ },
+ "modules": {
+  "iblock": {
+   "content_manager": "R",
+   "editor_career": "R",
+   "editor_awards": "R",
+   "editor_edi": "R",
+   "editor_charity": "R",
+   "shop_manager": "R",
+   "dept_manager": "R",
+   "tech_support": "R",
+   "_note": "R на модуль = вход в раздел «Контент» админки; что именно видно — решают права самих инфоблоков"
+  },
+  "fileman": {
+   "editor_everest": "F",
+   "editor_wellbeing": "F",
+   "editor_teambuilding": "F",
+   "editor_edi": "F",
+   "editor_charity": "F",
+   "tech_support": "F",
+   "_note": "F = доступ к публичному редактированию страниц, на которые есть право W на папку. Точная буква уровня — по выпадающему списку на вкладке «Доступ» модуля; скрипт берёт её из матрицы"
+  },
+  "main": {
+   "tech_support": "T",
+   "dept_manager": "V",
+   "_note": "T = просмотр всех данных модуля (пользователи, журнал событий) + правка своего профиля, без правки чужих. V = просмотр + изменение профилей ПОДЧИНЁННЫХ групп (поле «Подчинённые группы» в карточке группы) — для DeptManager работает только при группах отделов, см. TZ-1. Остальным ролям main не повышать (по умолчанию P/D)"
+  }
+ },
+ "signatures": {
+  "deny_public": [
+   "HTTP 401/403",
+   "селектор .belveb-auth-page (страница входа портала)",
+   "form[name=form_auth]",
+   "текст «Доступ запрещён»"
+  ],
+  "deny_admin": [
+   "form[name=form_auth] на /bitrix/admin/",
+   "текст «Доступ запрещён» / «Недостаточно прав»",
+   "редирект на страницу входа"
+  ],
+  "allow": [
+   "HTTP 200",
+   "нет признаков deny",
+   "нет Fatal error/Parse error",
+   "header.site-header (публичка) или .adm-workarea (админка)"
+  ],
+  "allow_readonly": [
+   "как allow",
+   "нет input[name=save] и input[name=apply]"
+  ]
+ },
+ "placeholders": {
+  "{iblock:<key>}": "ID инфоблока по iblocks[key] (type+code); резолвит setup_access.php --dump-ids в tests/e2e/fixtures/access-ids.json",
+  "{type:<key>}": "iblocks[key].type",
+  "{user:<ROLE>}": "ID тестового пользователя роли (из access-ids.json)"
+ }
+}

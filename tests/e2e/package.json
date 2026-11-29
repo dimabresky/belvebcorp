@@ -7,6 +7,7 @@
   "scripts": {
     "test": "npm run test:deterministic && npm run test:ai",
     "test:deterministic": "playwright test tests/deterministic",
+    "test:access": "playwright test --project=access",
     "test:ai": "tsx src/runner.ts",
     "test:local": "SITE_URL=http://localhost npm run test",
     "test:select": "tsx src/select-specs.test.ts",

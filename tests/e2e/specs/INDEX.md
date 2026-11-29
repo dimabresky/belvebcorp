@@ -65,6 +65,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `absent-managers-admin` | 32-absent-managers-admin.md | Отсутствия руководителей — админка, только чтение | `admin_pages/belveb_absence_*.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/AbsenceInstaller.php` |
 | `absent-managers-public` | 33-absent-managers-public.md | Отсутствующие руководители — публичная страница, только чтение | `components/belveb/absent.managers/**/*`, `php_interface/include/classes/Absence/**/*`, `templates/belvebcorp/pages/absent-managers.php` |
 | `new-employees-public` | 34-new-employees-public.md | Новый сотрудник — публичная страница и модалка, только чтение | `components/belveb/employers.new/**/*`, `components/belveb/welcome.greet/**/*`, `php_interface/include/classes/Welcome/**/*`, `templates/belvebcorp/pages/new-employees.php`, `ui/period-pills.php`, `ui/textarea.php` |
+| `access-roles` | 35-access-roles.md | Права ролей по `config/access_matrix.json`, только GET | `config/access_matrix.json`, `tools/setup_access.php`, `php_interface/include/classes/Access/**/*`, `tests/e2e/tests/access/**/*` |
 
 ## Формат YAML frontmatter
 
