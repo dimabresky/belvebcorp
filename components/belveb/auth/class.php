@@ -11,6 +11,8 @@ use Belveb\Auth\ConsentSync;
 use Belveb\UploadLog;
 use Belveb\Auth\Consents;
 use Belveb\Auth\Login;
+use Belveb\Auth\LoginAgreementIds;
+use Bitrix\Main\Application;
 use Belveb\Auth\Settings;
 use Bitrix\Main\Engine\ActionFilter\Csrf;
 use Bitrix\Main\Engine\ActionFilter\HttpMethod;
@@ -97,6 +99,8 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         array $agreementIds = [],
         string $backurl = '/',
     ): ?array {
+        $request = Application::getInstance()->getContext()->getRequest();
+        $agreementIds = LoginAgreementIds::fromRequest($request, $agreementIds);
         try {
             $redirect = Login::attempt($login, $password, $agreementIds, $backurl);
         } catch (AuthException) {
@@ -105,6 +109,7 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
             return null;
         } catch (\Throwable $exception) {
             UploadLog::write('ad_logs', $exception->getMessage());
+            AddMessage2Log($exception->getMessage(), 'belveb.consent');
             $this->fail();
 
             return null;

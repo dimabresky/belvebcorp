@@ -3,6 +3,10 @@
     var LEGACY_STORAGE = 'belveb.auth.consents';
     var COOKIE_MAX_AGE = 31536000;
 
+    function idKey(id) {
+        return String(id);
+    }
+
     function readCookie(name) {
         var prefix = name + '=';
         var parts = document.cookie.split(';');
@@ -41,6 +45,66 @@
         }
     }
 
+    function parseSaved(raw) {
+        if (raw === null) {
+            return null;
+        }
+        try {
+            var saved = JSON.parse(raw);
+            if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+                return null;
+            }
+            return saved;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function idsMatch(list, id) {
+        var target = Number(id);
+        if (!Number.isFinite(target)) {
+            return false;
+        }
+        return list.some(function (item) {
+            return Number(item) === target;
+        });
+    }
+
+    function isChecked(saved, id) {
+        if (!saved) {
+            return false;
+        }
+        return saved[id] === true || saved[idKey(id)] === true || saved[String(id)] === true;
+    }
+
+    function initialUiState(agreements) {
+        migrateLegacyStorage();
+        var checked = {};
+        agreements.forEach(function (item) {
+            checked[item.id] = false;
+        });
+        var master = false;
+        var saved = parseSaved(readCookie(COOKIE_NAME));
+        if (saved !== null) {
+            agreements.forEach(function (item) {
+                checked[item.id] = isChecked(saved, item.id);
+            });
+            if (saved.master === true || saved.gate === true) {
+                master = true;
+            } else if (saved.master === false || saved.gate === false) {
+                master = false;
+            } else {
+                master = agreements.length > 0 && agreements.every(function (item) {
+                    return checked[item.id] === true;
+                });
+            }
+        }
+        return {
+            checked: checked,
+            master: master,
+        };
+    }
+
     function boot() {
         var node = document.getElementById('belveb-auth-data');
         var root = document.getElementById('belveb-auth');
@@ -54,21 +118,18 @@
             payload = {};
         }
         var agreements = Array.isArray(payload.agreements) ? payload.agreements : [];
+        var initial = initialUiState(agreements);
         BX.Vue3.BitrixVue.createApp({
             template: '#belveb-auth-form',
             data: function () {
-                var checked = {};
-                agreements.forEach(function (item) {
-                    checked[item.id] = false;
-                });
                 return {
                     component: payload.component || 'belveb:auth',
                     agreements: agreements,
                     supportEmail: payload.supportEmail || '',
                     backurl: payload.backurl || '/',
                     countPattern: payload.count || '',
-                    checked: checked,
-                    master: false,
+                    checked: initial.checked,
+                    master: initial.master,
                     login: '',
                     password: '',
                     open: true,
@@ -99,6 +160,11 @@
                         this.store();
                     },
                 },
+                master: function () {
+                    if (!this.syncingMaster) {
+                        this.store();
+                    }
+                },
                 login: function () {
                     this.queueState();
                 },
@@ -108,7 +174,7 @@
                     var next = {master: this.master === true};
                     this.agreements.forEach(function (item) {
                         if (this.checked[item.id] === true) {
-                            next[item.id] = true;
+                            next[idKey(item.id)] = true;
                         }
                     }, this);
                     try {
@@ -167,47 +233,16 @@
                         var ids = Array.isArray(data.ids) ? data.ids : [];
                         var checked = {};
                         self.agreements.forEach(function (item) {
-                            checked[item.id] = ids.indexOf(item.id) !== -1;
+                            checked[item.id] = idsMatch(ids, item.id);
                         });
+                        self.syncingMaster = true;
                         self.checked = checked;
                         self.syncMasterFromChildren();
+                        self.syncingMaster = false;
                         self.store();
                     }).catch(function () {
                         return;
                     });
-                },
-                applyLocal: function () {
-                    migrateLegacyStorage();
-                    var stored = readCookie(COOKIE_NAME);
-                    if (stored === null) {
-                        return;
-                    }
-                    var saved = null;
-                    try {
-                        saved = JSON.parse(stored);
-                    } catch (error) {
-                        saved = {};
-                    }
-                    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-                        return;
-                    }
-                    if (this.stateLogin !== '') {
-                        return;
-                    }
-                    var checked = {};
-                    this.agreements.forEach(function (item) {
-                        checked[item.id] = saved[item.id] === true;
-                    });
-                    this.checked = checked;
-                    if (saved.master === true || saved.gate === true) {
-                        this.master = true;
-                        this.applyMaster();
-                    } else if (saved.master === false || saved.gate === false) {
-                        this.master = false;
-                        this.applyMaster();
-                    } else {
-                        this.syncMasterFromChildren();
-                    }
                 },
                 submit: function () {
                     if (this.pending) {
@@ -216,20 +251,23 @@
                     var ids = [];
                     this.agreements.forEach(function (item) {
                         if (this.checked[item.id] === true) {
-                            ids.push(item.id);
+                            ids.push(Number(item.id));
                         }
                     }, this);
                     this.pending = true;
                     this.failed = false;
                     var self = this;
+                    var data = {
+                        login: this.login,
+                        password: this.password,
+                        backurl: this.backurl,
+                    };
+                    ids.forEach(function (id, index) {
+                        data['agreementIds[' + String(index) + ']'] = id;
+                    });
                     BX.ajax.runComponentAction(this.component, 'login', {
                         mode: 'class',
-                        data: {
-                            login: this.login,
-                            password: this.password,
-                            agreementIds: ids,
-                            backurl: this.backurl,
-                        },
+                        data: data,
                     }).then(function (response) {
                         var redirect = response && response.data ? response.data.redirect : '';
                         if (typeof redirect !== 'string' || redirect === '') {
@@ -246,7 +284,7 @@
                 },
             },
             mounted: function () {
-                this.applyLocal();
+                return;
             },
         }).mount('#belveb-auth');
     }

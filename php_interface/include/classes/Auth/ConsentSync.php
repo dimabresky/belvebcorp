@@ -29,6 +29,8 @@ final class ConsentSync
             $active = Consents::ids();
             $chosen = Consents::chosen($active, $chosenIds);
             if ($chosen === null) {
+                AddMessage2Log('consent apply: rejected agreement id(s)', 'belveb.consent');
+
                 return false;
             }
             $chosenSet = array_fill_keys($chosen, true);
@@ -46,6 +48,8 @@ final class ConsentSync
                             'URL' => $url,
                         ]);
                         if ($saved === null) {
+                            AddMessage2Log('consent apply: addByContext failed for agreement ' . $agreementId, 'belveb.consent');
+
                             return false;
                         }
                     }

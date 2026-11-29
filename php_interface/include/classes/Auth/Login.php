@@ -53,6 +53,10 @@ final class Login
             }
             self::miss();
             self::log('consent');
+            AddMessage2Log(
+                'login consent sync failed for user ' . $userId . ', chosen: ' . implode(',', $chosen),
+                'belveb.consent'
+            );
             throw new AuthException('failed');
         }
         if ($bitrix) {

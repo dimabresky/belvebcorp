@@ -41,6 +41,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Auth\Consents' => '/local/php_interface/include/classes/Auth/Consents.php',
     'Belveb\Auth\Directory' => '/local/php_interface/include/classes/Auth/Directory.php',
     'Belveb\Auth\Login' => '/local/php_interface/include/classes/Auth/Login.php',
+    'Belveb\Auth\LoginAgreementIds' => '/local/php_interface/include/classes/Auth/LoginAgreementIds.php',
     'Belveb\Auth\Settings' => '/local/php_interface/include/classes/Auth/Settings.php',
     'Belveb\Associations\GroupPropertyType' => '/local/php_interface/include/classes/Associations/GroupPropertyType.php',
     'Belveb\AssociationsCatalogSeeder' => '/local/php_interface/include/classes/AssociationsCatalogSeeder.php',
