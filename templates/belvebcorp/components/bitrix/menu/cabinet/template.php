@@ -41,7 +41,7 @@ if ($items === []) {
 </nav>
 <script>
 (function () {
-    var nav = document.currentScript && document.currentScript.previousElementSibling;
+    var nav = document.querySelector('.belveb-profile-tabs');
     var current = nav && nav.querySelector('[aria-current="page"]');
     if (!nav || !current) {
         return;
