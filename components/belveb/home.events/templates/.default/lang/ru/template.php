@@ -6,7 +6,6 @@ $MESS['BELVEB_HOME_EVENTS_TODAY'] = 'Сегодня';
 $MESS['BELVEB_HOME_EVENTS_PREV'] = 'Предыдущий месяц';
 $MESS['BELVEB_HOME_EVENTS_NEXT'] = 'Следующий месяц';
 $MESS['BELVEB_HOME_EVENTS_EMPTY_DAY'] = 'В этот день ничего не запланировано.';
-$MESS['BELVEB_HOME_EVENTS_BIRTHDAY'] = 'День рождения:';
 $MESS['BELVEB_HOME_EVENTS_WEEKDAYS'] = 'Пн,Вт,Ср,Чт,Пт,Сб,Вс';
 $MESS['BELVEB_HOME_EVENTS_BIRTHDAYS'] = 'Дни рождения';
 $MESS['BELVEB_HOME_EVENTS_NEWCOMERS'] = 'Новые работники';

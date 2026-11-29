@@ -22,7 +22,6 @@ $keys = [
     'BELVEB_HOME_EVENTS_PREV',
     'BELVEB_HOME_EVENTS_NEXT',
     'BELVEB_HOME_EVENTS_EMPTY_DAY',
-    'BELVEB_HOME_EVENTS_BIRTHDAY',
     'BELVEB_HOME_EVENTS_ERROR_TITLE',
     'BELVEB_HOME_EVENTS_ERROR_TEXT',
     'BELVEB_HOME_EVENTS_RETRY',
@@ -112,16 +111,6 @@ $payload = [
                     }
                     var list = days[this.selected];
                     return Array.isArray(list) ? list : [];
-                },
-                eventItems: function () {
-                    return this.selectedItems.filter(function (item) {
-                        return item.kind !== 'birthday';
-                    });
-                },
-                birthdayItems: function () {
-                    return this.selectedItems.filter(function (item) {
-                        return item.kind === 'birthday';
-                    });
                 },
                 indicatorStyle: function () {
                     return { left: this.indicatorLeft, width: this.indicatorWidth };

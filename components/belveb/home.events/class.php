@@ -170,12 +170,7 @@ class HomeEventsComponent extends CBitrixComponent implements Controllerable, Er
             'days' => new \stdClass(),
         ];
         try {
-            return ['status' => 'ready'] + EventsCalendar::month(
-                $year,
-                $month,
-                $today,
-                (string) $this->arParams['BIRTHDAYS_URL']
-            );
+            return ['status' => 'ready'] + EventsCalendar::month($year, $month, $today);
         } catch (\Throwable $exception) {
             AddMessage2Log($exception->getMessage(), 'belveb.home');
 

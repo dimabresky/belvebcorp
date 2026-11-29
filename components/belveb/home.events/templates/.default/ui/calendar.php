@@ -59,21 +59,12 @@ $weekdays = explode(',', (string) GetMessage('BELVEB_HOME_EVENTS_WEEKDAYS'));
         </div>
         <div class="home-events__caption">
             <p v-if="selectedItems.length === 0" class="home-events__empty">{{ text('BELVEB_HOME_EVENTS_EMPTY_DAY') }}</p>
-            <ul v-if="eventItems.length" class="home-events__items">
-                <li v-for="(item, index) in eventItems" :key="'event-' + index" class="home-events__item">
+            <ul v-else class="home-events__items">
+                <li v-for="(item, index) in selectedItems" :key="index" class="home-events__item">
                     <a v-if="item.href" :href="item.href">{{ item.title }}</a>
                     <span v-else>{{ item.title }}</span>
                 </li>
             </ul>
-            <div v-if="birthdayItems.length">
-                <p class="home-events__birthday-label">{{ text('BELVEB_HOME_EVENTS_BIRTHDAY') }}</p>
-                <ul class="home-events__items">
-                    <li v-for="(item, index) in birthdayItems" :key="'birthday-' + index" class="home-events__item">
-                        <a v-if="item.href" :href="item.href">{{ item.title }}</a>
-                        <span v-else>{{ item.title }}</span>
-                    </li>
-                </ul>
-            </div>
         </div>
     </div>
 </div>
