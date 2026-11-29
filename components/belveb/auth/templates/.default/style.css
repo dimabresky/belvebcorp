@@ -80,6 +80,12 @@
     border-radius: 20px;
 }
 
+/* Safari draws password dots in a font that ignores letter-spacing unless text-security is set. */
+.belveb-auth__input[type="password"] {
+    letter-spacing: 0.3em;
+    -webkit-text-security: disc;
+}
+
 .belveb-auth__input::placeholder {
     color: #9799b1;
 }
