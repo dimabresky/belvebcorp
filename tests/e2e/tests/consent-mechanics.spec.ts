@@ -30,13 +30,13 @@ async function readConsents(page: import('@playwright/test').Page): Promise<Cons
   await page.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
   await page.getByRole('button', { name: /Редактировать/i }).click();
   const checked: Record<string, boolean> = {};
-  for (const code of ['SHOW_AVATAR', 'SHOW_WORK_PHONE', 'SHOW_MOBILE', 'SHOW_BIRTHDAY']) {
+  for (const code of ['SHOW_AVATAR', 'SHOW_PHONE', 'SHOW_BIRTHDAY']) {
     const box = page.locator(`input[type="checkbox"][data-consent="${code}"]`);
     if (await box.count()) {
       checked[code] = await box.isChecked();
     }
   }
-  const gate = !!(checked.SHOW_AVATAR || checked.SHOW_MOBILE || checked.SHOW_BIRTHDAY);
+  const gate = !!(checked.SHOW_AVATAR || checked.SHOW_BIRTHDAY);
 
   return { gate, checked };
 }
@@ -93,7 +93,7 @@ test('consent mechanics: avatar hidden from colleague', async ({ browser }) => {
 
     await publicLogin(ownerPage, ownerLogin!, ownerPassword!);
     await ownerPage.getByRole('button', { name: /Редактировать/i }).click();
-    const restoreAvatar = ownerPage.locator('[data-consent="SHOW_AVATAR"]');
+    const restoreAvatar = ownerPage.locator('input[type="checkbox"][data-consent="SHOW_AVATAR"]');
     if (await restoreAvatar.count()) {
       await restoreAvatar.setChecked(true);
       await ownerPage.getByRole('button', { name: /Сохранить|Оставить/i }).click();

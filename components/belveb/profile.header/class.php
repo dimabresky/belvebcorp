@@ -391,8 +391,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             ],
             'COLLEAGUE_HINTS' => [
                 'avatar' => false,
-                'workPhone' => false,
-                'mobile' => false,
+                'phone' => false,
             ],
         ];
     }
@@ -899,7 +898,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * @return array{avatar: bool, workPhone: bool, mobile: bool}
+     * @return array{avatar: bool, phone: bool}
      */
     private function colleagueHints(int $userId): array
     {
@@ -907,8 +906,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
         return [
             'avatar' => !$see['avatar'],
-            'workPhone' => !$see['workPhone'],
-            'mobile' => !$see['mobile'],
+            'phone' => !$see['phone'],
         ];
     }
 }

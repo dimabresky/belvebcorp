@@ -13,18 +13,27 @@ final class ColleagueVisibility
 {
     public const CODE_AVATAR = 'SHOW_AVATAR';
 
-    public const CODE_WORK_PHONE = 'SHOW_WORK_PHONE';
-
-    public const CODE_MOBILE = 'SHOW_MOBILE';
+    public const CODE_PHONE = 'SHOW_PHONE';
 
     public const CODE_BIRTHDAY = 'SHOW_BIRTHDAY';
+
+    /** @deprecated use CODE_PHONE */
+    public const CODE_WORK_PHONE = 'SHOW_WORK_PHONE';
+
+    /** @deprecated use CODE_PHONE */
+    public const CODE_MOBILE = 'SHOW_MOBILE';
 
     /** @var list<string> */
     public const VISIBILITY_CODES = [
         self::CODE_AVATAR,
+        self::CODE_PHONE,
+        self::CODE_BIRTHDAY,
+    ];
+
+    /** @var list<string> */
+    public const LEGACY_PHONE_CODES = [
         self::CODE_WORK_PHONE,
         self::CODE_MOBILE,
-        self::CODE_BIRTHDAY,
     ];
 
     private int $viewerId;
@@ -125,14 +134,19 @@ final class ColleagueVisibility
         return $this->flag($subjectId)['avatar'];
     }
 
+    public function canSeePhone(int $subjectId): bool
+    {
+        return $this->flag($subjectId)['phone'];
+    }
+
     public function canSeeWorkPhone(int $subjectId): bool
     {
-        return $this->flag($subjectId)['workPhone'];
+        return $this->canSeePhone($subjectId);
     }
 
     public function canSeeMobile(int $subjectId): bool
     {
-        return $this->flag($subjectId)['mobile'];
+        return $this->canSeePhone($subjectId);
     }
 
     public function canSeeBirthday(int $subjectId): bool
@@ -165,10 +179,8 @@ final class ColleagueVisibility
         if ($this->isOwner($subjectId) || $this->viewerAdmin) {
             return ['work' => $work, 'mobile' => $mobile];
         }
-        if (!$this->canSeeWorkPhone($subjectId)) {
+        if (!$this->canSeePhone($subjectId)) {
             $work = '';
-        }
-        if (!$this->canSeeMobile($subjectId)) {
             $mobile = '';
         }
         if ($mobile === $work) {
@@ -186,7 +198,7 @@ final class ColleagueVisibility
     /**
      * Visibility flags as colleagues see them, without owner or admin bypass.
      *
-     * @return array{avatar: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
+     * @return array{avatar: bool, phone: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
      */
     public function colleaguesSee(int $subjectId): array
     {
@@ -198,18 +210,20 @@ final class ColleagueVisibility
         }
         $gate = $this->gates[$subjectId] ?? ConsentSync::gateOn($subjectId);
         $consents = $this->consents[$subjectId] ?? [];
+        $phone = $this->accepted($consents, self::CODE_PHONE);
 
         return [
             'avatar' => $gate && $this->accepted($consents, self::CODE_AVATAR),
-            'workPhone' => $this->accepted($consents, self::CODE_WORK_PHONE),
-            'mobile' => $gate && $this->accepted($consents, self::CODE_MOBILE),
+            'phone' => $phone,
+            'workPhone' => $phone,
+            'mobile' => $phone,
             'birthday' => $gate && $this->accepted($consents, self::CODE_BIRTHDAY),
             'gate' => $gate,
         ];
     }
 
     /**
-     * @return array{avatar: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
+     * @return array{avatar: bool, phone: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
      */
     private function flag(int $subjectId): array
     {
@@ -224,13 +238,14 @@ final class ColleagueVisibility
     }
 
     /**
-     * @return array{avatar: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
+     * @return array{avatar: bool, phone: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
      */
     private function buildFlags(int $subjectId): array
     {
         if ($this->isOwner($subjectId) || $this->viewerAdmin) {
             return [
                 'avatar' => true,
+                'phone' => true,
                 'workPhone' => true,
                 'mobile' => true,
                 'birthday' => true,
@@ -239,11 +254,13 @@ final class ColleagueVisibility
         }
         $gate = $this->gates[$subjectId] ?? ConsentSync::gateOn($subjectId);
         $consents = $this->consents[$subjectId] ?? [];
+        $phone = $this->accepted($consents, self::CODE_PHONE);
 
         return [
             'avatar' => $gate && $this->accepted($consents, self::CODE_AVATAR),
-            'workPhone' => $this->accepted($consents, self::CODE_WORK_PHONE),
-            'mobile' => $gate && $this->accepted($consents, self::CODE_MOBILE),
+            'phone' => $phone,
+            'workPhone' => $phone,
+            'mobile' => $phone,
             'birthday' => $gate && $this->accepted($consents, self::CODE_BIRTHDAY),
             'gate' => $gate,
         ];
@@ -263,12 +280,13 @@ final class ColleagueVisibility
     }
 
     /**
-     * @return array{avatar: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
+     * @return array{avatar: bool, phone: bool, workPhone: bool, mobile: bool, birthday: bool, gate: bool}
      */
     private function emptyFlags(): array
     {
         return [
             'avatar' => false,
+            'phone' => false,
             'workPhone' => false,
             'mobile' => false,
             'birthday' => false,

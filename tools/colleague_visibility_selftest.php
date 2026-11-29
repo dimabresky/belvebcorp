@@ -22,6 +22,8 @@ $check = static function (string $name, bool $ok) use (&$failed): void {
 };
 
 $check('avatar code listed', in_array(ColleagueVisibility::CODE_AVATAR, ColleagueVisibility::VISIBILITY_CODES, true));
+$check('phone code listed', in_array(ColleagueVisibility::CODE_PHONE, ColleagueVisibility::VISIBILITY_CODES, true));
+$check('legacy phone codes not active', !in_array(ColleagueVisibility::CODE_WORK_PHONE, ColleagueVisibility::VISIBILITY_CODES, true));
 $check('label parts', Consents::parts('Я даю %согласие% на обработку') === [
     'before' => 'Я даю ',
     'link' => 'согласие',
