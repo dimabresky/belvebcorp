@@ -289,7 +289,7 @@ try {
                     'substitute' => $owner,
                 ]));
             } catch (AbsenceException $exception) {
-                $samePerson = str_contains($exception->getMessage(), 'другого сотрудника');
+                $samePerson = str_contains($exception->getMessage(), 'другого работника');
             }
             $check('substitute is owner', $samePerson);
 

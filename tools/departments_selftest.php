@@ -50,13 +50,13 @@ $skip = static function (string $name, string $reason): void {
 };
 
 require_once dirname(__DIR__) . '/components/belveb/departments.home/class.php';
-$check('staff 0', DepartmentsHomeComponent::staffLabel(0) === '0 сотрудников');
-$check('staff 1', DepartmentsHomeComponent::staffLabel(1) === '1 сотрудник');
-$check('staff 2', DepartmentsHomeComponent::staffLabel(2) === '2 сотрудника');
-$check('staff 4', DepartmentsHomeComponent::staffLabel(4) === '4 сотрудника');
-$check('staff 5', DepartmentsHomeComponent::staffLabel(5) === '5 сотрудников');
-$check('staff 11', DepartmentsHomeComponent::staffLabel(11) === '11 сотрудников');
-$check('staff 21', DepartmentsHomeComponent::staffLabel(21) === '21 сотрудник');
+$check('staff 0', DepartmentsHomeComponent::staffLabel(0) === '0 работников');
+$check('staff 1', DepartmentsHomeComponent::staffLabel(1) === '1 работник');
+$check('staff 2', DepartmentsHomeComponent::staffLabel(2) === '2 работника');
+$check('staff 4', DepartmentsHomeComponent::staffLabel(4) === '4 работника');
+$check('staff 5', DepartmentsHomeComponent::staffLabel(5) === '5 работников');
+$check('staff 11', DepartmentsHomeComponent::staffLabel(11) === '11 работников');
+$check('staff 21', DepartmentsHomeComponent::staffLabel(21) === '21 работник');
 
 $iblockId = Catalog::iblockId();
 $check('iblock id', $iblockId !== null && defined('BELVEB_DEPARTMENTS_IBLOCK_ID') && $iblockId === (int) constant('BELVEB_DEPARTMENTS_IBLOCK_ID'));
@@ -138,7 +138,7 @@ foreach ($groups as $group) {
         $freelance = $group;
     }
 }
-$freelanceName = 'Внештатные сотрудники';
+$freelanceName = 'Внештатные работники';
 if (is_array($freelance)) {
     $section = \CIBlockSection::GetList(
         [],

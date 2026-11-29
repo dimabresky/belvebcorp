@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 $arComponentDescription = [
     'NAME' => 'Мои бронирования',
-    'DESCRIPTION' => 'Активные и предыдущие бронирования сотрудника',
+    'DESCRIPTION' => 'Активные и предыдущие бронирования работника',
     'PATH' => [
         'ID' => 'belveb',
         'NAME' => 'belveb',

@@ -1,6 +1,6 @@
 <?php
 
-$MESS['BELVEB_EMPLOYEES_HOME_TITLE'] = 'Сотрудники';
+$MESS['BELVEB_EMPLOYEES_HOME_TITLE'] = 'Работники';
 $MESS['BELVEB_EMPLOYEES_HOME_NOTE'] = 'Поздравьте коллег с Днём Рождения!';
 $MESS['BELVEB_EMPLOYEES_HOME_CONGRATULATE'] = 'Поздравить';
 $MESS['BELVEB_EMPLOYEES_HOME_DONE'] = 'Вы поздравили';
