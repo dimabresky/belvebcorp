@@ -247,13 +247,20 @@ if ($items === []) {
 
     function scriptNeeded(panel, text) {
         if (panel.querySelector('#doc-favorites-app')) {
-            return text.indexOf('doc-favorites') !== -1 || text.indexOf('BELVEB_DOC_') !== -1;
+            return text.indexOf('doc-favorites') !== -1
+                || text.indexOf('BELVEB_DOC_') !== -1
+                || text.indexOf('ui-modal') !== -1;
         }
         if (panel.querySelector('#notify-list-root')) {
-            return text.indexOf('NotifyList') !== -1 || text.indexOf('BELVEB_NOTIFY') !== -1;
+            return text.indexOf('NotifyList') !== -1
+                || text.indexOf('BELVEB_NOTIFY') !== -1
+                || text.indexOf('ui-pager') !== -1
+                || text.indexOf('ui-modal') !== -1;
         }
         if (panel.querySelector('#awards-my-root')) {
-            return text.indexOf('AwardsMy') !== -1 || text.indexOf('BELVEB_AWARDS') !== -1;
+            return text.indexOf('AwardsMy') !== -1
+                || text.indexOf('BELVEB_AWARDS') !== -1
+                || text.indexOf('ui-loader') !== -1;
         }
         if (panel.querySelector('#booking-app')) {
             return text.indexOf('booking') !== -1
