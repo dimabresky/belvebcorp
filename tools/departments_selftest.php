@@ -138,7 +138,23 @@ foreach ($groups as $group) {
         $freelance = $group;
     }
 }
-$check('freelance group', $freelance !== null && $freelance['chip'] === 'Внештатные сотрудники');
+$freelanceName = 'Внештатные сотрудники';
+if (is_array($freelance)) {
+    $section = \CIBlockSection::GetList(
+        [],
+        ['IBLOCK_ID' => $iblockId, '=ID' => (int) $freelance['sectionId'], 'CHECK_PERMISSIONS' => 'N'],
+        false,
+        ['NAME']
+    )->Fetch();
+    $stored = is_array($section) ? trim((string) ($section['NAME'] ?? '')) : '';
+    if ($stored !== '') {
+        $freelanceName = $stored;
+    }
+}
+$check(
+    'freelance group',
+    is_array($freelance) && $freelance['chip'] === $freelanceName && $freelance['title'] === $freelanceName
+);
 $check('empty leadership section stays hidden', !in_array('rukovodstvo-banka', $sectionCodes, true));
 $tree = Catalog::tree(null);
 $treeCodes = array_column($tree, 'code');

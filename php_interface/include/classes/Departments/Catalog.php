@@ -472,17 +472,31 @@ final class Catalog
      */
     private static function groupRow(array $section, string $code, int $count): array
     {
-        $chip = $code === 'rukovodstvo' ? $section['name'] : self::chip($code);
-        $title = in_array($code, ['leadership', 'departments'], true) ? $section['name'] : $chip;
+        $label = self::groupLabel($section, $code);
 
         return [
             'code' => $code,
             'sectionId' => $section['id'],
             'sectionCode' => $section['code'],
-            'chip' => $chip,
-            'title' => $title,
+            'chip' => $label,
+            'title' => $label,
             'count' => $count,
         ];
+    }
+
+    /**
+     * Section NAME. The lang phrase is only a fallback when the name is empty.
+     *
+     * @param array<string, mixed> $section
+     */
+    private static function groupLabel(array $section, string $code): string
+    {
+        $name = trim((string) ($section['name'] ?? ''));
+        if ($name !== '') {
+            return $name;
+        }
+
+        return self::chip($code);
     }
 
     private static function chip(string $group): string
