@@ -6,24 +6,21 @@ use Bitrix\Main\UserConsent\Consent;
 use Bitrix\Main\UserConsent\Internals\ConsentTable;
 
 /**
- * Records and revokes Bitrix user consents for the portal gate and agreements.
+ * Records and revokes Bitrix user consents for the three visibility agreements.
  *
- * This Bitrix core build has no IS_ACCEPTED on ConsentTable: a row in b_consent_user_consent
- * means the user once accepted that agreement. Revocation is tracked in CUserOptions
- * (belveb.auth / revoked) as a comma-separated list of agreement IDs — Bitrix rows stay for audit.
+ * ConsentTable has no IS_ACCEPTED: a consent row means the user once accepted. Revocation is
+ * stored in CUserOptions belveb.auth / revoked (comma-separated agreement ids).
  */
 final class ConsentSync
 {
     private const CATEGORY = 'belveb.auth';
-
-    private const GATE_NAME = 'gate';
 
     private const REVOKED_NAME = 'revoked';
 
     /**
      * @param list<int|string> $chosenIds
      */
-    public static function apply(int $userId, bool $gate, array $chosenIds, string $url, bool $revokeMissing): bool
+    public static function apply(int $userId, array $chosenIds, string $url, bool $revokeMissing): bool
     {
         if ($userId < 1) {
             return false;
@@ -35,9 +32,6 @@ final class ConsentSync
                 return false;
             }
             $chosenSet = array_fill_keys($chosen, true);
-            if (!self::keepGate($userId, $gate)) {
-                return false;
-            }
             $revoked = self::revokedIds($userId);
             foreach ($active as $agreementId) {
                 $on = isset($chosenSet[$agreementId]);
@@ -65,22 +59,6 @@ final class ConsentSync
             }
 
             return self::saveRevoked($userId, $revoked);
-        } catch (\Throwable $exception) {
-            self::log($exception);
-
-            return false;
-        }
-    }
-
-    public static function gateOn(int $userId): bool
-    {
-        if ($userId < 1) {
-            return false;
-        }
-        try {
-            $value = (string) \CUserOptions::GetOption(self::CATEGORY, self::GATE_NAME, 'N', false, $userId);
-
-            return $value === 'Y';
         } catch (\Throwable $exception) {
             self::log($exception);
 
@@ -117,12 +95,11 @@ final class ConsentSync
     }
 
     /**
-     * @return array{gate: bool, ids: list<int>}
+     * @return array{ids: list<int>}
      */
     public static function state(int $userId): array
     {
         return [
-            'gate' => self::gateOn($userId),
             'ids' => self::acceptedIds($userId),
         ];
     }
@@ -198,53 +175,6 @@ final class ConsentSync
         }
 
         return $matrix;
-    }
-
-    /**
-     * @param list<int> $userIds
-     * @return array<int, bool>
-     */
-    public static function gateBatch(array $userIds): array
-    {
-        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds), static fn (int $id): bool => $id > 0)));
-        $gates = [];
-        foreach ($userIds as $userId) {
-            $gates[$userId] = false;
-        }
-        if ($userIds === []) {
-            return $gates;
-        }
-
-        try {
-            global $DB;
-            if (!is_object($DB)) {
-                foreach ($userIds as $userId) {
-                    $gates[$userId] = self::gateOn($userId);
-                }
-
-                return $gates;
-            }
-
-            $ids = implode(',', $userIds);
-            $sql = "
-                SELECT USER_ID, VALUE
-                FROM b_user_option
-                WHERE CATEGORY = '" . $DB->ForSql(self::CATEGORY) . "'
-                  AND NAME = '" . $DB->ForSql(self::GATE_NAME) . "'
-                  AND USER_ID IN ({$ids})
-            ";
-            $result = $DB->Query($sql);
-            while ($row = $result->Fetch()) {
-                $userId = (int) ($row['USER_ID'] ?? 0);
-                if ($userId > 0) {
-                    $gates[$userId] = (string) ($row['VALUE'] ?? '') === 'Y';
-                }
-            }
-        } catch (\Throwable $exception) {
-            self::log($exception);
-        }
-
-        return $gates;
     }
 
     /**
@@ -354,13 +284,6 @@ final class ConsentSync
         ])->fetch();
 
         return is_array($row);
-    }
-
-    private static function keepGate(int $userId, bool $gate): bool
-    {
-        \CUserOptions::SetOption(self::CATEGORY, self::GATE_NAME, $gate ? 'Y' : 'N', false, $userId);
-
-        return true;
     }
 
     private static function log(\Throwable $exception): void

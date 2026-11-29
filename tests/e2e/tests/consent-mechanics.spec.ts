@@ -9,7 +9,6 @@ const viewerLogin = process.env.ROLE_EDITOR_CAREER_LOGIN;
 const viewerPassword = process.env.ROLE_EDITOR_CAREER_PASSWORD;
 
 type ConsentSnapshot = {
-  gate: boolean;
   checked: Record<string, boolean>;
 };
 
@@ -30,22 +29,21 @@ async function readConsents(page: import('@playwright/test').Page): Promise<Cons
   await page.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
   await page.getByRole('button', { name: /Редактировать/i }).click();
   const checked: Record<string, boolean> = {};
-  for (const code of ['SHOW_AVATAR', 'SHOW_WORK_PHONE', 'SHOW_MOBILE', 'SHOW_BIRTHDAY']) {
-    const box = page.locator(`input[type="checkbox"][data-consent="${code}"]`);
+  for (const role of ['photo', 'phone', 'birthday']) {
+    const box = page.locator(`input[type="checkbox"][data-consent="${role}"]`);
     if (await box.count()) {
-      checked[code] = await box.isChecked();
+      checked[role] = await box.isChecked();
     }
   }
-  const gate = !!(checked.SHOW_AVATAR || checked.SHOW_MOBILE || checked.SHOW_BIRTHDAY);
 
-  return { gate, checked };
+  return { checked };
 }
 
 async function applyConsents(page: import('@playwright/test').Page, snapshot: ConsentSnapshot) {
   await page.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
   await page.getByRole('button', { name: /Редактировать/i }).click();
-  for (const [code, value] of Object.entries(snapshot.checked)) {
-    const box = page.locator(`input[type="checkbox"][data-consent="${code}"]`);
+  for (const [role, value] of Object.entries(snapshot.checked)) {
+    const box = page.locator(`input[type="checkbox"][data-consent="${role}"]`);
     if (await box.count()) {
       await box.setChecked(value);
     }
@@ -77,9 +75,9 @@ test('consent mechanics: avatar hidden from colleague', async ({ browser }) => {
 
     await ownerPage.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
     await ownerPage.getByRole('button', { name: /Редактировать/i }).click();
-    const avatarConsent = ownerPage.locator('input[type="checkbox"][data-consent="SHOW_AVATAR"]');
-    if (await avatarConsent.count()) {
-      await avatarConsent.setChecked(false);
+    const photoConsent = ownerPage.locator('input[type="checkbox"][data-consent="photo"]');
+    if (await photoConsent.count()) {
+      await photoConsent.setChecked(false);
     }
     await ownerPage.getByRole('button', { name: /Сохранить|Оставить/i }).click();
     await expect(ownerPage.getByText(/скрыто от коллег/i)).toBeVisible({ timeout: 60_000 });
@@ -93,9 +91,9 @@ test('consent mechanics: avatar hidden from colleague', async ({ browser }) => {
 
     await publicLogin(ownerPage, ownerLogin!, ownerPassword!);
     await ownerPage.getByRole('button', { name: /Редактировать/i }).click();
-    const restoreAvatar = ownerPage.locator('[data-consent="SHOW_AVATAR"]');
-    if (await restoreAvatar.count()) {
-      await restoreAvatar.setChecked(true);
+    const restorePhoto = ownerPage.locator('input[type="checkbox"][data-consent="photo"]');
+    if (await restorePhoto.count()) {
+      await restorePhoto.setChecked(true);
       await ownerPage.getByRole('button', { name: /Сохранить|Оставить/i }).click();
     }
   } finally {

@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Auth\Account;
+use Belveb\Auth\AuthConsentCookie;
 use Belveb\Auth\AuthException;
 use Belveb\Auth\ConsentSync;
 use Belveb\UploadLog;
@@ -95,10 +96,9 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         string $password = '',
         array $agreementIds = [],
         string $backurl = '/',
-        bool $gate = false
     ): ?array {
         try {
-            $redirect = Login::attempt($login, $password, $agreementIds, $backurl, $gate);
+            $redirect = Login::attempt($login, $password, $agreementIds, $backurl);
         } catch (AuthException) {
             $this->fail();
 
@@ -110,21 +110,23 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
             return null;
         }
 
+        AuthConsentCookie::syncFromLogin($agreementIds, Consents::ids());
+
         return ['redirect' => $redirect];
     }
 
     /**
-     * @return array{gate: bool, ids: list<int>}|null
+     * @return array{ids: list<int>}|null
      */
     public function consentStateAction(string $login = ''): ?array
     {
         $login = trim($login);
         if ($login === '' || mb_strlen($login) > 255) {
-            return ['gate' => false, 'ids' => []];
+            return ['ids' => []];
         }
         $userId = Account::idByLogin($login);
         if ($userId < 1) {
-            return ['gate' => false, 'ids' => []];
+            return ['ids' => []];
         }
 
         return ConsentSync::state($userId);

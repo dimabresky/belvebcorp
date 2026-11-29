@@ -69,12 +69,12 @@ $config = [
                     <div class="belveb-auth__agreements">
                         <div class="belveb-auth__parent">
                             <label class="belveb-auth__check">
-                                <input v-model="gate" type="checkbox" data-consent="gate">
+                                <input v-model="master" type="checkbox" data-consent="master" @change="applyMaster">
                                 <span class="belveb-auth__box"></span>
                                 <span class="belveb-auth__text"><?= GetMessage('BELVEB_AUTH_GATE') ?><b><?= GetMessage('BELVEB_AUTH_GATE_MARK') ?></b></span>
                             </label>
                             <button
-                                v-if="agreements.length && gate"
+                                v-if="agreements.length"
                                 type="button"
                                 class="belveb-auth__count"
                                 :aria-expanded="open ? 'true' : 'false'"
@@ -86,7 +86,7 @@ $config = [
                                 </svg>
                             </button>
                         </div>
-                        <div v-if="agreements.length && gate && open" class="belveb-auth__children">
+                        <div v-if="agreements.length && open" class="belveb-auth__children">
                             <label v-for="item in agreements" :key="item.id" class="belveb-auth__check belveb-auth__check_child">
                                 <input v-model="checked[item.id]" type="checkbox" :data-consent="item.code || ('id-' + item.id)">
                                 <span class="belveb-auth__box"></span>

@@ -2,13 +2,14 @@
 
 namespace Belveb\Auth;
 
+use Belveb\User\VisibilityAgreements;
 use Bitrix\Main\UserConsent\Agreement;
 use Bitrix\Main\UserConsent\Internals\AgreementTable;
 
 final class Consents
 {
     /**
-     * @return list<array{id: int, before: string, link: string, after: string, url: string}>
+     * @return list<array{id: int, role: string, code: string, before: string, link: string, after: string, url: string, label: string}>
      */
     public static function rows(): array
     {
@@ -25,18 +26,18 @@ final class Consents
     }
 
     /**
-     * @return list<array{id: int, before: string, link: string, after: string, url: string}>
+     * @return list<array{id: int, role: string, code: string, before: string, link: string, after: string, url: string, label: string}>
      */
     private static function loadRows(): array
     {
-        $list = AgreementTable::getList([
-            'filter' => ['=ACTIVE' => 'Y'],
-            'select' => ['ID', 'CODE'],
-            'order' => ['ID' => 'ASC'],
-        ]);
+        $map = VisibilityAgreements::map();
+        if ($map === []) {
+            return [];
+        }
+        $order = VisibilityAgreements::ROLES;
         $rows = [];
-        while ($item = $list->fetch()) {
-            $id = (int) ($item['ID'] ?? 0);
+        foreach ($order as $role) {
+            $id = (int) ($map[$role] ?? 0);
             if ($id < 1) {
                 continue;
             }
@@ -44,14 +45,17 @@ final class Consents
             if ($agreement->hasErrors()) {
                 continue;
             }
-            $parts = self::parts((string) $agreement->getLabel());
+            $label = (string) $agreement->getLabel();
+            $parts = self::parts($label);
             $rows[] = [
                 'id' => $id,
-                'code' => trim((string) ($item['CODE'] ?? '')),
+                'role' => $role,
+                'code' => $role,
                 'before' => $parts['before'],
                 'link' => $parts['link'],
                 'after' => $parts['after'],
                 'url' => self::url((string) ($agreement->getUrl() ?? '')),
+                'label' => $label,
             ];
         }
 
@@ -63,29 +67,17 @@ final class Consents
      */
     public static function ids(): array
     {
-        $ids = [];
-        foreach (self::rows() as $row) {
-            $ids[] = $row['id'];
-        }
-
-        return $ids;
+        return VisibilityAgreements::ids();
     }
 
     /**
+     * Role => agreement id for the three visibility agreements only.
+     *
      * @return array<string, int>
      */
     public static function codeMap(): array
     {
-        $map = [];
-        foreach (self::rows() as $row) {
-            $code = trim((string) ($row['code'] ?? ''));
-            $id = (int) ($row['id'] ?? 0);
-            if ($code !== '' && $id > 0) {
-                $map[$code] = $id;
-            }
-        }
-
-        return $map;
+        return VisibilityAgreements::map();
     }
 
     /**
@@ -103,8 +95,6 @@ final class Consents
     }
 
     /**
-     * Detailed agreements are optional. An id outside the active list is refused.
-     *
      * @param list<int|string> $active
      * @param list<int|string> $posted
      * @return list<int>|null

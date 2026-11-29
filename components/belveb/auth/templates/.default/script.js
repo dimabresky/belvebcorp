@@ -1,4 +1,46 @@
 (function () {
+    var COOKIE_NAME = 'belveb_auth_consents';
+    var LEGACY_STORAGE = 'belveb.auth.consents';
+    var COOKIE_MAX_AGE = 31536000;
+
+    function readCookie(name) {
+        var prefix = name + '=';
+        var parts = document.cookie.split(';');
+        for (var i = 0; i < parts.length; i++) {
+            var chunk = parts[i].replace(/^\s+/, '');
+            if (chunk.indexOf(prefix) === 0) {
+                return decodeURIComponent(chunk.substring(prefix.length));
+            }
+        }
+        return null;
+    }
+
+    function writeCookie(name, value) {
+        document.cookie = name + '=' + encodeURIComponent(value)
+            + '; path=/; max-age=' + String(COOKIE_MAX_AGE)
+            + '; samesite=lax';
+    }
+
+    function migrateLegacyStorage() {
+        var legacy = null;
+        try {
+            legacy = localStorage.getItem(LEGACY_STORAGE);
+        } catch (error) {
+            return;
+        }
+        if (legacy === null) {
+            return;
+        }
+        try {
+            if (readCookie(COOKIE_NAME) === null) {
+                writeCookie(COOKIE_NAME, legacy);
+            }
+            localStorage.removeItem(LEGACY_STORAGE);
+        } catch (error) {
+            return;
+        }
+    }
+
     function boot() {
         var node = document.getElementById('belveb-auth-data');
         var root = document.getElementById('belveb-auth');
@@ -26,7 +68,7 @@
                     backurl: payload.backurl || '/',
                     countPattern: payload.count || '',
                     checked: checked,
-                    gate: false,
+                    master: false,
                     login: '',
                     password: '',
                     open: true,
@@ -34,6 +76,7 @@
                     failed: false,
                     stateLogin: '',
                     stateTimer: null,
+                    syncingMaster: false,
                 };
             },
             computed: {
@@ -47,12 +90,12 @@
                 },
             },
             watch: {
-                gate: function () {
-                    this.store();
-                },
                 checked: {
                     deep: true,
                     handler: function () {
+                        if (!this.syncingMaster) {
+                            this.syncMasterFromChildren();
+                        }
                         this.store();
                     },
                 },
@@ -62,17 +105,36 @@
             },
             methods: {
                 store: function () {
-                    var next = {gate: this.gate === true};
+                    var next = {master: this.master === true};
                     this.agreements.forEach(function (item) {
                         if (this.checked[item.id] === true) {
                             next[item.id] = true;
                         }
                     }, this);
                     try {
-                        localStorage.setItem('belveb.auth.consents', JSON.stringify(next));
+                        writeCookie(COOKIE_NAME, JSON.stringify(next));
                     } catch (error) {
                         return;
                     }
+                },
+                applyMaster: function () {
+                    var on = this.master === true;
+                    var self = this;
+                    self.syncingMaster = true;
+                    this.agreements.forEach(function (item) {
+                        self.checked[item.id] = on;
+                    });
+                    self.syncingMaster = false;
+                    this.store();
+                },
+                syncMasterFromChildren: function () {
+                    if (this.agreements.length === 0) {
+                        this.master = false;
+                        return;
+                    }
+                    this.master = this.agreements.every(function (item) {
+                        return this.checked[item.id] === true;
+                    }, this);
                 },
                 queueState: function () {
                     var self = this;
@@ -99,25 +161,21 @@
                             return;
                         }
                         self.stateLogin = login;
-                        self.gate = data.gate === true;
                         var ids = Array.isArray(data.ids) ? data.ids : [];
                         var checked = {};
                         self.agreements.forEach(function (item) {
                             checked[item.id] = ids.indexOf(item.id) !== -1;
                         });
                         self.checked = checked;
+                        self.syncMasterFromChildren();
                         self.store();
                     }).catch(function () {
                         return;
                     });
                 },
                 applyLocal: function () {
-                    var stored = null;
-                    try {
-                        stored = localStorage.getItem('belveb.auth.consents');
-                    } catch (error) {
-                        stored = null;
-                    }
+                    migrateLegacyStorage();
+                    var stored = readCookie(COOKIE_NAME);
                     if (stored === null) {
                         return;
                     }
@@ -133,12 +191,20 @@
                     if (this.stateLogin !== '') {
                         return;
                     }
-                    this.gate = saved.gate === true;
                     var checked = {};
                     this.agreements.forEach(function (item) {
                         checked[item.id] = saved[item.id] === true;
                     });
                     this.checked = checked;
+                    if (saved.master === true || saved.gate === true) {
+                        this.master = true;
+                        this.applyMaster();
+                    } else if (saved.master === false || saved.gate === false) {
+                        this.master = false;
+                        this.applyMaster();
+                    } else {
+                        this.syncMasterFromChildren();
+                    }
                 },
                 submit: function () {
                     if (this.pending) {
@@ -160,7 +226,6 @@
                             password: this.password,
                             agreementIds: ids,
                             backurl: this.backurl,
-                            gate: this.gate === true,
                         },
                     }).then(function (response) {
                         var redirect = response && response.data ? response.data.redirect : '';
@@ -169,6 +234,7 @@
                             self.failed = true;
                             return;
                         }
+                        self.store();
                         window.location.href = redirect;
                     }).catch(function () {
                         self.pending = false;

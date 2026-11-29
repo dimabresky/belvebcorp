@@ -100,13 +100,12 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</p>
                         <a v-if="saved.phoneHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.phoneHref">{{ saved.phone }}</a>
                         <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.phone }}</p>
-                        <p v-if="saved.hints.workPhone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_WORK_PHONE') }}</p>
+                        <p v-if="saved.hints.phone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                     </div>
                     <div v-if="saved.mobile" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</p>
                         <a v-if="saved.mobileHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.mobileHref">{{ saved.mobile }}</a>
                         <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.mobile }}</p>
-                        <p v-if="saved.hints.mobile" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_MOBILE') }}</p>
                     </div>
                     <div v-if="saved.inner" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
@@ -121,14 +120,14 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-phone"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</label>
                         <input id="profile-phone" class="<?= $field ?>" :class="phoneError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.phone" :aria-invalid="phoneError ? 'true' : 'false'" @input="onPhone">
-                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.workPhone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
-                        <p v-if="!draft && saved.hints.workPhone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_WORK_PHONE') }}</p>
+                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
+                        <p v-if="!draft && saved.hints.phone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                         <p v-if="phoneError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-mobile"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</label>
                         <input id="profile-mobile" class="<?= $field ?>" :class="mobileError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.mobile" :aria-invalid="mobileError ? 'true' : 'false'" @input="onMobile">
-                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.mobile ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
+                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
                     <div>
@@ -199,15 +198,17 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         <section class="profile-edit-notes__card">
             <h2 class="text-heading">{{ msg('BELVEB_PROFILE_VIS_TITLE') }}</h2>
             <p class="text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
-            <div v-for="item in visibility" :key="item.key" class="flex items-start justify-between gap-3">
+            <div v-for="item in consentItems" :key="item.role" class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.key">{{ msg(item.title) }}</p>
-                    <p class="text-caption">{{ msg(item.hint) }}</p>
+                    <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.role">
+                        <template v-if="item.url && item.link">{{ item.before }}<a class="text-primary underline" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.link }}</a>{{ item.after }}</template>
+                        <template v-else>{{ item.before }}{{ item.link }}{{ item.after }}</template>
+                    </p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" class="sr-only" tabindex="-1" :data-consent="item.consent" v-model="draft.pv[item.key]">
-                    <button type="button" class="relative h-6 w-11 shrink-0 rounded-full" :class="draft && draft.pv[item.key] ? 'bg-accent' : 'bg-border'" role="switch" :data-consent="item.consent" :aria-checked="draft && draft.pv[item.key] ? 'true' : 'false'" :aria-labelledby="'profile-vis-' + item.key" @click="toggleVis(item.key)">
-                        <span class="absolute top-0.5 size-5 rounded-full bg-white" :class="draft && draft.pv[item.key] ? 'right-0.5' : 'left-0.5'"></span>
+                    <input type="checkbox" class="sr-only" tabindex="-1" :data-consent="item.role" v-model="draft.pv[item.role]">
+                    <button type="button" class="relative h-6 w-11 shrink-0 rounded-full" :class="draft && draft.pv[item.role] ? 'bg-accent' : 'bg-border'" role="switch" :aria-checked="draft && draft.pv[item.role] ? 'true' : 'false'" :aria-labelledby="'profile-vis-' + item.role" @click="toggleVis(item.role)">
+                        <span class="absolute top-0.5 size-5 rounded-full bg-white" :class="draft && draft.pv[item.role] ? 'right-0.5' : 'left-0.5'"></span>
                     </button>
                 </div>
             </div>
@@ -618,17 +619,16 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         }
 
         return {
-            gate: !!(raw && raw.gate),
             checked: checked,
             codes: raw && raw.codes && typeof raw.codes === 'object' ? Object.assign({}, raw.codes) : {},
+            items: Array.isArray(raw && raw.items) ? raw.items.slice() : [],
         };
     }
 
     function copyPv(pv) {
         return {
-            avatar: !!(pv && pv.avatar),
-            workPhone: !!(pv && pv.workPhone),
-            mobile: !!(pv && pv.mobile),
+            photo: !!(pv && pv.photo),
+            phone: !!(pv && pv.phone),
             birthday: !!(pv && pv.birthday),
         };
     }
@@ -636,41 +636,31 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
     function pvFromConsents(consents) {
         var codes = (consents && consents.codes) || {};
         var checked = (consents && consents.checked) || {};
-        var on = function (code) {
-            var id = codes[code];
+        var on = function (role) {
+            var id = codes[role];
             return id > 0 && checked[id] === true;
         };
 
         return {
-            avatar: on('SHOW_AVATAR'),
-            workPhone: on('SHOW_WORK_PHONE'),
-            mobile: on('SHOW_MOBILE'),
-            birthday: on('SHOW_BIRTHDAY'),
+            photo: on('photo'),
+            phone: on('phone'),
+            birthday: on('birthday'),
         };
     }
 
     function consentsFromPv(pv, codes) {
         var checked = {};
-        var pairs = [
-            ['avatar', 'SHOW_AVATAR'],
-            ['workPhone', 'SHOW_WORK_PHONE'],
-            ['mobile', 'SHOW_MOBILE'],
-            ['birthday', 'SHOW_BIRTHDAY'],
-        ];
-        pairs.forEach(function (pair) {
-            if (!pv[pair[0]]) {
+        ['photo', 'phone', 'birthday'].forEach(function (role) {
+            if (!pv[role]) {
                 return;
             }
-            var id = parseInt(codes[pair[1]], 10);
+            var id = parseInt(codes[role], 10);
             if (id > 0) {
                 checked[id] = true;
             }
         });
 
-        return {
-            gate: !!(pv.avatar || pv.mobile || pv.birthday),
-            checked: checked,
-        };
+        return {checked: checked};
     }
 
     function instructionCard(raw) {
@@ -725,8 +715,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
             pv: pvFromConsents(cloneConsents(card.CONSENTS || {})),
             hints: {
                 avatar: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.avatar),
-                workPhone: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.workPhone),
-                mobile: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.mobile),
+                phone: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.phone),
             },
         };
     }
@@ -898,15 +887,12 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 absError: '',
                 absBusy: false,
                 absPeopleOpen: false,
-                visibility: [
-                    {key: 'avatar', consent: 'SHOW_AVATAR', title: 'BELVEB_PROFILE_VIS_AVATAR', hint: 'BELVEB_PROFILE_VIS_AVATAR_HINT'},
-                    {key: 'workPhone', consent: 'SHOW_WORK_PHONE', title: 'BELVEB_PROFILE_VIS_PHONE', hint: 'BELVEB_PROFILE_VIS_PHONE_HINT'},
-                    {key: 'mobile', consent: 'SHOW_MOBILE', title: 'BELVEB_PROFILE_VIS_MOBILE', hint: 'BELVEB_PROFILE_VIS_MOBILE_HINT'},
-                    {key: 'birthday', consent: 'SHOW_BIRTHDAY', title: 'BELVEB_PROFILE_VIS_BIRTH', hint: 'BELVEB_PROFILE_VIS_BIRTH_HINT'},
-                ],
             };
         },
         computed: {
+            consentItems: function () {
+                return Array.isArray(this.saved.consents.items) ? this.saved.consents.items : [];
+            },
             canEdit: function () {
                 return !!this.payload.canEdit;
             },
@@ -1222,7 +1208,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 var left = this.draft.pv || {};
                 var right = this.saved.pv || {};
 
-                return ['avatar', 'workPhone', 'mobile', 'birthday'].some(function (key) {
+                return ['photo', 'phone', 'birthday'].some(function (key) {
                     return !!left[key] !== !!right[key];
                 });
             },
@@ -1808,7 +1794,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 var codes = this.saved.consents.codes || {};
                 var built = consentsFromPv(this.draft.pv, codes);
                 this.saved.pv = copyPv(this.draft.pv);
-                this.saved.consents.gate = built.gate;
                 this.saved.consents.checked = built.checked;
             },
             save: function () {
@@ -1842,7 +1827,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 if (consentsChanged) {
                     var codes = this.saved.consents.codes || {};
                     var built = consentsFromPv(this.draft.pv, codes);
-                    data.append('gate', built.gate ? 'Y' : 'N');
                     Object.keys(built.checked).forEach(function (id) {
                         if (built.checked[id] === true) {
                             data.append('agreementIds[]', String(id));
@@ -1875,8 +1859,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         if (body.data.COLLEAGUE_HINTS) {
                             self.saved.hints = {
                                 avatar: !!body.data.COLLEAGUE_HINTS.avatar,
-                                workPhone: !!body.data.COLLEAGUE_HINTS.workPhone,
-                                mobile: !!body.data.COLLEAGUE_HINTS.mobile,
+                                phone: !!body.data.COLLEAGUE_HINTS.phone,
                             };
                         }
                         self.saved.phone = body.data.PHONE || '';

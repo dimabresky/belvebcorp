@@ -385,14 +385,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'MANAGER' => null,
             'COVER' => CoverService::fallback(),
             'CONSENTS' => [
-                'gate' => false,
+                'items' => [],
                 'codes' => [],
                 'checked' => [],
             ],
             'COLLEAGUE_HINTS' => [
                 'avatar' => false,
-                'workPhone' => false,
-                'mobile' => false,
+                'phone' => false,
             ],
         ];
     }
@@ -859,17 +858,16 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     private function syncConsents(int $userId): bool
     {
         $values = $this->request->toArray();
-        if (!array_key_exists('gate', $values) && !array_key_exists('agreementIds', $values)) {
+        if (!array_key_exists('agreementIds', $values)) {
             return true;
         }
-        $gate = $this->flag((string) ($this->request['gate'] ?? ''));
         $ids = $this->request['agreementIds'] ?? [];
         if (!is_array($ids)) {
             $this->fail('consent');
 
             return false;
         }
-        if (!ConsentSync::apply($userId, $gate, $ids, '/profile/', true)) {
+        if (!ConsentSync::apply($userId, $ids, '/profile/', true)) {
             $this->fail('consent');
 
             return false;
@@ -879,27 +877,19 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * @return array{gate: bool, codes: array<string, int>, checked: list<int>}
+     * @return array{items: list<array<string, mixed>>, codes: array<string, int>, checked: list<int>}
      */
     private function consentsPayload(int $userId): array
     {
-        $map = Consents::codeMap();
-        $codes = [];
-        foreach (ColleagueVisibility::VISIBILITY_CODES as $code) {
-            if (isset($map[$code])) {
-                $codes[$code] = $map[$code];
-            }
-        }
-
         return [
-            'gate' => ConsentSync::gateOn($userId),
-            'codes' => $codes,
+            'items' => Consents::rows(),
+            'codes' => Consents::codeMap(),
             'checked' => ConsentSync::acceptedIds($userId),
         ];
     }
 
     /**
-     * @return array{avatar: bool, workPhone: bool, mobile: bool}
+     * @return array{avatar: bool, phone: bool}
      */
     private function colleagueHints(int $userId): array
     {
@@ -907,8 +897,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
         return [
             'avatar' => !$see['avatar'],
-            'workPhone' => !$see['workPhone'],
-            'mobile' => !$see['mobile'],
+            'phone' => !$see['phone'],
         ];
     }
 }

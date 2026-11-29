@@ -16,8 +16,19 @@ define('NO_AGENT_CHECK', true);
 define('DisableEventsCheck', true);
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
-$result = (new Belveb\User\VisibilityConsentsInstaller())->install();
-foreach ($result['created'] as $code) {
-    fwrite(STDOUT, 'created ' . $code . PHP_EOL);
+try {
+    $result = (new Belveb\User\VisibilityConsentsInstaller())->install();
+} catch (\Throwable $exception) {
+    $message = $exception->getMessage();
+    if ($message !== '') {
+        fwrite(STDERR, $message . PHP_EOL);
+        AddMessage2Log($message, 'belveb.consent');
+    }
+    fwrite(STDERR, "FAIL\n");
+    exit(1);
+}
+
+foreach ($result['deactivated'] as $code) {
+    fwrite(STDOUT, 'deactivated ' . $code . PHP_EOL);
 }
 fwrite(STDOUT, "OK\n");
