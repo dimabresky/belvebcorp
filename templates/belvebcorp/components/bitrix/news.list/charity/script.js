@@ -142,10 +142,6 @@
         if (status === '') {
             return;
         }
-        var root = board();
-        if (root) {
-            root.setAttribute('data-charity-status', status);
-        }
         load(status, true);
     }, true);
 

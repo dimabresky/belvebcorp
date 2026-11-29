@@ -63,12 +63,13 @@ if ($items === []) {
         'notify-list-root': '/local/components/belveb/notify.list/templates/.default/style.css',
         'awards-my-root': '/local/components/belveb/awards.my/templates/.default/style.css'
     };
+    var templateJs = '/local/templates/belvebcorp/js/';
     var bookingJs = [
-        '/local/templates/belvebcorp/js/booking/values.js',
-        '/local/templates/belvebcorp/js/booking/people.js',
-        '/local/templates/belvebcorp/js/booking/schedule.js',
-        '/local/templates/belvebcorp/js/booking/view-mapper.js',
-        '/local/templates/belvebcorp/js/booking/app.js'
+        templateJs + 'booking/values.js',
+        templateJs + 'booking/people.js',
+        templateJs + 'booking/schedule.js',
+        templateJs + 'booking/view-mapper.js',
+        templateJs + 'booking/app.js'
     ];
     var notifyJs = '/local/components/belveb/notify.list/templates/.default/script.js';
     var awardsJs = '/local/components/belveb/awards.my/templates/.default/script.js';
@@ -218,17 +219,48 @@ if ($items === []) {
         slide(nav, true);
     }
 
-    function boot(root) {
+    function bookingAssets() {
+        ensureStyle(templateJs + 'modal/vue-final-modal.css');
+        ensureStyle(templateJs + 'datepicker/datepicker.min.css');
+        BX.namespace('Booking');
+        if (!BX.Booking.modalJs) {
+            BX.Booking.modalJs = templateJs + 'modal/vue-final-modal.js';
+        }
+        var chain = [];
+        if (typeof Datepicker === 'undefined') {
+            chain.push(templateJs + 'datepicker/datepicker-full.min.js');
+            chain.push(templateJs + 'datepicker/datepicker-ru.js');
+        }
+        if (!(BX.Booking && BX.Booking.mount)) {
+            chain = chain.concat(bookingJs);
+        }
+        return loadChain(chain);
+    }
+
+    function notifyAssets() {
+        ensureStyle(templateJs + 'modal/vue-final-modal.css');
+        if (BX.Belveb && BX.Belveb.NotifyFormat) {
+            return Promise.resolve();
+        }
+        return loadScript(templateJs + 'notify/format.js');
+    }
+
+    function boot(root, ticket) {
         Object.keys(styles).forEach(function (id) {
             if (root.querySelector('#' + id)) {
                 ensureStyle(styles[id]);
             }
         });
         var extras = Promise.resolve();
-        if (root.querySelector('#booking-app') && !(window.BX && BX.Booking && BX.Booking.mount)) {
-            extras = loadChain(bookingJs);
+        if (root.querySelector('#booking-app')) {
+            extras = bookingAssets();
+        } else if (root.querySelector('#notify-list-root')) {
+            extras = notifyAssets();
         }
         return extras.then(function () {
+            if (ticket !== request) {
+                return;
+            }
             runScripts(root);
             if (root.querySelector('#notify-list-root')) {
                 if (window.BX && BX.Belveb && BX.Belveb.NotifyList && BX.Belveb.NotifyList.mount) {
@@ -280,7 +312,7 @@ if ($items === []) {
                 while (next.firstChild) {
                     panel.appendChild(next.firstChild);
                 }
-                return boot(panel).then(function () {
+                return boot(panel, ticket).then(function () {
                     if (ticket !== request) {
                         return;
                     }
