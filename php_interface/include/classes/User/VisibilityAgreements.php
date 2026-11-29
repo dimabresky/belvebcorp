@@ -2,6 +2,7 @@
 
 namespace Belveb\User;
 
+use Bitrix\Main\UserConsent\Agreement;
 use Bitrix\Main\UserConsent\Internals\AgreementTable;
 
 /**
@@ -38,7 +39,7 @@ final class VisibilityAgreements
     private static ?array $resolvedActive = null;
 
     /**
-     * All active agreements from the admin (ACTIVE=Y), SORT then ID.
+     * All active agreements from the admin (ACTIVE=Y), ID ascending.
      *
      * @return list<array{id: int, code: string, name: string, label: string}>
      */
@@ -67,9 +68,9 @@ final class VisibilityAgreements
     {
         $rows = [];
         $list = AgreementTable::getList([
-            'filter' => ['=ACTIVE' => 'Y'],
+            'filter' => ['=ACTIVE' => Agreement::ACTIVE],
             'select' => ['ID', 'CODE', 'NAME', 'LABEL_TEXT'],
-            'order' => ['SORT' => 'ASC', 'ID' => 'ASC'],
+            'order' => ['ID' => 'ASC'],
         ]);
         while ($row = $list->fetch()) {
             if (!is_array($row)) {
@@ -181,7 +182,7 @@ final class VisibilityAgreements
         $ids = array_values($map);
         $active = [];
         $list = AgreementTable::getList([
-            'filter' => ['=ACTIVE' => 'Y', '@ID' => $ids],
+            'filter' => ['=ACTIVE' => Agreement::ACTIVE, '@ID' => $ids],
             'select' => ['ID'],
         ]);
         while ($row = $list->fetch()) {
