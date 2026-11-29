@@ -43,3 +43,6 @@ jobs:
 
       - name: Run AccessMatrix unit tests
         run: php tests/unit/AccessMatrixTest.php
+
+      - name: Run SetupAccessCli unit tests
+        run: php tests/unit/SetupAccessCliTest.php
