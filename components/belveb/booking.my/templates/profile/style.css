@@ -1,0 +1,47 @@
+.belveb-booking-profile__card {
+    padding: 20px;
+}
+
+.belveb-booking-profile .btn,
+.belveb-booking-profile__date,
+.belveb-booking-profile__edit {
+    transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+.belveb-booking-profile__go,
+.belveb-booking-profile__cancel {
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    background: #fff;
+    color: #0d0c54;
+}
+
+.belveb-booking-profile__go:hover,
+.belveb-booking-profile__go:focus-visible,
+.belveb-booking-profile__cancel:hover,
+.belveb-booking-profile__cancel:focus-visible {
+    border-color: #5b78fb;
+    background: #fff;
+    color: #5b78fb;
+}
+
+.belveb-booking-profile__date {
+    border: 1px solid transparent;
+}
+
+.belveb-booking-profile__date:hover,
+.belveb-booking-profile__date:focus-visible {
+    border-color: #6177f3;
+}
+
+.belveb-booking-profile__edit:hover,
+.belveb-booking-profile__edit:focus-visible {
+    color: #6177f3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-booking-profile .btn,
+    .belveb-booking-profile__date,
+    .belveb-booking-profile__edit {
+        transition: none;
+    }
+}

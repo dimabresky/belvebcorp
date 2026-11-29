@@ -7,8 +7,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <div class="flex w-full flex-col gap-[31px]">
     <div class="flex flex-col gap-5">
         <h1 class="w-full text-[30px] font-bold leading-7 tracking-[-0.8px] text-foreground">{{ text('BELVEB_NOTIFY_LIST_TITLE') }}</h1>
-        <div class="flex flex-wrap items-center gap-[19px]">
-            <label class="relative h-[45px] w-full max-w-[476px] shrink-0">
+        <div class="notify-list-toolbar flex flex-wrap items-center gap-[19px]">
+            <label class="notify-list-search relative h-[45px]">
                 <img class="pointer-events-none absolute top-1/2 left-[15px] -translate-y-1/2" :src="icon('search')" width="20" height="20" alt="">
                 <input
                     class="h-[45px] w-full rounded-full border border-muted-soft bg-surface pr-4 pl-[50px] text-[15px] text-foreground placeholder:text-muted-soft"
@@ -21,14 +21,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     @input="onSearchInput"
                 >
             </label>
-            <div class="inline-flex h-[45px] min-w-[280px] flex-1 items-center rounded-full bg-border px-[15px] py-[5px]" role="tablist">
+            <div class="notify-list-tabs" role="tablist">
+                <span class="notify-list-tabs__thumb" aria-hidden="true"></span>
                 <button
                     v-for="tabItem in tabs"
                     :key="tabItem.id"
                     type="button"
                     role="tab"
-                    class="h-[35px] cursor-pointer rounded-full px-3 text-[15px]"
-                    :class="tab === tabItem.id ? 'bg-surface font-medium text-heading' : 'font-normal text-muted'"
+                    class="notify-list-tab"
+                    :class="tab === tabItem.id ? 'font-medium text-heading' : 'font-normal text-muted'"
                     :aria-selected="tab === tabItem.id ? 'true' : 'false'"
                     :data-notify-list-tab="tabItem.id"
                     :data-notify-list-count="tabItem.count"
@@ -54,7 +55,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div class="ml-auto flex items-center gap-[15px]">
             <button
                 type="button"
-                class="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-muted-soft px-2.5 text-[13px] font-medium text-heading disabled:opacity-40"
+                class="notify-list-read inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-muted-soft px-2.5 text-[13px] font-medium text-heading disabled:opacity-40"
                 data-notify-list-read
                 :disabled="busy || !canMarkRead"
                 @click="markSelectedRead"
@@ -64,7 +65,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             </button>
             <button
                 type="button"
-                class="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-danger px-2.5 text-[13px] font-medium text-danger disabled:opacity-40"
+                class="notify-list-delete inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-danger px-2.5 text-[13px] font-medium text-danger disabled:opacity-40"
                 data-notify-list-delete
                 :disabled="busy || selectedCount === 0"
                 @click="askDelete"

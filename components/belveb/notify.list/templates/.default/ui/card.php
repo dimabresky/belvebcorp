@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <article
     v-for="item in items"
     :key="item.id"
-    class="relative flex w-full items-start gap-[13px] rounded-[20px] border px-2.5 py-5"
+    class="notify-list-card relative flex w-full items-start gap-[13px] rounded-[20px] border"
     :class="cardClass(item)"
     :data-notify-id="item.id"
     role="article"

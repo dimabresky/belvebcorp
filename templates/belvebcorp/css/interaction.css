@@ -109,6 +109,28 @@ body:not(:has(.site-frame)),
     color: #6177f3;
 }
 
+button:not(:disabled):not([aria-disabled="true"]),
+input[type="button"]:not(:disabled),
+input[type="submit"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+[role="tab"]:not(:disabled):not([aria-disabled="true"]),
+[role="button"]:not(:disabled):not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+
+button:disabled,
+button[aria-disabled="true"],
+[role="tab"][aria-disabled="true"],
+[role="button"][aria-disabled="true"] {
+    cursor: default;
+}
+
+@media (width >= 64rem) {
+    .sidebar-block:not(.canteen) .sidebar-block-toggle {
+        cursor: default;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .site-header .logo-frame,
     .icon-button,

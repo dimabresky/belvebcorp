@@ -39,7 +39,12 @@ BX.Booking.mount = function (payload, root) {
         if (BX.BelvebModal) {
             BX.BelvebModal.install(app);
         }
+        if (BX.Booking.app) {
+            BX.Booking.app.unmount();
+            BX.Booking.app = null;
+        }
         app.mount('#booking-app');
+        BX.Booking.app = app;
     };
     // The bundle reads BX.Vue3 as it runs, so it has to load after ui.vue3.
     if (BX.BelvebModal || !BX.Booking.modalJs) {

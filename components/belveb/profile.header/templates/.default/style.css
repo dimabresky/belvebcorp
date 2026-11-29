@@ -1,0 +1,52 @@
+.profile-facts,
+.profile-duties {
+    padding: 20px;
+}
+
+.profile-cover-edit,
+.profile-cover-payslip {
+    transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+.profile-cover-edit {
+    border-color: #fff;
+    background-color: #fff;
+    color: #0d0c54;
+}
+
+.profile-cover-edit:hover,
+.profile-cover-edit:focus-visible {
+    border-color: #6177f3;
+    background-color: #6177f3;
+    color: #fff;
+}
+
+.profile-cover-edit-icon {
+    display: block;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: url("/local/templates/belvebcorp/images/profile/icon-edit-dark.svg") center / contain no-repeat;
+    mask: url("/local/templates/belvebcorp/images/profile/icon-edit-dark.svg") center / contain no-repeat;
+}
+
+.profile-cover-payslip {
+    border-color: #fff;
+    background-color: transparent;
+    color: #fff;
+}
+
+.profile-cover-payslip:hover,
+.profile-cover-payslip:focus-visible {
+    border-color: #6177f3;
+    background-color: #fff;
+    color: #6177f3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-cover-edit,
+    .profile-cover-payslip {
+        transition: none;
+    }
+}

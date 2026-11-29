@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-$ribbon = $this->GetFolder() . '/images/year-ribbon.svg';
+$more = $this->GetFolder() . '/images/icon-more.svg';
 ?>
 <article
     v-for="card in items"
@@ -13,12 +13,13 @@ $ribbon = $this->GetFolder() . '/images/year-ribbon.svg';
     :class="'awards-card awards-card--' + card.code"
     data-awards-my-card
 >
-    <span class="awards-my-card__ribbon">
-        <img src="<?= htmlspecialcharsbx($ribbon) ?>" width="54.03" height="63.2812" alt="" aria-hidden="true">
-        <span class="awards-my-card__year">{{ card.year }}</span>
-    </span>
-    <div class="awards-my-card__medal">
-        <img v-if="card.badgeIcon" :src="card.badgeIcon" alt="">
-    </div>
+    <span class="awards-my-card__bar" aria-hidden="true"></span>
+    <span v-if="card.type" class="awards-my-card__chip">{{ card.type }}</span>
     <p class="awards-my-card__title">{{ card.badge || card.type }}</p>
+    <p v-if="card.date" class="awards-my-card__date">{{ card.date }}</p>
+    <a class="awards-my-card__more" :href="awardsUrl">
+        {{ text('BELVEB_AWARDS_MY_MORE') }}
+        <img src="<?= htmlspecialcharsbx($more) ?>" width="16" height="16" alt="" aria-hidden="true">
+    </a>
+    <p v-if="card.year" class="awards-my-card__year" aria-hidden="true">{{ card.year }}</p>
 </article>

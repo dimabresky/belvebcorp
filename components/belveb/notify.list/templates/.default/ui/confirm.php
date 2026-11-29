@@ -12,12 +12,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <button
                 id="notify-list-confirm-cancel"
                 type="button"
-                class="btn h-[45px] min-w-[120px] rounded-md bg-tint px-6 text-[15px] text-muted-strong"
+                class="btn notify-list-confirm-cancel h-[45px] min-w-[120px] rounded-md bg-tint px-6 text-[15px] text-muted-strong"
                 @click="confirmOpen = false"
             >{{ text('BELVEB_NOTIFY_LIST_CONFIRM_CANCEL') }}</button>
             <button
                 type="button"
-                class="btn h-[45px] min-w-[120px] rounded-md bg-danger px-6 text-[15px] text-surface"
+                class="btn notify-list-confirm-delete h-[45px] min-w-[120px] rounded-md bg-danger px-6 text-[15px] text-surface"
                 :disabled="busy"
                 @click="confirmDelete"
             >{{ text('BELVEB_NOTIFY_LIST_CONFIRM_OK') }}</button>

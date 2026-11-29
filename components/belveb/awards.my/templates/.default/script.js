@@ -240,11 +240,15 @@
         };
     };
 
-    BX.ready(function () {
+    BX.Belveb.AwardsMy.mount = function () {
         var node = document.getElementById('awards-my-data');
         var root = document.getElementById('awards-my-root');
         if (!node || !root || !BX.Vue3 || !BX.Vue3.BitrixVue) {
             return;
+        }
+        if (BX.Belveb.AwardsMy.app) {
+            BX.Belveb.AwardsMy.app.unmount();
+            BX.Belveb.AwardsMy.app = null;
         }
         var payload = JSON.parse(node.textContent);
         var bitrixVue = BX.Vue3.BitrixVue;
@@ -253,5 +257,10 @@
             app.component(name, bitrixVue.getMutableComponent(name));
         });
         app.mount('#awards-my-root');
+        BX.Belveb.AwardsMy.app = app;
+    };
+
+    BX.ready(function () {
+        BX.Belveb.AwardsMy.mount();
     });
 })();

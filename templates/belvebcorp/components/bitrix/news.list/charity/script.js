@@ -16,14 +16,65 @@
         return value === 'closed' ? 'closed' : (value === 'active' ? 'active' : '');
     }
 
+    function place(root, animate) {
+        var bar = root.querySelector('.belveb-charity__filters');
+        var thumb = bar && bar.querySelector('.belveb-charity__filters-thumb');
+        var active = bar && bar.querySelector('.belveb-charity__filter.is-active');
+        if (!bar || !thumb || !active) {
+            return;
+        }
+        if (!animate) {
+            thumb.style.transition = 'none';
+        }
+        thumb.style.top = active.offsetTop + 'px';
+        thumb.style.height = active.offsetHeight + 'px';
+        thumb.style.width = active.offsetWidth + 'px';
+        thumb.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+        if (!animate) {
+            thumb.offsetWidth;
+            thumb.style.transition = '';
+        }
+        bar.classList.add('is-ready');
+    }
+
+    function mark(root, status) {
+        var buttons = root.querySelectorAll('.belveb-charity__filter');
+        Array.prototype.forEach.call(buttons, function (button) {
+            var on = statusOf(button) === status;
+            button.classList.toggle('is-active', on);
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        place(root, true);
+    }
+
     function apply(root, html, status) {
         var parsed = new DOMParser().parseFromString(html, 'text/html');
         var next = parsed.querySelector('[data-charity-board]');
-        if (!next) {
+        var nextList = next && next.querySelector('.belveb-charity');
+        var list = root.querySelector('.belveb-charity');
+        if (!next || !nextList || !list) {
             return false;
         }
-        root.innerHTML = next.innerHTML;
+        list.replaceWith(nextList);
+        var nextButtons = next.querySelectorAll('.belveb-charity__filter');
+        var buttons = root.querySelectorAll('.belveb-charity__filter');
+        Array.prototype.forEach.call(nextButtons, function (button, index) {
+            var count = button.querySelector('.belveb-charity__count');
+            var local = buttons[index] && buttons[index].querySelector('.belveb-charity__count');
+            if (count && local) {
+                local.textContent = count.textContent;
+            }
+        });
         root.setAttribute('data-charity-status', status);
+        var thumb = root.querySelector('.belveb-charity__filters-thumb');
+        var active = root.querySelector('.belveb-charity__filter.is-active');
+        if (thumb && active) {
+            var nextWidth = active.offsetWidth + 'px';
+            var nextTransform = 'translateX(' + active.offsetLeft + 'px)';
+            if (thumb.style.width !== nextWidth || thumb.style.transform !== nextTransform) {
+                place(root, true);
+            }
+        }
 
         return true;
     }
@@ -34,6 +85,9 @@
             return;
         }
         status = status === 'closed' ? 'closed' : 'active';
+        if ((root.getAttribute('data-charity-status') || 'active') !== status) {
+            mark(root, status);
+        }
         var url = window.location.pathname + '?status=' + encodeURIComponent(status);
         if (request) {
             request.abort();
@@ -88,6 +142,10 @@
         if (status === '') {
             return;
         }
+        var root = board();
+        if (root) {
+            root.setAttribute('data-charity-status', status);
+        }
         load(status, true);
     }, true);
 
@@ -110,6 +168,26 @@
         event.preventDefault();
         load(status, true);
     }, true);
+
+    function boot() {
+        var root = board();
+        if (root) {
+            place(root, false);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+
+    window.addEventListener('resize', function () {
+        var root = board();
+        if (root) {
+            place(root, false);
+        }
+    });
 
     window.addEventListener('popstate', function () {
         var value = '';
