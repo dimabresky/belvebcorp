@@ -27,6 +27,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\AbsenceInstaller' => '/local/php_interface/include/classes/AbsenceInstaller.php',
     'Belveb\AjaxAccessEvents' => '/local/php_interface/include/classes/AjaxAccessEvents.php',
     'Belveb\Access\AccessMatrix' => '/local/php_interface/include/classes/Access/AccessMatrix.php',
+    'Belveb\Access\SetupAccessCli' => '/local/php_interface/include/classes/Access/SetupAccessCli.php',
     'Belveb\Access\SetupAccessRunner' => '/local/php_interface/include/classes/Access/SetupAccessRunner.php',
     'Belveb\Auth\Access' => '/local/php_interface/include/classes/Auth/Access.php',
     'Belveb\Auth\Account' => '/local/php_interface/include/classes/Auth/Account.php',

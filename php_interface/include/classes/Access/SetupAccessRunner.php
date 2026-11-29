@@ -496,6 +496,8 @@ final class SetupAccessRunner
             }
             $login = belvebEnv($envKey);
             if ($login === '') {
+                fwrite(STDERR, "user:{$role} не найден — задайте {$envKey}\n");
+
                 continue;
             }
 
@@ -517,7 +519,10 @@ final class SetupAccessRunner
 
         file_put_contents(
             $this->dumpIdsPath,
-            json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n"
+            json_encode(
+                $payload,
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT
+            ) . "\n"
         );
 
         $this->row('dump-ids', '—', $this->dumpIdsPath, $this->apply ? 'set' : 'noop');
