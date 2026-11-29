@@ -29,6 +29,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Access\AccessMatrix' => '/local/php_interface/include/classes/Access/AccessMatrix.php',
     'Belveb\Access\SetupAccessCli' => '/local/php_interface/include/classes/Access/SetupAccessCli.php',
     'Belveb\Access\SetupAccessRunner' => '/local/php_interface/include/classes/Access/SetupAccessRunner.php',
+    'Belveb\Access\IblockAdminGuard' => '/local/php_interface/include/classes/Access/IblockAdminGuard.php',
     'Belveb\Auth\Access' => '/local/php_interface/include/classes/Auth/Access.php',
     'Belveb\Auth\Account' => '/local/php_interface/include/classes/Auth/Account.php',
     'Belveb\Auth\AdLoginInstaller' => '/local/php_interface/include/classes/Auth/AdLoginInstaller.php',

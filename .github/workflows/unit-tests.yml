@@ -46,3 +46,6 @@ jobs:
 
       - name: Run SetupAccessCli unit tests
         run: php tests/unit/SetupAccessCliTest.php
+
+      - name: Run IblockAdminGuard unit tests
+        run: php tests/unit/IblockAdminGuardTest.php
