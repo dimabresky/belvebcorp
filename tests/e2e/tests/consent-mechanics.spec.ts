@@ -29,14 +29,14 @@ async function publicLogin(page: import('@playwright/test').Page, login: string,
 async function readConsents(page: import('@playwright/test').Page): Promise<ConsentSnapshot> {
   await page.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
   await page.getByRole('button', { name: /Редактировать/i }).click();
-  const gate = await page.locator('[data-consent="gate"]').isChecked();
   const checked: Record<string, boolean> = {};
   for (const code of ['SHOW_AVATAR', 'SHOW_WORK_PHONE', 'SHOW_MOBILE', 'SHOW_BIRTHDAY']) {
-    const box = page.locator(`[data-consent="${code}"]`);
+    const box = page.locator(`input[type="checkbox"][data-consent="${code}"]`);
     if (await box.count()) {
       checked[code] = await box.isChecked();
     }
   }
+  const gate = !!(checked.SHOW_AVATAR || checked.SHOW_MOBILE || checked.SHOW_BIRTHDAY);
 
   return { gate, checked };
 }
@@ -44,9 +44,8 @@ async function readConsents(page: import('@playwright/test').Page): Promise<Cons
 async function applyConsents(page: import('@playwright/test').Page, snapshot: ConsentSnapshot) {
   await page.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
   await page.getByRole('button', { name: /Редактировать/i }).click();
-  await page.locator('[data-consent="gate"]').setChecked(snapshot.gate);
   for (const [code, value] of Object.entries(snapshot.checked)) {
-    const box = page.locator(`[data-consent="${code}"]`);
+    const box = page.locator(`input[type="checkbox"][data-consent="${code}"]`);
     if (await box.count()) {
       await box.setChecked(value);
     }
@@ -78,7 +77,7 @@ test('consent mechanics: avatar hidden from colleague', async ({ browser }) => {
 
     await ownerPage.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/profile/`);
     await ownerPage.getByRole('button', { name: /Редактировать/i }).click();
-    const avatarConsent = ownerPage.locator('[data-consent="SHOW_AVATAR"]');
+    const avatarConsent = ownerPage.locator('input[type="checkbox"][data-consent="SHOW_AVATAR"]');
     if (await avatarConsent.count()) {
       await avatarConsent.setChecked(false);
     }

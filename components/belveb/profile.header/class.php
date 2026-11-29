@@ -386,7 +386,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'COVER' => CoverService::fallback(),
             'CONSENTS' => [
                 'gate' => false,
-                'agreements' => [],
+                'codes' => [],
                 'checked' => [],
             ],
             'COLLEAGUE_HINTS' => [
@@ -879,13 +879,21 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * @return array{gate: bool, agreements: list<array<string, mixed>>, checked: list<int>}
+     * @return array{gate: bool, codes: array<string, int>, checked: list<int>}
      */
     private function consentsPayload(int $userId): array
     {
+        $map = Consents::codeMap();
+        $codes = [];
+        foreach (ColleagueVisibility::VISIBILITY_CODES as $code) {
+            if (isset($map[$code])) {
+                $codes[$code] = $map[$code];
+            }
+        }
+
         return [
             'gate' => ConsentSync::gateOn($userId),
-            'agreements' => Consents::rows(),
+            'codes' => $codes,
             'checked' => ConsentSync::acceptedIds($userId),
         ];
     }
