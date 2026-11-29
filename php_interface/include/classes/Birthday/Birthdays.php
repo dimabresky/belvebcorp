@@ -4,6 +4,7 @@ namespace Belveb\Birthday;
 
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\ORM\Fields\ExpressionField;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
@@ -100,7 +101,7 @@ final class Birthdays
             ));
         }
 
-        return self::ordered($rows);
+        return self::visibleTo($rows, ColleagueVisibility::viewer($viewerId));
     }
 
     /**
@@ -122,7 +123,34 @@ final class Birthdays
             ));
         }
 
+        $rows = self::visibleTo($rows, ColleagueVisibility::viewer($excludeId > 0 ? $excludeId : null));
+
         return array_slice(self::ordered($rows), 0, $limit);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    public static function visibleTo(array $rows, ?ColleagueVisibility $visibility = null): array
+    {
+        if ($rows === []) {
+            return [];
+        }
+        $visibility ??= ColleagueVisibility::viewer();
+        $ids = [];
+        foreach ($rows as $row) {
+            $id = (int) ($row['ID'] ?? 0);
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+        $visibility->preload($ids);
+
+        return array_values(array_filter(
+            $rows,
+            static fn (array $row): bool => $visibility->canSeeBirthday((int) ($row['ID'] ?? 0))
+        ));
     }
 
     /**

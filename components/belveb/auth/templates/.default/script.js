@@ -11,31 +11,14 @@
         } catch (error) {
             payload = {};
         }
-        var stored = null;
-        try {
-            stored = localStorage.getItem('belveb.auth.consents');
-        } catch (error) {
-            stored = null;
-        }
-        var saved = null;
-        if (stored !== null) {
-            try {
-                saved = JSON.parse(stored);
-            } catch (error) {
-                saved = {};
-            }
-            if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-                saved = {};
-            }
-        }
         var agreements = Array.isArray(payload.agreements) ? payload.agreements : [];
-        var checked = {};
-        agreements.forEach(function (item) {
-            checked[item.id] = saved === null ? true : saved[item.id] === true;
-        });
         BX.Vue3.BitrixVue.createApp({
             template: '#belveb-auth-form',
             data: function () {
+                var checked = {};
+                agreements.forEach(function (item) {
+                    checked[item.id] = false;
+                });
                 return {
                     component: payload.component || 'belveb:auth',
                     agreements: agreements,
@@ -43,12 +26,14 @@
                     backurl: payload.backurl || '/',
                     countPattern: payload.count || '',
                     checked: checked,
-                    gate: saved !== null && saved.gate === true,
+                    gate: false,
                     login: '',
                     password: '',
                     open: true,
                     pending: false,
                     failed: false,
+                    stateLogin: '',
+                    stateTimer: null,
                 };
             },
             computed: {
@@ -71,10 +56,13 @@
                         this.store();
                     },
                 },
+                login: function () {
+                    this.queueState();
+                },
             },
             methods: {
                 store: function () {
-                    var next = { gate: this.gate === true };
+                    var next = {gate: this.gate === true};
                     this.agreements.forEach(function (item) {
                         if (this.checked[item.id] === true) {
                             next[item.id] = true;
@@ -86,18 +74,82 @@
                         return;
                     }
                 },
+                queueState: function () {
+                    var self = this;
+                    if (self.stateTimer) {
+                        clearTimeout(self.stateTimer);
+                    }
+                    self.stateTimer = setTimeout(function () {
+                        self.stateTimer = null;
+                        self.loadState();
+                    }, 300);
+                },
+                loadState: function () {
+                    var login = String(this.login || '').trim();
+                    if (login === '' || login === this.stateLogin) {
+                        return;
+                    }
+                    var self = this;
+                    BX.ajax.runComponentAction(this.component, 'consentState', {
+                        mode: 'class',
+                        data: {login: login},
+                    }).then(function (response) {
+                        var data = response && response.data ? response.data : null;
+                        if (!data) {
+                            return;
+                        }
+                        self.stateLogin = login;
+                        self.gate = data.gate === true;
+                        var ids = Array.isArray(data.ids) ? data.ids : [];
+                        var checked = {};
+                        self.agreements.forEach(function (item) {
+                            checked[item.id] = ids.indexOf(item.id) !== -1;
+                        });
+                        self.checked = checked;
+                        self.store();
+                    }).catch(function () {
+                        return;
+                    });
+                },
+                applyLocal: function () {
+                    var stored = null;
+                    try {
+                        stored = localStorage.getItem('belveb.auth.consents');
+                    } catch (error) {
+                        stored = null;
+                    }
+                    if (stored === null) {
+                        return;
+                    }
+                    var saved = null;
+                    try {
+                        saved = JSON.parse(stored);
+                    } catch (error) {
+                        saved = {};
+                    }
+                    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+                        return;
+                    }
+                    if (this.stateLogin !== '') {
+                        return;
+                    }
+                    this.gate = saved.gate === true;
+                    var checked = {};
+                    this.agreements.forEach(function (item) {
+                        checked[item.id] = saved[item.id] === true;
+                    });
+                    this.checked = checked;
+                },
                 submit: function () {
                     if (this.pending) {
                         return;
                     }
                     var ids = [];
-                    if (this.gate === true) {
-                        this.agreements.forEach(function (item) {
-                            if (this.checked[item.id] === true) {
-                                ids.push(item.id);
-                            }
-                        }, this);
-                    }
+                    this.agreements.forEach(function (item) {
+                        if (this.checked[item.id] === true) {
+                            ids.push(item.id);
+                        }
+                    }, this);
                     this.pending = true;
                     this.failed = false;
                     var self = this;
@@ -123,6 +175,9 @@
                         self.failed = true;
                     });
                 },
+            },
+            mounted: function () {
+                this.applyLocal();
             },
         }).mount('#belveb-auth');
     }

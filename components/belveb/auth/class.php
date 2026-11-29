@@ -4,7 +4,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Auth\Account;
 use Belveb\Auth\AuthException;
+use Belveb\Auth\ConsentSync;
 use Belveb\UploadLog;
 use Belveb\Auth\Consents;
 use Belveb\Auth\Login;
@@ -33,6 +35,12 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
     {
         return [
             'login' => [
+                'prefilters' => [
+                    new HttpMethod([HttpMethod::METHOD_POST]),
+                    new Csrf(),
+                ],
+            ],
+            'consentState' => [
                 'prefilters' => [
                     new HttpMethod([HttpMethod::METHOD_POST]),
                     new Csrf(),
@@ -103,6 +111,23 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         }
 
         return ['redirect' => $redirect];
+    }
+
+    /**
+     * @return array{gate: bool, ids: list<int>}|null
+     */
+    public function consentStateAction(string $login = ''): ?array
+    {
+        $login = trim($login);
+        if ($login === '' || mb_strlen($login) > 255) {
+            return ['gate' => false, 'ids' => []];
+        }
+        $userId = Account::idByLogin($login);
+        if ($userId < 1) {
+            return ['gate' => false, 'ids' => []];
+        }
+
+        return ConsentSync::state($userId);
     }
 
     private function fail(): void

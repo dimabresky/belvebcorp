@@ -9,6 +9,7 @@ use Bitrix\Main\Loader;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
 use Belveb\People\Employees;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\UserTable;
 
 /**
@@ -36,6 +37,9 @@ final class Congratulations
         }
         if ($fromId === $toId) {
             throw new CongratException('self');
+        }
+        if (!ColleagueVisibility::viewer($fromId)->canSeeBirthday($toId)) {
+            throw new CongratException('recipient');
         }
 
         $birthday = self::recipientBirthday($toId);

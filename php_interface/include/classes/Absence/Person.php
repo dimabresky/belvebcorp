@@ -6,6 +6,7 @@ use Belveb\Awards\Employee;
 use Belveb\Departments\Catalog;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
 
@@ -158,6 +159,7 @@ final class Person
         $second = trim((string) ($user['SECOND_NAME'] ?? ''));
         $departmentId = self::departmentId($user['UF_DEPARTMENT'] ?? null, $departments);
         $phones = self::phones($user);
+        $visibility = ColleagueVisibility::viewer();
 
         return [
             'id' => (int) ($user['ID'] ?? 0),
@@ -169,7 +171,7 @@ final class Person
             'position' => trim((string) ($user['WORK_POSITION'] ?? '')),
             'department' => $departmentId > 0 ? ($departments[$departmentId] ?? '') : '',
             'departmentId' => $departmentId,
-            'avatar' => Avatar::view($user, $size),
+            'avatar' => Avatar::view($user, $size, $visibility),
             'phones' => $phones,
             'email' => trim((string) ($user['EMAIL'] ?? '')),
             'tabNumber' => $tabField === null ? '' : trim((string) ($user[$tabField] ?? '')),

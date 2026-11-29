@@ -3,6 +3,7 @@
 namespace Belveb\Welcome;
 
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\Type\Date;
 
 /**
@@ -26,13 +27,21 @@ final class Person
         $first = trim((string) ($user['NAME'] ?? ''));
         $second = trim((string) ($user['SECOND_NAME'] ?? ''));
         $start = Period::fromMixed($user['UF_START_DATE'] ?? null) ?? $today;
-        $phone = self::text($user['WORK_PHONE'] ?? '');
+        $visibility = ColleagueVisibility::viewer();
+        $id = (int) ($user['ID'] ?? 0);
+        $phones = $visibility->phones(
+            $id,
+            self::text($user['WORK_PHONE'] ?? ''),
+            self::text($user['PERSONAL_MOBILE'] ?? ''),
+            self::text($user['PERSONAL_PHONE'] ?? '')
+        );
+        $phone = $phones['work'] !== '' ? $phones['work'] : $phones['mobile'];
         if ($phone === '') {
             $phone = self::text($user['UF_INNER_PHONE'] ?? '');
         }
 
         return [
-            'id' => (int) ($user['ID'] ?? 0),
+            'id' => $id,
             'name' => self::fullName($last, $first, $second),
             'href' => self::href($last, $first),
             'position' => self::text($user['WORK_POSITION'] ?? ''),
@@ -47,7 +56,7 @@ final class Person
             'email' => self::nullable(self::text($user['EMAIL'] ?? '')),
             'office' => self::nullable(self::text($user['UF_ADDRESS'] ?? '')),
             'manager' => $manager,
-            'avatar' => Avatar::view($user, 96),
+            'avatar' => Avatar::view($user, 96, $visibility),
         ];
     }
 

@@ -27,5 +27,5 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 </div>
 <p v-else-if="mode === 'empty'" class="mt-8 text-[17px] text-heading">{{ text('BELVEB_EMPLOYEES_HOME_EMPTY') }}</p>
 <div v-else class="mt-6 grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2">
-    <belveb-birthday-home-card v-for="person in people" :key="person.id + person.date" :person="person" :mode="mode" :busy="active && active.id === person.id" @congratulate="active = person"></belveb-birthday-home-card>
+    <belveb-birthday-home-card v-for="person in people" :key="person.id + person.celebration" :person="person" :mode="mode" :busy="active && active.id === person.id" @congratulate="active = person"></belveb-birthday-home-card>
 </div>

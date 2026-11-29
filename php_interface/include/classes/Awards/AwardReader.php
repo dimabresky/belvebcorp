@@ -3,6 +3,7 @@
 namespace Belveb\Awards;
 
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
 use Bitrix\Main\UserTable;
@@ -68,10 +69,10 @@ final class AwardReader
         if ($cache->initCache($ttl, $key, self::CACHE_DIR)) {
             $cached = $cache->getVars();
 
-            return self::pageShape($cached);
+            return self::pageShape($cached, true);
         }
         if (!$cache->startDataCache()) {
-            return self::pageShape(self::loadPublicPage($typeId, $page, $size, $year, $department));
+            return self::pageShape(self::loadPublicPage($typeId, $page, $size, $year, $department), false);
         }
 
         $tags = Application::getInstance()->getTaggedCache();
@@ -81,9 +82,10 @@ final class AwardReader
         if ($iblockId !== null) {
             $tags->registerTag('iblock_id_' . $iblockId);
         }
-        $payload = self::pageShape(self::loadPublicPage($typeId, $page, $size, $year, $department));
+        $loaded = self::loadPublicPage($typeId, $page, $size, $year, $department);
+        $payload = self::pageShape($loaded, false);
         $tags->endTagCache();
-        $cache->endDataCache($payload);
+        $cache->endDataCache($loaded);
 
         return $payload;
     }
@@ -215,7 +217,7 @@ final class AwardReader
         }
 
         return [
-            'items' => self::publicCards($rows),
+            'rows' => $rows,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
@@ -334,8 +336,9 @@ final class AwardReader
         while ($user = $result->fetch()) {
             $users[] = $user;
         }
+        $visibility = ColleagueVisibility::viewer();
         $views = [];
-        foreach (Avatar::viewMany($users, self::PHOTO_SIZE) as $view) {
+        foreach (Avatar::viewMany($users, self::PHOTO_SIZE, $visibility) as $view) {
             $views[(int) $view['id']] = $view;
         }
 
@@ -359,7 +362,7 @@ final class AwardReader
      * @param mixed $cached
      * @return array{items: list<array<string, mixed>>, total: int, page: int, pages: int}
      */
-    private static function pageShape(mixed $cached): array
+    private static function pageShape(mixed $cached, bool $fromCache): array
     {
         $empty = [
             'items' => [],
@@ -389,8 +392,17 @@ final class AwardReader
             }
         }
 
+        $items = [];
+        if ($fromCache && is_array($cached['rows'] ?? null)) {
+            $items = self::publicCards($cached['rows']);
+        } elseif (!$fromCache && is_array($cached['items'] ?? null)) {
+            $items = $cached['items'];
+        } elseif (is_array($cached['rows'] ?? null)) {
+            $items = self::publicCards($cached['rows']);
+        }
+
         return [
-            'items' => is_array($cached['items'] ?? null) ? $cached['items'] : [],
+            'items' => $items,
             'total' => (int) ($cached['total'] ?? 0),
             'page' => max(1, (int) ($cached['page'] ?? 1)),
             'pages' => max(1, (int) ($cached['pages'] ?? 1)),
