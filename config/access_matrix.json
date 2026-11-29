@@ -4071,11 +4071,10 @@
    "role": "TECH_SUPPORT",
    "kind": "admin",
    "url": "/bitrix/admin/belveb_auth_settings.php?lang=ru",
-   "expect": "allow",
+   "expect": "deny",
    "source": "Матрица 4: настройка интеграций",
    "id": "tech_support-482",
-   "note": "сейчас admin-only",
-   "requires": "TZ-2"
+   "note": "страницы настроек СУС пока нет (TZ-2 отложено); belveb_auth_settings — только админ"
   },
   {
    "role": "TECH_SUPPORT",

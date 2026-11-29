@@ -10,6 +10,8 @@
 | Скидки для ContentManager | `iblock_rights.discounts.content_manager=W` | `iblock_rights.discounts` |
 | Заказы для ShopManager | `iblock_rights.shop_orders.shop_manager=R` | `iblock_rights.shop_orders` |
 
+**TechSupport / СУС:** страницы настроек СУС пока нет, отложено (TZ-2). `belveb_auth_settings` доступна только админу; в e2e для tech_support на этот URL ожидается deny (`tech_support-482`).
+
 ## Быстрый старт
 
 1. На стенде: `php local/tools/setup_access.php --dry-run`, затем `php local/tools/setup_access.php --apply`.

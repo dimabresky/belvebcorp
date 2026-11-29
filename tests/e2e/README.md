@@ -118,7 +118,7 @@ npm run test:access
 
 Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` не коммитится; на стенде генерируется `php local/tools/setup_access.php --dump-ids=tests/e2e/fixtures/access-ids.json`.
 
-Проверки с `requires: TZ-1|TZ-2|TZ-3|feature:*` — `test.fixme`, пока в env нет `ACCESS_ENABLED_REQUIRES=TZ-1,TZ-2,...`.
+Проверки с `requires: TZ-1|TZ-3|feature:*` — `test.fixme`, пока в env нет `ACCESS_ENABLED_REQUIRES=TZ-1,TZ-3,...`.
 
 ### В GitHub Actions
 

@@ -22,7 +22,7 @@ readonly: true
 
 - Прогон только чтение: без POST/PUT/DELETE (кроме логина в setup).
 - Роли без `ROLE_*_LOGIN` / `ROLE_*_PASSWORD` в env — skipped, не failed.
-- Проверки с `requires: TZ-1|TZ-2|TZ-3|feature:*` — `test.fixme` до `ACCESS_ENABLED_REQUIRES` на стенде/CI.
+- Проверки с `requires: TZ-1|TZ-3|feature:*` — `test.fixme` до `ACCESS_ENABLED_REQUIRES` на стенде/CI.
 
 ## Шаги
 
