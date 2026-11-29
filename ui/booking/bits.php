@@ -12,7 +12,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     {{ label }}
 </span>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-status-badge', {
     props: {
         status: {type: String, required: true},
@@ -53,7 +53,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-status-badge', {
     <span>{{ amenity.name }}</span>
 </li>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-amenity-tag', {
     props: {
         amenity: {type: Object, required: true},
@@ -67,7 +67,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-amenity-tag', {
     {{ text }}
 </span>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-meta-item', {
     props: {
         icon: {type: String, required: true},
@@ -89,7 +89,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-meta-item', {
     </div>
 </div>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-info-banner', {
     props: {
         text: {type: String, required: true},

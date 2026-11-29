@@ -14,7 +14,7 @@ $asset->addCss($template . '/js/datepicker/datepicker.min.css');
 $asset->addJs($template . '/js/datepicker/datepicker-full.min.js');
 $asset->addJs($template . '/js/datepicker/datepicker-ru.js');
 $asset->addString(
-    '<script>BX.namespace(\'Booking\'); BX.Booking.modalJs = '
+    '<script data-skip-moving="true">BX.namespace(\'Booking\'); BX.Booking.modalJs = '
     . Json::encode($template . '/js/modal/vue-final-modal.js')
     . ';</script>',
     true

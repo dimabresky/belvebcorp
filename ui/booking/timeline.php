@@ -121,7 +121,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
 </div>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
     props: {
         clock: {type: Object, required: true},
@@ -493,7 +493,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
     </table>
 </section>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-day-table', {
     props: {
         rows: {type: Array, required: true},

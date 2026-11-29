@@ -18,7 +18,7 @@ Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css
 
 $phrases = Loc::loadLanguageFile(__FILE__);
 if (is_array($phrases) && $phrases !== []) {
-    echo '<script>BX.message(' . Json::encode($phrases) . ')</script>';
+    echo '<script data-skip-moving="true">BX.message(' . Json::encode($phrases) . ')</script>';
 }
 
 $images = $this->GetFolder() . '/images/';
@@ -65,7 +65,7 @@ include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/modal.php';
     <doc-favorites :payload="payload"></doc-favorites>
 </template>
 <div id="doc-favorites-app"></div>
-<script>
+<script data-skip-moving="true">
 BX.ready(function () {
     var payload = <?= Json::encode($payload) ?>;
     var started = false;

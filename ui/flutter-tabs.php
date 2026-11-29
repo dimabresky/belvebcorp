@@ -17,7 +17,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     >{{ tab.label }}</a>
 </div>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('flutter-tabs', {
     props: {
         tabs: {type: Array, required: true},

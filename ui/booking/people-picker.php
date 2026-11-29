@@ -9,7 +9,7 @@ include dirname(__DIR__) . '/people-picker.php';
 <template id="booking-people-picker">
 <belveb-people-picker :selected="selected" :multiple="true" :search="search" :placeholder="placeholder" :empty="empty" @toggle="$emit('toggle', $event)" @close="$emit('close')"></belveb-people-picker>
 </template>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-people-picker', {
     props: {
         selected: {type: Array, default: function () { return []; }},

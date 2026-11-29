@@ -119,7 +119,7 @@ include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';
 </ui-modal>
 </template>
 <?php include __DIR__ . '/format.php'; ?>
-<script>
+<script data-skip-moving="true">
 BX.Vue3.BitrixVue.mutableComponent('booking-details-modal', {
     props: {
         booking: {type: Object, required: true},

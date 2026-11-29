@@ -18,7 +18,7 @@ foreach (['values.js', 'people.js', 'schedule.js', 'view-mapper.js', 'app.js'] a
 }
 $phrases = Loc::loadLanguageFile(__FILE__);
 if (is_array($phrases) && $phrases !== []) {
-    echo '<script>BX.message(' . Json::encode($phrases) . ')</script>';
+    echo '<script data-skip-moving="true">BX.message(' . Json::encode($phrases) . ')</script>';
 }
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/shared.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/booking/details.php';
@@ -29,7 +29,7 @@ include __DIR__ . '/ui/list.php';
     <booking-profile-list :payload="payload"></booking-profile-list>
 </template>
 <div id="booking-app"></div>
-<script>
+<script data-skip-moving="true">
 BX.ready(function () {
     BX.Booking.mount(<?= Json::encode($arResult) ?>, '#booking-profile-root');
 });
