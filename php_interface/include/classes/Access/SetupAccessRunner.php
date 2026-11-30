@@ -432,7 +432,7 @@ final class SetupAccessRunner
                 $custom = $customAssignments[$assignmentKey] ?? null;
 
                 $desiredLetter = $custom !== null
-                    ? $custom['moduleLetter']
+                    ? $custom['taskLetter']
                     : (string) $desired;
 
                 $currentLetter = (string) $main->GetGroupRight($moduleId, [$groupId], 'N', 'N');
@@ -464,6 +464,9 @@ final class SetupAccessRunner
                 $after = $custom !== null
                     ? $merge['level'] . '(task:' . $custom['taskName'] . ')'
                     : $merge['level'];
+                if ($custom !== null && $custom['logicalLetter'] !== '') {
+                    $after .= '[' . $custom['logicalLetter'] . ']';
+                }
                 $action = 'noop';
 
                 if ($merge['changed']) {

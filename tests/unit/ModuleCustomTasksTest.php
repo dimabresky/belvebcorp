@@ -90,8 +90,15 @@ final class ModuleCustomTasksTest
         $customTaskId = 55;
         $needs = AccessMatrix::modulePermissionNeedsUpdate('R', 'R', 'R', true, $builtinTaskId, $customTaskId);
         $this->assert($needs['changed'], 'Same letter R but wrong task id needs set');
-        $ok = AccessMatrix::modulePermissionNeedsUpdate('R', 'Q', 'R', true, $customTaskId, $customTaskId);
-        $this->assert(!$ok['changed'], 'Custom task id aligned');
+
+        $ok = AccessMatrix::modulePermissionNeedsUpdate('Q', 'Q', 'Q', true, $customTaskId, $customTaskId);
+        $this->assert(!$ok['changed'], 'Custom task: persisted Q + task id aligned is noop');
+
+        $wrongLetter = AccessMatrix::modulePermissionNeedsUpdate('R', 'Q', 'Q', true, $customTaskId, $customTaskId);
+        $this->assert($wrongLetter['changed'], 'Custom task: b_module_group R vs expected Q needs set');
+
+        $noopDespiteLogicalR = AccessMatrix::modulePermissionNeedsUpdate('Q', 'Q', 'Q', true, $customTaskId, $customTaskId);
+        $this->assert(!$noopDespiteLogicalR['changed'], 'Not comparing logical R when task letter Q is set');
     }
 }
 
