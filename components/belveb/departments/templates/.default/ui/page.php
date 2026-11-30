@@ -60,6 +60,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <h2 class="text-[30px] font-bold leading-normal text-foreground">{{ item.name }}</h2>
                     <departments-tabs
                         :tab="tab"
+                        :codes="contentTabs"
                         :info-href="tabHref('info')"
                         :employees-href="tabHref('employees')"
                         :documents-href="tabHref('documents')"

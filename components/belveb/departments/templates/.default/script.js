@@ -60,6 +60,32 @@
         return value === 'employees' || value === 'documents' ? value : 'info';
     }
 
+    function departmentTabs(item, employees, documents) {
+        var codes = [];
+        if (item && ((item.heads && item.heads.length) || item.descriptionHtml || item.location)) {
+            codes.push('info');
+        }
+        if (employees && employees.length) {
+            codes.push('employees');
+        }
+        if (documents && documents.length) {
+            codes.push('documents');
+        }
+        return codes;
+    }
+
+    function pickTab(value, codes) {
+        value = tabOf(value);
+        if (codes.indexOf(value) !== -1) {
+            return value;
+        }
+        return codes[0] || 'info';
+    }
+
+    function locationTab() {
+        return tabOf(new URLSearchParams(location.search).get('tab'));
+    }
+
     function groupOf(value) {
         value = String(value || '');
         return /^[a-z0-9-]{1,100}$/.test(value) ? value : '';
@@ -179,7 +205,7 @@
                     group: state.group || '',
                     q: state.q || '',
                     qInput: state.q || '',
-                    tab: tabOf(state.tab),
+                    tab: pickTab(state.tab, departmentTabs(state.item, state.employees || [], state.documents || [])),
                     chips: state.chips || [],
                     groups: state.groups || [],
                     tree: state.tree || [],
@@ -217,6 +243,9 @@
                     });
                     return rows;
                 },
+                contentTabs: function () {
+                    return departmentTabs(this.item, this.employees, this.documents);
+                },
                 visibleDocs: function () {
                     var needle = fold(this.docQuery).trim();
                     if (!needle) {
@@ -248,6 +277,14 @@
                     var route = this.currentRoute();
                     route.tab = code;
                     return urlFor(route);
+                },
+                applyTab: function (requested) {
+                    var next = pickTab(requested, departmentTabs(this.item, this.employees, this.documents));
+                    this.tab = next;
+                    if (this.view !== 'detail' || !this.item || next === locationTab()) {
+                        return;
+                    }
+                    this.commit(this.currentRoute(), 'replace');
                 },
                 commit: function (route, mode) {
                     var copy = plain(route);
@@ -285,8 +322,8 @@
                             self.employees = result.employees || [];
                             self.documents = result.documents || [];
                             self.docQuery = '';
-                            self.tab = route.tab;
                             self.status = result.status || (self.item ? 'ready' : 'missing');
+                            self.applyTab(route.tab);
                             if (results[1] && results[1].tree) {
                                 self.tree = results[1].tree;
                             }
@@ -381,7 +418,7 @@
                 onPopState: function () {
                     var route = parseLocation();
                     if (sameItem(this.item, route) && this.view === 'detail') {
-                        this.tab = route.tab;
+                        this.applyTab(route.tab);
                         return;
                     }
                     clearTimeout(this.searchTimer);
@@ -394,7 +431,12 @@
                 if (!window.__e2eMarker) {
                     window.__e2eMarker = 1;
                 }
-                history.replaceState({departments: plain(this.currentRoute())}, '', location.href);
+                var route = this.currentRoute();
+                if (this.view === 'detail' && this.item && this.tab !== locationTab()) {
+                    this.commit(route, 'replace');
+                } else {
+                    history.replaceState({departments: plain(route)}, '', location.href);
+                }
                 window.addEventListener('popstate', this.onPopState);
             },
             beforeUnmount: function () {
@@ -453,6 +495,7 @@
                     mixins: [text],
                     props: {
                         tab: {type: String, default: 'info'},
+                        codes: {type: Array, default: function () { return ['info', 'employees', 'documents']; }},
                         infoHref: {type: String, default: ''},
                         employeesHref: {type: String, default: ''},
                         documentsHref: {type: String, default: ''},
@@ -460,11 +503,14 @@
                     emits: ['select'],
                     computed: {
                         items: function () {
+                            var codes = this.codes;
                             return [
                                 {code: 'info', href: this.infoHref, message: 'BELVEB_DEPARTMENTS_TAB_INFO'},
                                 {code: 'employees', href: this.employeesHref, message: 'BELVEB_DEPARTMENTS_TAB_EMPLOYEES'},
                                 {code: 'documents', href: this.documentsHref, message: 'BELVEB_DEPARTMENTS_TAB_DOCUMENTS'},
-                            ];
+                            ].filter(function (item) {
+                                return codes.indexOf(item.code) !== -1;
+                            });
                         },
                     },
                     methods: {
