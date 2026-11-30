@@ -10,7 +10,7 @@ final class ModuleCustomTasks
     public const TASK_MAIN_TECH_SUPPORT = 'belveb_main_tech_support';
 
     /** @var list<string> */
-  public const MAIN_TECH_SUPPORT_OPERATIONS = [
+    public const MAIN_TECH_SUPPORT_OPERATIONS = [
         'view_own_profile',
         'view_all_users',
         'view_groups',
@@ -35,7 +35,7 @@ final class ModuleCustomTasks
 
     /**
      * @param array<string, mixed> $matrix
-     * @return array<string, array{moduleId: string, taskName: string, moduleLetter: string, groupStringId: string}>
+     * @return array<string, array{moduleId: string, taskName: string, taskLetter: string, logicalLetter: string, groupStringId: string}>
      */
     public static function assignmentMapFromMatrix(array $matrix): array
     {
@@ -53,9 +53,13 @@ final class ModuleCustomTasks
                 if (!is_array($meta) || str_starts_with((string) $taskName, '_')) {
                     continue;
                 }
-                $moduleLetter = self::normalizeLetter((string) ($meta['module_letter'] ?? ''));
+                $taskLetter = self::normalizeLetter((string) ($meta['task_letter'] ?? 'Q'));
+                if ($taskLetter === '') {
+                    $taskLetter = 'Q';
+                }
+                $logicalLetter = self::normalizeLetter((string) ($meta['module_letter'] ?? ''));
                 $groups = $meta['groups'] ?? [];
-                if ($moduleLetter === '' || !is_array($groups)) {
+                if (!is_array($groups)) {
                     continue;
                 }
                 foreach ($groups as $groupStringId) {
@@ -66,7 +70,8 @@ final class ModuleCustomTasks
                     $map[$key] = [
                         'moduleId' => (string) $moduleId,
                         'taskName' => (string) $taskName,
-                        'moduleLetter' => $moduleLetter,
+                        'taskLetter' => $taskLetter,
+                        'logicalLetter' => $logicalLetter,
                         'groupStringId' => $groupStringId,
                     ];
                 }

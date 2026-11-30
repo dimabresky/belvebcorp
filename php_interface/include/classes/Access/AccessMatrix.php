@@ -192,14 +192,24 @@ final class AccessMatrix
             return ['level' => $currentLetter, 'changed' => false];
         }
 
-        $letterMismatch = $desired !== $currentLetter;
         $usesCustomTask = $desiredTaskId !== null && $desiredTaskId > 0;
-        $taskMismatch = $compareTask && !$usesCustomTask && $desired !== $currentTaskLetter;
-        $taskIdMismatch = $compareTask && $usesCustomTask && $currentTaskId !== $desiredTaskId;
+
+        if ($usesCustomTask) {
+            $letterMismatch = $desired !== $currentLetter;
+            $taskIdMismatch = $compareTask && $currentTaskId !== $desiredTaskId;
+
+            return [
+                'level' => $desired,
+                'changed' => $letterMismatch || $taskIdMismatch,
+            ];
+        }
+
+        $letterMismatch = $desired !== $currentLetter;
+        $taskMismatch = $compareTask && $desired !== $currentTaskLetter;
 
         return [
             'level' => $desired,
-            'changed' => $letterMismatch || $taskMismatch || $taskIdMismatch,
+            'changed' => $letterMismatch || $taskMismatch,
         ];
     }
 

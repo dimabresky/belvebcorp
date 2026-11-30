@@ -444,7 +444,7 @@
     "groups": [
      "tech_support"
     ],
-    "_note": "Операции как у R плюс view_event_log; без edit_all_users. task_letter Q — служебная буква в b_task; в b_module_group остаётся R"
+    "_note": "Операции как у логического R плюс view_event_log; без edit_all_users. После назначения Bitrix пишет task_letter Q в b_module_group и b_task (не R)"
    }
   }
  },
