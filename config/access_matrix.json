@@ -413,19 +413,35 @@
    "_note": "R на модуль = вход в раздел «Контент»; чужие ИБ в админ-UI режет Belveb\\Access\\IblockAdminGuard по явным iblock_rights (G2 не открывает список)"
   },
   "fileman": {
-   "editor_everest": "W",
-   "editor_wellbeing": "W",
-   "editor_teambuilding": "W",
-   "editor_edi": "W",
-   "editor_charity": "W",
-   "tech_support": "R",
-   "_note": "W у редакторов ресурсов — HTML-редактор fileman_html_edit.php для своей папки. tech_support R — просмотр логов в «Структура сайта». Уровень из матрицы задаётся авторитетно (не max-merge)"
+   "editor_everest": "F",
+   "editor_wellbeing": "F",
+   "editor_teambuilding": "F",
+   "editor_edi": "F",
+   "editor_charity": "F",
+   "tech_support": "F",
+   "_note": "F (fileman_allowed_folders): просмотр структуры и правка файлов в разрешённых папках; границы — folders. W даёт лишние fileman_edit_all_settings/fileman_install_control. Уровня R в fileman нет. Уровень из матрицы задаётся авторитетно (буква + task)"
   },
   "main": {
    "tech_support": "R",
    "dept_manager": "V",
    "_note": "tech_support R — список пользователей и журнал событий (просмотр), без правки чужих профилей. V = просмотр + изменение профилей ПОДЧИНЁННЫХ групп — DeptManager, см. TZ-1. Уровни из матрицы задаются авторитетно для перечисленных групп"
   }
+ },
+ "panel": {
+  "show_for": [
+   "tech_support",
+   "content_manager",
+   "editor_career",
+   "editor_awards",
+   "editor_everest",
+   "editor_wellbeing",
+   "editor_teambuilding",
+   "editor_edi",
+   "editor_charity",
+   "dept_manager",
+   "shop_manager"
+  ],
+  "_note": "Опция main/show_panel_for_users: G<ID> для ролей с доступом в /bitrix/admin/. employer, boss и G2 не добавляются"
  },
  "signatures": {
   "deny_public": [

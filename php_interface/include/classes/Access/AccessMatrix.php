@@ -28,7 +28,7 @@ final class AccessMatrix
     private const MODULE_RANK = [
         'main' => ['D' => 0, 'P' => 1, 'R' => 2, 'T' => 3, 'V' => 4, 'W' => 5],
         'iblock' => ['D' => 0, 'R' => 1, 'W' => 2],
-        'fileman' => ['D' => 0, 'F' => 1, 'R' => 2, 'W' => 3],
+        'fileman' => ['D' => 0, 'F' => 1, 'W' => 2],
     ];
 
     /**
@@ -172,6 +172,69 @@ final class AccessMatrix
         }
 
         return ['level' => $desired, 'changed' => $desired !== $current];
+    }
+
+    /**
+     * Whether module letter in b_module_group and/or task level must be updated (main, fileman use tasks).
+     */
+    public static function modulePermissionNeedsUpdate(
+        string $currentLetter,
+        string $currentTaskLetter,
+        string $desired,
+        bool $compareTask = false
+    ): array {
+        $currentLetter = self::normalizeLetter($currentLetter);
+        $currentTaskLetter = self::normalizeLetter($currentTaskLetter);
+        $desired = self::normalizeLetter($desired);
+        if ($desired === '') {
+            return ['level' => $currentLetter, 'changed' => false];
+        }
+
+        $letterMismatch = $desired !== $currentLetter;
+        $taskMismatch = $compareTask && $desired !== $currentTaskLetter;
+
+        return [
+            'level' => $desired,
+            'changed' => $letterMismatch || $taskMismatch,
+        ];
+    }
+
+    /**
+     * @param list<string> $codes existing G<ID> entries (e.g. G7)
+     * @param list<int> $groupIds to add
+     * @return array{merged: list<string>, added: list<string>, changed: bool}
+     */
+    public static function mergeShowPanelForUsers(array $codes, array $groupIds): array
+    {
+        $set = [];
+        foreach ($codes as $code) {
+            $trimmed = trim((string) $code);
+            if ($trimmed !== '') {
+                $set[$trimmed] = true;
+            }
+        }
+
+        $added = [];
+        foreach ($groupIds as $groupId) {
+            $groupId = (int) $groupId;
+            if ($groupId <= 0) {
+                continue;
+            }
+            $code = 'G' . $groupId;
+            if (!isset($set[$code])) {
+                $set[$code] = true;
+                $added[] = $code;
+            }
+        }
+
+        $merged = array_keys($set);
+        sort($merged, SORT_STRING);
+
+        return [
+            'merged' => $merged,
+            'added' => $added,
+            'changed' => $added !== [],
+        ];
     }
 
     /**

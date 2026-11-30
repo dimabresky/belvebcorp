@@ -2,8 +2,6 @@
 
 namespace Belveb\Access;
 
-use Bitrix\Main\GroupTable;
-
 /**
  * Closes standard iblock admin UI for users who only inherit G2/employer read on an iblock.
  * Role-specific grants come from config/access_matrix.json → iblock_rights (same as setup_access).
@@ -23,10 +21,7 @@ final class IblockAdminGuard
     /** @var array<string, mixed>|null */
     private static ?array $matrix = null;
 
-    /** @var array<int, string>|null iblockId => matrix key */
-    private static ?array $iblockIdToKey = null;
-
-  /** @var array<string, int>|null string_id => group id */
+    /** @var array<string, int>|null string_id => group id */
     private static ?array $stringIdToGroupId = null;
 
     public static function onProlog(): void
@@ -69,7 +64,7 @@ final class IblockAdminGuard
 
         self::bootstrap();
 
-        $iblockKey = self::$iblockIdToKey[$iblockId] ?? null;
+        $iblockKey = MatrixResolver::iblockKeyForId($iblockId);
         if ($iblockKey === null) {
             return false;
         }
@@ -166,59 +161,8 @@ final class IblockAdminGuard
         }
 
         self::$matrix = self::loadMatrix();
-        self::$iblockIdToKey = [];
-        self::$stringIdToGroupId = [];
-
-        $iblocks = self::$matrix['iblocks'] ?? [];
-        if (is_array($iblocks)) {
-            foreach ($iblocks as $key => $meta) {
-                if (!is_array($meta)) {
-                    continue;
-                }
-                if (isset($meta['id']) && is_numeric($meta['id'])) {
-                    self::$iblockIdToKey[(int) $meta['id']] = (string) $key;
-                }
-            }
-        }
-
-        $groups = self::$matrix['groups'] ?? [];
-        if (is_array($groups)) {
-            foreach ($groups as $meta) {
-                if (!is_array($meta)) {
-                    continue;
-                }
-                $stringId = $meta['string_id'] ?? null;
-                if (!is_string($stringId) || $stringId === '') {
-                    continue;
-                }
-                if (isset($meta['id']) && is_numeric($meta['id'])) {
-                    self::$stringIdToGroupId[$stringId] = (int) $meta['id'];
-                }
-            }
-        }
-
-        if (self::$stringIdToGroupId !== []) {
-            return;
-        }
-
-        foreach (array_keys($groups) as $role) {
-            $meta = $groups[$role] ?? null;
-            if (!is_array($meta)) {
-                continue;
-            }
-            $stringId = $meta['string_id'] ?? null;
-            if (!is_string($stringId) || $stringId === '') {
-                continue;
-            }
-            $row = GroupTable::getList([
-                'filter' => ['=STRING_ID' => $stringId],
-                'select' => ['ID'],
-                'limit' => 1,
-            ])->fetch();
-            if (is_array($row)) {
-                self::$stringIdToGroupId[$stringId] = (int) $row['ID'];
-            }
-        }
+        MatrixResolver::bootstrapFromMatrix(self::$matrix);
+        self::$stringIdToGroupId = MatrixResolver::stringIdToGroupIdMap();
     }
 
     /**
