@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="departments-tabs">
-    <div class="mt-2.5 flex" role="tablist" :aria-label="text('BELVEB_DEPARTMENTS_TABS_LABEL')">
+    <div v-if="items.length" class="mt-2.5 flex" role="tablist" :aria-label="text('BELVEB_DEPARTMENTS_TABS_LABEL')">
         <a
             v-for="(item, index) in items"
             :key="item.code"
