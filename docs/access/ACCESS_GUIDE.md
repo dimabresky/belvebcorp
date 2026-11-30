@@ -57,6 +57,8 @@
 
 Для групп, перечисленных в `modules`, `setup_access.php` **задаёт букву авторитетно** (не max-merge) и для **main** / **fileman** дополнительно назначает **уровень доступа (task)** — то же, что вкладка «Доступ» в настройках модуля: `CMain::SetGroupRight` + `CGroup::SetModulePermission` (операции вроде `view_all_users`, `fileman_view_file_structure`). Для **fileman** в ядре есть уровни `D` / `F` / `W`; буквы `R` нет — в матрице для tech_support и редакторов ресурсов стоит `F`.
 
+Штатный уровень **main** `R` (`main_view_all_settings`) даёт `view_all_users`, но **не** `view_event_log` (журнал событий — только в `W`). Для **TechSupport** в матрице `module_custom_tasks.main.belveb_main_tech_support`: task с операциями `view_all_users` + `view_event_log` **без** `edit_all_users`; в `b_module_group` остаётся буква `R`. После деплоя, если раньше был назначен штатный task `R`, dry-run покажет `set` для `module:main:tech_support` и `module_task:main:belveb_main_tech_support`.
+
 Шаг: `--only=modules` или полный прогон.
 
 ### Панель `#bx-panel`

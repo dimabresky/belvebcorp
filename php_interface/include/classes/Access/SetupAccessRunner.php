@@ -404,6 +404,9 @@ final class SetupAccessRunner
 
     private function stepModules(): void
     {
+        $customAssignments = ModuleCustomTasks::assignmentMapFromMatrix($this->matrix);
+        $customTaskIds = $this->ensureCustomModuleTasks();
+
         $modules = $this->matrix['modules'] ?? [];
         $main = new CMain();
 
@@ -425,52 +428,162 @@ final class SetupAccessRunner
                     continue;
                 }
 
+                $assignmentKey = $moduleId . ':' . $stringId;
+                $custom = $customAssignments[$assignmentKey] ?? null;
+
+                $desiredLetter = $custom !== null
+                    ? $custom['moduleLetter']
+                    : (string) $desired;
+
                 $currentLetter = (string) $main->GetGroupRight($moduleId, [$groupId], 'N', 'N');
-                $currentTaskLetter = $this->currentModuleTaskLetter($groupId, (string) $moduleId);
+                $currentTaskId = $this->getModuleTaskIdForGroup($groupId, (string) $moduleId);
+                $currentTaskLetter = $currentTaskId > 0
+                    ? strtoupper(trim((string) \CTask::GetLetter($currentTaskId)))
+                    : '';
+
+                $desiredTaskId = null;
+                if ($custom !== null) {
+                    $desiredTaskId = $customTaskIds[$custom['taskName']] ?? null;
+                }
+
                 $compareTask = in_array((string) $moduleId, ['main', 'fileman'], true);
                 $merge = AccessMatrix::modulePermissionNeedsUpdate(
                     $currentLetter === '' ? 'D' : $currentLetter,
                     $currentTaskLetter,
-                    (string) $desired,
-                    $compareTask
+                    $desiredLetter,
+                    $compareTask,
+                    $currentTaskId > 0 ? $currentTaskId : null,
+                    $desiredTaskId
                 );
 
-                $before = $this->formatModuleModuleState($currentLetter, $currentTaskLetter);
-                $after = $merge['level'];
+                $before = $this->formatModuleModuleState(
+                    $currentLetter,
+                    $currentTaskId,
+                    $custom !== null ? $custom['taskName'] : null
+                );
+                $after = $custom !== null
+                    ? $merge['level'] . '(task:' . $custom['taskName'] . ')'
+                    : $merge['level'];
                 $action = 'noop';
 
                 if ($merge['changed']) {
-                    $taskId = \CTask::GetIdByLetter($merge['level'], $moduleId, 'module');
-                    if ($taskId === false) {
-                        $this->row(
-                            "module:{$moduleId}:{$stringId}",
-                            $before,
-                            $after,
-                            'warn: no task for letter ' . $merge['level']
-                        );
-                        continue;
+                    if ($custom !== null) {
+                        if ($desiredTaskId === null || $desiredTaskId <= 0) {
+                            $this->row(
+                                "module:{$moduleId}:{$stringId}",
+                                $before,
+                                $after,
+                                'warn: custom task missing ' . $custom['taskName']
+                            );
+                            continue;
+                        }
+                        $action = 'set';
+                    } else {
+                        $taskId = \CTask::GetIdByLetter($merge['level'], $moduleId, 'module');
+                        if ($taskId === false) {
+                            $this->row(
+                                "module:{$moduleId}:{$stringId}",
+                                $before,
+                                $after,
+                                'warn: no task for letter ' . $merge['level']
+                            );
+                            continue;
+                        }
+                        $desiredTaskId = (int) $taskId;
+                        $action = 'set';
                     }
-                    $action = 'set';
                 }
 
                 $this->row("module:{$moduleId}:{$stringId}", $before, $after, $action);
 
                 if ($action === 'set' && $this->apply) {
                     $main->SetGroupRight($moduleId, $groupId, $merge['level']);
-                    $taskId = (int) \CTask::GetIdByLetter($merge['level'], $moduleId, 'module');
-                    $this->setModuleTaskForGroup($groupId, (string) $moduleId, $taskId);
+                    if ($desiredTaskId !== null && $desiredTaskId > 0) {
+                        $this->setModuleTaskForGroup($groupId, (string) $moduleId, $desiredTaskId);
+                    }
                 }
             }
         }
     }
 
-    private function formatModuleModuleState(string $letter, string $taskLetter): string
+    /**
+     * @return array<string, int> taskName => id
+     */
+    private function ensureCustomModuleTasks(): array
+    {
+        $definitions = $this->matrix['module_custom_tasks'] ?? [];
+        if (!is_array($definitions)) {
+            return [];
+        }
+
+        $resolved = [];
+        foreach ($definitions as $moduleId => $tasks) {
+            if (!is_array($tasks)) {
+                continue;
+            }
+            foreach ($tasks as $taskName => $meta) {
+                if (!is_array($meta) || str_starts_with((string) $taskName, '_')) {
+                    continue;
+                }
+                $result = ModuleCustomTasks::ensureTask((string) $moduleId, (string) $taskName, $meta, $this->apply);
+                $ops = ModuleCustomTasks::operationsFromDefinition($meta);
+                $existingId = ModuleCustomTasks::findTaskIdByName((string) $moduleId, (string) $taskName);
+                $beforeOps = $existingId !== null
+                    ? ModuleCustomTasks::taskOperationNames($existingId)
+                    : [];
+
+                if ($result['created'] || $result['operationsChanged']) {
+                    $action = $this->apply ? 'set' : 'noop';
+                    if (!$this->apply && ($existingId === null || ModuleCustomTasks::operationsNeedUpdate($beforeOps, $ops))) {
+                        $action = 'set';
+                    }
+                    $this->row(
+                        'module_task:' . $moduleId . ':' . $taskName,
+                        $existingId !== null ? 'id=' . $existingId : '—',
+                        'ops=' . count($ops),
+                        $action
+                    );
+                } else {
+                    $this->row(
+                        'module_task:' . $moduleId . ':' . $taskName,
+                        $existingId !== null ? 'id=' . $existingId : '—',
+                        'ops=' . count($ops),
+                        'noop'
+                    );
+                }
+
+                if ($result['taskId'] !== null && $result['taskId'] > 0) {
+                    $resolved[(string) $taskName] = $result['taskId'];
+                } elseif ($existingId !== null) {
+                    $resolved[(string) $taskName] = $existingId;
+                }
+            }
+        }
+
+        return $resolved;
+    }
+
+    private function formatModuleModuleState(string $letter, int $taskId, ?string $expectedTaskName = null): string
     {
         $letter = strtoupper(trim($letter));
-        $taskLetter = strtoupper(trim($taskLetter));
         if ($letter === '') {
             $letter = 'D';
         }
+        if ($taskId <= 0) {
+            return $letter;
+        }
+
+        if ($expectedTaskName !== null) {
+            $row = \CTask::GetByID($taskId)->Fetch();
+            $name = is_array($row) ? (string) ($row['NAME'] ?? '') : '';
+            if ($name === $expectedTaskName) {
+                return $letter . '(task:' . $expectedTaskName . ')';
+            }
+
+            return $letter . '(taskId:' . $taskId . '!=' . $expectedTaskName . ')';
+        }
+
+        $taskLetter = strtoupper(trim((string) \CTask::GetLetter($taskId)));
         if ($taskLetter === '' || $taskLetter === $letter) {
             return $letter;
         }

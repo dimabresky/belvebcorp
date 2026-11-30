@@ -284,7 +284,9 @@ for (const [role, checks] of byRole) {
           } else if (check.expect === 'allow' || check.expect === 'allow_readonly') {
             ok = await isAllow();
             if (ok && check.expect === 'allow_readonly') {
-              const hasSave = await page.locator('input[name=save], input[name=apply]').count();
+              const hasSave = await page.locator(
+                'input[name=save]:not([disabled]), input[name=apply]:not([disabled])'
+              ).count();
               ok = hasSave === 0;
             }
           }

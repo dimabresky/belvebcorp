@@ -181,7 +181,9 @@ final class AccessMatrix
         string $currentLetter,
         string $currentTaskLetter,
         string $desired,
-        bool $compareTask = false
+        bool $compareTask = false,
+        ?int $currentTaskId = null,
+        ?int $desiredTaskId = null
     ): array {
         $currentLetter = self::normalizeLetter($currentLetter);
         $currentTaskLetter = self::normalizeLetter($currentTaskLetter);
@@ -191,11 +193,13 @@ final class AccessMatrix
         }
 
         $letterMismatch = $desired !== $currentLetter;
-        $taskMismatch = $compareTask && $desired !== $currentTaskLetter;
+        $usesCustomTask = $desiredTaskId !== null && $desiredTaskId > 0;
+        $taskMismatch = $compareTask && !$usesCustomTask && $desired !== $currentTaskLetter;
+        $taskIdMismatch = $compareTask && $usesCustomTask && $currentTaskId !== $desiredTaskId;
 
         return [
             'level' => $desired,
-            'changed' => $letterMismatch || $taskMismatch,
+            'changed' => $letterMismatch || $taskMismatch || $taskIdMismatch,
         ];
     }
 

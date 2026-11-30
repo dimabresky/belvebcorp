@@ -424,7 +424,28 @@
   "main": {
    "tech_support": "R",
    "dept_manager": "V",
-   "_note": "tech_support R — список пользователей и журнал событий (просмотр), без правки чужих профилей. V = просмотр + изменение профилей ПОДЧИНЁННЫХ групп — DeptManager, см. TZ-1. Уровни из матрицы задаются авторитетно для перечисленных групп"
+   "_note": "tech_support R — список пользователей и журнал событий (просмотр), без правки чужих профилей. Штатный task R (main_view_all_settings) не включает view_event_log; группе назначается belveb_main_tech_support (module_custom_tasks). V = DeptManager, TZ-1"
+  }
+ },
+ "module_custom_tasks": {
+  "main": {
+   "belveb_main_tech_support": {
+    "task_letter": "Q",
+    "module_letter": "R",
+    "title": "Belveb TechSupport: users and event log (read-only)",
+    "operations": [
+     "view_own_profile",
+     "view_all_users",
+     "view_groups",
+     "view_tasks",
+     "view_other_settings",
+     "view_event_log"
+    ],
+    "groups": [
+     "tech_support"
+    ],
+    "_note": "Операции как у R плюс view_event_log; без edit_all_users. task_letter Q — служебная буква в b_task; в b_module_group остаётся R"
+   }
   }
  },
  "panel": {
@@ -463,7 +484,7 @@
   ],
   "allow_readonly": [
    "как allow",
-   "нет input[name=save] и input[name=apply]"
+   "нет активных (не disabled) input[name=save] и input[name=apply] — Bitrix оставляет disabled-кнопки в DOM"
   ]
  },
  "placeholders": {

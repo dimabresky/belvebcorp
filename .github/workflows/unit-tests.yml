@@ -52,3 +52,6 @@ jobs:
 
       - name: Run MatrixResolver unit tests
         run: php tests/unit/MatrixResolverTest.php
+
+      - name: Run ModuleCustomTasks unit tests
+        run: php tests/unit/ModuleCustomTasksTest.php
