@@ -34,6 +34,8 @@ final class AccessMatrixTest
         $this->testExpandFolderRulesStarAndPlaceholder();
         $this->testAccessLocation();
         $this->testLabelPlaceholders();
+        $this->testModulePermissionNeedsUpdate();
+        $this->testMergeShowPanelForUsers();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -188,6 +190,36 @@ final class AccessMatrixTest
         );
         $this->assert(str_contains($formatted, 'new:editor_everest=W'), 'Placeholder shown as new:<code>');
         $this->assert(str_contains($formatted, '2=R'), 'Real id kept');
+    }
+
+    private function testModulePermissionNeedsUpdate(): void
+    {
+        $letterOnly = AccessMatrix::modulePermissionNeedsUpdate('R', '', 'R', false);
+        $this->assert(!$letterOnly['changed'], 'iblock: matching letter without task is noop');
+
+        $missingTask = AccessMatrix::modulePermissionNeedsUpdate('R', '', 'R', true);
+        $this->assert($missingTask['changed'], 'main/fileman: letter R without task needs set');
+
+        $letterMismatch = AccessMatrix::modulePermissionNeedsUpdate('T', '', 'R', true);
+        $this->assert($letterMismatch['changed'], 'Letter mismatch needs set');
+
+        $taskMismatch = AccessMatrix::modulePermissionNeedsUpdate('R', 'T', 'R', true);
+        $this->assert($taskMismatch['changed'], 'Task letter T vs desired R needs set');
+
+        $aligned = AccessMatrix::modulePermissionNeedsUpdate('F', 'F', 'F', true);
+        $this->assert(!$aligned['changed'], 'Letter and task F aligned');
+    }
+
+    private function testMergeShowPanelForUsers(): void
+    {
+        $result = AccessMatrix::mergeShowPanelForUsers(['G1', 'G7'], [28, 7]);
+        $this->assert($result['changed'], 'New group ids add change');
+        $this->assert(in_array('G28', $result['merged'], true), 'G28 merged');
+        $this->assert(in_array('G1', $result['merged'], true), 'Existing G1 kept');
+        $this->assert(!in_array('G7', $result['added'], true), 'G7 not duplicated in added');
+
+        $noop = AccessMatrix::mergeShowPanelForUsers(['G7'], [7]);
+        $this->assert(!$noop['changed'], 'Already present is noop');
     }
 }
 

@@ -2,8 +2,8 @@
 
 namespace Belveb\Access;
 
-use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\GroupTable;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\UserTable;
 use CIBlock;
 use CGroup;
@@ -87,6 +87,9 @@ final class SetupAccessRunner
         }
         if ($this->shouldRun('modules')) {
             $this->stepModules();
+        }
+        if ($this->shouldRun('panel')) {
+            $this->stepPanel();
         }
         if ($this->dumpIdsPath !== null) {
             $this->stepDumpIds();
@@ -240,7 +243,7 @@ final class SetupAccessRunner
                 continue;
             }
 
-            $iblockId = $this->resolveIblockId($key, $meta);
+            $iblockId = MatrixResolver::resolveIblockId($key, $meta);
             if ($iblockId === null) {
                 fwrite(STDERR, "Warning: iblock not found for {$key}\n");
                 continue;
@@ -266,28 +269,6 @@ final class SetupAccessRunner
                 CIBlock::SetPermission($iblockId, $merged['merged']);
             }
         }
-    }
-
-    private function resolveIblockId(string $key, array $meta): ?int
-    {
-        if (isset($meta['id']) && is_numeric($meta['id'])) {
-            return (int) $meta['id'];
-        }
-
-        $type = (string) ($meta['type'] ?? '');
-        $code = (string) ($meta['code'] ?? '');
-        if ($code === '' || str_starts_with($code, '(')) {
-            return null;
-        }
-
-        $row = IblockTable::getList([
-            'filter' => ['=IBLOCK_TYPE_ID' => $type, '=CODE' => $code],
-            'select' => ['ID'],
-            'limit' => 1,
-            'cache' => ['ttl' => 0],
-        ])->fetch();
-
-        return $row ? (int) $row['ID'] : null;
     }
 
     private function stepExtended(): void
@@ -437,25 +418,185 @@ final class SetupAccessRunner
                 }
 
                 $groupId = $this->stringIdToId[$stringId] ?? null;
-                if ($groupId === null) {
+                if ($groupId === null || $groupId <= 0) {
+                    continue;
+                }
+                if ($groupId === 1 || $groupId === 2) {
                     continue;
                 }
 
-                $current = (string) $main->GetGroupRight($moduleId, [$groupId], 'N', 'N');
-                $merge = AccessMatrix::applyModuleLevelFromMatrix($current, (string) $desired);
-                $action = $merge['changed'] ? 'set' : 'noop';
-                $this->row(
-                    "module:{$moduleId}:{$stringId}",
-                    $current === '' ? 'D' : $current,
-                    $merge['level'],
-                    $action
+                $currentLetter = (string) $main->GetGroupRight($moduleId, [$groupId], 'N', 'N');
+                $currentTaskLetter = $this->currentModuleTaskLetter($groupId, (string) $moduleId);
+                $compareTask = in_array((string) $moduleId, ['main', 'fileman'], true);
+                $merge = AccessMatrix::modulePermissionNeedsUpdate(
+                    $currentLetter === '' ? 'D' : $currentLetter,
+                    $currentTaskLetter,
+                    (string) $desired,
+                    $compareTask
                 );
 
-                if ($merge['changed'] && $this->apply) {
+                $before = $this->formatModuleModuleState($currentLetter, $currentTaskLetter);
+                $after = $merge['level'];
+                $action = 'noop';
+
+                if ($merge['changed']) {
+                    $taskId = \CTask::GetIdByLetter($merge['level'], $moduleId, 'module');
+                    if ($taskId === false) {
+                        $this->row(
+                            "module:{$moduleId}:{$stringId}",
+                            $before,
+                            $after,
+                            'warn: no task for letter ' . $merge['level']
+                        );
+                        continue;
+                    }
+                    $action = 'set';
+                }
+
+                $this->row("module:{$moduleId}:{$stringId}", $before, $after, $action);
+
+                if ($action === 'set' && $this->apply) {
                     $main->SetGroupRight($moduleId, $groupId, $merge['level']);
+                    $taskId = (int) \CTask::GetIdByLetter($merge['level'], $moduleId, 'module');
+                    $this->setModuleTaskForGroup($groupId, (string) $moduleId, $taskId);
                 }
             }
         }
+    }
+
+    private function formatModuleModuleState(string $letter, string $taskLetter): string
+    {
+        $letter = strtoupper(trim($letter));
+        $taskLetter = strtoupper(trim($taskLetter));
+        if ($letter === '') {
+            $letter = 'D';
+        }
+        if ($taskLetter === '' || $taskLetter === $letter) {
+            return $letter;
+        }
+
+        return $letter . '(task:' . $taskLetter . ')';
+    }
+
+    private function currentModuleTaskLetter(int $groupId, string $moduleId): string
+    {
+        $taskId = $this->getModuleTaskIdForGroup($groupId, $moduleId);
+        if ($taskId <= 0) {
+            return '';
+        }
+
+        return strtoupper(trim((string) \CTask::GetLetter($taskId)));
+    }
+
+    private function getModuleTaskIdForGroup(int $groupId, string $moduleId): int
+    {
+        if (method_exists(CGroup::class, 'GetModulePermission')) {
+            return (int) CGroup::GetModulePermission($groupId, $moduleId);
+        }
+
+        if (!class_exists(\Bitrix\Main\GroupTaskTable::class)) {
+            return 0;
+        }
+
+        $row = \Bitrix\Main\GroupTaskTable::getList([
+            'filter' => [
+                '=GROUP_ID' => $groupId,
+                '=TASK.MODULE_ID' => $moduleId,
+                '=TASK.BINDING' => 'module',
+            ],
+            'select' => ['TASK_ID'],
+            'limit' => 1,
+        ])->fetch();
+
+        return $row ? (int) $row['TASK_ID'] : 0;
+    }
+
+    private function setModuleTaskForGroup(int $groupId, string $moduleId, int $taskId): void
+    {
+        if ($taskId <= 0) {
+            return;
+        }
+
+        if (method_exists(CGroup::class, 'SetModulePermission')) {
+            CGroup::SetModulePermission($groupId, $moduleId, $taskId);
+
+            return;
+        }
+
+        CGroup::SetTasksForModule($moduleId, [
+            $groupId => ['ID' => $taskId],
+        ]);
+    }
+
+    private function stepPanel(): void
+    {
+        $panel = $this->matrix['panel'] ?? [];
+        $showFor = $panel['show_for'] ?? null;
+        if (!is_array($showFor)) {
+            fwrite(STDERR, "Warning: panel.show_for missing in matrix\n");
+
+            return;
+        }
+
+        $groupIds = [];
+        foreach ($showFor as $stringId) {
+            if (!is_string($stringId) || $stringId === '') {
+                continue;
+            }
+            $groupId = $this->stringIdToId[$stringId] ?? null;
+            if ($groupId !== null && $groupId > 0) {
+                $groupIds[] = (int) $groupId;
+            }
+        }
+
+        $rawCurrent = Option::get('main', 'show_panel_for_users', '');
+        $current = @unserialize($rawCurrent, ['allowed_classes' => false]);
+        if (!is_array($current)) {
+            $current = [];
+        }
+
+        $hideRaw = Option::get('main', 'hide_panel_for_users', '');
+        $hide = @unserialize($hideRaw, ['allowed_classes' => false]);
+        if (!is_array($hide)) {
+            $hide = [];
+        }
+
+        foreach ($groupIds as $groupId) {
+            $code = 'G' . $groupId;
+            if (in_array($code, $hide, true)) {
+                fwrite(STDERR, "Warning: {$code} is in hide_panel_for_users; not changing hide list\n");
+            }
+        }
+
+        $merge = AccessMatrix::mergeShowPanelForUsers($current, $groupIds);
+        $before = $this->formatPanelCodes($current);
+        $after = $this->formatPanelCodes($merge['merged']);
+        $action = $merge['changed'] ? 'set' : 'noop';
+        $this->row('panel:show_panel_for_users', $before, $after, $action);
+
+        if ($merge['changed'] && $this->apply) {
+            Option::set('main', 'show_panel_for_users', serialize($merge['merged']));
+        }
+    }
+
+    /**
+     * @param array<int|string, mixed> $codes
+     */
+    private function formatPanelCodes(array $codes): string
+    {
+        $list = [];
+        foreach ($codes as $code) {
+            $trimmed = trim((string) $code);
+            if ($trimmed !== '') {
+                $list[] = $trimmed;
+            }
+        }
+        sort($list, SORT_STRING);
+        if ($list === []) {
+            return '[]';
+        }
+
+        return '[' . implode(',', $list) . ']';
     }
 
     private function stepDumpIds(): void
@@ -471,7 +612,7 @@ final class SetupAccessRunner
             if (!is_array($meta)) {
                 continue;
             }
-            $id = $this->resolveIblockId($key, $meta);
+            $id = MatrixResolver::resolveIblockId($key, $meta);
             if ($id !== null) {
                 $payload['iblock'][$key] = $id;
             }

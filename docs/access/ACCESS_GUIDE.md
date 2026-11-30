@@ -25,10 +25,12 @@
    - `group:<код>` — `set` для недостающих групп; их права ниже показаны как `new:<код>=…`;
    - `folder:/employers/` (и `/profile/`, `/booking/`, `/surveys/`): «было» — реальные буквы из `/.access.php` (например `*=R`), «стало» — `*=D,1=W,2=D,5=R,6=R,7=R,new:…=R`;
    - `folder:/bitrix/admin/`: «было» содержит `*=D` и `1=W`, «стало» — те же значения плюс `R` для ролевых групп;
-   - `iblock:*` и `module:*` — добавления для существующих групп и `new:<код>`; понижений нет.
+   - `iblock:*` — добавления для существующих групп и `new:<код>`; понижений нет;
+   - `module:main:*` и `module:fileman:*` — после первого деплоя фикса прав ролей часто `set`: в `b_module_group` уже есть буква, но не назначен **уровень доступа (task)** в `b_group_task` (операции `$USER->CanDoOperation()`). В колонке «было» может быть `R(task:T)` — буква и task расходятся;
+   - `panel:show_panel_for_users` — добавляет `G<ID>` ролей из `panel.show_for` в опцию `main/show_panel_for_users` (панель `#bx-panel` на `/`).
    Значений вида `0=8` / `0=7` в «было» быть не должно — если они есть, фикс не задеплоен.
 3. **Apply:** `php local/tools/setup_access.php --apply`. Перед записью `.access.php` родительский файл копируется в `upload/belveb_access_backup/<дата_время>/` (имя — путь с `__`); если бэкап не удался, папка пропускается.
-4. **Повторный dry-run:** `php local/tools/setup_access.php --dry-run` — все строки `noop` (`new:` больше нет, группы найдены по STRING_ID).
+4. **Повторный dry-run:** `php local/tools/setup_access.php --dry-run` — все строки `noop` (`new:` больше нет, группы найдены по STRING_ID; `module:*` и `panel:*` тоже `noop`).
 5. Для e2e: `php local/tools/setup_access.php --dump-ids` (по умолчанию пишет в `tests/e2e/fixtures/access-ids.json` в корне репозитория) или `php local/tools/setup_access.php --dump-ids=<путь>`. Файл `tests/e2e/fixtures/access-ids.json` хранится в репозитории; после смены ID на стенде перегенерируйте его и закоммитьте. Для блока `user` в JSON задайте в окружении переменные `ROLE_*_LOGIN` (логины тестовых пользователей ролей).
 6. Кодовые доработки, которые матрица не покрывает: `docs/access/TZ_CUSTOM_ACCESS.md` (TZ-1 … TZ-3) — отдельный PR.
 
@@ -46,17 +48,26 @@
 |---|---|---|
 | Права на инфоблок | Контент → Инфоблоки → Доступ | D/R/U/W/X |
 | Права на папку | Структура сайта → Свойства папки → Доступ | D/R/W; `@auth` в матрице раскрывается в группы сотрудников |
-| Уровни модулей | Настройки модулей → Доступ | main / iblock / fileman |
+| Уровни модулей | Настройки модулей → Доступ | main / iblock / fileman (буква + уровень доступа/task для main и fileman) |
+| Панель на сайте | Настройки → Главный модуль → «Всегда показывать панель для пользователей» | список `G<ID>`; шаг `panel` в setup_access |
 | Наш код | `*/Access.php`, `GROUPS` | Кастомные страницы `belveb_*` |
 | Админ-UI инфоблоков | `Belveb\Access\IblockAdminGuard` (`OnProlog`) | Закрывает `iblock_*_admin.php`, если у пользователя нет **явной** строки в `iblock_rights` для его ролевой группы (`content_manager`, `editor_career`, …). Наследие `G2=R` на инфоблоке остаётся для **публичного чтения** компонентов, но не открывает чужие списки в админке. |
 
 ### Уровни модулей из матрицы
 
-Для групп, перечисленных в `modules`, `setup_access.php` **задаёт букву авторитетно** (не max-merge): например `tech_support main R` заменяет ранее выставленный `T`, если это требуется для `user_admin.php` / `event_log.php`.
+Для групп, перечисленных в `modules`, `setup_access.php` **задаёт букву авторитетно** (не max-merge) и для **main** / **fileman** дополнительно назначает **уровень доступа (task)** — то же, что вкладка «Доступ» в настройках модуля: `CMain::SetGroupRight` + `CGroup::SetModulePermission` (операции вроде `view_all_users`, `fileman_view_file_structure`). Для **fileman** в ядре есть уровни `D` / `F` / `W`; буквы `R` нет — в матрице для tech_support и редакторов ресурсов стоит `F`.
+
+Шаг: `--only=modules` или полный прогон.
 
 ### Панель `#bx-panel`
 
-Шаблон вызывает `$APPLICATION->ShowPanel()` в `templates/belvebcorp/header.php`. Роли с `folders["/bitrix/admin/"]` и соответствующими уровнями `main` / `fileman` из матрицы должны видеть панель на публичных страницах; обычный `USER` и гость — нет. Проверки `public_panel` в e2e (`*-panel-home`).
+Шаблон вызывает `$APPLICATION->ShowPanel()` в `templates/belvebcorp/header.php`. У не-админа ядро показывает панель, только если группа пользователя входит в опцию `main/show_panel_for_users` (`G<ID>`) или на странице есть доступная кнопка. Шаг **`panel`** в `setup_access.php` дописывает `G<ID>` для ролей из `panel.show_for` (те же, что имеют `R` в `folders["/bitrix/admin/"]`), ничего не удаляя. `employer`, `boss` и гость не добавляются.
+
+Ручной путь: *Настройки → Настройки продукта → Настройки модулей → Главный модуль → «Всегда показывать панель для пользователей»* — добавить группы ролей.
+
+Шаг: `--only=panel` или полный прогон.
+
+Проверки `public_panel` в e2e (`*-panel-home`).
 
 Детальная построчная разбивка матриц 1–5, список групп, инфоблоков и ручная настройка — в исходном документе «ACCESS_GUIDE» из брифа; здесь источник правды — JSON и `setup_access.php`.
 
