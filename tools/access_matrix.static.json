@@ -438,9 +438,30 @@
    "_note": "F = доступ к публичному редактированию страниц, на которые есть право W на папку. Точная буква уровня — по выпадающему списку на вкладке «Доступ» модуля; скрипт берёт её из матрицы"
   },
   "main": {
-   "tech_support": "T",
+   "tech_support": "R",
    "dept_manager": "T",
-   "_note": "T у глобальной dept_manager: видеть список пользователей и свой профиль, без правки чужих. Правка коллег отдела — main V на группе dept_manager_<ID> с подчинённой dept_<ID> (wireManagerGroup). V на глобальной группе без подчинённых даёт список «Всего: 1»"
+   "_note": "tech_support: логическая R, фактический уровень — кастомный task Q (module_custom_tasks). T у глобальной dept_manager: видеть список пользователей и свой профиль, без правки чужих. Правка коллег — main V на dept_manager_<ID> + dept_<ID> (wireManagerGroup, не этот шаг)"
+  }
+ },
+ "module_custom_tasks": {
+  "main": {
+   "belveb_main_tech_support": {
+    "title": "TechSupport: просмотр пользователей и журнала событий",
+    "module_letter": "R",
+    "task_letter": "Q",
+    "operations": [
+     "view_own_profile",
+     "view_all_users",
+     "view_groups",
+     "view_tasks",
+     "view_other_settings",
+     "view_event_log"
+    ],
+    "groups": [
+     "tech_support"
+    ],
+    "_note": "Штатный T main не даёт view_event_log; при --only=modules без этой секции tech_support затирается на T"
+   }
   }
  },
  "signatures": {

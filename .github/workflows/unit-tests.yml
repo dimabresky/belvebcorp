@@ -59,5 +59,8 @@ jobs:
       - name: Run ModuleCustomTasks unit tests
         run: php tests/unit/ModuleCustomTasksTest.php
 
+      - name: Run Access matrix static unit tests
+        run: php tests/unit/AccessMatrixStaticTest.php
+
       - name: Run Awards Access unit tests
         run: php tests/unit/AwardsAccessTest.php

@@ -141,6 +141,14 @@ npm run test:access
 
 Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` в репозитории (ID dev-стенда); при смене ID на стенде: `php local/tools/setup_access.php --dump-ids` и коммит. Для блока `user` нужны `ROLE_*_LOGIN` в окружении.
 
+`DEPT_COLLEAGUE` в файле может отсутствовать: перед прогоном роли `DEPT_MANAGER` e2e **read-only** открывает `/bitrix/admin/user_admin.php` под руководителем и берёт ID первого коллеги из списка (не тот же, что `DEPT_MANAGER`). Для ручного обновления фикстуры:
+
+```bash
+ROLE_DEPT_MANAGER_LOGIN=manager php local/tools/setup_access.php --dump-ids
+```
+
+В `access-ids.json` появится `user.DEPT_COLLEAGUE`, если на стенде у руководителя есть отдел и коллега в `dept_<ID>`.
+
 **Авторизация по ролям:** перед блоком проверок роли `describe.beforeAll` выполняет вход в **чистом контексте** (`storageState: { cookies: [], origins: [] }`) и сохраняет `playwright/.auth/role-<role>.json` (ADMIN — `role-admin.json`, без проекта `setup`). Каждый тест открывает свой `browser.newContext({ storageState: файл })` — **без** `test.use({ storageState })`, чтобы не читать несуществующий файл до `beforeAll`.
 
 **Параллельность access:** `npm run test:access` — 4 воркера, проверки ролей в `describe` с `mode: 'parallel'`, в CI `retries: 1` только у проекта `access`. Цель — ~10–15 минут.
