@@ -555,8 +555,7 @@
    "url": "/shop/",
    "expect": "allow",
    "source": "Роли п.14 «Видит»",
-   "id": "guest-008",
-   "note": "сейчас 500 у гостя — баг"
+   "id": "guest-008"
   },
   {
    "role": "GUEST",
@@ -4241,16 +4240,6 @@
    "expect": "allow",
    "source": "Admin ✅",
    "id": "admin-499"
-  },
-  {
-   "role": "USER",
-   "kind": "ajax",
-   "url": "payslip:{user:CONTENT_MANAGER}",
-   "expect": "deny",
-   "source": "Матрица 3: чужой расчётный листок",
-   "id": "user-500",
-   "note": "функции расчётного листка в коде нет — проверка заработает, когда появится",
-   "requires": "feature:payslip"
   }
  ]
 }

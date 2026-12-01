@@ -121,8 +121,6 @@ def build_checks() -> list[dict]:
             "source": "Роли п.14 «Видит»",
             "id": cid,
         }
-        if cid == "guest-008":
-            entry["note"] = "сейчас 500 у гостя — баг"
         checks.append(entry)
 
     checks.append(

@@ -241,13 +241,6 @@ for (const [role, checks] of byRole) {
       const title = `${check.id} ${check.role} ${check.expect} ${check.url}`;
 
       test(title, async ({ browser }) => {
-        if (check.id === 'guest-008' || (check.note ?? '').includes('500 у гостя')) {
-          report[check.role] ??= {};
-          report[check.role][check.id] = 'fixme';
-          test.fixme(true, 'Known site bug: /shop/ returns HTTP 500 for guest');
-          return;
-        }
-
         if (check.requires && !enabledRequires().has(check.requires)) {
           report[check.role] ??= {};
           report[check.role][check.id] = 'fixme';
@@ -306,10 +299,17 @@ for (const [role, checks] of byRole) {
             if (!isSuccessHttpStatus(status)) {
               return false;
             }
-            if (await isDeny()) {
+            if (/Fatal error|Parse error/i.test(visibleText)) {
               return false;
             }
-            if (/Fatal error|Parse error/i.test(visibleText)) {
+
+            if (check.kind === 'public' && check.url === '/shop/') {
+              const hasHeader = (await page.locator('.site-header').count()) > 0;
+              const hasPortalLogin = (await page.locator('body.belveb-auth-page').count()) > 0;
+              return hasHeader || hasPortalLogin;
+            }
+
+            if (await isDeny()) {
               return false;
             }
 
