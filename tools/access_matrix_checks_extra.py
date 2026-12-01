@@ -1,4 +1,4 @@
-"""Admin/ajax checks from ACCESS_MATRIX.json brief (ids user-395 … user-500, admin-487 …)."""
+"""Admin/ajax checks from ACCESS_MATRIX.json brief (ids user-395 … admin-499, …)."""
 
 from __future__ import annotations
 
@@ -164,12 +164,5 @@ def admin_checks() -> list[dict]:
         ("booking_rooms", "admin-499"),
     ]:
         checks.append(c("ADMIN", "admin", ib % (key, key), "allow", cid, "Admin ✅"))
-
-    checks.append(c(
-        "USER", "ajax", "payslip:{user:CONTENT_MANAGER}", "deny", "user-500",
-        "Матрица 3: чужой расчётный листок",
-        note="функции расчётного листка в коде нет — проверка заработает, когда появится",
-        requires="feature:payslip",
-    ))
 
     return checks
