@@ -42,8 +42,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (string) ($_POST['diagnose'
     $form['bindDn'] = trim((string) ($_POST['bind_dn'] ?? ''));
     $form['attribute'] = trim((string) ($_POST['attribute'] ?? ''));
     $form['supportEmail'] = trim((string) ($_POST['support_email'] ?? ''));
-    $form['debug'] = trim((string) ($_POST['debug'] ?? ''));
-    $form['debugIps'] = trim((string) ($_POST['debug_ips'] ?? ''));
     try {
         Settings::save([
             'host' => $form['host'],
@@ -54,8 +52,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (string) ($_POST['diagnose'
             'attribute' => $form['attribute'],
             'support_email' => $form['supportEmail'],
             'bind_password' => (string) ($_POST['bind_password'] ?? ''),
-            'debug' => $form['debug'],
-            'debug_ips' => $form['debugIps'],
         ], (int) CurrentUser::get()->getId());
         LocalRedirect('belveb_auth_settings.php?lang=' . LANGUAGE_ID . '&saved=1');
     } catch (AuthException $exception) {
@@ -140,24 +136,6 @@ if ($form['hasPassword']) {
 echo '</td></tr>';
 $tabControl->EndCustomField('bind_password');
 $paint($tabControl, $fieldsTail, $form);
-
-$tabControl->BeginCustomField('debug', Loc::getMessage('BELVEB_AUTH_ADM_DEBUG'));
-echo '<tr><td width="40%">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AUTH_ADM_DEBUG')) . '</td><td>';
-echo '<select name="debug">';
-foreach (['N' => 'BELVEB_AUTH_ADM_DEBUG_N', 'Y' => 'BELVEB_AUTH_ADM_DEBUG_Y'] as $value => $phrase) {
-    $selected = (string) ($form['debug'] ?? 'N') === $value ? ' selected' : '';
-    echo '<option value="' . htmlspecialcharsbx($value) . '"' . $selected . '>'
-        . htmlspecialcharsbx((string) Loc::getMessage($phrase)) . '</option>';
-}
-echo '</select></td></tr>';
-$tabControl->EndCustomField('debug');
-
-$tabControl->BeginCustomField('debug_ips', Loc::getMessage('BELVEB_AUTH_ADM_DEBUG_IPS'));
-echo '<tr><td width="40%">' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AUTH_ADM_DEBUG_IPS')) . '</td><td>';
-echo '<input type="text" name="debug_ips" value="' . htmlspecialcharsbx((string) ($form['debugIps'] ?? '')) . '" size="50">';
-echo '<div>' . htmlspecialcharsbx((string) Loc::getMessage('BELVEB_AUTH_ADM_DEBUG_IPS_HINT')) . '</div>';
-echo '</td></tr>';
-$tabControl->EndCustomField('debug_ips');
 
 $tabControl->Buttons([
     'btnSave' => true,

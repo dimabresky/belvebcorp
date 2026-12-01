@@ -3,7 +3,7 @@
 namespace Belveb\Auth;
 
 /**
- * A refused auth step. The code is failed, unavailable, rejected, access_denied, host, port, tls, attribute, email, debug or debug_ips.
+ * A refused auth step. The code is failed, unavailable, rejected, access_denied, host, port, tls, attribute or email.
  *
  * Context is diagnostics for the log and the admin page. It never contains a password.
  */

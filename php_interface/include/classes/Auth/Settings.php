@@ -19,16 +19,13 @@ final class Settings
      *     bindDn: string,
      *     attribute: string,
      *     supportEmail: string,
-     *     hasPassword: bool,
-     *     debug: string,
-     *     debugIps: string
+     *     hasPassword: bool
      * }
      */
     public static function form(): array
     {
         $port = self::raw('port');
         $attribute = self::raw('attribute');
-        $debug = self::raw('debug');
 
         return [
             'host' => self::raw('host'),
@@ -39,27 +36,7 @@ final class Settings
             'attribute' => $attribute !== '' ? $attribute : self::ATTRIBUTE,
             'supportEmail' => self::raw('support_email'),
             'hasPassword' => self::raw('bind_password') !== '',
-            'debug' => $debug === 'Y' ? 'Y' : 'N',
-            'debugIps' => self::raw('debug_ips'),
         ];
-    }
-
-    public static function debugFor(string $ip): bool
-    {
-        if (self::raw('debug') !== 'Y') {
-            return false;
-        }
-        $ip = trim($ip);
-        if ($ip === '') {
-            return false;
-        }
-        foreach (explode(',', self::raw('debug_ips')) as $part) {
-            if (trim($part) === $ip) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public static function supportEmail(): string
@@ -83,8 +60,6 @@ final class Settings
         $attribute = trim($fields['attribute'] ?? '');
         $email = trim($fields['support_email'] ?? '');
         $password = (string) ($fields['bind_password'] ?? '');
-        $debug = trim($fields['debug'] ?? '');
-        $debugIps = trim($fields['debug_ips'] ?? '');
 
         if ($host !== '' && !preg_match('/^[A-Za-z0-9.-]{1,253}$/', $host)) {
             throw new AuthException('host');
@@ -110,10 +85,6 @@ final class Settings
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new AuthException('email');
         }
-        if (!in_array($debug, ['Y', 'N'], true)) {
-            throw new AuthException('debug');
-        }
-        $ips = self::ips($debugIps);
 
         Option::set(self::MODULE_ID, 'host', $host);
         Option::set(self::MODULE_ID, 'port', $port);
@@ -122,8 +93,6 @@ final class Settings
         Option::set(self::MODULE_ID, 'bind_dn', $bindDn);
         Option::set(self::MODULE_ID, 'attribute', $attribute);
         Option::set(self::MODULE_ID, 'support_email', $email);
-        Option::set(self::MODULE_ID, 'debug', $debug);
-        Option::set(self::MODULE_ID, 'debug_ips', implode(', ', $ips));
         if ($password !== '') {
             Option::set(self::MODULE_ID, 'bind_password', $password);
         }
@@ -159,31 +128,6 @@ final class Settings
             'password' => self::raw('bind_password'),
             'attribute' => $attribute,
         ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function ips(string $value): array
-    {
-        if (mb_strlen($value) > 1000) {
-            throw new AuthException('debug_ips');
-        }
-        $ips = [];
-        foreach (explode(',', $value) as $part) {
-            $part = trim($part);
-            if ($part === '') {
-                continue;
-            }
-            if (filter_var($part, FILTER_VALIDATE_IP) === false) {
-                throw new AuthException('debug_ips');
-            }
-            if (!in_array($part, $ips, true)) {
-                $ips[] = $part;
-            }
-        }
-
-        return $ips;
     }
 
     private static function raw(string $name): string

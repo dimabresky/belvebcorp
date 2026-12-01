@@ -99,8 +99,7 @@ $config = [
                     </div>
                     <button class="belveb-auth__submit" type="submit" :disabled="pending"><?= GetMessage('BELVEB_AUTH_SUBMIT') ?></button>
                     <p v-if="failed" class="belveb-auth__error">
-                        <span v-if="failureText.indexOf(' [') !== -1">{{ failureText }}</span>
-                        <span v-else><?= GetMessage('BELVEB_AUTH_ERROR_RETRY') ?></span>
+                        <span><?= GetMessage('BELVEB_AUTH_ERROR_RETRY') ?></span>
                         <span>
                             <?= GetMessage('BELVEB_AUTH_ERROR_HELP') ?>
                             <b><?= GetMessage('BELVEB_AUTH_ERROR_DEPT') ?></b>
