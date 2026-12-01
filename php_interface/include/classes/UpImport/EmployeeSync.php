@@ -239,7 +239,9 @@ final class EmployeeSync
         );
 
         Groups::syncUserGroups($userId, $groups, !$isNewUser);
-        DeptGroups::syncUser($userId);
+        if (!defined('BELVEB_SKIP_DEPT_GROUP_SYNC') || constant('BELVEB_SKIP_DEPT_GROUP_SYNC') !== true) {
+            DeptGroups::syncUser($userId);
+        }
     }
 
     private static function generateLogin(string $tab): string
