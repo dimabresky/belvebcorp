@@ -8,8 +8,8 @@ use Bitrix\Main\Localization\Loc;
 
 final class Access
 {
-    /** STRING_ID of extra groups. Empty = administrators only. */
-    public const GROUPS = [];
+    /** @var list<string> STRING_ID of extra groups. */
+    public const GROUPS = ['editor_awards'];
 
     public static function canManage(?int $userId = null): bool
     {

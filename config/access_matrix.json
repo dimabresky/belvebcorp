@@ -3872,9 +3872,7 @@
    "url": "/bitrix/admin/belveb_awards_list.php?lang=ru",
    "expect": "allow",
    "source": "Роль 5",
-   "id": "editor_awards-427",
-   "note": "нужна правка Awards\\Access::GROUPS",
-   "requires": "TZ-3"
+   "id": "editor_awards-427"
   },
   {
    "role": "EDITOR_AWARDS",
