@@ -12,20 +12,19 @@ use Bitrix\Main\HttpRequest;
 final class LoginAgreementIds
 {
     /**
+     * POST and bx_data only. A query-string flag is not a posted choice.
+     *
      * @return list<int|string>|null
      */
     public static function fromRequest(HttpRequest $request): ?array
     {
-        $found = self::fromSource($request->getPostList()->toArray());
-        if ($found !== null) {
-            return $found;
-        }
-        $found = self::fromPayload($request->getPost('bx_data'));
+        $post = $request->getPostList()->toArray();
+        $found = self::fromSource($post);
         if ($found !== null) {
             return $found;
         }
 
-        return self::fromSource($request->toArray());
+        return self::fromPayload($post['bx_data'] ?? null);
     }
 
     /**

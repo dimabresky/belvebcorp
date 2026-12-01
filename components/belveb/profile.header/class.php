@@ -858,7 +858,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
     private function syncConsents(int $userId): bool
     {
-        $values = $this->request->toArray();
+        // POST only: a query flag on the save URL must not clear agreements.
+        $values = $this->request->getPostList()->toArray();
         $posted = array_key_exists('agreementIds', $values)
             || (string) ($values['agreementIdsPosted'] ?? '') === 'Y';
         if (!$posted) {
