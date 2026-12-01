@@ -8,7 +8,7 @@
 
 **Сделать:**
 1. `local/php_interface/include/classes/Departments/Groups.php` (новый), `Belveb\Departments\Groups`:
-   - `ensureForDepartment(int $deptElementId): array{staff:int, managers:int}` создаёт, если их нет, группы `dept_<ID>` («Отдел: <название>») и `dept_manager_<ID>` («Отв. по подразделению: <название>»). У `dept_manager_<ID>` ставит подчинённую группу `dept_<ID>` (`CGroup::SetSubordinateGroups`) и уровень main V (`CMain::SetGroupRight('main', $gid, 'V')`). Повторный вызов ничего не дублирует.
+   - `ensureForDepartment(int $deptElementId): array{staff:int, managers:int}` создаёт, если их нет, группы `dept_<ID>` («Отдел: <название>») и `dept_manager_<ID>` («Отв. по подразделению: <название>»). У `dept_manager_<ID>` ставит подчинённые группы **`employer`** и `dept_<ID>` (см. `dept_manager_subordinates` в матрице), main V + task. Ядро позволяет править пользователя только если **все** его группы подчинены — без `employer` сотрудник с `employer`+`dept_<ID>` не редактируется. Шаг `setup_access --only=dept_subordinates` выравнивает подчинённых идемпотентно.
    - `syncUser(int $userId)`: по `UF_DEPARTMENT` пользователь состоит ровно в одной `dept_<ID>`, лишние `dept_*` снимаются. Остальные группы пользователя не трогаются (как `UpImport\Groups::syncUserGroups` с additive).
    - Членство в `dept_manager_<ID>`: участник общей `dept_manager` автоматически попадает в `dept_manager_<свой отдел>`. Общая группа нужна для входа в админку и e2e, отдельная — для границы отдела.
 2. Вызвать `syncUser` в `Belveb\Departments\Employees::onUserChanged` (уже подписан на OnAfterUserAdd/Update) и в импорте УП после назначения групп (`UpImport\Groups`). Защититься от рекурсии `OnAfterUserUpdate` статическим флагом.

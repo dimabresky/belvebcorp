@@ -440,8 +440,14 @@
   "main": {
    "tech_support": "R",
    "dept_manager": "T",
-   "_note": "tech_support: логическая R, фактический уровень — кастомный task Q (module_custom_tasks). T у глобальной dept_manager: видеть список пользователей и свой профиль, без правки чужих. Правка коллег — main V на dept_manager_<ID> + dept_<ID> (wireManagerGroup, не этот шаг)"
+   "_note": "tech_support: логическая R, кастомный task Q. T у глобальной dept_manager. Правка коллег — main V на dept_manager_<ID> + подчинённые employer и dept_<ID> (dept_subordinates / wireManagerGroup)"
   }
+ },
+ "dept_manager_subordinates": {
+  "include_string_ids": [
+   "employer"
+  ],
+  "_note": "Подчинённые у dept_manager_<ID> для main V: employer (все UF-сотрудники) + dept_<ID>. Ролевые группы и админы (1) не добавляются"
  },
  "module_custom_tasks": {
   "main": {

@@ -17,6 +17,7 @@ if ($script === '' || realpath($script) !== realpath(__FILE__)) {
 
 if ($argc < 2) {
     fwrite(STDERR, "Usage: php dept_manager_diag.php <login|userId>\n");
+    fwrite(STDERR, "       php dept_manager_diag.php --employer-without-dept\n");
     exit(1);
 }
 
@@ -31,8 +32,16 @@ define('DisableEventsCheck', true);
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
 use Belveb\Departments\Diagnostics;
+use Belveb\Departments\Groups;
 
 $target = (string) $argv[1];
+if ($target === '--employer-without-dept') {
+    echo json_encode(
+        Groups::employerUsersWithoutDeptStaffGroup(),
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
+    ) . PHP_EOL;
+    exit(0);
+}
 if (ctype_digit($target)) {
     $payload = Diagnostics::forUserId((int) $target);
 } else {
