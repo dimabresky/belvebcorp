@@ -122,7 +122,7 @@ def admin_checks() -> list[dict]:
         c("DEPT_MANAGER", "admin", "/bitrix/admin/", "allow", "dept_manager-473", "Матрица 4 ✅ (только свой отдел)"),
         c("DEPT_MANAGER", "admin", "/bitrix/admin/user_edit.php?lang=ru&ID={user:DEPT_COLLEAGUE}", "allow", "dept_manager-474",
           "Матрица 4 ✏️🏢: коллега своего отдела",
-          note="main T (глоб.) + V на dept_manager_<ID> с подчинённой dept_<ID>; DEPT_COLLEAGUE из setup_access --dump-ids"),
+          note="коллега из dept_<ID> ответственного (e2e резолвит по группе отдела; subordinate employer+dept_<ID>)"),
         c("DEPT_MANAGER", "admin", "/bitrix/admin/user_edit.php?lang=ru", "deny", "dept_manager-475",
           "Матрица 4: нельзя создавать пользователей"),
         c("DEPT_MANAGER", "admin", "/bitrix/admin/user_edit.php?lang=ru&ID={user:USER}", "deny", "dept_manager-476",
