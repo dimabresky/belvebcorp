@@ -400,6 +400,22 @@
    "editor_charity": "W"
   }
  },
+ "panel": {
+  "show_for": [
+   "tech_support",
+   "content_manager",
+   "editor_career",
+   "editor_awards",
+   "editor_everest",
+   "editor_wellbeing",
+   "editor_teambuilding",
+   "editor_edi",
+   "editor_charity",
+   "dept_manager",
+   "shop_manager"
+  ],
+  "_note": "те же роли, что имеют R в /bitrix/admin/ (без employer и boss)"
+ },
  "modules": {
   "iblock": {
    "content_manager": "R",

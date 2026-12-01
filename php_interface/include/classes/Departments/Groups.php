@@ -247,6 +247,14 @@ final class Groups
             $groupStringIds = self::groupStringMap(self::userGroupIds($userId));
         }
 
+        $isGlobalManager = in_array(self::GLOBAL_MANAGER_STRING_ID, $groupStringIds, true);
+        if ($isGlobalManager) {
+            $heads = self::departmentIdsWhereUserIsHead($userId);
+            if ($heads !== []) {
+                return $heads[0];
+            }
+        }
+
         $fromGroups = self::departmentIdFromGroupStringIds($groupStringIds);
         if ($fromGroups > 0) {
             return $fromGroups;
@@ -439,6 +447,59 @@ final class Groups
         return $id;
     }
 
+    /**
+     * Letter for main module rights via group task (same mechanism as setup_access modules step).
+     */
+    public static function mainModuleLetterForGroup(int $groupId): string
+    {
+        if ($groupId < 1) {
+            return '';
+        }
+
+        if (method_exists(CGroup::class, 'GetModulePermission')) {
+            $taskId = (int) CGroup::GetModulePermission($groupId, 'main');
+            if ($taskId > 0) {
+                return strtoupper(trim((string) \CTask::GetLetter($taskId)));
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function subordinateGroupIds(int $managerGroupId): array
+    {
+        if ($managerGroupId < 1) {
+            return [];
+        }
+        $raw = \CGroup::GetSubordinateGroups($managerGroupId);
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('intval', $raw), static fn (int $id): bool => $id > 0));
+    }
+
+    /**
+     * Subordinate groups scoped to one dept staff group (excludes G2 and other non-dept links).
+     *
+     * @param list<int> $subordinateIds
+     * @return list<int>
+     */
+    public static function filterDeptScopedSubordinates(array $subordinateIds, int $staffGroupId): array
+    {
+        if ($staffGroupId < 1) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $subordinateIds,
+            static fn (int $id): bool => $id === $staffGroupId
+        ));
+    }
+
     private static function wireManagerGroup(int $managerGroupId, int $staffGroupId): void
     {
         if ($managerGroupId < 1 || $staffGroupId < 1) {
@@ -447,13 +508,42 @@ final class Groups
 
         \CGroup::SetSubordinateGroups($managerGroupId, [$staffGroupId]);
 
-        global $APPLICATION;
-        if (is_object($APPLICATION)) {
-            $APPLICATION->SetGroupRight('main', $managerGroupId, 'V');
-        } elseif (class_exists(CMain::class)) {
-            (new CMain())->SetGroupRight('main', $managerGroupId, 'V');
+        self::setMainModuleLetterForGroup($managerGroupId, 'V');
+    }
+
+    public static function setMainModuleLetterForGroup(int $groupId, string $letter): void
+    {
+        if ($groupId < 1) {
+            return;
         }
 
+        $letter = strtoupper(trim($letter));
+        if ($letter === '') {
+            return;
+        }
+
+        global $APPLICATION;
+        if (is_object($APPLICATION)) {
+            $APPLICATION->SetGroupRight('main', $groupId, $letter);
+        } elseif (class_exists(CMain::class)) {
+            (new CMain())->SetGroupRight('main', $groupId, $letter);
+        }
+
+        $taskId = \CTask::GetIdByLetter($letter, 'main', 'module');
+        if ($taskId === false || (int) $taskId < 1) {
+            return;
+        }
+
+        $taskId = (int) $taskId;
+        if (method_exists(CGroup::class, 'SetModulePermission')) {
+            CGroup::SetModulePermission($groupId, 'main', $taskId);
+
+            return;
+        }
+
+        CGroup::SetTasksForModule('main', [
+            $groupId => ['ID' => $taskId],
+        ]);
     }
 
     /**

@@ -66,6 +66,15 @@ if (!function_exists('belvebEnv')) {
             return '';
         }
 
+        if (array_key_exists($name, $map) && $map[$name] !== '') {
+            return $map[$name];
+        }
+
+        $fromEnv = getenv($name);
+        if (is_string($fromEnv) && $fromEnv !== '') {
+            return $fromEnv;
+        }
+
         return $map[$name] ?? '';
     }
 }

@@ -29,6 +29,7 @@ final class DepartmentsGroupsTest
         $this->testCanEditPolicy();
         $this->testResolveFromGroups();
         $this->testScopedStringDetection();
+        $this->testFilterDeptScopedSubordinates();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -136,6 +137,14 @@ final class DepartmentsGroupsTest
         $this->assert(Groups::isDeptScopedStringId('dept_1'), 'dept_ scoped');
         $this->assert(Groups::isDeptScopedStringId('dept_manager_1'), 'dept_manager_ scoped');
         $this->assert(!Groups::isDeptScopedStringId('dept_manager'), 'global manager not scoped');
+    }
+
+    private function testFilterDeptScopedSubordinates(): void
+    {
+        $staff = 19;
+        $scoped = Groups::filterDeptScopedSubordinates([2, $staff], $staff);
+        $this->assert($scoped === [$staff], 'only dept staff group kept');
+        $this->assert(Groups::filterDeptScopedSubordinates([2], $staff) === [], 'G2 alone is not dept scope');
     }
 }
 
