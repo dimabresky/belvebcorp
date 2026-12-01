@@ -62,11 +62,25 @@ final class Groups
         return ['staff' => $staffId, 'managers' => $managerId];
     }
 
-    public static function syncUser(int $userId): void
+    /**
+     * @param array{dryRun?: bool, writeManagerUf?: bool} $options
+     * @return array{userId: int, resolvedDepartment: int, added: list<int>, removed: list<int>, skipped: bool}
+     */
+    public static function syncUser(int $userId, array $options = []): array
     {
+        $empty = [
+            'userId' => $userId,
+            'resolvedDepartment' => 0,
+            'added' => [],
+            'removed' => [],
+            'skipped' => true,
+        ];
         if ($userId < 1 || self::$syncing) {
-            return;
+            return $empty;
         }
+
+        $dryRun = ($options['dryRun'] ?? false) === true;
+        $writeManagerUf = ($options['writeManagerUf'] ?? false) === true;
 
         self::$syncing = true;
         try {
@@ -76,19 +90,44 @@ final class Groups
                 'limit' => 1,
             ])->fetch();
             if (!is_array($row)) {
-                return;
-            }
-
-            $deptId = self::normalizeDepartmentId($row['UF_DEPARTMENT'] ?? null);
-            if ($deptId > 0) {
-                self::ensureForDepartment($deptId);
+                return $empty;
             }
 
             $current = self::userGroupIds($userId);
             $stringMap = self::groupStringMap($current);
             $isGlobalManager = in_array(self::GLOBAL_MANAGER_STRING_ID, $stringMap, true);
 
+            $deptId = self::resolveDepartmentId($userId, $row, $stringMap);
+            if ($deptId > 0) {
+                self::ensureForDepartment($deptId);
+            }
+
+            if (
+                $writeManagerUf
+                && !$dryRun
+                && $isGlobalManager
+                && $deptId > 0
+                && self::departmentIdFromFields($row['UF_DEPARTMENT'] ?? null) < 1
+            ) {
+                $user = new \CUser();
+                $user->Update($userId, ['UF_DEPARTMENT' => $deptId]);
+                $row['UF_DEPARTMENT'] = $deptId;
+            }
+
             $plan = self::planDeptMembership($deptId, $isGlobalManager, $current, $stringMap);
+            $report = [
+                'userId' => $userId,
+                'resolvedDepartment' => $deptId,
+                'added' => [],
+                'removed' => $plan['remove'],
+                'skipped' => false,
+            ];
+
+            if ($dryRun) {
+                $report['added'] = self::resolveGroupTokens($plan['add']);
+
+                return $report;
+            }
 
             foreach ($plan['remove'] as $groupId) {
                 if ($groupId === 1) {
@@ -103,7 +142,10 @@ final class Groups
                     'DATE_ACTIVE_FROM' => null,
                     'DATE_ACTIVE_TO' => null,
                 ]);
+                $report['added'][] = $groupId;
             }
+
+            return $report;
         } finally {
             self::$syncing = false;
         }
@@ -178,14 +220,114 @@ final class Groups
         }
         $row = UserTable::getList([
             'filter' => ['=ID' => $userId],
-            'select' => ['UF_DEPARTMENT'],
+            'select' => ['ID', 'UF_DEPARTMENT'],
             'limit' => 1,
         ])->fetch();
         if (!is_array($row)) {
             return 0;
         }
 
-        return self::normalizeDepartmentId($row['UF_DEPARTMENT'] ?? null);
+        return self::resolveDepartmentId($userId, $row);
+    }
+
+    /**
+     * Effective department for access (UF first, then dept groups, then HEAD of iblock).
+     *
+     * @param array<string, mixed> $userRow
+     * @param list<string>|null $groupStringIds
+     */
+    public static function resolveDepartmentId(int $userId, array $userRow, ?array $groupStringIds = null): int
+    {
+        $fromUf = self::departmentIdFromFields($userRow['UF_DEPARTMENT'] ?? null);
+        if ($fromUf > 0) {
+            return $fromUf;
+        }
+
+        if ($groupStringIds === null) {
+            $groupStringIds = self::groupStringMap(self::userGroupIds($userId));
+        }
+
+        $fromGroups = self::departmentIdFromGroupStringIds($groupStringIds);
+        if ($fromGroups > 0) {
+            return $fromGroups;
+        }
+
+        $heads = self::departmentIdsWhereUserIsHead($userId);
+        if ($heads !== []) {
+            return $heads[0];
+        }
+
+        return 0;
+    }
+
+    /**
+     * @param list<string> $stringIds
+     */
+    public static function departmentIdFromGroupStringIds(array $stringIds): int
+    {
+        foreach ($stringIds as $stringId) {
+            $stringId = (string) $stringId;
+            if (preg_match('/^dept_manager_(\d+)$/', $stringId, $m) === 1) {
+                return (int) $m[1];
+            }
+            if (preg_match('/^dept_(\d+)$/', $stringId, $m) === 1) {
+                return (int) $m[1];
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function departmentIdsWhereUserIsHead(int $userId): array
+    {
+        if ($userId < 1) {
+            return [];
+        }
+        $ids = [];
+        foreach (Catalog::visible() as $element) {
+            if (!is_array($element)) {
+                continue;
+            }
+            $headIds = $element['headIds'] ?? [];
+            if (!is_array($headIds)) {
+                continue;
+            }
+            if (in_array($userId, array_map('intval', $headIds), true)) {
+                $ids[] = (int) ($element['id'] ?? 0);
+            }
+        }
+
+        return array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
+    }
+
+    public static function departmentIdFromFields(mixed $raw): int
+    {
+        return self::normalizeDepartmentId($raw);
+    }
+
+    public static function usersShareDeptStaffGroup(int $userIdA, int $userIdB): bool
+    {
+        if ($userIdA < 1 || $userIdB < 1) {
+            return false;
+        }
+        $a = self::deptStaffGroupIdsForUser($userIdA);
+        $b = self::deptStaffGroupIdsForUser($userIdB);
+        if ($a === [] || $b === []) {
+            return false;
+        }
+
+        return array_intersect($a, $b) !== [];
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function userGroupIdsPublic(int $userId): array
+    {
+        return self::userGroupIds($userId);
     }
 
     public static function userHasGlobalDeptManagerRole(int $userId): bool
@@ -214,10 +356,14 @@ final class Groups
         if (self::isTargetAdmin($targetUserId)) {
             return false;
         }
-        $managerDept = self::departmentIdForUser($managerUserId);
-        $targetDept = self::departmentIdForUser($targetUserId);
+        $managerDept = self::resolveDepartmentId($managerUserId, self::userRow($managerUserId));
+        $targetDept = self::resolveDepartmentId($targetUserId, self::userRow($targetUserId));
 
-        return $managerDept > 0 && $managerDept === $targetDept;
+        if ($managerDept > 0 && $managerDept === $targetDept) {
+            return true;
+        }
+
+        return self::usersShareDeptStaffGroup($managerUserId, $targetUserId);
     }
 
     private static function departmentName(int $deptElementId): string
@@ -228,7 +374,48 @@ final class Groups
             }
         }
 
+        if (\Bitrix\Main\Loader::includeModule('iblock')) {
+            $iblockId = Catalog::iblockId();
+            if ($iblockId !== null) {
+                $el = \CIBlockElement::GetByID($deptElementId)->Fetch();
+                if (is_array($el) && (int) ($el['IBLOCK_ID'] ?? 0) === $iblockId) {
+                    return trim((string) ($el['NAME'] ?? ''));
+                }
+            }
+        }
+
         return '';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function userRow(int $userId): array
+    {
+        $row = UserTable::getList([
+            'filter' => ['=ID' => $userId],
+            'select' => ['ID', 'UF_DEPARTMENT'],
+            'limit' => 1,
+        ])->fetch();
+
+        return is_array($row) ? $row : ['ID' => $userId];
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function deptStaffGroupIdsForUser(int $userId): array
+    {
+        $map = self::groupStringMap(self::userGroupIds($userId));
+        $ids = [];
+        foreach (self::userGroupIds($userId) as $index => $gid) {
+            $sid = (string) ($map[$index] ?? '');
+            if (preg_match('/^dept_(\d+)$/', $sid) === 1) {
+                $ids[] = $gid;
+            }
+        }
+
+        return $ids;
     }
 
     private static function ensureGroup(string $stringId, string $name, string $description): int
@@ -258,7 +445,7 @@ final class Groups
             return;
         }
 
-        CGroup::SetSubordinateGroups($managerGroupId, [$staffGroupId]);
+        \CGroup::SetSubordinateGroups($managerGroupId, [$staffGroupId]);
 
         global $APPLICATION;
         if (is_object($APPLICATION)) {
@@ -266,6 +453,7 @@ final class Groups
         } elseif (class_exists(CMain::class)) {
             (new CMain())->SetGroupRight('main', $managerGroupId, 'V');
         }
+
     }
 
     /**

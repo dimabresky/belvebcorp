@@ -27,6 +27,7 @@ final class DepartmentsGroupsTest
         $this->testPlanManagerMembership();
         $this->testPlanSwitchesDepartment();
         $this->testCanEditPolicy();
+        $this->testResolveFromGroups();
         $this->testScopedStringDetection();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -116,6 +117,18 @@ final class DepartmentsGroupsTest
         }
 
         return $managerDept > 0 && $managerDept === $targetDept;
+    }
+
+    private function testResolveFromGroups(): void
+    {
+        $this->assert(
+            Groups::departmentIdFromGroupStringIds(['employer', 'dept_manager_42']) === 42,
+            'dept_manager_* wins'
+        );
+        $this->assert(
+            Groups::departmentIdFromGroupStringIds(['dept_77', 'boss']) === 77,
+            'dept_* parsed'
+        );
     }
 
     private function testScopedStringDetection(): void

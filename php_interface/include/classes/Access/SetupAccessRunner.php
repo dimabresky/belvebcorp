@@ -780,6 +780,8 @@ final class SetupAccessRunner
             }
         }
 
+        $this->appendDeptColleagueUserId($payload);
+
         $dir = dirname($this->dumpIdsPath);
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
@@ -794,6 +796,65 @@ final class SetupAccessRunner
         );
 
         $this->row('dump-ids', '—', $this->dumpIdsPath, $this->apply ? 'set' : 'noop');
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function appendDeptColleagueUserId(array &$payload): void
+    {
+        if (!class_exists(\Belveb\Departments\Groups::class)) {
+            return;
+        }
+
+        $managerId = (int) ($payload['user']['DEPT_MANAGER'] ?? 0);
+        if ($managerId < 1) {
+            return;
+        }
+
+        $deptId = \Belveb\Departments\Groups::departmentIdForUser($managerId);
+        if ($deptId < 1) {
+            fwrite(STDERR, "DEPT_COLLEAGUE: dept_manager user {$managerId} has no resolvable department\n");
+
+            return;
+        }
+
+        $staffGid = \Belveb\Departments\Groups::groupIdForString(\Belveb\Departments\Groups::staffStringId($deptId));
+        if ($staffGid < 1) {
+            fwrite(STDERR, "DEPT_COLLEAGUE: group dept_{$deptId} not found\n");
+
+            return;
+        }
+
+        $colleague = UserTable::getList([
+            'filter' => [
+                '=ACTIVE' => 'Y',
+                '!ID' => $managerId,
+                '=GROUPS.GROUP_ID' => $staffGid,
+            ],
+            'select' => ['ID'],
+            'order' => ['ID' => 'ASC'],
+            'limit' => 1,
+        ])->fetch();
+
+        if (!is_array($colleague)) {
+            $colleague = UserTable::getList([
+                'filter' => [
+                    '=ACTIVE' => 'Y',
+                    '!ID' => $managerId,
+                    '=UF_DEPARTMENT' => $deptId,
+                ],
+                'select' => ['ID'],
+                'order' => ['ID' => 'ASC'],
+                'limit' => 1,
+            ])->fetch();
+        }
+
+        if (is_array($colleague)) {
+            $payload['user']['DEPT_COLLEAGUE'] = (int) $colleague['ID'];
+        } else {
+            fwrite(STDERR, "DEPT_COLLEAGUE: no colleague in department {$deptId}\n");
+        }
     }
 
     private function row(string $object, string $before, string $after, string $action): void
