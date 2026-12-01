@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Absence\AbsenceException;
+use Belveb\Auth\AuthConsentCookie;
 use Belveb\Auth\ConsentSync;
 use Belveb\Auth\Consents;
 use Belveb\User\Avatar;
@@ -857,11 +858,14 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
     private function syncConsents(int $userId): bool
     {
-        $values = $this->request->toArray();
-        if (!array_key_exists('agreementIds', $values)) {
+        // POST only: a query flag on the save URL must not clear agreements.
+        $values = $this->request->getPostList()->toArray();
+        $posted = array_key_exists('agreementIds', $values)
+            || (string) ($values['agreementIdsPosted'] ?? '') === 'Y';
+        if (!$posted) {
             return true;
         }
-        $ids = $this->request['agreementIds'] ?? [];
+        $ids = $values['agreementIds'] ?? [];
         if (!is_array($ids)) {
             $this->fail('consent');
 
@@ -872,6 +876,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
             return false;
         }
+        AuthConsentCookie::syncFromLogin(array_values($ids), Consents::ids());
 
         return true;
     }
