@@ -141,13 +141,20 @@ npm run test:access
 
 Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` в репозитории (ID dev-стенда); при смене ID на стенде: `php local/tools/setup_access.php --dump-ids` и коммит. Для блока `user` нужны `ROLE_*_LOGIN` в окружении.
 
-`DEPT_COLLEAGUE` в файле может отсутствовать: перед прогоном роли `DEPT_MANAGER` e2e **read-only** открывает `/bitrix/admin/user_admin.php` под руководителем и берёт ID первого коллеги из списка (не тот же, что `DEPT_MANAGER`). Для ручного обновления фикстуры:
+Для **`dept_manager-474`** e2e **всегда** (read-only) подставляет `user.DEPT_COLLEAGUE`:
+
+1. В `user_edit.php` тестового ответственного читается scoped-группа **`dept_<ID>`** (пара к `dept_manager_<ID>`, не глобальная `dept_manager`).
+2. В `user_admin.php` с фильтром по этой группе берётся первый пользователь ≠ ответственный и ≠ админ (1).
+
+Если в отделе нет коллеги — `beforeAll` падает с понятным сообщением (`dept_manager-474` не подставляет «любого» из общего списка). Чужой отдел — **`dept_manager-476`** (`user:USER`, deny).
+
+Для снимка ID в репозитории:
 
 ```bash
 ROLE_DEPT_MANAGER_LOGIN=manager php local/tools/setup_access.php --dump-ids
 ```
 
-В `access-ids.json` появится `user.DEPT_COLLEAGUE`, если на стенде у руководителя есть отдел и коллега в `dept_<ID>`.
+`DEPT_COLLEAGUE` в JSON опционален: при прогоне access e2e перезаписывает значение из того же отдела.
 
 **Авторизация по ролям:** перед блоком проверок роли `describe.beforeAll` выполняет вход в **чистом контексте** (`storageState: { cookies: [], origins: [] }`) и сохраняет `playwright/.auth/role-<role>.json` (ADMIN — `role-admin.json`, без проекта `setup`). Каждый тест открывает свой `browser.newContext({ storageState: файл })` — **без** `test.use({ storageState })`, чтобы не читать несуществующий файл до `beforeAll`.
 

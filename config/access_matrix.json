@@ -4083,7 +4083,7 @@
    "expect": "allow",
    "source": "Матрица 4 ✏️🏢: коллега своего отдела",
    "id": "dept_manager-474",
-   "note": "main T (глоб.) + V на dept_manager_<ID> с подчинённой dept_<ID>; DEPT_COLLEAGUE из setup_access --dump-ids"
+   "note": "коллега из dept_<ID> ответственного (e2e резолвит по группе отдела; subordinate employer+dept_<ID>)"
   },
   {
    "role": "DEPT_MANAGER",

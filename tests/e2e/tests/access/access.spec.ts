@@ -10,6 +10,7 @@ import {
   isAccessDenied,
   isSuccessHttpStatus,
 } from './access-detect';
+import { ensureDeptColleague } from './dept-colleague';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const matrixPath = path.resolve(__dirname, '../../../../config/access_matrix.json');
@@ -138,56 +139,6 @@ function userIds(): Record<string, number> {
   return block as Record<string, number>;
 }
 
-/**
- * Resolves DEPT_COLLEAGUE at runtime (read-only) when missing from access-ids.json.
- */
-async function ensureDeptColleague(browser: Browser, managerAuthFile: string): Promise<void> {
-  const users = userIds();
-  if (users.DEPT_COLLEAGUE) {
-    return;
-  }
-  const managerId = users.DEPT_MANAGER;
-  if (!managerId || managerId < 1) {
-    return;
-  }
-
-  const context = await browser.newContext({
-    storageState: managerAuthFile,
-    viewport: VIEWPORT,
-  });
-  const page = await context.newPage();
-  try {
-    const site = process.env.SITE_URL ?? '';
-    if (!site) {
-      return;
-    }
-    await page.goto(`${site}/bitrix/admin/user_admin.php?lang=ru`, {
-      waitUntil: 'domcontentloaded',
-      timeout: 60_000,
-    });
-    const admin = page.locator('.adm-workarea');
-    await admin.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
-
-    const links = page.locator('a[href*="user_edit.php"]');
-    const count = await links.count();
-    for (let i = 0; i < count; i++) {
-      const href = await links.nth(i).getAttribute('href');
-      const match = href?.match(/(?:\?|&)ID=(\d+)/);
-      if (!match) {
-        continue;
-      }
-      const id = Number(match[1]);
-      if (id > 0 && id !== managerId) {
-        users.DEPT_COLLEAGUE = id;
-        ids.user = users;
-        return;
-      }
-    }
-  } finally {
-    await context.close();
-  }
-}
-
 async function openPageForRole(browser: Browser, role: string, roleAuthFile: string | undefined): Promise<{ page: Page; context: BrowserContext }> {
   if (role === 'GUEST' || !roleAuthFile) {
     const context = await browser.newContext({ storageState: EMPTY_STORAGE, viewport: VIEWPORT });
@@ -232,8 +183,27 @@ for (const [role, checks] of byRole) {
       test.setTimeout(120_000);
       roleAuthFile = await refreshRoleSession(role);
 
-      if (role === 'DEPT_MANAGER' && roleAuthFile && !userIds().DEPT_COLLEAGUE) {
-        await ensureDeptColleague(browser, roleAuthFile);
+      if (role === 'DEPT_MANAGER' && roleAuthFile) {
+        const users = userIds();
+        const managerId = users.DEPT_MANAGER;
+        if (!managerId || managerId < 1) {
+          throw new Error('DEPT_COLLEAGUE: DEPT_MANAGER user id missing in access-ids.json');
+        }
+        const groups = (ids.group ?? {}) as Record<string, number>;
+        const globalDeptManagerGid = groups.DEPT_MANAGER ?? 0;
+        const site = process.env.SITE_URL ?? '';
+        const colleagueId = await ensureDeptColleague(
+          browser,
+          roleAuthFile,
+          site,
+          managerId,
+          globalDeptManagerGid,
+          users
+        );
+        ids.user = users;
+        if (colleagueId === managerId) {
+          throw new Error('DEPT_COLLEAGUE: resolved colleague must not equal DEPT_MANAGER');
+        }
       }
     });
 
