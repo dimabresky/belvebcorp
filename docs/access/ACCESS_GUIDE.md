@@ -31,7 +31,15 @@
    Значений вида `0=8` / `0=7` в «было» быть не должно — если они есть, фикс не задеплоен.
 3. **Apply:** `php local/tools/setup_access.php --apply`. Перед записью `.access.php` родительский файл копируется в `upload/belveb_access_backup/<дата_время>/` (имя — путь с `__`); если бэкап не удался, папка пропускается.
 4. **Повторный dry-run:** `php local/tools/setup_access.php --dry-run` — все строки `noop` (`new:` больше нет, группы найдены по STRING_ID; `module:*` и `panel:*` тоже `noop`).
-5. Для e2e: `php local/tools/setup_access.php --dump-ids` (по умолчанию пишет в `tests/e2e/fixtures/access-ids.json` в корне репозитория) или `php local/tools/setup_access.php --dump-ids=<путь>`. Файл `tests/e2e/fixtures/access-ids.json` хранится в репозитории; после смены ID на стенде перегенерируйте его и закоммитьте. Для блока `user` в JSON задайте в окружении переменные `ROLE_*_LOGIN` (логины тестовых пользователей ролей).
+5. Для e2e: `php local/tools/setup_access.php --dump-ids` (по умолчанию пишет в `tests/e2e/fixtures/access-ids.json` в корне репозитория) или `php local/tools/setup_access.php --dump-ids=<путь>`. **`--apply` для `--dump-ids` не нужен** — JSON создаётся при любом прогоне с этим флагом. Файл `tests/e2e/fixtures/access-ids.json` хранится в репозитории; после смены ID на стенде перегенерируйте его и закоммитьте. Для блока `user` задайте `ROLE_*_LOGIN` в `local/.env` **или** одноразово в shell (пароли в env для dump-ids не нужны):
+
+   ```bash
+   ROLE_DEPT_MANAGER_LOGIN=manager \
+   ROLE_CONTENT_MANAGER_LOGIN=... \
+   php local/tools/setup_access.php --dump-ids=/home/bitrix/www/local/tests/e2e/fixtures/access-ids.json
+   ```
+
+   В CI e2e логины берутся из секретов workflow, а не из `access-ids.json` (в репозитории — снимок ID стенда).
 6. Кодовые доработки, которые матрица не покрывает: `docs/access/TZ_CUSTOM_ACCESS.md` (TZ-1 … TZ-3) — отдельный PR.
 
 Откат папок: скопировать файл из `upload/belveb_access_backup/<дата_время>/` обратно (`__` → `/`).

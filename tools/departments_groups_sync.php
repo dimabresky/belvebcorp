@@ -30,6 +30,9 @@ use Belveb\Departments\Groups;
 use Bitrix\Main\GroupTable;
 use Bitrix\Main\UserTable;
 
+Catalog::forget();
+Groups::resetCache();
+
 $dryRun = in_array('--dry-run', $argv, true);
 $verbose = in_array('--verbose', $argv, true);
 $writeManagerUf = in_array('--write-manager-uf', $argv, true);
@@ -64,11 +67,13 @@ foreach (Catalog::plain(false) as $dept) {
         "dept {$id}: staff={$pair['staff']} ({$staffSid}), managers={$pair['managers']} ({$managerSid})\n"
     );
     if ($verbose && $pair['managers'] > 0) {
-        $subs = \CGroup::GetSubordinateGroups($pair['managers']);
-        $main = method_exists(\CGroup::class, 'GetModulePermission')
-            ? \CTask::GetLetter((int) \CGroup::GetModulePermission($pair['managers'], 'main'))
-            : '?';
-        fwrite(STDOUT, "  subordinates=" . json_encode($subs) . " main={$main}\n");
+        $subs = Groups::subordinateGroupIds($pair['managers']);
+        $scoped = Groups::filterDeptScopedSubordinates($subs, $pair['staff']);
+        $main = Groups::mainModuleLetterForGroup($pair['managers']);
+        fwrite(STDOUT, '  subordinates=' . json_encode($subs) . ' dept_staff=' . json_encode($scoped) . " main={$main}\n");
+        if ($subs !== $scoped) {
+            fwrite(STDOUT, "  note: extra subordinate ids are not used for dept-scoped user edit (often G2=all authorized)\n");
+        }
     }
 }
 

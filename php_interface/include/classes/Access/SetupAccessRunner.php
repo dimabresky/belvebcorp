@@ -795,7 +795,7 @@ final class SetupAccessRunner
             ) . "\n"
         );
 
-        $this->row('dump-ids', '—', $this->dumpIdsPath, $this->apply ? 'set' : 'noop');
+        $this->row('dump-ids', '—', $this->dumpIdsPath, 'set');
     }
 
     /**
@@ -881,7 +881,22 @@ final class SetupAccessRunner
             ));
         }
 
-        if (!$this->apply) {
+        if ($this->dumpIdsPath !== null) {
+            fwrite(STDOUT, "\nWrote role and iblock ids to {$this->dumpIdsPath} (--apply not required for this file).\n");
+        }
+
+        $showDryRun = !$this->apply;
+        if ($showDryRun && $this->dumpIdsPath !== null) {
+            $showDryRun = false;
+            foreach ($this->rows as $row) {
+                if ($row['action'] === 'set' && $row['object'] !== 'dump-ids') {
+                    $showDryRun = true;
+                    break;
+                }
+            }
+        }
+
+        if ($showDryRun) {
             fwrite(STDOUT, "\nDry run: pass --apply to write changes.\n");
         }
     }
