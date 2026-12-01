@@ -4,6 +4,7 @@ namespace Belveb\UpImport;
 
 use Belveb\Awards\Employee;
 use Belveb\Departments\Employees as DeptEmployees;
+use Belveb\Departments\Groups as DeptGroups;
 use Belveb\Welcome\Board;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\UserTable;
@@ -238,6 +239,7 @@ final class EmployeeSync
         );
 
         Groups::syncUserGroups($userId, $groups, !$isNewUser);
+        DeptGroups::syncUser($userId);
     }
 
     private static function generateLogin(string $tab): string

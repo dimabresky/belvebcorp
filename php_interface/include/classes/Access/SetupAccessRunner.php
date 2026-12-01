@@ -286,8 +286,19 @@ final class SetupAccessRunner
             return;
         }
 
-        $this->row('extended', '—', '—', 'skip');
-        fwrite(STDOUT, "extended: skipped: no dept groups\n");
+        if (!class_exists(\Belveb\Departments\Groups::class)) {
+            $this->row('extended', '—', '—', 'skip');
+            fwrite(STDOUT, "extended: skipped: Belveb\\Departments\\Groups missing\n");
+
+            return;
+        }
+
+        $result = IblockExtendedRights::applyFromMatrix($this->matrix, $this->apply, $this->stringIdToId);
+        $action = $result['changed'] > 0 ? 'set' : 'noop';
+        $this->row('extended', '—', 'changed=' . (int) $result['changed'], $action);
+        foreach ($result['messages'] as $line) {
+            fwrite(STDOUT, 'extended: ' . $line . "\n");
+        }
     }
 
     private function stepFolders(): void
