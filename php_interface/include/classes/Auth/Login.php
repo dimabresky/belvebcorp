@@ -37,18 +37,22 @@ final class Login
                 Directory::check($login, $password);
             } catch (AuthException $exception) {
                 self::miss();
-                self::log($exception->error);
-                throw new AuthException('failed');
+                AuthLog::fail($exception->error, $login, $exception->context);
+                throw new AuthException('failed', $exception->context);
             }
             $userId = Account::idByLogin($login);
         }
         if ($userId < 1) {
             if ($bitrix) {
                 self::logout();
+                self::miss();
+                self::log('login');
+                throw new AuthException('failed');
             }
             self::miss();
-            self::log($bitrix ? 'login' : 'user');
-            throw new AuthException('failed');
+            $context = LdapDiag::plain('no_site_user');
+            AuthLog::fail('user', $login, $context);
+            throw new AuthException('failed', $context);
         }
         if (is_array($chosen) && !ConsentSync::apply($userId, $chosen, '/auth/', true)) {
             if ($bitrix) {

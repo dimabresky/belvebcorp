@@ -38,6 +38,7 @@ final class AdminEvents
     {
         return [
             'BELVEB_AUTH_SETTINGS' => (string) Loc::getMessage('BELVEB_AUTH_AUDIT_SETTINGS'),
+            'BELVEB_AUTH_FAIL' => (string) Loc::getMessage('BELVEB_AUTH_AUDIT_FAIL'),
         ];
     }
 }

@@ -101,8 +101,8 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         $posted = LoginAgreementIds::fromRequest($request);
         try {
             $redirect = Login::attempt($login, $password, $posted, $backurl);
-        } catch (AuthException) {
-            $this->fail();
+        } catch (AuthException $exception) {
+            $this->fail($exception);
 
             return null;
         } catch (\Throwable $exception) {
@@ -137,9 +137,29 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         return ConsentSync::state($userId);
     }
 
-    private function fail(): void
+    private function fail(?AuthException $exception = null): void
     {
         $message = (string) Loc::getMessage('BELVEB_AUTH_ERROR_FAILED');
-        $this->errors->setError(new Error($message !== '' ? $message : 'failed', 'failed'));
+        if ($message === '') {
+            $message = 'failed';
+        }
+        $context = $exception !== null ? $exception->context : [];
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        if ($context !== [] && Settings::debugFor($ip)) {
+            $step = trim((string) ($context['step'] ?? ''));
+            $text = trim((string) ($context['text'] ?? ''));
+            $ad = trim((string) ($context['ad'] ?? ''));
+            if ($ad === '' && (int) ($context['errno'] ?? 0) !== 0) {
+                $ad = (string) (int) $context['errno'];
+            }
+            if ($step !== '' || $text !== '' || $ad !== '') {
+                $message .= ' [' . $step . ': ' . $text;
+                if ($ad !== '') {
+                    $message .= ', ' . $ad;
+                }
+                $message .= ']';
+            }
+        }
+        $this->errors->setError(new Error($message, 'failed'));
     }
 }

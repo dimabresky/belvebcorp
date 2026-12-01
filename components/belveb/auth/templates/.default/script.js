@@ -135,6 +135,7 @@
                     open: true,
                     pending: false,
                     failed: false,
+                    failureText: '',
                     stateLogin: '',
                     stateTimer: null,
                     syncingMaster: false,
@@ -266,6 +267,7 @@
                     }, this);
                     this.pending = true;
                     this.failed = false;
+                    this.failureText = '';
                     var self = this;
                     var data = {
                         login: this.login,
@@ -286,9 +288,12 @@
                         }
                         self.store();
                         window.location.href = redirect;
-                    }).catch(function () {
+                    }).catch(function (response) {
                         self.pending = false;
                         self.failed = true;
+                        var errors = response && response.errors;
+                        var message = errors && errors[0] && errors[0].message ? String(errors[0].message) : '';
+                        self.failureText = message.indexOf(' [') !== -1 ? message : '';
                     });
                 },
             },
