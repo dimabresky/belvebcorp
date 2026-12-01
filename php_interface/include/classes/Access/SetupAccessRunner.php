@@ -2,6 +2,9 @@
 
 namespace Belveb\Access;
 
+use Belveb\Departments\Catalog;
+use Belveb\Departments\Groups;
+use Belveb\Departments\ManagerSubordinates;
 use Bitrix\Main\GroupTable;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\UserTable;
@@ -90,6 +93,9 @@ final class SetupAccessRunner
         }
         if ($this->shouldRun('panel')) {
             $this->stepPanel();
+        }
+        if ($this->shouldRun('dept_subordinates')) {
+            $this->stepDeptManagerSubordinates();
         }
         if ($this->dumpIdsPath !== null) {
             $this->stepDumpIds();
@@ -855,6 +861,94 @@ final class SetupAccessRunner
         } else {
             fwrite(STDERR, "DEPT_COLLEAGUE: no colleague in department {$deptId}\n");
         }
+    }
+
+    private function stepDeptManagerSubordinates(): void
+    {
+        if (!class_exists(Catalog::class)) {
+            fwrite(STDERR, "dept_subordinates: Catalog not available\n");
+
+            return;
+        }
+
+        $include = ManagerSubordinates::includeStringIdsFromMatrix($this->matrix);
+        foreach ($include as $stringId) {
+            if (isset($this->stringIdToId[$stringId])) {
+                continue;
+            }
+            $resolved = $this->findGroupIdByStringId($stringId);
+            if ($resolved !== null && $resolved > 0) {
+                $this->stringIdToId[$stringId] = $resolved;
+            }
+        }
+
+        foreach (Catalog::plain(false) as $dept) {
+            $deptId = (int) ($dept['id'] ?? 0);
+            if ($deptId < 1) {
+                continue;
+            }
+
+            $managerSid = Groups::managerStringId($deptId);
+            $staffSid = Groups::staffStringId($deptId);
+            $managerGid = $this->stringIdToId[$managerSid] ?? Groups::groupIdForString($managerSid);
+            $staffGid = $this->stringIdToId[$staffSid] ?? Groups::groupIdForString($staffSid);
+            if ($managerGid < 1 || $staffGid < 1) {
+                $this->row("subordinate:{$managerSid}", '—', 'missing group', 'warn');
+                continue;
+            }
+
+            $planned = ManagerSubordinates::plannedGroupIds($staffGid, $this->stringIdToId, $include);
+            $current = Groups::subordinateGroupIds($managerGid);
+            $labelMap = $this->groupIdLabelMap($current, $planned);
+            $before = ManagerSubordinates::formatGroupIdList($current, $labelMap);
+            $after = ManagerSubordinates::formatGroupIdList($planned, $labelMap);
+            $changed = ManagerSubordinates::subordinatesNeedUpdate($current, $planned);
+
+            $this->row("subordinate:{$managerSid}", $before, $after, $changed ? 'set' : 'noop');
+
+            if ($changed && $this->apply) {
+                \CGroup::SetSubordinateGroups($managerGid, $planned);
+            }
+        }
+
+        $risk = Groups::employerUsersWithoutDeptStaffGroup();
+        $this->row(
+            'audit:employer_users_without_dept_staff',
+            'count=' . $risk['count'],
+            'ids=' . json_encode($risk['userIds']),
+            'noop'
+        );
+    }
+
+    /**
+     * @param list<int> ...$lists
+     * @return array<int, string>
+     */
+    private function groupIdLabelMap(array ...$lists): array
+    {
+        $map = [];
+        foreach ($this->stringIdToId as $stringId => $groupId) {
+            $map[(int) $groupId] = (string) $stringId;
+        }
+
+        $ids = [];
+        foreach ($lists as $list) {
+            foreach ($list as $id) {
+                $ids[] = (int) $id;
+            }
+        }
+        foreach (array_values(array_unique($ids)) as $groupId) {
+            if ($groupId < 1 || isset($map[$groupId])) {
+                continue;
+            }
+            $row = GroupTable::getById($groupId)->fetch();
+            if (is_array($row)) {
+                $sid = trim((string) ($row['STRING_ID'] ?? ''));
+                $map[$groupId] = $sid !== '' ? $sid : ('G' . $groupId);
+            }
+        }
+
+        return $map;
     }
 
     private function row(string $object, string $before, string $after, string $action): void

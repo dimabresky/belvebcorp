@@ -68,11 +68,16 @@ foreach (Catalog::plain(false) as $dept) {
     );
     if ($verbose && $pair['managers'] > 0) {
         $subs = Groups::subordinateGroupIds($pair['managers']);
-        $scoped = Groups::filterDeptScopedSubordinates($subs, $pair['staff']);
+        $planned = Groups::plannedManagerSubordinateGroupIds($pair['staff']);
         $main = Groups::mainModuleLetterForGroup($pair['managers']);
-        fwrite(STDOUT, '  subordinates=' . json_encode($subs) . ' dept_staff=' . json_encode($scoped) . " main={$main}\n");
-        if ($subs !== $scoped) {
-            fwrite(STDOUT, "  note: extra subordinate ids are not used for dept-scoped user edit (often G2=all authorized)\n");
+        fwrite(
+            STDOUT,
+            '  subordinates=' . json_encode($subs)
+                . ' planned=' . json_encode($planned)
+                . " main={$main}\n"
+        );
+        if ($subs !== $planned) {
+            fwrite(STDOUT, "  note: run setup_access --apply --only=dept_subordinates to align (employer + dept_<ID>)\n");
         }
     }
 }

@@ -110,6 +110,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Departments\Catalog' => '/local/php_interface/include/classes/Departments/Catalog.php',
     'Belveb\Departments\Employees' => '/local/php_interface/include/classes/Departments/Employees.php',
     'Belveb\Departments\Groups' => '/local/php_interface/include/classes/Departments/Groups.php',
+    'Belveb\Departments\ManagerSubordinates' => '/local/php_interface/include/classes/Departments/ManagerSubordinates.php',
     'Belveb\Departments\Diagnostics' => '/local/php_interface/include/classes/Departments/Diagnostics.php',
     'Belveb\Departments\Install' => '/local/php_interface/include/classes/Departments/Install.php',
     'Belveb\Departments\Reader' => '/local/php_interface/include/classes/Departments/Reader.php',

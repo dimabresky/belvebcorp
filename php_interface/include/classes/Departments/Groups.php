@@ -500,15 +500,86 @@ final class Groups
         ));
     }
 
-    private static function wireManagerGroup(int $managerGroupId, int $staffGroupId): void
+    /**
+     * @param list<string>|null $includeStringIds
+     * @return list<int>
+     */
+    public static function plannedManagerSubordinateGroupIds(int $staffGroupId, ?array $includeStringIds = null): array
     {
+        self::loadStringIdCache();
+        $include = $includeStringIds ?? ManagerSubordinates::DEFAULT_INCLUDE_STRING_IDS;
+        $map = self::$stringIdCache ?? [];
+
+        return ManagerSubordinates::plannedGroupIds($staffGroupId, $map, $include);
+    }
+
+    public static function applyManagerSubordinateGroups(
+        int $managerGroupId,
+        int $staffGroupId,
+        ?array $includeStringIds = null
+    ): void {
         if ($managerGroupId < 1 || $staffGroupId < 1) {
             return;
         }
 
-        \CGroup::SetSubordinateGroups($managerGroupId, [$staffGroupId]);
+        $planned = self::plannedManagerSubordinateGroupIds($staffGroupId, $includeStringIds);
+        if ($planned === []) {
+            return;
+        }
 
+        \CGroup::SetSubordinateGroups($managerGroupId, $planned);
         self::setMainModuleLetterForGroup($managerGroupId, 'V');
+    }
+
+    /**
+     * Active users in employer without any dept_<ID> staff group (main V can reach them via employer).
+     *
+     * @return array{count: int, userIds: list<int>}
+     */
+    public static function employerUsersWithoutDeptStaffGroup(): array
+    {
+        $employerGid = self::groupIdByString(ManagerSubordinates::EMPLOYER_STRING_ID);
+        if ($employerGid < 1) {
+            return ['count' => 0, 'userIds' => []];
+        }
+
+        $userIds = [];
+        $rows = UserGroupTable::getList([
+            'filter' => ['=GROUP_ID' => $employerGid, '=USER.ACTIVE' => 'Y'],
+            'select' => ['USER_ID'],
+        ])->fetchAll();
+        foreach ($rows as $row) {
+            if (is_array($row)) {
+                $userIds[] = (int) $row['USER_ID'];
+            }
+        }
+        $userIds = array_values(array_unique(array_filter($userIds, static fn (int $id): bool => $id > 0)));
+        sort($userIds, SORT_NUMERIC);
+
+        $withoutDept = [];
+        foreach ($userIds as $userId) {
+            if (!self::userHasDeptStaffGroup($userId)) {
+                $withoutDept[] = $userId;
+            }
+        }
+
+        return ['count' => count($withoutDept), 'userIds' => $withoutDept];
+    }
+
+    private static function userHasDeptStaffGroup(int $userId): bool
+    {
+        foreach (self::groupStringMap(self::userGroupIds($userId)) as $sid) {
+            if (preg_match('/^dept_\d+$/', (string) $sid) === 1 && !str_starts_with((string) $sid, 'dept_manager_')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function wireManagerGroup(int $managerGroupId, int $staffGroupId): void
+    {
+        self::applyManagerSubordinateGroups($managerGroupId, $staffGroupId, null);
     }
 
     public static function setMainModuleLetterForGroup(int $groupId, string $letter): void

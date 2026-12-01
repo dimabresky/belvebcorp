@@ -40,7 +40,8 @@
    ```
 
    В CI e2e логины берутся из секретов workflow, а не из `access-ids.json` (в репозитории — снимок ID стенда).
-6. Кодовые доработки, которые матрица не покрывает: `docs/access/TZ_CUSTOM_ACCESS.md` (TZ-1 … TZ-3) — отдельный PR.
+6. **Подчинённые `dept_manager_<ID>`** (main V): `php local/tools/setup_access.php --apply --only=dept_subordinates` — для каждого отдела `[employer, dept_<ID>]` по `dept_manager_subordinates.include_string_ids` в матрице; ролевые группы и админы не добавляются. Строка `audit:employer_users_without_dept_staff` — только `count` и список ID без ФИО (пользователи только в `employer`, без `dept_*`: правка доступна любому ответственному с V). Диагностика: `php local/tools/dept_manager_diag.php --employer-without-dept`.
+7. Кодовые доработки, которые матрица не покрывает: `docs/access/TZ_CUSTOM_ACCESS.md` (TZ-1 … TZ-3) — отдельный PR.
 
 Откат папок: скопировать файл из `upload/belveb_access_backup/<дата_время>/` обратно (`__` → `/`).
 
