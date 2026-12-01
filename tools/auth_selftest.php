@@ -48,6 +48,17 @@ try {
     $badAttribute = $exception->error === 'unavailable';
 }
 $check('attribute rejected', $badAttribute);
+$withContext = new AuthException('rejected', [
+    'step' => 'user_bind',
+    'password' => 'secret',
+    'bind_password' => 'secret2',
+    'text' => 'Неверный пароль',
+]);
+$check('exception keeps code', $withContext->error === 'rejected' && $withContext->getMessage() === 'rejected');
+$check('exception context drops password', $withContext->context === [
+    'step' => 'user_bind',
+    'text' => 'Неверный пароль',
+]);
 $check('same order', Consents::same([2, 1], ['1', 2]));
 $check('same rejects a gap', !Consents::same([1, 2], [1]));
 $check('same rejects an extra', !Consents::same([1], [1, 2]));

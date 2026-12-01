@@ -97,6 +97,18 @@ Crontab пользователя веб-сервера, раз в минуту (
 
 Коды пропусков и ошибок строк — в журнале `upload/up/logs/` (отдельный файл с суффиксом `_dryrun` для пробного прогона).
 
+## Журнал входа Active Directory
+
+Отказ входа пишется в `/upload/ad_logs/` (файл на дату, JSON без пароля) и в журнал событий ядра с типом `BELVEB_AUTH_FAIL`.
+
+`Belveb\UploadLog` кладёт в каталог `.htaccess` с `Deny from all`. Это закрывает отдачу файла только на Apache. Nginx `.htaccess` не читает, поэтому на стенде нужен отдельный запрет:
+
+```nginx
+location ^~ /upload/ad_logs/ {
+    deny all;
+}
+```
+
 ## Автоматическое развёртывание на dev
 
 При merge pull request в ветку `dev` код автоматически разворачивается на dev-сервер через GitHub Actions.
