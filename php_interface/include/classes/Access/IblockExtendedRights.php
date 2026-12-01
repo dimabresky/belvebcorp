@@ -95,6 +95,26 @@ final class IblockExtendedRights
             return 0;
         }
 
+        $changed = 0;
+        foreach (Catalog::plain(false) as $dept) {
+            $deptId = (int) ($dept['id'] ?? 0);
+            if ($deptId < 1 || !self::elementExists($iblockId, $deptId)) {
+                continue;
+            }
+            Groups::ensureForDepartment($deptId);
+            $managerGid = Groups::groupIdForString(Groups::managerStringId($deptId));
+            if ($managerGid < 1) {
+                continue;
+            }
+            if ($apply) {
+                if (self::grantElementGroupRight($iblockId, $deptId, $managerGid)) {
+                    $changed++;
+                }
+            } else {
+                $changed++;
+            }
+        }
+
         $managers = UserTable::getList([
             'filter' => [
                 '=ACTIVE' => 'Y',
@@ -103,17 +123,13 @@ final class IblockExtendedRights
             'select' => ['ID', 'UF_DEPARTMENT'],
         ]);
 
-        $changed = 0;
         while ($user = $managers->fetch()) {
             if (!is_array($user)) {
                 continue;
             }
             $userId = (int) $user['ID'];
-            $deptId = Groups::departmentIdForUser($userId);
-            if ($deptId < 1) {
-                continue;
-            }
-            if (!self::elementExists($iblockId, $deptId)) {
+            $deptId = Groups::resolveDepartmentId($userId, $user);
+            if ($deptId < 1 || !self::elementExists($iblockId, $deptId)) {
                 continue;
             }
             if ($apply) {
@@ -201,6 +217,35 @@ final class IblockExtendedRights
         ], false, ['nTopCount' => 1], ['ID'])->Fetch();
 
         return is_array($row);
+    }
+
+    private static function grantElementGroupRight(int $iblockId, int $elementId, int $groupId): bool
+    {
+        if (!class_exists(\CIBlockElementRights::class)) {
+            return false;
+        }
+
+        $taskId = self::writeTaskId($iblockId);
+        if ($taskId < 1) {
+            return false;
+        }
+
+        $rights = new \CIBlockElementRights($iblockId, $elementId);
+        $current = $rights->GetRights();
+        $code = 'G' . $groupId;
+        foreach ($current as $right) {
+            if (is_array($right) && ($right['GROUP_CODE'] ?? '') === $code) {
+                return false;
+            }
+        }
+
+        $suffix = count($current);
+        $current['n' . $suffix] = [
+            'GROUP_CODE' => $code,
+            'TASK_ID' => $taskId,
+        ];
+
+        return $rights->SetRights($current) === true;
     }
 
     private static function grantElementUserRight(int $iblockId, int $elementId, int $userId): bool
