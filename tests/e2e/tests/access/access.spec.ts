@@ -130,6 +130,64 @@ async function refreshRoleSession(role: string): Promise<string> {
   return target;
 }
 
+function userIds(): Record<string, number> {
+  const block = ids.user;
+  if (!block || typeof block !== 'object') {
+    return {};
+  }
+  return block as Record<string, number>;
+}
+
+/**
+ * Resolves DEPT_COLLEAGUE at runtime (read-only) when missing from access-ids.json.
+ */
+async function ensureDeptColleague(browser: Browser, managerAuthFile: string): Promise<void> {
+  const users = userIds();
+  if (users.DEPT_COLLEAGUE) {
+    return;
+  }
+  const managerId = users.DEPT_MANAGER;
+  if (!managerId || managerId < 1) {
+    return;
+  }
+
+  const context = await browser.newContext({
+    storageState: managerAuthFile,
+    viewport: VIEWPORT,
+  });
+  const page = await context.newPage();
+  try {
+    const site = process.env.SITE_URL ?? '';
+    if (!site) {
+      return;
+    }
+    await page.goto(`${site}/bitrix/admin/user_admin.php?lang=ru`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60_000,
+    });
+    const admin = page.locator('.adm-workarea');
+    await admin.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+
+    const links = page.locator('a[href*="user_edit.php"]');
+    const count = await links.count();
+    for (let i = 0; i < count; i++) {
+      const href = await links.nth(i).getAttribute('href');
+      const match = href?.match(/(?:\?|&)ID=(\d+)/);
+      if (!match) {
+        continue;
+      }
+      const id = Number(match[1]);
+      if (id > 0 && id !== managerId) {
+        users.DEPT_COLLEAGUE = id;
+        ids.user = users;
+        return;
+      }
+    }
+  } finally {
+    await context.close();
+  }
+}
+
 async function openPageForRole(browser: Browser, role: string, roleAuthFile: string | undefined): Promise<{ page: Page; context: BrowserContext }> {
   if (role === 'GUEST' || !roleAuthFile) {
     const context = await browser.newContext({ storageState: EMPTY_STORAGE, viewport: VIEWPORT });
@@ -161,7 +219,7 @@ for (const [role, checks] of byRole) {
   test.describe(role, () => {
     let roleAuthFile: string | undefined;
 
-    test.beforeAll(async () => {
+    test.beforeAll(async ({ browser }) => {
       if (role === 'GUEST') {
         return;
       }
@@ -173,6 +231,10 @@ for (const [role, checks] of byRole) {
 
       test.setTimeout(120_000);
       roleAuthFile = await refreshRoleSession(role);
+
+      if (role === 'DEPT_MANAGER' && roleAuthFile && !userIds().DEPT_COLLEAGUE) {
+        await ensureDeptColleague(browser, roleAuthFile);
+      }
     });
 
     for (const check of checks) {

@@ -67,7 +67,7 @@
 
 Штатный уровень **main** `R` (`main_view_all_settings`) даёт `view_all_users`, но **не** `view_event_log` (журнал событий — только в `W`). Для **TechSupport** в матрице `module_custom_tasks.main.belveb_main_tech_support`: task с операциями `view_all_users` + `view_event_log` **без** `edit_all_users`; в `modules.main` по-прежнему `R` как **логический** уровень. В Битрикс после назначения кастомного task в `b_module_group` и в task хранится **`task_letter` `Q`** — `setup_access` сравнивает id task и эту букву, а не `R`. Повторный dry-run после `--apply` — `noop` для `module:main:tech_support`.
 
-Шаг: `--only=modules` или полный прогон.
+Шаг: `--only=modules` или полный прогон. Секция `module_custom_tasks` в `config/access_matrix.json` обязательна: без неё `tech_support` получает букву из `modules.main` (штатный **T** без `view_event_log`). После смены матрицы: `php local/tools/setup_access.php --apply --only=modules`.
 
 ### Панель `#bx-panel`
 
