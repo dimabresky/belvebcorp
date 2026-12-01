@@ -1842,6 +1842,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 if (consentsChanged) {
                     var codes = this.saved.consents.codes || {};
                     var built = consentsFromPv(this.draft.pv, codes);
+                    data.append('agreementIdsPosted', 'Y');
                     Object.keys(built.checked).forEach(function (id) {
                         if (built.checked[id] === true) {
                             data.append('agreementIds[]', String(id));

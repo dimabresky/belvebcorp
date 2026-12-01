@@ -32,6 +32,17 @@ $check('nested agreementIds in merged request', LoginAgreementIds::fromPost([
     'agreementIds' => [11, 12],
     'sessid' => 'x',
 ]) === ['11', '12']);
+$check('empty list is present', LoginAgreementIds::fromSource(['agreementIds' => []]) === []);
+$check('missing field', LoginAgreementIds::fromSource(['login' => 'a']) === null);
+$check('bx_data array', LoginAgreementIds::fromPayload('{"agreementIds":[7,9],"login":"a"}') === [7, 9]);
+$check('bx_data indexed', LoginAgreementIds::fromPayload('{"agreementIds[0]":"3","login":"a"}') === ['3']);
+$check('bx_data absent', LoginAgreementIds::fromPayload('{"login":"a"}') === null);
+$check('bx_data empty', LoginAgreementIds::fromPayload('') === null);
+$check('bx_data empty list', LoginAgreementIds::fromPayload('{"agreementIds":[]}') === []);
+$check('posted marker without ids', LoginAgreementIds::fromSource([
+    'agreementIdsPosted' => 'Y',
+    'login' => 'a',
+]) === []);
 
 if ($failed) {
     exit(1);

@@ -7,15 +7,18 @@ final class Login
     private static bool $allowBitrixLogin = false;
 
     /**
-     * @param list<int|string> $agreementIds
+     * @param list<int|string>|null $agreementIds null keeps the consents already stored for this user
      */
-    public static function attempt(string $login, string $password, array $agreementIds, string $backurl = '/'): string
+    public static function attempt(string $login, string $password, ?array $agreementIds, string $backurl = '/'): string
     {
         $login = trim($login);
-        $chosen = self::accepted(Consents::ids(), $agreementIds);
-        if ($chosen === null) {
-            self::log('consents');
-            throw new AuthException('failed');
+        $chosen = null;
+        if ($agreementIds !== null) {
+            $chosen = self::accepted(Consents::ids(), $agreementIds);
+            if ($chosen === null) {
+                self::log('consents');
+                throw new AuthException('failed');
+            }
         }
         if ($login === '' || $password === '' || mb_strlen($login) > 255) {
             self::log('empty');
@@ -47,7 +50,7 @@ final class Login
             self::log($bitrix ? 'login' : 'user');
             throw new AuthException('failed');
         }
-        if (!ConsentSync::apply($userId, $chosen, '/auth/', true)) {
+        if (is_array($chosen) && !ConsentSync::apply($userId, $chosen, '/auth/', true)) {
             if ($bitrix) {
                 self::logout();
             }

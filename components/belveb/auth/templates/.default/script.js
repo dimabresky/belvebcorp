@@ -138,6 +138,7 @@
                     stateLogin: '',
                     stateTimer: null,
                     syncingMaster: false,
+                    checksEpoch: 0,
                 };
             },
             computed: {
@@ -155,6 +156,7 @@
                     deep: true,
                     handler: function () {
                         if (!this.syncingMaster) {
+                            this.checksEpoch += 1;
                             this.syncMasterFromChildren();
                         }
                         this.store();
@@ -184,6 +186,7 @@
                     }
                 },
                 applyMaster: function () {
+                    this.checksEpoch += 1;
                     var on = this.master === true;
                     var self = this;
                     if (on && this.agreements.length > 0) {
@@ -207,15 +210,19 @@
                 },
                 queueState: function () {
                     var self = this;
+                    var epoch = self.checksEpoch;
                     if (self.stateTimer) {
                         clearTimeout(self.stateTimer);
                     }
                     self.stateTimer = setTimeout(function () {
                         self.stateTimer = null;
-                        self.loadState();
+                        if (epoch !== self.checksEpoch) {
+                            return;
+                        }
+                        self.loadState(epoch);
                     }, 300);
                 },
-                loadState: function () {
+                loadState: function (epoch) {
                     var login = String(this.login || '').trim();
                     if (login === '' || login === this.stateLogin) {
                         return;
@@ -225,6 +232,9 @@
                         mode: 'class',
                         data: {login: login},
                     }).then(function (response) {
+                        if (epoch !== self.checksEpoch) {
+                            return;
+                        }
                         var data = response && response.data ? response.data : null;
                         if (!data) {
                             return;
@@ -261,10 +271,9 @@
                         login: this.login,
                         password: this.password,
                         backurl: this.backurl,
+                        agreementIds: ids,
+                        agreementIdsPosted: 'Y',
                     };
-                    ids.forEach(function (id, index) {
-                        data['agreementIds[' + String(index) + ']'] = id;
-                    });
                     BX.ajax.runComponentAction(this.component, 'login', {
                         mode: 'class',
                         data: data,

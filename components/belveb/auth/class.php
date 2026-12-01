@@ -90,20 +90,17 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
     }
 
     /**
-     * @param list<int|string> $agreementIds
      * @return array{redirect: string}|null
      */
     public function loginAction(
         string $login = '',
         string $password = '',
-        array $agreementIds = [],
         string $backurl = '/',
     ): ?array {
         $request = Application::getInstance()->getContext()->getRequest();
-        $posted = LoginAgreementIds::fromRequest($request, $agreementIds);
-        $agreementIds = $posted;
+        $posted = LoginAgreementIds::fromRequest($request);
         try {
-            $redirect = Login::attempt($login, $password, $agreementIds, $backurl);
+            $redirect = Login::attempt($login, $password, $posted, $backurl);
         } catch (AuthException) {
             $this->fail();
 
@@ -116,7 +113,9 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
             return null;
         }
 
-        AuthConsentCookie::syncFromLogin($agreementIds, Consents::ids());
+        if (is_array($posted)) {
+            AuthConsentCookie::syncFromLogin($posted, Consents::ids());
+        }
 
         return ['redirect' => $redirect];
     }
