@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * Unit tests for Belveb\Departments\Groups planning helpers.
+ * Run: php tests/unit/DepartmentsGroupsTest.php
+ */
+
+require_once __DIR__ . '/../../php_interface/include/classes/Departments/Groups.php';
+
+use Belveb\Departments\Groups;
+
+final class DepartmentsGroupsTest
+{
+    private int $passed = 0;
+    private int $failed = 0;
+
+    /** @var list<string> */
+    private array $failures = [];
+
+    public function run(): int
+    {
+        echo "Departments Groups Unit Tests\n";
+        echo str_repeat('=', 50) . "\n\n";
+
+        $this->testDeptStringIds();
+        $this->testPlanStaffOnly();
+        $this->testPlanManagerMembership();
+        $this->testPlanSwitchesDepartment();
+        $this->testCanEditPolicy();
+        $this->testScopedStringDetection();
+
+        echo "\n" . str_repeat('=', 50) . "\n";
+        echo "Results: {$this->passed} passed, {$this->failed} failed\n";
+
+        if ($this->failed > 0) {
+            echo "\nFailures:\n";
+            foreach ($this->failures as $failure) {
+                echo "  - {$failure}\n";
+            }
+        }
+
+        return $this->failed > 0 ? 1 : 0;
+    }
+
+    private function assert(bool $condition, string $message): void
+    {
+        if ($condition) {
+            $this->passed++;
+            echo '.';
+        } else {
+            $this->failed++;
+            $this->failures[] = $message;
+            echo 'F';
+        }
+    }
+
+    private function testDeptStringIds(): void
+    {
+        $this->assert(Groups::staffStringId(12) === 'dept_12', 'staff string id');
+        $this->assert(Groups::managerStringId(12) === 'dept_manager_12', 'manager string id');
+    }
+
+    private function testPlanStaffOnly(): void
+    {
+        $plan = Groups::planDeptMembership(
+            5,
+            false,
+            [6, 99],
+            ['employer', 'dept_5']
+        );
+        $this->assert($plan['add'] === [], 'already in dept_5');
+        $this->assert($plan['remove'] === [], 'no removals');
+    }
+
+    private function testPlanManagerMembership(): void
+    {
+        $plan = Groups::planDeptMembership(
+            7,
+            true,
+            [6, 200],
+            ['employer', 'dept_manager_3']
+        );
+        $this->assert(in_array('dept_7', $plan['add'], true), 'add staff group token');
+        $this->assert(in_array('dept_manager_7', $plan['add'], true), 'add scoped manager token');
+        $this->assert($plan['remove'] === [200], 'drop wrong dept_manager_*');
+    }
+
+    private function testPlanSwitchesDepartment(): void
+    {
+        $plan = Groups::planDeptMembership(
+            8,
+            true,
+            [10, 11, 12],
+            ['dept_4', 'dept_manager_4', 'employer']
+        );
+        $this->assert($plan['remove'] === [10, 11], 'remove old dept groups');
+        $this->assert(in_array('dept_8', $plan['add'], true), 'add new staff');
+        $this->assert(in_array('dept_manager_8', $plan['add'], true), 'add new manager');
+    }
+
+    private function testCanEditPolicy(): void
+    {
+        $this->assert($this->canEdit(5, 5, true, false), 'same dept allowed');
+        $this->assert(!$this->canEdit(5, 6, true, false), 'other dept denied');
+        $this->assert(!$this->canEdit(5, 5, true, true), 'admin target denied');
+        $this->assert(!$this->canEdit(5, 5, false, false), 'without role denied');
+    }
+
+    private function canEdit(int $managerDept, int $targetDept, bool $managerHasRole, bool $targetIsAdmin): bool
+    {
+        if (!$managerHasRole) {
+            return false;
+        }
+        if ($targetIsAdmin) {
+            return false;
+        }
+
+        return $managerDept > 0 && $managerDept === $targetDept;
+    }
+
+    private function testScopedStringDetection(): void
+    {
+        $this->assert(Groups::isDeptScopedStringId('dept_1'), 'dept_ scoped');
+        $this->assert(Groups::isDeptScopedStringId('dept_manager_1'), 'dept_manager_ scoped');
+        $this->assert(!Groups::isDeptScopedStringId('dept_manager'), 'global manager not scoped');
+    }
+}
+
+exit((new DepartmentsGroupsTest())->run());

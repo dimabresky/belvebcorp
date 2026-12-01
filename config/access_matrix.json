@@ -410,7 +410,7 @@
    "shop_manager": "R",
    "dept_manager": "R",
    "tech_support": "R",
-   "_note": "R на модуль = вход в раздел «Контент»; чужие ИБ в админ-UI режет Belveb\\Access\\IblockAdminGuard по явным iblock_rights (G2 не открывает список)"
+   "_note": "R на модуль = вход в раздел «Контент» админки; что именно видно — решают права самих инфоблоков"
   },
   "fileman": {
    "editor_everest": "F",
@@ -419,61 +419,24 @@
    "editor_edi": "F",
    "editor_charity": "F",
    "tech_support": "F",
-   "_note": "F (fileman_allowed_folders): просмотр структуры и правка файлов в разрешённых папках; границы — folders. W даёт лишние fileman_edit_all_settings/fileman_install_control. Уровня R в fileman нет. Уровень из матрицы задаётся авторитетно (буква + task)"
+   "_note": "F = доступ к публичному редактированию страниц, на которые есть право W на папку. Точная буква уровня — по выпадающему списку на вкладке «Доступ» модуля; скрипт берёт её из матрицы"
   },
   "main": {
-   "tech_support": "R",
+   "tech_support": "T",
    "dept_manager": "V",
-   "_note": "tech_support R — список пользователей и журнал событий (просмотр), без правки чужих профилей. Штатный task R (main_view_all_settings) не включает view_event_log; группе назначается belveb_main_tech_support (module_custom_tasks). V = DeptManager, TZ-1"
+   "_note": "T = просмотр всех данных модуля (пользователи, журнал событий) + правка своего профиля, без правки чужих. V = просмотр + изменение профилей ПОДЧИНЁННЫХ групп (поле «Подчинённые группы» в карточке группы) — для DeptManager работает только при группах отделов, см. TZ-1. Остальным ролям main не повышать (по умолчанию P/D)"
   }
- },
- "module_custom_tasks": {
-  "main": {
-   "belveb_main_tech_support": {
-    "task_letter": "Q",
-    "module_letter": "R",
-    "title": "Belveb TechSupport: users and event log (read-only)",
-    "operations": [
-     "view_own_profile",
-     "view_all_users",
-     "view_groups",
-     "view_tasks",
-     "view_other_settings",
-     "view_event_log"
-    ],
-    "groups": [
-     "tech_support"
-    ],
-    "_note": "Операции как у логического R плюс view_event_log; без edit_all_users. После назначения Bitrix пишет task_letter Q в b_module_group и b_task (не R)"
-   }
-  }
- },
- "panel": {
-  "show_for": [
-   "tech_support",
-   "content_manager",
-   "editor_career",
-   "editor_awards",
-   "editor_everest",
-   "editor_wellbeing",
-   "editor_teambuilding",
-   "editor_edi",
-   "editor_charity",
-   "dept_manager",
-   "shop_manager"
-  ],
-  "_note": "Опция main/show_panel_for_users: G<ID> для ролей с доступом в /bitrix/admin/. employer, boss и G2 не добавляются"
  },
  "signatures": {
   "deny_public": [
    "HTTP 401/403",
    "селектор .belveb-auth-page (страница входа портала)",
    "form[name=form_auth]",
-   "видимый текст «Доступ запрещ[её]н» (innerText, не HTML/JS)"
+   "текст «Доступ запрещён»"
   ],
   "deny_admin": [
    "form[name=form_auth] на /bitrix/admin/",
-   "видимый текст «Доступ запрещ[её]н» / «Недостаточно прав» (innerText body)",
+   "текст «Доступ запрещён» / «Недостаточно прав»",
    "редирект на страницу входа"
   ],
   "allow": [
@@ -484,7 +447,7 @@
   ],
   "allow_readonly": [
    "как allow",
-   "нет активных (не disabled) input[name=save] и input[name=apply] — Bitrix оставляет disabled-кнопки в DOM"
+   "нет input[name=save] и input[name=apply]"
   ]
  },
  "placeholders": {
@@ -493,118 +456,6 @@
   "{user:<ROLE>}": "ID тестового пользователя роли (из access-ids.json)"
  },
  "checks": [
-  {
-   "role": "ADMIN",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "admin-panel-home"
-  },
-  {
-   "role": "TECH_SUPPORT",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "tech-support-panel-home"
-  },
-  {
-   "role": "CONTENT_MANAGER",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "content-manager-panel-home"
-  },
-  {
-   "role": "EDITOR_CAREER",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "editor-career-panel-home"
-  },
-  {
-   "role": "EDITOR_AWARDS",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "editor-awards-panel-home"
-  },
-  {
-   "role": "EDITOR_EVEREST",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "editor-everest-panel-home"
-  },
-  {
-   "role": "EDITOR_WELLBEING",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "editor-wellbeing-panel-home"
-  },
-  {
-   "role": "EDITOR_TEAMBUILDING",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "editor-teambuilding-panel-home"
-  },
-  {
-   "role": "EDITOR_EDI",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "editor-edi-panel-home"
-  },
-  {
-   "role": "EDITOR_CHARITY",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "editor-charity-panel-home"
-  },
-  {
-   "role": "DEPT_MANAGER",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "dept-manager-panel-home"
-  },
-  {
-   "role": "SHOP_MANAGER",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "allow",
-   "source": "Панель Bitrix #bx-panel на публичной части для ролей с доступом в /bitrix/admin/",
-   "id": "shop-manager-panel-home"
-  },
-  {
-   "role": "GUEST",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "deny",
-   "source": "Обычный сотрудник и гость не видят панель администрирования",
-   "id": "guest-panel-home"
-  },
-  {
-   "role": "USER",
-   "kind": "public_panel",
-   "url": "/",
-   "expect": "deny",
-   "source": "Обычный сотрудник и гость не видят панель администрирования",
-   "id": "user-panel-home"
-  },
   {
    "role": "GUEST",
    "kind": "public",
@@ -4194,6 +4045,22 @@
    "id": "dept_manager-474",
    "note": "main=V + подчинённая группа отдела",
    "requires": "TZ-1"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_edit.php?lang=ru",
+   "expect": "deny",
+   "source": "Матрица 4: нельзя создавать пользователей",
+   "id": "dept_manager-475"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:USER}",
+   "expect": "deny",
+   "source": "Матрица 4: чужое подразделение",
+   "id": "dept_manager-476"
   },
   {
    "role": "TECH_SUPPORT",

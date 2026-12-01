@@ -33,6 +33,16 @@ final class Employees
     public static function onUserChanged(mixed ...$payload): void
     {
         self::forget();
+
+        $fields = $payload[0] ?? null;
+        if (!is_array($fields)) {
+            return;
+        }
+
+        $userId = (int) ($fields['ID'] ?? $fields['USER_ID'] ?? 0);
+        if ($userId > 0) {
+            Groups::syncUser($userId);
+        }
     }
 
     /**

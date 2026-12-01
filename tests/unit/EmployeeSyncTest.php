@@ -5,6 +5,8 @@
  * Run: php tests/unit/EmployeeSyncTest.php
  */
 
+define('BELVEB_SKIP_DEPT_GROUP_SYNC', true);
+
 require_once __DIR__ . '/stubs/BitrixDate.php';
 require_once __DIR__ . '/stubs/BitrixUserSync.php';
 require_once __DIR__ . '/stubs/BitrixUserGroup.php';
