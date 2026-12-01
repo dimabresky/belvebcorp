@@ -88,8 +88,7 @@ def admin_checks() -> list[dict]:
 
     ea = "EDITOR_AWARDS"
     checks.extend([
-        c(ea, "admin", "/bitrix/admin/belveb_awards_list.php?lang=ru", "allow", "editor_awards-427", "Роль 5",
-          note="нужна правка Awards\\Access::GROUPS", requires="TZ-3"),
+        c(ea, "admin", "/bitrix/admin/belveb_awards_list.php?lang=ru", "allow", "editor_awards-427", "Роль 5"),
         c(ea, "admin", ib % ("award_categories", "award_categories"), "allow", "editor_awards-428", "Роль 5"),
         c(ea, "admin", "/bitrix/admin/belveb_vacancies_list.php?lang=ru", "deny", "editor_awards-429", "Матрица 2"),
         c(ea, "admin", "/bitrix/admin/belveb_notify_list.php?lang=ru", "deny", "editor_awards-430", "Матрица 2"),

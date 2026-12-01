@@ -108,7 +108,12 @@ $check(
     && (string) $board['labelTitle'] !== ''
     && Categories::badge($board, ' Свой текст ') === 'Свой текст'
 );
-$check('access groups', Access::GROUPS === [] && Access::canManage(0) === false && Access::canDelete(0) === false);
+$check(
+    'access groups',
+    Access::GROUPS === ['editor_awards']
+    && Access::canManage(0) === false
+    && Access::canDelete(0) === false
+);
 
 $check('table ready', AwardsInstaller::tableReady());
 $tables = (new AwardsInstaller())->install();
