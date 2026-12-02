@@ -207,7 +207,8 @@ for (const [role, checks] of byRole) {
           site,
           managerId,
           globalDeptManagerGid,
-          users
+          users,
+          groups
         );
         ids.user = users;
         if (colleagueId === managerId) {

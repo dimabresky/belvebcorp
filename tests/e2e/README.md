@@ -152,7 +152,7 @@ npx playwright test --project=access --list
 Для **`dept_manager-474`** e2e **всегда** (read-only) подставляет `user.DEPT_COLLEAGUE`:
 
 1. Под сессией **ADMIN**: `user_edit.php?ID=<manager>&tabControl_active_tab=edit2` — checked `GROUP_ID_ACT_*` / `GROUP_ID[]`; несколько `group_edit` → `dept_manager_<N>` и `dept_<N>`. Fallback: до 5 проверок `user_admin` (`find_group_id[]`+`find_id`). **DEPT_ALIEN**: один список «Отдел:» в `group_admin`, не более **5** чужих `dept_<M>`, по одному `group_edit` и `user_admin` на кандидата. Бюджет загрузок **240s** (ошибка `DEPT_RESOLVER_BUDGET` до hook timeout).
-2. В `user_admin.php` с фильтром по `dept_<ID>` берётся первый пользователь ≠ ответственный и ≠ админ (1). Если фильтр не сужает список — по **всем** строкам списка (с пагинацией) проверка членства в группе через `user_edit`; коллега и сотрудник чужого отдела — под сессией **ADMIN** (read-only).
+2. Один проход по `user_admin` (пагинация) под **ADMIN**: на пользователя один `user_edit` (группы), кэш `userId→groups` и `groupId→STRING_ID`. Коллега — член `dept_<N>`; alien — другой `dept_<M>` + `candidatePassesAlienRules`. Фильтр `find_group_id[]` не используется многократно (на стенде не сужает список).
 
 Если в отделе нет коллеги — `beforeAll` падает с понятным сообщением (`dept_manager-474` не подставляет «любого» из общего списка).
 

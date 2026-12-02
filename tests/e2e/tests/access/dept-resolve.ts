@@ -27,7 +27,7 @@ type UserAdminScan = {
 const GROUP_ADMIN_PAGE_SIZE = 500;
 
 /** Page size for user_admin (tbl_user). */
-const USER_ADMIN_PAGE_SIZE = 500;
+export const USER_ADMIN_PAGE_SIZE = 500;
 
 const MANAGER_NAME_FILTER = 'Отв. по подразделению';
 const STAFF_NAME_FILTER = 'Отдел:';
@@ -193,7 +193,7 @@ function userAdminUrlWithPage(listUrl: string, pageNum: number): string {
 }
 
 /** All user ids from user_admin list URL, every page (within resolver budget). */
-async function collectPaginatedUserAdminIds(
+export async function collectPaginatedUserAdminIds(
   page: Page,
   firstPageUrl: string
 ): Promise<{ userIds: number[]; pageCount: number }> {
@@ -694,6 +694,28 @@ async function fetchGroupStringId(
   return { stringId: stringId.trim(), httpStatus: meta.httpStatus, pageTitle: meta.pageTitle, url };
 }
 
+export type GroupStringIdCache = Map<number, string>;
+
+export async function fetchGroupStringIdCached(
+  page: Page,
+  site: string,
+  groupId: number,
+  cache: GroupStringIdCache
+): Promise<string> {
+  const cached = cache.get(groupId);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const info = await fetchGroupStringId(page, site, groupId);
+  cache.set(groupId, info.stringId);
+  return info.stringId;
+}
+
+export function deptElementIdFromStaffStringId(stringId: string): number {
+  const m = stringId.match(/^dept_(\d+)$/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
 function deptIdFromManagerStringId(stringId: string): number {
   const m = stringId.match(/^dept_manager_(\d+)$/);
   return m ? parseInt(m[1], 10) : 0;
@@ -739,7 +761,7 @@ function parseCheckedUserGroupsDom(): CheckedUserGroup[] {
   return out.sort((a, b) => a.groupId - b.groupId);
 }
 
-async function readCheckedUserGroupsFromUserEdit(
+export async function readCheckedUserGroupsFromUserEdit(
   page: Page,
   site: string,
   userId: number

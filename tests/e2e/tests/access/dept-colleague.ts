@@ -2,10 +2,10 @@ import type { Browser, Page } from '@playwright/test';
 import {
   beginDeptResolverBudget,
   endDeptResolverBudget,
-  loadStaffGroupUserIds,
   type ManagerDeptContext,
   resolveManagerDeptContext,
 } from './dept-resolve';
+import { attachDeptUserScan, DeptUserScan } from './dept-user-scan';
 
 export type DeptColleagueResult = {
   colleagueId: number;
@@ -33,40 +33,15 @@ export async function resolveManagerStaffGroupId(
   return ctx.staffGroupId;
 }
 
-/**
- * User ids from user_admin filtered by staff group (`find_group_id[]`), with filter diagnostics.
- */
-export async function listUserIdsInStaffGroup(
-  page: Page,
-  site: string,
-  staffGroupId: number,
-  excludeIds: number[] = []
-) {
-  return loadStaffGroupUserIds(page, site, staffGroupId, excludeIds, { verifyMembership: true });
+function forbiddenRoleGroupIds(roleGroupIds: Record<string, number>): number[] {
+  return Object.entries(roleGroupIds)
+    .filter(([name]) => name !== 'GUEST' && name !== 'USER')
+    .map(([, gid]) => gid)
+    .filter((gid) => gid > 0 && gid !== 1);
 }
 
 /**
- * First active colleague in dept staff group (not manager, not admin).
- */
-export async function findColleagueUserIdInStaffGroup(
-  page: Page,
-  site: string,
-  staffGroupId: number,
-  managerId: number
-): Promise<number> {
-  const list = await listUserIdsInStaffGroup(page, site, staffGroupId, [managerId, 1]);
-  if (list.userIds.length > 0) {
-    return list.userIds[0];
-  }
-
-  throw new Error(
-    `DEPT_COLLEAGUE: no colleague in staff group ${staffGroupId} (manager ${managerId}); filter=${list.filterLikelyApplied}; ${list.diagnostic}`
-  );
-}
-
-/**
- * Picks colleague from the same department as DEPT_MANAGER (read-only admin UI).
- * Manager groups and colleague staff-group members are resolved under adminAuthFile (read-only).
+ * Starts the shared catalog scan (ADMIN). Colleague + alien reuse one user_edit cache.
  */
 export async function ensureDeptColleague(
   browser: Browser,
@@ -75,7 +50,8 @@ export async function ensureDeptColleague(
   site: string,
   managerId: number,
   globalDeptManagerGroupId: number,
-  users: Record<string, number>
+  users: Record<string, number>,
+  roleGroupIds: Record<string, number>
 ): Promise<DeptColleagueResult> {
   if (!site) {
     throw new Error('DEPT_COLLEAGUE: SITE_URL is not set');
@@ -97,18 +73,19 @@ export async function ensureDeptColleague(
       globalDeptManagerGroupId,
       'DEPT_COLLEAGUE'
     );
-    const colleagueId = await findColleagueUserIdInStaffGroup(
-      adminPage,
-      site,
-      managerDept.staffGroupId,
-      managerId
-    );
+
+    const scan = new DeptUserScan(adminPage, site, managerId, managerDept);
+    scan.bindAdminContext(adminContext);
+    scan.setForbiddenRoleGroupIds(forbiddenRoleGroupIds(roleGroupIds));
+
+    const colleagueId = await scan.resolveColleague();
+    attachDeptUserScan(scan);
+
     users.DEPT_COLLEAGUE = colleagueId;
     return { colleagueId, managerDept };
   } catch (error) {
     endDeptResolverBudget();
+    await adminContext.close().catch(() => undefined);
     throw error;
-  } finally {
-    await adminContext.close();
   }
 }
