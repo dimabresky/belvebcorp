@@ -32,6 +32,61 @@ const USER_ADMIN_PAGE_SIZE = 500;
 const MANAGER_NAME_FILTER = 'Отв. по подразделению';
 const STAFF_NAME_FILTER = 'Отдел:';
 
+const RESOLVER_BUDGET_MS = 240_000;
+const MAX_FALLBACK_MEMBERSHIP_PROBES = 5;
+const MAX_ALIEN_STAFF_CANDIDATES = 5;
+
+export const alienStaffCandidateLimit = MAX_ALIEN_STAFF_CANDIDATES;
+
+class DeptResolverBudget {
+  readonly startedAt = Date.now();
+  pageLoads = 0;
+  lastUrl = '';
+
+  constructor(
+    readonly phase: string,
+    readonly limitMs = RESOLVER_BUDGET_MS
+  ) {}
+
+  tick(url: string, operation: string): void {
+    this.assert(operation);
+    this.pageLoads += 1;
+    this.lastUrl = url;
+  }
+
+  assert(operation: string): void {
+    const elapsed = Date.now() - this.startedAt;
+    if (elapsed >= this.limitMs) {
+      throw new Error(
+        `DEPT_RESOLVER_BUDGET: exceeded ${this.limitMs}ms at ${operation} (phase=${this.phase}, elapsed=${elapsed}ms, page_loads=${this.pageLoads}, last_url=${this.lastUrl || '(none)'})`
+      );
+    }
+  }
+
+  snapshot(): string {
+    return `elapsed=${Date.now() - this.startedAt}ms, page_loads=${this.pageLoads}, last_url=${this.lastUrl || '(none)'}`;
+  }
+}
+
+let activeResolverBudget: DeptResolverBudget | null = null;
+
+export function beginDeptResolverBudget(phase: string, limitMs = RESOLVER_BUDGET_MS): void {
+  activeResolverBudget = new DeptResolverBudget(phase, limitMs);
+}
+
+export function endDeptResolverBudget(): void {
+  activeResolverBudget = null;
+}
+
+export function assertDeptResolverBudget(operation: string): void {
+  activeResolverBudget?.assert(operation);
+}
+
+export type CheckedUserGroup = {
+  groupId: number;
+  label: string;
+};
+
 export type UserAdminGroupFilterOptions = {
   /** When set, list should be 0 or 1 row (membership probe). */
   userId?: number;
@@ -104,7 +159,8 @@ function groupAdminListUrl(site: string, findName: string, pageNum: number): str
   return `${site}/bitrix/admin/group_admin.php?${params.toString()}`;
 }
 
-async function openPage(page: Page, url: string): Promise<PageOpenMeta> {
+async function openPage(page: Page, url: string, operation = 'openPage'): Promise<PageOpenMeta> {
+  activeResolverBudget?.tick(url, operation);
   const response: Response | null = await page.goto(url, {
     waitUntil: 'domcontentloaded',
     timeout: 90_000,
@@ -348,7 +404,7 @@ async function fetchGroupStringId(
   groupId: number
 ): Promise<{ stringId: string; httpStatus: number; pageTitle: string; url: string }> {
   const url = `${site}/bitrix/admin/group_edit.php?lang=ru&ID=${groupId}`;
-  const meta = await openPage(page, url);
+  const meta = await openPage(page, url, 'group_edit STRING_ID');
   const stringId = await page
     .locator('input[name="STRING_ID"]')
     .first()
@@ -362,8 +418,91 @@ function deptIdFromManagerStringId(stringId: string): number {
   return m ? parseInt(m[1], 10) : 0;
 }
 
-function pairedStaffGroupName(managerGroupName: string): string {
+export function pairedStaffGroupName(managerGroupName: string): string {
   return managerGroupName.replace(/^Отв\.\s*по\s*подразделению:\s*/iu, `${STAFF_NAME_FILTER} `);
+}
+
+/** Self-contained for `page.evaluate()`. */
+function parseCheckedUserGroupsDom(): CheckedUserGroup[] {
+  const out: CheckedUserGroup[] = [];
+  const seen = new Set<number>();
+  const push = (groupId: number, label: string) => {
+    if (groupId < 2 || seen.has(groupId)) {
+      return;
+    }
+    seen.add(groupId);
+    out.push({ groupId, label: label.replace(/\s+/g, ' ').trim() });
+  };
+
+  const actBoxes = Array.from(
+    document.querySelectorAll('input[type="checkbox"][name^="GROUP_ID_ACT_"]:checked')
+  ) as HTMLInputElement[];
+  for (const box of actBoxes) {
+    const row = box.closest('tr');
+    const hidden = row?.querySelector(
+      'input[type="hidden"][name^="GROUP_ID_"]'
+    ) as HTMLInputElement | null;
+    const gid = parseInt(hidden?.value ?? '0', 10);
+    push(gid, row?.textContent ?? '');
+  }
+
+  const legacyBoxes = Array.from(
+    document.querySelectorAll('input[type="checkbox"][name="GROUP_ID[]"]:checked')
+  ) as HTMLInputElement[];
+  for (const box of legacyBoxes) {
+    const gid = parseInt(box.value, 10);
+    const row = box.closest('tr') ?? box.parentElement;
+    push(gid, row?.textContent ?? '');
+  }
+
+  return out.sort((a, b) => a.groupId - b.groupId);
+}
+
+async function readCheckedUserGroupsFromUserEdit(
+  page: Page,
+  site: string,
+  userId: number
+): Promise<{ groups: CheckedUserGroup[]; url: string; httpStatus: number; pageTitle: string }> {
+  const url = `${site}/bitrix/admin/user_edit.php?lang=ru&ID=${userId}&tabControl_active_tab=edit2`;
+  const meta = await openPage(page, url, 'user_edit groups tab');
+  if (meta.httpStatus >= 400) {
+    return { groups: [], url: meta.url, httpStatus: meta.httpStatus, pageTitle: meta.pageTitle };
+  }
+  await page
+    .locator('input[name^="GROUP_ID_ACT_"], input[name="GROUP_ID[]"]')
+    .first()
+    .waitFor({ state: 'attached', timeout: 20_000 })
+    .catch(() => undefined);
+  const groups = await page.evaluate(parseCheckedUserGroupsDom);
+  return {
+    groups,
+    url: meta.url,
+    httpStatus: meta.httpStatus,
+    pageTitle: meta.pageTitle,
+  };
+}
+
+async function resolveStaffGroupIdFromChecked(
+  page: Page,
+  site: string,
+  deptElementId: number,
+  checkedGroups: CheckedUserGroup[]
+): Promise<{ staffGroupId: number; groupEditLookups: number }> {
+  const targetStringId = `dept_${deptElementId}`;
+  let lookups = 0;
+  const staffCandidates = checkedGroups.filter(
+    (g) => /^Отдел:/i.test(g.label) && !/Отв\.\s*по\s*подразделению/i.test(g.label)
+  );
+
+  for (const candidate of staffCandidates) {
+    const info = await fetchGroupStringId(page, site, candidate.groupId);
+    lookups += 1;
+    if (info.stringId === targetStringId) {
+      return { staffGroupId: candidate.groupId, groupEditLookups: lookups };
+    }
+  }
+
+  return { staffGroupId: 0, groupEditLookups: lookups };
 }
 
 function sampleNames(rows: GroupAdminRow[], limit = 4): string {
@@ -451,7 +590,7 @@ async function resolveManagerGroupFromUserAdminById(
     SIZEN_1: String(USER_ADMIN_PAGE_SIZE),
   });
   const url = `${site}/bitrix/admin/user_admin.php?${params.toString()}`;
-  const meta = await openPage(page, url);
+  const meta = await openPage(page, url, 'user_admin find_id');
   if (meta.httpStatus >= 400) {
     return {
       groupId: 0,
@@ -555,136 +694,8 @@ async function resolveManagerGroupFromUserAdminById(
 }
 
 /**
- * Scoped dept_manager group ids from user_edit → «Группы» (read-only ADMIN); tab is opened via query param.
- */
-async function listScopedManagerGroupIdsFromUserEdit(
-  page: Page,
-  site: string,
-  managerId: number,
-  globalDeptManagerGroupId: number
-): Promise<{ groupIds: number[]; url: string; httpStatus: number; pageTitle: string }> {
-  const url = `${site}/bitrix/admin/user_edit.php?lang=ru&ID=${managerId}&tabControl_active_tab=edit2`;
-  const meta = await openPage(page, url);
-
-  if (meta.httpStatus >= 400) {
-    return { groupIds: [], url: meta.url, httpStatus: meta.httpStatus, pageTitle: meta.pageTitle };
-  }
-
-  await page
-    .locator('input[name^="GROUP_ID_ACT_"], input[name="GROUP_ID[]"]')
-    .first()
-    .waitFor({ state: 'attached', timeout: 20_000 })
-    .catch(() => undefined);
-
-  const groupIds = await page.evaluate(
-    ({ globalGid, managerLabelReSource }) => {
-      const managerLabelRe = new RegExp(managerLabelReSource, 'i');
-      const collected = new Set<number>();
-
-      const actBoxes = Array.from(
-        document.querySelectorAll('input[type="checkbox"][name^="GROUP_ID_ACT_"]:checked')
-      ) as HTMLInputElement[];
-
-      for (const box of actBoxes) {
-        const row = box.closest('tr');
-        const hidden = row?.querySelector(
-          'input[type="hidden"][name^="GROUP_ID_"]'
-        ) as HTMLInputElement | null;
-        const gid = parseInt(hidden?.value ?? '0', 10);
-        if (gid < 2 || gid === globalGid) {
-          continue;
-        }
-        const text = row?.textContent ?? '';
-        if (managerLabelRe.test(text)) {
-          collected.add(gid);
-        }
-      }
-
-      const legacyBoxes = Array.from(
-        document.querySelectorAll('input[type="checkbox"][name="GROUP_ID[]"]:checked')
-      ) as HTMLInputElement[];
-      for (const box of legacyBoxes) {
-        const gid = parseInt(box.value, 10);
-        if (gid < 2 || gid === globalGid) {
-          continue;
-        }
-        const row = box.closest('tr') ?? box.parentElement;
-        const text = row?.textContent ?? '';
-        if (managerLabelRe.test(text)) {
-          collected.add(gid);
-        }
-      }
-
-      return Array.from(collected).sort((a, b) => a - b);
-    },
-    { globalGid: globalDeptManagerGroupId, managerLabelReSource: 'Отв\\.\\s*по\\s*подразделению' }
-  );
-
-  return {
-    groupIds,
-    url: meta.url,
-    httpStatus: meta.httpStatus,
-    pageTitle: meta.pageTitle,
-  };
-}
-
-async function resolveStaffGroupIdForDept(
-  page: Page,
-  site: string,
-  deptElementId: number,
-  managerGroupName: string,
-  staffRows: GroupAdminRow[]
-): Promise<{ staffGroupId: number; groupEditLookups: number }> {
-  const targetStringId = `dept_${deptElementId}`;
-  const pairedName = pairedStaffGroupName(managerGroupName);
-
-  const byName = staffRows.find((r) => r.name === pairedName || r.name.trim() === pairedName.trim());
-  if (byName) {
-    const verified = await fetchGroupStringId(page, site, byName.groupId);
-    if (verified.stringId === targetStringId) {
-      return { staffGroupId: byName.groupId, groupEditLookups: 1 };
-    }
-  }
-
-  let lookups = byName ? 1 : 0;
-  for (const row of staffRows) {
-    if (byName && row.groupId === byName.groupId) {
-      continue;
-    }
-    const info = await fetchGroupStringId(page, site, row.groupId);
-    lookups += 1;
-    if (info.stringId === targetStringId) {
-      return { staffGroupId: row.groupId, groupEditLookups: lookups };
-    }
-  }
-
-  return { staffGroupId: 0, groupEditLookups: lookups };
-}
-
-function formatMembershipProbe(
-  c: {
-    groupId: number;
-    name: string;
-    listed: boolean;
-    userAdminUrl: string;
-    httpStatus: number;
-    userRows: number;
-    sampleUserIds: number[];
-  },
-  includeSamples: boolean
-): string {
-  const base = `group ${c.groupId} "${c.name.slice(0, 40)}": listed=${c.listed}, user_rows=${c.userRows}, url=${c.userAdminUrl}, HTTP ${c.httpStatus}`;
-  if (!includeSamples) {
-    return base;
-  }
-  const sample =
-    c.sampleUserIds.length > 0 ? c.sampleUserIds.join(',') : '(none)';
-  return `${base}, user_ids sample: ${sample}`;
-}
-
-/**
  * Resolves dept element id and staff group dept_<ID> for a DEPT_MANAGER test account
- * (group_admin by name + minimal group_edit, no user_edit groups tab).
+ * (user_edit groups tab + few group_edit; bounded list fallback).
  */
 export async function resolveManagerDeptContext(
   page: Page,
@@ -693,160 +704,115 @@ export async function resolveManagerDeptContext(
   globalDeptManagerGroupId: number,
   errorPrefix: string
 ): Promise<ManagerDeptContext> {
-  const managerList = await listGroupsByNameFilter(page, site, MANAGER_NAME_FILTER);
-
-  const checkedManagerGroups: Array<{
-    groupId: number;
-    name: string;
-    listed: boolean;
-    userAdminUrl: string;
-    httpStatus: number;
-    userRows: number;
-    sampleUserIds: number[];
-  }> = [];
+  activeResolverBudget?.assert('resolveManagerDeptContext');
 
   let matchedDeptId = 0;
   let matchedManagerGroupId = 0;
   let matchedManagerName = '';
   let groupEditLookups = 0;
-  let lastUserAdminMeta: PageOpenMeta = { url: '', httpStatus: 0, pageTitle: '' };
-  let userAdminByIdProbe = '';
+  let staffGroupId = 0;
 
-  const managerCandidates = managerList.rows.filter(
-    (row) => row.groupId !== globalDeptManagerGroupId
+  const userEdit = await readCheckedUserGroupsFromUserEdit(page, site, managerId);
+  const userEditProbe = `user_edit: url=${userEdit.url}, HTTP ${userEdit.httpStatus}, checked_groups=${userEdit.groups.length}`;
+
+  const scopedManagerGroups = userEdit.groups.filter(
+    (g) =>
+      g.groupId !== globalDeptManagerGroupId &&
+      /Отв\.\s*по\s*подразделению/i.test(g.label)
   );
 
-  const managerNameById = new Map(managerCandidates.map((row) => [row.groupId, row.name]));
-
-  const tryAdoptManagerGroup = async (groupId: number): Promise<boolean> => {
-    const managerString = await fetchGroupStringId(page, site, groupId);
+  for (const mgr of scopedManagerGroups) {
+    const managerString = await fetchGroupStringId(page, site, mgr.groupId);
     groupEditLookups += 1;
     const deptId = deptIdFromManagerStringId(managerString.stringId);
-    if (deptId < 1) {
-      return false;
-    }
-    matchedDeptId = deptId;
-    matchedManagerGroupId = groupId;
-    matchedManagerName = managerNameById.get(groupId) ?? `(group ${groupId})`;
-    return true;
-  };
-
-  let userEditProbe = '';
-
-  const userEditGroups = await listScopedManagerGroupIdsFromUserEdit(
-    page,
-    site,
-    managerId,
-    globalDeptManagerGroupId
-  );
-  userEditProbe = `user_edit groups tab: url=${userEditGroups.url}, HTTP ${userEditGroups.httpStatus}, scoped manager group ids=${userEditGroups.groupIds.length > 0 ? userEditGroups.groupIds.join(',') : '(none)'}`;
-
-  for (const groupId of userEditGroups.groupIds) {
-    checkedManagerGroups.push({
-      groupId,
-      name: managerNameById.get(groupId) ?? `(group ${groupId})`,
-      listed: true,
-      userAdminUrl: userEditGroups.url,
-      httpStatus: userEditGroups.httpStatus,
-      userRows: 1,
-      sampleUserIds: [managerId],
-    });
-    if (await tryAdoptManagerGroup(groupId)) {
+    if (deptId > 0) {
+      matchedDeptId = deptId;
+      matchedManagerGroupId = mgr.groupId;
+      matchedManagerName = mgr.label;
       break;
     }
   }
 
-  const byId = await resolveManagerGroupFromUserAdminById(page, site, managerId, managerCandidates);
-  userAdminByIdProbe = `user_admin find_id=${managerId}: url=${byId.url}, HTTP ${byId.httpStatus}, user_rows=${byId.userRows}, user_ids sample: ${byId.sampleUserIds.length > 0 ? byId.sampleUserIds.join(',') : '(none)'}${byId.rowText ? `, row: "${byId.rowText.slice(0, 120)}"` : ''}${byId.groupId > 0 ? `, hinted group ${byId.groupId}` : ''}`;
-
-  if (matchedDeptId < 1 && byId.groupId > 0 && (await tryAdoptManagerGroup(byId.groupId))) {
-    checkedManagerGroups.push({
-      groupId: byId.groupId,
-      name: managerNameById.get(byId.groupId) ?? `(group ${byId.groupId})`,
-      listed: true,
-      userAdminUrl: byId.url,
-      httpStatus: byId.httpStatus,
-      userRows: byId.userRows,
-      sampleUserIds: byId.sampleUserIds,
-    });
-  }
+  let fallbackProbe = '';
 
   if (matchedDeptId < 1) {
-    let diagnosisProbes = 0;
-    for (const row of managerCandidates) {
-      const tryAllUrls = diagnosisProbes < 2;
-      diagnosisProbes += 1;
-      const membership = await isUserListedInGroup(page, site, row.groupId, managerId, {
-        tryAllFilterUrls: tryAllUrls,
-      });
-      lastUserAdminMeta = {
-        url: membership.checkedUrl,
-        httpStatus: membership.httpStatus,
-        pageTitle: membership.pageTitle,
-      };
-      checkedManagerGroups.push({
-        groupId: row.groupId,
-        name: row.name,
-        listed: membership.found,
-        userAdminUrl: membership.checkedUrl,
-        httpStatus: membership.httpStatus,
-        userRows: membership.userRows,
-        sampleUserIds: membership.sampleUserIds,
-      });
+    const managerList = await listGroupsByNameFilter(page, site, MANAGER_NAME_FILTER);
+    const managerCandidates = managerList.rows.filter((row) => row.groupId !== globalDeptManagerGroupId);
+    fallbackProbe = `fallback group_admin rows=${managerList.rows.length}`;
 
-      if (membership.found && (await tryAdoptManagerGroup(row.groupId))) {
-        break;
+    const byId = await resolveManagerGroupFromUserAdminById(page, site, managerId, managerCandidates);
+    if (byId.groupId > 0) {
+      const managerString = await fetchGroupStringId(page, site, byId.groupId);
+      groupEditLookups += 1;
+      const deptId = deptIdFromManagerStringId(managerString.stringId);
+      if (deptId > 0) {
+        matchedDeptId = deptId;
+        matchedManagerGroupId = byId.groupId;
+        matchedManagerName =
+          managerCandidates.find((r) => r.groupId === byId.groupId)?.name ?? `(group ${byId.groupId})`;
       }
-      if (matchedDeptId > 0) {
-        break;
+    }
+
+    if (matchedDeptId < 1) {
+      let probes = 0;
+      for (const row of managerCandidates) {
+        if (probes >= MAX_FALLBACK_MEMBERSHIP_PROBES) {
+          break;
+        }
+        probes += 1;
+        const membership = await isUserListedInGroup(page, site, row.groupId, managerId, {
+          tryAllFilterUrls: probes <= 2,
+        });
+        if (!membership.found) {
+          continue;
+        }
+        const managerString = await fetchGroupStringId(page, site, row.groupId);
+        groupEditLookups += 1;
+        const deptId = deptIdFromManagerStringId(managerString.stringId);
+        if (deptId > 0) {
+          matchedDeptId = deptId;
+          matchedManagerGroupId = row.groupId;
+          matchedManagerName = row.name;
+          break;
+        }
+      }
+      fallbackProbe += `, user_admin probes=${probes}`;
+    }
+  }
+
+  if (matchedDeptId > 0) {
+    const staffResolved = await resolveStaffGroupIdFromChecked(page, site, matchedDeptId, userEdit.groups);
+    staffGroupId = staffResolved.staffGroupId;
+    groupEditLookups += staffResolved.groupEditLookups;
+
+    if (staffGroupId < 1) {
+      const pairedName = pairedStaffGroupName(matchedManagerName);
+      const staffList = await listGroupsByNameFilter(page, site, STAFF_NAME_FILTER);
+      const byName = staffList.rows.find((r) => r.name === pairedName || r.name.trim() === pairedName.trim());
+      if (byName) {
+        const verified = await fetchGroupStringId(page, site, byName.groupId);
+        groupEditLookups += 1;
+        if (verified.stringId === `dept_${matchedDeptId}`) {
+          staffGroupId = byName.groupId;
+        }
       }
     }
   }
 
-  let staffGroupId = 0;
-  let staffListRows = 0;
-  let staffSampleNames = '(not loaded)';
-
-  if (matchedDeptId > 0) {
-    const staffList = await listGroupsByNameFilter(page, site, STAFF_NAME_FILTER);
-    staffListRows = staffList.rows.length;
-    staffSampleNames = sampleNames(staffList.rows);
-    const staffResolved = await resolveStaffGroupIdForDept(
-      page,
-      site,
-      matchedDeptId,
-      matchedManagerName,
-      staffList.rows
-    );
-    staffGroupId = staffResolved.staffGroupId;
-    groupEditLookups += staffResolved.groupEditLookups;
-  }
-
   if (matchedDeptId < 1 || staffGroupId < 1) {
-    const checkedSummary = checkedManagerGroups
-      .map((c, index) => formatMembershipProbe(c, index < 3))
-      .join('; ');
-
     throw new Error(
       [
         `${errorPrefix}: cannot resolve scoped dept for manager user ${managerId}`,
-        `manager group_admin (find_name=${MANAGER_NAME_FILTER}): url=${managerList.loadUrl}, HTTP ${managerList.httpStatus}, title="${managerList.pageTitle}"`,
-        `manager rows=${managerList.rows.length} (candidates excl. global ${managerCandidates.length}), names sample: ${sampleNames(managerCandidates.length > 0 ? managerCandidates : managerList.rows)}`,
         userEditProbe,
-        userAdminByIdProbe,
-        checkedManagerGroups.length > 0
-          ? `checked via user_admin: ${checkedSummary}`
-          : 'checked via user_admin: (no membership probes)',
-        lastUserAdminMeta.url
-          ? `last user_admin: url=${lastUserAdminMeta.url}, HTTP ${lastUserAdminMeta.httpStatus}, title="${lastUserAdminMeta.pageTitle}"`
-          : '',
+        scopedManagerGroups.length > 0
+          ? `scoped_manager_from_user_edit: ${scopedManagerGroups.map((g) => `${g.groupId}:"${g.label.slice(0, 50)}"`).join('; ')}`
+          : 'scoped_manager_from_user_edit: (none)',
+        fallbackProbe || 'fallback: (not used)',
         `group_edit lookups: ${groupEditLookups}`,
-        matchedDeptId > 0
-          ? `staff group_admin (find_name=${STAFF_NAME_FILTER}): rows=${staffListRows}, names sample: ${staffSampleNames}`
-          : '',
+        activeResolverBudget ? `budget: ${activeResolverBudget.snapshot()}` : '',
         matchedDeptId > 0 && staffGroupId < 1
-          ? `manager matched dept_manager_${matchedDeptId} (group ${matchedManagerGroupId}) but dept_${matchedDeptId} staff group not found among «Отдел:»`
-          : 'need manager in scoped dept_manager_<ID> group and matching dept_<ID> on dev',
+          ? `manager dept_manager_${matchedDeptId} (group ${matchedManagerGroupId}) but dept_${matchedDeptId} staff group not found in user checked groups`
+          : 'need scoped dept_manager_<ID> + dept_<ID> on dev',
       ]
         .filter(Boolean)
         .join(' | ')

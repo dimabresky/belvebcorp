@@ -1,6 +1,9 @@
 import type { Browser, Page } from '@playwright/test';
 import { findColleagueUserIdInStaffGroup } from './dept-colleague';
 import {
+  alienStaffCandidateLimit,
+  assertDeptResolverBudget,
+  endDeptResolverBudget,
   listStaffDeptGroupRows,
   type ManagerDeptContext,
   resolveStaffGroupStringId,
@@ -121,19 +124,40 @@ export async function ensureDeptAlien(
     }
 
     const staffList = await listStaffDeptGroupRows(page, site);
-    let triedOtherGroups = 0;
+    const ownStaffRow = staffList.rows.find((r) => r.groupId === managerDept.staffGroupId);
+    const ownStaffName = ownStaffRow?.name ?? '';
 
-    for (const row of staffList.rows) {
+    const alienPool = staffList.rows.filter((row) => {
+      if (row.groupId === managerDept.staffGroupId) {
+        return false;
+      }
+      if (ownStaffName && row.name.trim() === ownStaffName.trim()) {
+        return false;
+      }
+      return /^Отдел:/i.test(row.name);
+    });
+
+    let triedOtherGroups = 0;
+    const triedGroupSummaries: string[] = [];
+
+    for (const row of alienPool) {
+      if (triedOtherGroups >= alienStaffCandidateLimit) {
+        break;
+      }
+      assertDeptResolverBudget('ensureDeptAlien candidate');
+      triedOtherGroups += 1;
+
       const resolved = await resolveStaffGroupStringId(page, site, row.groupId);
       if (resolved.deptElementId < 1 || resolved.deptElementId === managerDept.deptElementId) {
+        triedGroupSummaries.push(`group ${row.groupId}: dept_${resolved.deptElementId || '?'} skip`);
         continue;
       }
-      triedOtherGroups += 1;
 
       let candidateId = 0;
       try {
         candidateId = await findColleagueUserIdInStaffGroup(page, site, row.groupId, managerId);
       } catch {
+        triedGroupSummaries.push(`group ${row.groupId}: no user in user_admin`);
         continue;
       }
 
@@ -152,12 +176,14 @@ export async function ensureDeptAlien(
         users.DEPT_ALIEN = candidateId;
         return candidateId;
       }
+      triedGroupSummaries.push(`group ${row.groupId}: user ${candidateId} failed rules`);
     }
 
     throw new Error(
-      `DEPT_ALIEN: no user in another dept (manager dept ${managerDept.deptElementId}, staff group ${managerDept.staffGroupId}); staff rows=${staffList.rows.length}, tried ${triedOtherGroups} other dept_* groups`
+      `DEPT_ALIEN: no user in another dept (manager dept ${managerDept.deptElementId}, staff group ${managerDept.staffGroupId}); staff rows=${staffList.rows.length}, tried ${triedOtherGroups} groups (max ${alienStaffCandidateLimit}): ${triedGroupSummaries.join('; ') || '(none)'}`
     );
   } finally {
     await context.close();
+    endDeptResolverBudget();
   }
 }

@@ -151,7 +151,7 @@ npx playwright test --project=access --list
 
 Для **`dept_manager-474`** e2e **всегда** (read-only) подставляет `user.DEPT_COLLEAGUE`:
 
-1. Под сессией **ADMIN**: `group_admin.php` (`find_name`, пагинация) → кандидаты «Отв. по подразделению»; сначала `user_admin.php?find_id=<manager>` (колонка групп, если есть); затем членство: `find_group_id[]` + `find_id` (0–1 строка), все варианты URL; при промахе — `user_edit.php?tabControl_active_tab=edit2`; `group_edit` → `dept_manager_<ID>`, среди «Отдел:» — `dept_<ID>`. Коллега для 474: тот же `find_group_id[]` без `find_id`.
+1. Под сессией **ADMIN**: `user_edit.php?ID=<manager>&tabControl_active_tab=edit2` — checked `GROUP_ID_ACT_*` / `GROUP_ID[]`; несколько `group_edit` → `dept_manager_<N>` и `dept_<N>`. Fallback: до 5 проверок `user_admin` (`find_group_id[]`+`find_id`). **DEPT_ALIEN**: один список «Отдел:» в `group_admin`, не более **5** чужих `dept_<M>`, по одному `group_edit` и `user_admin` на кандидата. Бюджет загрузок **240s** (ошибка `DEPT_RESOLVER_BUDGET` до hook timeout).
 2. В `user_admin.php` с фильтром по `dept_<ID>` берётся первый пользователь ≠ ответственный и ≠ админ (1); поиск коллеги — под сессией **DEPT_MANAGER** (как раньше).
 
 Если в отделе нет коллеги — `beforeAll` падает с понятным сообщением (`dept_manager-474` не подставляет «любого» из общего списка).

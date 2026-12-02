@@ -1,5 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 import {
+  beginDeptResolverBudget,
+  endDeptResolverBudget,
   type ManagerDeptContext,
   resolveManagerDeptContext,
   USER_ADMIN_GROUP_FILTER_URLS,
@@ -98,6 +100,8 @@ export async function ensureDeptColleague(
   });
   const managerPage = await managerContext.newPage();
 
+  beginDeptResolverBudget('DEPT_MANAGER beforeAll');
+
   try {
     const managerDept = await resolveManagerDeptContext(
       adminPage,
@@ -114,6 +118,9 @@ export async function ensureDeptColleague(
     );
     users.DEPT_COLLEAGUE = colleagueId;
     return { colleagueId, managerDept };
+  } catch (error) {
+    endDeptResolverBudget();
+    throw error;
   } finally {
     await adminContext.close();
     await managerContext.close();
