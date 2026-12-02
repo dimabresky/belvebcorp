@@ -1,5 +1,30 @@
 <?php
 
+namespace Bitrix\Main\Config {
+    class Option
+    {
+        /** @var array<string, string> */
+        private static array $values = [];
+
+        public static function get(string $moduleId, string $name, string $default = ''): string
+        {
+            $key = $moduleId . '.' . $name;
+
+            return self::$values[$key] ?? $default;
+        }
+
+        public static function set(string $moduleId, string $name, string $value): void
+        {
+            self::$values[$moduleId . '.' . $name] = $value;
+        }
+
+        public static function reset(): void
+        {
+            self::$values = [];
+        }
+    }
+}
+
 namespace Bitrix\Main {
     class GroupTable
     {
@@ -56,12 +81,13 @@ namespace {
     {
         /** @var list<array{ID: int, STRING_ID: string}> */
         private static array $groups = [
-            ['ID' => 1, 'STRING_ID' => ''],
+            ['ID' => 1, 'STRING_ID' => 'admin'],
             ['ID' => 2, 'STRING_ID' => 'employer'],
             ['ID' => 3, 'STRING_ID' => 'boss'],
             ['ID' => 4, 'STRING_ID' => 'editor_career'],
             ['ID' => 5, 'STRING_ID' => 'editor_absence'],
             ['ID' => 10, 'STRING_ID' => 'custom_extra'],
+            ['ID' => 100, 'STRING_ID' => 'dept_manager'],
         ];
 
         /**

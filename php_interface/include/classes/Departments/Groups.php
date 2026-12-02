@@ -2,6 +2,7 @@
 
 namespace Belveb\Departments;
 
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\GroupTable;
 use Bitrix\Main\UserGroupTable;
 use Bitrix\Main\UserTable;
@@ -416,11 +417,20 @@ final class Groups
 
     public static function isTargetAdmin(int $userId): bool
     {
-        return in_array(1, self::userGroupIds($userId), true);
+        if ($userId < 1) {
+            return false;
+        }
+        $protected = self::protectedEditTargetGroupIds();
+        if ($protected === []) {
+            return false;
+        }
+        $member = self::userGroupIds($userId);
+
+        return array_intersect($protected, $member) !== [];
     }
 
     /**
-     * Whether a dept_manager may open the edit form for $targetUserId (same department binding as roster, not admin).
+     * Any non-admin user may be edited by dept_manager (Bitrix main V + subordinate groups).
      */
     public static function canDeptManagerEditUser(int $managerUserId, int $targetUserId): bool
     {
@@ -430,18 +440,104 @@ final class Groups
         if (!self::userHasGlobalDeptManagerRole($managerUserId)) {
             return false;
         }
-        if (self::isTargetAdmin($targetUserId)) {
+        if ($managerUserId === $targetUserId) {
+            return true;
+        }
+
+        return !self::isTargetAdmin($targetUserId);
+    }
+
+    /**
+     * Groups that must never be subordinated to global dept_manager (administrators).
+     *
+     * @return list<int>
+     */
+    public static function protectedEditTargetGroupIds(): array
+    {
+        $ids = [];
+        foreach (self::protectedEditTargetGroupStringIds() as $stringId) {
+            $gid = self::groupIdByString($stringId);
+            if ($gid > 0) {
+                $ids[] = $gid;
+            }
+        }
+        $fromOption = (int) Option::get('belveb', 'access_admin_group_id', '0');
+        if ($fromOption > 0) {
+            $ids[] = $fromOption;
+        }
+
+        return array_values(array_unique(array_filter($ids, static fn (int $id): bool => $id > 0)));
+    }
+
+    /**
+     * @return list<int> all site groups except protected (for global dept_manager subordinates).
+     */
+    public static function globalDeptManagerSubordinateGroupIds(): array
+    {
+        $exclude = array_fill_keys(self::protectedEditTargetGroupIds(), true);
+        $rows = GroupTable::getList([
+            'select' => ['ID'],
+            'order' => ['ID' => 'ASC'],
+        ])->fetchAll();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $gid = (int) ($row['ID'] ?? 0);
+            if ($gid < 1 || isset($exclude[$gid])) {
+                continue;
+            }
+            $ids[] = $gid;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Wire global dept_manager: main V and subordinate = all groups except administrators.
+     */
+    public static function syncGlobalDeptManagerAccess(bool $apply): bool
+    {
+        $managerGid = self::groupIdByString(self::GLOBAL_MANAGER_STRING_ID);
+        if ($managerGid < 1) {
             return false;
         }
 
-        $managerDepts = self::managerScopeDepartmentIds($managerUserId);
-        if ($managerDepts === []) {
+        $planned = self::globalDeptManagerSubordinateGroupIds();
+        if ($planned === []) {
             return false;
         }
 
-        $targetDept = self::membershipDepartmentId($targetUserId, self::userRow($targetUserId));
+        $current = self::subordinateGroupIds($managerGid);
+        $needsSub = ManagerSubordinates::subordinatesNeedUpdate($current, $planned);
 
-        return $targetDept > 0 && in_array($targetDept, $managerDepts, true);
+        if ($apply) {
+            if ($needsSub) {
+                \CGroup::SetSubordinateGroups($managerGid, $planned);
+            }
+            self::setMainModuleLetterForGroup($managerGid, 'V');
+        }
+
+        return $needsSub;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function protectedEditTargetGroupStringIds(): array
+    {
+        $raw = function_exists('belvebEnv') ? belvebEnv('BELVEB_ACCESS_PROTECTED_GROUP_STRING_IDS') : '';
+        $list = [];
+        foreach (explode(',', $raw) as $part) {
+            $part = trim($part);
+            if ($part !== '') {
+                $list[] = $part;
+            }
+        }
+
+        return $list;
     }
 
     private static function departmentName(int $deptElementId): string

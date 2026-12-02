@@ -5,7 +5,7 @@ namespace Belveb\Access;
 use Belveb\Departments\Groups;
 
 /**
- * Admin UI limits for dept_manager: same department only, no group escalation, no new users.
+ * Admin UI limits for dept_manager: no administrators, no create/delete, no group escalation.
  */
 final class DeptManagerAdminEvents
 {
@@ -38,7 +38,7 @@ final class DeptManagerAdminEvents
             if ($targetId < 1) {
                 self::deny();
             }
-            if (!Groups::canDeptManagerEditUser($userId, $targetId)) {
+            if ($targetId !== $userId && Groups::isTargetAdmin($targetId)) {
                 self::deny();
             }
         }
@@ -99,11 +99,11 @@ final class DeptManagerAdminEvents
                 : false;
         }
 
-        if (!Groups::canDeptManagerEditUser($editorId, $targetId)) {
+        if ($targetId !== $editorId && Groups::isTargetAdmin($targetId)) {
             global $APPLICATION;
 
             return is_object($APPLICATION)
-                ? $APPLICATION->ThrowException('Можно изменять только сотрудников своего подразделения')
+                ? $APPLICATION->ThrowException('Нельзя изменять учётные записи администраторов')
                 : false;
         }
 

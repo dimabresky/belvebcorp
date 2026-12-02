@@ -329,13 +329,13 @@
    "_note": "чтение заказов магазину не описано в таблице — по умолчанию R, подтвердить"
   },
   "departments": {
-   "dept_manager": "R",
-   "_extended": "RIGHTS_MODE=E: группе dept_manager_<ID> и при необходимости U<ID> — «Изменение элемента» на элемент отдела из зоны dept_manager_<ID> (не UF). Карточки сотрудников — UF_DEPARTMENT и код, TZ-1",
-   "_note": "W на весь инфоблок не давать"
+   "dept_manager": "W",
+   "_note": "Плоские права на весь ИБ подразделений; e2e/админка — код belveb_department"
   },
   "job_instructions": {
-   "dept_manager": "R",
-   "_extended": "RIGHTS_MODE=E: группе dept_manager_<код отдела> — «Изменение» на раздел/элементы своего отдела"
+   "dept_manager": "W",
+   "_extended": "install only: JobInstructionsIblockInstaller при отсутствии ИБ (code job_instructions)",
+   "_note": "Плоские права на весь ИБ должностных инструкций"
   },
   "bookings": {
    "_note": "не трогать: управление бронями — только Admin"
@@ -439,15 +439,15 @@
   },
   "main": {
    "tech_support": "R",
-   "dept_manager": "T",
-   "_note": "tech_support: логическая R, кастомный task Q. T у глобальной dept_manager. Правка коллег — main V на dept_manager_<ID> + подчинённые employer и dept_<ID> (dept_subordinates / wireManagerGroup)"
+   "dept_manager": "V",
+   "_note": "V у global dept_manager + подчинённые все группы кроме администраторов (dept_subordinates). Карточки пользователей — без кастомного разбиения по отделам"
   }
  },
  "dept_manager_subordinates": {
   "include_string_ids": [
    "employer"
   ],
-  "_note": "Подчинённые у dept_manager_<ID> для main V: employer (все UF-сотрудники) + dept_<ID>. Ролевые группы и админы (1) не добавляются"
+  "_note": "dept_manager_<ID>: employer + dept_<ID>. Глобальная dept_manager: все группы кроме admins (setup_access)"
  },
  "module_custom_tasks": {
   "main": {

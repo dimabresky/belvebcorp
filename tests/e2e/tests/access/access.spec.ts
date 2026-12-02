@@ -6,12 +6,16 @@ import { fileURLToPath } from 'url';
 import { loginAs } from '../lib/login';
 import {
   formatCheckFailureMessage,
+  finalUrlIsUserEdit,
   gotoForCheck,
+  hasAbsenceAdminList,
+  hasIblockAdminList,
+  hasUserEditForm,
   isAccessDenied,
   isSuccessHttpStatus,
+  requestedPath,
 } from './access-detect';
 import { ensureDeptColleague } from './dept-colleague';
-import { ensureDeptAlien } from './dept-alien';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const matrixPath = path.resolve(__dirname, '../../../../config/access_matrix.json');
@@ -196,7 +200,7 @@ for (const [role, checks] of byRole) {
         const adminCreds = resolveRoleCredentials('ADMIN');
         if (!adminCreds) {
           throw new Error(
-            'DEPT_COLLEAGUE/DEPT_ALIEN: ADMIN credentials required to resolve department users'
+            'DEPT_COLLEAGUE: ADMIN credentials required to resolve department colleague'
           );
         }
         const adminAuthFile = await refreshRoleSession('ADMIN');
@@ -213,20 +217,6 @@ for (const [role, checks] of byRole) {
         ids.user = users;
         if (colleagueId === managerId) {
           throw new Error('DEPT_COLLEAGUE: resolved colleague must not equal DEPT_MANAGER');
-        }
-
-        const alienId = await ensureDeptAlien(
-          browser,
-          adminAuthFile,
-          site,
-          managerId,
-          managerDept,
-          users,
-          groups
-        );
-        ids.user = users;
-        if (alienId === managerId || alienId === colleagueId) {
-          throw new Error('DEPT_ALIEN: resolved user must differ from DEPT_MANAGER and DEPT_COLLEAGUE');
         }
       }
     });
@@ -339,6 +329,20 @@ for (const [role, checks] of byRole) {
             }
           } else if (check.expect === 'allow' || check.expect === 'allow_readonly') {
             ok = await isAllow();
+            if (ok && check.id === 'dept_manager-474') {
+              const usersMap = (ids.user ?? {}) as Record<string, number>;
+              const colleagueId = usersMap.DEPT_COLLEAGUE;
+              ok =
+                colleagueId > 0 &&
+                finalUrlIsUserEdit(finalUrl, colleagueId) &&
+                (await hasUserEditForm(page));
+            }
+            if (ok && (check.id === 'dept_manager-478' || check.id === 'dept_manager-479')) {
+              ok = requestedPath(finalUrl) === requestedPath(url) && (await hasIblockAdminList(page));
+            }
+            if (ok && check.id === 'dept_manager-480') {
+              ok = requestedPath(finalUrl) === requestedPath(url) && (await hasAbsenceAdminList(page));
+            }
             if (ok && check.expect === 'allow_readonly') {
               const hasSave = await page.locator(
                 'input[name=save]:not([disabled]), input[name=apply]:not([disabled])'

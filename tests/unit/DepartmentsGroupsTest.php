@@ -5,12 +5,29 @@
  * Run: php tests/unit/DepartmentsGroupsTest.php
  */
 
+require_once __DIR__ . '/stubs/BitrixUserGroup.php';
+
+if (!function_exists('belvebEnv')) {
+    function belvebEnv(string $name): string
+    {
+        if ($name === 'BELVEB_ACCESS_PROTECTED_GROUP_STRING_IDS') {
+            return 'admin';
+        }
+
+        return '';
+    }
+}
+
 require_once __DIR__ . '/../../php_interface/include/classes/Departments/Groups.php';
 
 use Belveb\Departments\Groups;
+use Bitrix\Main\Config\Option;
 
 final class DepartmentsGroupsTest
 {
+    private const MANAGER_GID = 100;
+    private const ADMIN_GID = 1;
+
     private int $passed = 0;
     private int $failed = 0;
 
@@ -26,7 +43,8 @@ final class DepartmentsGroupsTest
         $this->testPlanStaffOnly();
         $this->testPlanManagerMembership();
         $this->testPlanSwitchesDepartment();
-        $this->testCanEditPolicy();
+        $this->testCanDeptManagerEditUser();
+        $this->testGlobalSubordinatesExcludeAdmin();
         $this->testMembershipDepartment();
         $this->testResolveFromGroups();
         $this->testScopedStringDetection();
@@ -55,6 +73,13 @@ final class DepartmentsGroupsTest
             $this->failures[] = $message;
             echo 'F';
         }
+    }
+
+    private function resetMocks(): void
+    {
+        MockUserGroupTable::reset();
+        Option::reset();
+        Groups::resetCache();
     }
 
     private function testDeptStringIds(): void
@@ -101,14 +126,26 @@ final class DepartmentsGroupsTest
         $this->assert(in_array('dept_manager_8', $plan['add'], true), 'add new manager');
     }
 
-    private function testCanEditPolicy(): void
+    private function testCanDeptManagerEditUser(): void
     {
-        $this->assert($this->canEdit([5], 5, true, false), 'same dept allowed');
-        $this->assert(!$this->canEdit([5], 6, true, false), 'other dept denied');
-        $this->assert(!$this->canEdit([5], 5, true, true), 'admin target denied');
-        $this->assert(!$this->canEdit([], 5, true, false), 'without scope denied');
-        $this->assert(!$this->canEdit([5], 5, false, false), 'without role denied');
-        $this->assert($this->canEdit([5, 9], 9, true, false), 'multi-scope manager');
+        $this->resetMocks();
+        MockUserGroupTable::setUserGroups(10, [self::MANAGER_GID]);
+        MockUserGroupTable::setUserGroups(11, [2]);
+        MockUserGroupTable::setUserGroups(99, [self::ADMIN_GID]);
+
+        $this->assert(Groups::canDeptManagerEditUser(10, 11), 'colleague allowed');
+        $this->assert(Groups::canDeptManagerEditUser(10, 10), 'self allowed');
+        $this->assert(!Groups::canDeptManagerEditUser(10, 99), 'admin target denied');
+        $this->assert(!Groups::canDeptManagerEditUser(11, 10), 'non-manager denied');
+    }
+
+    private function testGlobalSubordinatesExcludeAdmin(): void
+    {
+        $this->resetMocks();
+        $planned = Groups::globalDeptManagerSubordinateGroupIds();
+        $this->assert(!in_array(self::ADMIN_GID, $planned, true), 'admin group excluded');
+        $this->assert(in_array(2, $planned, true), 'employer included');
+        $this->assert(in_array(self::MANAGER_GID, $planned, true), 'dept_manager group included');
     }
 
     private function testMembershipDepartment(): void
@@ -119,24 +156,6 @@ final class DepartmentsGroupsTest
             Groups::membershipDepartmentId(1, ['UF_DEPARTMENT' => null], ['employer', 'dept_7']) === 7,
             'dept_* fallback when UF empty'
         );
-    }
-
-    /**
-     * @param list<int> $managerDepts
-     */
-    private function canEdit(array $managerDepts, int $targetDept, bool $managerHasRole, bool $targetIsAdmin): bool
-    {
-        if (!$managerHasRole) {
-            return false;
-        }
-        if ($targetIsAdmin) {
-            return false;
-        }
-        if ($managerDepts === []) {
-            return false;
-        }
-
-        return $targetDept > 0 && in_array($targetDept, $managerDepts, true);
     }
 
     private function testResolveFromGroups(): void
