@@ -383,7 +383,8 @@ export async function isUserListedInGroup(
   page: Page,
   site: string,
   groupId: number,
-  userId: number
+  userId: number,
+  options: { tryAllFilterUrls?: boolean } = {}
 ): Promise<{
   found: boolean;
   checkedUrl: string;
@@ -395,7 +396,8 @@ export async function isUserListedInGroup(
   let lastMeta: PageOpenMeta = { url: '', httpStatus: 0, pageTitle: '' };
   let lastScan: UserAdminScan = { found: false, userRows: 0, sampleUserIds: [] };
 
-  const filterUrls = userAdminGroupFilterUrls(site, groupId, { userId });
+  const allUrls = userAdminGroupFilterUrls(site, groupId, { userId });
+  const filterUrls = options.tryAllFilterUrls === false ? allUrls.slice(0, 1) : allUrls;
 
   for (const listUrl of filterUrls) {
     const meta = await openPage(page, listUrl);
@@ -729,10 +731,35 @@ export async function resolveManagerDeptContext(
     return true;
   };
 
+  let userEditProbe = '';
+
+  const userEditGroups = await listScopedManagerGroupIdsFromUserEdit(
+    page,
+    site,
+    managerId,
+    globalDeptManagerGroupId
+  );
+  userEditProbe = `user_edit groups tab: url=${userEditGroups.url}, HTTP ${userEditGroups.httpStatus}, scoped manager group ids=${userEditGroups.groupIds.length > 0 ? userEditGroups.groupIds.join(',') : '(none)'}`;
+
+  for (const groupId of userEditGroups.groupIds) {
+    checkedManagerGroups.push({
+      groupId,
+      name: managerNameById.get(groupId) ?? `(group ${groupId})`,
+      listed: true,
+      userAdminUrl: userEditGroups.url,
+      httpStatus: userEditGroups.httpStatus,
+      userRows: 1,
+      sampleUserIds: [managerId],
+    });
+    if (await tryAdoptManagerGroup(groupId)) {
+      break;
+    }
+  }
+
   const byId = await resolveManagerGroupFromUserAdminById(page, site, managerId, managerCandidates);
   userAdminByIdProbe = `user_admin find_id=${managerId}: url=${byId.url}, HTTP ${byId.httpStatus}, user_rows=${byId.userRows}, user_ids sample: ${byId.sampleUserIds.length > 0 ? byId.sampleUserIds.join(',') : '(none)'}${byId.rowText ? `, row: "${byId.rowText.slice(0, 120)}"` : ''}${byId.groupId > 0 ? `, hinted group ${byId.groupId}` : ''}`;
 
-  if (byId.groupId > 0 && (await tryAdoptManagerGroup(byId.groupId))) {
+  if (matchedDeptId < 1 && byId.groupId > 0 && (await tryAdoptManagerGroup(byId.groupId))) {
     checkedManagerGroups.push({
       groupId: byId.groupId,
       name: managerNameById.get(byId.groupId) ?? `(group ${byId.groupId})`,
@@ -745,8 +772,13 @@ export async function resolveManagerDeptContext(
   }
 
   if (matchedDeptId < 1) {
+    let diagnosisProbes = 0;
     for (const row of managerCandidates) {
-      const membership = await isUserListedInGroup(page, site, row.groupId, managerId);
+      const tryAllUrls = diagnosisProbes < 2;
+      diagnosisProbes += 1;
+      const membership = await isUserListedInGroup(page, site, row.groupId, managerId, {
+        tryAllFilterUrls: tryAllUrls,
+      });
       lastUserAdminMeta = {
         url: membership.checkedUrl,
         httpStatus: membership.httpStatus,
@@ -767,30 +799,6 @@ export async function resolveManagerDeptContext(
       }
       if (matchedDeptId > 0) {
         break;
-      }
-    }
-
-    if (matchedDeptId < 1) {
-      const userEditGroups = await listScopedManagerGroupIdsFromUserEdit(
-        page,
-        site,
-        managerId,
-        globalDeptManagerGroupId
-      );
-
-      for (const groupId of userEditGroups.groupIds) {
-        checkedManagerGroups.push({
-          groupId,
-          name: managerNameById.get(groupId) ?? `(group ${groupId})`,
-          listed: true,
-          userAdminUrl: userEditGroups.url,
-          httpStatus: userEditGroups.httpStatus,
-          userRows: 1,
-          sampleUserIds: [managerId],
-        });
-        if (await tryAdoptManagerGroup(groupId)) {
-          break;
-        }
       }
     }
   }
@@ -824,6 +832,7 @@ export async function resolveManagerDeptContext(
         `${errorPrefix}: cannot resolve scoped dept for manager user ${managerId}`,
         `manager group_admin (find_name=${MANAGER_NAME_FILTER}): url=${managerList.loadUrl}, HTTP ${managerList.httpStatus}, title="${managerList.pageTitle}"`,
         `manager rows=${managerList.rows.length} (candidates excl. global ${managerCandidates.length}), names sample: ${sampleNames(managerCandidates.length > 0 ? managerCandidates : managerList.rows)}`,
+        userEditProbe,
         userAdminByIdProbe,
         checkedManagerGroups.length > 0
           ? `checked via user_admin: ${checkedSummary}`
