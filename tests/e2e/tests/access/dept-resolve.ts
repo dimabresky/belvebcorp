@@ -256,6 +256,216 @@ function scanUserAdminListDom(needleId: number): UserAdminScan {
 }
 
 /** Self-contained for `page.evaluate()`. */
+function collectUserIdsFromUserAdminDom(): { userRows: number; userIds: number[]; sampleUserIds: number[] } {
+  const userIds: number[] = [];
+  const sampleUserIds: number[] = [];
+  const seen = new Set<number>();
+  const note = (uid: number) => {
+    if (!Number.isFinite(uid) || uid < 2 || seen.has(uid)) {
+      return;
+    }
+    seen.add(uid);
+    userIds.push(uid);
+    if (sampleUserIds.length < 8) {
+      sampleUserIds.push(uid);
+    }
+  };
+
+  for (const input of Array.from(document.querySelectorAll('input[name="ID[]"]')) as HTMLInputElement[]) {
+    note(parseInt(input.value, 10));
+  }
+  for (const link of Array.from(document.querySelectorAll('a[href*="user_edit"]'))) {
+    const m = (link.getAttribute('href') ?? '').match(/[?&](?:ID|id)=(\d+)/);
+    if (m) {
+      note(parseInt(m[1], 10));
+    }
+  }
+
+  return { userRows: userIds.length, userIds, sampleUserIds };
+}
+
+/** Self-contained for `page.evaluate()`. */
+function readUserAdminGroupFilterStateDom(expectedGroupId: number): {
+  admFilterApplied: boolean;
+  selectedGroupIds: number[];
+} {
+  const selectedGroupIds: number[] = [];
+  const admFilterApplied =
+    (document.querySelector('input[name="adm_filter_applied"]') as HTMLInputElement | null)?.value === '1' ||
+    (document.querySelector('input[name="set_filter"]') as HTMLInputElement | null)?.value === 'Y';
+
+  for (const select of Array.from(document.querySelectorAll('select[name="find_group_id[]"]'))) {
+    for (const opt of Array.from(select.querySelectorAll('option'))) {
+      if (opt.selected) {
+        const gid = parseInt(opt.value, 10);
+        if (gid > 0) {
+          selectedGroupIds.push(gid);
+        }
+      }
+    }
+  }
+
+  for (const input of Array.from(
+    document.querySelectorAll('input[name="find_group_id[]"], input[name^="find_group_id"]')
+  ) as HTMLInputElement[]) {
+    const gid = parseInt(input.value, 10);
+    if (gid > 0) {
+      selectedGroupIds.push(gid);
+    }
+  }
+
+  const findGroupScalar = (document.querySelector('input[name="find_group_id"]') as HTMLInputElement | null)?.value;
+  if (findGroupScalar) {
+    const gid = parseInt(findGroupScalar, 10);
+    if (gid > 0) {
+      selectedGroupIds.push(gid);
+    }
+  }
+
+  if (selectedGroupIds.length === 0 && expectedGroupId > 0) {
+    const url = window.location.href;
+    const bracket = url.match(/find_group_id(?:%5B%5D|\[\])=(\d+)/i);
+    const scalar = url.match(/[?&]find_group_id=(\d+)/i);
+    const fromUrl = bracket?.[1] ?? scalar?.[1];
+    if (fromUrl) {
+      selectedGroupIds.push(parseInt(fromUrl, 10));
+    }
+  }
+
+  return { admFilterApplied, selectedGroupIds: [...new Set(selectedGroupIds)] };
+}
+
+export type StaffGroupUserListResult = {
+  userIds: number[];
+  userRows: number;
+  sampleUserIds: number[];
+  checkedUrl: string;
+  filterLikelyApplied: boolean;
+  diagnostic: string;
+};
+
+/**
+ * Loads user ids from user_admin with group filter; verifies filter vs baseline and membership on user_edit.
+ */
+export async function loadStaffGroupUserIds(
+  page: Page,
+  site: string,
+  staffGroupId: number,
+  excludeIds: number[] = [],
+  options: { verifyMembership?: boolean; maxUsers?: number } = {}
+): Promise<StaffGroupUserListResult> {
+  const exclude = new Set(excludeIds);
+  const maxUsers = options.maxUsers ?? 40;
+  const verifyMembership = options.verifyMembership ?? true;
+
+  const baselineUrl = `${site}/bitrix/admin/user_admin.php?lang=ru&SIZEN_1=12`;
+  activeResolverBudget?.assert('loadStaffGroupUserIds');
+  await openPage(page, baselineUrl, 'user_admin baseline');
+  await waitForUserAdminTable(page);
+  const baseline = await page.evaluate(collectUserIdsFromUserAdminDom);
+
+  let lastDiagnostic = '';
+  const filterUrls = userAdminGroupFilterUrls(site, staffGroupId);
+
+  for (const listUrl of filterUrls) {
+    activeResolverBudget?.assert('loadStaffGroupUserIds filtered');
+    const meta = await openPage(page, listUrl, 'user_admin group filter');
+    if (meta.httpStatus >= 400) {
+      lastDiagnostic = `HTTP ${meta.httpStatus} url=${meta.url}`;
+      continue;
+    }
+    await waitForUserAdminTable(page);
+
+    const filtered = await page.evaluate(collectUserIdsFromUserAdminDom);
+    const filterState = await page.evaluate(
+      (expectedGid) => readUserAdminGroupFilterStateDom(expectedGid),
+      staffGroupId
+    );
+
+    const samePrefix =
+      filtered.sampleUserIds.length > 0 &&
+      baseline.sampleUserIds.length > 0 &&
+      filtered.sampleUserIds.slice(0, 3).join(',') === baseline.sampleUserIds.slice(0, 3).join(',');
+    const largeUnfilteredList = filtered.userRows >= Math.max(12, baseline.userRows) && samePrefix;
+
+    let intersectionOk = false;
+    if (filtered.userIds[0]) {
+      const probe = await isUserListedInGroup(page, site, staffGroupId, filtered.userIds[0], {
+        tryAllFilterUrls: false,
+      });
+      intersectionOk = probe.found;
+    }
+
+    const filterSelected =
+      filterState.selectedGroupIds.includes(staffGroupId) ||
+      (filterState.admFilterApplied && filterState.selectedGroupIds.length === 0);
+
+    const filterLikelyApplied =
+      !largeUnfilteredList &&
+      filtered.userRows > 0 &&
+      (intersectionOk || filterSelected) &&
+      filtered.userRows < USER_ADMIN_PAGE_SIZE;
+
+    lastDiagnostic = [
+      `url=${meta.url}`,
+      `baseline_rows=${baseline.userRows} first_ids=${baseline.sampleUserIds.join(',') || '(none)'}`,
+      `filtered_rows=${filtered.userRows} first_ids=${filtered.sampleUserIds.join(',') || '(none)'}`,
+      `adm_filter_applied=${filterState.admFilterApplied}`,
+      `selected_group_ids=${filterState.selectedGroupIds.join(',') || '(none)'}`,
+      `intersection_probe=${intersectionOk}`,
+      `filterLikelyApplied=${filterLikelyApplied}`,
+    ].join(' | ');
+
+    if (!filterLikelyApplied) {
+      continue;
+    }
+
+    const verified: number[] = [];
+    for (const uid of filtered.userIds) {
+      if (exclude.has(uid) || verified.length >= maxUsers) {
+        continue;
+      }
+      if (verifyMembership) {
+        const member = await userHasGroupMembership(page, site, uid, staffGroupId);
+        if (!member) {
+          continue;
+        }
+      }
+      verified.push(uid);
+    }
+
+    return {
+      userIds: verified,
+      userRows: filtered.userRows,
+      sampleUserIds: filtered.sampleUserIds,
+      checkedUrl: meta.url,
+      filterLikelyApplied: true,
+      diagnostic: lastDiagnostic,
+    };
+  }
+
+  return {
+    userIds: [],
+    userRows: 0,
+    sampleUserIds: [],
+    checkedUrl: filterUrls[filterUrls.length - 1] ?? '',
+    filterLikelyApplied: false,
+    diagnostic: lastDiagnostic || 'no filter url loaded',
+  };
+}
+
+/** Membership in a group from user_edit «Группы» tab (read-only). */
+export async function userHasGroupMembership(
+  page: Page,
+  site: string,
+  userId: number,
+  groupId: number
+): Promise<boolean> {
+  const checked = await readCheckedUserGroupsFromUserEdit(page, site, userId);
+  return checked.groups.some((g) => g.groupId === groupId);
+}
+
+/** Self-contained for `page.evaluate()`. */
 function parseGroupAdminRowsFromDom(): { rows: GroupAdminRow[] } {
   const groupIdFromRow = (row: Element): number => {
     for (const link of Array.from(row.querySelectorAll('a[href*="group_edit.php"]'))) {

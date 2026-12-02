@@ -2,9 +2,9 @@ import type { Browser, Page } from '@playwright/test';
 import {
   beginDeptResolverBudget,
   endDeptResolverBudget,
+  loadStaffGroupUserIds,
   type ManagerDeptContext,
   resolveManagerDeptContext,
-  USER_ADMIN_GROUP_FILTER_URLS,
 } from './dept-resolve';
 
 export type DeptColleagueResult = {
@@ -33,67 +33,16 @@ export async function resolveManagerStaffGroupId(
   return ctx.staffGroupId;
 }
 
-const MAX_STAFF_GROUP_USER_IDS = 40;
-
 /**
- * User ids from user_admin filtered by staff group (`find_group_id[]`).
+ * User ids from user_admin filtered by staff group (`find_group_id[]`), with filter diagnostics.
  */
 export async function listUserIdsInStaffGroup(
   page: Page,
   site: string,
   staffGroupId: number,
   excludeIds: number[] = []
-): Promise<number[]> {
-  const exclude = new Set(excludeIds);
-  const collected: number[] = [];
-  const seen = new Set<number>();
-
-  for (const listUrl of USER_ADMIN_GROUP_FILTER_URLS(site, staffGroupId).slice(0, 2)) {
-    await page.goto(listUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-    await page.locator('.adm-workarea').waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
-    await page
-      .locator('.adm-list-table tbody tr, table.adm-list tbody tr, .main-grid-row')
-      .first()
-      .waitFor({ state: 'attached', timeout: 20_000 })
-      .catch(() => undefined);
-
-    const ids = await page.evaluate(() => {
-      const out: number[] = [];
-      const note = (raw: string) => {
-        const id = parseInt(raw, 10);
-        if (id > 1 && !out.includes(id)) {
-          out.push(id);
-        }
-      };
-      for (const input of Array.from(document.querySelectorAll('input[name="ID[]"]')) as HTMLInputElement[]) {
-        note(input.value);
-      }
-      for (const link of Array.from(document.querySelectorAll('a[href*="user_edit"]'))) {
-        const m = (link.getAttribute('href') ?? '').match(/[?&](?:ID|id)=(\d+)/);
-        if (m) {
-          note(m[1]);
-        }
-      }
-      return out;
-    });
-
-    for (const id of ids) {
-      if (exclude.has(id) || seen.has(id)) {
-        continue;
-      }
-      seen.add(id);
-      collected.push(id);
-      if (collected.length >= MAX_STAFF_GROUP_USER_IDS) {
-        return collected;
-      }
-    }
-
-    if (collected.length > 0) {
-      return collected;
-    }
-  }
-
-  return collected;
+) {
+  return loadStaffGroupUserIds(page, site, staffGroupId, excludeIds, { verifyMembership: true });
 }
 
 /**
@@ -105,13 +54,13 @@ export async function findColleagueUserIdInStaffGroup(
   staffGroupId: number,
   managerId: number
 ): Promise<number> {
-  const ids = await listUserIdsInStaffGroup(page, site, staffGroupId, [managerId, 1]);
-  if (ids.length > 0) {
-    return ids[0];
+  const list = await listUserIdsInStaffGroup(page, site, staffGroupId, [managerId, 1]);
+  if (list.userIds.length > 0) {
+    return list.userIds[0];
   }
 
   throw new Error(
-    `DEPT_COLLEAGUE: no colleague in staff group ${staffGroupId} (manager ${managerId}); check dept membership on dev`
+    `DEPT_COLLEAGUE: no colleague in staff group ${staffGroupId} (manager ${managerId}); filter=${list.filterLikelyApplied}; ${list.diagnostic}`
   );
 }
 
