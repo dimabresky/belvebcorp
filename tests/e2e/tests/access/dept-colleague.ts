@@ -66,11 +66,11 @@ export async function findColleagueUserIdInStaffGroup(
 
 /**
  * Picks colleague from the same department as DEPT_MANAGER (read-only admin UI).
- * Manager groups are read under adminAuthFile; colleague lookup uses managerAuthFile.
+ * Manager groups and colleague staff-group members are resolved under adminAuthFile (read-only).
  */
 export async function ensureDeptColleague(
   browser: Browser,
-  managerAuthFile: string,
+  _managerAuthFile: string,
   adminAuthFile: string,
   site: string,
   managerId: number,
@@ -87,12 +87,6 @@ export async function ensureDeptColleague(
   });
   const adminPage = await adminContext.newPage();
 
-  const managerContext = await browser.newContext({
-    storageState: managerAuthFile,
-    viewport: VIEWPORT,
-  });
-  const managerPage = await managerContext.newPage();
-
   beginDeptResolverBudget('DEPT_MANAGER beforeAll');
 
   try {
@@ -104,7 +98,7 @@ export async function ensureDeptColleague(
       'DEPT_COLLEAGUE'
     );
     const colleagueId = await findColleagueUserIdInStaffGroup(
-      managerPage,
+      adminPage,
       site,
       managerDept.staffGroupId,
       managerId
@@ -116,6 +110,5 @@ export async function ensureDeptColleague(
     throw error;
   } finally {
     await adminContext.close();
-    await managerContext.close();
   }
 }

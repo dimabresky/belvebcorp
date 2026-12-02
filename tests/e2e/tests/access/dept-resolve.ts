@@ -397,11 +397,12 @@ export async function loadStaffGroupUserIds(
       filterState.selectedGroupIds.includes(staffGroupId) ||
       (filterState.admFilterApplied && filterState.selectedGroupIds.length === 0);
 
-    const filterLikelyApplied =
-      !largeUnfilteredList &&
-      filtered.userRows > 0 &&
-      (intersectionOk || filterSelected) &&
-      filtered.userRows < USER_ADMIN_PAGE_SIZE;
+    const listLooksUnfiltered = largeUnfilteredList;
+    const tightList =
+      intersectionOk ||
+      (!listLooksUnfiltered && filtered.userRows > 0 && (filterSelected || filtered.userRows < baseline.userRows));
+
+    const membershipScanLimit = listLooksUnfiltered ? Math.min(15, maxUsers) : filtered.userIds.length;
 
     lastDiagnostic = [
       `url=${meta.url}`,
@@ -410,15 +411,12 @@ export async function loadStaffGroupUserIds(
       `adm_filter_applied=${filterState.admFilterApplied}`,
       `selected_group_ids=${filterState.selectedGroupIds.join(',') || '(none)'}`,
       `intersection_probe=${intersectionOk}`,
-      `filterLikelyApplied=${filterLikelyApplied}`,
+      `listLooksUnfiltered=${listLooksUnfiltered}`,
+      `tightList=${tightList}`,
     ].join(' | ');
 
-    if (!filterLikelyApplied) {
-      continue;
-    }
-
     const verified: number[] = [];
-    for (const uid of filtered.userIds) {
+    for (const uid of filtered.userIds.slice(0, membershipScanLimit)) {
       if (exclude.has(uid) || verified.length >= maxUsers) {
         continue;
       }
@@ -431,14 +429,20 @@ export async function loadStaffGroupUserIds(
       verified.push(uid);
     }
 
-    return {
-      userIds: verified,
-      userRows: filtered.userRows,
-      sampleUserIds: filtered.sampleUserIds,
-      checkedUrl: meta.url,
-      filterLikelyApplied: true,
-      diagnostic: lastDiagnostic,
-    };
+    if (verified.length > 0) {
+      return {
+        userIds: verified,
+        userRows: filtered.userRows,
+        sampleUserIds: filtered.sampleUserIds,
+        checkedUrl: meta.url,
+        filterLikelyApplied: tightList,
+        diagnostic: `${lastDiagnostic} | verified_ids=${verified.slice(0, 5).join(',')}`,
+      };
+    }
+
+    if (tightList) {
+      continue;
+    }
   }
 
   return {
