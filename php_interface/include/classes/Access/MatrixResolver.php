@@ -17,6 +17,9 @@ final class MatrixResolver
     /** @var array<int, string>|null */
     private static ?array $iblockIdToKey = null;
 
+    /** @var array<string, int|null> */
+    private static array $resolveIblockIdCache = [];
+
     /**
      * @param array<string, mixed> $matrix
      */
@@ -34,16 +37,14 @@ final class MatrixResolver
             static fn (string $stringId): ?int => self::lookupGroupIdByStringId($stringId)
         );
 
-        self::$iblockIdToKey = self::buildIblockIdToKey(
-            is_array($iblocks) ? $iblocks : [],
-            static fn (string $key, array $meta): ?int => self::resolveIblockId($key, $meta)
-        );
+        self::$iblockIdToKey = self::buildIblockIdToKey(is_array($iblocks) ? $iblocks : []);
     }
 
     public static function resetCache(): void
     {
         self::$stringIdToGroupId = null;
         self::$iblockIdToKey = null;
+        self::$resolveIblockIdCache = [];
     }
 
     /**
@@ -101,23 +102,21 @@ final class MatrixResolver
 
     /**
      * @param array<string, array<string, mixed>> $iblocks
-     * @param callable(string, array<string, mixed>): ?int|null $lookup
+     * @param callable(string, array<string, mixed>): ?int|null $lookup deprecated; always {@see resolveIblockId}
      * @return array<int, string>
      */
     public static function buildIblockIdToKey(array $iblocks, ?callable $lookup = null): array
     {
+        unset($lookup);
+
         $map = [];
 
         foreach ($iblocks as $key => $meta) {
             if (!is_array($meta)) {
                 continue;
             }
-            $id = null;
-            if (isset($meta['id']) && is_numeric($meta['id'])) {
-                $id = (int) $meta['id'];
-            } elseif ($lookup !== null) {
-                $id = $lookup((string) $key, $meta);
-            }
+
+            $id = self::resolveIblockId((string) $key, $meta);
             if ($id !== null && $id > 0) {
                 $map[$id] = (string) $key;
             }
@@ -127,34 +126,73 @@ final class MatrixResolver
     }
 
     /**
+     * Single source of truth for matrix iblock key → numeric id (setup_access and IblockAdminGuard).
+     *
+     * Priority: (1) key env e.g. BELVEB_DEPARTMENTS_IBLOCK_ID, (2) type+code in iblock module,
+     * (3) snapshot id in matrix meta — same order as {@see resolveIblockId}.
+     *
+     * @param array<string, mixed> $meta
+     */
+    public static function resolveIblockIdForKey(string $key, array $meta, ?callable $lookup = null): ?int
+    {
+        if ($lookup !== null) {
+            $resolved = $lookup($key, $meta);
+            if ($resolved !== null && $resolved > 0) {
+                return $resolved;
+            }
+        }
+
+        return self::resolveIblockId($key, $meta);
+    }
+
+    /**
      * @param array<string, mixed> $meta
      */
     public static function resolveIblockId(string $key, array $meta): ?int
     {
-        static $cache = [];
-
         $cacheKey = $key . '|' . json_encode($meta['id'] ?? '') . '|' . ($meta['type'] ?? '') . '|' . ($meta['code'] ?? '');
-        if (array_key_exists($cacheKey, $cache)) {
-            return $cache[$cacheKey];
+        if (array_key_exists($cacheKey, self::$resolveIblockIdCache)) {
+            return self::$resolveIblockIdCache[$cacheKey];
         }
 
-        if (isset($meta['id']) && is_numeric($meta['id'])) {
-            $cache[$cacheKey] = (int) $meta['id'];
+        $resolved = self::resolveIblockIdUncached($key, $meta);
+        self::$resolveIblockIdCache[$cacheKey] = $resolved;
 
-            return $cache[$cacheKey];
+        return $resolved;
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private static function resolveIblockIdUncached(string $key, array $meta): ?int
+    {
+        if ($key === 'departments' && defined('BELVEB_DEPARTMENTS_IBLOCK_ID')) {
+            $envId = (int) constant('BELVEB_DEPARTMENTS_IBLOCK_ID');
+            if ($envId > 0) {
+                return $envId;
+            }
         }
 
+        $idFromDatabase = self::lookupIblockIdByTypeAndCode($meta);
+        if ($idFromDatabase !== null && $idFromDatabase > 0) {
+            return $idFromDatabase;
+        }
+
+        return self::snapshotIblockId($meta);
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private static function lookupIblockIdByTypeAndCode(array $meta): ?int
+    {
         $type = (string) ($meta['type'] ?? '');
         $code = (string) ($meta['code'] ?? '');
-        if ($code === '' || str_starts_with($code, '(')) {
-            $cache[$cacheKey] = null;
-
+        if (!self::codeSupportsDatabaseLookup($code)) {
             return null;
         }
 
-        if (!Loader::includeModule('iblock')) {
-            $cache[$cacheKey] = null;
-
+        if (!class_exists(Loader::class) || !Loader::includeModule('iblock')) {
             return null;
         }
 
@@ -165,9 +203,32 @@ final class MatrixResolver
             'cache' => ['ttl' => 0],
         ])->fetch();
 
-        $cache[$cacheKey] = $row ? (int) $row['ID'] : null;
+        if (!is_array($row)) {
+            return null;
+        }
 
-        return $cache[$cacheKey];
+        $id = (int) ($row['ID'] ?? 0);
+
+        return $id > 0 ? $id : null;
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private static function snapshotIblockId(array $meta): ?int
+    {
+        if (!isset($meta['id']) || !is_numeric($meta['id'])) {
+            return null;
+        }
+
+        $id = (int) $meta['id'];
+
+        return $id > 0 ? $id : null;
+    }
+
+    private static function codeSupportsDatabaseLookup(string $code): bool
+    {
+        return $code !== '' && !str_starts_with($code, '(');
     }
 
     private static function lookupGroupIdByStringId(string $stringId): ?int

@@ -1,6 +1,8 @@
 import type { Page, Response } from '@playwright/test';
 
 export const DENY_TEXT_RE = /Доступ\s+запрещ[её]н|Недостаточно\s+прав/i;
+export const IBLOCK_ADMIN_DENY_RE =
+  /Информационный блок не найден или доступ к нему запрещ[её]н/i;
 const AUTH_TITLE = 'Добро пожаловать!';
 
 export function isSuccessHttpStatus(status: number): boolean {
@@ -49,6 +51,10 @@ export async function isAccessDenied(page: Page, ctx: DenyContext): Promise<bool
     return true;
   }
 
+  if (IBLOCK_ADMIN_DENY_RE.test(ctx.visibleText)) {
+    return true;
+  }
+
   return false;
 }
 
@@ -85,17 +91,42 @@ export function requestedPath(url: string): string {
 }
 
 export async function hasIblockAdminList(page: Page): Promise<boolean> {
-  const workarea = (await page.locator('.adm-workarea, .adm-list-table, #tbl_iblock_element').count()) > 0;
-  const deniedText = DENY_TEXT_RE.test((await page.locator('body').innerText().catch(() => '')) ?? '');
-  return workarea && !deniedText;
-}
-
-export async function hasAbsenceAdminList(page: Page): Promise<boolean> {
-  const bodyText = await page.locator('body').innerText().catch(() => '');
-  if (/belveb_absence/i.test(bodyText) === false && (await page.locator('.adm-workarea').count()) === 0) {
+  const bodyText = (await page.locator('body').innerText().catch(() => '')) ?? '';
+  if (IBLOCK_ADMIN_DENY_RE.test(bodyText) || DENY_TEXT_RE.test(bodyText)) {
     return false;
   }
-  return (await page.locator('.adm-workarea').count()) > 0 && !DENY_TEXT_RE.test(bodyText);
+
+  const hasTable =
+    (await page.locator('#tbl_iblock_element, .adm-list-table-with-top, table.adm-list-table').count()) > 0;
+  const emptyState = /Нет элементов|список элементов пуст|элементов не найдено/i.test(bodyText);
+  const hasListTitle = /Список элементов/i.test(bodyText);
+
+  return hasTable || emptyState || hasListTitle;
+}
+
+export type AbsenceListProbe = {
+  urlOk: boolean;
+  visible: boolean;
+  denied: boolean;
+};
+
+export async function probeAbsenceAdminList(
+  page: Page,
+  finalUrl: string,
+  requestUrl: string
+): Promise<AbsenceListProbe> {
+  const bodyText = (await page.locator('body').innerText().catch(() => '')) ?? '';
+  const urlOk = requestedPath(finalUrl) === requestedPath(requestUrl);
+  const hasGrid =
+    (await page.locator('#tbl_belveb_absence, .main-ui-grid, .adm-list-table').count()) > 0;
+  const hasHeading = /отсутств|больничн|командировк/i.test(bodyText);
+  const denied = DENY_TEXT_RE.test(bodyText) || IBLOCK_ADMIN_DENY_RE.test(bodyText);
+
+  return {
+    urlOk,
+    visible: (hasGrid || hasHeading) && (await page.locator('.adm-workarea').count()) > 0,
+    denied,
+  };
 }
 
 export function formatCheckFailureMessage(
@@ -103,7 +134,9 @@ export function formatCheckFailureMessage(
   role: string,
   url: string,
   status: number,
-  finalUrl: string
+  finalUrl: string,
+  substep?: string
 ): string {
-  return `check ${checkId} failed for ${role} ${url} (HTTP ${status}, final URL ${finalUrl})`;
+  const base = `check ${checkId} failed for ${role} ${url} (HTTP ${status}, final URL ${finalUrl})`;
+  return substep ? `${base}; substep: ${substep}` : base;
 }

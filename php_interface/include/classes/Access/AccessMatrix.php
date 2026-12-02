@@ -384,7 +384,7 @@ final class AccessMatrix
         return implode(',', $parts);
     }
 
-    private static function normalizeLetter(string $letter): string
+    public static function normalizeLetter(string $letter): string
     {
         return strtoupper(trim($letter));
     }
