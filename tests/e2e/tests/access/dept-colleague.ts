@@ -43,6 +43,11 @@ export async function findColleagueUserIdInStaffGroup(
   for (const listUrl of USER_ADMIN_GROUP_FILTER_URLS(site, staffGroupId)) {
     await page.goto(listUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
     await page.locator('.adm-workarea').waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+    await page
+      .locator('.adm-list-table tbody tr, table.adm-list tbody tr, .main-grid-row')
+      .first()
+      .waitFor({ state: 'attached', timeout: 20_000 })
+      .catch(() => undefined);
 
     const links = page.locator('a[href*="user_edit.php"]');
     const count = await links.count();
