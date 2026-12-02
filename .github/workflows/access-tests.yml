@@ -26,6 +26,12 @@ jobs:
         working-directory: tests/e2e
         run: npm ci
 
+      - name: Pre-flight (typecheck and access test discovery)
+        working-directory: tests/e2e
+        run: |
+          npm run typecheck
+          npx playwright test --project=access --list
+
       - name: Install Playwright browsers
         working-directory: tests/e2e
         run: npx playwright install chromium --with-deps
