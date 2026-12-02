@@ -1,6 +1,10 @@
 import type { Browser, Page } from '@playwright/test';
 import { findColleagueUserIdInStaffGroup } from './dept-colleague';
-import { discoverOtherDeptStaffGroups, resolveManagerDeptContext } from './dept-resolve';
+import {
+  listStaffDeptGroupRows,
+  type ManagerDeptContext,
+  resolveStaffGroupStringId,
+} from './dept-resolve';
 
 const VIEWPORT = { width: 1600, height: 900 };
 
@@ -69,7 +73,7 @@ export async function ensureDeptAlien(
   adminAuthFile: string,
   site: string,
   managerId: number,
-  globalDeptManagerGroupId: number,
+  managerDept: ManagerDeptContext,
   users: Record<string, number>,
   roleGroupIds: Record<string, number>
 ): Promise<number> {
@@ -88,24 +92,19 @@ export async function ensureDeptAlien(
       throw new Error('DEPT_ALIEN: SITE_URL is not set');
     }
 
-    const managerDept = await resolveManagerDeptContext(
-      page,
-      site,
-      managerId,
-      globalDeptManagerGroupId,
-      'DEPT_ALIEN'
-    );
+    const staffList = await listStaffDeptGroupRows(page, site);
+    let triedOtherGroups = 0;
 
-    const otherDeptGroups = await discoverOtherDeptStaffGroups(
-      page,
-      site,
-      managerDept.deptElementId
-    );
+    for (const row of staffList.rows) {
+      const resolved = await resolveStaffGroupStringId(page, site, row.groupId);
+      if (resolved.deptElementId < 1 || resolved.deptElementId === managerDept.deptElementId) {
+        continue;
+      }
+      triedOtherGroups += 1;
 
-    for (const { deptElementId, groupId } of otherDeptGroups) {
       let candidateId = 0;
       try {
-        candidateId = await findColleagueUserIdInStaffGroup(page, site, groupId, managerId);
+        candidateId = await findColleagueUserIdInStaffGroup(page, site, row.groupId, managerId);
       } catch {
         continue;
       }
@@ -128,7 +127,7 @@ export async function ensureDeptAlien(
     }
 
     throw new Error(
-      `DEPT_ALIEN: no user in another dept (manager dept ${managerDept.deptElementId}, staff group ${managerDept.staffGroupId}); tried ${otherDeptGroups.length} other dept_* groups`
+      `DEPT_ALIEN: no user in another dept (manager dept ${managerDept.deptElementId}, staff group ${managerDept.staffGroupId}); staff rows=${staffList.rows.length}, tried ${triedOtherGroups} other dept_* groups`
     );
   } finally {
     await context.close();

@@ -1,8 +1,14 @@
 import type { Browser, Page } from '@playwright/test';
 import {
+  type ManagerDeptContext,
   resolveManagerDeptContext,
   USER_ADMIN_GROUP_FILTER_URLS,
 } from './dept-resolve';
+
+export type DeptColleagueResult = {
+  colleagueId: number;
+  managerDept: ManagerDeptContext;
+};
 
 const VIEWPORT = { width: 1600, height: 900 };
 
@@ -70,7 +76,7 @@ export async function ensureDeptColleague(
   managerId: number,
   globalDeptManagerGroupId: number,
   users: Record<string, number>
-): Promise<number> {
+): Promise<DeptColleagueResult> {
   if (!site) {
     throw new Error('DEPT_COLLEAGUE: SITE_URL is not set');
   }
@@ -88,20 +94,21 @@ export async function ensureDeptColleague(
   const managerPage = await managerContext.newPage();
 
   try {
-    const staffGroupId = await resolveManagerStaffGroupId(
+    const managerDept = await resolveManagerDeptContext(
       adminPage,
       site,
       managerId,
-      globalDeptManagerGroupId
+      globalDeptManagerGroupId,
+      'DEPT_COLLEAGUE'
     );
     const colleagueId = await findColleagueUserIdInStaffGroup(
       managerPage,
       site,
-      staffGroupId,
+      managerDept.staffGroupId,
       managerId
     );
     users.DEPT_COLLEAGUE = colleagueId;
-    return colleagueId;
+    return { colleagueId, managerDept };
   } finally {
     await adminContext.close();
     await managerContext.close();
