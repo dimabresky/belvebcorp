@@ -82,12 +82,30 @@ export async function hasUserEditForm(page: Page): Promise<boolean> {
   return inWorkarea && hasLogin && hasTabs;
 }
 
+const URL_PARSE_BASE = 'https://e2e.invalid';
+
+function parseAdminUrl(url: string): URL {
+  return new URL(url, URL_PARSE_BASE);
+}
+
 export function requestedPath(url: string): string {
-  try {
-    return new URL(url).pathname;
-  } catch {
-    return url;
+  return parseAdminUrl(url).pathname;
+}
+
+function iblockIdFromUrl(url: string): string | null {
+  return parseAdminUrl(url).searchParams.get('IBLOCK_ID');
+}
+
+/** Pathname must match; when the matrix URL has IBLOCK_ID, the landing URL must keep it. */
+export function adminNavigationUrlsMatch(finalUrl: string, requestUrl: string): boolean {
+  if (requestedPath(finalUrl) !== requestedPath(requestUrl)) {
+    return false;
   }
+  const requestedIblockId = iblockIdFromUrl(requestUrl);
+  if (requestedIblockId !== null && requestedIblockId !== '') {
+    return iblockIdFromUrl(finalUrl) === requestedIblockId;
+  }
+  return true;
 }
 
 export async function hasIblockAdminList(page: Page): Promise<boolean> {
@@ -97,7 +115,11 @@ export async function hasIblockAdminList(page: Page): Promise<boolean> {
   }
 
   const hasTable =
-    (await page.locator('#tbl_iblock_element, .adm-list-table-with-top, table.adm-list-table').count()) > 0;
+    (await page
+      .locator(
+        '#tbl_iblock_element, [id^="tbl_iblock_element"], .adm-list-table-with-top, table.adm-list-table, .main-grid'
+      )
+      .count()) > 0;
   const emptyState = /Нет элементов|список элементов пуст|элементов не найдено/i.test(bodyText);
   const hasListTitle = /Список элементов/i.test(bodyText);
 
@@ -116,7 +138,7 @@ export async function probeAbsenceAdminList(
   requestUrl: string
 ): Promise<AbsenceListProbe> {
   const bodyText = (await page.locator('body').innerText().catch(() => '')) ?? '';
-  const urlOk = requestedPath(finalUrl) === requestedPath(requestUrl);
+  const urlOk = adminNavigationUrlsMatch(finalUrl, requestUrl);
   const hasGrid =
     (await page.locator('#tbl_belveb_absence, .main-ui-grid, .adm-list-table').count()) > 0;
   const hasHeading = /отсутств|больничн|командировк/i.test(bodyText);
