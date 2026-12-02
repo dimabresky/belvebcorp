@@ -47,7 +47,7 @@ final class ResourcesIblockInstaller
         $this->ensureProperty($id, $this->authProperty());
         $this->ensureProperty($id, $this->markerProperty());
         $this->ensureProperty($id, $this->iconProperty());
-        $this->ensureProperty($id, $this->landingProperty());
+        $this->ensurePageKind($id);
         $this->ensureSectionField($id, $this->colorField(
             'UF_BADGE_BG',
             $this->phrase('BELVEB_RESOURCES_UF_BADGE_BG'),
@@ -64,7 +64,7 @@ final class ResourcesIblockInstaller
         ));
         // Favorite ids live on the user, not on the element. Re-run does not clear them.
         ResourcesFavorites::ensureField($id);
-        IblockHtmlText::ensure($id);
+        $this->ensureTextFields($id);
 
         return [
             'id' => $id,
@@ -158,7 +158,8 @@ final class ResourcesIblockInstaller
         $code = is_array($fields['CODE'] ?? null) ? $fields['CODE'] : [];
         $defaults = is_array($code['DEFAULT_VALUE'] ?? null) ? $code['DEFAULT_VALUE'] : [];
         \CIBlock::SetFields($iblockId, array_replace_recursive($fields, [
-            'CODE' => array_replace($code, [
+            'CODE' => [
+                'IS_REQUIRED' => (string) ($code['IS_REQUIRED'] ?? 'N'),
                 'DEFAULT_VALUE' => array_replace($defaults, [
                     'UNIQUE' => 'Y',
                     'TRANSLITERATION' => 'Y',
@@ -169,7 +170,39 @@ final class ResourcesIblockInstaller
                     'TRANS_EAT' => 'Y',
                     'USE_GOOGLE' => 'N',
                 ]),
-            ]),
+            ],
+        ]));
+    }
+
+    /**
+     * Preview stays plain text. Detail text is the simple resource page and starts as HTML.
+     */
+    private function ensureTextFields(int $iblockId): void
+    {
+        $fields = \CIBlock::GetFields($iblockId);
+        if (!is_array($fields)) {
+            throw new RuntimeException('Iblock fields were not loaded.');
+        }
+
+        $preview = is_array($fields['PREVIEW_TEXT_TYPE'] ?? null) ? $fields['PREVIEW_TEXT_TYPE'] : [];
+        $detail = is_array($fields['DETAIL_TEXT_TYPE'] ?? null) ? $fields['DETAIL_TEXT_TYPE'] : [];
+        \CIBlock::SetFields($iblockId, array_replace_recursive($fields, [
+            'PREVIEW_TEXT_TYPE' => [
+                'IS_REQUIRED' => (string) ($preview['IS_REQUIRED'] ?? 'N'),
+                'DEFAULT_VALUE' => 'text',
+            ],
+            'PREVIEW_TEXT_TYPE_ALLOW_CHANGE' => [
+                'IS_REQUIRED' => 'N',
+                'DEFAULT_VALUE' => 'N',
+            ],
+            'DETAIL_TEXT_TYPE' => [
+                'IS_REQUIRED' => (string) ($detail['IS_REQUIRED'] ?? 'N'),
+                'DEFAULT_VALUE' => 'html',
+            ],
+            'DETAIL_TEXT_TYPE_ALLOW_CHANGE' => [
+                'IS_REQUIRED' => 'N',
+                'DEFAULT_VALUE' => 'Y',
+            ],
         ]));
     }
 
@@ -292,27 +325,146 @@ final class ResourcesIblockInstaller
         ];
     }
 
+    private function ensurePageKind(int $iblockId): void
+    {
+        $fields = $this->pageKindProperty();
+        $found = \CIBlockProperty::GetList([], [
+            'IBLOCK_ID' => $iblockId,
+            'CODE' => 'LANDING',
+        ])->Fetch();
+        $property = new \CIBlockProperty();
+        if (!is_array($found)) {
+            $fields['IBLOCK_ID'] = $iblockId;
+            $id = $property->Add($fields);
+            if (!$id) {
+                throw new RuntimeException('LANDING was not created. ' . $property->LAST_ERROR);
+            }
+            $propertyId = (int) $id;
+        } else {
+            $propertyId = (int) $found['ID'];
+            if (!$property->Update($propertyId, [
+                'NAME' => $fields['NAME'],
+                'HINT' => $fields['HINT'],
+                'LIST_TYPE' => 'L',
+                'FILTRABLE' => 'Y',
+            ])) {
+                throw new RuntimeException('LANDING was not updated. ' . $property->LAST_ERROR);
+            }
+        }
+
+        $enums = [];
+        $list = \CIBlockPropertyEnum::GetList(['SORT' => 'ASC'], ['PROPERTY_ID' => $propertyId]);
+        while ($row = $list->Fetch()) {
+            $enums[(string) $row['XML_ID']] = $row;
+        }
+        if (isset($enums['Y']) && !isset($enums[Resources\LandingPage::KIND_PAGE])) {
+            $updated = \CIBlockPropertyEnum::Update((int) $enums['Y']['ID'], [
+                'VALUE' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_PAGE'),
+                'XML_ID' => Resources\LandingPage::KIND_PAGE,
+                'DEF' => 'N',
+                'SORT' => 300,
+            ]);
+            if (!$updated) {
+                throw new RuntimeException('LANDING page value was not updated.');
+            }
+            $enums[Resources\LandingPage::KIND_PAGE] = ['ID' => $enums['Y']['ID']];
+            unset($enums['Y']);
+        }
+
+        foreach ($fields['VALUES'] as $value) {
+            $xmlId = (string) $value['XML_ID'];
+            if (isset($enums[$xmlId])) {
+                $updated = \CIBlockPropertyEnum::Update((int) $enums[$xmlId]['ID'], [
+                    'VALUE' => $value['VALUE'],
+                    'XML_ID' => $xmlId,
+                    'DEF' => $value['DEF'],
+                    'SORT' => $value['SORT'],
+                ]);
+                if (!$updated) {
+                    throw new RuntimeException('LANDING value was not updated. ' . $xmlId);
+                }
+                continue;
+            }
+            $added = \CIBlockPropertyEnum::Add([
+                'PROPERTY_ID' => $propertyId,
+                'VALUE' => $value['VALUE'],
+                'XML_ID' => $xmlId,
+                'DEF' => $value['DEF'],
+                'SORT' => $value['SORT'],
+            ]);
+            if (!$added) {
+                throw new RuntimeException('LANDING value was not created. ' . $xmlId);
+            }
+            $enums[$xmlId] = ['ID' => $added];
+        }
+
+        $this->fillEmptyPageKind(
+            $iblockId,
+            $propertyId,
+            (int) $enums[Resources\LandingPage::KIND_TEXT]['ID'],
+            (int) $enums[Resources\LandingPage::KIND_PAGE]['ID']
+        );
+    }
+
+    private function fillEmptyPageKind(int $iblockId, int $propertyId, int $textId, int $pageId): void
+    {
+        $root = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+        $rows = \CIBlockElement::GetList(
+            ['ID' => 'ASC'],
+            ['IBLOCK_ID' => $iblockId, 'CHECK_PERMISSIONS' => 'N'],
+            false,
+            false,
+            ['ID', 'CODE', 'PROPERTY_LANDING']
+        );
+        while ($row = $rows->Fetch()) {
+            if ((string) ($row['PROPERTY_LANDING_ENUM_ID'] ?? '') !== '') {
+                continue;
+            }
+            $code = trim((string) ($row['CODE'] ?? ''));
+            if (!Resources\LandingPage::code($code)) {
+                continue;
+            }
+            $directory = $root . '/resources/' . $code;
+            $enumId = is_dir($directory) ? $pageId : $textId;
+            \CIBlockElement::SetPropertyValuesEx((int) $row['ID'], $iblockId, [
+                $propertyId => $enumId,
+            ]);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
-    private function landingProperty(): array
+    private function pageKindProperty(): array
     {
         return [
             'NAME' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING'),
             'CODE' => 'LANDING',
             'HINT' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_HINT'),
             'PROPERTY_TYPE' => 'L',
-            'LIST_TYPE' => 'C',
+            'LIST_TYPE' => 'L',
             'IS_REQUIRED' => 'N',
             'MULTIPLE' => 'N',
             'FILTRABLE' => 'Y',
             'SORT' => 500,
             'VALUES' => [
                 [
-                    'VALUE' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_YES'),
-                    'XML_ID' => 'Y',
-                    'DEF' => 'N',
+                    'VALUE' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_EXTERNAL'),
+                    'XML_ID' => Resources\LandingPage::KIND_EXTERNAL,
+                    'DEF' => 'Y',
                     'SORT' => 100,
+                ],
+                [
+                    'VALUE' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_TEXT'),
+                    'XML_ID' => Resources\LandingPage::KIND_TEXT,
+                    'DEF' => 'N',
+                    'SORT' => 200,
+                ],
+                [
+                    'VALUE' => $this->phrase('BELVEB_RESOURCES_PROP_LANDING_PAGE'),
+                    'XML_ID' => Resources\LandingPage::KIND_PAGE,
+                    'DEF' => 'N',
+                    'SORT' => 300,
                 ],
             ],
         ];

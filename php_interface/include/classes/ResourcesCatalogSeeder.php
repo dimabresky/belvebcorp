@@ -69,7 +69,7 @@ final class ResourcesCatalogSeeder
                 'ACTIVE' => 'Y',
                 'SORT' => $sort[$sectionName],
                 'PREVIEW_TEXT' => $card['short'],
-                'PREVIEW_TEXT_TYPE' => 'html',
+                'PREVIEW_TEXT_TYPE' => 'text',
                 'DETAIL_TEXT_TYPE' => 'html',
                 'PROPERTY_VALUES' => [],
             ];
@@ -78,6 +78,8 @@ final class ResourcesCatalogSeeder
             }
             if ($card['external']) {
                 $fields['PROPERTY_VALUES']['LINK'] = '#';
+            } else {
+                $fields['PROPERTY_VALUES']['LANDING'] = $this->pageValue($iblockId);
             }
             if ($card['auth']) {
                 $fields['PROPERTY_VALUES']['AUTH_REQUIRED'] = $authValue;
@@ -263,6 +265,20 @@ final class ResourcesCatalogSeeder
         ])->Fetch();
         if (!is_array($enum)) {
             throw new RuntimeException('AUTH_REQUIRED value was not found');
+        }
+
+        return (int) $enum['ID'];
+    }
+
+    private function pageValue(int $iblockId): int
+    {
+        $enum = \CIBlockPropertyEnum::GetList([], [
+            'IBLOCK_ID' => $iblockId,
+            'CODE' => 'LANDING',
+            'XML_ID' => 'page',
+        ])->Fetch();
+        if (!is_array($enum)) {
+            throw new RuntimeException('LANDING page value was not found');
         }
 
         return (int) $enum['ID'];

@@ -1,0 +1,28 @@
+.belveb-resource-text {
+    overflow-x: auto;
+    color: var(--color-foreground, #333740);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.belveb-resource-text :where(table) {
+    width: 100%;
+    min-width: 640px;
+    margin: 1em 0;
+}
+
+.belveb-resource-text :where(th),
+.belveb-resource-text :where(td) {
+    vertical-align: top;
+    text-align: left;
+}
+
+.belveb-resource-text :where(th) {
+    background: #f4f5fb;
+    font-weight: 500;
+}
+
+.belveb-resource-text :where(a) {
+    color: #6177f3;
+    text-decoration: underline;
+}

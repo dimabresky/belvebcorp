@@ -9,6 +9,10 @@ final class LandingEvents
 {
     private const PROPERTY = 'LANDING';
 
+    private static string $beforeKind = '';
+
+    private static string $beforeCode = '';
+
     /**
      * @param array<string, mixed> $fields
      */
@@ -19,26 +23,37 @@ final class LandingEvents
             return true;
         }
 
+        $elementId = (int) ($fields['ID'] ?? 0);
+        self::$beforeKind = self::storedKind($iblockId, $elementId);
+        self::$beforeCode = self::storedCode($elementId, $iblockId);
+
         $propertyId = self::propertyId($iblockId);
         $submitted = self::findProperty($fields, $propertyId);
-        if (!$submitted['found'] || !self::checked($submitted['value'], self::yesId($iblockId))) {
+        $kind = $submitted['found']
+            ? LandingPage::kind(self::xmlId($submitted['value'], self::enumXml($iblockId)))
+            : self::storedKind($iblockId, $elementId);
+        if ($kind !== LandingPage::KIND_TEXT && $kind !== LandingPage::KIND_PAGE) {
             return true;
         }
 
         $code = array_key_exists('CODE', $fields)
             ? trim((string) $fields['CODE'])
-            : self::storedCode((int) ($fields['ID'] ?? 0), $iblockId);
-        if (LandingPage::code($code)) {
-            return true;
+            : self::storedCode($elementId, $iblockId);
+        if (!LandingPage::code($code)) {
+            self::reject('BELVEB_RESOURCES_LANDING_CODE');
+
+            return false;
+        }
+        if ($kind === LandingPage::KIND_PAGE) {
+            $root = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
+            if ($root === '' || !(new LandingPage($root))->ready($code)) {
+                self::reject('BELVEB_RESOURCES_LANDING_COPY');
+
+                return false;
+            }
         }
 
-        Loc::loadMessages(__FILE__);
-        global $APPLICATION;
-        if (is_object($APPLICATION)) {
-            $APPLICATION->ThrowException((string) Loc::getMessage('BELVEB_RESOURCES_LANDING_CODE'));
-        }
-
-        return false;
+        return true;
     }
 
     /**
@@ -48,7 +63,7 @@ final class LandingEvents
     {
         $iblockId = (int) ($fields['IBLOCK_ID'] ?? 0);
         $id = (int) ($fields['ID'] ?? 0);
-        if ($id <= 0 || !self::isResources($iblockId) || !self::storedChecked($iblockId, $id)) {
+        if ($id <= 0 || !self::isResources($iblockId)) {
             return;
         }
 
@@ -68,10 +83,35 @@ final class LandingEvents
             return;
         }
 
-        (new LandingPage($root))->create(
-            trim((string) ($element['CODE'] ?? '')),
-            trim((string) ($element['NAME'] ?? ''))
-        );
+        $page = new LandingPage($root);
+        $submitted = self::findProperty($fields, self::propertyId($iblockId));
+        $kind = $submitted['found']
+            ? LandingPage::kind(self::xmlId($submitted['value'], self::enumXml($iblockId)))
+            : self::$beforeKind;
+        $code = trim((string) ($element['CODE'] ?? ''));
+        $leftPage = self::$beforeKind === LandingPage::KIND_PAGE
+            && ($kind !== LandingPage::KIND_PAGE || self::$beforeCode !== $code);
+        if ($leftPage && self::$beforeCode !== '' && !$page->archive(self::$beforeCode)) {
+            self::reject('BELVEB_RESOURCES_LANDING_COPY');
+        }
+        if ($kind !== LandingPage::KIND_PAGE) {
+            return;
+        }
+        if ($page->restore($code)) {
+            return;
+        }
+        if ($page->create($code, trim((string) ($element['NAME'] ?? ''))) === 'rejected') {
+            self::reject('BELVEB_RESOURCES_LANDING_COPY');
+        }
+    }
+
+    private static function reject(string $phrase): void
+    {
+        Loc::loadMessages(__FILE__);
+        global $APPLICATION;
+        if (is_object($APPLICATION)) {
+            $APPLICATION->ThrowException((string) Loc::getMessage($phrase));
+        }
     }
 
     private static function isResources(int $iblockId): bool
@@ -99,15 +139,53 @@ final class LandingEvents
         return is_array($row) ? (int) $row['ID'] : 0;
     }
 
-    private static function yesId(int $iblockId): int
+    /**
+     * @return array<string, string>
+     */
+    private static function enumXml(int $iblockId): array
     {
-        $row = \CIBlockPropertyEnum::GetList([], [
+        $map = [];
+        $rows = \CIBlockPropertyEnum::GetList([], [
             'IBLOCK_ID' => $iblockId,
             'CODE' => self::PROPERTY,
-            'XML_ID' => 'Y',
-        ])->Fetch();
+        ]);
+        while ($row = $rows->Fetch()) {
+            $map[(string) $row['ID']] = (string) $row['XML_ID'];
+        }
 
-        return is_array($row) ? (int) $row['ID'] : 0;
+        return $map;
+    }
+
+    /**
+     * @param array<string, string> $enumXml
+     */
+    private static function xmlId(mixed $value, array $enumXml): string
+    {
+        if (is_array($value)) {
+            if (isset($value['VALUE_XML_ID']) && is_scalar($value['VALUE_XML_ID'])) {
+                return trim((string) $value['VALUE_XML_ID']);
+            }
+            if (array_key_exists('VALUE', $value)) {
+                return self::xmlId($value['VALUE'], $enumXml);
+            }
+            foreach ($value as $item) {
+                $xmlId = self::xmlId($item, $enumXml);
+                if ($xmlId !== '') {
+                    return $xmlId;
+                }
+            }
+
+            return '';
+        }
+        if (!is_string($value) && !is_int($value)) {
+            return '';
+        }
+        $value = trim((string) $value);
+        if ($value === '') {
+            return '';
+        }
+
+        return $enumXml[$value] ?? $value;
     }
 
     /**
@@ -129,45 +207,14 @@ final class LandingEvents
         return ['found' => false, 'value' => null];
     }
 
-    private static function checked(mixed $value, int $yesId): bool
-    {
-        if (is_array($value)) {
-            if (array_key_exists('VALUE', $value)) {
-                return self::isYes($value['VALUE'], $yesId) || self::isYes($value['VALUE_XML_ID'] ?? '', $yesId);
-            }
-            foreach ($value as $item) {
-                if (self::checked($item, $yesId)) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        return self::isYes($value, $yesId);
-    }
-
-    private static function isYes(mixed $value, int $yesId): bool
-    {
-        if (is_array($value)) {
-            return self::checked($value, $yesId);
-        }
-        if (!is_string($value) && !is_int($value)) {
-            return false;
-        }
-        $value = trim((string) $value);
-
-        return $value === 'Y' || ($yesId > 0 && $value === (string) $yesId);
-    }
-
-    private static function storedChecked(int $iblockId, int $elementId): bool
+    private static function storedKind(int $iblockId, int $elementId): string
     {
         $row = \CIBlockElement::GetProperty($iblockId, $elementId, [], ['CODE' => self::PROPERTY])->Fetch();
         if (!is_array($row)) {
-            return false;
+            return LandingPage::KIND_EXTERNAL;
         }
 
-        return (string) ($row['VALUE_XML_ID'] ?? '') === 'Y';
+        return LandingPage::kind((string) ($row['VALUE_XML_ID'] ?? ''));
     }
 
     private static function storedCode(int $elementId, int $iblockId): string

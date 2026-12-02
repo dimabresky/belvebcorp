@@ -38,7 +38,7 @@ $APPLICATION->IncludeComponent(
         'SORT_ORDER2' => 'ASC',
         'FILTER_NAME' => '',
         'FIELD_CODE' => ['PREVIEW_TEXT', 'PREVIEW_PICTURE', 'CODE'],
-        'PROPERTY_CODE' => ['LINK', 'AUTH_REQUIRED', 'MARKER', 'ICON'],
+        'PROPERTY_CODE' => ['LINK', 'AUTH_REQUIRED', 'MARKER', 'ICON', 'LANDING'],
         'CHECK_DATES' => 'N',
         'DETAIL_URL' => '/resources/#ELEMENT_CODE#/',
         'CACHE_TYPE' => 'A',
