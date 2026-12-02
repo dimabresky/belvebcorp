@@ -138,10 +138,13 @@ final class MatrixResolver
             return $cache[$cacheKey];
         }
 
-        if (isset($meta['id']) && is_numeric($meta['id'])) {
-            $cache[$cacheKey] = (int) $meta['id'];
+        if ($key === 'departments' && defined('BELVEB_DEPARTMENTS_IBLOCK_ID')) {
+            $envId = (int) constant('BELVEB_DEPARTMENTS_IBLOCK_ID');
+            if ($envId > 0) {
+                $cache[$cacheKey] = $envId;
 
-            return $cache[$cacheKey];
+                return $envId;
+            }
         }
 
         $type = (string) ($meta['type'] ?? '');
@@ -165,9 +168,21 @@ final class MatrixResolver
             'cache' => ['ttl' => 0],
         ])->fetch();
 
-        $cache[$cacheKey] = $row ? (int) $row['ID'] : null;
+        if (is_array($row)) {
+            $cache[$cacheKey] = (int) $row['ID'];
 
-        return $cache[$cacheKey];
+            return $cache[$cacheKey];
+        }
+
+        if (isset($meta['id']) && is_numeric($meta['id'])) {
+            $cache[$cacheKey] = (int) $meta['id'];
+
+            return $cache[$cacheKey];
+        }
+
+        $cache[$cacheKey] = null;
+
+        return null;
     }
 
     private static function lookupGroupIdByStringId(string $stringId): ?int

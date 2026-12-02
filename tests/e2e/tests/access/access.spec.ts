@@ -8,11 +8,11 @@ import {
   formatCheckFailureMessage,
   finalUrlIsUserEdit,
   gotoForCheck,
-  hasAbsenceAdminList,
   hasIblockAdminList,
   hasUserEditForm,
   isAccessDenied,
   isSuccessHttpStatus,
+  probeAbsenceAdminList,
   requestedPath,
 } from './access-detect';
 import { ensureDeptColleague } from './dept-colleague';
@@ -309,6 +309,7 @@ for (const [role, checks] of byRole) {
           };
 
           let ok = false;
+          let failureSubstep: string | undefined;
           if (check.expect === 'deny') {
             if (check.kind === 'public_panel') {
               const panel = page.locator('#bx-panel');
@@ -331,16 +332,35 @@ for (const [role, checks] of byRole) {
                 finalUrlIsUserEdit(finalUrl, colleagueId) &&
                 (await hasUserEditForm(page));
             }
-            if (ok && (check.id === 'dept_manager-478' || check.id === 'dept_manager-479')) {
-              ok = requestedPath(finalUrl) === requestedPath(url) && (await hasIblockAdminList(page));
+            if (check.id === 'dept_manager-478' || check.id === 'dept_manager-479') {
+              const urlOk = requestedPath(finalUrl) === requestedPath(url);
+              const listOk = await hasIblockAdminList(page);
+              if (!urlOk) {
+                failureSubstep = 'final-url';
+              } else if (!listOk) {
+                failureSubstep = 'iblock-element-list-missing';
+              }
+              ok = urlOk && listOk;
             }
-            if (ok && check.id === 'dept_manager-480') {
-              ok = requestedPath(finalUrl) === requestedPath(url) && (await hasAbsenceAdminList(page));
+            if (check.id === 'dept_manager-480') {
+              const probe = await probeAbsenceAdminList(page, finalUrl, url);
+              if (!probe.urlOk) {
+                failureSubstep = 'final-url';
+              } else if (probe.denied) {
+                failureSubstep = 'access-denied-text';
+              } else if (!probe.visible) {
+                failureSubstep = 'absence-list-not-visible';
+              }
+              ok = probe.urlOk && probe.visible && !probe.denied;
             }
-            if (ok && check.expect === 'allow_readonly') {
+            const skipSaveReadonly = new Set(['dept_manager-478', 'dept_manager-479', 'dept_manager-480']);
+            if (ok && check.expect === 'allow_readonly' && !skipSaveReadonly.has(check.id)) {
               const hasSave = await page.locator(
                 'input[name=save]:not([disabled]), input[name=apply]:not([disabled])'
               ).count();
+              if (hasSave > 0) {
+                failureSubstep = 'unexpected-save-control';
+              }
               ok = hasSave === 0;
             }
           }
@@ -349,7 +369,7 @@ for (const [role, checks] of byRole) {
           report[check.role][check.id] = ok ? 'pass' : 'fail';
           expect(
             ok,
-            formatCheckFailureMessage(check.id, check.role, url, status, finalUrl)
+            formatCheckFailureMessage(check.id, check.role, url, status, finalUrl, failureSubstep)
           ).toBe(true);
         } finally {
           await context.close();

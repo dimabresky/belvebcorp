@@ -239,7 +239,7 @@
   "departments": {
    "type": "belveb_department",
    "code": "belveb_department",
-   "id": 18
+   "id": null
   },
   "vacancies": {
    "type": "belveb_career",

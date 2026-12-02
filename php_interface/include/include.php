@@ -33,6 +33,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Access\SetupAccessRunner' => '/local/php_interface/include/classes/Access/SetupAccessRunner.php',
     'Belveb\Access\IblockAdminGuard' => '/local/php_interface/include/classes/Access/IblockAdminGuard.php',
     'Belveb\Access\IblockExtendedRights' => '/local/php_interface/include/classes/Access/IblockExtendedRights.php',
+    'Belveb\Access\IblockRightsApplier' => '/local/php_interface/include/classes/Access/IblockRightsApplier.php',
     'Belveb\Access\DeptManagerAdminEvents' => '/local/php_interface/include/classes/Access/DeptManagerAdminEvents.php',
     'Belveb\Auth\Access' => '/local/php_interface/include/classes/Auth/Access.php',
     'Belveb\Auth\Account' => '/local/php_interface/include/classes/Auth/Account.php',

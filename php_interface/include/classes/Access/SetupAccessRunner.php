@@ -260,20 +260,13 @@ final class SetupAccessRunner
                 continue;
             }
 
-            $current = CIBlock::GetGroupPermissions($iblockId);
-            if (!is_array($current)) {
-                $current = [];
+            $result = IblockRightsApplier::apply($iblockId, $add, $this->apply);
+            $label = "iblock:{$key}#{$iblockId}";
+            if ($result['mode'] === 'E') {
+                $label .= '[E]';
             }
-
-            $merged = AccessMatrix::mergeIblockPermissions($current, $add);
-            $before = $this->format($current);
-            $after = $this->format($merged['merged']);
-            $action = $merged['changed'] ? 'set' : 'noop';
-            $this->row("iblock:{$key}", $before, $after, $action);
-
-            if ($merged['changed'] && $this->apply) {
-                CIBlock::SetPermission($iblockId, $merged['merged']);
-            }
+            $action = $result['changed'] ? 'set' : 'noop';
+            $this->row($label, $result['before'], $result['after'], $action);
         }
     }
 
