@@ -79,3 +79,21 @@ jobs:
 
           # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)
           rsync -a --delete "$REPO_DIR/vendor/" "$WEB_DIR/vendor/"
+      - name: Apply access matrix (dept scopes, iblocks)
+        shell: bash
+        run: |
+          set -euo pipefail
+          WEB_DIR="/home/bitrix/www/local"
+          DOCROOT="/home/bitrix/www"
+          command -v php >/dev/null || { echo "ERROR: php is not installed on the runner."; exit 1; }
+          test -f "$DOCROOT/bitrix/modules/main/include/prolog_before.php" || {
+            echo "ERROR: Bitrix docroot not found at $DOCROOT"
+            exit 1
+          }
+          test -f "$WEB_DIR/tools/setup_access.php" || {
+            echo "ERROR: setup_access.php not deployed under $WEB_DIR/tools/"
+            exit 1
+          }
+          # Idempotent: additive iblock rights, extended RIGHTS_MODE=E grants, dept_manager_<ID> subordinates.
+          # Does not change group 1 (admins) or other unrelated module/folder rules.
+          php "$WEB_DIR/tools/setup_access.php" --apply --only=iblocks,extended,dept_subordinates

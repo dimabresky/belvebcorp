@@ -253,8 +253,8 @@ final class Groups
 
         foreach ($groupStringIds as $stringId) {
             $stringId = (string) $stringId;
-            if (preg_match('/^dept_(\d+)$/', $stringId) === 1) {
-                return (int) $stringId;
+            if (preg_match('/^dept_(\d+)$/', $stringId, $m) === 1) {
+                return (int) $m[1];
             }
         }
 
