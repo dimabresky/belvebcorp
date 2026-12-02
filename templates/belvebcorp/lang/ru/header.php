@@ -6,6 +6,7 @@ $MESS['BELVEB_HEADER_RESOURCE_3'] = 'Наименование реурса _3';
 $MESS['BELVEB_HEADER_RESOURCE_4'] = 'Наименование реурса _4';
 $MESS['BELVEB_HEADER_ACTION_BOOKING'] = 'Забронировать переговорную';
 $MESS['BELVEB_HEADER_ACTION_SUPPORT'] = 'Сообщить в тех.отдел о проблеме';
+$MESS['BELVEB_HEADER_ACTION_THANKS'] = 'Благодарность';
 $MESS['BELVEB_HEADER_DISH_1_TITLE'] = 'Борщ с говядиной';
 $MESS['BELVEB_HEADER_DISH_1_TEXT'] = 'Классический борщ со сметаной и зеленью';
 $MESS['BELVEB_HEADER_DISH_1_PRICE'] = '4.50 BYN';
