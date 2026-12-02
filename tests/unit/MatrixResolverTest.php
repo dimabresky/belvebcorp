@@ -25,6 +25,8 @@ final class MatrixResolverTest
         $this->testMixedGroupIdsResolved();
         $this->testMixedIblockIdsResolved();
         $this->testIblockReverseMapMatchesCanonicalResolver();
+        $this->testPlaceholderAndEmptyCodeUseSnapshotId();
+        $this->testSnapshotMissingReturnsNull();
         $this->testGrantUsesResolvedRole();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -114,6 +116,60 @@ final class MatrixResolverTest
         $this->assert($fromEnv === $canonicalId, 'resolveIblockId uses env for departments');
         $this->assert($mapEnv[$fromEnv] === 'departments', 'reverse map id matches resolveIblockId');
         $this->assert(!isset($mapEnv[$staleId]), 'reverse map must not register stale matrix iblock id');
+    }
+
+    private function testPlaceholderAndEmptyCodeUseSnapshotId(): void
+    {
+        MatrixResolver::resetCache();
+
+        $iblocks = [
+            'associations' => [
+                'id' => 6,
+                'type' => 'belveb_resources',
+                'code' => '(AssociationsIblockInstaller)',
+            ],
+            'committees' => [
+                'id' => 14,
+                'type' => 'belveb_about',
+                'code' => '(CommitteesIblockInstaller)',
+            ],
+            'supervisory' => [
+                'id' => 15,
+                'type' => 'belveb_about',
+                'code' => '(SupervisoryIblockInstaller)',
+            ],
+            'news' => [
+                'id' => 8,
+                'type' => 'belveb_news',
+                'code' => '',
+            ],
+        ];
+
+        foreach ($iblocks as $key => $meta) {
+            $resolved = MatrixResolver::resolveIblockId($key, $meta);
+            $expected = (int) $meta['id'];
+            $this->assert($resolved === $expected, "snapshot id for {$key} when code is empty or placeholder");
+        }
+
+        $map = MatrixResolver::buildIblockIdToKey($iblocks);
+        $this->assert($map[6] === 'associations', 'reverse map includes associations snapshot');
+        $this->assert($map[14] === 'committees', 'reverse map includes committees snapshot');
+        $this->assert($map[15] === 'supervisory', 'reverse map includes supervisory snapshot');
+        $this->assert($map[8] === 'news', 'reverse map includes empty-code snapshot');
+    }
+
+    private function testSnapshotMissingReturnsNull(): void
+    {
+        MatrixResolver::resetCache();
+
+        $meta = [
+            'id' => null,
+            'type' => 'belveb_resources',
+            'code' => '(AssociationsIblockInstaller)',
+        ];
+        $this->assert(MatrixResolver::resolveIblockId('associations', $meta) === null, 'placeholder without snapshot is null');
+        $map = MatrixResolver::buildIblockIdToKey(['associations' => $meta]);
+        $this->assert($map === [], 'reverse map skips unresolved iblock rows');
     }
 
     private function testGrantUsesResolvedRole(): void

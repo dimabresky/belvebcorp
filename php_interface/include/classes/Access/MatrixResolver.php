@@ -17,6 +17,9 @@ final class MatrixResolver
     /** @var array<int, string>|null */
     private static ?array $iblockIdToKey = null;
 
+    /** @var array<string, int|null> */
+    private static array $resolveIblockIdCache = [];
+
     /**
      * @param array<string, mixed> $matrix
      */
@@ -41,6 +44,7 @@ final class MatrixResolver
     {
         self::$stringIdToGroupId = null;
         self::$iblockIdToKey = null;
+        self::$resolveIblockIdCache = [];
     }
 
     /**
@@ -146,38 +150,49 @@ final class MatrixResolver
      */
     public static function resolveIblockId(string $key, array $meta): ?int
     {
-        static $cache = [];
-
         $cacheKey = $key . '|' . json_encode($meta['id'] ?? '') . '|' . ($meta['type'] ?? '') . '|' . ($meta['code'] ?? '');
-        if (array_key_exists($cacheKey, $cache)) {
-            return $cache[$cacheKey];
+        if (array_key_exists($cacheKey, self::$resolveIblockIdCache)) {
+            return self::$resolveIblockIdCache[$cacheKey];
         }
 
+        $resolved = self::resolveIblockIdUncached($key, $meta);
+        self::$resolveIblockIdCache[$cacheKey] = $resolved;
+
+        return $resolved;
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private static function resolveIblockIdUncached(string $key, array $meta): ?int
+    {
         if ($key === 'departments' && defined('BELVEB_DEPARTMENTS_IBLOCK_ID')) {
             $envId = (int) constant('BELVEB_DEPARTMENTS_IBLOCK_ID');
             if ($envId > 0) {
-                $cache[$cacheKey] = $envId;
-
                 return $envId;
             }
         }
 
+        $idFromDatabase = self::lookupIblockIdByTypeAndCode($meta);
+        if ($idFromDatabase !== null && $idFromDatabase > 0) {
+            return $idFromDatabase;
+        }
+
+        return self::snapshotIblockId($meta);
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private static function lookupIblockIdByTypeAndCode(array $meta): ?int
+    {
         $type = (string) ($meta['type'] ?? '');
         $code = (string) ($meta['code'] ?? '');
-        if ($code === '' || str_starts_with($code, '(')) {
-            $cache[$cacheKey] = null;
-
+        if (!self::codeSupportsDatabaseLookup($code)) {
             return null;
         }
 
         if (!class_exists(Loader::class) || !Loader::includeModule('iblock')) {
-            if (isset($meta['id']) && is_numeric($meta['id'])) {
-                $cache[$cacheKey] = (int) $meta['id'];
-
-                return $cache[$cacheKey];
-            }
-            $cache[$cacheKey] = null;
-
             return null;
         }
 
@@ -188,21 +203,32 @@ final class MatrixResolver
             'cache' => ['ttl' => 0],
         ])->fetch();
 
-        if (is_array($row)) {
-            $cache[$cacheKey] = (int) $row['ID'];
-
-            return $cache[$cacheKey];
+        if (!is_array($row)) {
+            return null;
         }
 
-        if (isset($meta['id']) && is_numeric($meta['id'])) {
-            $cache[$cacheKey] = (int) $meta['id'];
+        $id = (int) ($row['ID'] ?? 0);
 
-            return $cache[$cacheKey];
+        return $id > 0 ? $id : null;
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private static function snapshotIblockId(array $meta): ?int
+    {
+        if (!isset($meta['id']) || !is_numeric($meta['id'])) {
+            return null;
         }
 
-        $cache[$cacheKey] = null;
+        $id = (int) $meta['id'];
 
-        return null;
+        return $id > 0 ? $id : null;
+    }
+
+    private static function codeSupportsDatabaseLookup(string $code): bool
+    {
+        return $code !== '' && !str_starts_with($code, '(');
     }
 
     private static function lookupGroupIdByStringId(string $stringId): ?int
