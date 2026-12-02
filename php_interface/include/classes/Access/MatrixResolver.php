@@ -34,10 +34,7 @@ final class MatrixResolver
             static fn (string $stringId): ?int => self::lookupGroupIdByStringId($stringId)
         );
 
-        self::$iblockIdToKey = self::buildIblockIdToKey(
-            is_array($iblocks) ? $iblocks : [],
-            static fn (string $key, array $meta): ?int => self::resolveIblockId($key, $meta)
-        );
+        self::$iblockIdToKey = self::buildIblockIdToKey(is_array($iblocks) ? $iblocks : []);
     }
 
     public static function resetCache(): void
@@ -101,11 +98,13 @@ final class MatrixResolver
 
     /**
      * @param array<string, array<string, mixed>> $iblocks
-     * @param callable(string, array<string, mixed>): ?int|null $lookup use {@see resolveIblockId}
+     * @param callable(string, array<string, mixed>): ?int|null $lookup deprecated; always {@see resolveIblockId}
      * @return array<int, string>
      */
     public static function buildIblockIdToKey(array $iblocks, ?callable $lookup = null): array
     {
+        unset($lookup);
+
         $map = [];
 
         foreach ($iblocks as $key => $meta) {
@@ -113,7 +112,7 @@ final class MatrixResolver
                 continue;
             }
 
-            $id = self::resolveIblockIdForKey((string) $key, $meta, $lookup);
+            $id = self::resolveIblockId((string) $key, $meta);
             if ($id !== null && $id > 0) {
                 $map[$id] = (string) $key;
             }
@@ -171,7 +170,12 @@ final class MatrixResolver
             return null;
         }
 
-        if (!Loader::includeModule('iblock')) {
+        if (!class_exists(Loader::class) || !Loader::includeModule('iblock')) {
+            if (isset($meta['id']) && is_numeric($meta['id'])) {
+                $cache[$cacheKey] = (int) $meta['id'];
+
+                return $cache[$cacheKey];
+            }
             $cache[$cacheKey] = null;
 
             return null;

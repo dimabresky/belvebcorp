@@ -75,13 +75,10 @@ final class MatrixResolverTest
     {
         $iblocks = [
             'career' => ['id' => 7, 'type' => 'belveb_career', 'code' => 'vacancies'],
-            'news' => ['id' => null, 'type' => 'belveb_news', 'code' => 'news'],
+            'news' => ['id' => 8, 'type' => 'belveb_news', 'code' => 'news'],
         ];
 
-        $map = MatrixResolver::buildIblockIdToKey(
-            $iblocks,
-            static fn (string $key, array $meta): ?int => $key === 'news' ? 8 : null
-        );
+        $map = MatrixResolver::buildIblockIdToKey($iblocks);
         $this->assert($map[7] === 'career', 'Known iblock id mapped');
         $this->assert($map[8] === 'news', 'Resolved iblock id mapped');
     }
@@ -97,6 +94,7 @@ final class MatrixResolverTest
         ];
 
         $canonicalLookup = static function (string $key, array $meta) use ($canonicalId): ?int {
+            unset($meta);
             if ($key === 'departments') {
                 return $canonicalId;
             }
@@ -105,28 +103,17 @@ final class MatrixResolverTest
         };
 
         $resolved = MatrixResolver::resolveIblockIdForKey('departments', $meta, $canonicalLookup);
-        $this->assert($resolved === $canonicalId, 'canonical resolver picks env/db id over matrix snapshot');
-
-        $map = MatrixResolver::buildIblockIdToKey(
-            ['departments' => $meta],
-            $canonicalLookup
-        );
-        $this->assert(!isset($map[$staleId]), 'reverse map must not register stale matrix iblock id');
-        $this->assert(isset($map[$canonicalId]) && $map[$canonicalId] === 'departments', 'reverse map uses same id as resolver');
+        $this->assert($resolved === $canonicalId, 'resolveIblockIdForKey prefers injected canonical id');
 
         if (!defined('BELVEB_DEPARTMENTS_IBLOCK_ID')) {
             define('BELVEB_DEPARTMENTS_IBLOCK_ID', $canonicalId);
         }
+
         $fromEnv = MatrixResolver::resolveIblockId('departments', $meta);
-        $mapEnv = MatrixResolver::buildIblockIdToKey(
-            ['departments' => $meta],
-            static fn (string $key, array $m): ?int => MatrixResolver::resolveIblockId($key, $m)
-        );
+        $mapEnv = MatrixResolver::buildIblockIdToKey(['departments' => $meta]);
         $this->assert($fromEnv === $canonicalId, 'resolveIblockId uses env for departments');
-        $this->assert(
-            ($mapEnv[$canonicalId] ?? '') === 'departments' && !isset($mapEnv[$staleId]),
-            'buildIblockIdToKey with resolveIblockId agrees with env resolution'
-        );
+        $this->assert($mapEnv[$fromEnv] === 'departments', 'reverse map id matches resolveIblockId');
+        $this->assert(!isset($mapEnv[$staleId]), 'reverse map must not register stale matrix iblock id');
     }
 
     private function testGrantUsesResolvedRole(): void
