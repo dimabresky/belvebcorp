@@ -345,6 +345,22 @@
   }
  },
  "folders": {
+  "/": {
+   "G2": "R",
+   "_note": "только главная. Ключ «*» здесь не ставить: он закрыл бы все разделы"
+  },
+  "/about/": {
+   "G2": "R",
+   "_note": "«О банке» открыт гостю вместе с подразделами; летопись и объединения закрыты своими папками"
+  },
+  "/leisure/": {
+   "G2": "R",
+   "_note": "«Досуг» открыт гостю"
+  },
+  "/auth/": {
+   "G2": "R",
+   "_note": "страница входа и согласия. Гостю оставить чтение"
+  },
   "/employers/": {
    "G2": "D",
    "@auth": "R"
@@ -360,6 +376,40 @@
   "/surveys/": {
    "G2": "D",
    "@auth": "R"
+  },
+  "/news/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/discount/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/departments/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/shop/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/canteen/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/resources/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/about/chronicle/": {
+   "G2": "D",
+   "@auth": "R",
+   "_note": "Летопись закрыта гостю при открытом /about/"
+  },
+  "/about/obedineniya/": {
+   "G2": "D",
+   "@auth": "R",
+   "_note": "Общественные объединения закрыты гостю при открытом /about/"
   },
   "/bitrix/admin/": {
    "tech_support": "R",
@@ -380,23 +430,28 @@
    "_note": "логи импорта УП (BELVEB_UP_LOG_DIR по умолчанию). Просмотр через «Структура сайта» (fileman). Остальным — как сейчас (403)"
   },
   "/resources/everest/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_everest": "W"
   },
   "/resources/blagopoluchie/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_wellbeing": "W"
   },
   "/resources/belvebvolna/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_teambuilding": "W"
   },
   "/resources/edi/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_edi": "W"
   },
   "/resources/blagotvoritelnost/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_charity": "W"
   }
  },
@@ -504,7 +559,7 @@
    "kind": "public",
    "url": "/",
    "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "source": "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/",
    "id": "guest-001"
   },
   {
@@ -512,7 +567,7 @@
    "kind": "public",
    "url": "/about/",
    "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "source": "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/",
    "id": "guest-002"
   },
   {
@@ -520,15 +575,15 @@
    "kind": "public",
    "url": "/about/board/",
    "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "source": "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/",
    "id": "guest-003"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/news/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-004"
   },
   {
@@ -536,88 +591,128 @@
    "kind": "public",
    "url": "/leisure/",
    "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "source": "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/",
    "id": "guest-005"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/discount/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-006"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/departments/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-007"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/shop/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-008"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/resources/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-009"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/resources/everest/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-010"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/resources/blagopoluchie/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-011"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/resources/belvebvolna/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-012"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/resources/edi/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-013"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/resources/blagotvoritelnost/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-014"
   },
   {
    "role": "GUEST",
    "kind": "public",
    "url": "/canteen/",
-   "expect": "allow",
-   "source": "Роли п.14 «Видит»",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
    "id": "guest-015"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/about/supervisors/",
+   "expect": "allow",
+   "source": "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/",
+   "id": "guest-031"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/about/strategy-mission/",
+   "expect": "allow",
+   "source": "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/",
+   "id": "guest-032"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/about/holding/",
+   "expect": "allow",
+   "source": "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/",
+   "id": "guest-033"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/about/chronicle/",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
+   "id": "guest-034"
+  },
+  {
+   "role": "GUEST",
+   "kind": "public",
+   "url": "/about/obedineniya/",
+   "expect": "deny",
+   "source": "Гость: раздел закрыт (G2=D, авторизованным R)",
+   "id": "guest-035"
   },
   {
    "role": "GUEST",

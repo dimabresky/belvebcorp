@@ -54,7 +54,56 @@ async function collectTopMenuLinks(page: Page): Promise<MenuLink[]> {
   });
 }
 
-async function assertTopMenuHealthy(page: Page, request: APIRequestContext): Promise<void> {
+/**
+ * Guest may read only the home page, «О банке» except chronicle and obedineniya, and «Досуг».
+ * Login, core and static files stay open so the form and assets still load.
+ */
+function isGuestReadablePath(pathname: string): boolean {
+  const path = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const folder = path.endsWith('/') ? path : `${path}/`;
+
+  if (path === '/' || path === '/index.php') {
+    return true;
+  }
+  if (folder.startsWith('/auth/') || folder.startsWith('/local/') || folder.startsWith('/upload/')) {
+    return true;
+  }
+  if (folder.startsWith('/bitrix/') && !folder.startsWith('/bitrix/admin/')) {
+    return true;
+  }
+  if (folder.startsWith('/leisure/')) {
+    return true;
+  }
+  if (path === '/about' || folder.startsWith('/about/')) {
+    return !folder.startsWith('/about/chronicle/') && !folder.startsWith('/about/obedineniya/');
+  }
+
+  return false;
+}
+
+function looksLikeGuestDeny(status: number, finalUrl: string, body: string): boolean {
+  if (status === 401 || status === 403) {
+    return true;
+  }
+  if (/\/auth(?:\/|$|\?)/i.test(finalUrl)) {
+    return true;
+  }
+  if (
+    body.includes('belveb-auth-page') ||
+    body.includes('id="belveb-auth"') ||
+    body.includes("id='belveb-auth'")
+  ) {
+    return true;
+  }
+
+  return /<form[^>]*name=["']form_auth["']/i.test(body);
+}
+
+async function assertTopMenuHealthy(
+  page: Page,
+  request: APIRequestContext,
+  guest = false
+): Promise<void> {
   const baseURL = process.env.SITE_URL || 'http://177.177.212.67';
   const origin = new URL(baseURL).origin;
 
@@ -110,6 +159,24 @@ async function assertTopMenuHealthy(page: Page, request: APIRequestContext): Pro
 
     const response = await request.get(absolute.toString(), { maxRedirects: 10 });
     const status = response.status();
+    if (guest) {
+      const body = await response.text();
+      const denied = looksLikeGuestDeny(status, response.url(), body);
+      if (status >= 500) {
+        badStatus.push(`«${item.text}» → ${key} HTTP ${status}`);
+      } else if (isGuestReadablePath(absolute.pathname)) {
+        if (status >= 400 || denied) {
+          badStatus.push(
+            `«${item.text}» → ${key} should stay open for a guest (HTTP ${status}${denied ? ', login page' : ''})`
+          );
+        }
+      } else if (!denied) {
+        badStatus.push(
+          `«${item.text}» → ${key} is closed for a guest and should show the login page (HTTP ${status})`
+        );
+      }
+      continue;
+    }
     if (status >= 400) {
       badStatus.push(`«${item.text}» → ${key} HTTP ${status}`);
     }
@@ -117,7 +184,9 @@ async function assertTopMenuHealthy(page: Page, request: APIRequestContext): Pro
 
   expect(
     badStatus,
-    `Same-origin top menu URLs responded with HTTP >= 400:\n${badStatus.join('\n')}`
+    guest
+      ? `Guest top menu: open sections must render, closed sections must show the login page:\n${badStatus.join('\n')}`
+      : `Same-origin top menu URLs responded with HTTP >= 400:\n${badStatus.join('\n')}`
   ).toEqual([]);
 }
 
@@ -128,8 +197,8 @@ async function assertTopMenuHealthy(page: Page, request: APIRequestContext): Pro
 test.describe('Top header menu (read-only) — guest', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('every top menu item is a navigable link with working same-origin href', async ({ page, request }) => {
-    await assertTopMenuHealthy(page, request);
+  test('open items render the page and closed items show the login page', async ({ page, request }) => {
+    await assertTopMenuHealthy(page, request, true);
   });
 });
 

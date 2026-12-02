@@ -45,23 +45,33 @@ AUTH_PUBLIC_PATHS = [
     "/surveys/",
 ]
 
+# Guest may read only /, /about/ (except chronicle and obedineniya) and /leisure/.
+# expect is per URL so closing a section does not renumber later check ids.
 GUEST_PUBLIC = [
-    ("/", "guest-001"),
-    ("/about/", "guest-002"),
-    ("/about/board/", "guest-003"),
-    ("/news/", "guest-004"),
-    ("/leisure/", "guest-005"),
-    ("/discount/", "guest-006"),
-    ("/departments/", "guest-007"),
-    ("/shop/", "guest-008"),
-    ("/resources/", "guest-009"),
-    ("/resources/everest/", "guest-010"),
-    ("/resources/blagopoluchie/", "guest-011"),
-    ("/resources/belvebvolna/", "guest-012"),
-    ("/resources/edi/", "guest-013"),
-    ("/resources/blagotvoritelnost/", "guest-014"),
-    ("/canteen/", "guest-015"),
+    ("/", "guest-001", "allow"),
+    ("/about/", "guest-002", "allow"),
+    ("/about/board/", "guest-003", "allow"),
+    ("/news/", "guest-004", "deny"),
+    ("/leisure/", "guest-005", "allow"),
+    ("/discount/", "guest-006", "deny"),
+    ("/departments/", "guest-007", "deny"),
+    ("/shop/", "guest-008", "deny"),
+    ("/resources/", "guest-009", "deny"),
+    ("/resources/everest/", "guest-010", "deny"),
+    ("/resources/blagopoluchie/", "guest-011", "deny"),
+    ("/resources/belvebvolna/", "guest-012", "deny"),
+    ("/resources/edi/", "guest-013", "deny"),
+    ("/resources/blagotvoritelnost/", "guest-014", "deny"),
+    ("/canteen/", "guest-015", "deny"),
+    ("/about/supervisors/", "guest-031", "allow"),
+    ("/about/strategy-mission/", "guest-032", "allow"),
+    ("/about/holding/", "guest-033", "allow"),
+    ("/about/chronicle/", "guest-034", "deny"),
+    ("/about/obedineniya/", "guest-035", "deny"),
 ]
+
+GUEST_OPEN_SOURCE = "Гость: открыты /, /about/ (кроме chronicle и obedineniya), /leisure/"
+GUEST_CLOSED_SOURCE = "Гость: раздел закрыт (G2=D, авторизованным R)"
 
 GUEST_DENY = [
     ("/employers/", "guest-017"),
@@ -112,13 +122,13 @@ def load_static() -> dict:
 def build_checks() -> list[dict]:
     checks: list[dict] = []
 
-    for url, cid in GUEST_PUBLIC:
+    for url, cid, expect in GUEST_PUBLIC:
         entry = {
             "role": "GUEST",
             "kind": "public",
             "url": url,
-            "expect": "allow",
-            "source": "Роли п.14 «Видит»",
+            "expect": expect,
+            "source": GUEST_OPEN_SOURCE if expect == "allow" else GUEST_CLOSED_SOURCE,
             "id": cid,
         }
         checks.append(entry)
