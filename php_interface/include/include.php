@@ -123,6 +123,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\EdiIblockInstaller' => '/local/php_interface/include/classes/EdiIblockInstaller.php',
     'Belveb\Home\EventsCalendar' => '/local/php_interface/include/classes/Home/EventsCalendar.php',
     'Belveb\Home\EventsSummary' => '/local/php_interface/include/classes/Home/EventsSummary.php',
+    'Belveb\JobInstruction' => '/local/php_interface/include/classes/JobInstruction.php',
     'Belveb\JobInstructionsCatalogSeeder' => '/local/php_interface/include/classes/JobInstructionsCatalogSeeder.php',
     'Belveb\JobInstructionsIblockInstaller' => '/local/php_interface/include/classes/JobInstructionsIblockInstaller.php',
     'Belveb\Landing\FieldBuilder' => '/local/php_interface/include/classes/Landing/FieldBuilder.php',

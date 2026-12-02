@@ -249,10 +249,14 @@ $openLabel = static function (string $name): string {
                 </p>
                 <p class="pt-1 text-[15px] leading-[15px] text-foreground">{{ person.birthday }}</p>
             </div>
-            <div>
+            <div data-duties>
                 <p class="text-[15px] font-medium leading-5 text-[#1f2937]"><?= GetMessage('BELVEB_EMPLOYERS_DUTIES') ?></p>
-                <?php // shortcut: UF_JOB_INSTRUCTION is the job-instructions element, this drawer still shows the empty line ?>
-                <p class="mt-[9px] rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]"><?= GetMessage('BELVEB_EMPLOYERS_DUTIES_EMPTY') ?></p>
+                <div v-if="person.instructionName" data-duties-state="filled" class="mt-[9px] rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">
+                    <p>{{ person.instructionName }}</p>
+                    <p v-if="person.instructionVersion" class="mt-2.5"><?= GetMessage('BELVEB_EMPLOYERS_DUTIES_VERSION') ?> {{ person.instructionVersion }}</p>
+                    <p v-if="person.instructionPreview" class="mt-2.5 whitespace-pre-line">{{ person.instructionPreview }}</p>
+                </div>
+                <p v-else data-duties-state="empty" class="mt-[9px] rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]"><?= GetMessage('BELVEB_EMPLOYERS_DUTIES_EMPTY') ?></p>
             </div>
         </div>
     </div>

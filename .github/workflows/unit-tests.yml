@@ -68,6 +68,9 @@ jobs:
       - name: Run Awards Access unit tests
         run: php tests/unit/AwardsAccessTest.php
 
+      - name: Run JobInstruction unit tests
+        run: php tests/unit/JobInstructionTest.php
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest

@@ -57,6 +57,11 @@ const tests: TestCase[] = [
     name: 'absence HL installer triggers absences specs',
     files: ['php_interface/include/classes/AbsenceInstaller.php'],
     expectedIds: ['absences', 'absences-crud']
+  },
+  {
+    name: 'JobInstruction helper triggers directory duties and profile instruction specs',
+    files: ['php_interface/include/classes/JobInstruction.php'],
+    expectedIds: ['employers-duties', 'job-instruction']
   }
 ];
 

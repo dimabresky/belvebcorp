@@ -8,6 +8,7 @@ paths:
   - templates/belvebcorp/template_styles.css
   - php_interface/include/classes/RichText.php
   - php_interface/include/classes/JobInstructions*.php
+  - php_interface/include/classes/JobInstruction.php
   - components/belveb/profile.header/**/*
 urls:
   - /profile/
@@ -18,7 +19,7 @@ readonly: true
 # Тест: Должностная инструкция
 
 ## Описание
-Проверка попапа должностной инструкции на странице профиля. Отдельной публичной страницы инструкции нет: её открывает кнопка в карточке профиля.
+Проверка попапа должностной инструкции на странице профиля. Отдельной публичной страницы инструкции нет: её открывает кнопка в карточке профиля. Чтение элемента общее с кратким блоком справочника `/employers/` (`36-employers-duties.md`): там только название, версия и анонс, либо «Информация не заполнена». Этот попап не меняется: PDF, даты и полный текст остаются здесь.
 
 ## Предусловия
 - Пользователь авторизован в Bitrix

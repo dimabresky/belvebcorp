@@ -16,15 +16,12 @@ use Belveb\Profile\CoverException;
 use Belveb\Profile\CoverService;
 use Belveb\Profile\ImageException;
 use Belveb\Profile\ImageUpload;
-use Belveb\JobInstructionsIblockInstaller;
-use Belveb\RichText;
-use Bitrix\Iblock\IblockTable;
+use Belveb\JobInstruction;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Engine\UrlManager;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
 use Bitrix\Main\ErrorCollection;
-use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\UserTable;
 
@@ -650,172 +647,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      */
     private function instruction(mixed $link): array
     {
-        $id = $this->instructionId($link);
-        if ($id < 1) {
-            return ['missing' => false, 'item' => null];
-        }
-        $iblockId = $this->instructionIblockId();
-        if ($iblockId < 1) {
-            return ['missing' => true, 'item' => null];
-        }
-
-        $result = \CIBlockElement::GetList(
-            [],
-            [
-                'ID' => $id,
-                'IBLOCK_ID' => $iblockId,
-                'ACTIVE' => 'Y',
-                'CHECK_PERMISSIONS' => 'Y',
-            ],
-            false,
-            ['nTopCount' => 1],
-            [
-                'ID',
-                'NAME',
-                'PREVIEW_TEXT',
-                'DETAIL_TEXT',
-                'PROPERTY_' . JobInstructionsIblockInstaller::VERSION_CODE,
-                'PROPERTY_' . JobInstructionsIblockInstaller::APPROVED_DATE_CODE,
-                'PROPERTY_' . JobInstructionsIblockInstaller::APPROVED_BY_CODE,
-                'PROPERTY_' . JobInstructionsIblockInstaller::ACKNOWLEDGED_DATE_CODE,
-                'PROPERTY_' . JobInstructionsIblockInstaller::FILE_CODE,
-            ]
-        );
-        $row = is_object($result) ? $result->Fetch() : false;
-        if (!is_array($row)) {
-            return ['missing' => true, 'item' => null];
-        }
-
-        $name = $this->text($row['NAME'] ?? '');
-        $version = $this->propertyText($row, JobInstructionsIblockInstaller::VERSION_CODE);
-        $approved = $this->instructionDate($this->propertyText($row, JobInstructionsIblockInstaller::APPROVED_DATE_CODE));
-        $acknowledged = $this->instructionDate($this->propertyText($row, JobInstructionsIblockInstaller::ACKNOWLEDGED_DATE_CODE));
-
-        return [
-            'missing' => false,
-            'item' => [
-                'NAME' => $name,
-                'TEXT' => $this->text($row['PREVIEW_TEXT'] ?? ''),
-                'HTML' => RichText::clean((string) ($row['DETAIL_TEXT'] ?? '')),
-                'VERSION' => $version,
-                'APPROVED' => $approved,
-                'APPROVED_BY' => $this->propertyText($row, JobInstructionsIblockInstaller::APPROVED_BY_CODE),
-                'ACKNOWLEDGED' => $acknowledged,
-                'FILE' => $this->instructionFile($row),
-                'META' => $this->instructionMeta($name, $version, $approved),
-            ],
-        ];
-    }
-
-    private function instructionId(mixed $value): int
-    {
-        if (is_array($value)) {
-            foreach ($value as $item) {
-                $id = $this->instructionId($item);
-                if ($id > 0) {
-                    return $id;
-                }
-            }
-
-            return 0;
-        }
-
-        return max(0, (int) $this->text($value));
-    }
-
-    private function instructionIblockId(): int
-    {
-        if (!Loader::includeModule('iblock')) {
-            return 0;
-        }
-
-        $row = IblockTable::getList([
-            'filter' => [
-                '=IBLOCK_TYPE_ID' => JobInstructionsIblockInstaller::TYPE_ID,
-                '=CODE' => JobInstructionsIblockInstaller::IBLOCK_CODE,
-            ],
-            'select' => ['ID'],
-            'limit' => 1,
-        ])->fetch();
-
-        return is_array($row) ? (int) $row['ID'] : 0;
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function propertyText(array $row, string $code): string
-    {
-        $value = $row['PROPERTY_' . $code . '_VALUE'] ?? '';
-        if (is_array($value)) {
-            $value = $value['TEXT'] ?? $value['VALUE'] ?? reset($value);
-        }
-
-        return trim((string) $value);
-    }
-
-    private function instructionDate(string $value): string
-    {
-        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $value, $match) === 1) {
-            return $match[3] . '.' . $match[2] . '.' . $match[1];
-        }
-        if (preg_match('/^(\d{2}\.\d{2}\.\d{4})/', $value, $match) === 1) {
-            return $match[1];
-        }
-
-        return $value;
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     */
-    private function instructionFile(array $row): string
-    {
-        $value = $row['PROPERTY_' . JobInstructionsIblockInstaller::FILE_CODE . '_VALUE'] ?? 0;
-        if (is_array($value)) {
-            $value = $value['ID'] ?? $value['VALUE'] ?? 0;
-        }
-        $id = (int) $value;
-        if ($id < 1) {
-            return '';
-        }
-
-        $src = (string) \CFile::GetPath($id);
-        if ($src === '' || str_contains($src, '..') || preg_match('/[\r\n]/', $src) === 1) {
-            return '';
-        }
-
-        return $src;
-    }
-
-    private function instructionMeta(string $name, string $version, string $approved): string
-    {
-        $parts = [];
-        if ($name !== '') {
-            $by = Loc::getMessage('BELVEB_PROFILE_INSTRUCTION_LINE_BY', ['#NAME#' => $name]);
-            if (is_string($by) && $by !== '') {
-                $parts[] = $by;
-            }
-        }
-
-        $tail = [];
-        if ($version !== '') {
-            $label = Loc::getMessage('BELVEB_PROFILE_INSTRUCTION_LINE_VERSION', ['#VERSION#' => $version]);
-            if (is_string($label) && $label !== '') {
-                $tail[] = $label;
-            }
-        }
-        if ($approved !== '') {
-            $label = Loc::getMessage('BELVEB_PROFILE_INSTRUCTION_LINE_FROM', ['#DATE#' => $approved]);
-            if (is_string($label) && $label !== '') {
-                $tail[] = $label;
-            }
-        }
-        if ($tail !== []) {
-            $parts[] = implode(' ', $tail);
-        }
-
-        return implode(' · ', $parts);
+        return JobInstruction::resolve($link);
     }
 
     private function photo(mixed $fileId): string
