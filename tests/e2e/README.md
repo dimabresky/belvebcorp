@@ -126,8 +126,8 @@ SITE_URL=http://другой-сервер npm test
 | `navigation.spec.ts` | Обход публичных разделов и ссылок из шапки |
 | `sections.spec.ts` | Новости, ресурсы, бронирование, профиль |
 | `api-readonly.spec.ts` | `belveb:notify` component actions без записи |
-| `shop.spec.ts` | `/shop/` для гостя, admin и USER без 5xx и PHP-ошибок |
-| `top-menu.spec.ts` | Пункты `nav.site-nav` в шапке: валидный `href`, GET same-origin &lt; 400 |
+| `shop.spec.ts` | `/shop/`: гость видит вход, admin и USER — каталог, без 5xx |
+| `top-menu.spec.ts` | Пункты `nav.site-nav`: у гостя закрытые разделы ведут на вход, открытые — на страницу |
 
 ### Тест прав ролей
 
@@ -184,7 +184,7 @@ ROLE_DEPT_MANAGER_LOGIN=manager php local/tools/setup_access.php --dump-ids
 
 **Панель админки:** для ролей с `/bitrix/admin/` в матрице ожидается `#bx-panel` на главной (`kind: public_panel`); USER и GUEST — deny.
 
-`guest-008` (`/shop/`): гость видит витрину с шапкой сайта или страницу входа портала (`belveb-auth-page`) без 5xx.
+`guest-008` (`/shop/`): гостю раздел закрыт — страница входа портала, `form[name=form_auth]` или HTTP 401/403, без 5xx.
 
 **Таймауты:** `navigationTimeout: 60_000` мс; проект `access` — `timeout: 90_000` мс на тест.
 

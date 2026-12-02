@@ -94,14 +94,36 @@ async function ensureAdminSession(page: import('@playwright/test').Page): Promis
 
 /**
  * Shop page read-only: GET /shop/ only (no order/cart mutations).
- * Guests see belveb:auth via AuthForm (PR #399); authenticated users see the catalog in site chrome.
+ * Guests are denied by the folder right (login page, 401 or 403). Authenticated users see the catalog.
  */
 test.describe('Shop page (read-only) — guest', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('guest can open /shop/ without 5xx or PHP errors', async ({ page }) => {
-    await assertShopHttpHealthy(page);
-    await assertGuestShopLoginPage(page);
+  test('guest /shop/ shows the login page and no PHP errors', async ({ page }) => {
+    const response = await page.goto('/shop/', { waitUntil: 'domcontentloaded' });
+    const status = response?.status() ?? 0;
+    const content = await page.content();
+
+    expect(status, '/shop/ for a guest should not return 5xx').toBeLessThan(500);
+    expect(content.trim().length, '/shop/ body should not be empty').toBeGreaterThan(100);
+    expect(content).not.toMatch(/Fatal error/i);
+    expect(content).not.toMatch(/Parse error/i);
+    expect(content).not.toMatch(/Warning:/);
+    expect(content).not.toMatch(/Notice:/);
+    expect(content).not.toMatch(/Call to undefined method/i);
+
+    const onAuth = /\/auth(?:\/|$|\?)/i.test(page.url());
+    const portalShell = (await page.locator('body.belveb-auth-page').count()) > 0;
+    const portalMount = (await page.locator('#belveb-auth').count()) > 0;
+    const kernelLogin = (await page.locator('form[name=form_auth]').count()) > 0;
+    expect(
+      status === 401 || status === 403 || onAuth || portalShell || portalMount || kernelLogin,
+      'Guest /shop/ should show the portal login or be denied'
+    ).toBe(true);
+
+    if (portalShell) {
+      await assertGuestShopLoginPage(page);
+    }
   });
 });
 

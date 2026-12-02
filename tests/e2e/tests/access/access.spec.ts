@@ -297,12 +297,6 @@ for (const [role, checks] of byRole) {
               return false;
             }
 
-            if (check.kind === 'public' && check.url === '/shop/') {
-              const hasHeader = (await page.locator('.site-header').count()) > 0;
-              const hasPortalLogin = (await page.locator('body.belveb-auth-page').count()) > 0;
-              return hasHeader || hasPortalLogin;
-            }
-
             if (await isDeny()) {
               return false;
             }

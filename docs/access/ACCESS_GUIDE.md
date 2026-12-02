@@ -7,6 +7,7 @@
 | Область | Значение | Где менять |
 |---|---|---|
 | `/employers/` для гостя | `G2=D`, подпапки наследуют | `folders["/employers/"]` |
+| Гость (G2), публичные разделы | Читает только `/`, `/about/` (кроме `/about/chronicle/` и `/about/obedineniya/`) и `/leisure/`. Остальные разделы — `G2=D`, `@auth=R`. У `/` не ставить `*`: это закроет весь сайт. `/auth/`, `/bitrix/` (кроме админки), `/local/`, `/upload/` гостю остаются | `folders` |
 | Скидки для ContentManager | `iblock_rights.discounts.content_manager=W` | `iblock_rights.discounts` |
 | Заказы для ShopManager | `iblock_rights.shop_orders.shop_manager=R` | `iblock_rights.shop_orders` |
 
@@ -23,7 +24,8 @@
 1. **Фикс** — в `dev` должен быть PR «setup_access: реальные права папок, D для гостя, бэкап» (до него `--apply` для папок запускать нельзя: «было» читалось неверно и перезаписывало `.access.php`).
 2. **Dry-run:** `php local/tools/setup_access.php --dry-run`. Ожидаемо:
    - `group:<код>` — `set` для недостающих групп; их права ниже показаны как `new:<код>=…`;
-   - `folder:/employers/` (и `/profile/`, `/booking/`, `/surveys/`): «было» — реальные буквы из `/.access.php` (например `*=R`), «стало» — `*=D,1=W,2=D,5=R,6=R,7=R,new:…=R`;
+   - `folder:/employers/` (и `/profile/`, `/booking/`, `/surveys/`, плюс остальные папки с `G2=D` в `folders`: новости, магазин, скидки, подразделения, столовая, ресурсы и их лендинги, летопись и объединения): «было» — реальные буквы из `/.access.php` (например `*=R`), «стало» — `*=D,1=W,2=D,5=R,6=R,7=R,new:…=R`;
+   - `folder:/`, `folder:/about/`, `folder:/leisure/`, `folder:/auth/`: `2=R`, без `*=D`;
    - `folder:/bitrix/admin/`: «было» содержит `*=D` и `1=W`, «стало» — те же значения плюс `R` для ролевых групп;
    - `iblock:*` — добавления для существующих групп и `new:<код>`; понижений нет;
    - `module:main:*` и `module:fileman:*` — после первого деплоя фикса прав ролей часто `set`: в `b_module_group` уже есть буква, но не назначен **уровень доступа (task)** в `b_group_task` (операции `$USER->CanDoOperation()`). В колонке «было» может быть `R(task:T)` — буква и task расходятся;

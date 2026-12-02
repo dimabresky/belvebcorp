@@ -345,6 +345,22 @@
   }
  },
  "folders": {
+  "/": {
+   "G2": "R",
+   "_note": "только главная. Ключ «*» здесь не ставить: он закрыл бы все разделы"
+  },
+  "/about/": {
+   "G2": "R",
+   "_note": "«О банке» открыт гостю вместе с подразделами; летопись и объединения закрыты своими папками"
+  },
+  "/leisure/": {
+   "G2": "R",
+   "_note": "«Досуг» открыт гостю"
+  },
+  "/auth/": {
+   "G2": "R",
+   "_note": "страница входа и согласия. Гостю оставить чтение"
+  },
   "/employers/": {
    "G2": "D",
    "@auth": "R"
@@ -360,6 +376,40 @@
   "/surveys/": {
    "G2": "D",
    "@auth": "R"
+  },
+  "/news/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/discount/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/departments/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/shop/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/canteen/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/resources/": {
+   "G2": "D",
+   "@auth": "R"
+  },
+  "/about/chronicle/": {
+   "G2": "D",
+   "@auth": "R",
+   "_note": "Летопись закрыта гостю при открытом /about/"
+  },
+  "/about/obedineniya/": {
+   "G2": "D",
+   "@auth": "R",
+   "_note": "Общественные объединения закрыты гостю при открытом /about/"
   },
   "/bitrix/admin/": {
    "tech_support": "R",
@@ -380,23 +430,28 @@
    "_note": "логи импорта УП (BELVEB_UP_LOG_DIR по умолчанию). Просмотр через «Структура сайта» (fileman). Остальным — как сейчас (403)"
   },
   "/resources/everest/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_everest": "W"
   },
   "/resources/blagopoluchie/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_wellbeing": "W"
   },
   "/resources/belvebvolna/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_teambuilding": "W"
   },
   "/resources/edi/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_edi": "W"
   },
   "/resources/blagotvoritelnost/": {
-   "G2": "R",
+   "G2": "D",
+   "@auth": "R",
    "editor_charity": "W"
   }
  },
