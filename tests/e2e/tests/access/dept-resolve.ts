@@ -11,6 +11,10 @@ export type DeptGroupsCatalog = {
   loadUrl: string;
   httpStatus: number;
   pageTitle: string;
+  /** Group IDs seen on group_admin list (diagnostics). */
+  listGroupIds: number[];
+  /** How many group_edit.php lookups were used to read STRING_ID. */
+  groupEditLookups: number;
 };
 
 type PageOpenMeta = {
@@ -44,32 +48,106 @@ async function openPage(page: Page, url: string): Promise<PageOpenMeta> {
   };
 }
 
+function applyStringIdToCatalog(
+  stringId: string,
+  groupId: number,
+  managerGroups: Array<{ deptElementId: number; groupId: number }>,
+  staffByDeptId: Record<number, number>
+): void {
+  const scopedManager = stringId.match(/^dept_manager_(\d+)$/);
+  if (scopedManager) {
+    const deptElementId = parseInt(scopedManager[1], 10);
+    if (deptElementId > 0 && !managerGroups.some((g) => g.groupId === groupId)) {
+      managerGroups.push({ deptElementId, groupId });
+    }
+    return;
+  }
+  const scopedStaff = stringId.match(/^dept_(\d+)$/);
+  if (scopedStaff) {
+    const deptElementId = parseInt(scopedStaff[1], 10);
+    if (deptElementId > 0 && !staffByDeptId[deptElementId]) {
+      staffByDeptId[deptElementId] = groupId;
+    }
+  }
+}
+
+/** Self-contained for `page.evaluate()` — do not call other module helpers from here. */
 function parseDeptGroupsFromDom(): {
   managerGroups: Array<{ deptElementId: number; groupId: number }>;
   staffByDeptId: Record<number, number>;
+  listGroupIds: number[];
 } {
+  const groupIdFromRow = (row: Element): number => {
+    for (const link of Array.from(row.querySelectorAll('a[href*="group_edit.php"]'))) {
+      const href = link.getAttribute('href') ?? '';
+      const idMatch = href.match(/(?:\?|&)ID=(\d+)/);
+      if (idMatch) {
+        const gid = parseInt(idMatch[1], 10);
+        if (gid >= 2) {
+          return gid;
+        }
+      }
+    }
+    const checkbox = row.querySelector('input[type="checkbox"][name="ID[]"]') as HTMLInputElement | null;
+    if (checkbox?.value) {
+      const gid = parseInt(checkbox.value, 10);
+      if (gid >= 2) {
+        return gid;
+      }
+    }
+    return 0;
+  };
+
+  const addFromStringId = (
+    stringId: string,
+    groupId: number,
+    managerGroups: Array<{ deptElementId: number; groupId: number }>,
+    staffByDeptId: Record<number, number>
+  ) => {
+    const scopedManager = stringId.match(/^dept_manager_(\d+)$/);
+    if (scopedManager) {
+      const deptElementId = parseInt(scopedManager[1], 10);
+      if (deptElementId > 0 && !managerGroups.some((g) => g.groupId === groupId)) {
+        managerGroups.push({ deptElementId, groupId });
+      }
+      return;
+    }
+    const scopedStaff = stringId.match(/^dept_(\d+)$/);
+    if (scopedStaff) {
+      const deptElementId = parseInt(scopedStaff[1], 10);
+      if (deptElementId > 0 && !staffByDeptId[deptElementId]) {
+        staffByDeptId[deptElementId] = groupId;
+      }
+    }
+  };
+
   const rows = Array.from(
-    document.querySelectorAll('.adm-list-table tbody tr, table.adm-list tbody tr')
+    document.querySelectorAll(
+      '.adm-list-table tbody tr, table.adm-list tbody tr, .main-grid-row, table#main-grid tbody tr'
+    )
   );
 
   const managerGroups: Array<{ deptElementId: number; groupId: number }> = [];
   const staffByDeptId: Record<number, number> = {};
+  const listGroupIds: number[] = [];
+  const seenListIds = new Set<number>();
 
   for (const row of rows) {
     const text = row.textContent ?? '';
-    const link = row.querySelector('a[href*="group_edit.php"]');
-    const href = link?.getAttribute('href') ?? '';
-    const idMatch = href.match(/(?:\?|&)ID=(\d+)/);
-    const groupId = idMatch ? parseInt(idMatch[1], 10) : 0;
+    const groupId = groupIdFromRow(row);
     if (groupId < 2) {
       continue;
+    }
+    if (!seenListIds.has(groupId)) {
+      seenListIds.add(groupId);
+      listGroupIds.push(groupId);
     }
 
     const managerMatch = text.match(/\bdept_manager_(\d+)\b/);
     if (managerMatch) {
       const deptElementId = parseInt(managerMatch[1], 10);
-      if (Number.isFinite(deptElementId) && deptElementId > 0) {
-        managerGroups.push({ deptElementId, groupId });
+      if (deptElementId > 0) {
+        addFromStringId(`dept_manager_${deptElementId}`, groupId, managerGroups, staffByDeptId);
       }
       continue;
     }
@@ -77,53 +155,156 @@ function parseDeptGroupsFromDom(): {
     const staffMatch = text.match(/\bdept_(\d+)\b/);
     if (staffMatch && !/\bdept_manager_\d+\b/.test(text)) {
       const deptElementId = parseInt(staffMatch[1], 10);
-      if (Number.isFinite(deptElementId) && deptElementId > 0 && !staffByDeptId[deptElementId]) {
-        staffByDeptId[deptElementId] = groupId;
+      if (deptElementId > 0) {
+        addFromStringId(`dept_${deptElementId}`, groupId, managerGroups, staffByDeptId);
+      }
+      continue;
+    }
+
+    const ufMatch = text.match(/UF_DEPARTMENT=(\d+)/i);
+    if (ufMatch) {
+      const deptElementId = parseInt(ufMatch[1], 10);
+      if (deptElementId > 0) {
+        if (/Отв\.\s*по\s*подразделению/i.test(text)) {
+          addFromStringId(`dept_manager_${deptElementId}`, groupId, managerGroups, staffByDeptId);
+        } else if (/Отдел:/i.test(text) && !/Отв\./i.test(text)) {
+          addFromStringId(`dept_${deptElementId}`, groupId, managerGroups, staffByDeptId);
+        }
       }
     }
   }
 
-  const seenManager = new Set<number>();
-  const dedupedManagers = managerGroups.filter((item) => {
-    if (seenManager.has(item.groupId)) {
-      return false;
+  if (listGroupIds.length === 0) {
+    for (const link of Array.from(document.querySelectorAll('a[href*="group_edit.php"]'))) {
+      const href = link.getAttribute('href') ?? '';
+      const idMatch = href.match(/(?:\?|&)ID=(\d+)/);
+      const groupId = idMatch ? parseInt(idMatch[1], 10) : 0;
+      if (groupId >= 2 && !seenListIds.has(groupId)) {
+        seenListIds.add(groupId);
+        listGroupIds.push(groupId);
+      }
     }
-    seenManager.add(item.groupId);
-    return true;
-  });
+  }
 
-  dedupedManagers.sort((a, b) => a.deptElementId - b.deptElementId);
+  managerGroups.sort((a, b) => a.deptElementId - b.deptElementId);
+  listGroupIds.sort((a, b) => a - b);
 
-  return { managerGroups: dedupedManagers, staffByDeptId };
+  return { managerGroups, staffByDeptId, listGroupIds };
+}
+
+async function fetchGroupStringId(
+  page: Page,
+  site: string,
+  groupId: number
+): Promise<{ stringId: string; httpStatus: number; pageTitle: string; url: string }> {
+  const url = `${site}/bitrix/admin/group_edit.php?lang=ru&ID=${groupId}`;
+  const meta = await openPage(page, url);
+  const stringId = await page
+    .locator('input[name="STRING_ID"]')
+    .first()
+    .inputValue()
+    .catch(() => '');
+  return { stringId: stringId.trim(), httpStatus: meta.httpStatus, pageTitle: meta.pageTitle, url };
+}
+
+async function collectGroupAdminList(
+  page: Page,
+  listUrl: string
+): Promise<{ parsed: ReturnType<typeof parseDeptGroupsFromDom>; meta: PageOpenMeta }> {
+  const parsedPages: ReturnType<typeof parseDeptGroupsFromDom> = {
+    managerGroups: [],
+    staffByDeptId: {},
+    listGroupIds: [],
+  };
+  const seenListIds = new Set<number>();
+  let meta: PageOpenMeta = { url: listUrl, httpStatus: 0, pageTitle: '' };
+
+  for (let pageNum = 1; pageNum <= 30; pageNum += 1) {
+    const url =
+      pageNum === 1 ? listUrl : `${listUrl}${listUrl.includes('?') ? '&' : '?'}PAGEN_1=${pageNum}`;
+    const openMeta = await openPage(page, url);
+    meta = openMeta;
+    if (openMeta.httpStatus >= 400) {
+      break;
+    }
+
+    const batch = await page.evaluate(parseDeptGroupsFromDom);
+    for (const id of batch.listGroupIds) {
+      if (!seenListIds.has(id)) {
+        seenListIds.add(id);
+        parsedPages.listGroupIds.push(id);
+      }
+    }
+    for (const item of batch.managerGroups) {
+      if (!parsedPages.managerGroups.some((g) => g.groupId === item.groupId)) {
+        parsedPages.managerGroups.push(item);
+      }
+    }
+    for (const [deptId, gid] of Object.entries(batch.staffByDeptId)) {
+      const deptElementId = parseInt(deptId, 10);
+      if (!parsedPages.staffByDeptId[deptElementId]) {
+        parsedPages.staffByDeptId[deptElementId] = gid;
+      }
+    }
+
+    const hasNext =
+      (await page
+        .locator('.adm-nav-pages-next:not(.adm-nav-pages-disabled), .main-grid-nav-next:not(.main-grid-nav-next-disabled)')
+        .count()) > 0;
+    if (!hasNext || batch.listGroupIds.length === 0) {
+      break;
+    }
+  }
+
+  parsedPages.managerGroups.sort((a, b) => a.deptElementId - b.deptElementId);
+  parsedPages.listGroupIds.sort((a, b) => a - b);
+
+  return { parsed: parsedPages, meta };
 }
 
 /**
  * Lists scoped dept_manager_<N> and dept_<N> groups via group_admin (ADMIN, read-only).
  */
 export async function loadDeptGroupsCatalog(page: Page, site: string): Promise<DeptGroupsCatalog> {
-  for (const listUrl of GROUP_ADMIN_FILTER_URLS(site, 'dept_')) {
-    const meta = await openPage(page, listUrl);
-    if (meta.httpStatus >= 400) {
-      continue;
-    }
+  let parsed: ReturnType<typeof parseDeptGroupsFromDom> = {
+    managerGroups: [],
+    staffByDeptId: {},
+    listGroupIds: [],
+  };
+  let meta: PageOpenMeta = { url: '', httpStatus: 0, pageTitle: '' };
 
-    const parsed = await page.evaluate(parseDeptGroupsFromDom);
-    if (parsed.managerGroups.length > 0 || Object.keys(parsed.staffByDeptId).length > 0) {
-      return {
-        managerGroups: parsed.managerGroups,
-        staffByDeptId: new Map(
-          Object.entries(parsed.staffByDeptId).map(([k, v]) => [parseInt(k, 10), v])
-        ),
-        loadUrl: meta.url,
-        httpStatus: meta.httpStatus,
-        pageTitle: meta.pageTitle,
-      };
+  for (const listUrl of GROUP_ADMIN_FILTER_URLS(site, 'dept_')) {
+    const collected = await collectGroupAdminList(page, listUrl);
+    meta = collected.meta;
+    parsed = collected.parsed;
+    if (parsed.listGroupIds.length > 0 || parsed.managerGroups.length > 0) {
+      break;
+    }
+    if (meta.httpStatus > 0 && meta.httpStatus < 400) {
+      break;
     }
   }
 
-  const lastUrl = GROUP_ADMIN_FILTER_URLS(site, 'dept_')[0];
-  const meta = await openPage(page, lastUrl);
-  const parsed = await page.evaluate(parseDeptGroupsFromDom);
+  let groupEditLookups = 0;
+  const classifiedGroupIds = new Set<number>([
+    ...parsed.managerGroups.map((g) => g.groupId),
+    ...Object.values(parsed.staffByDeptId),
+  ]);
+
+  for (const groupId of parsed.listGroupIds) {
+    if (classifiedGroupIds.has(groupId)) {
+      continue;
+    }
+    const info = await fetchGroupStringId(page, site, groupId);
+    groupEditLookups += 1;
+    if (info.httpStatus >= 400 || info.stringId === '') {
+      continue;
+    }
+    applyStringIdToCatalog(info.stringId, groupId, parsed.managerGroups, parsed.staffByDeptId);
+    classifiedGroupIds.add(groupId);
+  }
+
+  parsed.managerGroups.sort((a, b) => a.deptElementId - b.deptElementId);
 
   return {
     managerGroups: parsed.managerGroups,
@@ -133,6 +314,8 @@ export async function loadDeptGroupsCatalog(page: Page, site: string): Promise<D
     loadUrl: meta.url,
     httpStatus: meta.httpStatus,
     pageTitle: meta.pageTitle,
+    listGroupIds: parsed.listGroupIds,
+    groupEditLookups,
   };
 }
 
@@ -248,6 +431,10 @@ export async function resolveManagerDeptContext(
         `${errorPrefix}: cannot resolve scoped dept for manager user ${managerId}`,
         `group_admin: url=${catalog.loadUrl}, HTTP ${catalog.httpStatus}, title="${catalog.pageTitle}"`,
         `dept_manager_* groups found: ${catalog.managerGroups.length}`,
+        `group_admin rows (ids): ${catalog.listGroupIds.length}, group_edit lookups: ${catalog.groupEditLookups}`,
+        catalog.listGroupIds.length > 0
+          ? `list group ids sample: ${catalog.listGroupIds.slice(0, 12).join(',')}${catalog.listGroupIds.length > 12 ? '…' : ''}`
+          : 'list group ids sample: (empty list on group_admin)',
         checkedManagerGroups.length > 0
           ? `checked via user_admin: ${checkedSummary}`
           : 'checked via user_admin: (none — no scoped dept_manager_<N> in catalog)',
