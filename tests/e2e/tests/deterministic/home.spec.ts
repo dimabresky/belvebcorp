@@ -90,14 +90,18 @@ test.describe('Home page live blocks (read-only)', () => {
   });
 
   test('home page has link to /employers/birthdays/', async ({ page }) => {
-    const birthdaysLink = page.locator('a[href="/employers/birthdays/"], a[href*="birthdays"]').first();
+    const birthdaysLink = page.locator(
+      'main.page-main a[href="/employers/birthdays/"], main.page-main a[href*="birthdays"]'
+    ).first();
     await expect(birthdaysLink).toBeVisible();
   });
 
   test('home page has link to /canteen/', async ({ page }) => {
     // Canteen "Смотреть всё" link: components/belveb/canteen/templates/.default/template.php:107
     // Inside [data-canteen] section
-    const canteenLink = page.locator('[data-canteen] a[href="/canteen/"], a[href="/canteen/"]').first();
+    const canteenLink = page.locator(
+      'main.page-main [data-canteen] a[href="/canteen/"], main.page-main a[href="/canteen/"]'
+    ).first();
     
     const hasLink = await canteenLink.count() > 0;
     if (!hasLink) {
