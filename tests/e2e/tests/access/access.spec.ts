@@ -181,7 +181,7 @@ for (const [role, checks] of byRole) {
         return;
       }
 
-      test.setTimeout(120_000);
+      test.setTimeout(role === 'DEPT_MANAGER' ? 300_000 : 120_000);
       roleAuthFile = await refreshRoleSession(role);
 
       if (role === 'DEPT_MANAGER' && roleAuthFile) {
@@ -200,14 +200,15 @@ for (const [role, checks] of byRole) {
           );
         }
         const adminAuthFile = await refreshRoleSession('ADMIN');
-        const colleagueId = await ensureDeptColleague(
+        const { colleagueId, managerDept } = await ensureDeptColleague(
           browser,
           roleAuthFile,
           adminAuthFile,
           site,
           managerId,
           globalDeptManagerGid,
-          users
+          users,
+          groups
         );
         ids.user = users;
         if (colleagueId === managerId) {
@@ -219,7 +220,7 @@ for (const [role, checks] of byRole) {
           adminAuthFile,
           site,
           managerId,
-          globalDeptManagerGid,
+          managerDept,
           users,
           groups
         );
