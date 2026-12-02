@@ -101,7 +101,7 @@ final class MatrixResolver
 
     /**
      * @param array<string, array<string, mixed>> $iblocks
-     * @param callable(string, array<string, mixed>): ?int|null $lookup
+     * @param callable(string, array<string, mixed>): ?int|null $lookup use {@see resolveIblockId}
      * @return array<int, string>
      */
     public static function buildIblockIdToKey(array $iblocks, ?callable $lookup = null): array
@@ -112,18 +112,34 @@ final class MatrixResolver
             if (!is_array($meta)) {
                 continue;
             }
-            $id = null;
-            if (isset($meta['id']) && is_numeric($meta['id'])) {
-                $id = (int) $meta['id'];
-            } elseif ($lookup !== null) {
-                $id = $lookup((string) $key, $meta);
-            }
+
+            $id = self::resolveIblockIdForKey((string) $key, $meta, $lookup);
             if ($id !== null && $id > 0) {
                 $map[$id] = (string) $key;
             }
         }
 
         return $map;
+    }
+
+    /**
+     * Single source of truth for matrix iblock key → numeric id (setup_access and IblockAdminGuard).
+     *
+     * Priority: (1) key env e.g. BELVEB_DEPARTMENTS_IBLOCK_ID, (2) type+code in iblock module,
+     * (3) snapshot id in matrix meta — same order as {@see resolveIblockId}.
+     *
+     * @param array<string, mixed> $meta
+     */
+    public static function resolveIblockIdForKey(string $key, array $meta, ?callable $lookup = null): ?int
+    {
+        if ($lookup !== null) {
+            $resolved = $lookup($key, $meta);
+            if ($resolved !== null && $resolved > 0) {
+                return $resolved;
+            }
+        }
+
+        return self::resolveIblockId($key, $meta);
     }
 
     /**

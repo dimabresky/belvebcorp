@@ -24,6 +24,7 @@ final class MatrixResolverTest
 
         $this->testMixedGroupIdsResolved();
         $this->testMixedIblockIdsResolved();
+        $this->testIblockReverseMapMatchesCanonicalResolver();
         $this->testGrantUsesResolvedRole();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -83,6 +84,49 @@ final class MatrixResolverTest
         );
         $this->assert($map[7] === 'career', 'Known iblock id mapped');
         $this->assert($map[8] === 'news', 'Resolved iblock id mapped');
+    }
+
+    private function testIblockReverseMapMatchesCanonicalResolver(): void
+    {
+        $staleId = 17;
+        $canonicalId = 18;
+        $meta = [
+            'id' => $staleId,
+            'type' => 'belveb_department',
+            'code' => 'belveb_department',
+        ];
+
+        $canonicalLookup = static function (string $key, array $meta) use ($canonicalId): ?int {
+            if ($key === 'departments') {
+                return $canonicalId;
+            }
+
+            return null;
+        };
+
+        $resolved = MatrixResolver::resolveIblockIdForKey('departments', $meta, $canonicalLookup);
+        $this->assert($resolved === $canonicalId, 'canonical resolver picks env/db id over matrix snapshot');
+
+        $map = MatrixResolver::buildIblockIdToKey(
+            ['departments' => $meta],
+            $canonicalLookup
+        );
+        $this->assert(!isset($map[$staleId]), 'reverse map must not register stale matrix iblock id');
+        $this->assert(isset($map[$canonicalId]) && $map[$canonicalId] === 'departments', 'reverse map uses same id as resolver');
+
+        if (!defined('BELVEB_DEPARTMENTS_IBLOCK_ID')) {
+            define('BELVEB_DEPARTMENTS_IBLOCK_ID', $canonicalId);
+        }
+        $fromEnv = MatrixResolver::resolveIblockId('departments', $meta);
+        $mapEnv = MatrixResolver::buildIblockIdToKey(
+            ['departments' => $meta],
+            static fn (string $key, array $m): ?int => MatrixResolver::resolveIblockId($key, $m)
+        );
+        $this->assert($fromEnv === $canonicalId, 'resolveIblockId uses env for departments');
+        $this->assert(
+            ($mapEnv[$canonicalId] ?? '') === 'departments' && !isset($mapEnv[$staleId]),
+            'buildIblockIdToKey with resolveIblockId agrees with env resolution'
+        );
     }
 
     private function testGrantUsesResolvedRole(): void
