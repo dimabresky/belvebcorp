@@ -29,9 +29,20 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
     <div class="site-footer-bar">
         <span><?= GetMessage('BELVEB_FOOTER_COPYRIGHT') ?></span>
-        <a href="#"><?= GetMessage('BELVEB_FOOTER_SITEMAP') ?></a>
-        <a href="#"><?= GetMessage('BELVEB_FOOTER_THEMES') ?></a>
-        <a href="#"><?= GetMessage('BELVEB_FOOTER_PRIVACY') ?></a>
+        <?php
+        $APPLICATION->IncludeComponent('bitrix:menu', 'footer', [
+            'ROOT_MENU_TYPE' => 'bottom',
+            'MAX_LEVEL' => '1',
+            'CHILD_MENU_TYPE' => 'bottom',
+            'USE_EXT' => 'N',
+            'DELAY' => 'N',
+            'ALLOW_MULTI_SELECT' => 'N',
+            'MENU_CACHE_TYPE' => 'A',
+            'MENU_CACHE_TIME' => '3600',
+            'MENU_CACHE_USE_GROUPS' => 'Y',
+            'MENU_CACHE_GET_VARS' => [],
+        ], false);
+        ?>
     </div>
 </footer>
 </div>
