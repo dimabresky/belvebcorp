@@ -377,10 +377,7 @@ export async function loadStaffGroupUserIds(
     await waitForUserAdminTable(page);
 
     const filtered = await page.evaluate(collectUserIdsFromUserAdminDom);
-    const filterState = await page.evaluate(
-      (expectedGid) => readUserAdminGroupFilterStateDom(expectedGid),
-      staffGroupId
-    );
+    const filterState = await page.evaluate(readUserAdminGroupFilterStateDom, staffGroupId);
 
     const samePrefix =
       filtered.sampleUserIds.length > 0 &&
