@@ -1,5 +1,5 @@
 import type { Browser, Page } from '@playwright/test';
-import { findColleagueUserIdInStaffGroup } from './dept-colleague';
+import { listUserIdsInStaffGroup } from './dept-colleague';
 import {
   alienStaffCandidateLimit,
   assertDeptResolverBudget,
@@ -139,6 +139,7 @@ export async function ensureDeptAlien(
 
     let triedOtherGroups = 0;
     const triedGroupSummaries: string[] = [];
+    const rejectedUsers = new Set<number>([managerId, 1]);
 
     for (const row of alienPool) {
       if (triedOtherGroups >= alienStaffCandidateLimit) {
@@ -153,30 +154,37 @@ export async function ensureDeptAlien(
         continue;
       }
 
-      let candidateId = 0;
-      try {
-        candidateId = await findColleagueUserIdInStaffGroup(page, site, row.groupId, managerId);
-      } catch {
+      const memberIds = await listUserIdsInStaffGroup(page, site, row.groupId, [...rejectedUsers]);
+      if (memberIds.length === 0) {
         triedGroupSummaries.push(`group ${row.groupId}: no user in user_admin`);
         continue;
       }
 
-      if (candidateId < 2 || candidateId === managerId) {
-        continue;
+      let matched = false;
+      for (const candidateId of memberIds.slice(0, 8)) {
+        if (candidateId < 2 || rejectedUsers.has(candidateId)) {
+          continue;
+        }
+
+        const ok = await candidatePassesAlienRules(
+          page,
+          site,
+          candidateId,
+          managerDept.staffGroupId,
+          forbiddenRoleGroupIds
+        );
+        if (ok) {
+          users.DEPT_ALIEN = candidateId;
+          return candidateId;
+        }
+        rejectedUsers.add(candidateId);
+        triedGroupSummaries.push(`group ${row.groupId}: user ${candidateId} failed rules`);
+        matched = true;
       }
 
-      const ok = await candidatePassesAlienRules(
-        page,
-        site,
-        candidateId,
-        managerDept.staffGroupId,
-        forbiddenRoleGroupIds
-      );
-      if (ok) {
-        users.DEPT_ALIEN = candidateId;
-        return candidateId;
+      if (!matched) {
+        triedGroupSummaries.push(`group ${row.groupId}: no eligible users listed`);
       }
-      triedGroupSummaries.push(`group ${row.groupId}: user ${candidateId} failed rules`);
     }
 
     throw new Error(

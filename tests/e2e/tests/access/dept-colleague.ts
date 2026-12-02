@@ -33,6 +33,69 @@ export async function resolveManagerStaffGroupId(
   return ctx.staffGroupId;
 }
 
+const MAX_STAFF_GROUP_USER_IDS = 40;
+
+/**
+ * User ids from user_admin filtered by staff group (`find_group_id[]`).
+ */
+export async function listUserIdsInStaffGroup(
+  page: Page,
+  site: string,
+  staffGroupId: number,
+  excludeIds: number[] = []
+): Promise<number[]> {
+  const exclude = new Set(excludeIds);
+  const collected: number[] = [];
+  const seen = new Set<number>();
+
+  for (const listUrl of USER_ADMIN_GROUP_FILTER_URLS(site, staffGroupId).slice(0, 2)) {
+    await page.goto(listUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await page.locator('.adm-workarea').waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+    await page
+      .locator('.adm-list-table tbody tr, table.adm-list tbody tr, .main-grid-row')
+      .first()
+      .waitFor({ state: 'attached', timeout: 20_000 })
+      .catch(() => undefined);
+
+    const ids = await page.evaluate(() => {
+      const out: number[] = [];
+      const note = (raw: string) => {
+        const id = parseInt(raw, 10);
+        if (id > 1 && !out.includes(id)) {
+          out.push(id);
+        }
+      };
+      for (const input of Array.from(document.querySelectorAll('input[name="ID[]"]')) as HTMLInputElement[]) {
+        note(input.value);
+      }
+      for (const link of Array.from(document.querySelectorAll('a[href*="user_edit"]'))) {
+        const m = (link.getAttribute('href') ?? '').match(/[?&](?:ID|id)=(\d+)/);
+        if (m) {
+          note(m[1]);
+        }
+      }
+      return out;
+    });
+
+    for (const id of ids) {
+      if (exclude.has(id) || seen.has(id)) {
+        continue;
+      }
+      seen.add(id);
+      collected.push(id);
+      if (collected.length >= MAX_STAFF_GROUP_USER_IDS) {
+        return collected;
+      }
+    }
+
+    if (collected.length > 0) {
+      return collected;
+    }
+  }
+
+  return collected;
+}
+
 /**
  * First active colleague in dept staff group (not manager, not admin).
  */
@@ -42,28 +105,9 @@ export async function findColleagueUserIdInStaffGroup(
   staffGroupId: number,
   managerId: number
 ): Promise<number> {
-  for (const listUrl of USER_ADMIN_GROUP_FILTER_URLS(site, staffGroupId)) {
-    await page.goto(listUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-    await page.locator('.adm-workarea').waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
-    await page
-      .locator('.adm-list-table tbody tr, table.adm-list tbody tr, .main-grid-row')
-      .first()
-      .waitFor({ state: 'attached', timeout: 20_000 })
-      .catch(() => undefined);
-
-    const links = page.locator('a[href*="user_edit.php"]');
-    const count = await links.count();
-    for (let i = 0; i < count; i++) {
-      const href = await links.nth(i).getAttribute('href');
-      const match = href?.match(/(?:\?|&)ID=(\d+)/);
-      if (!match) {
-        continue;
-      }
-      const id = Number(match[1]);
-      if (id > 1 && id !== managerId) {
-        return id;
-      }
-    }
+  const ids = await listUserIdsInStaffGroup(page, site, staffGroupId, [managerId, 1]);
+  if (ids.length > 0) {
+    return ids[0];
   }
 
   throw new Error(
