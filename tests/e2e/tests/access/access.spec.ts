@@ -193,6 +193,12 @@ for (const [role, checks] of byRole) {
         const groups = (ids.group ?? {}) as Record<string, number>;
         const globalDeptManagerGid = groups.DEPT_MANAGER ?? 0;
         const site = process.env.SITE_URL ?? '';
+        const adminCreds = resolveRoleCredentials('ADMIN');
+        if (!adminCreds) {
+          throw new Error(
+            'DEPT_COLLEAGUE/DEPT_ALIEN: ADMIN credentials required to resolve department users'
+          );
+        }
         const adminAuthFile = await refreshRoleSession('ADMIN');
         const colleagueId = await ensureDeptColleague(
           browser,
@@ -208,11 +214,6 @@ for (const [role, checks] of byRole) {
           throw new Error('DEPT_COLLEAGUE: resolved colleague must not equal DEPT_MANAGER');
         }
 
-        const adminCreds = resolveRoleCredentials('ADMIN');
-        if (!adminCreds) {
-          throw new Error('DEPT_ALIEN: ADMIN credentials required to resolve cross-dept user');
-        }
-        const adminAuthFile = await refreshRoleSession('ADMIN');
         const alienId = await ensureDeptAlien(
           browser,
           adminAuthFile,
