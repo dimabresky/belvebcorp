@@ -4,6 +4,8 @@ const VIEWPORT = { width: 1600, height: 900 };
 
 /**
  * Staff group dept_<ID> for the scoped dept_manager_<ID> on the test manager account.
+ * Requires an admin session: on user_edit.php Bitrix hides the groups tab for self-edit
+ * without edit_php / edit_all_users, so the manager's own browser context cannot see GROUP_ID[].
  */
 export async function resolveManagerStaffGroupId(
   page: Page,
@@ -128,35 +130,50 @@ export async function findColleagueUserIdInStaffGroup(
 
 /**
  * Picks colleague from the same department as DEPT_MANAGER (read-only admin UI).
+ * Manager groups are read under adminAuthFile; colleague lookup uses managerAuthFile.
  */
 export async function ensureDeptColleague(
   browser: Browser,
   managerAuthFile: string,
+  adminAuthFile: string,
   site: string,
   managerId: number,
   globalDeptManagerGroupId: number,
   users: Record<string, number>
 ): Promise<number> {
-  const context = await browser.newContext({
+  if (!site) {
+    throw new Error('DEPT_COLLEAGUE: SITE_URL is not set');
+  }
+
+  const adminContext = await browser.newContext({
+    storageState: adminAuthFile,
+    viewport: VIEWPORT,
+  });
+  const adminPage = await adminContext.newPage();
+
+  const managerContext = await browser.newContext({
     storageState: managerAuthFile,
     viewport: VIEWPORT,
   });
-  const page = await context.newPage();
-  try {
-    if (!site) {
-      throw new Error('DEPT_COLLEAGUE: SITE_URL is not set');
-    }
+  const managerPage = await managerContext.newPage();
 
+  try {
     const staffGroupId = await resolveManagerStaffGroupId(
-      page,
+      adminPage,
       site,
       managerId,
       globalDeptManagerGroupId
     );
-    const colleagueId = await findColleagueUserIdInStaffGroup(page, site, staffGroupId, managerId);
+    const colleagueId = await findColleagueUserIdInStaffGroup(
+      managerPage,
+      site,
+      staffGroupId,
+      managerId
+    );
     users.DEPT_COLLEAGUE = colleagueId;
     return colleagueId;
   } finally {
-    await context.close();
+    await adminContext.close();
+    await managerContext.close();
   }
 }

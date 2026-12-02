@@ -192,9 +192,11 @@ for (const [role, checks] of byRole) {
         const groups = (ids.group ?? {}) as Record<string, number>;
         const globalDeptManagerGid = groups.DEPT_MANAGER ?? 0;
         const site = process.env.SITE_URL ?? '';
+        const adminAuthFile = await refreshRoleSession('ADMIN');
         const colleagueId = await ensureDeptColleague(
           browser,
           roleAuthFile,
+          adminAuthFile,
           site,
           managerId,
           globalDeptManagerGid,
