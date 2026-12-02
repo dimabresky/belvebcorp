@@ -155,23 +155,20 @@ export async function ensureDeptAlien(
       }
 
       const memberList = await listUserIdsInStaffGroup(page, site, row.groupId, [...rejectedUsers]);
-      if (!memberList.filterLikelyApplied) {
-        triedGroupSummaries.push(`group ${row.groupId}: user_admin filter not applied (${memberList.diagnostic})`);
-        continue;
-      }
       if (memberList.userIds.length === 0) {
         triedGroupSummaries.push(
-          `group ${row.groupId}: no verified members (rows=${memberList.userRows}, first_ids=${memberList.sampleUserIds.join(',') || 'none'}; ${memberList.diagnostic})`
+          `group ${row.groupId}: no verified members (filter=${memberList.filterLikelyApplied}; rows=${memberList.userRows}, first_ids=${memberList.sampleUserIds.join(',') || 'none'}; ${memberList.diagnostic})`
         );
         continue;
       }
 
       let matched = false;
-      for (const candidateId of memberList.userIds.slice(0, 8)) {
+      for (const candidateId of memberList.userIds) {
         if (candidateId < 2 || rejectedUsers.has(candidateId)) {
           continue;
         }
 
+        assertDeptResolverBudget('ensureDeptAlien rules');
         const ok = await candidatePassesAlienRules(
           page,
           site,

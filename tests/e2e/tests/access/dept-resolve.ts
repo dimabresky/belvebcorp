@@ -182,6 +182,53 @@ async function waitForUserAdminTable(page: Page): Promise<void> {
     .catch(() => undefined);
 }
 
+function userAdminUrlWithPage(listUrl: string, pageNum: number): string {
+  const url = new URL(listUrl);
+  if (pageNum > 1) {
+    url.searchParams.set('PAGEN_1', String(pageNum));
+  } else {
+    url.searchParams.delete('PAGEN_1');
+  }
+  return url.toString();
+}
+
+/** All user ids from user_admin list URL, every page (within resolver budget). */
+async function collectPaginatedUserAdminIds(
+  page: Page,
+  firstPageUrl: string
+): Promise<{ userIds: number[]; pageCount: number }> {
+  const merged: number[] = [];
+  const seen = new Set<number>();
+  let pageCount = 0;
+
+  for (let pageNum = 1; pageNum <= 40; pageNum += 1) {
+    activeResolverBudget?.assert('collectPaginatedUserAdminIds');
+    const url = userAdminUrlWithPage(firstPageUrl, pageNum);
+    await openPage(page, url, 'user_admin paginated');
+    await waitForUserAdminTable(page);
+    const batch = await page.evaluate(collectUserIdsFromUserAdminDom);
+    pageCount = pageNum;
+    for (const uid of batch.userIds) {
+      if (!seen.has(uid)) {
+        seen.add(uid);
+        merged.push(uid);
+      }
+    }
+
+    const hasNext =
+      (await page
+        .locator(
+          '.adm-nav-pages-next:not(.adm-nav-pages-disabled), .main-grid-nav-next:not(.main-grid-nav-next-disabled)'
+        )
+        .count()) > 0;
+    if (!hasNext || batch.userRows === 0) {
+      break;
+    }
+  }
+
+  return { userIds: merged, pageCount };
+}
+
 /** Self-contained for `page.evaluate()`. */
 function scanUserAdminListDom(needleId: number): UserAdminScan {
   const idStr = String(needleId);
@@ -402,7 +449,14 @@ export async function loadStaffGroupUserIds(
       intersectionOk ||
       (!listLooksUnfiltered && filtered.userRows > 0 && (filterSelected || filtered.userRows < baseline.userRows));
 
-    const membershipScanLimit = listLooksUnfiltered ? Math.min(15, maxUsers) : filtered.userIds.length;
+    const listUrlBase = userAdminUrlWithPage(meta.url, 1);
+    let candidatesToScan = filtered.userIds;
+    let pagesScanned = 1;
+    if (listLooksUnfiltered) {
+      const paginated = await collectPaginatedUserAdminIds(page, listUrlBase);
+      candidatesToScan = paginated.userIds;
+      pagesScanned = paginated.pageCount;
+    }
 
     lastDiagnostic = [
       `url=${meta.url}`,
@@ -413,14 +467,23 @@ export async function loadStaffGroupUserIds(
       `intersection_probe=${intersectionOk}`,
       `listLooksUnfiltered=${listLooksUnfiltered}`,
       `tightList=${tightList}`,
+      `pages_scanned=${pagesScanned}`,
+      `candidate_ids=${candidatesToScan.length}`,
     ].join(' | ');
 
     const verified: number[] = [];
-    for (const uid of filtered.userIds.slice(0, membershipScanLimit)) {
-      if (exclude.has(uid) || verified.length >= maxUsers) {
+    const checkedIds: number[] = [];
+
+    for (const uid of candidatesToScan) {
+      if (exclude.has(uid)) {
         continue;
       }
+      if (verified.length >= maxUsers) {
+        break;
+      }
+      activeResolverBudget?.assert('loadStaffGroupUserIds membership');
       if (verifyMembership) {
+        checkedIds.push(uid);
         const member = await userHasGroupMembership(page, site, uid, staffGroupId);
         if (!member) {
           continue;
@@ -429,18 +492,25 @@ export async function loadStaffGroupUserIds(
       verified.push(uid);
     }
 
+    const checkedPreview =
+      checkedIds.length > 12
+        ? `${checkedIds.slice(0, 8).join(',')}…+${checkedIds.length - 8}`
+        : checkedIds.join(',') || '(none)';
+
     if (verified.length > 0) {
       return {
         userIds: verified,
-        userRows: filtered.userRows,
-        sampleUserIds: filtered.sampleUserIds,
+        userRows: candidatesToScan.length,
+        sampleUserIds: candidatesToScan.slice(0, 8),
         checkedUrl: meta.url,
         filterLikelyApplied: tightList,
-        diagnostic: `${lastDiagnostic} | verified_ids=${verified.slice(0, 5).join(',')}`,
+        diagnostic: `${lastDiagnostic} | membership_checked=${checkedIds.length} checked_ids=${checkedPreview} hits=${verified.join(',')}`,
       };
     }
 
-    if (tightList) {
+    lastDiagnostic = `${lastDiagnostic} | membership_checked=${checkedIds.length} checked_ids=${checkedPreview} hits=(none)`;
+
+    if (tightList || listLooksUnfiltered) {
       continue;
     }
   }
