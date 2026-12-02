@@ -20,13 +20,35 @@ type PageOpenMeta = {
 /** Page size for group_admin (tbl_user_group). */
 const GROUP_ADMIN_PAGE_SIZE = 500;
 
+/** Page size for user_admin (tbl_user). */
+const USER_ADMIN_PAGE_SIZE = 500;
+
 const MANAGER_NAME_FILTER = 'Отв. по подразделению';
 const STAFF_NAME_FILTER = 'Отдел:';
 
+function userAdminListUrl(site: string, groupId: number, pageNum: number, useBracketFilter: boolean): string {
+  const params = new URLSearchParams({
+    lang: 'ru',
+    set_filter: 'Y',
+    adm_filter_applied: '1',
+    SIZEN_1: String(USER_ADMIN_PAGE_SIZE),
+  });
+  if (useBracketFilter) {
+    params.append('find_group_id[]', String(groupId));
+  } else {
+    params.set('find_group_id', String(groupId));
+  }
+  if (pageNum > 1) {
+    params.set('PAGEN_1', String(pageNum));
+  }
+  return `${site}/bitrix/admin/user_admin.php?${params.toString()}`;
+}
+
 export const USER_ADMIN_GROUP_FILTER_URLS = (site: string, groupId: number) => [
-  `${site}/bitrix/admin/user_admin.php?lang=ru&set_filter=Y&adm_filter_applied=1&find_group_id=${groupId}`,
-  `${site}/bitrix/admin/user_admin.php?lang=ru&GROUP_ID%5B%5D=${groupId}`,
-  `${site}/bitrix/admin/user_admin.php?lang=ru&find_group_id=${groupId}`,
+  userAdminListUrl(site, groupId, 1, true),
+  userAdminListUrl(site, groupId, 1, false),
+  `${site}/bitrix/admin/user_admin.php?lang=ru&find_group_id%5B%5D=${groupId}&set_filter=Y&adm_filter_applied=1&SIZEN_1=${USER_ADMIN_PAGE_SIZE}`,
+  `${site}/bitrix/admin/user_admin.php?lang=ru&find_group_id=${groupId}&set_filter=Y&adm_filter_applied=1&SIZEN_1=${USER_ADMIN_PAGE_SIZE}`,
 ];
 
 function groupAdminListUrl(site: string, findName: string, pageNum: number): string {
@@ -234,6 +256,33 @@ function sampleNames(rows: GroupAdminRow[], limit = 4): string {
     .join('; ');
 }
 
+/** Self-contained for `page.evaluate()`. */
+function userIdListedInAdminDom(needleId: number): boolean {
+  const idStr = String(needleId);
+
+  for (const link of Array.from(document.querySelectorAll('a[href*="user_edit"]'))) {
+    const href = link.getAttribute('href') ?? '';
+    const match = href.match(/[?&](?:ID|id)=(\d+)/);
+    if (match && match[1] === idStr) {
+      return true;
+    }
+  }
+
+  for (const row of Array.from(
+    document.querySelectorAll('.adm-list-table tbody tr, table.adm-list tbody tr, .main-grid-row')
+  )) {
+    const rowText = row.textContent ?? '';
+    if (!new RegExp(`\\b${idStr}\\b`).test(rowText)) {
+      continue;
+    }
+    if (row.querySelector('a[href*="user_edit"]')) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /**
  * Whether userId appears in user_admin list filtered by group (same filters as colleague lookup).
  */
@@ -245,30 +294,42 @@ export async function isUserListedInGroup(
 ): Promise<{ found: boolean; checkedUrl: string; httpStatus: number; pageTitle: string }> {
   let lastMeta: PageOpenMeta = { url: '', httpStatus: 0, pageTitle: '' };
 
-  for (const listUrl of USER_ADMIN_GROUP_FILTER_URLS(site, groupId)) {
-    const meta = await openPage(page, listUrl);
-    lastMeta = meta;
-    if (meta.httpStatus >= 400) {
-      continue;
-    }
+  const filterUrls = USER_ADMIN_GROUP_FILTER_URLS(site, groupId);
 
-    const found = await page.evaluate((needleId) => {
-      const links = Array.from(document.querySelectorAll('a[href*="user_edit.php"]'));
-      for (const link of links) {
-        const href = link.getAttribute('href') ?? '';
-        const match = href.match(/(?:\?|&)ID=(\d+)/);
-        if (match && parseInt(match[1], 10) === needleId) {
-          return true;
-        }
+  for (let urlIndex = 0; urlIndex < filterUrls.length; urlIndex += 1) {
+    const baseUrl = filterUrls[urlIndex];
+
+    for (let pageNum = 1; pageNum <= 20; pageNum += 1) {
+      const listUrl =
+        pageNum === 1
+          ? baseUrl
+          : `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}PAGEN_1=${pageNum}`;
+
+      const meta = await openPage(page, listUrl);
+      lastMeta = meta;
+      if (meta.httpStatus >= 400) {
+        break;
       }
-      return false;
-    }, userId);
 
-    if (found) {
-      return { found: true, checkedUrl: meta.url, httpStatus: meta.httpStatus, pageTitle: meta.pageTitle };
+      await page
+        .locator('.adm-list-table, table.adm-list, .main-grid-wrapper, .adm-workarea')
+        .first()
+        .waitFor({ state: 'visible', timeout: 15_000 })
+        .catch(() => undefined);
+
+      const found = await page.evaluate((needle) => userIdListedInAdminDom(needle), userId);
+      if (found) {
+        return { found: true, checkedUrl: meta.url, httpStatus: meta.httpStatus, pageTitle: meta.pageTitle };
+      }
+
+      const hasNext =
+        (await page
+          .locator('.adm-nav-pages-next:not(.adm-nav-pages-disabled), .main-grid-nav-next:not(.main-grid-nav-next-disabled)')
+          .count()) > 0;
+      if (!hasNext) {
+        break;
+      }
     }
-    // Primary filter URL is enough when the list renders; skip redundant fallbacks on miss.
-    break;
   }
 
   return {
@@ -276,6 +337,80 @@ export async function isUserListedInGroup(
     checkedUrl: lastMeta.url,
     httpStatus: lastMeta.httpStatus,
     pageTitle: lastMeta.pageTitle,
+  };
+}
+
+/**
+ * Scoped dept_manager group ids from user_edit → «Группы» (read-only ADMIN); tab is opened via query param.
+ */
+async function listScopedManagerGroupIdsFromUserEdit(
+  page: Page,
+  site: string,
+  managerId: number,
+  globalDeptManagerGroupId: number
+): Promise<{ groupIds: number[]; url: string; httpStatus: number; pageTitle: string }> {
+  const url = `${site}/bitrix/admin/user_edit.php?lang=ru&ID=${managerId}&tabControl_active_tab=edit2`;
+  const meta = await openPage(page, url);
+
+  if (meta.httpStatus >= 400) {
+    return { groupIds: [], url: meta.url, httpStatus: meta.httpStatus, pageTitle: meta.pageTitle };
+  }
+
+  await page
+    .locator('input[name^="GROUP_ID_ACT_"], input[name="GROUP_ID[]"]')
+    .first()
+    .waitFor({ state: 'attached', timeout: 20_000 })
+    .catch(() => undefined);
+
+  const groupIds = await page.evaluate(
+    ({ globalGid, managerLabelReSource }) => {
+      const managerLabelRe = new RegExp(managerLabelReSource, 'i');
+      const collected = new Set<number>();
+
+      const actBoxes = Array.from(
+        document.querySelectorAll('input[type="checkbox"][name^="GROUP_ID_ACT_"]:checked')
+      ) as HTMLInputElement[];
+
+      for (const box of actBoxes) {
+        const row = box.closest('tr');
+        const hidden = row?.querySelector(
+          'input[type="hidden"][name^="GROUP_ID_"]'
+        ) as HTMLInputElement | null;
+        const gid = parseInt(hidden?.value ?? '0', 10);
+        if (gid < 2 || gid === globalGid) {
+          continue;
+        }
+        const text = row?.textContent ?? '';
+        if (managerLabelRe.test(text)) {
+          collected.add(gid);
+        }
+      }
+
+      const legacyBoxes = Array.from(
+        document.querySelectorAll('input[type="checkbox"][name="GROUP_ID[]"]:checked')
+      ) as HTMLInputElement[];
+      for (const box of legacyBoxes) {
+        const gid = parseInt(box.value, 10);
+        if (gid < 2 || gid === globalGid) {
+          continue;
+        }
+        const row = box.closest('tr') ?? box.parentElement;
+        const text = row?.textContent ?? '';
+        if (managerLabelRe.test(text)) {
+          collected.add(gid);
+        }
+      }
+
+      return Array.from(collected).sort((a, b) => a - b);
+    },
+    { globalGid: globalDeptManagerGroupId, managerLabelReSource: 'Отв\\.\\s*по\\s*подразделению' }
+  );
+
+  return {
+    groupIds,
+    url: meta.url,
+    httpStatus: meta.httpStatus,
+    pageTitle: meta.pageTitle,
   };
 }
 
@@ -343,35 +478,64 @@ export async function resolveManagerDeptContext(
     (row) => row.groupId !== globalDeptManagerGroupId
   );
 
-  for (const row of managerCandidates) {
-    const membership = await isUserListedInGroup(page, site, row.groupId, managerId);
-    lastUserAdminMeta = {
-      url: membership.checkedUrl,
-      httpStatus: membership.httpStatus,
-      pageTitle: membership.pageTitle,
-    };
-    checkedManagerGroups.push({
-      groupId: row.groupId,
-      name: row.name,
-      listed: membership.found,
-      userAdminUrl: membership.checkedUrl,
-      httpStatus: membership.httpStatus,
-    });
+  const managerNameById = new Map(managerCandidates.map((row) => [row.groupId, row.name]));
 
-    if (!membership.found) {
-      continue;
-    }
+  const userEditGroups = await listScopedManagerGroupIdsFromUserEdit(
+    page,
+    site,
+    managerId,
+    globalDeptManagerGroupId
+  );
 
-    const managerString = await fetchGroupStringId(page, site, row.groupId);
+  for (const groupId of userEditGroups.groupIds) {
+    const managerString = await fetchGroupStringId(page, site, groupId);
     groupEditLookups += 1;
-    matchedDeptId = deptIdFromManagerStringId(managerString.stringId);
-    if (matchedDeptId < 1) {
-      continue;
+    const deptId = deptIdFromManagerStringId(managerString.stringId);
+    checkedManagerGroups.push({
+      groupId,
+      name: managerNameById.get(groupId) ?? `(group ${groupId})`,
+      listed: true,
+      userAdminUrl: userEditGroups.url,
+      httpStatus: userEditGroups.httpStatus,
+    });
+    if (deptId > 0) {
+      matchedDeptId = deptId;
+      matchedManagerGroupId = groupId;
+      matchedManagerName = managerNameById.get(groupId) ?? `(group ${groupId})`;
+      break;
     }
+  }
 
-    matchedManagerGroupId = row.groupId;
-    matchedManagerName = row.name;
-    break;
+  if (matchedDeptId < 1) {
+    for (const row of managerCandidates) {
+      const membership = await isUserListedInGroup(page, site, row.groupId, managerId);
+      lastUserAdminMeta = {
+        url: membership.checkedUrl,
+        httpStatus: membership.httpStatus,
+        pageTitle: membership.pageTitle,
+      };
+      checkedManagerGroups.push({
+        groupId: row.groupId,
+        name: row.name,
+        listed: membership.found,
+        userAdminUrl: membership.checkedUrl,
+        httpStatus: membership.httpStatus,
+      });
+
+      if (!membership.found) {
+        continue;
+      }
+
+      const managerString = await fetchGroupStringId(page, site, row.groupId);
+      groupEditLookups += 1;
+      const deptId = deptIdFromManagerStringId(managerString.stringId);
+      if (deptId > 0) {
+        matchedDeptId = deptId;
+        matchedManagerGroupId = row.groupId;
+        matchedManagerName = row.name;
+        break;
+      }
+    }
   }
 
   let staffGroupId = 0;
@@ -406,9 +570,12 @@ export async function resolveManagerDeptContext(
         `${errorPrefix}: cannot resolve scoped dept for manager user ${managerId}`,
         `manager group_admin (find_name=${MANAGER_NAME_FILTER}): url=${managerList.loadUrl}, HTTP ${managerList.httpStatus}, title="${managerList.pageTitle}"`,
         `manager rows=${managerList.rows.length} (candidates excl. global ${managerCandidates.length}), names sample: ${sampleNames(managerCandidates.length > 0 ? managerCandidates : managerList.rows)}`,
+        userEditGroups.groupIds.length > 0
+          ? `user_edit groups tab: url=${userEditGroups.url}, HTTP ${userEditGroups.httpStatus}, scoped manager group ids=${userEditGroups.groupIds.join(',')}`
+          : `user_edit groups tab: url=${userEditGroups.url}, HTTP ${userEditGroups.httpStatus}, scoped manager groups=(none visible)`,
         checkedManagerGroups.length > 0
-          ? `checked via user_admin: ${checkedSummary}`
-          : 'checked via user_admin: (none — manager not listed in filtered groups)',
+          ? `checked scoped groups: ${checkedSummary}`
+          : 'checked scoped groups: (none matched dept_manager_<ID>)',
         lastUserAdminMeta.url
           ? `last user_admin: url=${lastUserAdminMeta.url}, HTTP ${lastUserAdminMeta.httpStatus}, title="${lastUserAdminMeta.pageTitle}"`
           : '',

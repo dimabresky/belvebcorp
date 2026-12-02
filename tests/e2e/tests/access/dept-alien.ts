@@ -19,23 +19,53 @@ async function candidatePassesAlienRules(
   managerStaffGroupId: number,
   forbiddenRoleGroupIds: number[]
 ): Promise<boolean> {
-  const url = `${site}/bitrix/admin/user_edit.php?lang=ru&ID=${userId}`;
+  const url = `${site}/bitrix/admin/user_edit.php?lang=ru&ID=${userId}&tabControl_active_tab=edit2`;
   const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   const status = response?.status() ?? 0;
   if (!response || status >= 400) {
     return false;
   }
+  await page
+    .locator('input[name^="GROUP_ID_ACT_"], input[name="GROUP_ID[]"]')
+    .first()
+    .waitFor({ state: 'attached', timeout: 20_000 })
+    .catch(() => undefined);
 
   return page.evaluate(
     ({ managerStaffGid, forbiddenGids, forbiddenLabelReSource }) => {
       const forbiddenLabelRe = new RegExp(forbiddenLabelReSource, 'i');
-      const boxes = Array.from(
+      type CheckedGroup = { gid: number; text: string };
+      const checked: CheckedGroup[] = [];
+
+      const actBoxes = Array.from(
+        document.querySelectorAll('input[type="checkbox"][name^="GROUP_ID_ACT_"]:checked')
+      ) as HTMLInputElement[];
+      for (const box of actBoxes) {
+        const row = box.closest('tr');
+        const hidden = row?.querySelector(
+          'input[type="hidden"][name^="GROUP_ID_"]'
+        ) as HTMLInputElement | null;
+        const gid = parseInt(hidden?.value ?? '0', 10);
+        if (gid < 1) {
+          continue;
+        }
+        checked.push({ gid, text: row?.textContent ?? '' });
+      }
+
+      const legacyBoxes = Array.from(
         document.querySelectorAll('input[type="checkbox"][name="GROUP_ID[]"]:checked')
       ) as HTMLInputElement[];
+      for (const box of legacyBoxes) {
+        const gid = parseInt(box.value, 10);
+        if (gid < 1) {
+          continue;
+        }
+        const row = box.closest('tr') ?? box.parentElement;
+        checked.push({ gid, text: row?.textContent ?? '' });
+      }
 
       let hasAlienDeptStaff = false;
-      for (const box of boxes) {
-        const gid = parseInt(box.value, 10);
+      for (const { gid, text } of checked) {
         if (gid === 1) {
           return false;
         }
@@ -45,8 +75,6 @@ async function candidatePassesAlienRules(
         if (forbiddenGids.includes(gid)) {
           return false;
         }
-        const row = box.closest('tr') ?? box.parentElement;
-        const text = row?.textContent ?? '';
         if (forbiddenLabelRe.test(text)) {
           return false;
         }
