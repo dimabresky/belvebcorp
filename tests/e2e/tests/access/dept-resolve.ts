@@ -84,24 +84,34 @@ function parseGroupAdminRowsFromDom(): { rows: GroupAdminRow[] } {
     return 0;
   };
 
-  const nameFromRow = (row: Element, groupId: number): string => {
-    for (const link of Array.from(row.querySelectorAll('a[href*="group_edit.php"]'))) {
-      const href = link.getAttribute('href') ?? '';
-      if (href.includes(`ID=${groupId}`)) {
-        const text = (link.textContent ?? '').trim();
-        if (text.length > 0) {
-          return text;
-        }
-      }
+  const normalizeRowText = (value: string): string => value.replace(/\s+/g, ' ').trim();
+
+  const nameFromRow = (row: Element): string => {
+    const flat = normalizeRowText(row.textContent ?? '');
+    const managerTitle = flat.match(/Отв\.\s*по\s*подразделению:\s*.+?(?=\s{2,}\d|\s+Да\s|\s+Нет\s|$)/u);
+    if (managerTitle) {
+      return normalizeRowText(managerTitle[0]);
     }
+    const staffTitle = flat.match(/Отдел:\s*.+?(?=\s{2,}\d|\s+Да\s|\s+Нет\s|$)/u);
+    if (staffTitle) {
+      return normalizeRowText(staffTitle[0]);
+    }
+
     const cells = Array.from(row.querySelectorAll('td'));
+    let best = '';
     for (const cell of cells) {
-      const text = (cell.textContent ?? '').trim();
-      if (text.length > 2 && !/^\d+$/.test(text)) {
-        return text;
+      const text = normalizeRowText(cell.textContent ?? '');
+      if (text.length < 3 || /^\d+$/.test(text)) {
+        continue;
+      }
+      if (/^\d{2}\.\d{2}\.\d{4}/.test(text)) {
+        continue;
+      }
+      if (text.length > best.length) {
+        best = text;
       }
     }
-    return (row.textContent ?? '').trim().slice(0, 200);
+    return best;
   };
 
   const tableRows = Array.from(
@@ -119,7 +129,7 @@ function parseGroupAdminRowsFromDom(): { rows: GroupAdminRow[] } {
       continue;
     }
     seen.add(groupId);
-    rows.push({ groupId, name: nameFromRow(row, groupId) });
+    rows.push({ groupId, name: nameFromRow(row) });
   }
 
   rows.sort((a, b) => a.groupId - b.groupId);
@@ -310,10 +320,16 @@ export async function resolveManagerDeptContext(
   let groupEditLookups = 0;
   let lastUserAdminMeta: PageOpenMeta = { url: '', httpStatus: 0, pageTitle: '' };
 
-  const scopedManagerRows = managerList.rows.filter(
-    (row) =>
-      row.groupId !== globalDeptManagerGroupId && SCOPED_MANAGER_NAME_RE.test(row.name.trim())
-  );
+  const scopedManagerRows = managerList.rows.filter((row) => {
+    if (row.groupId === globalDeptManagerGroupId) {
+      return false;
+    }
+    const name = row.name.trim();
+    if (SCOPED_MANAGER_NAME_RE.test(name)) {
+      return true;
+    }
+  return /Отв\.\s*по\s*подразделению:/u.test(name);
+  });
 
   for (const row of scopedManagerRows) {
     const managerString = await fetchGroupStringId(page, site, row.groupId);
@@ -410,7 +426,10 @@ export async function listStaffDeptGroupRows(
 ): Promise<{ rows: GroupAdminRow[]; loadUrl: string; httpStatus: number; pageTitle: string }> {
   const staffList = await listGroupsByNameFilter(page, site, STAFF_NAME_FILTER);
   return {
-    rows: staffList.rows.filter((row) => SCOPED_STAFF_NAME_RE.test(row.name.trim())),
+    rows: staffList.rows.filter((row) => {
+      const name = row.name.trim();
+      return SCOPED_STAFF_NAME_RE.test(name) || /^Отдел:\s*\S/u.test(name);
+    }),
     loadUrl: staffList.loadUrl,
     httpStatus: staffList.httpStatus,
     pageTitle: staffList.pageTitle,
