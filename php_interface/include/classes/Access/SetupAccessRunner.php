@@ -5,8 +5,8 @@ namespace Belveb\Access;
 use Belveb\Departments\Catalog;
 use Belveb\Departments\Groups;
 use Belveb\Departments\ManagerSubordinates;
-use Bitrix\Main\GroupTable;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\GroupTable;
 use Bitrix\Main\UserTable;
 use CIBlock;
 use CGroup;
@@ -787,7 +787,7 @@ final class SetupAccessRunner
         }
 
         $this->appendDeptColleagueUserId($payload);
-        $this->appendDeptAlienUserId($payload);
+        $this->appendAdminDenyUserId($payload);
 
         $dir = dirname($this->dumpIdsPath);
         if (!is_dir($dir)) {
@@ -819,32 +819,15 @@ final class SetupAccessRunner
             return;
         }
 
-        $deptId = \Belveb\Departments\Groups::departmentIdForUser($managerId);
-        if ($deptId < 1) {
-            fwrite(STDERR, "DEPT_COLLEAGUE: dept_manager user {$managerId} has no resolvable department\n");
+        $scope = \Belveb\Departments\Groups::managerScopeDepartmentIds($managerId);
+        if ($scope === []) {
+            fwrite(STDERR, "DEPT_COLLEAGUE: dept_manager user {$managerId} has no manager scope\n");
 
             return;
         }
 
-        $staffGid = \Belveb\Departments\Groups::groupIdForString(\Belveb\Departments\Groups::staffStringId($deptId));
-        if ($staffGid < 1) {
-            fwrite(STDERR, "DEPT_COLLEAGUE: group dept_{$deptId} not found\n");
-
-            return;
-        }
-
-        $colleague = UserTable::getList([
-            'filter' => [
-                '=ACTIVE' => 'Y',
-                '!ID' => $managerId,
-                '=GROUPS.GROUP_ID' => $staffGid,
-            ],
-            'select' => ['ID'],
-            'order' => ['ID' => 'ASC'],
-            'limit' => 1,
-        ])->fetch();
-
-        if (!is_array($colleague)) {
+        $colleague = null;
+        foreach ($scope as $deptId) {
             $colleague = UserTable::getList([
                 'filter' => [
                     '=ACTIVE' => 'Y',
@@ -855,79 +838,70 @@ final class SetupAccessRunner
                 'order' => ['ID' => 'ASC'],
                 'limit' => 1,
             ])->fetch();
+            if (is_array($colleague)) {
+                break;
+            }
         }
 
         if (is_array($colleague)) {
             $payload['user']['DEPT_COLLEAGUE'] = (int) $colleague['ID'];
         } else {
-            fwrite(STDERR, "DEPT_COLLEAGUE: no colleague in department {$deptId}\n");
+            fwrite(STDERR, 'DEPT_COLLEAGUE: no colleague with UF_DEPARTMENT in manager scope '
+                . implode(',', $scope) . "\n");
         }
     }
 
     /**
      * @param array<string, mixed> $payload
      */
-    private function appendDeptAlienUserId(array &$payload): void
+    private function appendAdminDenyUserId(array &$payload): void
     {
-        if (!class_exists(\Belveb\Departments\Groups::class) || !class_exists(\Belveb\Departments\Catalog::class)) {
+        $adminGid = (int) ($this->roleToGroupId['ADMIN'] ?? 0);
+        if ($adminGid < 1) {
+            fwrite(STDERR, "ADMIN_DENY: ADMIN group id not resolved\n");
+
             return;
         }
 
         $managerId = (int) ($payload['user']['DEPT_MANAGER'] ?? 0);
-        if ($managerId < 1) {
+        $candidate = UserTable::getList([
+            'filter' => [
+                '=ACTIVE' => 'Y',
+                '=GROUPS.GROUP_ID' => $adminGid,
+            ],
+            'select' => ['ID'],
+            'order' => ['ID' => 'ASC'],
+            'limit' => 20,
+        ]);
+
+        while ($user = $candidate->fetch()) {
+            if (!is_array($user)) {
+                continue;
+            }
+            $targetId = (int) ($user['ID'] ?? 0);
+            if ($targetId < 2 || ($managerId > 0 && $targetId === $managerId)) {
+                continue;
+            }
+            $payload['user']['ADMIN_DENY'] = $targetId;
+
             return;
         }
 
-        $managerDept = \Belveb\Departments\Groups::departmentIdForUser($managerId);
-        if ($managerDept < 1) {
-            fwrite(STDERR, "DEPT_ALIEN: dept_manager user {$managerId} has no resolvable department\n");
+        fwrite(STDERR, "ADMIN_DENY: no active administrator account for deny probe\n");
+    }
+
+    private function persistAccessAdminGroupId(): void
+    {
+        $adminGid = (int) ($this->roleToGroupId['ADMIN'] ?? 0);
+        if ($adminGid < 1) {
+            $this->row('option:access_admin_group_id', '—', 'ADMIN role unresolved', 'warn');
 
             return;
         }
-
-        foreach (\Belveb\Departments\Catalog::plain(false) as $row) {
-            $deptId = (int) ($row['id'] ?? 0);
-            if ($deptId < 1 || $deptId === $managerDept) {
-                continue;
-            }
-
-            $staffGid = \Belveb\Departments\Groups::groupIdForString(
-                \Belveb\Departments\Groups::staffStringId($deptId)
-            );
-            if ($staffGid < 1) {
-                continue;
-            }
-
-            $candidate = UserTable::getList([
-                'filter' => [
-                    '=ACTIVE' => 'Y',
-                    '!ID' => $managerId,
-                    '=GROUPS.GROUP_ID' => $staffGid,
-                ],
-                'select' => ['ID'],
-                'order' => ['ID' => 'ASC'],
-                'limit' => 10,
-            ]);
-
-            while ($user = $candidate->fetch()) {
-                $targetId = (int) ($user['ID'] ?? 0);
-                if ($targetId < 2) {
-                    continue;
-                }
-                if (\Belveb\Departments\Groups::isTargetAdmin($targetId)) {
-                    continue;
-                }
-                if (\Belveb\Departments\Groups::canDeptManagerEditUser($managerId, $targetId)) {
-                    continue;
-                }
-
-                $payload['user']['DEPT_ALIEN'] = $targetId;
-
-                return;
-            }
+        if ($this->apply) {
+            Option::set('belveb', 'access_admin_group_id', (string) $adminGid);
         }
-
-        fwrite(STDERR, "DEPT_ALIEN: no user in another department for manager {$managerId}\n");
+        $this->row('option:access_admin_group_id', '—', (string) $adminGid, $this->apply ? 'set' : 'noop');
     }
 
     private function stepDeptManagerSubordinates(): void
@@ -936,6 +910,25 @@ final class SetupAccessRunner
             fwrite(STDERR, "dept_subordinates: Catalog not available\n");
 
             return;
+        }
+
+        $this->persistAccessAdminGroupId();
+
+        $globalManagerGid = $this->stringIdToId[Groups::GLOBAL_MANAGER_STRING_ID]
+            ?? Groups::groupIdForString(Groups::GLOBAL_MANAGER_STRING_ID);
+        if ($globalManagerGid > 0) {
+            $planned = Groups::globalDeptManagerSubordinateGroupIds();
+            $current = Groups::subordinateGroupIds($globalManagerGid);
+            $labelMap = $this->groupIdLabelMap($current, $planned);
+            $before = ManagerSubordinates::formatGroupIdList($current, $labelMap);
+            $after = ManagerSubordinates::formatGroupIdList($planned, $labelMap);
+            $changed = ManagerSubordinates::subordinatesNeedUpdate($current, $planned);
+            $this->row('subordinate:dept_manager', $before, $after, $changed ? 'set' : 'noop');
+            if ($this->apply) {
+                Groups::syncGlobalDeptManagerAccess(true);
+            } else {
+                Groups::syncGlobalDeptManagerAccess(false);
+            }
         }
 
         $include = ManagerSubordinates::includeStringIdsFromMatrix($this->matrix);

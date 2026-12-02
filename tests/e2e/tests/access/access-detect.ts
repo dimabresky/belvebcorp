@@ -52,6 +52,52 @@ export async function isAccessDenied(page: Page, ctx: DenyContext): Promise<bool
   return false;
 }
 
+/** user_edit must stay on user_edit with the target id (not a redirect to user_admin). */
+export function finalUrlIsUserEdit(finalUrl: string, userId: number): boolean {
+  if (userId < 1) {
+    return false;
+  }
+  if (!/\/bitrix\/admin\/user_edit\.php/i.test(finalUrl)) {
+    return false;
+  }
+  if (/\/bitrix\/admin\/user_admin\.php/i.test(finalUrl)) {
+    return false;
+  }
+  const idStr = String(userId);
+  const match = finalUrl.match(/[?&]ID=(\d+)/i);
+  return match?.[1] === idStr;
+}
+
+export async function hasUserEditForm(page: Page): Promise<boolean> {
+  const inWorkarea = (await page.locator('.adm-workarea').count()) > 0;
+  const hasLogin = (await page.locator('input[name=LOGIN], input[name="LOGIN"]').count()) > 0;
+  const hasTabs =
+    (await page.locator('input[name=tabControl_active_tab], .adm-detail-tab').count()) > 0;
+  return inWorkarea && hasLogin && hasTabs;
+}
+
+export function requestedPath(url: string): string {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
+}
+
+export async function hasIblockAdminList(page: Page): Promise<boolean> {
+  const workarea = (await page.locator('.adm-workarea, .adm-list-table, #tbl_iblock_element').count()) > 0;
+  const deniedText = DENY_TEXT_RE.test((await page.locator('body').innerText().catch(() => '')) ?? '');
+  return workarea && !deniedText;
+}
+
+export async function hasAbsenceAdminList(page: Page): Promise<boolean> {
+  const bodyText = await page.locator('body').innerText().catch(() => '');
+  if (/belveb_absence/i.test(bodyText) === false && (await page.locator('.adm-workarea').count()) === 0) {
+    return false;
+  }
+  return (await page.locator('.adm-workarea').count()) > 0 && !DENY_TEXT_RE.test(bodyText);
+}
+
 export function formatCheckFailureMessage(
   checkId: string,
   role: string,

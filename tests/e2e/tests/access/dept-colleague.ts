@@ -16,6 +16,7 @@ const VIEWPORT = { width: 1600, height: 900 };
 
 /**
  * Staff group dept_<ID> for the scoped dept_manager_<ID> on the test manager account (ADMIN, read-only).
+ * Colleague resolution uses UF_DEPARTMENT (same as the department card «Работники» tab).
  */
 export async function resolveManagerStaffGroupId(
   page: Page,

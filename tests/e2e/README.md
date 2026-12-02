@@ -151,15 +151,15 @@ npx playwright test --project=access --list
 
 Для **`dept_manager-474`** e2e **всегда** (read-only) подставляет `user.DEPT_COLLEAGUE`:
 
-1. Под сессией **ADMIN**: `user_edit.php?ID=<manager>&tabControl_active_tab=edit2` — checked `GROUP_ID_ACT_*` / `GROUP_ID[]`; несколько `group_edit` → `dept_manager_<N>` и `dept_<N>`. Fallback: до 5 проверок `user_admin` (`find_group_id[]`+`find_id`). **DEPT_ALIEN**: один список «Отдел:» в `group_admin`, не более **5** чужих `dept_<M>`, по одному `group_edit` и `user_admin` на кандидата. Бюджет загрузок **240s** (ошибка `DEPT_RESOLVER_BUDGET` до hook timeout).
-2. Один проход по `user_admin` (пагинация) под **ADMIN**: на пользователя один `user_edit` (группы), кэш `userId→groups` и `groupId→STRING_ID`. Коллега — член `dept_<N>`; alien — другой `dept_<M>` + `candidatePassesAlienRules`. Фильтр `find_group_id[]` не используется многократно (на стенде не сужает список).
+1. Под сессией **ADMIN**: `user_edit.php?ID=<manager>&tabControl_active_tab=edit2` — checked `GROUP_ID_ACT_*` / `GROUP_ID[]`; несколько `group_edit` → `dept_manager_<N>` и `dept_<N>`. Fallback: до 5 проверок `user_admin` (`find_group_id[]`+`find_id`). Бюджет загрузок **240s** (ошибка `DEPT_RESOLVER_BUDGET` до hook timeout).
+2. Один проход по `user_admin` (пагинация) под **ADMIN**: на пользователя `user_edit` вкладки `edit2` (группы) и `edit3` (`UF_DEPARTMENT`), кэш `userId→groups` / `userId→departmentId` и `groupId→STRING_ID`. Коллега — `UF_DEPARTMENT` = элемент отдела из `dept_manager_<N>` (как вкладка «Работники» карточки).
 
 Если в отделе нет коллеги — `beforeAll` падает с понятным сообщением (`dept_manager-474` не подставляет «любого» из общего списка).
 
-**Другой отдел (негатив на редактирование):**
+**Запрет на администратора:**
 
-- **`dept_manager-477`** — `user.DEPT_ALIEN`: под сессией **ADMIN** (read-only) ищется активный сотрудник в группе `dept_<ID>` другого подразделения (без пересечения с `dept_<ID>` ответственного), не админ и без ролевых групп; под **DEPT_MANAGER** открывается `user_edit.php` — ожидается отказ (без отправки формы).
-- **`dept_manager-476`** — дополнительно deny для учётки роли USER из `access-ids.json` (не гарантирует отдел).
+- **`dept_manager-477`** — `user.ADMIN_DENY` из `setup_access --dump-ids`: активная учётка в группе **ADMIN**; под **DEPT_MANAGER** `user_edit.php` должен отказать (редирект или 403).
+- **`dept_manager-476`** — allow: любой не-админ сотрудник (учётка USER из `access-ids.json`).
 
 Локально одна проверка:
 

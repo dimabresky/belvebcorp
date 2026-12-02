@@ -2,6 +2,7 @@
 
 namespace Belveb\Departments;
 
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\GroupTable;
 use Bitrix\Main\UserGroupTable;
 use Bitrix\Main\UserTable;
@@ -218,6 +219,11 @@ final class Groups
         if ($userId < 1) {
             return 0;
         }
+        if (self::userHasGlobalDeptManagerRole($userId)) {
+            $scope = self::managerScopeDepartmentIds($userId);
+
+            return $scope[0] ?? 0;
+        }
         $row = UserTable::getList([
             'filter' => ['=ID' => $userId],
             'select' => ['ID', 'UF_DEPARTMENT'],
@@ -227,7 +233,71 @@ final class Groups
             return 0;
         }
 
-        return self::resolveDepartmentId($userId, $row);
+        return self::membershipDepartmentId($userId, $row);
+    }
+
+    /**
+     * Department binding for roster, phone directory and colleague checks (UF_DEPARTMENT first).
+     *
+     * @param array<string, mixed> $userRow
+     */
+    public static function membershipDepartmentId(int $userId, array $userRow, ?array $groupStringIds = null): int
+    {
+        $fromUf = self::departmentIdFromFields($userRow['UF_DEPARTMENT'] ?? null);
+        if ($fromUf > 0) {
+            return $fromUf;
+        }
+
+        if ($groupStringIds === null) {
+            $groupStringIds = self::groupStringMap(self::userGroupIds($userId));
+        }
+
+        foreach ($groupStringIds as $stringId) {
+            $stringId = (string) $stringId;
+            if (preg_match('/^dept_(\d+)$/', $stringId, $m) === 1) {
+                return (int) $m[1];
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * Departments a global dept_manager may manage (scoped dept_manager_<ID>, then HEAD, then roster).
+     *
+     * @return list<int>
+     */
+    public static function managerScopeDepartmentIds(int $userId): array
+    {
+        if ($userId < 1 || !self::userHasGlobalDeptManagerRole($userId)) {
+            return [];
+        }
+
+        $groupStringIds = self::groupStringMap(self::userGroupIds($userId));
+        $ids = [];
+        foreach ($groupStringIds as $stringId) {
+            $stringId = (string) $stringId;
+            if (preg_match('/^dept_manager_(\d+)$/', $stringId, $m) === 1) {
+                $id = (int) $m[1];
+                if ($id > 0) {
+                    $ids[] = $id;
+                }
+            }
+        }
+
+        if ($ids !== []) {
+            return array_values(array_unique($ids));
+        }
+
+        $heads = self::departmentIdsWhereUserIsHead($userId);
+        if ($heads !== []) {
+            return $heads;
+        }
+
+        $row = self::userRow($userId);
+        $fromRoster = self::membershipDepartmentId($userId, $row, $groupStringIds);
+
+        return $fromRoster > 0 ? [$fromRoster] : [];
     }
 
     /**
@@ -347,11 +417,20 @@ final class Groups
 
     public static function isTargetAdmin(int $userId): bool
     {
-        return in_array(1, self::userGroupIds($userId), true);
+        if ($userId < 1) {
+            return false;
+        }
+        $protected = self::protectedEditTargetGroupIds();
+        if ($protected === []) {
+            return false;
+        }
+        $member = self::userGroupIds($userId);
+
+        return array_intersect($protected, $member) !== [];
     }
 
     /**
-     * Whether a dept_manager may open the edit form for $targetUserId (same UF_DEPARTMENT, not admin).
+     * Any non-admin user may be edited by dept_manager (Bitrix main V + subordinate groups).
      */
     public static function canDeptManagerEditUser(int $managerUserId, int $targetUserId): bool
     {
@@ -361,17 +440,104 @@ final class Groups
         if (!self::userHasGlobalDeptManagerRole($managerUserId)) {
             return false;
         }
-        if (self::isTargetAdmin($targetUserId)) {
-            return false;
-        }
-        $managerDept = self::resolveDepartmentId($managerUserId, self::userRow($managerUserId));
-        $targetDept = self::resolveDepartmentId($targetUserId, self::userRow($targetUserId));
-
-        if ($managerDept > 0 && $managerDept === $targetDept) {
+        if ($managerUserId === $targetUserId) {
             return true;
         }
 
-        return self::usersShareDeptStaffGroup($managerUserId, $targetUserId);
+        return !self::isTargetAdmin($targetUserId);
+    }
+
+    /**
+     * Groups that must never be subordinated to global dept_manager (administrators).
+     *
+     * @return list<int>
+     */
+    public static function protectedEditTargetGroupIds(): array
+    {
+        $ids = [];
+        foreach (self::protectedEditTargetGroupStringIds() as $stringId) {
+            $gid = self::groupIdByString($stringId);
+            if ($gid > 0) {
+                $ids[] = $gid;
+            }
+        }
+        $fromOption = (int) Option::get('belveb', 'access_admin_group_id', '0');
+        if ($fromOption > 0) {
+            $ids[] = $fromOption;
+        }
+
+        return array_values(array_unique(array_filter($ids, static fn (int $id): bool => $id > 0)));
+    }
+
+    /**
+     * @return list<int> all site groups except protected (for global dept_manager subordinates).
+     */
+    public static function globalDeptManagerSubordinateGroupIds(): array
+    {
+        $exclude = array_fill_keys(self::protectedEditTargetGroupIds(), true);
+        $rows = GroupTable::getList([
+            'select' => ['ID'],
+            'order' => ['ID' => 'ASC'],
+        ])->fetchAll();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $gid = (int) ($row['ID'] ?? 0);
+            if ($gid < 1 || isset($exclude[$gid])) {
+                continue;
+            }
+            $ids[] = $gid;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Wire global dept_manager: main V and subordinate = all groups except administrators.
+     */
+    public static function syncGlobalDeptManagerAccess(bool $apply): bool
+    {
+        $managerGid = self::groupIdByString(self::GLOBAL_MANAGER_STRING_ID);
+        if ($managerGid < 1) {
+            return false;
+        }
+
+        $planned = self::globalDeptManagerSubordinateGroupIds();
+        if ($planned === []) {
+            return false;
+        }
+
+        $current = self::subordinateGroupIds($managerGid);
+        $needsSub = ManagerSubordinates::subordinatesNeedUpdate($current, $planned);
+
+        if ($apply) {
+            if ($needsSub) {
+                \CGroup::SetSubordinateGroups($managerGid, $planned);
+            }
+            self::setMainModuleLetterForGroup($managerGid, 'V');
+        }
+
+        return $needsSub;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function protectedEditTargetGroupStringIds(): array
+    {
+        $raw = function_exists('belvebEnv') ? belvebEnv('BELVEB_ACCESS_PROTECTED_GROUP_STRING_IDS') : '';
+        $list = [];
+        foreach (explode(',', $raw) as $part) {
+            $part = trim($part);
+            if ($part !== '') {
+                $list[] = $part;
+            }
+        }
+
+        return $list;
     }
 
     private static function departmentName(int $deptElementId): string

@@ -329,13 +329,13 @@
    "_note": "чтение заказов магазину не описано в таблице — по умолчанию R, подтвердить"
   },
   "departments": {
-   "dept_manager": "R",
-   "_extended": "RIGHTS_MODE=E: каждому участнику dept_manager — право «Изменение элемента» (U<ID>) на элемент его UF_DEPARTMENT (описание и документы отдела). Карточки сотрудников (b_user) — кодом, TZ-1",
-   "_note": "W на весь инфоблок не давать"
+   "dept_manager": "W",
+   "_note": "Плоские права на весь ИБ подразделений; e2e/админка — код belveb_department"
   },
   "job_instructions": {
-   "dept_manager": "R",
-   "_extended": "RIGHTS_MODE=E: группе dept_manager_<код отдела> — «Изменение» на раздел/элементы своего отдела"
+   "dept_manager": "W",
+   "_extended": "install only: JobInstructionsIblockInstaller при отсутствии ИБ (code job_instructions)",
+   "_note": "Плоские права на весь ИБ должностных инструкций"
   },
   "bookings": {
    "_note": "не трогать: управление бронями — только Admin"
@@ -494,15 +494,15 @@
   },
   "main": {
    "tech_support": "R",
-   "dept_manager": "T",
-   "_note": "tech_support: логическая R, кастомный task Q. T у глобальной dept_manager. Правка коллег — main V на dept_manager_<ID> + подчинённые employer и dept_<ID> (dept_subordinates / wireManagerGroup)"
+   "dept_manager": "V",
+   "_note": "V у global dept_manager + подчинённые все группы кроме администраторов (dept_subordinates). Карточки пользователей — без кастомного разбиения по отделам"
   }
  },
  "dept_manager_subordinates": {
   "include_string_ids": [
    "employer"
   ],
-  "_note": "Подчинённые у dept_manager_<ID> для main V: employer (все UF-сотрудники) + dept_<ID>. Ролевые группы и админы (1) не добавляются"
+  "_note": "dept_manager_<ID>: employer + dept_<ID>. Глобальная dept_manager: все группы кроме admins (setup_access)"
  },
  "module_custom_tasks": {
   "main": {
@@ -4178,7 +4178,34 @@
    "expect": "allow",
    "source": "Матрица 4 ✏️🏢: коллега своего отдела",
    "id": "dept_manager-474",
-   "note": "коллега из dept_<ID> ответственного (e2e резолвит по группе отдела; subordinate employer+dept_<ID>)"
+   "note": "коллега с UF_DEPARTMENT в зоне dept_manager_<ID> (как вкладка «Работники» карточки отдела)"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:departments}&type={type:departments}&lang=ru",
+   "expect": "allow_readonly",
+   "source": "Матрица 4: инфоблок подразделений",
+   "id": "dept_manager-478",
+   "note": "read-only: список/форма без сохранения"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/iblock_element_admin.php?IBLOCK_ID={iblock:job_instructions}&type={type:job_instructions}&lang=ru",
+   "expect": "allow_readonly",
+   "source": "Матрица 4: должностные инструкции",
+   "id": "dept_manager-479",
+   "note": "read-only: список/форма без сохранения"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/belveb_absence_list.php?lang=ru",
+   "expect": "allow_readonly",
+   "source": "Матрица 4: отсутствия",
+   "id": "dept_manager-480",
+   "note": "read-only: без создания/сохранения записей"
   },
   {
    "role": "DEPT_MANAGER",
@@ -4192,18 +4219,18 @@
    "role": "DEPT_MANAGER",
    "kind": "admin",
    "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:USER}",
-   "expect": "deny",
-   "source": "Матрица 4: чужое подразделение (учётка USER)",
+   "expect": "allow",
+   "source": "Матрица 4: любой не-админ сотрудник (учётка USER)",
    "id": "dept_manager-476"
   },
   {
    "role": "DEPT_MANAGER",
    "kind": "admin",
-   "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:DEPT_ALIEN}",
+   "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:ADMIN_DENY}",
    "expect": "deny",
-   "source": "Матрица 4: нельзя править сотрудника другого отдела",
+   "source": "Матрица 4: нельзя править учётную запись администратора",
    "id": "dept_manager-477",
-   "note": "e2e резолвит DEPT_ALIEN под ADMIN: группа dept_<ID> без пересечения с отделом ответственного"
+   "note": "e2e: user.ADMIN_DENY из setup_access --dump-ids (активный участник группы ADMIN)"
   },
   {
    "role": "TECH_SUPPORT",
