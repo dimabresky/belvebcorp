@@ -282,6 +282,9 @@ final class LandingPage
         if (rename($from, $to)) {
             return true;
         }
+        if (!mkdir($to, 0755)) {
+            return false;
+        }
 
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS),
@@ -291,20 +294,28 @@ final class LandingPage
         foreach ($iterator as $item) {
             $path = $item->getPathname();
             if (is_link($path) || !str_starts_with($path, $prefix)) {
+                $this->removeDir($to, dirname($to));
+
                 return false;
             }
             $relative = substr($path, strlen($prefix));
             if ($relative === '' || str_contains($relative, '..')) {
+                $this->removeDir($to, dirname($to));
+
                 return false;
             }
             $target = $to . DIRECTORY_SEPARATOR . $relative;
             if ($item->isDir()) {
                 if (!is_dir($target) && !mkdir($target, 0755)) {
+                    $this->removeDir($to, dirname($to));
+
                     return false;
                 }
                 continue;
             }
             if (!$item->isFile() || !copy($path, $target)) {
+                $this->removeDir($to, dirname($to));
+
                 return false;
             }
         }
