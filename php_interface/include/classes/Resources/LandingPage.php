@@ -209,24 +209,48 @@ final class LandingPage
 
     private function archiveRoot(): ?string
     {
-        $root = realpath($this->documentRoot);
-        if ($root === false) {
+        $archive = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'resources' . DIRECTORY_SEPARATOR . 'page-archive';
+        if (is_link($archive)) {
             return null;
         }
-        $upload = $root . DIRECTORY_SEPARATOR . 'upload';
-        if (is_link($upload) || !is_dir($upload)) {
+        if (!is_dir($archive) && !mkdir($archive, 0755, true)) {
             return null;
         }
-        $archive = $upload . DIRECTORY_SEPARATOR . 'belveb-resource-pages';
-        if (!is_dir($archive) && !mkdir($archive, 0755)) {
-            return null;
+        $guard = $archive . DIRECTORY_SEPARATOR . '.htaccess';
+        if (!is_file($guard)) {
+            file_put_contents($guard, "Require all denied\nDeny from all\n", LOCK_EX);
         }
         $real = realpath($archive);
-        if ($real === false || is_link($archive) || !str_starts_with($real . DIRECTORY_SEPARATOR, $upload . DIRECTORY_SEPARATOR)) {
+        $parent = realpath(dirname($archive));
+        if ($real === false || $parent === false || !str_starts_with($real . DIRECTORY_SEPARATOR, $parent . DIRECTORY_SEPARATOR)) {
             return null;
         }
+        $this->takeLegacyArchives($real);
 
         return $real;
+    }
+
+    private function takeLegacyArchives(string $archive): void
+    {
+        $upload = realpath($this->documentRoot . DIRECTORY_SEPARATOR . 'upload' . DIRECTORY_SEPARATOR . 'belveb-resource-pages');
+        if ($upload === false || !is_dir($upload) || is_link($upload)) {
+            return;
+        }
+        $names = scandir($upload);
+        if ($names === false) {
+            return;
+        }
+        foreach ($names as $name) {
+            if (!self::code($name)) {
+                continue;
+            }
+            $from = $upload . DIRECTORY_SEPARATOR . $name;
+            $to = $archive . DIRECTORY_SEPARATOR . $name;
+            if (is_link($from) || !is_dir($from) || file_exists($to) || is_link($to)) {
+                continue;
+            }
+            $this->moveDir($from, $to);
+        }
     }
 
     private function archivePath(string $code): ?string

@@ -157,7 +157,7 @@ final class ResourcesIblockInstaller
 
         $code = is_array($fields['CODE'] ?? null) ? $fields['CODE'] : [];
         $defaults = is_array($code['DEFAULT_VALUE'] ?? null) ? $code['DEFAULT_VALUE'] : [];
-        \CIBlock::SetFields($iblockId, [
+        \CIBlock::SetFields($iblockId, array_replace_recursive($fields, [
             'CODE' => [
                 'IS_REQUIRED' => (string) ($code['IS_REQUIRED'] ?? 'N'),
                 'DEFAULT_VALUE' => array_replace($defaults, [
@@ -171,7 +171,7 @@ final class ResourcesIblockInstaller
                     'USE_GOOGLE' => 'N',
                 ]),
             ],
-        ]);
+        ]));
     }
 
     /**
@@ -186,7 +186,7 @@ final class ResourcesIblockInstaller
 
         $preview = is_array($fields['PREVIEW_TEXT_TYPE'] ?? null) ? $fields['PREVIEW_TEXT_TYPE'] : [];
         $detail = is_array($fields['DETAIL_TEXT_TYPE'] ?? null) ? $fields['DETAIL_TEXT_TYPE'] : [];
-        \CIBlock::SetFields($iblockId, [
+        \CIBlock::SetFields($iblockId, array_replace_recursive($fields, [
             'PREVIEW_TEXT_TYPE' => [
                 'IS_REQUIRED' => (string) ($preview['IS_REQUIRED'] ?? 'N'),
                 'DEFAULT_VALUE' => 'text',
@@ -203,7 +203,7 @@ final class ResourcesIblockInstaller
                 'IS_REQUIRED' => 'N',
                 'DEFAULT_VALUE' => 'Y',
             ],
-        ]);
+        ]));
     }
 
     private function ensureCombinedList(int $iblockId): void

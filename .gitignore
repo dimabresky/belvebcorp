@@ -1,4 +1,6 @@
 node_modules/
+php_interface/include/resources/page-archive/*
+!php_interface/include/resources/page-archive/.htaccess
 bitrix-mcp-server/
 .env
 vendor/
