@@ -6,6 +6,7 @@ use Belveb\Departments\Catalog;
 use Belveb\Departments\Groups;
 use Bitrix\Main\GroupTable;
 use Bitrix\Main\UserTable;
+use CIBlock;
 
 /**
  * Extended (RIGHTS_MODE=E) iblock grants for dept_manager (departments + job_instructions).
@@ -53,6 +54,8 @@ final class IblockExtendedRights
                 $messages[] = "{$key}: RIGHTS_MODE=E";
             }
 
+            $changed += self::syncScopedManagerIblockBaseRights($iblockId, $apply, $messages, $key);
+
             if ($key === 'departments') {
                 $changed += self::syncDepartmentsElementRights($iblockId, $deptManagerRoleId, $apply, $messages);
             }
@@ -62,6 +65,55 @@ final class IblockExtendedRights
         }
 
         return ['changed' => $changed, 'messages' => $messages];
+    }
+
+    private static function syncScopedManagerIblockBaseRights(
+        int $iblockId,
+        bool $apply,
+        array &$messages,
+        string $iblockKey
+    ): int {
+        $changed = 0;
+        $additions = [];
+        foreach (Catalog::plain(false) as $dept) {
+            $deptId = (int) ($dept['id'] ?? 0);
+            if ($deptId < 1) {
+                continue;
+            }
+            Groups::ensureForDepartment($deptId);
+            $managerGid = Groups::groupIdForString(Groups::managerStringId($deptId));
+            if ($managerGid < 1) {
+                continue;
+            }
+            $additions[$managerGid] = 'R';
+        }
+
+        if ($additions === []) {
+            $messages[] = "{$iblockKey}: scoped iblock R — no dept_manager_<ID> groups";
+
+            return 0;
+        }
+
+        $current = CIBlock::GetGroupPermissions($iblockId);
+        if (!is_array($current)) {
+            $current = [];
+        }
+
+        $merged = AccessMatrix::mergeIblockPermissions($current, $additions);
+        if (!$merged['changed']) {
+            $messages[] = "{$iblockKey}: scoped iblock R already set";
+
+            return 0;
+        }
+
+        if ($apply) {
+            CIBlock::SetPermission($iblockId, $merged['merged']);
+        }
+
+        $changed = count($additions);
+        $messages[] = "{$iblockKey}: scoped dept_manager_<ID> iblock R groups={$changed}";
+
+        return $changed;
     }
 
     private static function ensureExtendedMode(int $iblockId, bool $apply): bool
@@ -123,25 +175,28 @@ final class IblockExtendedRights
             'select' => ['ID', 'UF_DEPARTMENT'],
         ]);
 
+        $userGrants = 0;
         while ($user = $managers->fetch()) {
             if (!is_array($user)) {
                 continue;
             }
             $userId = (int) $user['ID'];
-            $deptId = Groups::resolveDepartmentId($userId, $user);
-            if ($deptId < 1 || !self::elementExists($iblockId, $deptId)) {
-                continue;
-            }
-            if ($apply) {
-                if (self::grantElementUserRight($iblockId, $deptId, $userId)) {
-                    $changed++;
+            foreach (Groups::managerScopeDepartmentIds($userId) as $deptId) {
+                if ($deptId < 1 || !self::elementExists($iblockId, $deptId)) {
+                    continue;
                 }
-            } else {
-                $changed++;
+                if ($apply) {
+                    if (self::grantElementUserRight($iblockId, $deptId, $userId)) {
+                        $userGrants++;
+                    }
+                } else {
+                    $userGrants++;
+                }
             }
         }
 
-        $messages[] = "departments: element grants planned/updated={$changed}";
+        $changed += $userGrants;
+        $messages[] = "departments: element grants planned/updated={$changed} (user-level={$userGrants})";
 
         return $changed;
     }

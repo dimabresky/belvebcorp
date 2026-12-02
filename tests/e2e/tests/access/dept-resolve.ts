@@ -761,6 +761,77 @@ function parseCheckedUserGroupsDom(): CheckedUserGroup[] {
   return out.sort((a, b) => a.groupId - b.groupId);
 }
 
+/** Self-contained for `page.evaluate()`. */
+function parseMembershipDepartmentFromUserEditDom(): number {
+  const readSelect = (sel: HTMLSelectElement): number => {
+    for (const opt of Array.from(sel.options)) {
+      if (opt.selected) {
+        const id = parseInt(opt.value, 10);
+        if (id > 0) {
+          return id;
+        }
+      }
+    }
+    return 0;
+  };
+
+  for (const sel of Array.from(
+    document.querySelectorAll('select[name="UF_DEPARTMENT"], select[name="UF_DEPARTMENT[]"]')
+  ) as HTMLSelectElement[]) {
+    const id = readSelect(sel);
+    if (id > 0) {
+      return id;
+    }
+  }
+
+  for (const input of Array.from(
+    document.querySelectorAll('input[name="UF_DEPARTMENT"], input[name="UF_DEPARTMENT[]"]')
+  ) as HTMLInputElement[]) {
+    const id = parseInt(input.value, 10);
+    if (id > 0) {
+      return id;
+    }
+  }
+
+  const hidden = document.querySelector(
+    'input[type="hidden"][name="UF_DEPARTMENT"]'
+  ) as HTMLInputElement | null;
+  if (hidden?.value) {
+    const id = parseInt(hidden.value, 10);
+    if (id > 0) {
+      return id;
+    }
+  }
+
+  return 0;
+}
+
+export async function readMembershipDepartmentFromUserEdit(
+  page: Page,
+  site: string,
+  userId: number
+): Promise<{ departmentId: number; url: string; httpStatus: number; pageTitle: string }> {
+  const url = `${site}/bitrix/admin/user_edit.php?lang=ru&ID=${userId}&tabControl_active_tab=edit3`;
+  const meta = await openPage(page, url, 'user_edit UF_DEPARTMENT');
+  if (meta.httpStatus >= 400) {
+    return { departmentId: 0, url: meta.url, httpStatus: meta.httpStatus, pageTitle: meta.pageTitle };
+  }
+  await page
+    .locator(
+      'select[name="UF_DEPARTMENT"], select[name="UF_DEPARTMENT[]"], input[name="UF_DEPARTMENT"]'
+    )
+    .first()
+    .waitFor({ state: 'attached', timeout: 20_000 })
+    .catch(() => undefined);
+  const departmentId = await page.evaluate(parseMembershipDepartmentFromUserEditDom);
+  return {
+    departmentId,
+    url: meta.url,
+    httpStatus: meta.httpStatus,
+    pageTitle: meta.pageTitle,
+  };
+}
+
 export async function readCheckedUserGroupsFromUserEdit(
   page: Page,
   site: string,

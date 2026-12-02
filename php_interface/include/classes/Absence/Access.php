@@ -3,17 +3,21 @@
 namespace Belveb\Absence;
 
 use Belveb\AbsenceInstaller;
+use Belveb\Departments\Groups;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\GroupTable;
 use Bitrix\Main\Localization\Loc;
 
 /**
- * Public board: any signed-in user. Admin pages: administrators and editor_absence.
+ * Public board: any signed-in user. Admin pages: administrators, editor_absence and dept_manager.
  */
 final class Access
 {
     /** @var list<string> */
-    public const GROUPS = [AbsenceInstaller::GROUP_CODE];
+    public const GROUPS = [
+        AbsenceInstaller::GROUP_CODE,
+        Groups::GLOBAL_MANAGER_STRING_ID,
+    ];
 
     public static function canView(?int $userId = null): bool
     {

@@ -819,32 +819,15 @@ final class SetupAccessRunner
             return;
         }
 
-        $deptId = \Belveb\Departments\Groups::departmentIdForUser($managerId);
-        if ($deptId < 1) {
-            fwrite(STDERR, "DEPT_COLLEAGUE: dept_manager user {$managerId} has no resolvable department\n");
+        $scope = \Belveb\Departments\Groups::managerScopeDepartmentIds($managerId);
+        if ($scope === []) {
+            fwrite(STDERR, "DEPT_COLLEAGUE: dept_manager user {$managerId} has no manager scope\n");
 
             return;
         }
 
-        $staffGid = \Belveb\Departments\Groups::groupIdForString(\Belveb\Departments\Groups::staffStringId($deptId));
-        if ($staffGid < 1) {
-            fwrite(STDERR, "DEPT_COLLEAGUE: group dept_{$deptId} not found\n");
-
-            return;
-        }
-
-        $colleague = UserTable::getList([
-            'filter' => [
-                '=ACTIVE' => 'Y',
-                '!ID' => $managerId,
-                '=GROUPS.GROUP_ID' => $staffGid,
-            ],
-            'select' => ['ID'],
-            'order' => ['ID' => 'ASC'],
-            'limit' => 1,
-        ])->fetch();
-
-        if (!is_array($colleague)) {
+        $colleague = null;
+        foreach ($scope as $deptId) {
             $colleague = UserTable::getList([
                 'filter' => [
                     '=ACTIVE' => 'Y',
@@ -855,12 +838,16 @@ final class SetupAccessRunner
                 'order' => ['ID' => 'ASC'],
                 'limit' => 1,
             ])->fetch();
+            if (is_array($colleague)) {
+                break;
+            }
         }
 
         if (is_array($colleague)) {
             $payload['user']['DEPT_COLLEAGUE'] = (int) $colleague['ID'];
         } else {
-            fwrite(STDERR, "DEPT_COLLEAGUE: no colleague in department {$deptId}\n");
+            fwrite(STDERR, 'DEPT_COLLEAGUE: no colleague with UF_DEPARTMENT in manager scope '
+                . implode(',', $scope) . "\n");
         }
     }
 
@@ -878,16 +865,16 @@ final class SetupAccessRunner
             return;
         }
 
-        $managerDept = \Belveb\Departments\Groups::departmentIdForUser($managerId);
-        if ($managerDept < 1) {
-            fwrite(STDERR, "DEPT_ALIEN: dept_manager user {$managerId} has no resolvable department\n");
+        $managerScope = \Belveb\Departments\Groups::managerScopeDepartmentIds($managerId);
+        if ($managerScope === []) {
+            fwrite(STDERR, "DEPT_ALIEN: dept_manager user {$managerId} has no manager scope\n");
 
             return;
         }
 
         foreach (\Belveb\Departments\Catalog::plain(false) as $row) {
             $deptId = (int) ($row['id'] ?? 0);
-            if ($deptId < 1 || $deptId === $managerDept) {
+            if ($deptId < 1 || in_array($deptId, $managerScope, true)) {
                 continue;
             }
 

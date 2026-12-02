@@ -27,6 +27,7 @@ final class DepartmentsGroupsTest
         $this->testPlanManagerMembership();
         $this->testPlanSwitchesDepartment();
         $this->testCanEditPolicy();
+        $this->testMembershipDepartment();
         $this->testResolveFromGroups();
         $this->testScopedStringDetection();
         $this->testFilterDeptScopedSubordinates();
@@ -102,13 +103,28 @@ final class DepartmentsGroupsTest
 
     private function testCanEditPolicy(): void
     {
-        $this->assert($this->canEdit(5, 5, true, false), 'same dept allowed');
-        $this->assert(!$this->canEdit(5, 6, true, false), 'other dept denied');
-        $this->assert(!$this->canEdit(5, 5, true, true), 'admin target denied');
-        $this->assert(!$this->canEdit(5, 5, false, false), 'without role denied');
+        $this->assert($this->canEdit([5], 5, true, false), 'same dept allowed');
+        $this->assert(!$this->canEdit([5], 6, true, false), 'other dept denied');
+        $this->assert(!$this->canEdit([5], 5, true, true), 'admin target denied');
+        $this->assert(!$this->canEdit([], 5, true, false), 'without scope denied');
+        $this->assert(!$this->canEdit([5], 5, false, false), 'without role denied');
+        $this->assert($this->canEdit([5, 9], 9, true, false), 'multi-scope manager');
     }
 
-    private function canEdit(int $managerDept, int $targetDept, bool $managerHasRole, bool $targetIsAdmin): bool
+    private function testMembershipDepartment(): void
+    {
+        $row = ['UF_DEPARTMENT' => 42];
+        $this->assert(Groups::membershipDepartmentId(1, $row) === 42, 'UF wins for colleague binding');
+        $this->assert(
+            Groups::membershipDepartmentId(1, ['UF_DEPARTMENT' => null], ['employer', 'dept_7']) === 7,
+            'dept_* fallback when UF empty'
+        );
+    }
+
+    /**
+     * @param list<int> $managerDepts
+     */
+    private function canEdit(array $managerDepts, int $targetDept, bool $managerHasRole, bool $targetIsAdmin): bool
     {
         if (!$managerHasRole) {
             return false;
@@ -116,8 +132,11 @@ final class DepartmentsGroupsTest
         if ($targetIsAdmin) {
             return false;
         }
+        if ($managerDepts === []) {
+            return false;
+        }
 
-        return $managerDept > 0 && $managerDept === $targetDept;
+        return $targetDept > 0 && in_array($targetDept, $managerDepts, true);
     }
 
     private function testResolveFromGroups(): void

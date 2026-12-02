@@ -56,6 +56,28 @@ final class DeptManagerAdminEvents
     /**
      * @param array<string, mixed> $fields
      */
+    public static function onBeforeUserDelete(int $userId): bool
+    {
+        global $USER;
+        if (!is_object($USER) || !$USER->IsAuthorized() || $USER->IsAdmin()) {
+            return true;
+        }
+
+        $editorId = (int) $USER->GetID();
+        if (!Groups::userHasGlobalDeptManagerRole($editorId)) {
+            return true;
+        }
+
+        global $APPLICATION;
+
+        return is_object($APPLICATION)
+            ? $APPLICATION->ThrowException('Удаление пользователей недоступно для ответственного по подразделению')
+            : false;
+    }
+
+  /**
+     * @param array<string, mixed> $fields
+     */
     public static function onBeforeUserUpdate(array &$fields): bool
     {
         global $USER;

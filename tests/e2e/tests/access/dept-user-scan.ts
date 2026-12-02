@@ -8,6 +8,7 @@ import {
   type GroupStringIdCache,
   type ManagerDeptContext,
   readCheckedUserGroupsFromUserEdit,
+  readMembershipDepartmentFromUserEdit,
   USER_ADMIN_PAGE_SIZE,
 } from './dept-resolve';
 
@@ -86,8 +87,8 @@ async function evaluateAlienFromCachedGroups(
   return false;
 }
 
-function isColleague(groups: CheckedUserGroup[], staffGroupId: number): boolean {
-  return groups.some((g) => g.groupId === staffGroupId);
+function isColleagueByDepartment(departmentId: number, managerDeptElementId: number): boolean {
+  return departmentId > 0 && departmentId === managerDeptElementId;
 }
 
 /**
@@ -95,6 +96,7 @@ function isColleague(groups: CheckedUserGroup[], staffGroupId: number): boolean 
  */
 export class DeptUserScan {
   readonly userGroups = new Map<number, CheckedUserGroup[]>();
+  readonly userDepartments = new Map<number, number>();
   readonly groupStringIdCache: GroupStringIdCache = new Map();
 
   private catalogUserIds: number[] = [];
@@ -196,10 +198,23 @@ export class DeptUserScan {
     return read.groups;
   }
 
+  private async departmentForUser(userId: number): Promise<number> {
+    const hit = this.userDepartments.get(userId);
+    if (hit !== undefined) {
+      return hit;
+    }
+    assertDeptResolverBudget('DeptUserScan UF_DEPARTMENT');
+    const read = await readMembershipDepartmentFromUserEdit(this.page, this.site, userId);
+    const deptId = read.departmentId;
+    this.userDepartments.set(userId, deptId);
+    return deptId;
+  }
+
   private async inspectUser(userId: number): Promise<void> {
     const groups = await this.groupsForUser(userId);
+    const departmentId = await this.departmentForUser(userId);
 
-    if (!this.colleagueId && isColleague(groups, this.managerDept.staffGroupId)) {
+    if (!this.colleagueId && isColleagueByDepartment(departmentId, this.managerDept.deptElementId)) {
       this.colleagueId = userId;
     }
 
@@ -242,7 +257,11 @@ export class DeptUserScan {
   async resolveColleague(): Promise<number> {
     await this.walkUntil(() => this.colleagueId !== null);
     if (this.colleagueId === null) {
-      throw new Error(this.formatDiagnostic('DEPT_COLLEAGUE: no colleague in manager staff group'));
+      throw new Error(
+        this.formatDiagnostic(
+          `DEPT_COLLEAGUE: no colleague with UF_DEPARTMENT=${this.managerDept.deptElementId} (department card binding)`
+        )
+      );
     }
     return this.colleagueId;
   }

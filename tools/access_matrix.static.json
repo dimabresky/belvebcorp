@@ -330,7 +330,7 @@
   },
   "departments": {
    "dept_manager": "R",
-   "_extended": "RIGHTS_MODE=E: каждому участнику dept_manager — право «Изменение элемента» (U<ID>) на элемент его UF_DEPARTMENT (описание и документы отдела). Карточки сотрудников (b_user) — кодом, TZ-1",
+   "_extended": "RIGHTS_MODE=E: группе dept_manager_<ID> и при необходимости U<ID> — «Изменение элемента» на элемент отдела из зоны dept_manager_<ID> (не UF). Карточки сотрудников — UF_DEPARTMENT и код, TZ-1",
    "_note": "W на весь инфоблок не давать"
   },
   "job_instructions": {

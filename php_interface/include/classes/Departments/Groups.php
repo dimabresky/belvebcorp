@@ -218,6 +218,11 @@ final class Groups
         if ($userId < 1) {
             return 0;
         }
+        if (self::userHasGlobalDeptManagerRole($userId)) {
+            $scope = self::managerScopeDepartmentIds($userId);
+
+            return $scope[0] ?? 0;
+        }
         $row = UserTable::getList([
             'filter' => ['=ID' => $userId],
             'select' => ['ID', 'UF_DEPARTMENT'],
@@ -227,7 +232,71 @@ final class Groups
             return 0;
         }
 
-        return self::resolveDepartmentId($userId, $row);
+        return self::membershipDepartmentId($userId, $row);
+    }
+
+    /**
+     * Department binding for roster, phone directory and colleague checks (UF_DEPARTMENT first).
+     *
+     * @param array<string, mixed> $userRow
+     */
+    public static function membershipDepartmentId(int $userId, array $userRow, ?array $groupStringIds = null): int
+    {
+        $fromUf = self::departmentIdFromFields($userRow['UF_DEPARTMENT'] ?? null);
+        if ($fromUf > 0) {
+            return $fromUf;
+        }
+
+        if ($groupStringIds === null) {
+            $groupStringIds = self::groupStringMap(self::userGroupIds($userId));
+        }
+
+        foreach ($groupStringIds as $stringId) {
+            $stringId = (string) $stringId;
+            if (preg_match('/^dept_(\d+)$/', $stringId) === 1) {
+                return (int) $stringId;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * Departments a global dept_manager may manage (scoped dept_manager_<ID>, then HEAD, then roster).
+     *
+     * @return list<int>
+     */
+    public static function managerScopeDepartmentIds(int $userId): array
+    {
+        if ($userId < 1 || !self::userHasGlobalDeptManagerRole($userId)) {
+            return [];
+        }
+
+        $groupStringIds = self::groupStringMap(self::userGroupIds($userId));
+        $ids = [];
+        foreach ($groupStringIds as $stringId) {
+            $stringId = (string) $stringId;
+            if (preg_match('/^dept_manager_(\d+)$/', $stringId, $m) === 1) {
+                $id = (int) $m[1];
+                if ($id > 0) {
+                    $ids[] = $id;
+                }
+            }
+        }
+
+        if ($ids !== []) {
+            return array_values(array_unique($ids));
+        }
+
+        $heads = self::departmentIdsWhereUserIsHead($userId);
+        if ($heads !== []) {
+            return $heads;
+        }
+
+        $row = self::userRow($userId);
+        $fromRoster = self::membershipDepartmentId($userId, $row, $groupStringIds);
+
+        return $fromRoster > 0 ? [$fromRoster] : [];
     }
 
     /**
@@ -351,7 +420,7 @@ final class Groups
     }
 
     /**
-     * Whether a dept_manager may open the edit form for $targetUserId (same UF_DEPARTMENT, not admin).
+     * Whether a dept_manager may open the edit form for $targetUserId (same department binding as roster, not admin).
      */
     public static function canDeptManagerEditUser(int $managerUserId, int $targetUserId): bool
     {
@@ -364,14 +433,15 @@ final class Groups
         if (self::isTargetAdmin($targetUserId)) {
             return false;
         }
-        $managerDept = self::resolveDepartmentId($managerUserId, self::userRow($managerUserId));
-        $targetDept = self::resolveDepartmentId($targetUserId, self::userRow($targetUserId));
 
-        if ($managerDept > 0 && $managerDept === $targetDept) {
-            return true;
+        $managerDepts = self::managerScopeDepartmentIds($managerUserId);
+        if ($managerDepts === []) {
+            return false;
         }
 
-        return self::usersShareDeptStaffGroup($managerUserId, $targetUserId);
+        $targetDept = self::membershipDepartmentId($targetUserId, self::userRow($targetUserId));
+
+        return $targetDept > 0 && in_array($targetDept, $managerDepts, true);
     }
 
     private static function departmentName(int $deptElementId): string

@@ -91,6 +91,8 @@ final class Diagnostics
                 'ufDepartment' => $ufDept,
                 'workDepartment' => trim((string) ($userRow['WORK_DEPARTMENT'] ?? '')),
                 'resolvedDepartment' => $resolvedDept,
+                'membershipDepartment' => Groups::membershipDepartmentId($userId, $userRow),
+                'managerScopeDepartmentIds' => Groups::managerScopeDepartmentIds($userId),
                 'isGlobalDeptManager' => Groups::userHasGlobalDeptManagerRole($userId),
                 'headDepartmentIds' => Groups::departmentIdsWhereUserIsHead($userId),
             ],
