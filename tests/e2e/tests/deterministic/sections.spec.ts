@@ -1,7 +1,16 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import {
+  CONTENT_AREA_LINK,
+  NEWS_DETAIL_PATH,
+  assertNotGuestLoginPage,
+  requireContentLink,
+} from '../lib/content-link';
 import { loginAs } from '../lib/login';
+
+const NEWS_EMPTY_STATE_SELECTOR =
+  '[data-empty], .empty-state, :has-text("Нет новостей"), :has-text("Новости отсутствуют")';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const userRoleAuthFile = path.resolve(__dirname, '../../playwright/.auth/role-user.json');
@@ -45,20 +54,19 @@ test.describe('News section (read-only)', () => {
     await page.goto('/news/');
     await page.waitForLoadState('domcontentloaded');
 
-    // Find first news link
-    const newsLink = page.locator('a[href*="/news/"]').filter({ hasNot: page.locator('a[href="/news/"]') }).first();
-    
-    const hasLink = await newsLink.count() > 0;
-    if (!hasLink) {
-      test.skip(); // No news items to test
+    const emptyState = page.locator(NEWS_EMPTY_STATE_SELECTOR);
+    const resolved = await requireContentLink(
+      page,
+      NEWS_DETAIL_PATH,
+      emptyState,
+      'News listing should expose a detail link in main.page-main'
+    );
+    if (!resolved) {
+      test.skip(true, 'News page is in empty state — no detail page to open');
       return;
     }
 
-    const href = await newsLink.getAttribute('href');
-    if (!href || href === '/news/' || href === '/news') {
-      test.skip();
-      return;
-    }
+    const href = resolved.href;
 
     // Navigate to detail page
     const response = await page.goto(href);
@@ -83,29 +91,27 @@ test.describe('News section (read-only)', () => {
     await page.goto('/news/');
     await page.waitForLoadState('domcontentloaded');
 
-    const newsLink = page.locator('a[href*="/news/"]').filter({ hasNot: page.locator('a[href="/news/"]') }).first();
-    
-    const hasLink = await newsLink.count() > 0;
-    if (!hasLink) {
-      test.skip(); // No news items to click
+    const emptyState = page.locator(NEWS_EMPTY_STATE_SELECTOR);
+    const resolved = await requireContentLink(
+      page,
+      NEWS_DETAIL_PATH,
+      emptyState,
+      'News listing should expose a detail link in main.page-main'
+    );
+    if (!resolved) {
+      test.skip(true, 'News page is in empty state — no detail page for breadcrumb');
       return;
     }
 
-    const href = await newsLink.getAttribute('href');
-    if (!href || href === '/news/' || href === '/news') {
-      test.skip();
-      return;
-    }
-
-    await page.goto(href);
+    await page.goto(resolved.href);
     await page.waitForLoadState('domcontentloaded');
 
     // Find breadcrumb link to news - Bitrix breadcrumb uses nav[aria-label*="крошки"] or nav with links
     const breadcrumb = page.locator('nav[aria-label*="Хлебные крошки"] a[href="/news/"], nav[aria-label*="крошки"] a[href="/news/"], nav a[href="/news/"]').first();
     
     const hasBreadcrumb = await breadcrumb.count() > 0;
+    expect(hasBreadcrumb, 'News detail should render a breadcrumb link back to /news/').toBe(true);
     if (!hasBreadcrumb) {
-      test.skip(); // No breadcrumb rendered
       return;
     }
 
@@ -121,8 +127,11 @@ test.describe('Resources section (read-only)', () => {
     await page.goto('/resources/');
     await page.waitForLoadState('domcontentloaded');
 
-    // Check for resource list or cards
-    const resourceItems = page.locator('a[href*="/resources/"], .resource-card, [data-resource-item]');
+    await assertNotGuestLoginPage(page);
+
+    const resourceItems = page.locator(
+      `${CONTENT_AREA_LINK}[href*="/resources/"], main.page-main .resource-card, main.page-main [data-resource-item]`
+    );
     const hasItems = await resourceItems.count() > 0;
 
     if (!hasItems) {
@@ -303,7 +312,9 @@ test.describe('Profile section (read-only)', () => {
     expect(hasMain, 'Profile page should have main').toBe(true);
 
     // Check for tabs or cabinet structure
-    const tabs = page.locator('[role="tablist"], .tabs, [data-tabs], nav a[href*="/profile/"]');
+    const tabs = page.locator(
+      'main.page-main [role="tablist"], main.page-main .tabs, main.page-main [data-tabs], main.page-main nav a[href*="/profile/"]'
+    );
     const hasTabs = await tabs.count() > 0;
 
     // Accept page even without tabs if it's a valid profile page
