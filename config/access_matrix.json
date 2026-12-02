@@ -4098,8 +4098,17 @@
    "kind": "admin",
    "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:USER}",
    "expect": "deny",
-   "source": "Матрица 4: чужое подразделение",
+   "source": "Матрица 4: чужое подразделение (учётка USER)",
    "id": "dept_manager-476"
+  },
+  {
+   "role": "DEPT_MANAGER",
+   "kind": "admin",
+   "url": "/bitrix/admin/user_edit.php?lang=ru&ID={user:DEPT_ALIEN}",
+   "expect": "deny",
+   "source": "Матрица 4: нельзя править сотрудника другого отдела",
+   "id": "dept_manager-477",
+   "note": "e2e резолвит DEPT_ALIEN под ADMIN: группа dept_<ID> без пересечения с отделом ответственного"
   },
   {
    "role": "TECH_SUPPORT",

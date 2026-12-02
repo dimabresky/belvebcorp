@@ -787,6 +787,7 @@ final class SetupAccessRunner
         }
 
         $this->appendDeptColleagueUserId($payload);
+        $this->appendDeptAlienUserId($payload);
 
         $dir = dirname($this->dumpIdsPath);
         if (!is_dir($dir)) {
@@ -861,6 +862,72 @@ final class SetupAccessRunner
         } else {
             fwrite(STDERR, "DEPT_COLLEAGUE: no colleague in department {$deptId}\n");
         }
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function appendDeptAlienUserId(array &$payload): void
+    {
+        if (!class_exists(\Belveb\Departments\Groups::class) || !class_exists(\Belveb\Departments\Catalog::class)) {
+            return;
+        }
+
+        $managerId = (int) ($payload['user']['DEPT_MANAGER'] ?? 0);
+        if ($managerId < 1) {
+            return;
+        }
+
+        $managerDept = \Belveb\Departments\Groups::departmentIdForUser($managerId);
+        if ($managerDept < 1) {
+            fwrite(STDERR, "DEPT_ALIEN: dept_manager user {$managerId} has no resolvable department\n");
+
+            return;
+        }
+
+        foreach (\Belveb\Departments\Catalog::plain(false) as $row) {
+            $deptId = (int) ($row['id'] ?? 0);
+            if ($deptId < 1 || $deptId === $managerDept) {
+                continue;
+            }
+
+            $staffGid = \Belveb\Departments\Groups::groupIdForString(
+                \Belveb\Departments\Groups::staffStringId($deptId)
+            );
+            if ($staffGid < 1) {
+                continue;
+            }
+
+            $candidate = UserTable::getList([
+                'filter' => [
+                    '=ACTIVE' => 'Y',
+                    '!ID' => $managerId,
+                    '=GROUPS.GROUP_ID' => $staffGid,
+                ],
+                'select' => ['ID'],
+                'order' => ['ID' => 'ASC'],
+                'limit' => 10,
+            ]);
+
+            while ($user = $candidate->fetch()) {
+                $targetId = (int) ($user['ID'] ?? 0);
+                if ($targetId < 2) {
+                    continue;
+                }
+                if (\Belveb\Departments\Groups::isTargetAdmin($targetId)) {
+                    continue;
+                }
+                if (\Belveb\Departments\Groups::canDeptManagerEditUser($managerId, $targetId)) {
+                    continue;
+                }
+
+                $payload['user']['DEPT_ALIEN'] = $targetId;
+
+                return;
+            }
+        }
+
+        fwrite(STDERR, "DEPT_ALIEN: no user in another department for manager {$managerId}\n");
     }
 
     private function stepDeptManagerSubordinates(): void
