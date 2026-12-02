@@ -34,6 +34,15 @@ $actions = [
         'label' => GetMessage('BELVEB_HEADER_ACTION_SUPPORT'),
         'labelClass' => 'min-w-0 flex-1 text-[15px] font-medium leading-[15px] tracking-[-0.8px] text-[var(--color-heading)]',
     ],
+    [
+        'icon' => 'icon-heart-hands.svg',
+        'width' => '29',
+        'height' => '29',
+        'href' => 'http://192.168.77.176/default',
+        'label' => GetMessage('BELVEB_HEADER_ACTION_THANKS'),
+        'labelClass' => 'min-w-0 flex-1 text-[15px] font-medium leading-[15px] tracking-[-0.8px] text-[var(--color-heading)]',
+        'blank' => true,
+    ],
 ];
 
 $headerAvatar = null;
@@ -194,7 +203,7 @@ $topMenu = [
             <ul class="sidebar-actions__list">
                 <?php foreach ($actions as $action) { ?>
                     <li>
-                        <a class="sidebar-actions__link flex items-center gap-[15px]" href="<?= htmlspecialcharsbx($action['href'] ?? '#') ?>">
+                        <a class="sidebar-actions__link flex items-center gap-[15px]" href="<?= htmlspecialcharsbx($action['href'] ?? '#') ?>"<?= !empty($action['blank']) ? ' target="_blank" rel="noopener"' : '' ?>>
                             <span class="icon-tile">
                                 <img
                                     src="<?= belvebTemplateImage($action['icon']) ?>"
