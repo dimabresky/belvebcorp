@@ -9,6 +9,9 @@ const BLOCKED_HREF_FRAGMENTS = [
 /** Detail news URLs: /news/<section>/<slug>/ (not list, not admin query links). */
 export const NEWS_DETAIL_PATH = /^\/news\/[^/?#]+\/.+/;
 
+/** Do not wait for `load` when pages reference unreachable private-network assets. */
+export const GOTO_DOM_CONTENT_LOADED = { waitUntil: 'domcontentloaded' as const };
+
 export const CONTENT_AREA_LINK =
   'main.page-main a[href]:not([href*="logout"]):not([href*="bitrix_include_areas"]):not([href*="show_page_exec_time"])';
 

@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   CONTENT_AREA_LINK,
+  GOTO_DOM_CONTENT_LOADED,
   NEWS_DETAIL_PATH,
   assertNotGuestLoginPage,
   requireContentLink,
@@ -69,7 +70,7 @@ test.describe('News section (read-only)', () => {
     const href = resolved.href;
 
     // Navigate to detail page
-    const response = await page.goto(href);
+    const response = await page.goto(href, GOTO_DOM_CONTENT_LOADED);
     const status = response?.status() || 0;
     const content = await page.content();
 
@@ -103,8 +104,7 @@ test.describe('News section (read-only)', () => {
       return;
     }
 
-    await page.goto(resolved.href);
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto(resolved.href, GOTO_DOM_CONTENT_LOADED);
 
     // Find breadcrumb link to news - Bitrix breadcrumb uses nav[aria-label*="крошки"] or nav with links
     const breadcrumb = page.locator('nav[aria-label*="Хлебные крошки"] a[href="/news/"], nav[aria-label*="крошки"] a[href="/news/"], nav a[href="/news/"]').first();
@@ -115,7 +115,7 @@ test.describe('News section (read-only)', () => {
       return;
     }
 
-    await breadcrumb.click();
+    await breadcrumb.click({ noWaitAfter: true });
     await page.waitForLoadState('domcontentloaded');
 
     expect(page.url()).toContain('/news/');
@@ -201,33 +201,6 @@ test.describe('Resources section (read-only)', () => {
 
 test.describe('Booking section (read-only)', () => {
   test('booking page has #booking-app mounted with no console/page errors', async ({ page }) => {
-    // SITE BUG: BookingService::allowed() checks both authentication AND staff authorization.
-    // The booking component (components/belveb/booking.rooms/class.php:88-90) calls
-    // BookingService::allowed() which requires user to be in staff() list or have canManage permission
-    // (php_interface/include/classes/Booking/BookingService.php:272-275, 1343-1353).
-    // 
-    // TODO: Symptom "link Войти" for an admin may be caused by DEV_SITE_LOGIN not actually
-    // logging into the public site (setup used to accept .adm-header as success). Remove
-    // test.fail() after the CI account is fixed and loginAs strictly passes in auth.setup.
-    //
-    // But /booking/ shows "link Войти" (Login) instead of Vue app, indicating the ADDITIONAL
-    // staff check fails even for authenticated admin user.
-    //
-    // Root cause: BookingService::viewer() returns ['id' => 0] when user is not in
-    // self::staff() list (checks STAFF_GROUPS = ['employer', 'boss'] via self::staff()),
-    // making allowed() return false even for authenticated users.
-    //
-    // This is likely a site configuration issue:
-    // - Admin user may not be in required user groups ['employer', 'boss']
-    // - Or staff() filter may be too restrictive
-    // - Or session may not persist properly between setup and test execution
-    //
-    // Test marked as expected failure (test.fail) until site auth is fixed.
-    // When booking becomes accessible to authenticated users, this test will pass
-    // and signal that the issue is resolved.
-    
-    test.fail();
-    
     const errors: string[] = [];
 
     page.on('console', (msg) => {
