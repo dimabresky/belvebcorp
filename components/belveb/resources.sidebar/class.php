@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\ResourceIcon;
+use Belveb\Resources\LandingPage;
 use Belveb\ResourcesFavorites;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Iblock\Model\Section;
@@ -36,6 +37,23 @@ class BelvebResourcesSidebar extends CBitrixComponent
             'ITEMS' => $this->items($iblockId, ResourcesFavorites::ids()),
         ];
         $this->includeComponentTemplate();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function landingXml(int $iblockId): array
+    {
+        $map = [];
+        $rows = \CIBlockPropertyEnum::GetList([], [
+            'IBLOCK_ID' => $iblockId,
+            'CODE' => 'LANDING',
+        ]);
+        while ($row = $rows->Fetch()) {
+            $map[(string) $row['ID']] = (string) $row['XML_ID'];
+        }
+
+        return $map;
     }
 
     private function iblockId(): int
@@ -75,19 +93,20 @@ class BelvebResourcesSidebar extends CBitrixComponent
             ],
             false,
             false,
-            ['ID', 'NAME', 'CODE', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'IBLOCK_SECTION_ID', 'PROPERTY_LINK', 'PROPERTY_ICON']
+            ['ID', 'NAME', 'CODE', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'IBLOCK_SECTION_ID', 'PROPERTY_LINK', 'PROPERTY_ICON', 'PROPERTY_LANDING']
         );
         while ($row = $rows->Fetch()) {
             $byId[(int) $row['ID']] = $row;
         }
 
         $colors = $this->colors($iblockId);
+        $kinds = $this->landingXml($iblockId);
         $items = [];
         foreach (array_reverse($ids) as $id) {
             if (!isset($byId[$id])) {
                 continue;
             }
-            $items[] = $this->item($byId[$id], $colors);
+            $items[] = $this->item($byId[$id], $colors, $kinds);
         }
 
         return $items;
@@ -96,16 +115,19 @@ class BelvebResourcesSidebar extends CBitrixComponent
     /**
      * @param array<string, mixed> $row
      * @param array<int, array{BG: string, TEXT: string}> $colors
+     * @param array<string, string> $kinds
      * @return array{ID: int, NAME: string, SHORT: string, ICON: string, HREF: string, BLANK: bool, BG: string, TEXT: string}
      */
-    private function item(array $row, array $colors): array
+    private function item(array $row, array $colors, array $kinds): array
     {
         $sectionId = (int) ($row['IBLOCK_SECTION_ID'] ?? 0);
         $color = $colors[$sectionId] ?? ['BG' => '#D1FAE5', 'TEXT' => '#055740'];
         $code = (string) ($row['CODE'] ?? '');
         $href = '#';
         $blank = false;
-        if ($code !== '' && preg_match('/^[a-z0-9-]+$/', $code) === 1) {
+        $enumId = (string) ($row['PROPERTY_LANDING_ENUM_ID'] ?? $row['PROPERTY_LANDING_VALUE'] ?? '');
+        $kind = LandingPage::kind($kinds[$enumId] ?? '');
+        if (LandingPage::isPortal($kind) && LandingPage::code($code)) {
             $href = '/resources/' . $code . '/';
         } else {
             $link = (string) ($row['PROPERTY_LINK_VALUE'] ?? '');

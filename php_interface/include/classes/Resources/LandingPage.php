@@ -12,6 +12,12 @@ use RecursiveIteratorIterator;
  */
 final class LandingPage
 {
+    public const KIND_EXTERNAL = 'external';
+
+    public const KIND_TEXT = 'text';
+
+    public const KIND_PAGE = 'page';
+
     private const IMAGE_ROOT = '/local/templates/belvebcorp/images/';
 
     public function __construct(private string $documentRoot)
@@ -22,6 +28,106 @@ final class LandingPage
     {
         return preg_match('/^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/', $code) === 1
             && !str_contains($code, '--');
+    }
+
+    public static function kind(string $xmlId): string
+    {
+        return match ($xmlId) {
+            self::KIND_TEXT => self::KIND_TEXT,
+            self::KIND_PAGE, 'Y' => self::KIND_PAGE,
+            default => self::KIND_EXTERNAL,
+        };
+    }
+
+    public static function isPortal(string $xmlId): bool
+    {
+        $kind = self::kind($xmlId);
+
+        return $kind === self::KIND_TEXT || $kind === self::KIND_PAGE;
+    }
+
+    public static function kindOf(string $xmlId, string $enumId): string
+    {
+        if ($xmlId !== '') {
+            return self::kind($xmlId);
+        }
+        if ($enumId === '' || preg_match('/^[1-9][0-9]*$/', $enumId) !== 1) {
+            return self::KIND_EXTERNAL;
+        }
+        $row = \CIBlockPropertyEnum::GetByID($enumId);
+
+        return self::kind(is_array($row) ? (string) ($row['XML_ID'] ?? '') : '');
+    }
+
+    public function ready(string $code): bool
+    {
+        if (!self::code($code)) {
+            return false;
+        }
+        $resources = $this->resourcesDir();
+        if ($resources === null || $this->templateDir() === null) {
+            return false;
+        }
+        $target = $resources . DIRECTORY_SEPARATOR . $code;
+        if (is_link($target)) {
+            return false;
+        }
+        if (is_dir($target) || $this->archivePath($code) !== null) {
+            return true;
+        }
+
+        return !file_exists($target) && is_writable($resources);
+    }
+
+    /**
+     * Puts /resources/<code>/ into the archive. A later constructor choice unpacks the same folder.
+     */
+    public function archive(string $code): bool
+    {
+        $resources = $this->resourcesDir();
+        $source = $this->pageDir($code);
+        if ($resources === null || $source === null) {
+            return $source === null && self::code($code);
+        }
+        $root = $this->archiveRoot();
+        if ($root === null) {
+            return false;
+        }
+        $target = $root . DIRECTORY_SEPARATOR . $code;
+        if (!$this->removeDir($target, $root)) {
+            return false;
+        }
+
+        return $this->moveDir($source, $target);
+    }
+
+    /**
+     * @return true when /resources/<code>/ is present afterwards
+     */
+    public function restore(string $code): bool
+    {
+        $resources = $this->resourcesDir();
+        $live = $this->pageDir($code);
+        if ($resources === null) {
+            return false;
+        }
+        if ($live !== null) {
+            return true;
+        }
+        $target = $resources . DIRECTORY_SEPARATOR . $code;
+        if (file_exists($target) || is_link($target)) {
+            return false;
+        }
+        $archived = $this->archivePath($code);
+        if ($archived !== null) {
+            return $this->moveDir($archived, $target);
+        }
+        $legacy = $resources . DIRECTORY_SEPARATOR . '.kept-' . $code;
+        if (is_dir($legacy) && !is_link($legacy)) {
+            return $this->moveDir($legacy, $target);
+        }
+
+        return false;
     }
 
     /**
@@ -77,6 +183,147 @@ final class LandingPage
         }
 
         return 'created';
+    }
+
+    private function pageDir(string $code): ?string
+    {
+        if (!self::code($code)) {
+            return null;
+        }
+        $resources = $this->resourcesDir();
+        if ($resources === null) {
+            return null;
+        }
+        $path = $resources . DIRECTORY_SEPARATOR . $code;
+        if (is_link($path) || !is_dir($path)) {
+            return null;
+        }
+        $real = realpath($path);
+        $prefix = $resources . DIRECTORY_SEPARATOR;
+        if ($real === false || $real !== $path || !str_starts_with($real . DIRECTORY_SEPARATOR, $prefix)) {
+            return null;
+        }
+
+        return $real;
+    }
+
+    private function archiveRoot(): ?string
+    {
+        $root = realpath($this->documentRoot);
+        if ($root === false) {
+            return null;
+        }
+        $upload = $root . DIRECTORY_SEPARATOR . 'upload';
+        if (is_link($upload) || !is_dir($upload)) {
+            return null;
+        }
+        $archive = $upload . DIRECTORY_SEPARATOR . 'belveb-resource-pages';
+        if (!is_dir($archive) && !mkdir($archive, 0755)) {
+            return null;
+        }
+        $real = realpath($archive);
+        if ($real === false || is_link($archive) || !str_starts_with($real . DIRECTORY_SEPARATOR, $upload . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+
+        return $real;
+    }
+
+    private function archivePath(string $code): ?string
+    {
+        if (!self::code($code)) {
+            return null;
+        }
+        $root = $this->archiveRoot();
+        if ($root === null) {
+            return null;
+        }
+        $path = $root . DIRECTORY_SEPARATOR . $code;
+        if (is_link($path) || !is_dir($path)) {
+            return null;
+        }
+        $real = realpath($path);
+        if ($real === false || !str_starts_with($real . DIRECTORY_SEPARATOR, $root . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+
+        return $real;
+    }
+
+    private function moveDir(string $from, string $to): bool
+    {
+        if (is_link($from) || is_link($to) || !is_dir($from) || file_exists($to)) {
+            return false;
+        }
+        if (rename($from, $to)) {
+            return true;
+        }
+
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+        $prefix = rtrim($from, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        foreach ($iterator as $item) {
+            $path = $item->getPathname();
+            if (is_link($path) || !str_starts_with($path, $prefix)) {
+                return false;
+            }
+            $relative = substr($path, strlen($prefix));
+            if ($relative === '' || str_contains($relative, '..')) {
+                return false;
+            }
+            $target = $to . DIRECTORY_SEPARATOR . $relative;
+            if ($item->isDir()) {
+                if (!is_dir($target) && !mkdir($target, 0755)) {
+                    return false;
+                }
+                continue;
+            }
+            if (!$item->isFile() || !copy($path, $target)) {
+                return false;
+            }
+        }
+        if (!$this->removeDir($from, dirname($from))) {
+            return false;
+        }
+
+        return is_dir($to);
+    }
+
+    private function removeDir(string $path, string $parent): bool
+    {
+        if (!file_exists($path)) {
+            return true;
+        }
+        $root = realpath($parent);
+        $real = realpath($path);
+        if ($root === false || $real === false || is_link($path) || !is_dir($real)) {
+            return false;
+        }
+        $prefix = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (!str_starts_with($real . DIRECTORY_SEPARATOR, $prefix) || $real === $root) {
+            return false;
+        }
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($real, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($iterator as $item) {
+            $itemPath = $item->getPathname();
+            if (!str_starts_with($itemPath, $real . DIRECTORY_SEPARATOR)) {
+                return false;
+            }
+            if ($item->isLink() || $item->isFile()) {
+                if (!unlink($itemPath)) {
+                    return false;
+                }
+            } elseif ($item->isDir() && !rmdir($itemPath)) {
+                return false;
+            }
+        }
+
+        return rmdir($real);
     }
 
     private function resourcesDir(): ?string

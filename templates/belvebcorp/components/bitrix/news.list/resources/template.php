@@ -117,7 +117,13 @@ foreach ($sections as $section) {
                     );
                     $code = (string) ($item['CODE'] ?? '');
                     $link = (string) ($item['PROPERTIES']['LINK']['VALUE'] ?? '');
-                    $portal = $code !== '' && preg_match('/^[a-z0-9-]+$/', $code) === 1;
+                    $landingProperty = is_array($item['PROPERTIES']['LANDING'] ?? null) ? $item['PROPERTIES']['LANDING'] : [];
+                    $pageKind = \Belveb\Resources\LandingPage::kindOf(
+                        (string) ($landingProperty['VALUE_XML_ID'] ?? ''),
+                        (string) ($landingProperty['VALUE_ENUM_ID'] ?? '')
+                    );
+                    $portal = \Belveb\Resources\LandingPage::isPortal($pageKind)
+                        && \Belveb\Resources\LandingPage::code($code);
                     if ($portal) {
                         $href = '/resources/' . $code . '/';
                         $kind = GetMessage('BELVEB_RESOURCES_PORTAL');
