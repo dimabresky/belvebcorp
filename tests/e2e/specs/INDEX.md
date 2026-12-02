@@ -40,7 +40,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `search` | 07-search.md | Глобальный поиск | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
 | `404-page` | 08-404-page.md | Страница 404 | `templates/belvebcorp/header.php`, `templates/belvebcorp/footer.php`, `urlrewrite.php`, `.htaccess`, `404.php`, `php_interface/include/404_include.php` |
 | `sidebar-widgets` | 09-sidebar-widgets.md | Виджеты боковой панели | `templates/belvebcorp/header.php`, `templates/belvebcorp/lang/ru/header.php` |
-| `job-instruction` | 10-job-instruction.md | Попап должностной инструкции | `templates/.default/snippets/**/*`, `templates/belvebcorp/src/app.css`, `templates/belvebcorp/styles.css`, `templates/belvebcorp/template_styles.css`, `components/belveb/profile.header/**/*`, `php_interface/include/classes/RichText.php`, `php_interface/include/classes/JobInstructions*.php` |
+| `job-instruction` | 10-job-instruction.md | Попап должностной инструкции | `templates/.default/snippets/**/*`, `templates/belvebcorp/src/app.css`, `templates/belvebcorp/styles.css`, `templates/belvebcorp/template_styles.css`, `components/belveb/profile.header/**/*`, `php_interface/include/classes/RichText.php`, `php_interface/include/classes/JobInstructions*.php`, `php_interface/include/classes/JobInstruction.php` |
 | `absences` | 11-absences.md | Отсутствия в профиле (read-only UI) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `ui/booking/**/*`, `php_interface/include/classes/Booking/BookingService.php` |
 | `profile-edit` | 12-profile-edit.md | Редактирование профиля (запись + restore) | `components/belveb/profile.header/**/*` |
 | `absences-crud` | 13-absences-crud.md | CRUD больничного в профиле (запись + restore) | `components/belveb/profile.header/**/*`, `php_interface/include/classes/AbsenceInstaller.php`, `php_interface/include/classes/Absence/**/*`, `php_interface/include/lang/ru/classes/Absence/**/*`, `php_interface/include/classes/People/**/*`, `ui/people-picker.php`, `tools/create_absence_hlblock.php` |
@@ -66,6 +66,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `absent-managers-public` | 33-absent-managers-public.md | Отсутствующие руководители — публичная страница, только чтение | `components/belveb/absent.managers/**/*`, `php_interface/include/classes/Absence/**/*`, `templates/belvebcorp/pages/absent-managers.php` |
 | `new-employees-public` | 34-new-employees-public.md | Новый работник — публичная страница и модалка, только чтение | `components/belveb/employers.new/**/*`, `components/belveb/welcome.greet/**/*`, `php_interface/include/classes/Welcome/**/*`, `templates/belvebcorp/pages/new-employees.php`, `ui/period-pills.php`, `ui/textarea.php` |
 | `access-roles` | 35-access-roles.md | Права ролей по `config/access_matrix.json`, только GET | `config/access_matrix.json`, `tools/setup_access.php`, `php_interface/include/classes/Access/**/*`, `tests/e2e/tests/access/**/*` |
+| `employers-duties` | 36-employers-duties.md | Должностные обязанности в шторке справочника, только чтение | `components/belveb/employers.directory/**/*`, `php_interface/include/classes/JobInstruction.php` |
 
 ## Формат YAML frontmatter
 

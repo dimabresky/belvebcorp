@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\JobInstruction;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
@@ -32,6 +33,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
         'PERSONAL_BIRTHDAY',
         'UF_INNER_PHONE',
         'UF_ADDRESS',
+        'UF_JOB_INSTRUCTION',
     ];
 
     public function executeComponent(): void
@@ -141,22 +143,46 @@ class EmployersDirectoryComponent extends CBitrixComponent
         foreach (Avatar::viewMany($users, 50, $visibility) as $view) {
             $views[$view['id']] = $view;
         }
+        $instructions = JobInstruction::summaries($this->instructionIds($users));
 
         $rows = [];
         foreach ($users as $user) {
             $id = (int) ($user['ID'] ?? 0);
-            $rows[] = $this->row($user, $views[$id] ?? Avatar::unnamed($id, $this->fullName($user), 50, $visibility), $visibility);
+            $rows[] = $this->row(
+                $user,
+                $views[$id] ?? Avatar::unnamed($id, $this->fullName($user), 50, $visibility),
+                $visibility,
+                $instructions
+            );
         }
 
         return $rows;
     }
 
     /**
+     * @param list<array<string, mixed>> $users
+     * @return list<int>
+     */
+    private function instructionIds(array $users): array
+    {
+        $ids = [];
+        foreach ($users as $user) {
+            $id = JobInstruction::linkId($user['UF_JOB_INSTRUCTION'] ?? null);
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    /**
      * @param array<string, mixed> $user
      * @param array<string, mixed> $avatar
+     * @param array<int, array{name: string, version: string, preview: string}> $instructions
      * @return array<string, mixed>
      */
-    private function row(array $user, array $avatar, ColleagueVisibility $visibility): array
+    private function row(array $user, array $avatar, ColleagueVisibility $visibility, array $instructions): array
     {
         $id = (int) ($user['ID'] ?? 0);
         $phoneFields = $visibility->phones(
@@ -165,6 +191,8 @@ class EmployersDirectoryComponent extends CBitrixComponent
             $this->text($user['PERSONAL_MOBILE'] ?? ''),
             $this->text($user['PERSONAL_PHONE'] ?? '')
         );
+        $linkId = JobInstruction::linkId($user['UF_JOB_INSTRUCTION'] ?? null);
+        $duties = JobInstruction::directoryFields($instructions[$linkId] ?? null);
 
         return [
             'id' => $id,
@@ -178,6 +206,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'inner' => $this->text($user['UF_INNER_PHONE'] ?? ''),
             'address' => $this->text($user['UF_ADDRESS'] ?? ''),
             'birthday' => $visibility->birthdayLabel($user['PERSONAL_BIRTHDAY'] ?? null, $id),
+            'instructionName' => $duties['instructionName'],
+            'instructionVersion' => $duties['instructionVersion'],
+            'instructionPreview' => $duties['instructionPreview'],
         ];
     }
 

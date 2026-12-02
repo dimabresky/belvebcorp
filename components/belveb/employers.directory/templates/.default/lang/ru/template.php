@@ -23,3 +23,4 @@ $MESS['BELVEB_EMPLOYERS_POSITION'] = 'Должность';
 $MESS['BELVEB_EMPLOYERS_BIRTHDAY'] = 'Дата рождения';
 $MESS['BELVEB_EMPLOYERS_DUTIES'] = 'Должностные обязанности';
 $MESS['BELVEB_EMPLOYERS_DUTIES_EMPTY'] = 'Информация не заполнена';
+$MESS['BELVEB_EMPLOYERS_DUTIES_VERSION'] = 'Версия';
