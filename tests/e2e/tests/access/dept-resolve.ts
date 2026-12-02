@@ -23,10 +23,6 @@ const GROUP_ADMIN_PAGE_SIZE = 500;
 const MANAGER_NAME_FILTER = 'Отв. по подразделению';
 const STAFF_NAME_FILTER = 'Отдел:';
 
-/** Scoped manager group names are `Отв. по подразделению: <dept name>`. */
-const SCOPED_MANAGER_NAME_RE = /^Отв\.\s*по\s*подразделению:\s*\S/u;
-const SCOPED_STAFF_NAME_RE = /^Отдел:\s*\S/u;
-
 export const USER_ADMIN_GROUP_FILTER_URLS = (site: string, groupId: number) => [
   `${site}/bitrix/admin/user_admin.php?lang=ru&set_filter=Y&adm_filter_applied=1&find_group_id=${groupId}`,
   `${site}/bitrix/admin/user_admin.php?lang=ru&GROUP_ID%5B%5D=${groupId}`,
@@ -86,7 +82,30 @@ function parseGroupAdminRowsFromDom(): { rows: GroupAdminRow[] } {
 
   const normalizeRowText = (value: string): string => value.replace(/\s+/g, ' ').trim();
 
-  const nameFromRow = (row: Element): string => {
+  const nameFromRow = (row: Element, groupId: number): string => {
+    const byIdSelector = `input[name="FIELDS[${groupId}][NAME]"]`;
+    const fieldById = row.querySelector(byIdSelector) as HTMLInputElement | null;
+    if (fieldById?.value?.trim()) {
+      return normalizeRowText(fieldById.value);
+    }
+
+    const fieldInputs = Array.from(
+      row.querySelectorAll('input[name^="FIELDS["][name$="[NAME]"]')
+    ) as HTMLInputElement[];
+    for (const input of fieldInputs) {
+      const value = normalizeRowText(input.value ?? '');
+      if (value.length > 0) {
+        return value;
+      }
+    }
+
+    for (const link of Array.from(row.querySelectorAll('a[href*="group_edit.php"]'))) {
+      const text = normalizeRowText(link.textContent ?? '');
+      if (text.length > 0 && !/^\d+$/.test(text)) {
+        return text;
+      }
+    }
+
     const flat = normalizeRowText(row.textContent ?? '');
     const managerTitle = flat.match(/Отв\.\s*по\s*подразделению:\s*.+?(?=\s{2,}\d|\s+Да\s|\s+Нет\s|$)/u);
     if (managerTitle) {
@@ -129,7 +148,7 @@ function parseGroupAdminRowsFromDom(): { rows: GroupAdminRow[] } {
       continue;
     }
     seen.add(groupId);
-    rows.push({ groupId, name: nameFromRow(row) });
+    rows.push({ groupId, name: nameFromRow(row, groupId) });
   }
 
   rows.sort((a, b) => a.groupId - b.groupId);
@@ -320,25 +339,11 @@ export async function resolveManagerDeptContext(
   let groupEditLookups = 0;
   let lastUserAdminMeta: PageOpenMeta = { url: '', httpStatus: 0, pageTitle: '' };
 
-  const scopedManagerRows = managerList.rows.filter((row) => {
-    if (row.groupId === globalDeptManagerGroupId) {
-      return false;
-    }
-    const name = row.name.trim();
-    if (SCOPED_MANAGER_NAME_RE.test(name)) {
-      return true;
-    }
-  return /Отв\.\s*по\s*подразделению:/u.test(name);
-  });
+  const managerCandidates = managerList.rows.filter(
+    (row) => row.groupId !== globalDeptManagerGroupId
+  );
 
-  for (const row of scopedManagerRows) {
-    const managerString = await fetchGroupStringId(page, site, row.groupId);
-    groupEditLookups += 1;
-    const deptFromString = deptIdFromManagerStringId(managerString.stringId);
-    if (deptFromString < 1) {
-      continue;
-    }
-
+  for (const row of managerCandidates) {
     const membership = await isUserListedInGroup(page, site, row.groupId, managerId);
     lastUserAdminMeta = {
       url: membership.checkedUrl,
@@ -357,7 +362,13 @@ export async function resolveManagerDeptContext(
       continue;
     }
 
-    matchedDeptId = deptFromString;
+    const managerString = await fetchGroupStringId(page, site, row.groupId);
+    groupEditLookups += 1;
+    matchedDeptId = deptIdFromManagerStringId(managerString.stringId);
+    if (matchedDeptId < 1) {
+      continue;
+    }
+
     matchedManagerGroupId = row.groupId;
     matchedManagerName = row.name;
     break;
@@ -394,10 +405,10 @@ export async function resolveManagerDeptContext(
       [
         `${errorPrefix}: cannot resolve scoped dept for manager user ${managerId}`,
         `manager group_admin (find_name=${MANAGER_NAME_FILTER}): url=${managerList.loadUrl}, HTTP ${managerList.httpStatus}, title="${managerList.pageTitle}"`,
-        `manager rows=${managerList.rows.length} (scoped name match ${scopedManagerRows.length}), names sample: ${sampleNames(scopedManagerRows.length > 0 ? scopedManagerRows : managerList.rows)}`,
+        `manager rows=${managerList.rows.length} (candidates excl. global ${managerCandidates.length}), names sample: ${sampleNames(managerCandidates.length > 0 ? managerCandidates : managerList.rows)}`,
         checkedManagerGroups.length > 0
           ? `checked via user_admin: ${checkedSummary}`
-          : 'checked via user_admin: (none — no scoped manager groups in list)',
+          : 'checked via user_admin: (none — manager not listed in filtered groups)',
         lastUserAdminMeta.url
           ? `last user_admin: url=${lastUserAdminMeta.url}, HTTP ${lastUserAdminMeta.httpStatus}, title="${lastUserAdminMeta.pageTitle}"`
           : '',
@@ -426,10 +437,7 @@ export async function listStaffDeptGroupRows(
 ): Promise<{ rows: GroupAdminRow[]; loadUrl: string; httpStatus: number; pageTitle: string }> {
   const staffList = await listGroupsByNameFilter(page, site, STAFF_NAME_FILTER);
   return {
-    rows: staffList.rows.filter((row) => {
-      const name = row.name.trim();
-      return SCOPED_STAFF_NAME_RE.test(name) || /^Отдел:\s*\S/u.test(name);
-    }),
+    rows: staffList.rows,
     loadUrl: staffList.loadUrl,
     httpStatus: staffList.httpStatus,
     pageTitle: staffList.pageTitle,
