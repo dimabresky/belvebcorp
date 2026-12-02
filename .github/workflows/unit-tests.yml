@@ -67,3 +67,30 @@ jobs:
 
       - name: Run Awards Access unit tests
         run: php tests/unit/AwardsAccessTest.php
+
+  e2e-preflight:
+    name: E2E pre-flight (typecheck, access --list)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install dependencies
+        working-directory: tests/e2e
+        run: npm ci
+
+      - name: Pre-flight (typecheck and access test discovery)
+        working-directory: tests/e2e
+        env:
+          SITE_URL: http://127.0.0.1
+        run: |
+          npm run typecheck
+          npx playwright test --project=access --list

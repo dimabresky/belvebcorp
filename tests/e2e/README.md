@@ -141,6 +141,14 @@ npm run test:access
 
 Секреты в CI: workflow `access-tests.yml` (`workflow_dispatch`). `tests/e2e/fixtures/access-ids.json` в репозитории (ID dev-стенда); при смене ID на стенде: `php local/tools/setup_access.php --dump-ids` и коммит. Для блока `user` нужны `ROLE_*_LOGIN` в окружении.
 
+**Pre-flight (CI и локально):** перед полным прогоном access (и в job `e2e-preflight` на pull request) выполняются `npm run typecheck` и `npx playwright test --project=access --list` — без браузеров и без обращения к dev-стенду; синтаксические ошибки и пустой набор тестов отлавливаются за секунды.
+
+```bash
+cd tests/e2e
+npm run typecheck
+npx playwright test --project=access --list
+```
+
 Для **`dept_manager-474`** e2e **всегда** (read-only) подставляет `user.DEPT_COLLEAGUE`:
 
 1. В `user_edit.php` тестового ответственного (сессия **ADMIN**) читается scoped-группа **`dept_<ID>`** (пара к `dept_manager_<ID>`, не глобальная `dept_manager`); под сессией ответственного вкладка групп на своей карточке недоступна.
