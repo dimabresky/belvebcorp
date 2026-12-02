@@ -11,6 +11,7 @@ import {
   isSuccessHttpStatus,
 } from './access-detect';
 import { ensureDeptColleague } from './dept-colleague';
+import { ensureDeptAlien } from './dept-alien';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const matrixPath = path.resolve(__dirname, '../../../../config/access_matrix.json');
@@ -203,6 +204,25 @@ for (const [role, checks] of byRole) {
         ids.user = users;
         if (colleagueId === managerId) {
           throw new Error('DEPT_COLLEAGUE: resolved colleague must not equal DEPT_MANAGER');
+        }
+
+        const adminCreds = resolveRoleCredentials('ADMIN');
+        if (!adminCreds) {
+          throw new Error('DEPT_ALIEN: ADMIN credentials required to resolve cross-dept user');
+        }
+        const adminAuthFile = await refreshRoleSession('ADMIN');
+        const alienId = await ensureDeptAlien(
+          browser,
+          adminAuthFile,
+          site,
+          managerId,
+          globalDeptManagerGid,
+          users,
+          groups
+        );
+        ids.user = users;
+        if (alienId === managerId || alienId === colleagueId) {
+          throw new Error('DEPT_ALIEN: resolved user must differ from DEPT_MANAGER and DEPT_COLLEAGUE');
         }
       }
     });
