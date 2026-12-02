@@ -71,7 +71,7 @@ final class AccessMatrixStaticTest
     private function testDeptManagerMainLevel(array $matrix): void
     {
         $main = $matrix['modules']['main'] ?? [];
-        $this->assert(($main['dept_manager'] ?? '') === 'T', 'global dept_manager main T');
+        $this->assert(($main['dept_manager'] ?? '') === 'V', 'global dept_manager main V');
     }
 
     private function assert(bool $condition, string $message): void
