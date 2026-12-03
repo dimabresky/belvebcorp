@@ -35,6 +35,7 @@
         body.replaceChildren();
         if (source instanceof HTMLTemplateElement) {
             body.appendChild(source.content.cloneNode(true));
+            loadState(source);
         }
         paintSaved();
         window.clearTimeout(hideTimer);
@@ -105,46 +106,52 @@
         });
     }
 
-    const stateBody = new URLSearchParams();
-    stateBody.set('action', 'state');
-    if (typeof BX !== 'undefined' && typeof BX.bitrix_sessid === 'function') {
-        stateBody.set('sessid', BX.bitrix_sessid());
-    }
-    board.querySelectorAll('template[data-edi-files]').forEach((source) => {
-        if (!(source instanceof HTMLTemplateElement)) {
+    const loadState = (source) => {
+        if (!(source instanceof HTMLTemplateElement) || favoriteUrl === '') {
             return;
         }
+        const pairs = [];
         source.content.querySelectorAll('[data-edi-star]').forEach((node) => {
             const fileId = node.getAttribute('data-file-id') || '';
             const elementId = node.getAttribute('data-element-id') || '';
             if (!/^[1-9][0-9]{0,9}$/.test(fileId) || !/^[1-9][0-9]{0,9}$/.test(elementId)) {
                 return;
             }
-            stateBody.append('fileId[]', fileId);
-            stateBody.append('elementId[]', elementId);
+            pairs.push([fileId, elementId]);
         });
-    });
-    if (favoriteUrl !== '' && stateBody.has('fileId[]')) {
-        fetch(favoriteUrl, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            },
-            body: stateBody.toString(),
-        }).then((response) => response.json().then((payload) => {
-            if (!response.ok || !payload || !Array.isArray(payload.fileId)) {
-                return;
+        const chunkSize = 100;
+        for (let offset = 0; offset < pairs.length; offset += chunkSize) {
+            const chunk = pairs.slice(offset, offset + chunkSize);
+            const stateBody = new URLSearchParams();
+            stateBody.set('action', 'state');
+            if (typeof BX !== 'undefined' && typeof BX.bitrix_sessid === 'function') {
+                stateBody.set('sessid', BX.bitrix_sessid());
             }
-            payload.fileId.forEach((id) => {
-                const fileId = String(id);
-                if (/^[1-9][0-9]{0,9}$/.test(fileId)) {
-                    favoriteIds.add(fileId);
-                }
+            chunk.forEach(([fileId, elementId]) => {
+                stateBody.append('fileId[]', fileId);
+                stateBody.append('elementId[]', elementId);
             });
-            paintSaved();
-        })).catch(() => {});
-    }
+            fetch(favoriteUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                },
+                body: stateBody.toString(),
+            }).then((response) => response.json().then((payload) => {
+                if (!response.ok || !payload || !Array.isArray(payload.fileId)) {
+                    return;
+                }
+                payload.fileId.forEach((id) => {
+                    const fileId = String(id);
+                    if (/^[1-9][0-9]{0,9}$/.test(fileId)) {
+                        favoriteIds.add(fileId);
+                    }
+                });
+                paintSaved();
+            })).catch(() => {});
+        }
+    };
 
     const toggleStar = (star) => {
         const fileId = star.getAttribute('data-file-id') || '';
