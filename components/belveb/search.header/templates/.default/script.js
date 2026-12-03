@@ -71,6 +71,7 @@
         function closeDropdown() {
             openDropdown = false;
             activeIndex = -1;
+            items = [];
             if (!dropdown) {
                 return;
             }
@@ -95,6 +96,8 @@
         }
 
         function renderState(text) {
+            items = [];
+            activeIndex = -1;
             if (!dropdown) {
                 return;
             }
@@ -153,6 +156,10 @@
             window.location.href = url;
         }
 
+        function currentQuery() {
+            return input ? String(input.value || '').trim() : '';
+        }
+
         function fetchSuggest(query) {
             var current = ++requestId;
             setLoading(true);
@@ -163,6 +170,10 @@
             })
                 .then(function (response) {
                     if (current !== requestId) {
+                        return;
+                    }
+                    if (currentQuery() !== query || currentQuery().length < minLength) {
+                        closeDropdown();
                         return;
                     }
                     var data = response.data || {};
@@ -187,6 +198,7 @@
             }
             var value = input ? String(input.value || '').trim() : '';
             if (value.length < minLength) {
+                requestId += 1;
                 closeDropdown();
                 setLoading(false);
                 return;

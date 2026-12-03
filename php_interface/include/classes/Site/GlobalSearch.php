@@ -84,11 +84,11 @@ final class GlobalSearch
             if (!is_array($row)) {
                 continue;
             }
-            $url = self::normalizeUrl((string) ($row['URL'] ?? ''));
+            $url = self::normalizeUrl(self::rawField($row, 'URL'));
             if ($url === '') {
                 continue;
             }
-            $title = trim(strip_tags((string) ($row['TITLE'] ?? '')));
+            $title = trim(strip_tags(self::rawField($row, 'TITLE')));
             if ($title === '') {
                 continue;
             }
@@ -105,6 +105,19 @@ final class GlobalSearch
         }
 
         return $results;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function rawField(array $row, string $field): string
+    {
+        $rawKey = '~' . $field;
+        if (isset($row[$rawKey]) && is_string($row[$rawKey]) && $row[$rawKey] !== '') {
+            return $row[$rawKey];
+        }
+
+        return (string) ($row[$field] ?? '');
     }
 
     private static function normalizeUrl(string $url): string
@@ -148,7 +161,10 @@ final class GlobalSearch
      */
     private static function formatContext(array $row): string
     {
-        $source = (string) ($row['BODY_FORMATED'] ?? $row['BODY'] ?? '');
+        $source = self::rawField($row, 'BODY_FORMATED');
+        if ($source === '') {
+            $source = self::rawField($row, 'BODY');
+        }
         $text = trim(preg_replace('/\s+/u', ' ', strip_tags($source)) ?? '');
         if ($text === '') {
             return '';
