@@ -80,9 +80,8 @@ $icon = static function (string $file): string {
             ></booking-time-picker>
             <div ref="peopleBox" class="relative mt-6">
                 <p class="text-[12px] leading-4 text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></p>
-                <div class="mt-2 flex h-[42px] items-center gap-2 rounded-[12px] border border-border px-3" :class="draft.fits ? '' : 'border-[#e25b5b]'">
+                <div class="mt-2 flex h-[42px] items-center gap-2 rounded-[12px] border border-border px-3">
                     <span class="min-w-0 flex-1 truncate text-[14px] leading-5 text-foreground">{{ names }}</span>
-                    <span class="shrink-0 text-[14px] leading-5" :class="draft.fits ? 'text-muted' : 'text-[#e25b5b]'">{{ draft.ratio }}</span>
                     <button type="button" class="relative h-6 w-6 shrink-0" @click.stop="openPeople" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">
                         <img src="<?= $icon('icon-plus-circle.svg') ?>" width="24" height="24" alt="">
                     </button>

@@ -23,10 +23,9 @@ $confirmPlusCircle = htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/booking/ic
         <div ref="people" class="min-w-0 flex-1">
             <div class="flex h-[18px] items-center justify-between gap-2">
                 <span class="text-[14px] leading-[18px] text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
-                <span class="text-[14px] leading-[18px]" :class="draft.fits ? 'text-muted' : 'text-[#e25b5b]'">{{ draft.ratio }}</span>
             </div>
             <div class="relative mt-1">
-                <div class="flex h-12 cursor-pointer items-center rounded-[8px] border bg-white pr-[42px] pl-3" :class="draft.fits ? 'border-border' : 'border-[#e25b5b]'" @click="open = !open">
+                <div class="flex h-12 cursor-pointer items-center rounded-[8px] border border-border bg-white pr-[42px] pl-3" @click="open = !open">
                     <span class="truncate text-[16px] leading-[22px] text-foreground">{{ names }}</span>
                 </div>
                 <button type="button" class="absolute top-1/2 right-[6px] -translate-y-1/2 cursor-pointer" @click.stop="open = !open" aria-label="<?= GetMessage('BELVEB_BOOKING_ADD') ?>">

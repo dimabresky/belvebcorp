@@ -77,6 +77,12 @@ jobs:
       - name: Run global search unit tests
         run: php tests/unit/GlobalSearchTest.php
 
+      - name: Run booking participant capacity unit tests
+        run: php tests/unit/BookingParticipantCapacityTest.php
+
+      - name: Run booking domain self-check
+        run: node tools/booking-domain-check.js
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest

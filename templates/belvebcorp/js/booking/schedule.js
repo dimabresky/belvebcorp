@@ -30,10 +30,6 @@ BX.namespace('Booking.Domain');
         return this.roomGrid;
     };
 
-    Domain.Room.prototype.fits = function (participants) {
-        return participants.fitsIn(this);
-    };
-
     Domain.Room.prototype.availableFor = function (range, timeline) {
         return timeline.accepts(range);
     };
@@ -594,9 +590,6 @@ BX.namespace('Booking.Domain');
         if (title === '') {
             return new Domain.RejectedDraft('TITLE_REQUIRED', 'Укажите тему встречи');
         }
-        if (!this.draftParticipants.fitsIn(this.draftRoom)) {
-            return new Domain.RejectedDraft('CAPACITY_EXCEEDED', 'Слишком много участников для этой переговорной');
-        }
         var conflict = this.draftTimeline.conflict(this.draftRange);
         if (conflict instanceof Domain.RejectedDraft) {
             return conflict;
@@ -659,8 +652,6 @@ BX.namespace('Booking.Domain');
             description: this.draftDescription,
             participants: this.draftParticipants.view(),
             participantsCount: this.draftParticipants.count(),
-            ratio: this.draftParticipants.ratio(this.draftRoom),
-            fits: this.draftParticipants.fitsIn(this.draftRoom),
             repeat: this.draftSeries.view(),
             unchanged: this.unchanged(),
             canSubmit: this.confirm().accepted(),
