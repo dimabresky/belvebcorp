@@ -12,8 +12,8 @@ import {
   hasUserEditForm,
   isAccessDenied,
   isSuccessHttpStatus,
+  adminNavigationUrlsMatch,
   probeAbsenceAdminList,
-  requestedPath,
 } from './access-detect';
 import { ensureDeptColleague } from './dept-colleague';
 
@@ -333,7 +333,7 @@ for (const [role, checks] of byRole) {
                 (await hasUserEditForm(page));
             }
             if (check.id === 'dept_manager-478' || check.id === 'dept_manager-479') {
-              const urlOk = requestedPath(finalUrl) === requestedPath(url);
+              const urlOk = adminNavigationUrlsMatch(finalUrl, url);
               const listOk = await hasIblockAdminList(page);
               if (!urlOk) {
                 failureSubstep = 'final-url';
