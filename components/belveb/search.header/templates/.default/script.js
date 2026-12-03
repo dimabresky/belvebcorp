@@ -173,7 +173,6 @@
                         return;
                     }
                     if (currentQuery() !== query || currentQuery().length < minLength) {
-                        closeDropdown();
                         return;
                     }
                     var data = response.data || {};
@@ -203,6 +202,7 @@
                 setLoading(false);
                 return;
             }
+            requestId += 1;
             renderState(messages.loading || '…');
             timer = window.setTimeout(function () {
                 fetchSuggest(value);
