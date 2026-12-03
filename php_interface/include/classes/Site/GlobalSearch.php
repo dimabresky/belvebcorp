@@ -5,7 +5,6 @@ namespace Belveb\Site;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
-use Bitrix\Main\Web\Uri;
 
 /**
  * Suggests pages via the Bitrix search module (b_search_index, CSearch).
@@ -134,16 +133,23 @@ final class GlobalSearch
             return str_starts_with($url, '//') ? '' : $url;
         }
         if (preg_match('#^https?://#i', $url)) {
-            $uri = new Uri($url);
-            if ($serverName !== null && $serverName !== '' && strcasecmp($uri->getHost(), $serverName) !== 0) {
+            $parts = parse_url($url);
+            if ($parts === false) {
+                return '';
+            }
+            $host = (string) ($parts['host'] ?? '');
+            if ($host === '') {
+                return '';
+            }
+            if ($serverName !== null && $serverName !== '' && strcasecmp($host, $serverName) !== 0) {
                 return '';
             }
 
-            $path = $uri->getPath();
+            $path = (string) ($parts['path'] ?? '');
             if ($path === '') {
                 $path = '/';
             }
-            $query = $uri->getQuery();
+            $query = (string) ($parts['query'] ?? '');
             if ($query !== '') {
                 return $path . '?' . $query;
             }
