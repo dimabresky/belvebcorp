@@ -5,7 +5,6 @@ namespace Belveb\Site;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
-use Bitrix\Main\Web\Uri;
 
 /**
  * Suggests pages via the Bitrix search module (b_search_index, CSearch).
@@ -84,7 +83,7 @@ final class GlobalSearch
             if (!is_array($row)) {
                 continue;
             }
-            $url = self::normalizeUrl(self::rawField($row, 'URL'));
+            $url = self::normalizeResultUrl(self::rawField($row, 'URL'), self::siteServerName());
             if ($url === '') {
                 continue;
             }
@@ -120,7 +119,11 @@ final class GlobalSearch
         return (string) ($row[$field] ?? '');
     }
 
-    private static function normalizeUrl(string $url): string
+    /**
+     * Maps a search index URL to a same-site path safe for navigation.
+     * Main-module static files are often stored without a leading slash.
+     */
+    public static function normalizeResultUrl(string $url, ?string $serverName = null): string
     {
         $url = trim($url);
         if ($url === '' || preg_match('/^\s*javascript:/i', $url) === 1) {
@@ -129,31 +132,46 @@ final class GlobalSearch
         if (str_starts_with($url, '/')) {
             return str_starts_with($url, '//') ? '' : $url;
         }
+        if (preg_match('#^https?://#i', $url)) {
+            $parts = parse_url($url);
+            if ($parts === false) {
+                return '';
+            }
+            $host = (string) ($parts['host'] ?? '');
+            if ($host === '') {
+                return '';
+            }
+            if ($serverName !== null && $serverName !== '' && strcasecmp($host, $serverName) !== 0) {
+                return '';
+            }
 
-        $uri = new Uri($url);
-        if ($uri->getHost() === '') {
+            $path = (string) ($parts['path'] ?? '');
+            if ($path === '') {
+                $path = '/';
+            }
+            $query = (string) ($parts['query'] ?? '');
+            if ($query !== '') {
+                return $path . '?' . $query;
+            }
+
+            return $path;
+        }
+        if (str_starts_with($url, '//')) {
             return '';
         }
 
+        return '/' . ltrim(str_replace('\\', '/', $url), '/');
+    }
+
+    private static function siteServerName(): ?string
+    {
         $site = \CSite::GetByID(SITE_ID)->Fetch();
         $serverName = is_array($site) ? (string) ($site['SERVER_NAME'] ?? '') : '';
         if ($serverName === '') {
             $serverName = (string) ($_SERVER['SERVER_NAME'] ?? '');
         }
-        if ($serverName !== '' && strcasecmp($uri->getHost(), $serverName) !== 0) {
-            return '';
-        }
 
-        $path = $uri->getPath();
-        if ($path === '') {
-            $path = '/';
-        }
-        $query = $uri->getQuery();
-        if ($query !== '') {
-            return $path . '?' . $query;
-        }
-
-        return $path;
+        return $serverName !== '' ? $serverName : null;
     }
 
     /**
