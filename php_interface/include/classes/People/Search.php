@@ -4,7 +4,6 @@ namespace Belveb\People;
 
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\UserTable;
-use Bitrix\Main\UserUtils;
 
 /**
  * Active employees and bosses. An empty query returns the first 100 by surname.
@@ -25,11 +24,14 @@ final class Search
             return [];
         }
 
-        $query = mb_substr(trim($query), 0, self::LIMIT);
+        $query = DirectorySearch::normalize($query);
+        if (mb_strlen($query) > self::LIMIT) {
+            $query = mb_substr($query, 0, self::LIMIT);
+        }
         $extra = [];
         if ($query !== '') {
-            $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
-            if ($search === []) {
+            $search = DirectorySearch::filter($query);
+            if ($search === null) {
                 return [];
             }
             $extra[] = $search;

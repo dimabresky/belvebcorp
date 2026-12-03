@@ -67,6 +67,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `new-employees-public` | 34-new-employees-public.md | Новый работник — публичная страница и модалка, только чтение | `components/belveb/employers.new/**/*`, `components/belveb/welcome.greet/**/*`, `php_interface/include/classes/Welcome/**/*`, `templates/belvebcorp/pages/new-employees.php`, `ui/period-pills.php`, `ui/textarea.php` |
 | `access-roles` | 35-access-roles.md | Права ролей по `config/access_matrix.json`, только GET | `config/access_matrix.json`, `tools/setup_access.php`, `php_interface/include/classes/Access/**/*`, `tests/e2e/tests/access/**/*` |
 | `employers-duties` | 36-employers-duties.md | Должностные обязанности в шторке справочника, только чтение | `components/belveb/employers.directory/**/*`, `php_interface/include/classes/JobInstruction.php` |
+| `employers-search` | 37-employers-search.md | Поиск работников в телефонном справочнике, только чтение | `components/belveb/employers.directory/**/*`, `php_interface/include/classes/People/DirectorySearch.php`, `php_interface/include/classes/People/Search.php` |
 
 ## Формат YAML frontmatter
 

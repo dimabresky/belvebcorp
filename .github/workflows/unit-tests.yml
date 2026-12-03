@@ -71,6 +71,9 @@ jobs:
       - name: Run JobInstruction unit tests
         run: php tests/unit/JobInstructionTest.php
 
+      - name: Run People directory search unit tests
+        run: php tests/unit/PeopleDirectorySearchTest.php
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest

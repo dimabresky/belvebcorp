@@ -204,6 +204,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Notify\UnreadCounter' => '/local/php_interface/include/classes/Notify/UnreadCounter.php',
     'Belveb\Notify\WelcomeNotifier' => '/local/php_interface/include/classes/Notify/WelcomeNotifier.php',
     'Belveb\NotifyInstaller' => '/local/php_interface/include/classes/NotifyInstaller.php',
+    'Belveb\People\DirectorySearch' => '/local/php_interface/include/classes/People/DirectorySearch.php',
     'Belveb\People\Employees' => '/local/php_interface/include/classes/People/Employees.php',
     'Belveb\People\Search' => '/local/php_interface/include/classes/People/Search.php',
     'Belveb\Profile\CoverException' => '/local/php_interface/include/classes/Profile/CoverException.php',
