@@ -1,0 +1,210 @@
+<?php
+
+namespace Belveb\People;
+
+use Bitrix\Main\ORM\Fields\ExpressionField;
+use Bitrix\Main\UserUtils;
+
+/**
+ * UserTable filter for the phone directory search (names, email, phones, department, position).
+ */
+final class DirectorySearch
+{
+    /** Minimum length for directory search query (employers directory component). */
+    public const MIN_QUERY_LENGTH = 3;
+
+    private const PHONE_DIGITS_SUFFIX = '_DIGITS';
+
+    /** Characters removed from stored phones before digit-only LIKE (outermost first in SQL). */
+    public const PHONE_STRIP_CHARS = [' ', '(', ')', '-', '+'];
+
+    /** @var list<string> */
+    private const PHONE_FIELDS = ['WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE'];
+
+    /**
+     * Bitrix filter fragment merged with {@see Employees::baseFilter()}, or null when nothing to match.
+     *
+     * @return array<int|string, mixed>|null
+     */
+    public static function filter(string $query): ?array
+    {
+        $query = self::normalize($query);
+        if ($query === '') {
+            return null;
+        }
+
+        $branches = [];
+        self::appendBranch($branches, UserUtils::getAdminSearchFilter(['FIND' => $query]));
+        self::appendBranch($branches, UserUtils::getUserSearchFilter(['FIND' => $query]));
+        self::appendBranch($branches, self::workDepartmentBranch($query));
+        self::appendBranch($branches, self::phoneBranch($query));
+
+        if ($branches === []) {
+            return null;
+        }
+        if (count($branches) === 1) {
+            return $branches[0];
+        }
+
+        return array_merge(['LOGIC' => 'OR'], $branches);
+    }
+
+    /**
+     * Registers ORM runtime fields for digit-only phone filters on {@see UserTable::getList}.
+     *
+     * @param array<string, mixed> $listQuery
+     */
+    public static function applyUserListRuntime(array &$listQuery, string $query): void
+    {
+        if (!self::needsPhoneDigitRuntime($query)) {
+            return;
+        }
+        $listQuery['runtime'] = array_merge(
+            $listQuery['runtime'] ?? [],
+            self::phoneDigitRuntimeFields()
+        );
+    }
+
+    public static function needsPhoneDigitRuntime(string $query): bool
+    {
+        return strlen(self::digits(self::normalize($query))) >= self::MIN_QUERY_LENGTH;
+    }
+
+    /**
+     * @return list<ExpressionField>
+     */
+    public static function phoneDigitRuntimeFields(): array
+    {
+        $fields = [];
+        foreach (self::PHONE_FIELDS as $source) {
+            $fields[] = new ExpressionField(
+                self::phoneDigitsFieldName($source),
+                self::phoneDigitsExpressionSql(),
+                [$source]
+            );
+        }
+
+        return $fields;
+    }
+
+    public static function phoneDigitsFieldName(string $sourceField): string
+    {
+        return $sourceField . self::PHONE_DIGITS_SUFFIX;
+    }
+
+    public static function phoneDigitsExpressionSql(): string
+    {
+        $sql = '%s';
+        foreach (self::PHONE_STRIP_CHARS as $char) {
+            $sql = "REPLACE($sql, '" . str_replace("'", "''", $char) . "', '')";
+        }
+
+        return $sql;
+    }
+
+    public static function normalize(string $query): string
+    {
+        $query = self::stripLikeWildcards(trim($query));
+        if ($query === '') {
+            return '';
+        }
+        if (mb_strlen($query) > 100) {
+            $query = mb_substr($query, 0, 100);
+        }
+
+        return $query;
+    }
+
+    public static function digits(string $query): string
+    {
+        return preg_replace('/\D+/', '', $query) ?? '';
+    }
+
+    public static function stripPhoneFormatting(string $value): string
+    {
+        return str_replace(self::PHONE_STRIP_CHARS, '', $value);
+    }
+
+    public static function stripLikeWildcards(string $value): string
+    {
+        return str_replace(['%', '_'], '', $value);
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    public static function phoneBranch(string $query): array
+    {
+        $query = self::normalize($query);
+        if ($query === '') {
+            return [];
+        }
+
+        $or = ['LOGIC' => 'OR'];
+        $or[] = self::rawPhoneOr($query);
+
+        $digits = self::digits($query);
+        if (strlen($digits) >= self::MIN_QUERY_LENGTH) {
+            $or[] = self::digitPhoneOr($digits);
+        }
+
+        return count($or) > 1 ? $or : [];
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    public static function workDepartmentBranch(string $query): array
+    {
+        $query = self::normalize($query);
+        if ($query === '') {
+            return [];
+        }
+
+        return ['%=WORK_DEPARTMENT' => $query];
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    private static function rawPhoneOr(string $needle): array
+    {
+        $or = ['LOGIC' => 'OR'];
+        foreach (self::PHONE_FIELDS as $field) {
+            $or[] = ['%=' . $field => $needle];
+        }
+
+        return $or;
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    private static function digitPhoneOr(string $digits): array
+    {
+        $needle = '%' . $digits . '%';
+        $or = ['LOGIC' => 'OR'];
+        foreach (self::PHONE_FIELDS as $field) {
+            $or[] = ['%=' . self::phoneDigitsFieldName($field) => $needle];
+        }
+
+        return $or;
+    }
+
+    /**
+     * @param list<array<int|string, mixed>> $branches
+     * @param array<int|string, mixed> $filter
+     */
+    private static function appendBranch(array &$branches, array $filter): void
+    {
+        if ($filter === []) {
+            return;
+        }
+        if (array_is_list($filter) && count($filter) === 1 && is_array($filter[0])) {
+            $branches[] = $filter[0];
+
+            return;
+        }
+        $branches[] = $filter;
+    }
+}

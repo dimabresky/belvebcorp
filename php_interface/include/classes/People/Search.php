@@ -4,7 +4,6 @@ namespace Belveb\People;
 
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\UserTable;
-use Bitrix\Main\UserUtils;
 
 /**
  * Active employees and bosses. An empty query returns the first 100 by surname.
@@ -25,17 +24,20 @@ final class Search
             return [];
         }
 
-        $query = mb_substr(trim($query), 0, self::LIMIT);
+        $query = DirectorySearch::normalize($query);
+        if (mb_strlen($query) > self::LIMIT) {
+            $query = mb_substr($query, 0, self::LIMIT);
+        }
         $extra = [];
         if ($query !== '') {
-            $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
-            if ($search === []) {
+            $search = DirectorySearch::filter($query);
+            if ($search === null) {
                 return [];
             }
             $extra[] = $search;
         }
 
-        return array_values(self::staff($extra, self::LIMIT));
+        return array_values(self::staff($extra, self::LIMIT, $query));
     }
 
     public static function isStaff(int $id): bool
@@ -44,14 +46,14 @@ final class Search
             return false;
         }
 
-        return self::staff(['=ID' => $id], 1) !== [];
+        return self::staff(['=ID' => $id], 1, '') !== [];
     }
 
     /**
      * @param array<int|string, mixed> $extra
      * @return array<int, array{id: int, name: string}>
      */
-    private static function staff(array $extra = [], int $limit = 0): array
+    private static function staff(array $extra = [], int $limit = 0, string $searchQuery = ''): array
     {
         $filter = [
             '=ACTIVE' => 'Y',
@@ -73,6 +75,9 @@ final class Search
         ];
         if ($limit > 0) {
             $query['limit'] = $limit;
+        }
+        if ($searchQuery !== '') {
+            DirectorySearch::applyUserListRuntime($query, $searchQuery);
         }
 
         $people = [];

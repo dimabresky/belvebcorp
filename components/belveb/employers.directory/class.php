@@ -5,11 +5,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\JobInstruction;
+use Belveb\People\DirectorySearch;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\UserTable;
-use Bitrix\Main\UserUtils;
 
 class EmployersDirectoryComponent extends CBitrixComponent
 {
@@ -62,6 +62,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
         if ($query === '') {
             $listQuery['limit'] = self::LIMIT;
         }
+        if ($query !== '') {
+            DirectorySearch::applyUserListRuntime($listQuery, $query);
+        }
 
         $users = [];
         if ($filter !== null) {
@@ -87,7 +90,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
     private function query(): string
     {
         $query = trim((string) ($this->request['q'] ?? ''));
-        if (mb_strlen($query) < 3) {
+        if (mb_strlen($query) < DirectorySearch::MIN_QUERY_LENGTH) {
             return '';
         }
         if (mb_strlen($query) > 100) {
@@ -107,8 +110,8 @@ class EmployersDirectoryComponent extends CBitrixComponent
             return $filter;
         }
 
-        $search = UserUtils::getAdminSearchFilter(['FIND' => $query]);
-        if ($search === []) {
+        $search = DirectorySearch::filter($query);
+        if ($search === null) {
             return null;
         }
         $filter[] = $search;
