@@ -97,39 +97,7 @@ $topMenu = [
     $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'desktop'], false);
     ?>
     <div class="header-tools ml-auto flex w-auto min-w-0 shrink-0 items-center gap-2 lg:gap-5">
-        <div class="header-search-wrap relative" data-search>
-            <button
-                type="button"
-                class="icon-button shrink-0 lg:hidden"
-                data-search-toggle
-                aria-expanded="false"
-                aria-controls="header-search"
-                aria-label="<?= GetMessage('BELVEB_HEADER_SEARCH_OPEN') ?>"
-            >
-                <img src="<?= belvebTemplateImage('icon-search.svg') ?>" width="20" height="20" alt="">
-            </button>
-            <form id="header-search" class="header-search" action="#" method="get" role="search">
-                <img
-                    class="pointer-events-none absolute top-1/2 left-[15px] -translate-y-1/2"
-                    src="<?= belvebTemplateImage('icon-search.svg') ?>"
-                    width="20.0337"
-                    height="20"
-                    alt=""
-                >
-                <input
-                    class="input-search w-full pl-[50px]"
-                    type="search"
-                    name="q"
-                    placeholder="<?= GetMessage('BELVEB_HEADER_SEARCH_PLACEHOLDER') ?>"
-                    aria-label="<?= GetMessage('BELVEB_HEADER_SEARCH_LABEL') ?>"
-                >
-                <button type="button" class="header-search-close" data-search-close aria-label="<?= GetMessage('BELVEB_HEADER_SEARCH_CLOSE') ?>">
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                        <path d="M1 1l12 12M13 1L1 13" stroke="#0D0C54" stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </button>
-            </form>
-        </div>
+        <?php $APPLICATION->IncludeComponent('belveb:search.header', '', [], false); ?>
         <?php $APPLICATION->IncludeComponent('belveb:notify.bell', '', [], false); ?>
         <?php if ($headerAuthorized) { ?>
         <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
@@ -229,11 +197,6 @@ $topMenu = [
                 const sidebar = document.querySelector('.page-sidebar');
                 const slot = menu.querySelector('[data-sidebar-slot]');
                 const headerBleed = document.querySelector('.site-header-bleed');
-                const headerTools = document.querySelector('.header-tools');
-                const searchWrap = document.querySelector('[data-search]');
-                const searchButton = document.querySelector('[data-search-toggle]');
-                const searchClose = document.querySelector('[data-search-close]');
-                const searchForm = document.getElementById('header-search');
                 const openLabel = menuButton.getAttribute('data-label-open');
                 const closeLabel = menuButton.getAttribute('data-label-close');
 
@@ -249,10 +212,10 @@ $topMenu = [
                     });
                 };
 
-                const closeSearch = () => {
-                    searchForm.classList.remove('is-open');
-                    headerTools.classList.remove('is-search-open');
-                    searchButton.setAttribute('aria-expanded', 'false');
+                const closeHeaderSearch = () => {
+                    if (BX.Belveb && BX.Belveb.HeaderSearch && typeof BX.Belveb.HeaderSearch.closePanel === 'function') {
+                        BX.Belveb.HeaderSearch.closePanel();
+                    }
                 };
 
                 const closeMenu = () => {
@@ -268,7 +231,7 @@ $topMenu = [
                 };
 
                 const openMenu = () => {
-                    closeSearch();
+                    closeHeaderSearch();
                     const bottom = headerBleed.getBoundingClientRect().bottom;
                     menu.style.top = Math.max(0, bottom) + 'px';
                     slot.appendChild(sidebar);
@@ -288,43 +251,22 @@ $topMenu = [
 
                 menu.querySelector('[data-menu-close]').addEventListener('click', closeMenu);
 
-                searchButton.addEventListener('click', (event) => {
-                    event.stopPropagation();
-                    const open = !searchForm.classList.contains('is-open');
-                    searchForm.classList.toggle('is-open', open);
-                    headerTools.classList.toggle('is-search-open', open);
-                    searchButton.setAttribute('aria-expanded', open ? 'true' : 'false');
-                    if (open) {
-                        const input = searchForm.querySelector('input');
-                        if (input) {
-                            input.focus();
-                        }
-                    }
-                });
-
-                searchClose.addEventListener('click', (event) => {
-                    event.stopPropagation();
-                    closeSearch();
-                });
-
-                document.addEventListener('click', (event) => {
-                    if (!searchWrap.contains(event.target)) {
-                        closeSearch();
-                    }
-                });
-
                 document.addEventListener('keydown', (event) => {
                     if (event.key !== 'Escape') {
                         return;
                     }
                     if (body.classList.contains('menu-open')) {
                         closeMenu();
+                        return;
                     }
-                    closeSearch();
+                    if (BX.Belveb && BX.Belveb.HeaderSearch && typeof BX.Belveb.HeaderSearch.closeDropdown === 'function') {
+                        BX.Belveb.HeaderSearch.closeDropdown();
+                    }
+                    closeHeaderSearch();
                 });
 
                 desktopQuery.addEventListener('change', () => {
-                    closeSearch();
+                    closeHeaderSearch();
                     if (desktopQuery.matches) {
                         closeMenu();
                     }

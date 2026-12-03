@@ -74,6 +74,9 @@ jobs:
       - name: Run People directory search unit tests
         run: php tests/unit/PeopleDirectorySearchTest.php
 
+      - name: Run global search unit tests
+        run: php tests/unit/GlobalSearchTest.php
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest

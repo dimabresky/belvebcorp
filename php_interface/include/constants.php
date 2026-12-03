@@ -5,6 +5,7 @@
  * The code that uses a constant casts the string when it needs another type.
  */
 
+define('BELVEB_GLOBAL_SEARCH_MIN_LENGTH', belvebEnv('BELVEB_GLOBAL_SEARCH_MIN_LENGTH'));
 define('BELVEB_ASSOCIATIONS_IBLOCK_ID', belvebEnv('BELVEB_ASSOCIATIONS_IBLOCK_ID'));
 define('BELVEB_HOME_HERO_IBLOCK_ID', belvebEnv('BELVEB_HOME_HERO_IBLOCK_ID'));
 define('BELVEB_BOOKING_ROOMS_IBLOCK_ID', belvebEnv('BELVEB_BOOKING_ROOMS_IBLOCK_ID'));
