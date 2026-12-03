@@ -6,8 +6,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @global CMain $APPLICATION */
 
-$APPLICATION->SetTitle((string) GetMessage('BELVEB_SURVEYS_PAGE_TITLE'));
-
 $page = (string) ($_REQUEST['SURVEY_PAGE'] ?? 'list');
 if ($page !== 'form' && $page !== 'result') {
     $page = 'list';

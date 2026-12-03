@@ -10,8 +10,6 @@ use Bitrix\Main\Loader;
 
 /** @global CMain $APPLICATION */
 
-$APPLICATION->SetTitle((string) GetMessage('BELVEB_RESOURCES_PAGE_TITLE'));
-
 if (!Loader::includeModule('iblock')) {
     echo '<p class="text-[15px] text-muted">' . GetMessage('BELVEB_RESOURCES_UNAVAILABLE') . '</p>';
     return;
