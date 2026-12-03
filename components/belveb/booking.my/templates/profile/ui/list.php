@@ -342,7 +342,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-profile-list', {
         },
         applyRange: function (next) {
             var result = next.confirm();
-            if (!result.accepted() && result.code() !== 'TITLE_REQUIRED' && result.code() !== 'CAPACITY_EXCEEDED') {
+            if (!result.accepted() && result.code() !== 'TITLE_REQUIRED') {
                 BX.BelvebToast.show('error', result.view().message);
                 return;
             }

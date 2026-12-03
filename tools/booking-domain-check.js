@@ -116,4 +116,19 @@ view = draftFor([], '10:30', '12:00').view();
 assert.strictEqual(view.analysis.kind, 'free');
 assert.strictEqual(view.analysis.nearest, null);
 
+// Participant count is not limited by room capacity.
+const smallRoom = {code: 'r2', capacity: 2, grid: roomRow.grid};
+const crowd = new D.ParticipantList([
+    new D.Person(1, 'Me'),
+    new D.Person(2, 'A'),
+    new D.Person(3, 'B'),
+    new D.Person(4, 'C'),
+]);
+const overCapacityDraft = new D.BookingDraft(
+    new D.Room(smallRoom), me, monday, range('10:00', '11:00'), 'Large meeting', '', crowd,
+    new D.SeriesRule('none', monday, 90), timeline([]), past, new D.NoBooking()
+);
+assert.strictEqual(overCapacityDraft.confirm().accepted(), true);
+assert.strictEqual(overCapacityDraft.view().canSubmit, true);
+
 console.log('booking domain: ok');

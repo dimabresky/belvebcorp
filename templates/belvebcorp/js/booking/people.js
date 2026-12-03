@@ -87,14 +87,6 @@ BX.namespace('Booking.Domain');
         }));
     };
 
-    Domain.ParticipantList.prototype.fitsIn = function (room) {
-        return this.count() <= room.capacity();
-    };
-
-    Domain.ParticipantList.prototype.ratio = function (room) {
-        return this.count() + '/' + room.capacity();
-    };
-
     Domain.ParticipantList.prototype.same = function (other) {
         var self = this;
         return this.count() === other.count() && this.people.every(function (person) {

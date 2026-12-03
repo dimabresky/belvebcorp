@@ -8,7 +8,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <div class="relative">
     <div class="flex items-center justify-between">
         <span class="text-[16px] font-medium text-bk-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></span>
-        <span class="text-[14px] font-medium" :class="fits ? 'text-bk-muted' : 'text-bk-danger'">{{ ratio }}</span>
     </div>
     <ul class="mt-2 flex flex-wrap gap-2">
         <li v-for="person in selected" :key="person.id" class="inline-flex h-[38px] items-center gap-2 rounded-[12px] border border-bk-line bg-white pr-[6px] pl-[14px] text-[16px] text-bk-fg">
@@ -26,8 +25,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 BX.Vue3.BitrixVue.mutableComponent('booking-participants', {
     props: {
         selected: {type: Array, required: true},
-        ratio: {type: String, required: true},
-        fits: {type: Boolean, default: true},
     },
     data: function () {
         return {open: false};
@@ -284,7 +281,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
                 {{ freeLabel }}
             </p>
-            <booking-participants :selected="draft.participants" :ratio="draft.ratio" :fits="draft.fits" @add="(person) => $emit('add', person)" @remove="(person) => $emit('remove', person)"></booking-participants>
+            <booking-participants :selected="draft.participants" @add="(person) => $emit('add', person)" @remove="(person) => $emit('remove', person)"></booking-participants>
             <booking-repeat v-if="mode !== 'edit'" :rule="draft.repeat.rule" @change="(rule) => $emit('repeat', rule)"></booking-repeat>
             <label class="flex flex-col gap-2 text-[16px] font-medium text-bk-muted">
                 <?= GetMessage('BELVEB_BOOKING_DESCRIPTION') ?>

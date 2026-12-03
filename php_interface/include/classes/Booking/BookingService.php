@@ -361,9 +361,6 @@ final class BookingService
                 $seats[$participantId] = $participantId;
             }
         }
-        if (count($seats) > (int) $room['capacity']) {
-            return self::reject('CAPACITY_EXCEEDED', 'BELVEB_BOOKING_CAPACITY_EXCEEDED');
-        }
 
         $people = self::participants($participantIds, $organizer, $origin['participants'] ?? []);
         if ($people === null) {

@@ -19,7 +19,6 @@ $MESS['BELVEB_BOOKING_NOT_FOUND'] = 'Бронь не найдена';
 $MESS['BELVEB_BOOKING_EDIT_DENIED'] = 'Изменить эту встречу нельзя';
 $MESS['BELVEB_BOOKING_HORIZON'] = 'Нельзя бронировать дальше чем на #DAYS# дней';
 $MESS['BELVEB_BOOKING_TITLE_REQUIRED'] = 'Укажите тему встречи';
-$MESS['BELVEB_BOOKING_CAPACITY_EXCEEDED'] = 'Слишком много участников для этой переговорной';
 $MESS['BELVEB_BOOKING_PAST_TIME'] = 'Нельзя бронировать прошедшее время';
 $MESS['BELVEB_BOOKING_TIME_BUSY'] = 'Время занято. Выберите другой слот';
 $MESS['BELVEB_BOOKING_BOOKED'] = 'Готово: #FROM#–#TO#. Ваши коллеги получат уведомление о встрече.';
