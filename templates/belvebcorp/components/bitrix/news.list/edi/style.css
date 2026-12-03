@@ -247,8 +247,31 @@
     color: #6177f3;
 }
 
-.belveb-edi__tool[aria-pressed="true"] .belveb-edi__star {
-    fill: currentColor;
+.belveb-edi__tool .doc-file-tool-icon {
+    display: block;
+    width: 25px;
+    height: 25px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.belveb-edi__star-active {
+    display: none;
+    width: 25px;
+    height: 24px;
+}
+
+.belveb-edi__tool[aria-pressed="true"] svg {
+    display: none;
+}
+
+.belveb-edi__tool[aria-pressed="true"] .belveb-edi__star-active {
+    display: block;
 }
 
 @media (min-width: 768px) {

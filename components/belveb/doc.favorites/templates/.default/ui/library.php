@@ -193,9 +193,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <h2 id="doc-delete-title" class="text-[20px] font-medium leading-[28px] text-foreground">{{ deleteHeading }}</h2>
             <p class="mt-2 break-words text-[16px] leading-[22px] text-muted">{{ pendingDelete.name }}</p>
             <p v-if="pendingDelete.kind === 'folder' && pendingDelete.hasFiles" class="mt-2 text-[16px] leading-[22px] text-muted">{{ deleteFolderFilesText }}</p>
-            <div class="mt-6 flex gap-3">
-                <button type="button" id="doc-delete-cancel" class="doc-modal-cancel h-12 flex-1 cursor-pointer rounded-[8px] border border-border bg-white text-[16px] font-medium leading-[22px] text-foreground" @click="cancelRemove"><?= GetMessage('BELVEB_DOC_CANCEL') ?></button>
-                <button type="button" class="doc-add h-12 flex-1 cursor-pointer rounded-[8px] bg-primary text-[16px] font-medium leading-[22px] text-white disabled:cursor-default disabled:opacity-40" :disabled="deleting" @click="confirmRemove"><?= GetMessage('BELVEB_DOC_DELETE') ?></button>
+            <div class="doc-modal-actions">
+                <button type="button" id="doc-delete-cancel" class="doc-modal-cancel" @click="cancelRemove"><?= GetMessage('BELVEB_DOC_CANCEL') ?></button>
+                <button type="button" class="doc-modal-confirm" :disabled="deleting" @click="confirmRemove"><?= GetMessage('BELVEB_DOC_DELETE') ?></button>
             </div>
         </div>
     </ui-modal>

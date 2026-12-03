@@ -53,6 +53,7 @@ foreach ($arResult['ITEMS'] as &$item) {
         $description = trim((string) ($row['DESCRIPTION'] ?? ''));
         $name = $description !== '' ? $description : pathinfo($original, PATHINFO_FILENAME);
         $item['EDI_FILES'][] = [
+            'ID' => $fileId,
             'SRC' => $src,
             'NAME' => mb_substr($name, 0, 200),
             'LABEL' => strtoupper(mb_substr($extension, 0, 4)),

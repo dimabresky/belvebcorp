@@ -39,6 +39,7 @@
 .doc-add-folder,
 .doc-pick,
 .doc-modal-cancel,
+.doc-modal-confirm,
 .doc-folder-label,
 .doc-file-tool-icon,
 .doc-name-btn,
@@ -117,11 +118,59 @@
     color: #5b78fb;
 }
 
+.doc-modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.doc-modal-cancel,
+.doc-modal-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 1 1 0;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    cursor: pointer;
+}
+
+.doc-modal-cancel {
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    background: transparent;
+    color: #0d0c54;
+}
+
 .doc-modal-cancel:hover,
 .doc-modal-cancel:focus-visible {
+    border-color: #5b78fb;
+    background: transparent;
+    color: #5b78fb;
+}
+
+.doc-modal-confirm {
+    border: 1px solid #6177f3;
+    background: #6177f3;
+    color: #fff;
+    font-size: 18px;
+    line-height: 17px;
+}
+
+.doc-modal-confirm:hover:not(:disabled),
+.doc-modal-confirm:focus-visible:not(:disabled) {
     border-color: #6177f3;
-    background-color: #fff;
+    background: #fff;
     color: #6177f3;
+}
+
+.doc-modal-confirm:disabled {
+    cursor: default;
+    opacity: 0.4;
 }
 
 .doc-folder-label:hover,
@@ -339,6 +388,7 @@
     .doc-add-folder,
     .doc-pick,
     .doc-modal-cancel,
+    .doc-modal-confirm,
     .doc-folder-label,
     .doc-folder-tools,
     .doc-file-tool-icon,
