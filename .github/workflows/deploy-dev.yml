@@ -79,3 +79,6 @@ jobs:
 
           # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)
           rsync -a --delete "$REPO_DIR/vendor/" "$WEB_DIR/vendor/"
+
+          # Section index.php stubs: literal SetTitle for Bitrix static search (see SectionPageIndex).
+          rsync -a "$REPO_DIR/public_pages/" /home/bitrix/www/

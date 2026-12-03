@@ -77,6 +77,9 @@ jobs:
       - name: Run global search unit tests
         run: php tests/unit/GlobalSearchTest.php
 
+      - name: Run section page index unit tests
+        run: php tests/unit/SectionPageIndexTest.php
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest

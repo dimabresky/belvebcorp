@@ -4,12 +4,14 @@ title: Глобальный поиск
 paths:
   - components/belveb/search.header/**/*
   - php_interface/include/classes/Site/GlobalSearch.php
+  - php_interface/include/classes/Site/SectionPageIndex.php
   - php_interface/include/lang/ru/classes/Site/GlobalSearch.php
   - templates/belvebcorp/header.php
   - templates/belvebcorp/pages/about.php
   - templates/belvebcorp/pages/resources.php
   - templates/belvebcorp/pages/surveys.php
   - components/belveb/employers.directory/class.php
+  - public_pages/**/*
 urls:
   - /
 priority: normal
@@ -25,7 +27,7 @@ Enter переходит к активному (или первому) пунк�
 
 ## Предусловия
 - Пользователь авторизован
-- Модуль `search` установлен, в индексе есть контент (инфоблоки с `INDEX_ELEMENT=Y`, статические страницы с `$APPLICATION->SetTitle` в теле страницы; после смены заголовков разделов — полная переиндексация статики)
+- Модуль `search` установлен, в индексе есть контент (инфоблоки с `INDEX_ELEMENT=Y`; для разделов «Страница» в document root нужен литеральный `$APPLICATION->SetTitle('…')` в `index.php` — см. `public_pages/` и `SectionPageIndex`; после смены — полная переиндексация статики)
 - Ширина окна 1560px
 
 ## Шаги выполнения

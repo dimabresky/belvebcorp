@@ -233,6 +233,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\ShopCatalogSeeder' => '/local/php_interface/include/classes/ShopCatalogSeeder.php',
     'Belveb\ShopIblockInstaller' => '/local/php_interface/include/classes/ShopIblockInstaller.php',
     'Belveb\Site\GlobalSearch' => '/local/php_interface/include/classes/Site/GlobalSearch.php',
+    'Belveb\Site\SectionPageIndex' => '/local/php_interface/include/classes/Site/SectionPageIndex.php',
     'Belveb\Shop\Catalog' => '/local/php_interface/include/classes/Shop/Catalog.php',
     'Belveb\Surveys\Catalog' => '/local/php_interface/include/classes/Surveys/Catalog.php',
     'Belveb\UserEvents' => '/local/php_interface/include/classes/UserEvents.php',
