@@ -103,7 +103,15 @@ final class PeopleDirectorySearchTest
         $this->assert($work && $digitsField, 'phone branch matches raw field and WORK_PHONE_DIGITS');
         $this->assert(DirectorySearch::phoneBranch('') === [], 'empty phone branch');
         $this->assert(DirectorySearch::needsPhoneDigitRuntime('291'), 'runtime needed for 3+ digits');
-        $this->assert(DirectorySearch::phoneDigitRuntimeFields() !== [], 'runtime fields built');
+        $this->assert(
+            DirectorySearch::phoneDigitsFieldName('WORK_PHONE') === 'WORK_PHONE_DIGITS',
+            'runtime field alias'
+        );
+        $sql = DirectorySearch::phoneDigitsExpressionSql();
+        foreach (DirectorySearch::PHONE_STRIP_CHARS as $char) {
+            $this->assert(str_contains($sql, "REPLACE"), 'expression uses REPLACE');
+            break;
+        }
     }
 
     private function testWorkDepartmentBranch(): void
@@ -122,8 +130,8 @@ final class PeopleDirectorySearchTest
 
         $this->assert(!str_contains($stripped, '219'), 'scattered digits not a contiguous substring');
         $this->assert(
-            !self::looseDigitPatternMatch($stripped, '219'),
-            'loose digit pattern would falsely match; exact strip rejects'
+            self::looseDigitPatternMatch($stripped, '219'),
+            'old spaced pattern matched non-contiguous digits; contiguous strip does not'
         );
 
         $branch = DirectorySearch::phoneBranch('2912345');
