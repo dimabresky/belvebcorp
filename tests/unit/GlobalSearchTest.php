@@ -24,6 +24,7 @@ final class GlobalSearchTest
 
         $this->testNormalize();
         $this->testIsValidQuery();
+        $this->testNormalizeResultUrl();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -66,6 +67,34 @@ final class GlobalSearchTest
         $this->assert(GlobalSearch::isValidQuery('а', $min) === false, 'too short');
         $this->assert(GlobalSearch::isValidQuery('аб', $min) === true, 'min length');
         $this->assert(GlobalSearch::isValidQuery('   ', $min) === false, 'spaces only');
+    }
+
+    private function testNormalizeResultUrl(): void
+    {
+        $this->assert(
+            GlobalSearch::normalizeResultUrl('/leisure/') === '/leisure/',
+            'absolute path kept'
+        );
+        $this->assert(
+            GlobalSearch::normalizeResultUrl('leisure/index.php') === '/leisure/index.php',
+            'main module relative path'
+        );
+        $this->assert(
+            GlobalSearch::normalizeResultUrl('about/index.php') === '/about/index.php',
+            'nested relative path'
+        );
+        $this->assert(
+            GlobalSearch::normalizeResultUrl('https://portal.example/leisure/', 'portal.example') === '/leisure/',
+            'absolute same host'
+        );
+        $this->assert(
+            GlobalSearch::normalizeResultUrl('https://other.example/leisure/', 'portal.example') === '',
+            'foreign host rejected'
+        );
+        $this->assert(
+            GlobalSearch::normalizeResultUrl('javascript:alert(1)') === '',
+            'javascript rejected'
+        );
     }
 }
 
