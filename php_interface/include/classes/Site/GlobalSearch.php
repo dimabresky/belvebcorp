@@ -1,0 +1,216 @@
+<?php
+
+namespace Belveb\Site;
+
+use Bitrix\Iblock\IblockTable;
+use Bitrix\Main\Loader;
+use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Web\Uri;
+
+/**
+ * Suggests pages via the Bitrix search module (b_search_index, CSearch).
+ */
+final class GlobalSearch
+{
+    public const MIN_QUERY_LENGTH_DEFAULT = 2;
+
+    public const DEBOUNCE_MS_DEFAULT = 300;
+
+    public const RESULT_LIMIT_DEFAULT = 8;
+
+    private const QUERY_MAX_LENGTH = 100;
+
+    /** @var array<int, string|null> */
+    private static array $iblockNames = [];
+
+    public static function minQueryLength(): int
+    {
+        if (defined('BELVEB_GLOBAL_SEARCH_MIN_LENGTH') && BELVEB_GLOBAL_SEARCH_MIN_LENGTH !== '') {
+            $value = (int) BELVEB_GLOBAL_SEARCH_MIN_LENGTH;
+
+            return max(1, min(10, $value));
+        }
+
+        return self::MIN_QUERY_LENGTH_DEFAULT;
+    }
+
+    public static function normalize(string $query): string
+    {
+        $query = str_replace(['%', '_'], '', trim($query));
+        if ($query === '') {
+            return '';
+        }
+        if (mb_strlen($query) > self::QUERY_MAX_LENGTH) {
+            $query = mb_substr($query, 0, self::QUERY_MAX_LENGTH);
+        }
+
+        return $query;
+    }
+
+    public static function isValidQuery(string $query, int $minLength): bool
+    {
+        return mb_strlen(self::normalize($query)) >= max(1, $minLength);
+    }
+
+    /**
+     * @return list<array{title: string, url: string, context: string, type: string}>
+     */
+    public static function find(string $query, int $limit = self::RESULT_LIMIT_DEFAULT, int $minLength = 0): array
+    {
+        if ($minLength < 1) {
+            $minLength = self::minQueryLength();
+        }
+        $query = self::normalize($query);
+        if ($query === '' || mb_strlen($query) < $minLength) {
+            return [];
+        }
+        if (!Loader::includeModule('search')) {
+            return [];
+        }
+
+        $limit = max(1, min(20, $limit));
+
+        $obSearch = new \CSearch();
+        $obSearch->SetOptions([
+            'ERROR_ON_EMPTY_STEM' => false,
+        ]);
+        $obSearch->Search([
+            'QUERY' => $query,
+            'SITE_ID' => SITE_ID,
+        ], [], ['STEMMING' => false]);
+
+        $results = [];
+        while ($row = $obSearch->GetNext()) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $url = self::normalizeUrl((string) ($row['URL'] ?? ''));
+            if ($url === '') {
+                continue;
+            }
+            $title = trim(strip_tags((string) ($row['TITLE'] ?? '')));
+            if ($title === '') {
+                continue;
+            }
+
+            $results[] = [
+                'title' => $title,
+                'url' => $url,
+                'context' => self::formatContext($row),
+                'type' => self::formatType($row),
+            ];
+            if (count($results) >= $limit) {
+                break;
+            }
+        }
+
+        return $results;
+    }
+
+    private static function normalizeUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '' || preg_match('/^\s*javascript:/i', $url) === 1) {
+            return '';
+        }
+        if (str_starts_with($url, '/')) {
+            return str_starts_with($url, '//') ? '' : $url;
+        }
+
+        $uri = new Uri($url);
+        if ($uri->getHost() === '') {
+            return '';
+        }
+
+        $site = \CSite::GetByID(SITE_ID)->Fetch();
+        $serverName = is_array($site) ? (string) ($site['SERVER_NAME'] ?? '') : '';
+        if ($serverName === '') {
+            $serverName = (string) ($_SERVER['SERVER_NAME'] ?? '');
+        }
+        if ($serverName !== '' && strcasecmp($uri->getHost(), $serverName) !== 0) {
+            return '';
+        }
+
+        $path = $uri->getPath();
+        if ($path === '') {
+            $path = '/';
+        }
+        $query = $uri->getQuery();
+        if ($query !== '') {
+            return $path . '?' . $query;
+        }
+
+        return $path;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function formatContext(array $row): string
+    {
+        $source = (string) ($row['BODY_FORMATED'] ?? $row['BODY'] ?? '');
+        $text = trim(preg_replace('/\s+/u', ' ', strip_tags($source)) ?? '');
+        if ($text === '') {
+            return '';
+        }
+        if (mb_strlen($text) > 140) {
+            $text = mb_substr($text, 0, 137) . '…';
+        }
+
+        return $text;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function formatType(array $row): string
+    {
+        $moduleId = (string) ($row['MODULE_ID'] ?? '');
+        if ($moduleId === 'iblock') {
+            $iblockId = (int) ($row['PARAM2'] ?? 0);
+            $name = self::iblockName($iblockId);
+            if ($name !== '') {
+                return $name;
+            }
+
+            return (string) Loc::getMessage('BELVEB_GLOBAL_SEARCH_TYPE_IBLOCK');
+        }
+        if ($moduleId === 'main') {
+            return (string) Loc::getMessage('BELVEB_GLOBAL_SEARCH_TYPE_MAIN');
+        }
+        if ($moduleId !== '') {
+            return (string) Loc::getMessage('BELVEB_GLOBAL_SEARCH_TYPE_MODULE');
+        }
+
+        return '';
+    }
+
+    private static function iblockName(int $iblockId): string
+    {
+        if ($iblockId < 1) {
+            return '';
+        }
+        if (array_key_exists($iblockId, self::$iblockNames)) {
+            return (string) self::$iblockNames[$iblockId];
+        }
+        self::$iblockNames[$iblockId] = null;
+
+        if (!Loader::includeModule('iblock')) {
+            return '';
+        }
+
+        $row = IblockTable::getList([
+            'filter' => ['=ID' => $iblockId],
+            'select' => ['NAME'],
+            'limit' => 1,
+        ])->fetch();
+        if (!is_array($row)) {
+            return '';
+        }
+
+        $name = trim((string) ($row['NAME'] ?? ''));
+        self::$iblockNames[$iblockId] = $name;
+
+        return $name;
+    }
+}
