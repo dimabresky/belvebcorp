@@ -128,10 +128,12 @@ final class PeopleDirectorySearchTest
 
         $this->assert(str_contains($stripped, '2912345'), 'contiguous digits found after strip');
 
-        $this->assert(!str_contains($stripped, '219'), 'scattered digits not a contiguous substring');
+        $innerStored = '12-34';
+        $innerStripped = DirectorySearch::stripPhoneFormatting($innerStored);
+        $this->assert(!str_contains($innerStripped, '124'), 'scattered 124 not contiguous in stripped inner');
         $this->assert(
-            self::looseDigitPatternMatch($stripped, '219'),
-            'old spaced pattern matched non-contiguous digits; contiguous strip does not'
+            self::looseDigitPatternMatch($innerStripped, '124'),
+            'spaced digit pattern falsely matches scattered digits'
         );
 
         $branch = DirectorySearch::phoneBranch('2912345');
