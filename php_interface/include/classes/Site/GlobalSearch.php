@@ -17,7 +17,14 @@ final class GlobalSearch
 
     public const RESULT_LIMIT_DEFAULT = 8;
 
+    /** How many CSearch rows to read before re-ranking (iblock hits otherwise crowd out main). */
+    private const SEARCH_BUFFER_SIZE = 32;
+
     private const QUERY_MAX_LENGTH = 100;
+
+    private const PRIORITY_MAIN_TITLE_MATCH = 1_000_000;
+
+    private const PRIORITY_MAIN = 500_000;
 
     /** @var array<int, string|null> */
     private static array $iblockNames = [];
@@ -78,7 +85,7 @@ final class GlobalSearch
             'SITE_ID' => SITE_ID,
         ], [], ['STEMMING' => false]);
 
-        $results = [];
+        $buffer = [];
         while ($row = $obSearch->GetNext()) {
             if (!is_array($row)) {
                 continue;
@@ -91,10 +98,23 @@ final class GlobalSearch
             if ($title === '') {
                 continue;
             }
+            $buffer[] = $row;
+            if (count($buffer) >= self::SEARCH_BUFFER_SIZE) {
+                break;
+            }
+        }
 
+        usort(
+            $buffer,
+            static fn (array $left, array $right): int => self::searchResultPriority($right, $query)
+                <=> self::searchResultPriority($left, $query)
+        );
+
+        $results = [];
+        foreach ($buffer as $row) {
             $results[] = [
-                'title' => $title,
-                'url' => $url,
+                'title' => trim(strip_tags(self::rawField($row, 'TITLE'))),
+                'url' => self::normalizeResultUrl(self::rawField($row, 'URL'), self::siteServerName()),
                 'context' => self::formatContext($row),
                 'type' => self::formatType($row),
             ];
@@ -104,6 +124,28 @@ final class GlobalSearch
         }
 
         return $results;
+    }
+
+    /**
+     * Higher value should appear earlier in suggest (CSearch rank plus module/title boosts).
+     *
+     * @param array<string, mixed> $row
+     */
+    public static function searchResultPriority(array $row, string $query): int
+    {
+        $rank = (int) ($row['RANK'] ?? 0);
+        $moduleId = (string) ($row['MODULE_ID'] ?? '');
+        if ($moduleId !== 'main') {
+            return $rank;
+        }
+
+        $title = mb_strtolower(trim(strip_tags(self::rawField($row, 'TITLE'))));
+        $needle = mb_strtolower(self::normalize($query));
+        if ($title !== '' && $needle !== '' && mb_strpos($title, $needle) !== false) {
+            return self::PRIORITY_MAIN_TITLE_MATCH + $rank;
+        }
+
+        return self::PRIORITY_MAIN + $rank;
     }
 
     /**

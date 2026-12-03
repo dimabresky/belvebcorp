@@ -1,0 +1,3 @@
+<?php
+
+$MESS['BELVEB_EMPLOYERS_DIRECTORY_PAGE_TITLE'] = 'Работники';

@@ -6,6 +6,10 @@ paths:
   - php_interface/include/classes/Site/GlobalSearch.php
   - php_interface/include/lang/ru/classes/Site/GlobalSearch.php
   - templates/belvebcorp/header.php
+  - templates/belvebcorp/pages/about.php
+  - templates/belvebcorp/pages/resources.php
+  - templates/belvebcorp/pages/surveys.php
+  - components/belveb/employers.directory/class.php
 urls:
   - /
 priority: normal
@@ -21,7 +25,7 @@ Enter переходит к активному (или первому) пунк�
 
 ## Предусловия
 - Пользователь авторизован
-- Модуль `search` установлен, в индексе есть контент (инфоблоки с `INDEX_ELEMENT=Y`, переиндексация при необходимости)
+- Модуль `search` установлен, в индексе есть контент (инфоблоки с `INDEX_ELEMENT=Y`, статические страницы с `$APPLICATION->SetTitle` в теле страницы; после смены заголовков разделов — полная переиндексация статики)
 - Ширина окна 1560px
 
 ## Шаги выполнения

@@ -6,6 +6,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @global CMain $APPLICATION */
 
+$APPLICATION->SetTitle((string) GetMessage('BELVEB_ABOUT_PAGE_TITLE'));
+
 $APPLICATION->IncludeComponent(
     'bitrix:menu',
     'section',

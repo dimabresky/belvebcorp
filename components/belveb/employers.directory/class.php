@@ -9,6 +9,7 @@ use Belveb\People\DirectorySearch;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\UserTable;
 
 class EmployersDirectoryComponent extends CBitrixComponent
@@ -38,7 +39,10 @@ class EmployersDirectoryComponent extends CBitrixComponent
 
     public function executeComponent(): void
     {
-        global $USER;
+        global $APPLICATION, $USER;
+
+        Loc::loadMessages(__FILE__);
+        $APPLICATION->SetTitle((string) Loc::getMessage('BELVEB_EMPLOYERS_DIRECTORY_PAGE_TITLE'));
 
         if (!is_object($USER) || $USER->IsAuthorized() !== true) {
             return;

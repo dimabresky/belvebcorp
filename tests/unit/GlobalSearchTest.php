@@ -25,6 +25,7 @@ final class GlobalSearchTest
         $this->testNormalize();
         $this->testIsValidQuery();
         $this->testNormalizeResultUrl();
+        $this->testSearchResultPriority();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -94,6 +95,28 @@ final class GlobalSearchTest
         $this->assert(
             GlobalSearch::normalizeResultUrl('javascript:alert(1)') === '',
             'javascript rejected'
+        );
+    }
+
+    private function testSearchResultPriority(): void
+    {
+        $iblock = ['MODULE_ID' => 'iblock', 'RANK' => 200, 'TITLE' => 'Ресурсы банка', 'URL' => '/news/1/'];
+        $mainTitle = ['MODULE_ID' => 'main', 'RANK' => 5, 'TITLE' => 'Ресурсы', 'URL' => 'resources/index.php'];
+        $mainWeak = ['MODULE_ID' => 'main', 'RANK' => 50, 'TITLE' => 'Страница', 'URL' => 'other/index.php'];
+
+        $this->assert(
+            GlobalSearch::searchResultPriority($mainTitle, 'ресурс')
+            > GlobalSearch::searchResultPriority($iblock, 'ресурс'),
+            'main title match beats high-rank iblock'
+        );
+        $this->assert(
+            GlobalSearch::searchResultPriority($mainWeak, 'ресурс')
+            > GlobalSearch::searchResultPriority($iblock, 'ресурс'),
+            'main module boosted over iblock without title match'
+        );
+        $this->assert(
+            GlobalSearch::searchResultPriority($iblock, 'ресурс') === 200,
+            'iblock priority equals CSearch rank'
         );
     }
 }
