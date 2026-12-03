@@ -100,3 +100,46 @@ test.describe('Header global search (read-only)', () => {
     expect(page.url()).not.toMatch(/\/search\//);
   });
 });
+
+test.describe('Header global search narrow viewport (read-only)', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test.beforeEach(async ({ page }) => {
+    const login = process.env.DEV_SITE_LOGIN;
+    const password = process.env.DEV_SITE_PASSWORD;
+    test.skip(!login || !password, 'DEV_SITE_LOGIN/DEV_SITE_PASSWORD are required');
+
+    await loginAs(page, login!, password!);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  });
+
+  test('dropdown bounding box stays inside the viewport', async ({ page }) => {
+    const toggle = page.locator('[data-search-toggle]');
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+
+    const sample = await suggestSample(page);
+    test.skip(!sample, 'No indexed content matched probe queries on this stand');
+
+    const wrap = page.locator(SEARCH_WRAP);
+    const input = wrap.locator(SEARCH_INPUT);
+    await expect(input).toBeVisible();
+    await input.fill(sample!.query);
+
+    const dropdown = wrap.locator(SEARCH_DROPDOWN);
+    await expect(dropdown).toBeVisible({ timeout: 15000 });
+    await expect(dropdown).toHaveClass(/is-open/);
+
+    const box = await dropdown.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box, 'dropdown should have layout box').not.toBeNull();
+    expect(viewport, 'viewport size should be set').not.toBeNull();
+
+    const gap = 1;
+    expect(box!.x, 'dropdown left edge inside viewport').toBeGreaterThanOrEqual(-gap);
+    expect(
+      box!.x + box!.width,
+      'dropdown right edge inside viewport'
+    ).toBeLessThanOrEqual(viewport!.width + gap);
+  });
+});
