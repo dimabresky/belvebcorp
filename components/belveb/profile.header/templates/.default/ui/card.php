@@ -5,7 +5,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3 text-body text-foreground outline-none focus:border-primary';
-$lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-border bg-canvas px-3 py-2 text-left text-[15px] font-medium leading-[15px] text-foreground';
 ?>
 <template id="profile-header-card">
 <div class="flex flex-col gap-6">
@@ -13,7 +12,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         <span class="min-w-0">
             <b class="font-medium">{{ msg('BELVEB_PROFILE_EDIT_NOTE_TITLE') }}</b>
             {{ msg('BELVEB_PROFILE_EDIT_NOTE') }}
-            <button type="button" class="font-medium text-primary underline" @click="openHr('')">{{ msg('BELVEB_PROFILE_EDIT_NOTE_LINK') }}</button>.
         </span>
     </p>
 
@@ -33,20 +31,8 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 <div class="flex min-w-0 flex-1 flex-col gap-[5px]">
                     <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div class="min-w-0">
-                            <h1 id="profile-name" class="text-[24px] font-medium leading-[28px] text-white xl:text-[30px]">
-                                <button v-if="editing" type="button" class="inline-flex items-center gap-2 text-left" @click="openLock($event, 'BELVEB_PROFILE_LOCK_NAME', 'fio')">
-                                    <span>{{ saved.name }}</span>
-                                    <span class="inline-flex text-white" v-html="lockSvg"></span>
-                                </button>
-                                <template v-else>{{ saved.name }}</template>
-                            </h1>
-                            <p v-if="saved.position" class="mt-[5px] text-[18px] leading-[18px] text-white xl:text-[20px]">
-                                <button v-if="editing" type="button" class="inline-flex items-center gap-2 text-left" @click="openLock($event, 'BELVEB_PROFILE_LOCK_POSITION', 'position')">
-                                    <span>{{ saved.position }}</span>
-                                    <span class="inline-flex text-white" v-html="lockSvg"></span>
-                                </button>
-                                <template v-else>{{ saved.position }}</template>
-                            </p>
+                            <h1 id="profile-name" class="text-[24px] font-medium leading-[28px] text-white xl:text-[30px]">{{ saved.name }}</h1>
+                            <p v-if="saved.position" class="mt-[5px] text-[18px] leading-[18px] text-white xl:text-[20px]">{{ saved.position }}</p>
                         </div>
                         <div v-if="editing" class="profile-cover-save">
                             <span class="profile-edit-mode">
@@ -72,13 +58,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                             <a class="btn profile-cover-payslip h-10 rounded-[24px] border border-white bg-transparent px-4 text-[15px] font-medium leading-[15px] text-white" href="#">{{ msg('BELVEB_PROFILE_PAYSLIP') }}</a>
                         </div>
                     </div>
-                    <p v-if="saved.tabel" class="text-[15px] leading-[18px] text-white/80">
-                        <button v-if="editing" type="button" class="inline-flex items-center gap-2 text-left" @click="openLock($event, 'BELVEB_PROFILE_LOCK_TABEL', '')">
-                            <span>{{ msg('BELVEB_PROFILE_NUMBER') }} {{ saved.tabel }}</span>
-                            <span class="inline-flex text-white" v-html="lockSvg"></span>
-                        </button>
-                        <template v-else>{{ msg('BELVEB_PROFILE_NUMBER') }} {{ saved.tabel }}</template>
-                    </p>
+                    <p v-if="saved.tabel" class="text-[15px] leading-[18px] text-white/80">{{ msg('BELVEB_PROFILE_NUMBER') }} {{ saved.tabel }}</p>
                 </div>
             </div>
         </div>
@@ -113,9 +93,9 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     </div>
                 </div>
                 <div v-else class="flex flex-col gap-[15px]">
-                    <div>
+                    <div v-if="saved.email">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.mail" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MAIL') }}</p>
-                        <button type="button" class="<?= $lock ?>" @click="openLock($event, 'BELVEB_PROFILE_LOCK_MAIL', '')"><span class="min-w-0 break-words">{{ saved.email }}</span><span class="inline-flex shrink-0 text-muted" v-html="lockSvg"></span></button>
+                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.email }}</p>
                     </div>
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-phone"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</label>
@@ -130,9 +110,9 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                         <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
-                    <div>
+                    <div v-if="saved.inner">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
-                        <button type="button" class="<?= $lock ?>" @click="openLock($event, 'BELVEB_PROFILE_LOCK_INNER', '')"><span>{{ saved.inner }}</span><span class="inline-flex shrink-0 text-muted" v-html="lockSvg"></span></button>
+                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.inner }}</p>
                     </div>
                 </div>
             </div>
@@ -145,20 +125,17 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     {{ msg('BELVEB_PROFILE_WORKPLACE') }}
                 </h2>
                 <div class="flex flex-col gap-[15px]">
-                    <div v-if="saved.department || editing">
+                    <div v-if="saved.department">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.org" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_DEPARTMENT') }}</p>
-                        <button v-if="editing" type="button" class="<?= $lock ?>" @click="openLock($event, 'BELVEB_PROFILE_LOCK_DEPARTMENT', 'department')"><span>{{ saved.department }}</span><span class="inline-flex shrink-0 text-muted" v-html="lockSvg"></span></button>
-                        <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.department }}</p>
+                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.department }}</p>
                     </div>
-                    <div v-if="saved.position || editing">
+                    <div v-if="saved.position">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.briefcase" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_POSITION') }}</p>
-                        <button v-if="editing" type="button" class="<?= $lock ?>" @click="openLock($event, 'BELVEB_PROFILE_LOCK_POSITION', 'position')"><span>{{ saved.position }}</span><span class="inline-flex shrink-0 text-muted" v-html="lockSvg"></span></button>
-                        <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.position }}</p>
+                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.position }}</p>
                     </div>
-                    <div v-if="saved.address || editing">
+                    <div v-if="saved.address">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.office" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_OFFICE') }}</p>
-                        <button v-if="editing" type="button" class="<?= $lock ?>" @click="openLock($event, 'BELVEB_PROFILE_LOCK_OFFICE', 'office')"><span>{{ saved.address }}</span><span class="inline-flex shrink-0 text-muted" v-html="lockSvg"></span></button>
-                        <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.address }}</p>
+                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.address }}</p>
                     </div>
                 </div>
             </div>
@@ -170,7 +147,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     </span>
                     {{ msg('BELVEB_PROFILE_MANAGER') }}
                 </h2>
-                <div class="relative flex items-start gap-5" :class="editing ? 'rounded-[12px] border border-border bg-canvas p-3' : ''">
+                <div class="relative flex items-start gap-5">
                     <belveb-avatar :view="saved.manager.avatar" :size="60"></belveb-avatar>
                     <div class="min-w-0">
                         <p v-if="saved.manager.name" class="text-[18px] font-bold leading-[22px] text-foreground">{{ saved.manager.name }}</p>
@@ -187,7 +164,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                             </div>
                         </div>
                     </div>
-                    <button v-if="editing" type="button" class="absolute top-3 right-3 inline-flex text-muted" :aria-label="msg('BELVEB_PROFILE_LOCK_READ')" @click="openLock($event, 'BELVEB_PROFILE_LOCK_MANAGER', 'manager')"><span v-html="lockSvg"></span></button>
                 </div>
             </div>
         </div>
@@ -353,7 +329,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
     <div v-if="pop" ref="lockTip" class="dish-info-tip profile-lock-tip is-open" :style="{top: pop.top + 'px', left: pop.left + 'px'}" role="tooltip" @click.stop>
         <p class="font-medium">{{ msg('BELVEB_PROFILE_LOCK_READ') }}</p>
         <p class="mt-1">{{ pop.text }}</p>
-        <button v-if="pop.hr" type="button" class="mt-2 font-medium text-primary underline" @click="openHr(pop.hr)">{{ msg('BELVEB_PROFILE_LOCK_ASK') }}</button>
     </div>
 
     <ui-modal v-if="payload.modal && modal === 'instruction' && saved.instruction" panel-class="w-full max-w-[1280px]" labelled-by="profile-instruction-title" initial-focus="#profile-instruction-close" @close="modal = ''">
@@ -459,34 +434,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         </div>
     </ui-modal>
 
-    <ui-modal v-if="payload.modal && modal === 'hr'" panel-class="w-full max-w-[640px]" labelled-by="profile-hr-title" initial-focus="#profile-hr-value" @close="modal = ''">
-        <form class="w-full rounded-[16px] bg-white p-6" @submit.prevent="sendHr">
-            <h2 id="profile-hr-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_HR_TITLE') }}</h2>
-            <p class="mt-2 text-body text-muted">{{ msg('BELVEB_PROFILE_HR_LEAD') }}</p>
-            <label class="mt-4 block text-[15px] font-medium leading-[18px] text-primary" for="profile-hr-field">{{ msg('BELVEB_PROFILE_HR_FIELD') }}
-                <select id="profile-hr-field" class="<?= $field ?>" v-model="hrField">
-                    <option value="department">{{ msg('BELVEB_PROFILE_HR_DEPARTMENT') }}</option>
-                    <option value="position">{{ msg('BELVEB_PROFILE_HR_POSITION') }}</option>
-                    <option value="office">{{ msg('BELVEB_PROFILE_HR_OFFICE') }}</option>
-                    <option value="manager">{{ msg('BELVEB_PROFILE_HR_MANAGER') }}</option>
-                    <option value="fio">{{ msg('BELVEB_PROFILE_HR_FIO') }}</option>
-                    <option value="other">{{ msg('BELVEB_PROFILE_HR_OTHER') }}</option>
-                </select>
-            </label>
-            <label class="mt-3 block text-[15px] font-medium leading-[18px] text-primary" for="profile-hr-value">{{ msg('BELVEB_PROFILE_HR_VALUE') }}
-                <input id="profile-hr-value" class="<?= $field ?>" :class="hrError ? 'border-[var(--color-toast-error)]' : ''" type="text" maxlength="120" :placeholder="msg('BELVEB_PROFILE_HR_VALUE_PLACEHOLDER')" v-model="hrValue">
-            </label>
-            <p v-if="hrError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_HR_EMPTY') }}</p>
-            <label class="mt-3 block text-[15px] font-medium leading-[18px] text-primary" for="profile-hr-note">{{ msg('BELVEB_PROFILE_HR_NOTE') }} <span class="font-normal text-muted">{{ msg('BELVEB_PROFILE_HR_OPTIONAL') }}</span>
-                <textarea id="profile-hr-note" class="<?= $field ?> h-auto min-h-[72px] py-3" rows="2" maxlength="300" :placeholder="msg('BELVEB_PROFILE_HR_NOTE_PLACEHOLDER')" v-model="hrNote"></textarea>
-            </label>
-            <div class="mt-6 flex flex-wrap justify-end gap-3">
-                <button type="button" class="btn btn-ghost" @click="modal = ''">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
-                <button type="submit" class="btn btn-primary">{{ msg('BELVEB_PROFILE_HR_ASK') }}</button>
-            </div>
-        </form>
-    </ui-modal>
-
     <ui-modal v-if="payload.modal && modal === 'discard'" panel-class="w-full max-w-[448px]" labelled-by="profile-discard-title" initial-focus="#profile-discard-keep" @close="modal = ''">
         <div class="w-full rounded-[16px] bg-white p-6">
             <h2 id="profile-discard-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_DISCARD_TITLE') }}</h2>
@@ -508,14 +455,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
         brief: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"></path></svg>',
         info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 8h.01"></path></svg>',
         chevron: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>',
-    };
-    var HR_KEYS = {
-        fio: 'BELVEB_PROFILE_HR_FIO',
-        position: 'BELVEB_PROFILE_HR_POSITION',
-        department: 'BELVEB_PROFILE_HR_DEPARTMENT',
-        office: 'BELVEB_PROFILE_HR_OFFICE',
-        manager: 'BELVEB_PROFILE_HR_MANAGER',
-        other: 'BELVEB_PROFILE_HR_OTHER',
     };
 
     function msg(key) {
@@ -876,11 +815,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 lockSvg: LOCK_SVG,
                 photoModal: {file: null, removed: false, preview: '', error: ''},
                 coverModal: {theme: '', file: null, previewUrl: '', fileName: '', dim: 40, reset: false, error: '', busy: false},
-                hr: null,
-                hrField: 'department',
-                hrValue: '',
-                hrNote: '',
-                hrError: false,
                 absences: [],
                 absToday: '',
                 absOpen: false,
@@ -1183,7 +1117,7 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.leave();
                 this.toast('success', 'BELVEB_PROFILE_CANCELLED');
             },
-            openLock: function (event, key, hr) {
+            openLock: function (event, key) {
                 event.stopPropagation();
                 var button = event.currentTarget;
                 if (this.pop && this.pop.anchor === button) {
@@ -1194,7 +1128,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                 this.pop = {
                     anchor: button,
                     text: msg(key),
-                    hr: hr || '',
                     top: rect.bottom + 6,
                     left: Math.max(8, Math.min(rect.left, window.innerWidth - 256)),
                 };
@@ -1448,25 +1381,6 @@ $lock = 'mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[1
                     self.toast('error', 'BELVEB_PROFILE_COVER_FAIL');
                 };
                 xhr.send(data);
-            },
-            openHr: function (field) {
-                this.hrField = HR_KEYS[field] ? field : 'department';
-                this.hrValue = '';
-                this.hrNote = '';
-                this.hrError = false;
-                this.pop = null;
-                this.modal = 'hr';
-            },
-            sendHr: function () {
-                var value = this.hrValue.trim();
-                if (!value) {
-                    this.hrError = true;
-                    return;
-                }
-                // shortcut: HR request stays in this page until reload, send it when an inbox exists
-                this.hr = {field: this.hrField, value: value, note: this.hrNote.trim()};
-                this.modal = '';
-                this.toast('success', 'BELVEB_PROFILE_HR_SENT');
             },
             icon: function (name) {
                 return ABS_ICONS[name] || '';
