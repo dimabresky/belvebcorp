@@ -71,11 +71,15 @@ jobs:
             --exclude='.github/' \
             --exclude='node_modules/' \
             --exclude='tests/' \
+            --exclude='public_pages/' \
             --exclude='.gitignore' \
             --exclude='.env.example' \
             --exclude='README.md' \
             --exclude='AGENTS.md' \
             "$REPO_DIR/" "$WEB_DIR/"
+
+          # Stubs belong only in document root (see public_pages rsync below).
+          rm -rf "$WEB_DIR/public_pages"
 
           # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)
           rsync -a --delete "$REPO_DIR/vendor/" "$WEB_DIR/vendor/"
