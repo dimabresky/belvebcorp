@@ -24,8 +24,10 @@ final class PeopleDirectorySearchTest
 
         $this->testNormalize();
         $this->testDigits();
+        $this->testDigitsLikePattern();
         $this->testPhoneBranch();
         $this->testWorkDepartmentBranch();
+        $this->testFormattedPhoneMatching();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -68,12 +70,19 @@ final class PeopleDirectorySearchTest
         $this->assert(DirectorySearch::digits('12-34') === '1234', 'inner extension digits');
     }
 
+    private function testDigitsLikePattern(): void
+    {
+        $this->assert(DirectorySearch::digitsLikePattern('29123') === '%2%9%1%2%3%', 'spaced digit pattern');
+        $this->assert(DirectorySearch::digitsLikePattern('12') === null, 'pattern min length');
+    }
+
     private function testPhoneBranch(): void
     {
         $branch = DirectorySearch::phoneBranch('+375 17 234');
         $this->assert(($branch['LOGIC'] ?? '') === 'OR', 'phone branch logic OR');
         $work = false;
         $digits = false;
+        $pattern = false;
         foreach ($branch as $key => $part) {
             if (!is_int($key) || !is_array($part)) {
                 continue;
@@ -84,8 +93,11 @@ final class PeopleDirectorySearchTest
             if (($part['%=WORK_PHONE'] ?? null) === '37517234') {
                 $digits = true;
             }
+            if (($part['%=WORK_PHONE'] ?? null) === '%3%7%5%1%7%2%3%4%') {
+                $pattern = true;
+            }
         }
-        $this->assert($work && $digits, 'phone branch matches raw and digit forms');
+        $this->assert($work && $digits && $pattern, 'phone branch matches raw, digit and pattern forms');
         $this->assert(DirectorySearch::phoneBranch('') === [], 'empty phone branch');
     }
 
@@ -94,6 +106,51 @@ final class PeopleDirectorySearchTest
         $branch = DirectorySearch::workDepartmentBranch('Дирекц');
         $this->assert(($branch['%=WORK_DEPARTMENT'] ?? '') === 'Дирекц', 'department substring');
         $this->assert(DirectorySearch::workDepartmentBranch('') === [], 'empty department branch');
+    }
+
+    private function testFormattedPhoneMatching(): void
+    {
+        $stored = '+375 (29) 123-45-67';
+
+        $byDigits = DirectorySearch::digitsLikePattern('2912345');
+        $this->assert($byDigits !== null, 'digit query long enough');
+        $this->assert($byDigits !== null && self::sqlLikeMatch($stored, $byDigits), 'plain digits match formatted storage');
+
+        $branch = DirectorySearch::phoneBranch('+375 (29) 123');
+        $formattedNeedle = null;
+        foreach ($branch as $key => $part) {
+            if (!is_int($key) || !is_array($part)) {
+                continue;
+            }
+            $needle = $part['%=WORK_PHONE'] ?? null;
+            if (is_string($needle) && str_contains($needle, '(')) {
+                $formattedNeedle = $needle;
+                break;
+            }
+        }
+        $this->assert($formattedNeedle !== null, 'formatted query preserved in branch');
+        $this->assert(
+            $formattedNeedle !== null && self::sqlLikeMatch($stored, '%' . $formattedNeedle . '%'),
+            'formatted query matches formatted storage'
+        );
+    }
+
+    private static function sqlLikeMatch(string $haystack, string $pattern): bool
+    {
+        $chunks = explode('%', $pattern);
+        $offset = 0;
+        foreach ($chunks as $chunk) {
+            if ($chunk === '') {
+                continue;
+            }
+            $pos = strpos($haystack, $chunk, $offset);
+            if ($pos === false) {
+                return false;
+            }
+            $offset = $pos + strlen($chunk);
+        }
+
+        return true;
     }
 }
 

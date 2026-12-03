@@ -9,6 +9,9 @@ use Bitrix\Main\UserUtils;
  */
 final class DirectorySearch
 {
+    /** Minimum length for directory search query (employers directory component). */
+    public const MIN_QUERY_LENGTH = 3;
+
     /** @var list<string> */
     private const PHONE_FIELDS = ['WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE'];
 
@@ -42,7 +45,7 @@ final class DirectorySearch
 
     public static function normalize(string $query): string
     {
-        $query = str_replace(['%', '_'], '', trim($query));
+        $query = self::stripLikeWildcards(trim($query));
         if ($query === '') {
             return '';
         }
@@ -56,6 +59,24 @@ final class DirectorySearch
     public static function digits(string $query): string
     {
         return preg_replace('/\D+/', '', $query) ?? '';
+    }
+
+    /**
+     * SQL LIKE pattern that matches digits in order with arbitrary formatting between them.
+     */
+    public static function digitsLikePattern(string $digits): ?string
+    {
+        $digits = self::digits($digits);
+        if (strlen($digits) < self::MIN_QUERY_LENGTH) {
+            return null;
+        }
+
+        return '%' . implode('%', str_split($digits)) . '%';
+    }
+
+    public static function stripLikeWildcards(string $value): string
+    {
+        return str_replace(['%', '_'], '', $value);
     }
 
     /**
@@ -118,8 +139,17 @@ final class DirectorySearch
     {
         $needles = [$query];
         $digits = self::digits($query);
-        if ($digits !== '' && $digits !== $query) {
+        if ($digits === '') {
+            return array_values(array_unique(array_filter($needles, static fn (string $value): bool => $value !== '')));
+        }
+
+        if ($digits !== $query) {
             $needles[] = $digits;
+        }
+
+        $pattern = self::digitsLikePattern($digits);
+        if ($pattern !== null) {
+            $needles[] = $pattern;
         }
 
         return array_values(array_unique(array_filter($needles, static fn (string $value): bool => $value !== '')));

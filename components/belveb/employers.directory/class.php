@@ -87,7 +87,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
     private function query(): string
     {
         $query = trim((string) ($this->request['q'] ?? ''));
-        if (mb_strlen($query) < 3) {
+        if (mb_strlen($query) < DirectorySearch::MIN_QUERY_LENGTH) {
             return '';
         }
         if (mb_strlen($query) > 100) {
