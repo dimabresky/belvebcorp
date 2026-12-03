@@ -37,7 +37,7 @@ final class Search
             $extra[] = $search;
         }
 
-        return array_values(self::staff($extra, self::LIMIT));
+        return array_values(self::staff($extra, self::LIMIT, $query));
     }
 
     public static function isStaff(int $id): bool
@@ -46,14 +46,14 @@ final class Search
             return false;
         }
 
-        return self::staff(['=ID' => $id], 1) !== [];
+        return self::staff(['=ID' => $id], 1, '') !== [];
     }
 
     /**
      * @param array<int|string, mixed> $extra
      * @return array<int, array{id: int, name: string}>
      */
-    private static function staff(array $extra = [], int $limit = 0): array
+    private static function staff(array $extra = [], int $limit = 0, string $searchQuery = ''): array
     {
         $filter = [
             '=ACTIVE' => 'Y',
@@ -75,6 +75,9 @@ final class Search
         ];
         if ($limit > 0) {
             $query['limit'] = $limit;
+        }
+        if ($searchQuery !== '') {
+            DirectorySearch::applyUserListRuntime($query, $searchQuery);
         }
 
         $people = [];

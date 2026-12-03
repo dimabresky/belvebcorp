@@ -62,6 +62,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
         if ($query === '') {
             $listQuery['limit'] = self::LIMIT;
         }
+        if ($query !== '') {
+            DirectorySearch::applyUserListRuntime($listQuery, $query);
+        }
 
         $users = [];
         if ($filter !== null) {

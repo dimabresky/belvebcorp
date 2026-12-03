@@ -24,7 +24,7 @@ final class PeopleDirectorySearchTest
 
         $this->testNormalize();
         $this->testDigits();
-        $this->testDigitsLikePattern();
+        $this->testStripPhoneFormatting();
         $this->testPhoneBranch();
         $this->testWorkDepartmentBranch();
         $this->testFormattedPhoneMatching();
@@ -70,10 +70,10 @@ final class PeopleDirectorySearchTest
         $this->assert(DirectorySearch::digits('12-34') === '1234', 'inner extension digits');
     }
 
-    private function testDigitsLikePattern(): void
+    private function testStripPhoneFormatting(): void
     {
-        $this->assert(DirectorySearch::digitsLikePattern('29123') === '%2%9%1%2%3%', 'spaced digit pattern');
-        $this->assert(DirectorySearch::digitsLikePattern('12') === null, 'pattern min length');
+        $stripped = DirectorySearch::stripPhoneFormatting('+375 (29) 123-45-67');
+        $this->assert($stripped === '375291234567', 'strip separators like SQL runtime field');
     }
 
     private function testPhoneBranch(): void
@@ -81,24 +81,29 @@ final class PeopleDirectorySearchTest
         $branch = DirectorySearch::phoneBranch('+375 17 234');
         $this->assert(($branch['LOGIC'] ?? '') === 'OR', 'phone branch logic OR');
         $work = false;
-        $digits = false;
-        $pattern = false;
+        $digitsField = false;
         foreach ($branch as $key => $part) {
             if (!is_int($key) || !is_array($part)) {
                 continue;
             }
-            if (($part['%=WORK_PHONE'] ?? null) === '+375 17 234') {
-                $work = true;
-            }
-            if (($part['%=WORK_PHONE'] ?? null) === '37517234') {
-                $digits = true;
-            }
-            if (($part['%=WORK_PHONE'] ?? null) === '%3%7%5%1%7%2%3%4%') {
-                $pattern = true;
+            if (($part['LOGIC'] ?? null) === 'OR') {
+                foreach ($part as $subKey => $sub) {
+                    if (!is_int($subKey) || !is_array($sub)) {
+                        continue;
+                    }
+                    if (($sub['%=WORK_PHONE'] ?? null) === '+375 17 234') {
+                        $work = true;
+                    }
+                    if (($sub['%=WORK_PHONE_DIGITS'] ?? null) === '%37517234%') {
+                        $digitsField = true;
+                    }
+                }
             }
         }
-        $this->assert($work && $digits && $pattern, 'phone branch matches raw, digit and pattern forms');
+        $this->assert($work && $digitsField, 'phone branch matches raw field and WORK_PHONE_DIGITS');
         $this->assert(DirectorySearch::phoneBranch('') === [], 'empty phone branch');
+        $this->assert(DirectorySearch::needsPhoneDigitRuntime('291'), 'runtime needed for 3+ digits');
+        $this->assert(DirectorySearch::phoneDigitRuntimeFields() !== [], 'runtime fields built');
     }
 
     private function testWorkDepartmentBranch(): void
@@ -111,28 +116,51 @@ final class PeopleDirectorySearchTest
     private function testFormattedPhoneMatching(): void
     {
         $stored = '+375 (29) 123-45-67';
+        $stripped = DirectorySearch::stripPhoneFormatting($stored);
 
-        $byDigits = DirectorySearch::digitsLikePattern('2912345');
-        $this->assert($byDigits !== null, 'digit query long enough');
-        $this->assert($byDigits !== null && self::sqlLikeMatch($stored, $byDigits), 'plain digits match formatted storage');
+        $this->assert(str_contains($stripped, '2912345'), 'contiguous digits found after strip');
 
-        $branch = DirectorySearch::phoneBranch('+375 (29) 123');
-        $formattedNeedle = null;
+        $this->assert(!str_contains($stripped, '219'), 'scattered digits not a contiguous substring');
+        $this->assert(
+            !self::looseDigitPatternMatch($stripped, '219'),
+            'loose digit pattern would falsely match; exact strip rejects'
+        );
+
+        $branch = DirectorySearch::phoneBranch('2912345');
+        $needle = null;
         foreach ($branch as $key => $part) {
-            if (!is_int($key) || !is_array($part)) {
+            if (!is_int($key) || !is_array($part) || ($part['LOGIC'] ?? null) !== 'OR') {
                 continue;
             }
-            $needle = $part['%=WORK_PHONE'] ?? null;
-            if (is_string($needle) && str_contains($needle, '(')) {
-                $formattedNeedle = $needle;
-                break;
+            foreach ($part as $subKey => $sub) {
+                if (!is_int($subKey) || !is_array($sub)) {
+                    continue;
+                }
+                $needle = $sub['%=WORK_PHONE_DIGITS'] ?? $needle;
             }
         }
-        $this->assert($formattedNeedle !== null, 'formatted query preserved in branch');
+        $this->assert($needle === '%2912345%', 'digit filter uses contiguous LIKE on runtime field');
+
         $this->assert(
-            $formattedNeedle !== null && self::sqlLikeMatch($stored, '%' . $formattedNeedle . '%'),
-            'formatted query matches formatted storage'
+            self::contiguousLikeMatch($stripped, '2912345'),
+            'contiguous LIKE on stripped storage'
         );
+        $this->assert(
+            !self::contiguousLikeMatch($stripped, '219'),
+            'scattered digit query does not match stripped storage'
+        );
+    }
+
+    private static function contiguousLikeMatch(string $haystack, string $digits): bool
+    {
+        return str_contains($haystack, $digits);
+    }
+
+    private static function looseDigitPatternMatch(string $haystack, string $digits): bool
+    {
+        $pattern = '%' . implode('%', str_split($digits)) . '%';
+
+        return self::sqlLikeMatch($haystack, $pattern);
     }
 
     private static function sqlLikeMatch(string $haystack, string $pattern): bool

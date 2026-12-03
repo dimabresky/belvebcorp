@@ -2,6 +2,7 @@
 
 namespace Belveb\People;
 
+use Bitrix\Main\ORM\Fields\ExpressionField;
 use Bitrix\Main\UserUtils;
 
 /**
@@ -11,6 +12,11 @@ final class DirectorySearch
 {
     /** Minimum length for directory search query (employers directory component). */
     public const MIN_QUERY_LENGTH = 3;
+
+    private const PHONE_DIGITS_SUFFIX = '_DIGITS';
+
+    /** Characters removed from stored phones before digit-only LIKE (outermost first in SQL). */
+    public const PHONE_STRIP_CHARS = [' ', '(', ')', '-', '+'];
 
     /** @var list<string> */
     private const PHONE_FIELDS = ['WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE'];
@@ -43,6 +49,59 @@ final class DirectorySearch
         return array_merge(['LOGIC' => 'OR'], $branches);
     }
 
+    /**
+     * Registers ORM runtime fields for digit-only phone filters on {@see UserTable::getList}.
+     *
+     * @param array<string, mixed> $listQuery
+     */
+    public static function applyUserListRuntime(array &$listQuery, string $query): void
+    {
+        if (!self::needsPhoneDigitRuntime($query)) {
+            return;
+        }
+        $listQuery['runtime'] = array_merge(
+            $listQuery['runtime'] ?? [],
+            self::phoneDigitRuntimeFields()
+        );
+    }
+
+    public static function needsPhoneDigitRuntime(string $query): bool
+    {
+        return strlen(self::digits(self::normalize($query))) >= self::MIN_QUERY_LENGTH;
+    }
+
+    /**
+     * @return list<ExpressionField>
+     */
+    public static function phoneDigitRuntimeFields(): array
+    {
+        $fields = [];
+        foreach (self::PHONE_FIELDS as $source) {
+            $fields[] = new ExpressionField(
+                self::phoneDigitsFieldName($source),
+                self::phoneDigitsExpressionSql(),
+                [$source]
+            );
+        }
+
+        return $fields;
+    }
+
+    public static function phoneDigitsFieldName(string $sourceField): string
+    {
+        return $sourceField . self::PHONE_DIGITS_SUFFIX;
+    }
+
+    public static function phoneDigitsExpressionSql(): string
+    {
+        $sql = '%s';
+        foreach (self::PHONE_STRIP_CHARS as $char) {
+            $sql = "REPLACE($sql, '" . str_replace("'", "''", $char) . "', '')";
+        }
+
+        return $sql;
+    }
+
     public static function normalize(string $query): string
     {
         $query = self::stripLikeWildcards(trim($query));
@@ -61,17 +120,9 @@ final class DirectorySearch
         return preg_replace('/\D+/', '', $query) ?? '';
     }
 
-    /**
-     * SQL LIKE pattern that matches digits in order with arbitrary formatting between them.
-     */
-    public static function digitsLikePattern(string $digits): ?string
+    public static function stripPhoneFormatting(string $value): string
     {
-        $digits = self::digits($digits);
-        if (strlen($digits) < self::MIN_QUERY_LENGTH) {
-            return null;
-        }
-
-        return '%' . implode('%', str_split($digits)) . '%';
+        return str_replace(self::PHONE_STRIP_CHARS, '', $value);
     }
 
     public static function stripLikeWildcards(string $value): string
@@ -90,13 +141,11 @@ final class DirectorySearch
         }
 
         $or = ['LOGIC' => 'OR'];
-        foreach (self::phoneNeedles($query) as $needle) {
-            if ($needle === '') {
-                continue;
-            }
-            foreach (self::PHONE_FIELDS as $field) {
-                $or[] = ['%=' . $field => $needle];
-            }
+        $or[] = self::rawPhoneOr($query);
+
+        $digits = self::digits($query);
+        if (strlen($digits) >= self::MIN_QUERY_LENGTH) {
+            $or[] = self::digitPhoneOr($digits);
         }
 
         return count($or) > 1 ? $or : [];
@@ -116,6 +165,33 @@ final class DirectorySearch
     }
 
     /**
+     * @return array<int|string, mixed>
+     */
+    private static function rawPhoneOr(string $needle): array
+    {
+        $or = ['LOGIC' => 'OR'];
+        foreach (self::PHONE_FIELDS as $field) {
+            $or[] = ['%=' . $field => $needle];
+        }
+
+        return $or;
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    private static function digitPhoneOr(string $digits): array
+    {
+        $needle = '%' . $digits . '%';
+        $or = ['LOGIC' => 'OR'];
+        foreach (self::PHONE_FIELDS as $field) {
+            $or[] = ['%=' . self::phoneDigitsFieldName($field) => $needle];
+        }
+
+        return $or;
+    }
+
+    /**
      * @param list<array<int|string, mixed>> $branches
      * @param array<int|string, mixed> $filter
      */
@@ -130,28 +206,5 @@ final class DirectorySearch
             return;
         }
         $branches[] = $filter;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function phoneNeedles(string $query): array
-    {
-        $needles = [$query];
-        $digits = self::digits($query);
-        if ($digits === '') {
-            return array_values(array_unique(array_filter($needles, static fn (string $value): bool => $value !== '')));
-        }
-
-        if ($digits !== $query) {
-            $needles[] = $digits;
-        }
-
-        $pattern = self::digitsLikePattern($digits);
-        if ($pattern !== null) {
-            $needles[] = $pattern;
-        }
-
-        return array_values(array_unique(array_filter($needles, static fn (string $value): bool => $value !== '')));
     }
 }
