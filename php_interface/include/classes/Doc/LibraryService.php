@@ -58,15 +58,43 @@ final class LibraryService
             }
 
             $files = [];
+            $ediLinks = [];
+            $ediIblockId = self::ediIblockId();
             $fileRows = FileTable::getList([
                 'filter' => ['=UF_USER_ID' => $userId],
-                'select' => ['ID', 'UF_NAME', 'UF_FOLDER_ID', 'UF_FAVORITE', 'UF_SOURCE'],
+                'select' => ['ID', 'UF_NAME', 'UF_FOLDER_ID', 'UF_FAVORITE', 'UF_SOURCE', 'UF_FILE_ID', 'UF_SRC_IBLOCK_ID', 'UF_SRC_ELEMENT_ID'],
                 'order' => ['UF_DATE' => 'DESC', 'ID' => 'DESC'],
             ]);
             while ($row = $fileRows->fetch()) {
                 $view = self::view($row);
-                if ($view !== null) {
-                    $files[] = $view;
+                if ($view === null) {
+                    continue;
+                }
+                $index = count($files);
+                $files[] = $view;
+                if (
+                    $ediIblockId > 0
+                    && (string) ($row['UF_SOURCE'] ?? '') === self::SOURCE_SITE
+                    && (int) ($row['UF_SRC_IBLOCK_ID'] ?? 0) === $ediIblockId
+                ) {
+                    $fileId = (int) ($row['UF_FILE_ID'] ?? 0);
+                    $elementId = (int) ($row['UF_SRC_ELEMENT_ID'] ?? 0);
+                    if ($fileId > 0 && $elementId > 0) {
+                        $ediLinks[$index] = [$fileId, $elementId];
+                    }
+                }
+            }
+            if ($ediLinks !== []) {
+                $wanted = [];
+                foreach ($ediLinks as [$fileId, $elementId]) {
+                    $wanted[$fileId] = $elementId;
+                }
+                $titles = self::ediMaterialNames($ediIblockId, $wanted);
+                foreach ($ediLinks as $index => [$fileId]) {
+                    $title = $titles[$fileId] ?? '';
+                    if ($title !== '') {
+                        $files[$index]['name'] = $title;
+                    }
                 }
             }
         } catch (\Throwable) {
@@ -505,6 +533,67 @@ final class LibraryService
             'name' => $name !== '' ? $name : 'file',
             'type' => self::contentType($extension),
         ];
+    }
+
+    private static function ediIblockId(): int
+    {
+        if (!\Bitrix\Main\Loader::includeModule('iblock')) {
+            return 0;
+        }
+
+        $iblock = \Bitrix\Iblock\IblockTable::getList([
+            'filter' => [
+                '=CODE' => \Belveb\EdiIblockInstaller::IBLOCK_CODE,
+                '=IBLOCK_TYPE_ID' => \Belveb\EdiIblockInstaller::TYPE_ID,
+                '=ACTIVE' => 'Y',
+            ],
+            'select' => ['ID'],
+            'limit' => 1,
+        ])->fetch();
+
+        return is_array($iblock) ? (int) $iblock['ID'] : 0;
+    }
+
+    /**
+     * The title shown on the EDI material card: the property description, or the file name without its extension.
+     *
+     * @param array<int, int> $fileToElement
+     * @return array<int, string>
+     */
+    private static function ediMaterialNames(int $iblockId, array $fileToElement): array
+    {
+        $elements = [];
+        foreach ($fileToElement as $fileId => $elementId) {
+            $fileId = (int) $fileId;
+            $elementId = (int) $elementId;
+            if ($fileId > 0 && $elementId > 0) {
+                $elements[$elementId] = $elementId;
+            }
+        }
+
+        $names = [];
+        foreach ($elements as $elementId) {
+            $rows = \CIBlockElement::GetProperty($iblockId, $elementId, ['sort' => 'asc'], ['CODE' => 'DOCUMENTS']);
+            while (is_object($rows) && ($row = $rows->Fetch())) {
+                $fileId = (int) ($row['VALUE'] ?? 0);
+                if ($fileId <= 0 || !isset($fileToElement[$fileId])) {
+                    continue;
+                }
+                $description = trim((string) ($row['DESCRIPTION'] ?? ''));
+                if ($description !== '') {
+                    $names[$fileId] = mb_substr($description, 0, 200);
+                    continue;
+                }
+                $info = \CFile::GetFileArray($fileId);
+                $original = is_array($info) ? (string) ($info['ORIGINAL_NAME'] ?? $info['FILE_NAME'] ?? '') : '';
+                $title = pathinfo($original, PATHINFO_FILENAME);
+                if ($title !== '') {
+                    $names[$fileId] = mb_substr($title, 0, 200);
+                }
+            }
+        }
+
+        return $names;
     }
 
     /**

@@ -36,6 +36,7 @@
         if (source instanceof HTMLTemplateElement) {
             body.appendChild(source.content.cloneNode(true));
         }
+        paintSaved();
         window.clearTimeout(hideTimer);
         opener = button;
         open = true;
@@ -65,6 +66,123 @@
         }
     };
 
+    const favoriteUrl = board.getAttribute('data-edi-favorite-url') || '';
+    const markLabel = board.getAttribute('data-edi-mark') || '';
+    const unmarkLabel = board.getAttribute('data-edi-unmark') || '';
+    const pending = {};
+
+    const starNodes = (fileId) => {
+        const nodes = [];
+        board.querySelectorAll('template[data-edi-files]').forEach((source) => {
+            if (!(source instanceof HTMLTemplateElement)) {
+                return;
+            }
+            source.content.querySelectorAll('[data-edi-star][data-file-id="' + fileId + '"]').forEach((node) => {
+                nodes.push(node);
+            });
+        });
+        panel.querySelectorAll('[data-edi-star][data-file-id="' + fileId + '"]').forEach((node) => {
+            nodes.push(node);
+        });
+        return nodes;
+    };
+
+    const paintStar = (fileId, active) => {
+        if (!/^[1-9][0-9]{0,9}$/.test(fileId)) {
+            return;
+        }
+        starNodes(fileId).forEach((node) => {
+            node.setAttribute('aria-pressed', active ? 'true' : 'false');
+            node.setAttribute('aria-label', active ? unmarkLabel : markLabel);
+        });
+    };
+
+    const favoriteIds = new Set();
+
+    function paintSaved() {
+        favoriteIds.forEach((fileId) => {
+            paintStar(fileId, true);
+        });
+    }
+
+    const stateBody = new URLSearchParams();
+    stateBody.set('action', 'state');
+    if (typeof BX !== 'undefined' && typeof BX.bitrix_sessid === 'function') {
+        stateBody.set('sessid', BX.bitrix_sessid());
+    }
+    board.querySelectorAll('template[data-edi-files]').forEach((source) => {
+        if (!(source instanceof HTMLTemplateElement)) {
+            return;
+        }
+        source.content.querySelectorAll('[data-edi-star]').forEach((node) => {
+            const fileId = node.getAttribute('data-file-id') || '';
+            const elementId = node.getAttribute('data-element-id') || '';
+            if (!/^[1-9][0-9]{0,9}$/.test(fileId) || !/^[1-9][0-9]{0,9}$/.test(elementId)) {
+                return;
+            }
+            stateBody.append('fileId[]', fileId);
+            stateBody.append('elementId[]', elementId);
+        });
+    });
+    if (favoriteUrl !== '' && stateBody.has('fileId[]')) {
+        fetch(favoriteUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            },
+            body: stateBody.toString(),
+        }).then((response) => response.json().then((payload) => {
+            if (!response.ok || !payload || !Array.isArray(payload.fileId)) {
+                return;
+            }
+            payload.fileId.forEach((id) => {
+                const fileId = String(id);
+                if (/^[1-9][0-9]{0,9}$/.test(fileId)) {
+                    favoriteIds.add(fileId);
+                }
+            });
+            paintSaved();
+        })).catch(() => {});
+    }
+
+    const toggleStar = (star) => {
+        const fileId = star.getAttribute('data-file-id') || '';
+        const elementId = star.getAttribute('data-element-id') || '';
+        if (!/^[1-9][0-9]{0,9}$/.test(fileId) || !/^[1-9][0-9]{0,9}$/.test(elementId) || pending[fileId] || favoriteUrl === '') {
+            return;
+        }
+        pending[fileId] = true;
+        const body = new URLSearchParams();
+        body.set('fileId', fileId);
+        body.set('elementId', elementId);
+        body.set('on', star.getAttribute('aria-pressed') === 'true' ? 'N' : 'Y');
+        if (typeof BX !== 'undefined' && typeof BX.bitrix_sessid === 'function') {
+            body.set('sessid', BX.bitrix_sessid());
+        }
+        fetch(favoriteUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            },
+            body: body.toString(),
+        }).then((response) => response.json().then((payload) => {
+            pending[fileId] = false;
+            if (!response.ok || !payload || String(payload.fileId) !== fileId || (payload.favorite !== true && payload.favorite !== false)) {
+                return;
+            }
+            if (payload.favorite === true) {
+                favoriteIds.add(fileId);
+            } else {
+                favoriteIds.delete(fileId);
+            }
+            paintStar(fileId, payload.favorite === true);
+        })).catch(() => {
+            pending[fileId] = false;
+        });
+    };
+
     board.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) {
@@ -77,8 +195,7 @@
         }
         const star = target.closest('[data-edi-star]');
         if (star instanceof HTMLButtonElement && panel.contains(star)) {
-            const marked = star.getAttribute('aria-pressed') === 'true';
-            star.setAttribute('aria-pressed', marked ? 'false' : 'true');
+            toggleStar(star);
         }
     });
 
