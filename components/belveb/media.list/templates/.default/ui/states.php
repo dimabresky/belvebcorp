@@ -15,12 +15,12 @@ $iconDate = belvebTemplateImage('icon-calendar-lg.svg');
     <template v-if="defaultLayout">
         <template v-for="block in ['LATEST', 'ALL']" :key="block">
             <p class="text-[20px] font-medium leading-6 text-heading" :class="block === 'ALL' ? 'mt-10' : ''">{{ text('BELVEB_MEDIA_LIST_' + block) }}</p>
-            <div class="mt-4 grid grid-cols-3 gap-[15px]">
+            <div class="media-grid mt-4 grid grid-cols-3 gap-[15px]">
                 <div v-for="n in 3" :key="n" class="h-[330px] animate-pulse rounded-[10px] bg-gray-100"></div>
             </div>
         </template>
     </template>
-    <div v-else class="grid grid-cols-3 gap-[15px]">
+    <div v-else class="media-grid grid grid-cols-3 gap-[15px]">
         <div v-for="n in 3" :key="n" class="h-[330px] animate-pulse rounded-[10px] bg-gray-100"></div>
     </div>
 </div>

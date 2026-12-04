@@ -102,7 +102,7 @@ foreach ($sections as $section) {
     <div class="belveb-leisure__filters">
         <div class="ui-date-range belveb-leisure__dates" data-leisure-dates>
             <div class="belveb-leisure__dates-field">
-                <img src="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/icon-calendar-input.svg') ?>" width="24" height="24" alt="">
+                <img class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" src="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/icon-calendar.svg') ?>" width="20" height="20" alt="">
                 <span class="belveb-leisure__dates-copy">
                     <span class="belveb-leisure__dates-label"><?= GetMessage('BELVEB_LEISURE_DATE') ?></span>
                     <span class="belveb-leisure__dates-inputs">

@@ -10,6 +10,12 @@
     color: #6177f3;
 }
 
+@media (max-width: 767px) {
+    .birthdays-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 .birthdays-periods {
     display: flex;
     flex-wrap: wrap;

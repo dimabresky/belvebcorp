@@ -282,7 +282,7 @@
                             autohide: true,
                             weekStart: 1,
                             todayHighlight: true,
-                            container: this.$el,
+                            container: input.parentElement,
                         });
                         this.onPicked = function (event) {
                             var date = event.detail && event.detail.date;

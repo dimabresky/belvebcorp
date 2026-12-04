@@ -10,7 +10,7 @@ if (defined('BELVEB_DATE_RANGE_UI')) {
 
 define('BELVEB_DATE_RANGE_UI', true);
 
-$iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
+$iconCalendar = belvebTemplateImage('icon-calendar.svg');
 ?>
 <template id="ui-date-range">
 <div ref="box" class="ui-date-range relative" :class="variant === 'field' ? 'w-[340px]' : 'w-[240px]'">
@@ -46,13 +46,13 @@ $iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
     </div>
     <div
         v-else
-        class="flex h-[52px] items-center gap-2.5 rounded-[10px] border px-3"
+        class="relative flex h-[52px] items-center rounded-[10px] border pr-3 pl-11"
         :class="error ? 'border-toast-error bg-surface' : (from ? 'border-primary bg-tint' : 'border-border bg-surface')"
     >
-        <img src="<?= $iconCalendar ?>" width="24" height="24" alt="">
+        <img class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" src="<?= $iconCalendar ?>" width="20" height="20" alt="">
         <span class="flex min-w-0 flex-1 flex-col">
             <span class="text-[11px] leading-[13px] text-muted">{{ labels.label }}</span>
-            <span class="flex items-center gap-1">
+            <span class="ui-date-range__dates flex items-center gap-1">
                 <input
                     type="text"
                     inputmode="numeric"
@@ -62,7 +62,7 @@ $iconCalendar = belvebTemplateImage('icon-calendar-input.svg');
                     :placeholder="labels.placeholder"
                     :aria-label="labels.from"
                 >
-                <span class="text-[14px] leading-[17px] text-muted" aria-hidden="true">–</span>
+                <span class="ui-date-range__sep text-[14px] leading-[17px] text-muted" aria-hidden="true">–</span>
                 <input
                     type="text"
                     inputmode="numeric"

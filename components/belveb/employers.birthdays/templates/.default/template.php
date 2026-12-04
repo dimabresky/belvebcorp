@@ -75,7 +75,7 @@ BX.message(<?= Json::encode($messages) ?>);
     <div v-else>
         <section v-for="group in groups" :key="group.key" class="mt-[30px]">
             <h3 v-if="group.title" class="mb-[15px] text-[20px] font-medium text-heading">{{ group.title }} <span class="text-primary">•</span> {{ group.count }}</h3>
-            <div class="grid grid-cols-3 gap-5">
+            <div class="birthdays-grid grid grid-cols-3 gap-5">
                 <belveb-person-card v-for="person in group.items" :key="person.id" :person="person" :avatar-size="80" avatar-kind="birthday">
                     <template #meta>
                         <span class="inline-flex items-center gap-2 text-[15px] text-muted">

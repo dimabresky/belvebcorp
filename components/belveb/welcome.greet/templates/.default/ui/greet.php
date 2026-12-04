@@ -133,7 +133,7 @@ BX.Vue3.BitrixVue.mutableComponent('welcome-greet', {
             return 'welcome-greet-send is-ready';
         },
         panelClass: function () {
-            return 'welcome-panel relative max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface';
+            return 'welcome-panel relative max-h-[calc(100dvh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface';
         },
         timerText: function () {
             return this.text('BELVEB_WELCOME_SENT_TIMER').replace('#N#', String(this.left));

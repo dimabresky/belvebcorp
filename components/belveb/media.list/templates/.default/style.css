@@ -19,9 +19,47 @@
     left: 15px;
 }
 
+#media-list-root .ui-date-range .datepicker-dropdown {
+    top: calc(100% + 8px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+}
+
 #media-list-root .ui-date-range>.flex {
+    padding-left: 44px;
     border-radius: 15px;
     transition: border-color .3s;
+}
+
+#media-list-root .ui-date-range__dates {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+#media-list-root .ui-date-range__dates input {
+    width: 78px;
+    min-width: 0;
+    height: 17px;
+    padding: 0;
+    line-height: 17px;
+    text-align: left;
+}
+
+#media-list-root .ui-date-range__dates input:last-of-type {
+    text-align: right;
+}
+
+#media-list-root .ui-date-range__sep {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 17px;
+    line-height: 17px;
 }
 
 #media-list-root .ui-date-range:hover>.flex,
@@ -339,6 +377,23 @@
     border-color: #6177f3;
     background: #fff;
     color: #6177f3;
+}
+
+@media (max-width: 767px) {
+    .media-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .media-filters .media-search,
+    .media-filters .ui-date-range,
+    .media-filters .media-drop {
+        width: 100%;
+    }
+
+    .media-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

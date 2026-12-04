@@ -41,12 +41,21 @@
     width: 240px;
 }
 
+.belveb-leisure__dates .datepicker-dropdown {
+    top: calc(100% + 8px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+}
+
 .belveb-leisure__dates-field {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
     height: 52px;
-    padding: 0 12px;
+    padding: 0 12px 0 44px;
     border: 1px solid #e7e7f0;
     border-radius: 15px;
     background: #fff;

@@ -231,6 +231,25 @@
     cursor: pointer;
 }
 
+@media (max-width: 767px) {
+    .vacancy-card > .flex {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .vacancy-card__side {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        width: 100%;
+    }
+
+    .vacancy-apply {
+        width: auto;
+        flex: 1 1 auto;
+    }
+}
+
 .vacancy-apply {
     border: 1px solid #6177f3;
     transition: color .3s, background-color .3s, border-color .3s;

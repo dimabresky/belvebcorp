@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 $iconSearch = belvebTemplateImage('icon-search.svg');
 ?>
-<div class="mt-5 flex items-start gap-2.5">
+<div class="media-filters mt-5 flex items-start gap-2.5">
     <div class="media-search w-[435px]">
         <label class="relative block">
             <span class="sr-only">{{ text('BELVEB_MEDIA_LIST_SEARCH_LABEL') }}</span>
