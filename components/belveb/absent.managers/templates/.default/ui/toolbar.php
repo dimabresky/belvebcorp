@@ -35,16 +35,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             >
             <img class="pointer-events-none absolute top-1/2 -translate-y-1/2" :src="searchIcon" width="20" height="20" alt="">
         </label>
-        <label class="absent-date relative block h-[55px] shrink-0">
-            <span class="sr-only">{{ text('BELVEB_ABSENT_DATE') }}</span>
+        <div class="absent-date relative block h-[55px] shrink-0">
             <img class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" :src="calendarIcon" width="20" height="20" alt="">
-            <span class="absent-date__label pointer-events-none absolute top-2 text-[11px] leading-none text-muted">{{ text('BELVEB_ABSENT_DATE') }}</span>
+            <span class="absent-date__label pointer-events-none absolute top-2 text-[11px] leading-none text-muted" aria-hidden="true">{{ text('BELVEB_ABSENT_DATE') }}</span>
             <input
                 ref="dateInput"
                 type="text"
                 readonly
                 class="absent-date__input h-[55px] w-full cursor-pointer rounded-[15px] border border-border bg-surface pt-4 text-[15px] text-foreground outline-none"
+                :aria-label="text('BELVEB_ABSENT_DATE')"
             >
-        </label>
+        </div>
     </div>
 </template>
