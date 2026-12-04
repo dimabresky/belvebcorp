@@ -1,3 +1,7 @@
+[data-home-employees] {
+    gap: 20px;
+}
+
 .employees-home-tab-idle {
     color: var(--color-muted);
 }

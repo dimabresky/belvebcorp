@@ -131,8 +131,43 @@ button[aria-disabled="true"],
     }
 }
 
+.site-header-bleed,
+.site-header {
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+@media (width >= 64rem) {
+    .site-header {
+        flex-wrap: nowrap;
+    }
+}
+
+.site-footer {
+    margin-top: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.page-shell {
+    gap: 20px;
+    padding: 20px;
+}
+
 .page-sidebar .sidebar-block {
     padding: 20px;
+}
+
+.page-sidebar-scale > :nth-child(3) {
+    margin-top: 0;
+}
+
+@media (width >= 64rem) {
+    .page-sidebar {
+        position: static;
+        top: auto;
+        max-height: calc(200dvh - 50px);
+        overflow: visible;
+        overscroll-behavior: auto;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

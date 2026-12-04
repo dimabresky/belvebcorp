@@ -107,18 +107,32 @@ $this->AddDeleteAction(
     if (!text || !button) {
         return;
     }
-    if (text.scrollHeight <= text.clientHeight + 1) {
-        text.classList.add('is-open');
+    var line = parseFloat(window.getComputedStyle(text).lineHeight);
+    var collapsed = Math.round((line || 25) * 6);
+    if (text.scrollHeight <= collapsed + 1) {
         return;
     }
+    text.style.maxHeight = collapsed + 'px';
     button.hidden = false;
     var expand = button.getAttribute('data-expand') || (label ? label.textContent : '');
     var collapse = button.getAttribute('data-collapse') || expand;
     button.addEventListener('click', function () {
-        var open = text.classList.toggle('is-open');
+        var open = !button.classList.contains('is-open');
         button.classList.toggle('is-open', open);
         if (label) {
             label.textContent = open ? collapse : expand;
+        }
+        if (open) {
+            text.style.maxHeight = text.scrollHeight + 'px';
+            return;
+        }
+        text.style.maxHeight = text.scrollHeight + 'px';
+        text.offsetHeight;
+        text.style.maxHeight = collapsed + 'px';
+    });
+    text.addEventListener('transitionend', function (event) {
+        if (event.propertyName === 'max-height' && button.classList.contains('is-open')) {
+            text.style.maxHeight = 'none';
         }
     });
 })();

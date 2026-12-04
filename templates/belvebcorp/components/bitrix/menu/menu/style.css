@@ -2,15 +2,130 @@
     position: relative;
 }
 
-.site-nav > .site-nav-item > .site-nav-link {
+@media (width >=64rem) {
+    .site-header .site-nav {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        min-width: 0;
+        gap: 0;
+    }
+
+    .site-nav-track {
+        display: flex;
+        flex: 0 1 auto;
+        align-items: center;
+        min-width: 0;
+        gap: 30px;
+    }
+}
+
+.site-nav-more {
+    position: relative;
+    flex: 0 0 auto;
+    margin-left: 30px;
+}
+
+.site-nav-more__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #fff;
+    color: #181935;
+    font-size: 0;
+    line-height: 0;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.site-nav-more__button::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: -7px 0 0 currentColor, 7px 0 0 currentColor;
+}
+
+.site-nav-more__button:hover,
+.site-nav-more__button:focus-visible,
+.site-nav-more.is-open .site-nav-more__button {
+    background-color: #e9ecff;
+    color: #5b77fb;
+}
+
+.site-nav-more__drop {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    min-width: 220px;
+    flex-direction: column;
+    padding: 8px 0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(10, 61, 145, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+}
+
+.site-nav-more__drop::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    right: 0;
+    left: 0;
+    height: 8px;
+}
+
+.site-nav-more:hover .site-nav-more__drop,
+.site-nav-more.is-open .site-nav-more__drop,
+.site-nav-more:focus-within .site-nav-more__drop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+}
+
+.site-nav-more__drop a {
+    padding: 8px 16px;
+    color: #333740;
+    font-size: 16px;
+    line-height: 22px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-nav-more__drop a.is-child {
+    padding-left: 28px;
+    color: #6b6e80;
+    font-size: 15px;
+}
+
+.site-nav-more__drop a:hover,
+.site-nav-more__drop a:focus-visible,
+.site-nav-more__drop a.is-selected {
+    color: #5b77fb;
+}
+
+.site-nav .site-nav-item>.site-nav-link {
     color: #fff;
     text-decoration: none;
     transition: color .3s;
 }
 
-.site-nav > .site-nav-item > .site-nav-link:hover,
-.site-nav > .site-nav-item > .site-nav-link:focus-visible,
-.site-nav > .site-nav-item.is-selected > .site-nav-link {
+.site-nav .site-nav-item>.site-nav-link:hover,
+.site-nav .site-nav-item>.site-nav-link:focus-visible,
+.site-nav .site-nav-item.is-selected>.site-nav-link {
     color: #5b77fb;
 }
 
@@ -38,7 +153,7 @@
     transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
 }
 
-.site-nav > .site-nav-item > .site-nav-drop::before {
+.site-nav .site-nav-item>.site-nav-drop::before {
     content: "";
     position: absolute;
     top: -8px;
@@ -47,8 +162,8 @@
     height: 8px;
 }
 
-.site-nav > .site-nav-item:hover > .site-nav-drop,
-.site-nav > .site-nav-item:focus-within > .site-nav-drop {
+.site-nav .site-nav-item:hover>.site-nav-drop,
+.site-nav .site-nav-item:focus-within>.site-nav-drop {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -104,7 +219,7 @@
 .site-menu-nav .site-nav-drop a:hover,
 .site-menu-nav .site-nav-drop a:focus-visible,
 .site-menu-nav .site-nav-drop a.is-selected,
-.site-menu-nav > .site-nav-item.is-selected > .site-menu-link,
+.site-menu-nav>.site-nav-item.is-selected>.site-menu-link,
 .site-menu-link:hover,
 .site-menu-link:focus-visible {
     color: #5b77fb;
@@ -114,15 +229,18 @@
     transition: color .3s, border-color .3s;
 }
 
-.site-menu-nav .site-nav-item.is-open > .site-nav-drop {
+.site-menu-nav .site-nav-item.is-open>.site-nav-drop {
     max-height: 280px;
     opacity: 1;
     pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .site-nav-drop,
-    .site-nav > .site-nav-item > .site-nav-link,
+    .site-nav-more__drop,
+    .site-nav-more__button,
+    .site-nav .site-nav-item>.site-nav-link,
     .site-nav-drop a,
     .site-menu-nav .site-nav-drop a,
     .site-menu-link {
