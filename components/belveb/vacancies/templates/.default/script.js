@@ -275,13 +275,17 @@
                     if (!target.closest) {
                         return;
                     }
+                    if (target.closest('.vacancy-more')) {
+                        this.$emit('toggle');
+                        return;
+                    }
                     if (target.closest('.vacancy-panel')) {
                         return;
                     }
                     if (window.getSelection && String(window.getSelection()).trim() !== '') {
                         return;
                     }
-                    if (target.closest('a, button, input, textarea, select, label') && !target.closest('.vacancy-more')) {
+                    if (target.closest('a, button, input, textarea, select, label')) {
                         return;
                     }
                     this.$emit('toggle');
