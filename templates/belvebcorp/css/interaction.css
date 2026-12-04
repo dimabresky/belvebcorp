@@ -164,7 +164,7 @@ button[aria-disabled="true"],
     .page-sidebar {
         position: static;
         top: auto;
-        max-height: calc(200dvh - 50px);
+        max-height: none;
         overflow: visible;
         overscroll-behavior: auto;
     }

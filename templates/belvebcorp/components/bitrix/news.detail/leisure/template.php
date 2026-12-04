@@ -124,6 +124,10 @@ $this->AddDeleteAction(
         }
         if (open) {
             text.style.maxHeight = text.scrollHeight + 'px';
+            var duration = window.getComputedStyle(text).transitionDuration;
+            if (duration === '0s' || duration === '0ms') {
+                text.style.maxHeight = 'none';
+            }
             return;
         }
         text.style.maxHeight = text.scrollHeight + 'px';
