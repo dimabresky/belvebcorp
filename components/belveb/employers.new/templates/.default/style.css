@@ -137,13 +137,16 @@
 
 .new-status {
     position: relative;
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    width: max-content;
     max-width: 100%;
     height: 45px;
     padding: 5px;
+    overflow-x: auto;
     border-radius: 999px;
     background: #e7e7f0;
+    -webkit-overflow-scrolling: touch;
 }
 
 .new-status__thumb {
@@ -161,6 +164,7 @@
     position: relative;
     z-index: 1;
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     height: 35px;
     padding: 0 12px;
@@ -260,6 +264,17 @@
 .new-card a:hover,
 .new-card a:focus-visible {
     color: #6177f3;
+}
+
+@media (max-width: 767px) {
+    .new-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .new-toolbar > span[aria-hidden="true"] {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

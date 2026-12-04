@@ -29,7 +29,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     <span>{{ item.date }} г.</span>
                 </p>
             </div>
-            <div class="flex shrink-0 flex-col items-end gap-3">
+            <div class="vacancy-card__side flex shrink-0 flex-col items-end gap-3">
                 <button
                     type="button"
                     class="vacancy-more inline-flex size-[30px] cursor-pointer items-center justify-center rounded-full border"

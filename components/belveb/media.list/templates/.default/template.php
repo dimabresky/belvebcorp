@@ -56,7 +56,7 @@ $payload = [
             <div v-else>
                 <template v-if="defaultLayout">
                     <p class="mt-8 text-[20px] font-medium leading-6 text-heading">{{ text('BELVEB_MEDIA_LIST_LATEST') }}</p>
-                    <div class="mt-4 grid grid-cols-3 gap-[15px]">
+                    <div class="media-grid mt-4 grid grid-cols-3 gap-[15px]">
                         <media-card v-for="card in view.latest" :key="'latest-' + card.kind + card.id" :card="card" :button="buttonText"></media-card>
                     </div>
                     <p class="mt-10 text-[20px] font-medium leading-6 text-heading">{{ text('BELVEB_MEDIA_LIST_ALL') }}</p>
@@ -64,7 +64,7 @@ $payload = [
                 <p v-else-if="view.filtered" class="mt-8 text-[18px] leading-[22px] text-foreground">
                     {{ text('BELVEB_MEDIA_LIST_FOUND') }} <b class="font-bold">{{ view.total }}</b> {{ view.foundWord }}
                 </p>
-                <div class="grid grid-cols-3 gap-[15px]" :class="defaultLayout || view.filtered ? 'mt-4' : 'mt-8'">
+                <div class="media-grid grid grid-cols-3 gap-[15px]" :class="defaultLayout || view.filtered ? 'mt-4' : 'mt-8'">
                     <media-card v-for="card in view.items" :key="card.kind + card.id" :card="card" :button="buttonText"></media-card>
                 </div>
                 <ui-pager look="news" :page="view.page" :pages="view.pages" :labels="pagerLabels" @change="goPage"></ui-pager>

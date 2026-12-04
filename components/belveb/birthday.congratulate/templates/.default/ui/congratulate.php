@@ -162,9 +162,9 @@ BX.Vue3.BitrixVue.mutableComponent('birthday-congratulate', {
         },
         panelClass: function () {
             if (this.sent) {
-                return 'relative w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface';
+                return 'birthday-panel relative w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface';
             }
-            return 'relative max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface';
+            return 'birthday-panel relative max-h-[calc(100dvh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface';
         },
         sentText: function () {
             var name = ((this.person && (this.person.first || this.person.name)) || '').trim();
