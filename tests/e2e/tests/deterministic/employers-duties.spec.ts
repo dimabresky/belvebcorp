@@ -22,7 +22,7 @@ async function openAbout(page: Page, id: number): Promise<void> {
     await expect(drawer.getByRole('tab', { name: 'О работнике' })).toBeHidden();
   }
 
-  await page.locator(`[data-person="${id}"]`).click();
+  await page.locator(`button[data-person="${id}"]`).click();
   await drawer.getByRole('tab', { name: 'О работнике' }).click();
 }
 
