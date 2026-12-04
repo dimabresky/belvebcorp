@@ -13,7 +13,7 @@
     position: relative;
     box-sizing: border-box;
     min-width: 195px;
-    min-height: 55px;
+    max-height: 52px;
     border: 1px solid #e7e7f0;
     border-radius: 15px;
     background: #fff;
@@ -36,12 +36,75 @@
     border-radius: 15px 15px 0 0;
 }
 
+.belveb-leisure__dates {
+    position: relative;
+    width: 240px;
+}
+
+.belveb-leisure__dates-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 12px;
+    border: 1px solid #e7e7f0;
+    border-radius: 15px;
+    background: #fff;
+    transition: border-color .3s;
+}
+
+.belveb-leisure__dates:hover .belveb-leisure__dates-field,
+.belveb-leisure__dates:focus-within .belveb-leisure__dates-field {
+    border-color: #6177f3;
+}
+
+.belveb-leisure__dates-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.belveb-leisure__dates-label {
+    color: #9799b1;
+    font-size: 11px;
+    line-height: 13px;
+}
+
+.belveb-leisure__dates-inputs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.belveb-leisure__dates-inputs input {
+    width: 78px;
+    border: 0;
+    background: transparent;
+    color: #0d0c54;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+    outline: none;
+}
+
+.belveb-leisure__dates-inputs input::placeholder {
+    font-weight: 400;
+    color: #c3c2d3;
+}
+
+.belveb-leisure__dates-inputs span {
+    color: #9799b1;
+    font-size: 14px;
+    line-height: 17px;
+}
+
 .belveb-leisure__toggle {
     display: flex;
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 55px;
+    height: 52px;
     margin: 0;
     padding: 11px 15px;
     border: 0;
@@ -198,11 +261,11 @@
     position: relative;
     z-index: 1;
     display: block;
-    height: 222px;
-    margin-bottom: -17px;
+    height: 228px;
+    margin-bottom: 0;
     overflow: hidden;
-    border-radius: 10px 10px 0 0;
-    background: #101131;
+    border-radius: 20px 20px 0 0;
+    background: #d9deea;
 }
 
 .belveb-leisure__photo {
@@ -218,8 +281,9 @@
 
 .belveb-leisure__badge {
     position: absolute;
-    top: 10px;
-    left: 8px;
+    top: 20px;
+    right: 20px;
+    left: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -241,21 +305,23 @@
     min-height: 160px;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px 15px 10px;
-    border: 1px solid #ebe7ff;
-    border-radius: 10px;
+    gap: 12px;
+    margin-top: -22px;
+    padding: 16px;
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
     background: #fff;
 }
 
 .belveb-leisure__name {
     display: -webkit-box;
     overflow: hidden;
+    min-height: 2.2em;
     color: #0d0c54;
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 500;
-    line-height: 16px;
-    letter-spacing: -0.18px;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
     text-decoration: none;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -263,7 +329,7 @@
 }
 
 .belveb-leisure__card:hover .belveb-leisure__name {
-    color: #5b78fb;
+    color: #6177f3;
 }
 
 .belveb-leisure__meta {
@@ -282,13 +348,10 @@
     letter-spacing: -0.18px;
 }
 
-.belveb-leisure__when {
-    font-size: 13px;
-    line-height: 12px;
-}
 
+.belveb-leisure__when,
 .belveb-leisure__place {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 12px;
 }
 
@@ -333,6 +396,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .belveb-leisure__filter,
     .belveb-leisure__chevron,
     .belveb-leisure__option,

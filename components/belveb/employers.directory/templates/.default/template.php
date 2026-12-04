@@ -34,7 +34,7 @@ $openLabel = static function (string $name): string {
         <label class="relative block w-full max-w-[430px]">
             <span class="sr-only"><?= GetMessage('BELVEB_EMPLOYERS_SEARCH_LABEL') ?></span>
             <input
-                class="h-[45px] w-full rounded-[15px] border border-border bg-canvas pr-12 pl-[15px] text-[15px] leading-normal tracking-[-0.12px] text-foreground outline-none placeholder:text-muted-soft"
+                class="h-[45px] w-full rounded-[15px] border border-border bg-surface pr-12 pl-[15px] text-[15px] leading-normal tracking-[-0.12px] text-foreground outline-none placeholder:text-muted-soft"
                 type="search"
                 name="q"
                 value="<?= htmlspecialcharsbx($query) ?>"
@@ -80,7 +80,7 @@ $openLabel = static function (string $name): string {
                         $inner = (string) ($row['inner'] ?? '');
                         $phones = is_array($row['phones'] ?? null) ? $row['phones'] : [];
                         ?>
-                        <tr class="border-t border-border hover:bg-tint">
+                        <tr class="employers-row border-t border-border hover:bg-tint" data-person="<?= (int) ($row['id'] ?? 0) ?>">
                             <td class="py-3.5 pr-4 pl-[15px] align-middle">
                                 <div class="flex items-center gap-[19px]">
                                     <?php belvebAvatar($avatar, 50); ?>
@@ -136,7 +136,7 @@ $openLabel = static function (string $name): string {
                                     </div>
                                 <?php } ?>
                             </td>
-                            <td class="py-3.5 align-middle">
+                            <td class="employers-open align-middle">
                                 <button
                                     type="button"
                                     class="flex size-[30px] cursor-pointer items-center justify-center rounded-full border border-muted"
@@ -170,7 +170,7 @@ $openLabel = static function (string $name): string {
     @update:model-value="onModel"
 >
     <div v-if="person" class="relative px-8 pt-8 pb-10">
-        <button id="employers-drawer-close" type="button" class="absolute top-8 right-8 flex size-[50px] items-center justify-center rounded-full bg-tint" @click="close" aria-label="<?= GetMessage('BELVEB_EMPLOYERS_CLOSE') ?>">
+        <button id="employers-drawer-close" type="button" class="employers-drawer-close absolute top-8 right-8 flex size-[50px] items-center justify-center rounded-full bg-tint" @click="close" aria-label="<?= GetMessage('BELVEB_EMPLOYERS_CLOSE') ?>">
             <img src="<?= belvebTemplateImage('booking/icon-close.svg') ?>" width="16" height="16" alt="">
         </button>
         <div class="flex items-center gap-6 pr-16">
@@ -178,24 +178,20 @@ $openLabel = static function (string $name): string {
             <div class="min-w-0">
                 <p class="text-[25px] font-bold leading-7 text-foreground">{{ person.name }}</p>
                 <p v-if="person.position" class="mt-2.5 text-[20px] leading-[18px] text-muted">{{ person.position }}</p>
-                <p v-if="person.department" class="mt-[15px] inline-flex h-[25px] items-center rounded-full bg-tint px-3 text-[13px] leading-[18px] text-heading">{{ person.department }}</p>
+                <p v-if="person.department" class="employers-drawer-department">{{ person.department }}</p>
             </div>
         </div>
-        <div class="mt-8 flex" role="tablist">
-            <button type="button" role="tab" class="inline-flex h-[41px] items-center justify-center gap-1 border-b-[1.333px] px-3 text-[15px] leading-[18px]" :class="tab === 'contacts' ? 'border-primary font-medium text-foreground' : 'border-heading font-normal text-foreground'" :aria-selected="tab === 'contacts'" @click="setTab('contacts')">
-                <span class="inline-flex size-4 items-center justify-center">
-                    <img src="<?= belvebTemplateImage('employers/phone.svg') ?>" width="16" height="16" alt="">
-                </span>
+        <div class="employers-drawer-tabs mt-8" role="tablist">
+            <button type="button" role="tab" class="employers-drawer-tab" :class="{'is-current': tab === 'contacts'}" :aria-selected="tab === 'contacts'" @click="setTab('contacts')">
+                <span class="employers-drawer-tab__icon" style="width:16px;height:16px;-webkit-mask-image:url('<?= belvebTemplateImage('employers/phone.svg') ?>');mask-image:url('<?= belvebTemplateImage('employers/phone.svg') ?>')"></span>
                 <?= GetMessage('BELVEB_EMPLOYERS_TAB_CONTACTS') ?>
             </button>
-            <button type="button" role="tab" class="inline-flex h-[41px] items-center justify-center gap-1 border-b-[1.333px] px-3 text-[15px] leading-[18px]" :class="tab === 'about' ? 'border-primary font-medium text-foreground' : 'border-heading font-normal text-foreground'" :aria-selected="tab === 'about'" @click="setTab('about')">
-                <span class="inline-flex size-4 items-center justify-center">
-                    <img src="<?= belvebTemplateImage('employers/person.svg') ?>" width="12.6459" height="14.3333" alt="">
-                </span>
+            <button type="button" role="tab" class="employers-drawer-tab" :class="{'is-current': tab === 'about'}" :aria-selected="tab === 'about'" @click="setTab('about')">
+                <span class="employers-drawer-tab__icon" style="width:13px;height:14px;-webkit-mask-image:url('<?= belvebTemplateImage('employers/person.svg') ?>');mask-image:url('<?= belvebTemplateImage('employers/person.svg') ?>')"></span>
                 <?= GetMessage('BELVEB_EMPLOYERS_TAB_ABOUT') ?>
             </button>
         </div>
-        <div v-if="tab === 'contacts'" class="mt-6 flex flex-col gap-4" role="tabpanel">
+        <div v-if="tab === 'contacts'" class="employers-drawer-panel mt-6 flex flex-col gap-4" role="tabpanel">
             <div v-if="person.email">
                 <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary">
                     <img src="<?= belvebTemplateImage('profile/icon-mail.svg') ?>" width="17" height="17" alt="">
@@ -227,7 +223,7 @@ $openLabel = static function (string $name): string {
                 <p class="pt-1 text-[15px] leading-[15px] text-foreground">{{ person.address }}</p>
             </div>
         </div>
-        <div v-else class="mt-6 flex flex-col gap-4" role="tabpanel">
+        <div v-else class="employers-drawer-panel mt-6 flex flex-col gap-4" role="tabpanel">
             <div v-if="person.department">
                 <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary">
                     <img src="<?= belvebTemplateImage('profile/icon-org.svg') ?>" width="17" height="17" alt="">
@@ -330,6 +326,9 @@ BX.ready(function () {
     }
     if (results) {
         results.addEventListener('click', function (event) {
+            if (event.target.closest('a')) {
+                return;
+            }
             var button = event.target.closest('[data-person]');
             if (!button || !vm) {
                 return;

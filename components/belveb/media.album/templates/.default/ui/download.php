@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <teleport to="#media-album-actions">
-    <button type="button" class="btn btn-primary gap-2" :disabled="!canDownload" :aria-busy="dlStatus !== 'idle'" @click="download">
+    <button type="button" class="album-download btn btn-primary gap-2" :disabled="!canDownload" :aria-busy="dlStatus !== 'idle'" @click="download">
         <span v-if="dlStatus !== 'idle'" class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
         {{ downloadLabel }}
     </button>

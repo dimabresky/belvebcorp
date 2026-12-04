@@ -317,6 +317,21 @@
                         calendarIcon: {type: String, default: ''},
                     },
                     emits: ['toggle'],
+                    methods: {
+                        onPanelEnter: function (el) {
+                            el.style.height = '0px';
+                            el.offsetHeight;
+                            el.style.height = el.scrollHeight + 'px';
+                        },
+                        onPanelAfter: function (el) {
+                            el.style.height = '';
+                        },
+                        onPanelLeave: function (el) {
+                            el.style.height = el.scrollHeight + 'px';
+                            el.offsetHeight;
+                            el.style.height = '0px';
+                        },
+                    },
                     computed: {
                         person: function () {
                             return this.item.person || {};

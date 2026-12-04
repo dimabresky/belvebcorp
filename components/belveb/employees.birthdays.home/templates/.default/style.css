@@ -97,6 +97,18 @@
     line-height: 22px;
 }
 
+.employees-home [data-birthday-congratulate] {
+    border: 1px solid #6177f3;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.employees-home [data-birthday-congratulate]:hover:not(:disabled),
+.employees-home [data-birthday-congratulate]:focus-visible:not(:disabled) {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
 .employees-home__retry {
     display: inline-flex;
     align-items: center;
@@ -134,7 +146,8 @@
     }
 
     .employees-home__retry,
-    .employees-home__all {
+    .employees-home__all,
+    .employees-home [data-birthday-congratulate] {
         transition: none;
     }
 }

@@ -183,6 +183,64 @@
                 images: {type: String, default: ''},
             },
             emits: ['search', 'enter', 'city', 'dept', 'sort', 'manager', 'reset'],
+            data: function () {
+                return {menu: ''};
+            },
+            computed: {
+                cityLabel: function () {
+                    return this.filter.city || this.text('BELVEB_VACANCIES_FILTER_CITY_ALL');
+                },
+                deptLabel: function () {
+                    var id = Number(this.filter.dept) || 0;
+                    var list = (this.options && this.options.departments) || [];
+                    var index;
+                    for (index = 0; index < list.length; index++) {
+                        if (Number(list[index].id) === id) {
+                            return list[index].name;
+                        }
+                    }
+                    return this.text('BELVEB_VACANCIES_FILTER_DEPT_ALL');
+                },
+                sortLabel: function () {
+                    if (this.filter.sort === 'old') {
+                        return this.text('BELVEB_VACANCIES_FILTER_SORT_OLD');
+                    }
+                    if (this.filter.sort === 'name') {
+                        return this.text('BELVEB_VACANCIES_FILTER_SORT_NAME');
+                    }
+                    return this.text('BELVEB_VACANCIES_FILTER_SORT_NEW');
+                },
+            },
+            mounted: function () {
+                var self = this;
+                this.onDocClick = function () {
+                    self.menu = '';
+                };
+                document.addEventListener('click', this.onDocClick);
+            },
+            beforeUnmount: function () {
+                document.removeEventListener('click', this.onDocClick);
+            },
+            methods: {
+                toggleMenu: function (name) {
+                    if (this.busy) {
+                        return;
+                    }
+                    this.menu = this.menu === name ? '' : name;
+                },
+                pickCity: function (city) {
+                    this.menu = '';
+                    this.$emit('city', city);
+                },
+                pickDept: function (dept) {
+                    this.menu = '';
+                    this.$emit('dept', Number(dept) || 0);
+                },
+                pickSort: function (sort) {
+                    this.menu = '';
+                    this.$emit('sort', sort);
+                },
+            },
             template: '#vacancies-filters',
         });
         app.component('vacancies-list', {
@@ -211,6 +269,28 @@
                 images: {type: String, default: ''},
             },
             emits: ['toggle', 'apply'],
+            methods: {
+                onCardClick: function (event) {
+                    var target = event.target;
+                    if (target.closest && target.closest('a, button, input, textarea, select, label') && !target.closest('.vacancy-more')) {
+                        return;
+                    }
+                    this.$emit('toggle');
+                },
+                onPanelEnter: function (el) {
+                    el.style.height = '0px';
+                    el.offsetHeight;
+                    el.style.height = el.scrollHeight + 'px';
+                },
+                onPanelAfter: function (el) {
+                    el.style.height = '';
+                },
+                onPanelLeave: function (el) {
+                    el.style.height = el.scrollHeight + 'px';
+                    el.offsetHeight;
+                    el.style.height = '0px';
+                },
+            },
             computed: {
                 loginHref: function () {
                     var auth = this.urls.auth || '/auth/';

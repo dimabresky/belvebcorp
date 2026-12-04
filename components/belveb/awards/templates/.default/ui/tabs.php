@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<nav v-if="tabs.length" class="flex flex-wrap gap-2.5" role="tablist" :aria-label="text('BELVEB_AWARDS_TABS_LABEL')">
+<nav v-if="tabs.length" class="awards-tabs" role="tablist" :aria-label="text('BELVEB_AWARDS_TABS_LABEL')">
     <a
         v-for="t in tabs"
         :key="t.code"

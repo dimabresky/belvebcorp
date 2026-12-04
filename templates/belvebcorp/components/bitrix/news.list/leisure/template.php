@@ -14,6 +14,11 @@ $current = (string) ($arResult['LEISURE_SECTION'] ?? '');
 $from = (string) ($arResult['LEISURE_FROM'] ?? '');
 $to = (string) ($arResult['LEISURE_TO'] ?? '');
 $folder = $this->GetFolder();
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker.min.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-full.min.js');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-ru.js');
+$dateFromValue = $from !== '' ? date('d.m.Y', strtotime($from)) : '';
+$dateToValue = $to !== '' ? date('d.m.Y', strtotime($to)) : '';
 if ($from !== '' && $to !== '') {
     $dateLabel = date('d.m.Y', strtotime($from)) . ' - ' . date('d.m.Y', strtotime($to));
 } elseif ($from !== '' || $to !== '') {
@@ -95,24 +100,17 @@ foreach ($sections as $section) {
     data-leisure-section="<?= htmlspecialcharsbx($current) ?>"
 >
     <div class="belveb-leisure__filters">
-        <div class="belveb-leisure__filter belveb-leisure__filter--date" data-leisure-menu="date">
-            <button class="belveb-leisure__toggle" type="button" aria-expanded="false">
-                <img src="<?= htmlspecialcharsbx($folder . '/images/icon-calendar.svg') ?>" width="25" height="25" alt="">
-                <span class="belveb-leisure__filter-copy">
-                    <span class="belveb-leisure__filter-label"><?= GetMessage('BELVEB_LEISURE_DATE') ?></span>
-                    <span class="belveb-leisure__filter-value" data-leisure-date-label data-leisure-all="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LEISURE_ALL_DATES')) ?>"><?= htmlspecialcharsbx((string) $dateLabel) ?></span>
+        <div class="ui-date-range belveb-leisure__dates" data-leisure-dates>
+            <div class="belveb-leisure__dates-field">
+                <img src="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH . '/images/icon-calendar-input.svg') ?>" width="24" height="24" alt="">
+                <span class="belveb-leisure__dates-copy">
+                    <span class="belveb-leisure__dates-label"><?= GetMessage('BELVEB_LEISURE_DATE') ?></span>
+                    <span class="belveb-leisure__dates-inputs">
+                        <input type="text" inputmode="numeric" maxlength="10" autocomplete="off" class="datepicker-input" placeholder="дд.мм.гггг" value="<?= htmlspecialcharsbx($dateFromValue) ?>" data-leisure-date-from aria-label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LEISURE_DATE_FROM')) ?>">
+                        <span aria-hidden="true">–</span>
+                        <input type="text" inputmode="numeric" maxlength="10" autocomplete="off" class="datepicker-input" placeholder="дд.мм.гггг" value="<?= htmlspecialcharsbx($dateToValue) ?>" data-leisure-date-to aria-label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LEISURE_DATE_TO')) ?>">
+                    </span>
                 </span>
-            </button>
-            <div class="belveb-leisure__menu belveb-leisure__menu--range">
-                <label class="belveb-leisure__range">
-                    <span><?= GetMessage('BELVEB_LEISURE_DATE_FROM') ?></span>
-                    <input type="date" value="<?= htmlspecialcharsbx($from) ?>" data-leisure-date-from aria-label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LEISURE_DATE_FROM')) ?>">
-                </label>
-                <label class="belveb-leisure__range">
-                    <span><?= GetMessage('BELVEB_LEISURE_DATE_TO') ?></span>
-                    <input type="date" value="<?= htmlspecialcharsbx($to) ?>" data-leisure-date-to aria-label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_LEISURE_DATE_TO')) ?>">
-                </label>
-                <button class="belveb-leisure__range-reset" type="button" data-leisure-date-reset><?= GetMessage('BELVEB_LEISURE_ALL_DATES') ?></button>
             </div>
         </div>
         <div class="belveb-leisure__filter" data-leisure-menu="section">

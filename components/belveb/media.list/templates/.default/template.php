@@ -67,7 +67,7 @@ $payload = [
                 <div class="grid grid-cols-3 gap-[15px]" :class="defaultLayout || view.filtered ? 'mt-4' : 'mt-8'">
                     <media-card v-for="card in view.items" :key="card.kind + card.id" :card="card" :button="buttonText"></media-card>
                 </div>
-                <ui-pager :page="view.page" :pages="view.pages" :labels="pagerLabels" @change="goPage"></ui-pager>
+                <ui-pager look="news" :page="view.page" :pages="view.pages" :labels="pagerLabels" @change="goPage"></ui-pager>
             </div>
         </div>
     </template>

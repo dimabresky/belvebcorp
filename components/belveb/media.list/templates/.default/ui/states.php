@@ -40,5 +40,5 @@ $iconDate = belvebTemplateImage('icon-calendar-lg.svg');
     </span>
     <p class="mt-6 text-[25px] font-medium leading-[28px] text-heading">{{ emptyTitle }}</p>
     <p class="mt-2.5 max-w-[520px] text-[18px] leading-[22px] text-muted">{{ emptyText }}</p>
-    <button v-if="view.filtered" type="button" class="btn btn-primary mt-6 px-8" @click="reset">{{ text('BELVEB_MEDIA_LIST_RESET') }}</button>
+    <button v-if="view.filtered" type="button" class="media-reset btn btn-primary mt-6 px-8" @click="reset">{{ text('BELVEB_MEDIA_LIST_RESET') }}</button>
 </div>

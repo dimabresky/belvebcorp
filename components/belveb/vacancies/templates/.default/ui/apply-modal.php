@@ -100,7 +100,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 >×</button>
                 <p v-if="form.errors.file" class="mt-1 text-[13px] text-toast-error">{{ form.errors.file }}</p>
             </div>
-            <label class="mt-4 flex items-start gap-2 text-[13px] leading-4 text-foreground">
+            <label class="vacancy-consent mt-4 flex items-start gap-2 text-[13px] leading-4 text-foreground">
                 <input
                     type="checkbox"
                     class="mt-0.5 size-[16px] rounded-[3px] border border-muted-soft"
@@ -121,16 +121,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 </span>
             </label>
             <p v-if="form.errors.consent" class="mt-1 text-[13px] text-toast-error">{{ form.errors.consent }}</p>
-            <div class="mt-5 flex gap-3">
+            <div class="vacancy-form-actions">
                 <button
                     type="button"
-                    class="btn btn-ghost min-w-[120px]"
+                    class="vacancy-form-cancel"
                     :disabled="form.sending"
                     @click="$emit('close')"
                 >{{ text('BELVEB_VACANCIES_FORM_CANCEL') }}</button>
                 <button
                     type="button"
-                    class="btn btn-primary min-w-[180px] flex-1"
+                    class="vacancy-form-send"
                     :disabled="form.sending || !form.consent"
                     @click="$emit('send')"
                 >{{ form.sending ? (form.progress ? form.progress + '%' : text('BELVEB_VACANCIES_FORM_SENDING')) : text('BELVEB_VACANCIES_FORM_SEND') }}</button>

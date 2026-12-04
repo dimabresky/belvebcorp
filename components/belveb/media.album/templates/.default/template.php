@@ -62,7 +62,7 @@ $payload = [
             <div v-else>
                 <?php include __DIR__ . '/ui/grid.php'; ?>
             </div>
-            <ui-pagination v-if="pages > 1" :page="page" :pages="pages" :label="pagerLabels.nav" @change="goPage"></ui-pagination>
+            <ui-pagination v-if="pages > 1" look="news" :page="page" :pages="pages" :label="pagerLabels.nav" @change="goPage"></ui-pagination>
         </div>
     </template>
 </section>

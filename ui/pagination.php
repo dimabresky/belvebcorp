@@ -11,7 +11,16 @@ if (defined('BELVEB_PAGINATION_UI')) {
 define('BELVEB_PAGINATION_UI', true);
 ?>
 <template id="ui-pagination">
-<nav class="mt-5 flex items-center justify-center gap-4" :aria-label="label">
+<nav v-if="look === 'news'" class="album-pager" :aria-label="label">
+    <button v-if="page > 1" type="button" @click="go(page - 1)">‹</button>
+    <template v-for="(item, index) in items" :key="index">
+        <span v-if="item === '...'">…</span>
+        <span v-else-if="item === page" class="is-current">{{ item }}</span>
+        <button v-else type="button" @click="go(item)">{{ item }}</button>
+    </template>
+    <button v-if="page < pages" type="button" @click="go(page + 1)">›</button>
+</nav>
+<nav v-else class="mt-5 flex items-center justify-center gap-4" :aria-label="label">
     <button type="button" class="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-foreground disabled:cursor-default disabled:opacity-30" :disabled="page <= 1" @click="go(page - 1)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -40,6 +49,7 @@ BX.Vue3.BitrixVue.mutableComponent('ui-pagination', {
         page: {type: Number, required: true},
         pages: {type: Number, required: true},
         label: {type: String, default: ''},
+        look: {type: String, default: ''},
     },
     computed: {
         items: function () {

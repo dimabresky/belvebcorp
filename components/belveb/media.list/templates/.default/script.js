@@ -63,6 +63,7 @@
                     token: 0,
                     controller: null,
                     timer: 0,
+                    menu: '',
                 };
             },
             computed: {
@@ -85,6 +86,15 @@
                     }
 
                     return this.text('BELVEB_MEDIA_LIST_NOTHING_TITLE');
+                },
+                typeLabel: function () {
+                    var index;
+                    for (index = 0; index < this.types.length; index++) {
+                        if (this.types[index].key === this.filter.type) {
+                            return this.types[index].label;
+                        }
+                    }
+                    return this.text('BELVEB_MEDIA_LIST_TYPE_ALL');
                 },
                 emptyText: function () {
                     if (!this.view.filtered) {
@@ -111,11 +121,21 @@
                 },
             },
             mounted: function () {
+                var self = this;
                 remember();
                 window.addEventListener('popstate', this.onPopState);
+                this.onDocClick = function (event) {
+                    var drop = self.$el && self.$el.querySelector('.media-drop');
+                    if (drop && drop.contains(event.target)) {
+                        return;
+                    }
+                    self.menu = '';
+                };
+                document.addEventListener('click', this.onDocClick);
             },
             beforeUnmount: function () {
                 window.removeEventListener('popstate', this.onPopState);
+                document.removeEventListener('click', this.onDocClick);
             },
             methods: {
                 text: function (key) {
@@ -218,8 +238,12 @@
                 onDatesClear: function () {
                     this.apply({from: '', to: ''});
                 },
-                onType: function (event) {
-                    this.apply({type: event.target.value});
+                toggleType: function () {
+                    this.menu = this.menu === 'type' ? '' : 'type';
+                },
+                pickType: function (key) {
+                    this.menu = '';
+                    this.apply({type: key});
                 },
                 onPopState: function () {
                     var next = filterFromUrl();

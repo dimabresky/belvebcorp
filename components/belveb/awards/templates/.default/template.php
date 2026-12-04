@@ -58,7 +58,7 @@ BX.message(<?= Json::encode($messages) ?>);
 </script>
 <div id="awards-root" class="mt-[30px] w-full" data-awards>
     <?php if ($tabs !== []): ?>
-        <nav class="flex flex-wrap gap-2.5" role="tablist" aria-label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_AWARDS_TABS_LABEL')) ?>">
+        <nav class="awards-tabs" role="tablist" aria-label="<?= htmlspecialcharsbx((string) GetMessage('BELVEB_AWARDS_TABS_LABEL')) ?>">
             <?php foreach ($tabs as $tab): ?>
                 <?php
                 $code = (string) ($tab['code'] ?? '');
