@@ -272,7 +272,16 @@
             methods: {
                 onCardClick: function (event) {
                     var target = event.target;
-                    if (target.closest && target.closest('a, button, input, textarea, select, label') && !target.closest('.vacancy-more')) {
+                    if (!target.closest) {
+                        return;
+                    }
+                    if (target.closest('.vacancy-panel')) {
+                        return;
+                    }
+                    if (window.getSelection && String(window.getSelection()).trim() !== '') {
+                        return;
+                    }
+                    if (target.closest('a, button, input, textarea, select, label') && !target.closest('.vacancy-more')) {
                         return;
                     }
                     this.$emit('toggle');

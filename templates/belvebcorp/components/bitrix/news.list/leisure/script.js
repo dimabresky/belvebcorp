@@ -126,7 +126,7 @@
                 if (from) {
                     rangePicker.setDates(formatDate(from), formatDate(to || from));
                 } else {
-                    rangePicker.datepickers[0].setDate({clear: true});
+                    rangePicker.setDates({clear: true}, {clear: true});
                 }
                 silentDates = false;
             }
@@ -198,25 +198,6 @@
         }
 
         board.addEventListener('click', function (event) {
-            var reset = event.target.closest('[data-leisure-date-reset]');
-            if (reset && board.contains(reset)) {
-                board.setAttribute('data-leisure-from', '');
-                board.setAttribute('data-leisure-to', '');
-                var fromInput = board.querySelector('[data-leisure-date-from]');
-                var toInput = board.querySelector('[data-leisure-date-to]');
-                if (fromInput) {
-                    fromInput.value = '';
-                }
-                if (toInput) {
-                    toInput.value = '';
-                }
-                if (dateLabel) {
-                    dateLabel.textContent = rangeLabel('', '');
-                }
-                closeMenus();
-                load(true);
-                return;
-            }
             var toggle = event.target.closest('.belveb-leisure__toggle');
             if (toggle && board.contains(toggle)) {
                 var menu = toggle.closest('[data-leisure-menu]');
