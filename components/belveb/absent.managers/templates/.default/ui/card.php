@@ -7,7 +7,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 <template id="absent-card">
     <article
         class="absent-card rounded-[20px] bg-surface p-6"
-        @click="$emit('toggle', item.id)"
+        :class="{'is-expandable': item.substitute}"
+        @click="item.substitute && $emit('toggle', item.id)"
     >
         <div class="flex items-start gap-5">
             <belveb-avatar class="shrink-0" :view="person.avatar || {}" :size="72"></belveb-avatar>
@@ -44,17 +45,26 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     {{ item.typeLabel }}
                 </span>
                 <button
+                    v-if="item.substitute"
                     type="button"
-                    class="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface"
+                    class="absent-more inline-flex size-9 items-center justify-center rounded-full border bg-surface"
+                    :class="{'is-open': open}"
                     :aria-expanded="open ? 'true' : 'false'"
                     :aria-label="text('BELVEB_ABSENT_EXPAND')"
                     @click.stop="$emit('toggle', item.id)"
                 >
-                    <img :src="images + (open ? 'icon-chevron-up.svg' : 'icon-chevron-down.svg')" width="16" height="16" alt="">
+                    <img :src="images + 'icon-chevron-down.svg'" width="16" height="16" alt="">
                 </button>
             </div>
         </div>
-        <div v-if="open && item.substitute" class="mt-5 border-t border-border pt-5">
+        <transition
+            name="absent-panel"
+            @enter="onPanelEnter"
+            @after-enter="onPanelAfter"
+            @leave="onPanelLeave"
+        >
+        <div v-if="open && item.substitute" class="absent-panel">
+            <div class="absent-panel__body mt-5 border-t border-border pt-5">
             <p class="text-[14px] leading-5 text-muted">{{ text('BELVEB_ABSENT_WHO') }}</p>
             <div class="mt-4 flex items-start gap-4">
                 <belveb-avatar class="shrink-0" :view="item.substitute.avatar || {}" :size="64"></belveb-avatar>
@@ -81,6 +91,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <span class="text-muted">{{ text('BELVEB_ABSENT_ORDER') }}</span>
                 {{ ' ' }}{{ item.orderLabel }}
             </p>
+            </div>
         </div>
+        </transition>
     </article>
 </template>

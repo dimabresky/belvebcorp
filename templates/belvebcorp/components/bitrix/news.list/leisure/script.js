@@ -68,6 +68,48 @@
             return { from: from, to: to };
         }
 
+        var dateBox = board.querySelector('[data-leisure-dates]');
+        var rangePicker = null;
+        var silentDates = false;
+        if (dateBox && typeof DateRangePicker === 'function') {
+            rangePicker = new DateRangePicker(dateBox, {
+                language: 'ru',
+                format: 'dd.mm.yyyy',
+                weekStart: 1,
+                autohide: false,
+                container: dateBox
+            });
+            var startPicker = rangePicker.datepickers[0];
+            rangePicker.datepickers[1].setOptions({showOnFocus: false, showOnClick: false});
+            rangePicker.inputs[1].addEventListener('mousedown', function (event) {
+                event.stopPropagation();
+            });
+            rangePicker.inputs[1].addEventListener('focus', function () {
+                startPicker.show();
+            });
+            rangePicker.inputs.forEach(function (input) {
+                input.addEventListener('changeDate', function () {
+                    if (silentDates) {
+                        return;
+                    }
+                    var dates = rangePicker.getDates('yyyy-mm-dd');
+                    var nextFrom = dates[0] || '';
+                    var nextTo = dates[1] || '';
+                    if (!nextFrom !== !nextTo) {
+                        return;
+                    }
+                    board.setAttribute('data-leisure-from', nextFrom);
+                    board.setAttribute('data-leisure-to', nextTo);
+                    if (nextFrom !== nextTo) {
+                        rangePicker.datepickers.forEach(function (picker) {
+                            picker.hide();
+                        });
+                    }
+                    load(true);
+                });
+            });
+        }
+
         function sync(from, to, section) {
             from = day(from);
             to = day(to);
@@ -79,17 +121,14 @@
             board.setAttribute('data-leisure-from', from);
             board.setAttribute('data-leisure-to', to);
             board.setAttribute('data-leisure-section', section);
-            var fromInput = board.querySelector('[data-leisure-date-from]');
-            var toInput = board.querySelector('[data-leisure-date-to]');
-            var dateLabel = board.querySelector('[data-leisure-date-label]');
-            if (fromInput) {
-                fromInput.value = from;
-            }
-            if (toInput) {
-                toInput.value = to;
-            }
-            if (dateLabel) {
-                dateLabel.textContent = rangeLabel(from, to);
+            if (rangePicker) {
+                silentDates = true;
+                if (from) {
+                    rangePicker.setDates(formatDate(from), formatDate(to || from));
+                } else {
+                    rangePicker.setDates({clear: true}, {clear: true});
+                }
+                silentDates = false;
             }
             var option = optionBy(section);
             var menu = option && option.closest('[data-leisure-menu]');
@@ -158,50 +197,7 @@
             });
         }
 
-        var dateLabel = board.querySelector('[data-leisure-date-label]');
-
-        board.addEventListener('change', function (event) {
-            var input = event.target.closest('[data-leisure-date-from], [data-leisure-date-to]');
-            if (!input || !board.contains(input)) {
-                return;
-            }
-            var fromInput = board.querySelector('[data-leisure-date-from]');
-            var toInput = board.querySelector('[data-leisure-date-to]');
-            board.setAttribute('data-leisure-from', fromInput ? day(fromInput.value || '') : '');
-            board.setAttribute('data-leisure-to', toInput ? day(toInput.value || '') : '');
-            var range = readRange();
-            if (dateLabel) {
-                dateLabel.textContent = rangeLabel(range.from, range.to);
-            }
-            if (fromInput) {
-                fromInput.value = range.from;
-            }
-            if (toInput) {
-                toInput.value = range.to;
-            }
-            load(true);
-        });
-
         board.addEventListener('click', function (event) {
-            var reset = event.target.closest('[data-leisure-date-reset]');
-            if (reset && board.contains(reset)) {
-                board.setAttribute('data-leisure-from', '');
-                board.setAttribute('data-leisure-to', '');
-                var fromInput = board.querySelector('[data-leisure-date-from]');
-                var toInput = board.querySelector('[data-leisure-date-to]');
-                if (fromInput) {
-                    fromInput.value = '';
-                }
-                if (toInput) {
-                    toInput.value = '';
-                }
-                if (dateLabel) {
-                    dateLabel.textContent = rangeLabel('', '');
-                }
-                closeMenus();
-                load(true);
-                return;
-            }
             var toggle = event.target.closest('.belveb-leisure__toggle');
             if (toggle && board.contains(toggle)) {
                 var menu = toggle.closest('[data-leisure-menu]');

@@ -13,7 +13,6 @@ use Bitrix\Main\Web\Json;
 Extension::load('ui.vue3');
 $this->addExternalCss(SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.css');
 
-include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/segmented.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/status-chip.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/people/person-card.php';
 
@@ -59,11 +58,14 @@ BX.message(<?= Json::encode($messages) ?>);
 <div>
     <h2 class="text-[30px] font-bold text-foreground">{{ text('BELVEB_BIRTHDAYS_TITLE') }}</h2>
     <div class="mt-6 flex flex-wrap items-center gap-5">
-        <div class="flex flex-wrap items-center gap-2.5" role="tablist" :aria-label="text('BELVEB_BIRTHDAYS_TITLE')">
+        <div class="birthdays-periods" role="tablist" :aria-label="text('BELVEB_BIRTHDAYS_TITLE')">
             <button v-for="(item, index) in periods" :key="item.id" type="button" role="tab" class="pill" :class="{'pill-active': period === item.id}" :aria-selected="period === item.id ? 'true' : 'false'" @click="setPeriod(item.id)" @keydown="onPeriodKey($event, index)">{{ item.label }}</button>
         </div>
         <span class="h-[30px] w-px bg-border" aria-hidden="true"></span>
-        <ui-segmented :options="statuses" :model-value="status" :label="text('BELVEB_BIRTHDAYS_STATUS_LABEL')" @update:model-value="setStatus"></ui-segmented>
+        <div class="birthdays-status" role="tablist" :aria-label="text('BELVEB_BIRTHDAYS_STATUS_LABEL')">
+            <span class="birthdays-status__thumb" aria-hidden="true"></span>
+            <button v-for="(option, index) in statuses" :key="option.id" type="button" role="tab" class="birthdays-status__tab" :aria-selected="status === option.id ? 'true' : 'false'" @click="setStatus(option.id)" @keydown="onStatusKey($event, index)">{{ option.label }}<span class="birthdays-status__count">&nbsp;({{ option.count }})</span></button>
+        </div>
     </div>
     <div v-if="emptyKind === 'today'" class="mt-8">
         <p class="text-[17px] text-heading">{{ text('BELVEB_BIRTHDAYS_EMPTY_TODAY') }}</p>
@@ -159,6 +161,9 @@ BX.ready(function () {
                         {id: 'done', label: this.text('BELVEB_BIRTHDAYS_STATUS_DONE'), count: this.counts.done},
                     ];
                 },
+                statusTrack: function () {
+                    return this.status + ':' + this.counts.all + ':' + this.counts.todo + ':' + this.counts.done;
+                },
                 periodPeople: function () {
                     var self = this;
                     return this.people.filter(function (person) {
@@ -233,9 +238,16 @@ BX.ready(function () {
                 status: function () {
                     this.remember();
                 },
+                statusTrack: function () {
+                    var self = this;
+                    this.$nextTick(function () {
+                        self.placeStatus(true);
+                    });
+                },
             },
             mounted: function () {
                 this.remember();
+                this.placeStatus(false);
             },
             methods: {
                 text: function (key) {
@@ -255,6 +267,48 @@ BX.ready(function () {
                 },
                 setStatus: function (status) {
                     this.status = status;
+                },
+                placeStatus: function (animate) {
+                    var bar = this.$el && this.$el.querySelector('.birthdays-status');
+                    var thumb = bar && bar.querySelector('.birthdays-status__thumb');
+                    var active = bar && bar.querySelector('.birthdays-status__tab[aria-selected="true"]');
+                    if (!bar || !thumb || !active) {
+                        return;
+                    }
+                    var top = active.offsetTop + 'px';
+                    var height = active.offsetHeight + 'px';
+                    var width = active.offsetWidth + 'px';
+                    var transform = 'translateX(' + active.offsetLeft + 'px)';
+                    if (!animate) {
+                        thumb.style.transition = 'none';
+                    }
+                    thumb.style.top = top;
+                    thumb.style.height = height;
+                    thumb.style.width = width;
+                    thumb.style.transform = transform;
+                    if (!animate) {
+                        thumb.offsetWidth;
+                        thumb.style.transition = '';
+                    }
+                    bar.classList.add('is-ready');
+                },
+                onStatusKey: function (event, index) {
+                    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
+                        return;
+                    }
+                    event.preventDefault();
+                    var next = index + (event.key === 'ArrowRight' ? 1 : -1);
+                    if (next < 0) {
+                        next = this.statuses.length - 1;
+                    }
+                    if (next >= this.statuses.length) {
+                        next = 0;
+                    }
+                    this.setStatus(this.statuses[next].id);
+                    var buttons = event.currentTarget.parentNode.querySelectorAll('.birthdays-status__tab');
+                    if (buttons[next]) {
+                        buttons[next].focus();
+                    }
                 },
                 onPeriodKey: function (event, index) {
                     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {

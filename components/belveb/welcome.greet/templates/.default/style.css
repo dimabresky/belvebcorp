@@ -1,3 +1,85 @@
+.welcome-greet-cancel,
+.welcome-greet-send {
+    border-style: solid;
+    border-width: 1px;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.welcome-greet-cancel {
+    border-color: rgba(91, 120, 251, 0.6);
+    background: transparent;
+    color: #0d0c54;
+    cursor: pointer;
+}
+
+.welcome-greet-cancel:hover:not(:disabled),
+.welcome-greet-cancel:focus-visible:not(:disabled) {
+    border-color: #5b78fb;
+    background: transparent;
+    color: #5b78fb;
+}
+
+.welcome-greet-send.is-ready {
+    border-color: #6177f3;
+    background: #6177f3;
+    color: #fff;
+    cursor: pointer;
+}
+
+.welcome-greet-send.is-ready:hover,
+.welcome-greet-send.is-ready:focus-visible {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.welcome-greet-send.is-off {
+    border-color: #c3c2d3;
+    background: #e7e7f0;
+    color: #9799b1;
+    cursor: default;
+}
+
+.welcome-greet-send.is-busy {
+    border-color: rgba(91, 120, 251, 0.6);
+    background: rgba(91, 120, 251, 0.6);
+    color: #fff;
+    cursor: default;
+}
+
+.welcome-discard {
+    position: relative;
+    padding: 20px;
+}
+
+.welcome-discard__close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    transition: background-color .3s;
+}
+
+.welcome-discard__close:hover,
+.welcome-discard__close:focus-visible {
+    background: #e7e7f0;
+}
+
+.welcome-discard__back,
+.welcome-discard__confirm {
+    transition: background-color .3s, color .3s;
+}
+
+.welcome-discard__back:hover,
+.welcome-discard__back:focus-visible {
+    background: #fff;
+    color: #6177f3;
+}
+
+.welcome-discard__confirm:hover,
+.welcome-discard__confirm:focus-visible {
+    background: #d63646;
+}
+
 .welcome-panel button,
 .welcome-panel button:disabled {
     cursor: pointer;

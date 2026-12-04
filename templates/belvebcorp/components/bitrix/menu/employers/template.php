@@ -38,16 +38,17 @@ if ($items === []) {
     <div class="employers-menu__row" data-employers-menu>
     <?php foreach ($items as $item) { ?>
         <a
-            class="<?= $item['current']
-                ? 'inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap border-b-[1.333px] border-[#1a68ff] p-3 text-[15px] font-medium leading-[18px] text-foreground'
-                : 'inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap border-b-[1.333px] border-heading p-3 text-[15px] font-medium leading-[18px] text-muted' ?>"
+            class="employers-menu__link<?= $item['current'] ? ' is-current text-foreground' : ' text-muted' ?>"
             href="<?= htmlspecialcharsbx($item['link']) ?>"
             <?= $item['current'] ? 'aria-current="page"' : '' ?>
         >
-            <?php if ($item['icon'] !== '') { ?>
-                <span class="inline-flex size-4 shrink-0 items-center justify-center">
-                    <img src="<?= belvebTemplateImage($item['icon']) ?>" width="<?= htmlspecialcharsbx($item['width']) ?>" height="<?= htmlspecialcharsbx($item['height']) ?>" alt="">
-                </span>
+            <?php if ($item['icon'] !== '') {
+                $icon = belvebTemplateImage($item['icon']);
+                ?>
+                <span
+                    class="employers-menu__icon"
+                    style="width: <?= htmlspecialcharsbx($item['width']) ?>px; height: <?= htmlspecialcharsbx($item['height']) ?>px; -webkit-mask-image: url('<?= htmlspecialcharsbx($icon) ?>'); mask-image: url('<?= htmlspecialcharsbx($icon) ?>');"
+                ></span>
             <?php } ?>
             <?= htmlspecialcharsbx($item['text']) ?>
         </a>

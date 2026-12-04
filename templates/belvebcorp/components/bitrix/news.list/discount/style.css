@@ -149,8 +149,8 @@
     position: relative;
     z-index: 1;
     display: block;
-    height: 200px;
-    margin-bottom: -40px;
+    height: 228px;
+    margin-bottom: 0;
     overflow: hidden;
     border-radius: 20px 20px 0 0;
     background: #d9dee8;
@@ -165,14 +165,6 @@
 
 .belveb-discount__card:hover .belveb-discount__photo {
     transform: scale(1.1);
-}
-
-.belveb-discount__media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: rgba(0, 0, 0, 0.2);
 }
 
 .belveb-discount__logo {
@@ -203,9 +195,10 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
     min-height: 168px;
-    padding: 15px;
+    margin-top: -22px;
+    padding: 16px;
     border: 1px solid #e7e7f0;
     border-radius: 20px;
     background: #fff;
@@ -235,13 +228,16 @@
     display: -webkit-box;
     overflow: hidden;
     color: #0d0c54;
+    min-height: 2.2em;
+    margin: 0;
     font-size: 20px;
     font-weight: 500;
-    line-height: 21px;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
     text-decoration: none;
     transition: color .3s;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 2;
 }
 
 .belveb-discount__button {
@@ -249,23 +245,29 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    width: 130px;
-    height: 35px;
+    width: 100%;
+    height: 40px;
     margin-top: auto;
-    border: 1px solid #c3ccff;
-    border-radius: 5px;
-    background: #6177f3;
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    border-radius: 10px;
+    background: #5b78fb;
     color: #fff;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
-    line-height: 15px;
+    line-height: 20px;
+    letter-spacing: -0.8px;
     text-decoration: none;
     transition: .3s;
 }
 
 .belveb-discount__card:hover .belveb-discount__name,
+.belveb-discount__name:hover,
+.belveb-discount__name:focus-visible {
+    color: #6177f3;
+}
+
 .belveb-discount__button:hover,
-.belveb-discount__name:hover {
+.belveb-discount__button:focus-visible {
     color: #5b78fb;
 }
 

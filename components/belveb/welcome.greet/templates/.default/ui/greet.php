@@ -28,7 +28,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <p class="mt-6 text-[15px] font-medium text-heading">{{ text('BELVEB_WELCOME_PRESETS') }}</p>
         <ui-choice-chips class="welcome-presets mt-3" multiple :options="presetList" :active-codes="activeCodes" :disabled="sending" :label="text('BELVEB_WELCOME_PRESETS')" @pick="onPick"></ui-choice-chips>
         <div class="mt-8 flex items-center gap-4">
-            <button type="button" class="btn h-[65px] w-[217px] cursor-pointer rounded-[10px] border border-muted-soft bg-border text-[20px] font-medium text-muted" :disabled="sending" @click="onModalClose">{{ text('BELVEB_WELCOME_CANCEL') }}</button>
+            <button type="button" class="welcome-greet-cancel btn h-[65px] w-[217px] rounded-[10px] text-[20px] font-medium" :disabled="sending" @click="onModalClose">{{ text('BELVEB_WELCOME_CANCEL') }}</button>
             <button type="button" class="btn h-[65px] flex-1 gap-2.5 rounded-[10px] text-[20px] font-medium" :class="sendClass" :disabled="!canPress" @click="send">
                 <span v-if="sending" class="welcome-spin" aria-hidden="true"></span>
                 {{ sending ? text('BELVEB_WELCOME_SENDING') : text('BELVEB_WELCOME_SEND') }}
@@ -46,21 +46,21 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <p class="mt-6 text-[18px] leading-[27px] text-muted">{{ timerText }}</p>
     </div>
     <div v-if="confirming && !sent" class="absolute inset-0 z-10 flex items-center justify-center bg-heading/20 p-4 backdrop-blur-sm" @click.self="dismissConfirm">
-        <div class="w-max max-w-full rounded-[20px] bg-surface px-7 pb-7 pt-[17px]" role="dialog" aria-modal="true" aria-labelledby="welcome-discard-title" @click.stop>
+        <div class="welcome-discard w-max max-w-full rounded-[20px] bg-surface" role="dialog" aria-modal="true" aria-labelledby="welcome-discard-title" @click.stop>
+            <button type="button" class="welcome-discard__close flex size-[30px] shrink-0 items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_WELCOME_DISCARD_BACK')" @click="dismissConfirm">
+                <img :src="cross" width="18" height="18" alt="">
+            </button>
             <div class="max-w-[324px]">
-                <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start">
                     <div class="flex size-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#ffd9dd]">
                         <img :src="cancelIcon" width="30" height="30" alt="">
                     </div>
-                    <button type="button" class="flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-tint" :aria-label="text('BELVEB_WELCOME_DISCARD_BACK')" @click="dismissConfirm">
-                        <img :src="cross" width="18" height="18" alt="">
-                    </button>
                 </div>
                 <h2 id="welcome-discard-title" class="mt-[15px] text-[20px] font-bold leading-[22px] text-heading">{{ text('BELVEB_WELCOME_DISCARD_TITLE') }}</h2>
             </div>
             <div class="mt-[15px] flex items-center gap-2.5">
-                <button id="welcome-greet-back" type="button" class="btn h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-[10px] bg-border px-4 text-[15px] font-normal leading-4 text-muted" @click="dismissConfirm">{{ text('BELVEB_WELCOME_DISCARD_BACK') }}</button>
-                <button type="button" class="btn h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-[10px] bg-[#eb4254] px-7 text-[15px] font-normal leading-4 text-white" @click="discard">{{ text('BELVEB_WELCOME_MODAL_CLOSE') }}</button>
+                <button id="welcome-greet-back" type="button" class="welcome-discard__back btn h-10 shrink-0 whitespace-nowrap rounded-[10px] bg-border px-4 text-[15px] font-normal leading-4 text-muted" @click="dismissConfirm">{{ text('BELVEB_WELCOME_DISCARD_BACK') }}</button>
+                <button type="button" class="welcome-discard__confirm btn h-10 shrink-0 whitespace-nowrap rounded-[10px] bg-[#eb4254] px-7 text-[15px] font-normal leading-4 text-white" @click="discard">{{ text('BELVEB_WELCOME_MODAL_CLOSE') }}</button>
             </div>
         </div>
     </div>
@@ -125,12 +125,12 @@ BX.Vue3.BitrixVue.mutableComponent('welcome-greet', {
         },
         sendClass: function () {
             if (this.sending) {
-                return 'cursor-pointer border border-[rgba(91,120,251,0.6)] bg-[rgba(91,120,251,0.6)] text-white';
+                return 'welcome-greet-send is-busy';
             }
             if (!this.canPress) {
-                return 'cursor-pointer border border-muted-soft bg-border text-muted';
+                return 'welcome-greet-send is-off';
             }
-            return 'btn-primary cursor-pointer hover:border-[rgba(91,120,251,0.6)] hover:bg-[#a4acff] focus-visible:border-[rgba(91,120,251,0.6)] focus-visible:bg-[#a4acff]';
+            return 'welcome-greet-send is-ready';
         },
         panelClass: function () {
             return 'welcome-panel relative max-h-[calc(100vh-32px)] w-full max-w-[630px] overflow-hidden rounded-[20px] bg-surface';

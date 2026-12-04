@@ -61,8 +61,10 @@ ob_start();
                             <span><?= htmlspecialcharsbx($card['SECTION_NAME']) ?></span>
                         <?php } ?>
                     </p>
-                    <a class="belveb-discount__name" href="<?= htmlspecialcharsbx($url) ?>"><?= htmlspecialcharsbx((string) ($item['~NAME'] ?? '')) ?></a>
-                    <a class="belveb-discount__button" href="<?= htmlspecialcharsbx($url) ?>"><?= GetMessage('BELVEB_DISCOUNT_MORE') ?></a>
+                    <a class="belveb-discount__name"
+                        href="<?= htmlspecialcharsbx($url) ?>"><?= htmlspecialcharsbx((string) ($item['~NAME'] ?? '')) ?></a>
+                    <a class="belveb-discount__button"
+                        href="<?= htmlspecialcharsbx($url) ?>"><?= GetMessage('BELVEB_DISCOUNT_MORE') ?></a>
                 </div>
             </article>
         <?php } ?>
@@ -79,39 +81,42 @@ foreach ($sections as $section) {
     }
 }
 ?>
-<div
-    class="belveb-discount"
-    data-discount-board
-    data-discount-sort="<?= htmlspecialcharsbx($sort) ?>"
-    data-discount-section="<?= htmlspecialcharsbx($current) ?>"
->
+<div class="belveb-discount" data-discount-board data-discount-sort="<?= htmlspecialcharsbx($sort) ?>"
+    data-discount-section="<?= htmlspecialcharsbx($current) ?>">
     <div class="belveb-discount__filters">
         <div class="belveb-discount__filter" data-discount-menu="sort">
             <button class="belveb-discount__toggle" type="button" aria-expanded="false">
-                <img src="<?= htmlspecialcharsbx($folder . '/images/icon-sort.svg') ?>" width="30" height="30" alt="">
+                <img src="<?= htmlspecialcharsbx($folder . '/images/icon-sort.svg') ?>" width="20" height="20" alt="">
                 <span class="belveb-discount__filter-copy">
                     <span class="belveb-discount__filter-label"><?= GetMessage('BELVEB_DISCOUNT_SORT') ?></span>
                     <span class="belveb-discount__filter-value" data-discount-current><?= $sortLabel ?></span>
                 </span>
-                <img class="belveb-discount__chevron" src="<?= htmlspecialcharsbx($folder . '/images/icon-chevron.svg') ?>" width="24" height="24" alt="">
+                <img class="belveb-discount__chevron"
+                    src="<?= htmlspecialcharsbx($folder . '/images/icon-chevron.svg') ?>" width="24" height="24" alt="">
             </button>
             <div class="belveb-discount__menu">
-                <button class="belveb-discount__option" type="button" data-discount-sort="new"><?= GetMessage('BELVEB_DISCOUNT_SORT_NEW') ?></button>
-                <button class="belveb-discount__option" type="button" data-discount-sort="old"><?= GetMessage('BELVEB_DISCOUNT_SORT_OLD') ?></button>
+                <button class="belveb-discount__option" type="button"
+                    data-discount-sort="new"><?= GetMessage('BELVEB_DISCOUNT_SORT_NEW') ?></button>
+                <button class="belveb-discount__option" type="button"
+                    data-discount-sort="old"><?= GetMessage('BELVEB_DISCOUNT_SORT_OLD') ?></button>
             </div>
         </div>
         <div class="belveb-discount__filter belveb-discount__filter--category" data-discount-menu="section">
             <button class="belveb-discount__toggle" type="button" aria-expanded="false">
                 <span class="belveb-discount__filter-copy">
                     <span class="belveb-discount__filter-label"><?= GetMessage('BELVEB_DISCOUNT_CATEGORY') ?></span>
-                    <span class="belveb-discount__filter-value" data-discount-current><?= htmlspecialcharsbx($sectionLabel) ?></span>
+                    <span class="belveb-discount__filter-value"
+                        data-discount-current><?= htmlspecialcharsbx($sectionLabel) ?></span>
                 </span>
-                <img class="belveb-discount__chevron" src="<?= htmlspecialcharsbx($folder . '/images/icon-chevron.svg') ?>" width="24" height="24" alt="">
+                <img class="belveb-discount__chevron"
+                    src="<?= htmlspecialcharsbx($folder . '/images/icon-chevron.svg') ?>" width="24" height="24" alt="">
             </button>
             <div class="belveb-discount__menu">
-                <button class="belveb-discount__option" type="button" data-discount-section=""><?= GetMessage('BELVEB_DISCOUNT_ALL') ?></button>
+                <button class="belveb-discount__option" type="button"
+                    data-discount-section=""><?= GetMessage('BELVEB_DISCOUNT_ALL') ?></button>
                 <?php foreach ($sections as $section) { ?>
-                    <button class="belveb-discount__option" type="button" data-discount-section="<?= htmlspecialcharsbx($section['CODE']) ?>"><?= htmlspecialcharsbx($section['NAME']) ?></button>
+                    <button class="belveb-discount__option" type="button"
+                        data-discount-section="<?= htmlspecialcharsbx($section['CODE']) ?>"><?= htmlspecialcharsbx($section['NAME']) ?></button>
                 <?php } ?>
             </div>
         </div>

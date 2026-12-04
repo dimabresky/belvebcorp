@@ -19,7 +19,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     </span>
                 </span>
                 <a
-                    class="inline-flex size-[30px] shrink-0 items-center justify-center"
+                    class="vacancy-doc__download inline-flex size-[30px] shrink-0 items-center justify-center"
                     :href="doc.src"
                     :download="doc.name"
                     :aria-label="text('BELVEB_VACANCIES_DOCS_DOWNLOAD')"

@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="new-toolbar">
-    <div class="flex flex-wrap items-center gap-4">
+    <div class="new-toolbar flex flex-wrap items-center gap-4">
         <ui-period-pills
             :options="periods"
             :model-value="period"
@@ -43,7 +43,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="relative">
         <button
             type="button"
-            class="flex h-[55px] w-full items-center justify-between gap-3 rounded-[15px] border border-border bg-surface px-4 text-left text-[15px] text-foreground"
+            class="new-dept flex h-[55px] w-full items-center justify-between gap-3 rounded-[15px] border border-border bg-surface px-4 text-left text-[15px] text-foreground"
             :aria-expanded="open ? 'true' : 'false'"
             @click="toggle"
         >
@@ -75,8 +75,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <button
                     type="button"
                     role="option"
-                    class="block w-full px-4 py-3 text-left text-[15px]"
-                    :class="isAll ? 'bg-tint text-heading' : 'text-foreground'"
+                    class="new-option block w-full px-4 py-3 text-left text-[15px]"
+                    :class="{'is-current': isAll}"
                     :aria-selected="isAll ? 'true' : 'false'"
                     @click="choose(emptyValue)"
                 >{{ label }}</button>
@@ -86,8 +86,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     :key="option.id"
                     type="button"
                     role="option"
-                    class="block w-full px-4 py-3 text-left text-[15px]"
-                    :class="chosen(option) ? 'bg-tint text-heading' : 'text-foreground'"
+                    class="new-option block w-full px-4 py-3 text-left text-[15px]"
+                    :class="{'is-current': chosen(option)}"
                     :aria-selected="chosen(option) ? 'true' : 'false'"
                     @click="choose(option.id)"
                 >{{ option.name }}</button>

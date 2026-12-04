@@ -1,3 +1,324 @@
+.vacancies-tabs {
+    display: inline-flex;
+    align-items: flex-end;
+    max-width: 100%;
+    margin-top: 32px;
+    background: linear-gradient(#e7e7f0, #e7e7f0) bottom / 100% 2px no-repeat;
+}
+
+.vacancies-tab {
+    padding: 0 43px;
+    border-bottom: 2px solid transparent;
+    color: #9799b1;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 43px;
+    white-space: nowrap;
+    transition: color .3s, border-color .3s;
+}
+
+.vacancies-tab.is-current {
+    border-bottom-color: #6177f3;
+    color: var(--color-foreground);
+}
+
+.vacancies-tab:not(.is-current):hover,
+.vacancies-tab:not(.is-current):focus-visible {
+    border-bottom-color: #6177f3;
+    color: #6177f3;
+}
+
+.vacancies-search input[type="search"] {
+    padding-right: 36px;
+    padding-left: 40px;
+}
+
+.vacancies-search input[type="search"]::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.vacancies-search img {
+    right: auto;
+    left: 15px;
+}
+
+.vacancies-drop {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 55px;
+    border: 1px solid #e7e7f0;
+    border-radius: 15px;
+    background: #fff;
+    transition: border-color .3s;
+}
+
+@media (min-width: 40rem) {
+    .vacancies-drop--city,
+    .vacancies-drop--sort {
+        width: 220px;
+    }
+
+    .vacancies-drop--dept {
+        width: 215px;
+    }
+}
+
+.vacancies-drop:hover,
+.vacancies-drop.is-open {
+    border-color: #6177f3;
+}
+
+.vacancies-drop.is-open {
+    z-index: 20;
+    border-radius: 15px 15px 0 0;
+}
+
+.vacancies-drop__toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 55px;
+    margin: 0;
+    padding: 11px 15px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.vacancies-drop__toggle:disabled {
+    cursor: default;
+}
+
+.vacancies-drop__toggle img {
+    flex-shrink: 0;
+}
+
+.vacancies-drop__chevron {
+    margin-left: auto;
+    transition: transform .3s;
+}
+
+.vacancies-drop.is-open .vacancies-drop__chevron {
+    transform: rotate(180deg);
+}
+
+.vacancies-drop__copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    text-align: left;
+}
+
+.vacancies-drop__label {
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 14px;
+}
+
+.vacancies-drop__value {
+    overflow: hidden;
+    color: #333740;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vacancies-drop__menu {
+    position: absolute;
+    top: calc(100% - 1px);
+    right: -1px;
+    left: -1px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    max-height: 280px;
+    margin: 0;
+    padding: 15px;
+    overflow: auto;
+    border: 1px solid #e7e7f0;
+    border-radius: 0 0 15px 15px;
+    background: #fff;
+}
+
+.vacancies-drop__option {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #333740;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .3s;
+}
+
+.vacancies-drop__option:hover,
+.vacancies-drop__option:focus-visible {
+    color: #5b78fb;
+}
+
+.vacancy-consent {
+    cursor: pointer;
+}
+
+.vacancy-form-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 20px;
+}
+
+.vacancy-form-cancel,
+.vacancy-form-send {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.8px;
+    cursor: pointer;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.vacancy-form-cancel {
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    background: transparent;
+    color: #0d0c54;
+}
+
+.vacancy-form-cancel:hover:not(:disabled),
+.vacancy-form-cancel:focus-visible:not(:disabled) {
+    border-color: #5b78fb;
+    color: #5b78fb;
+}
+
+.vacancy-form-send {
+    border: 1px solid #6177f3;
+    background: #6177f3;
+    color: #fff;
+    font-size: 18px;
+    line-height: 17px;
+}
+
+.vacancy-form-send:hover:not(:disabled),
+.vacancy-form-send:focus-visible:not(:disabled) {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.vacancy-form-cancel:disabled,
+.vacancy-form-send:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.vacancy-card {
+    padding: 20px;
+    cursor: pointer;
+}
+
+.vacancy-apply {
+    border: 1px solid #6177f3;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.vacancy-apply:hover:not(:disabled),
+.vacancy-apply:focus-visible:not(:disabled) {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.vacancy-more {
+    border-color: #9799b1;
+    transition: border-color .3s;
+}
+
+.vacancy-more img {
+    display: none;
+}
+
+.vacancy-more::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background-color: #9799b1;
+    transition: background-color .3s, transform .3s;
+    -webkit-mask-image: url("/local/components/belveb/vacancies/templates/.default/images/icon-expand.svg");
+    mask-image: url("/local/components/belveb/vacancies/templates/.default/images/icon-expand.svg");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.vacancy-more:hover,
+.vacancy-more:focus-visible,
+.vacancy-more.is-open {
+    border-color: #6177f3;
+}
+
+.vacancy-more:hover::after,
+.vacancy-more:focus-visible::after,
+.vacancy-more.is-open::after {
+    background-color: #6177f3;
+}
+
+.vacancy-more.is-open::after {
+    transform: rotate(180deg);
+}
+
+.vacancy-doc__download img {
+    display: none;
+}
+
+.vacancy-doc__download::after {
+    content: "";
+    width: 30px;
+    height: 30px;
+    background-color: #9799b1;
+    transition: background-color .3s, transform .3s;
+    -webkit-mask-image: url("/local/components/belveb/vacancies/templates/.default/images/icon-download.svg");
+    mask-image: url("/local/components/belveb/vacancies/templates/.default/images/icon-download.svg");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.vacancy-doc__download:hover::after,
+.vacancy-doc__download:focus-visible::after {
+    background-color: #6177f3;
+    transform: translateY(2px);
+}
+
+.vacancy-panel {
+    overflow: hidden;
+}
+
+.vacancy-panel-enter-active,
+.vacancy-panel-leave-active {
+    transition: height .3s ease;
+}
+
 .vacancies-skel {
     background-image: linear-gradient(90deg, #eef0f6 0%, #f7f8fb 50%, #eef0f6 100%);
     background-size: 200% 100%;
@@ -16,6 +337,21 @@
 @media (prefers-reduced-motion: reduce) {
     .vacancies-skel {
         animation: none;
+    }
+
+    .vacancies-tab,
+    .vacancies-drop,
+    .vacancies-drop__chevron,
+    .vacancies-drop__option,
+    .vacancy-form-cancel,
+    .vacancy-form-send,
+    .vacancy-apply,
+    .vacancy-more,
+    .vacancy-more::after,
+    .vacancy-doc__download::after,
+    .vacancy-panel-enter-active,
+    .vacancy-panel-leave-active {
+        transition: none;
     }
 }
 

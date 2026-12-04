@@ -408,6 +408,7 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
+    min-height: 2.2em;
     margin: 0 0 12px;
     color: #0d0c54;
     font-size: 20px;

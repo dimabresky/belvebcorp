@@ -4,7 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
-<div v-if="years.length || departments.length" class="mt-8 flex flex-wrap items-center gap-4">
+<div v-if="years.length || departments.length" class="awards-filters mt-8 flex flex-wrap items-center gap-4">
     <ui-period-pills
         v-if="years.length"
         :options="yearOptions"
@@ -15,7 +15,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div v-if="departments.length" ref="dept" class="relative min-w-[280px] max-w-[420px] flex-1">
         <button
             type="button"
-            class="flex h-[55px] w-full items-center justify-between gap-3 rounded-[15px] border border-border bg-surface px-4 text-left text-[15px] text-foreground"
+            class="awards-dept flex h-[55px] w-full items-center justify-between gap-3 rounded-[15px] border border-border bg-surface px-4 text-left text-[15px] text-foreground"
             :aria-expanded="deptOpen ? 'true' : 'false'"
             :aria-label="text('BELVEB_AWARDS_DEPARTMENTS')"
             @click="toggleDept"
@@ -38,8 +38,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <button
                 type="button"
                 role="option"
-                class="block w-full px-4 py-3 text-left text-[15px]"
-                :class="department === '' ? 'bg-tint text-heading' : 'text-foreground'"
+                class="awards-dept-option block w-full px-4 py-3 text-left text-[15px]"
+                :class="department === '' ? 'is-current' : ''"
                 :aria-selected="department === '' ? 'true' : 'false'"
                 @click="setDepartment('')"
             >{{ text('BELVEB_AWARDS_DEPARTMENTS') }}</button>
@@ -49,8 +49,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 :key="name"
                 type="button"
                 role="option"
-                class="block w-full px-4 py-3 text-left text-[15px]"
-                :class="name === department ? 'bg-tint text-heading' : 'text-foreground'"
+                class="awards-dept-option block w-full px-4 py-3 text-left text-[15px]"
+                :class="name === department ? 'is-current' : ''"
                 :aria-selected="name === department ? 'true' : 'false'"
                 @click="setDepartment(name)"
             >{{ name }}</button>

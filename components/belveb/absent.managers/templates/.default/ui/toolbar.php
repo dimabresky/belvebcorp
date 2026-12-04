@@ -23,17 +23,17 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             >{{ text('BELVEB_ABSENT_WEEK') }}</button>
         </div>
         <span class="h-8 w-px shrink-0 bg-border" aria-hidden="true"></span>
-        <label class="relative block h-[55px] min-w-0 flex-1">
+        <label class="absent-search relative block h-[55px] min-w-0 flex-1">
             <span class="sr-only">{{ text('BELVEB_ABSENT_SEARCH_LABEL') }}</span>
             <input
                 type="search"
-                class="h-[55px] w-full rounded-[15px] border border-border bg-surface pr-12 pl-[15px] text-[15px] text-foreground outline-none placeholder:text-muted-soft [&::-webkit-search-cancel-button]:hidden"
+                class="h-[55px] w-full rounded-[15px] border border-border bg-surface text-[15px] text-foreground outline-none placeholder:text-muted-soft"
                 :value="query"
                 :placeholder="text('BELVEB_ABSENT_SEARCH')"
                 maxlength="100"
                 @input="$emit('input', $event.target.value)"
             >
-            <img class="pointer-events-none absolute top-1/2 right-[15px] -translate-y-1/2" :src="searchIcon" width="20" height="20" alt="">
+            <img class="pointer-events-none absolute top-1/2 -translate-y-1/2" :src="searchIcon" width="20" height="20" alt="">
         </label>
         <label class="absent-date relative block h-[55px] shrink-0">
             <span class="sr-only">{{ text('BELVEB_ABSENT_DATE') }}</span>

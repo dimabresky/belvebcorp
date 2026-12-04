@@ -5,12 +5,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 ?>
 <template id="vacancies-tabs">
-    <div class="mt-8 inline-flex items-end border-b border-muted-soft" role="tablist" :aria-label="text('BELVEB_VACANCIES_TABS_LABEL')">
+    <div class="vacancies-tabs" role="tablist" :aria-label="text('BELVEB_VACANCIES_TABS_LABEL')">
         <a
             :href="centralHref"
             role="tab"
-            class="-mb-px border-b-[3px] px-[43px] text-center text-[25px] font-bold leading-[43px] whitespace-nowrap"
-            :class="tab === 'central' ? 'border-primary text-foreground' : 'border-transparent text-muted'"
+            class="vacancies-tab"
+            :class="{'is-current': tab === 'central'}"
             :aria-selected="tab === 'central' ? 'true' : 'false'"
             @click="onClick($event, 'central')"
         >
@@ -19,8 +19,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <a
             :href="serviceHref"
             role="tab"
-            class="-mb-px border-b-[3px] px-[43px] text-center text-[25px] font-bold leading-[43px] whitespace-nowrap"
-            :class="tab === 'service' ? 'border-primary text-foreground' : 'border-transparent text-muted'"
+            class="vacancies-tab"
+            :class="{'is-current': tab === 'service'}"
             :aria-selected="tab === 'service' ? 'true' : 'false'"
             @click="onClick($event, 'service')"
         >

@@ -12,7 +12,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <button
             v-if="status === 'none'"
             type="button"
-            class="btn btn-primary mt-6"
+            class="absent-reset btn btn-primary mt-6"
             @click="$emit('reset')"
         >{{ text('BELVEB_ABSENT_RESET') }}</button>
         <button

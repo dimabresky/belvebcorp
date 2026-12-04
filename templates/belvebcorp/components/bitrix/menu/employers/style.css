@@ -1,4 +1,5 @@
 .employers-menu {
+    position: relative;
     min-width: 0;
     max-width: 100%;
 }
@@ -11,7 +12,78 @@
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
+    background: linear-gradient(#e7e7f0, #e7e7f0) bottom / 100% 2px no-repeat;
     scrollbar-width: none;
+}
+
+.employers-menu__link {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    border-bottom: 2px solid transparent;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    transition: color .3s, border-color .3s;
+}
+
+.employers-menu__link.is-current {
+    border-bottom-color: #6177f3;
+}
+
+.employers-menu__link:not(.is-current):hover,
+.employers-menu__link:not(.is-current):focus-visible {
+    border-bottom-color: #6177f3;
+    color: #6177f3;
+}
+
+.employers-menu__icon {
+    display: block;
+    flex-shrink: 0;
+    margin-top: -2px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.employers-menu__link.is-current .employers-menu__icon {
+    background-color: #6177f3;
+}
+
+.employers-menu::before,
+.employers-menu::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 36px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+}
+
+.employers-menu::before {
+    left: 0;
+    background: linear-gradient(to right, #f6f7fc, transparent);
+}
+
+.employers-menu::after {
+    right: 0;
+    background: linear-gradient(to left, #f6f7fc, transparent);
+}
+
+.employers-menu.is-fade-left::before,
+.employers-menu.is-fade-right::after {
+    opacity: 1;
 }
 
 .employers-menu__row::-webkit-scrollbar {
@@ -31,4 +103,21 @@
 .employers-menu.is-fade-left.is-fade-right .employers-menu__row {
     -webkit-mask-image: linear-gradient(to right, transparent, #000 88px, #000 calc(100% - 88px), transparent);
     mask-image: linear-gradient(to right, transparent, #000 88px, #000 calc(100% - 88px), transparent);
+}
+
+@media (min-width: 64rem) {
+
+    .employers-menu.is-fade-left::before,
+    .employers-menu.is-fade-right::after {
+        pointer-events: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .employers-menu__link,
+    .employers-menu::before,
+    .employers-menu::after {
+        transition: none;
+    }
 }

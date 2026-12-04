@@ -620,6 +620,72 @@ $APPLICATION->IncludeComponent(
                 modelValue: {type: String, default: 'all'},
             },
             emits: ['update:modelValue'],
+            computed: {
+                track: function () {
+                    var parts = [this.modelValue];
+                    var options = this.options || [];
+                    var index;
+                    for (index = 0; index < options.length; index++) {
+                        parts.push(options[index].id + ':' + options[index].count);
+                    }
+                    return parts.join('|');
+                },
+            },
+            watch: {
+                track: function () {
+                    var self = this;
+                    this.$nextTick(function () {
+                        self.place(true);
+                    });
+                },
+            },
+            mounted: function () {
+                this.place(false);
+            },
+            methods: {
+                place: function (animate) {
+                    var bar = this.$el;
+                    var thumb = bar && bar.querySelector('.new-status__thumb');
+                    var active = bar && bar.querySelector('.new-status__tab[aria-selected="true"]');
+                    if (!bar || !thumb || !active) {
+                        return;
+                    }
+                    if (!animate) {
+                        thumb.style.transition = 'none';
+                    }
+                    thumb.style.top = active.offsetTop + 'px';
+                    thumb.style.height = active.offsetHeight + 'px';
+                    thumb.style.width = active.offsetWidth + 'px';
+                    thumb.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+                    if (!animate) {
+                        thumb.offsetWidth;
+                        thumb.style.transition = '';
+                    }
+                    bar.classList.add('is-ready');
+                },
+                onKey: function (event, index) {
+                    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
+                        return;
+                    }
+                    event.preventDefault();
+                    var next = index + (event.key === 'ArrowRight' ? 1 : -1);
+                    var options = this.options || [];
+                    if (next < 0) {
+                        next = options.length - 1;
+                    }
+                    if (next >= options.length) {
+                        next = 0;
+                    }
+                    if (!options[next]) {
+                        return;
+                    }
+                    this.$emit('update:modelValue', options[next].id);
+                    var buttons = event.currentTarget.parentNode.querySelectorAll('.new-status__tab');
+                    if (buttons[next]) {
+                        buttons[next].focus();
+                    }
+                },
+            },
             template: '#new-tabs',
         });
         app.component('new-card', {
