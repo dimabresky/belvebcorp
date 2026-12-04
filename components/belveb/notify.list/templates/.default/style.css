@@ -173,6 +173,48 @@
     color: #0d0c54;
 }
 
+[data-notify-list-select-all],
+[data-notify-list-check] {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-color: var(--color-surface);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    background-origin: border-box;
+}
+
+[data-notify-list-select-all]:checked,
+[data-notify-list-check]:checked {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' fill='none'%3E%3Cpath d='M4.5 7.25L6.9 9.75L10.5 6' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* shortcut: mixed select-all is a dash; replace when the mockup has this state. */
+[data-notify-list-select-all]:indeterminate {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' fill='none'%3E%3Cpath d='M5 7.5H10' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+[data-notify-list-select-all]:focus,
+[data-notify-list-check]:focus {
+    outline: none;
+}
+
+[data-notify-list-select-all]:focus-visible,
+[data-notify-list-check]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+[data-notify-list-select-all]:disabled,
+[data-notify-list-check]:disabled {
+    opacity: 0.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .notify-list-skel,
     .notify-list-tab,
