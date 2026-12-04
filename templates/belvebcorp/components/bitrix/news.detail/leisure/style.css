@@ -141,7 +141,6 @@
 }
 
 .belveb-leisure-detail__text {
-    display: -webkit-box;
     overflow: hidden;
     width: 100%;
     color: #333740;
@@ -149,13 +148,7 @@
     line-height: 1.4;
     letter-spacing: -0.18px;
     text-align: justify;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 6;
-}
-
-.belveb-leisure-detail__text.is-open {
-    display: block;
-    -webkit-line-clamp: unset;
+    transition: max-height .3s ease;
 }
 
 .belveb-leisure-detail__text p {
@@ -197,6 +190,8 @@
 }
 
 .belveb-leisure-detail__expand img {
+    width: auto;
+    height: 15px;
     transition: transform .3s;
 }
 
@@ -231,6 +226,13 @@
 
 .belveb-leisure-detail__go svg {
     flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .belveb-leisure-detail__text,
+    .belveb-leisure-detail__expand img {
+        transition: none;
+    }
 }
 
 @media (min-width: 64rem) {

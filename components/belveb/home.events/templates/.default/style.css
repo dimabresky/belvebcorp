@@ -1,5 +1,6 @@
 .home-events {
     box-sizing: border-box;
+    min-height: auto;
     padding: 20px;
 }
 

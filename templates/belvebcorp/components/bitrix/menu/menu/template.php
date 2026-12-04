@@ -53,6 +53,7 @@ $navClass = $mobile
     : 'site-nav ml-0 hidden min-w-0 items-center gap-3 lg:ml-8 lg:flex lg:shrink-0 lg:gap-[30px]';
 ?>
 <nav class="<?= $navClass ?>" aria-label="<?= $label ?>">
+    <?php if (!$mobile) { ?><div class="site-nav-track"><?php } ?>
     <?php foreach ($items as $item) {
         $children = $item['children'];
         $selected = $item['selected'];
@@ -85,5 +86,12 @@ $navClass = $mobile
                 </div>
             <?php } ?>
         </div>
+    <?php } ?>
+    <?php if (!$mobile) { ?>
+    </div>
+    <div class="site-nav-more" hidden>
+        <button type="button" class="site-nav-more__button" aria-expanded="false" aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_MENU_MORE')) ?>">...</button>
+        <div class="site-nav-more__drop"></div>
+    </div>
     <?php } ?>
 </nav>
