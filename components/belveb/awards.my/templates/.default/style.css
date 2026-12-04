@@ -190,6 +190,17 @@
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
 
+[data-awards-my-card] {
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+[data-awards-my-card]:hover,
+[data-awards-my-card]:focus-within {
+    z-index: 1;
+    box-shadow: 0 28px 40px -8px rgba(0, 0, 0, 0.18), 0 14px 18px -8px rgba(0, 0, 0, 0.14);
+    transform: translateY(-8px) scale(1.02);
+}
+
 .awards-my-card__bar {
     position: absolute;
     top: 0;
@@ -333,8 +344,14 @@
     .awards-my-all,
     .awards-my-year,
     .awards-my-year__option,
-    .awards-my-card__more {
+    .awards-my-card__more,
+    [data-awards-my-card] {
         animation: none;
         transition: none;
+    }
+
+    [data-awards-my-card]:hover,
+    [data-awards-my-card]:focus-within {
+        transform: none;
     }
 }
