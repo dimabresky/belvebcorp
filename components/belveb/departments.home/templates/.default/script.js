@@ -2,10 +2,7 @@
     'use strict';
 
     var TIMEOUT = 10000;
-
-    function fold(value) {
-        return String(value || '').replace(/ё/g, 'е').toLocaleLowerCase('ru');
-    }
+    var DEBOUNCE_MS = 400;
 
     function denied(response) {
         var status = response && response.status;
@@ -96,9 +93,12 @@
                 return {
                     status: payload.guest ? 'denied' : 'loading',
                     items: [],
+                    defaultItems: [],
                     q: '',
+                    loadedQuery: null,
                     hot: false,
                     spinning: false,
+                    pendingNavigate: false,
                     listUrl: payload.listUrl || '/departments/',
                     authUrl: payload.authUrl || '/auth/',
                     icons: payload.icons || [],
@@ -108,7 +108,9 @@
                     token: 0,
                     controller: null,
                     timer: 0,
+                    searchTimer: 0,
                     hotTimer: 0,
+                    loadingQuery: null,
                     alive: true,
                 };
             },
@@ -116,32 +118,29 @@
                 searchOff: function () {
                     return this.status !== 'ready';
                 },
-                filtered: function () {
-                    var needle = fold(this.q).trim();
-                    if (!needle) {
-                        return this.items;
-                    }
-
-                    return this.items.filter(function (item) {
-                        return fold(item.name).indexOf(needle) !== -1;
-                    });
+                showCatalogEmpty: function () {
+                    return this.status === 'ready' && !this.items.length && !this.q && this.loadedQuery === '';
+                },
+                showSearchEmpty: function () {
+                    return this.status === 'ready' && !this.items.length && !!this.q && this.loadedQuery === this.q;
                 },
             },
             mounted: function () {
                 var self = this;
                 this.onOnline = function () {
                     if (self.status === 'error') {
-                        self.load();
+                        self.load(self.q);
                     }
                 };
                 window.addEventListener('online', this.onOnline);
                 if (!payload.guest) {
-                    this.load();
+                    this.load('');
                 }
             },
             beforeUnmount: function () {
                 this.alive = false;
                 window.clearTimeout(this.timer);
+                window.clearTimeout(this.searchTimer);
                 window.clearTimeout(this.hotTimer);
                 window.removeEventListener('online', this.onOnline);
                 if (this.controller) {
@@ -152,20 +151,64 @@
                 text: function (key) {
                     return BX.message(key) || '';
                 },
+                mapItems: function (rows) {
+                    var self = this;
+
+                    return rows.map(function (item, index) {
+                        var icon = self.icons.length ? self.icons[index % self.icons.length] : null;
+
+                        return {
+                            id: item.id,
+                            name: item.name || '',
+                            url: item.url || '',
+                            count: item.count || '',
+                            icon: icon,
+                        };
+                    });
+                },
+                applies: function (token, needle) {
+                    return this.alive && token === this.token && needle === this.q;
+                },
+                invalidateInFlight: function () {
+                    this.token++;
+                    window.clearTimeout(this.timer);
+                    if (this.controller) {
+                        this.controller.abort();
+                        this.controller = null;
+                    }
+                    this.loadingQuery = null;
+                },
                 clear: function () {
                     this.q = '';
+                    this.pendingNavigate = false;
+                    window.clearTimeout(this.searchTimer);
+                    this.invalidateInFlight();
+                    if (this.defaultItems.length) {
+                        this.items = this.defaultItems.slice();
+                        this.loadedQuery = '';
+                    }
+                    this.load('');
                     if (this.$refs.query) {
                         this.$refs.query.focus();
                     }
                 },
-                openSingle: function () {
-                    if (this.searchOff || this.filtered.length !== 1) {
+                onSubmit: function () {
+                    if (this.searchOff) {
                         return;
                     }
-                    var url = this.filtered[0].url;
-                    if (url) {
-                        window.location.assign(url);
-                    }
+                    this.pendingNavigate = true;
+                    window.clearTimeout(this.searchTimer);
+                    this.load(this.q);
+                },
+                onSearch: function (value) {
+                    var self = this;
+                    this.q = value;
+                    this.pendingNavigate = false;
+                    window.clearTimeout(this.searchTimer);
+                    this.invalidateInFlight();
+                    this.searchTimer = window.setTimeout(function () {
+                        self.load(value);
+                    }, DEBOUNCE_MS);
                 },
                 nudge: function () {
                     var self = this;
@@ -176,11 +219,16 @@
                     }, 1600);
                 },
                 retry: function () {
+                    if (this.status === 'loading') {
+                        return;
+                    }
                     this.spinning = true;
-                    this.load();
+                    this.pendingNavigate = false;
+                    this.load(this.q);
                 },
-                load: function () {
+                load: function (query) {
                     var self = this;
+                    var needle = typeof query === 'string' ? query : this.q;
                     var token = ++this.token;
                     if (this.controller) {
                         this.controller.abort();
@@ -188,9 +236,15 @@
                     window.clearTimeout(this.timer);
                     var controller = typeof AbortController === 'function' ? new AbortController() : null;
                     this.controller = controller;
-                    this.status = 'loading';
+                    this.loadingQuery = needle;
+                    if (this.status === 'error') {
+                        this.status = 'loading';
+                        this.spinning = true;
+                    } else if (needle === '' && this.status !== 'ready') {
+                        this.status = 'loading';
+                    }
                     this.timer = window.setTimeout(function () {
-                        if (token !== self.token || !self.alive) {
+                        if (!self.applies(token, needle)) {
                             return;
                         }
                         self.token++;
@@ -198,44 +252,57 @@
                             controller.abort();
                         }
                         self.spinning = false;
+                        self.pendingNavigate = false;
+                        self.loadingQuery = null;
                         self.status = 'error';
                     }, TIMEOUT);
                     BX.ajax.runComponentAction(payload.component, 'list', {
                         mode: 'class',
                         signedParameters: payload.signed,
-                        data: {},
+                        data: {q: needle},
                         signal: controller ? controller.signal : undefined,
                     }).then(function (response) {
-                        if (token !== self.token || !self.alive) {
+                        if (!self.applies(token, needle)) {
                             return;
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
+                        self.loadingQuery = null;
                         var data = response && response.data ? response.data : null;
                         var rows = data && Array.isArray(data.items) ? data.items : null;
                         if (!rows) {
+                            self.pendingNavigate = false;
                             self.status = 'error';
 
                             return;
                         }
-                        self.items = rows.map(function (item, index) {
-                            var icon = self.icons.length ? self.icons[index % self.icons.length] : null;
-
-                            return {
-                                id: item.id,
-                                name: item.name || '',
-                                url: item.url || '',
-                                count: item.count || '',
-                                icon: icon,
-                            };
-                        });
+                        var mapped = self.mapItems(rows);
+                        self.items = mapped;
+                        self.loadedQuery = needle;
+                        if (needle === '') {
+                            self.defaultItems = mapped.slice();
+                        }
                         self.status = 'ready';
+                        if (self.pendingNavigate && mapped.length === 1) {
+                            self.pendingNavigate = false;
+                            var url = mapped[0].url;
+                            if (url) {
+                                window.location.assign(url);
+                            }
+                        } else {
+                            self.pendingNavigate = false;
+                        }
                     }, function (response) {
-                        if (token !== self.token || !self.alive) {
+                        if (!self.applies(token, needle)) {
+                            return;
+                        }
+                        if (controller && controller.signal && controller.signal.aborted) {
                             return;
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
+                        self.pendingNavigate = false;
+                        self.loadingQuery = null;
                         self.status = denied(response) ? 'denied' : 'error';
                     });
                 },

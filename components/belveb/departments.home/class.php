@@ -82,11 +82,12 @@ class DepartmentsHomeComponent extends CBitrixComponent implements Controllerabl
     }
 
     /**
-     * Tiles for a signed-in user, at most eight. 401 from the auth filter and `forbidden` are the lock state.
+     * Tiles for a signed-in user. Without a query, at most eight; with a query, every match in the catalog.
+     * 401 from the auth filter and `forbidden` are the lock state.
      *
      * @return array{items: list<array{id: int, name: string, url: string, count: string}>}|null
      */
-    public function listAction(): ?array
+    public function listAction(string $q = ''): ?array
     {
         if (!Access::canView()) {
             $this->errors->setError(new Error($this->phrase('BELVEB_DEPARTMENTS_HOME_DENIED'), 'forbidden'));
@@ -101,27 +102,54 @@ class DepartmentsHomeComponent extends CBitrixComponent implements Controllerabl
                 return null;
             }
 
-            $items = [];
-            foreach (Catalog::list('', '') as $card) {
-                $url = $this->safeUrl((string) ($card['url'] ?? ''));
-                if ($url === '') {
-                    continue;
-                }
-                $items[] = [
-                    'id' => (int) $card['id'],
-                    'name' => (string) $card['name'],
-                    'url' => $url,
-                    'count' => self::staffLabel((int) $card['employeeCount']),
-                ];
-            }
+            $query = self::normalizeQuery($q);
 
-            return ['items' => array_slice($items, 0, self::TILE_LIMIT)];
+            return ['items' => self::tilesForQuery(Catalog::list('', $query), $query)];
         } catch (\Throwable $exception) {
             AddMessage2Log($exception->getMessage(), 'belveb.departments.home');
             $this->errors->setError(new Error($this->phrase('BELVEB_DEPARTMENTS_HOME_ERROR_TITLE'), 'load'));
 
             return null;
         }
+    }
+
+    public static function normalizeQuery(mixed $value): string
+    {
+        if (!is_scalar($value)) {
+            return '';
+        }
+        $value = trim((string) $value);
+        if (mb_strlen($value) > 100) {
+            $value = mb_substr($value, 0, 100);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $cards
+     * @return list<array{id: int, name: string, url: string, count: string}>
+     */
+    public static function tilesForQuery(array $cards, string $query): array
+    {
+        $items = [];
+        foreach ($cards as $card) {
+            $url = self::safeUrlStatic((string) ($card['url'] ?? ''));
+            if ($url === '') {
+                continue;
+            }
+            $items[] = [
+                'id' => (int) $card['id'],
+                'name' => (string) $card['name'],
+                'url' => $url,
+                'count' => self::staffLabel((int) ($card['employeeCount'] ?? 0)),
+            ];
+        }
+        if ($query === '') {
+            return array_slice($items, 0, self::TILE_LIMIT);
+        }
+
+        return $items;
     }
 
     public function executeComponent(): void
@@ -173,6 +201,11 @@ class DepartmentsHomeComponent extends CBitrixComponent implements Controllerabl
     }
 
     private function safeUrl(string $url): string
+    {
+        return self::safeUrlStatic($url);
+    }
+
+    private static function safeUrlStatic(string $url): string
     {
         if ($url === '' || !str_starts_with($url, '/') || str_starts_with($url, '//') || str_contains($url, '..') || str_contains($url, '://')) {
             return '';
