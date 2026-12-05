@@ -4,6 +4,10 @@
 
 **Корень репозитория = каталог `local/` на стенде** (`/home/bitrix/www/local/`). Пути ниже — от корня git; на сервере тот же путь под `local/`.
 
+## Скиллы для агентов
+
+Канонический каталог: **`.agents/skills/`** (`SKILL.md` + `rules/`). Те же скиллы подключают Cursor (`.cursor/rules/agent-skills.mdc`), Claude Code (`CLAUDE.md` + симлинк `.claude/skills` → `.agents/skills`), Copilot (`.github/copilot-instructions.md`). Обзор и происхождение Bitrix-правил — [.agents/skills/README.md](.agents/skills/README.md).
+
 ## Платформа
 
 - **1С-Битрикс: Управление сайтом**, редакция «Стандарт», ядро **≥ 26.800.0**, PHP **≥ 8.1**.
