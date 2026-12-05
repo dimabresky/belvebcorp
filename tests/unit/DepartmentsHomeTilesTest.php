@@ -22,6 +22,11 @@ namespace Bitrix\Main\Localization {
 }
 
 namespace Bitrix\Main {
+    if (!interface_exists(Errorable::class, false)) {
+        interface Errorable
+        {
+        }
+    }
     if (!class_exists(Error::class, false)) {
         class Error
         {
@@ -60,11 +65,6 @@ namespace Bitrix\Main {
 namespace Bitrix\Main\Engine\Contract {
     if (!interface_exists(Controllerable::class, false)) {
         interface Controllerable
-        {
-        }
-    }
-    if (!interface_exists(Errorable::class, false)) {
-        interface Errorable
         {
         }
     }
