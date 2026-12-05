@@ -2,10 +2,7 @@
     'use strict';
 
     var TIMEOUT = 10000;
-
-    function fold(value) {
-        return String(value || '').replace(/ё/g, 'е').toLocaleLowerCase('ru');
-    }
+    var DEBOUNCE_MS = 400;
 
     function denied(response) {
         var status = response && response.status;
@@ -108,23 +105,15 @@
                     token: 0,
                     controller: null,
                     timer: 0,
+                    searchTimer: 0,
                     hotTimer: 0,
+                    searching: false,
                     alive: true,
                 };
             },
             computed: {
                 searchOff: function () {
-                    return this.status !== 'ready';
-                },
-                filtered: function () {
-                    var needle = fold(this.q).trim();
-                    if (!needle) {
-                        return this.items;
-                    }
-
-                    return this.items.filter(function (item) {
-                        return fold(item.name).indexOf(needle) !== -1;
-                    });
+                    return this.status !== 'ready' || this.searching;
                 },
             },
             mounted: function () {
@@ -142,6 +131,7 @@
             beforeUnmount: function () {
                 this.alive = false;
                 window.clearTimeout(this.timer);
+                window.clearTimeout(this.searchTimer);
                 window.clearTimeout(this.hotTimer);
                 window.removeEventListener('online', this.onOnline);
                 if (this.controller) {
@@ -154,18 +144,28 @@
                 },
                 clear: function () {
                     this.q = '';
+                    window.clearTimeout(this.searchTimer);
+                    this.onSearch('');
                     if (this.$refs.query) {
                         this.$refs.query.focus();
                     }
                 },
                 openSingle: function () {
-                    if (this.searchOff || this.filtered.length !== 1) {
+                    if (this.searchOff || this.items.length !== 1) {
                         return;
                     }
-                    var url = this.filtered[0].url;
+                    var url = this.items[0].url;
                     if (url) {
                         window.location.assign(url);
                     }
+                },
+                onSearch: function (value) {
+                    var self = this;
+                    this.q = value;
+                    window.clearTimeout(this.searchTimer);
+                    this.searchTimer = window.setTimeout(function () {
+                        self.load(value);
+                    }, DEBOUNCE_MS);
                 },
                 nudge: function () {
                     var self = this;
@@ -179,8 +179,10 @@
                     this.spinning = true;
                     this.load();
                 },
-                load: function () {
+                load: function (query) {
                     var self = this;
+                    var needle = typeof query === 'string' ? query : '';
+                    var initial = needle === '' && this.status !== 'ready';
                     var token = ++this.token;
                     if (this.controller) {
                         this.controller.abort();
@@ -188,7 +190,11 @@
                     window.clearTimeout(this.timer);
                     var controller = typeof AbortController === 'function' ? new AbortController() : null;
                     this.controller = controller;
-                    this.status = 'loading';
+                    if (initial) {
+                        this.status = 'loading';
+                    } else {
+                        this.searching = true;
+                    }
                     this.timer = window.setTimeout(function () {
                         if (token !== self.token || !self.alive) {
                             return;
@@ -198,12 +204,13 @@
                             controller.abort();
                         }
                         self.spinning = false;
+                        self.searching = false;
                         self.status = 'error';
                     }, TIMEOUT);
                     BX.ajax.runComponentAction(payload.component, 'list', {
                         mode: 'class',
                         signedParameters: payload.signed,
-                        data: {},
+                        data: {q: needle},
                         signal: controller ? controller.signal : undefined,
                     }).then(function (response) {
                         if (token !== self.token || !self.alive) {
@@ -211,6 +218,7 @@
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
+                        self.searching = false;
                         var data = response && response.data ? response.data : null;
                         var rows = data && Array.isArray(data.items) ? data.items : null;
                         if (!rows) {
@@ -236,6 +244,7 @@
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
+                        self.searching = false;
                         self.status = denied(response) ? 'denied' : 'error';
                     });
                 },

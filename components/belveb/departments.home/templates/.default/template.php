@@ -135,7 +135,7 @@ $payload = [
                             :disabled="searchOff"
                             autocomplete="off"
                             maxlength="100"
-                            @input="q = $event.target.value"
+                            @input="onSearch($event.target.value)"
                             @keydown.esc.prevent="clear"
                         >
                         <button v-if="q && !searchOff" type="button" class="belveb-home-departments__clear" :aria-label="text('BELVEB_DEPARTMENTS_HOME_CLEAR')" @click="clear">×</button>
@@ -182,10 +182,10 @@ $payload = [
                 <p class="belveb-home-departments__error-text">{{ text('BELVEB_DEPARTMENTS_HOME_ERROR_TEXT') }}</p>
                 <button type="button" class="belveb-home-departments__retry" @click="retry">{{ text('BELVEB_DEPARTMENTS_HOME_RETRY') }}</button>
             </div>
-            <p v-else-if="status === 'ready' && !items.length" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_EMPTY') }}</p>
-            <p v-else-if="status === 'ready' && !filtered.length" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_NONE') }}</p>
+            <p v-else-if="status === 'ready' && !items.length && !q" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_EMPTY') }}</p>
+            <p v-else-if="status === 'ready' && !items.length && q" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_NONE') }}</p>
             <div v-else-if="status === 'ready'" class="belveb-home-departments__cards">
-                <a v-for="item in filtered" :key="item.id" class="belveb-home-departments__card" :href="item.url">
+                <a v-for="item in items" :key="item.id" class="belveb-home-departments__card" :href="item.url">
                     <span class="dept-tile"><img v-if="item.icon" :src="item.icon.src" :width="item.icon.width" :height="item.icon.height" alt=""></span>
                     <span class="belveb-home-departments__copy">
                         <span class="belveb-home-departments__name">{{ item.name }}</span>
