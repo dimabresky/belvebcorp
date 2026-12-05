@@ -125,7 +125,7 @@ $payload = [
                         <span class="section-icon"><img src="<?= htmlspecialcharsbx($usersIcon) ?>" width="22" height="22" alt=""></span>
                         <h2 id="departments-title" class="section-title">{{ text('BELVEB_DEPARTMENTS_HOME_TITLE') }}</h2>
                     </div>
-                    <form class="belveb-home-departments__search" :class="{ 'is-off': searchOff }" action="#" method="get" @submit.prevent="openSingle">
+                    <form class="belveb-home-departments__search" :class="{ 'is-off': searchOff }" action="#" method="get" @submit.prevent="onSubmit">
                         <input
                             ref="query"
                             type="search"
@@ -182,8 +182,8 @@ $payload = [
                 <p class="belveb-home-departments__error-text">{{ text('BELVEB_DEPARTMENTS_HOME_ERROR_TEXT') }}</p>
                 <button type="button" class="belveb-home-departments__retry" @click="retry">{{ text('BELVEB_DEPARTMENTS_HOME_RETRY') }}</button>
             </div>
-            <p v-else-if="status === 'ready' && !items.length && !q" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_EMPTY') }}</p>
-            <p v-else-if="status === 'ready' && !items.length && q" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_NONE') }}</p>
+            <p v-else-if="showCatalogEmpty" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_EMPTY') }}</p>
+            <p v-else-if="showSearchEmpty" class="belveb-home-departments__empty" role="status">{{ text('BELVEB_DEPARTMENTS_HOME_NONE') }}</p>
             <div v-else-if="status === 'ready'" class="belveb-home-departments__cards">
                 <a v-for="item in items" :key="item.id" class="belveb-home-departments__card" :href="item.url">
                     <span class="dept-tile"><img v-if="item.icon" :src="item.icon.src" :width="item.icon.width" :height="item.icon.height" alt=""></span>

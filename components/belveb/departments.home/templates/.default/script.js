@@ -93,9 +93,12 @@
                 return {
                     status: payload.guest ? 'denied' : 'loading',
                     items: [],
+                    defaultItems: [],
                     q: '',
+                    loadedQuery: null,
                     hot: false,
                     spinning: false,
+                    pendingNavigate: false,
                     listUrl: payload.listUrl || '/departments/',
                     authUrl: payload.authUrl || '/auth/',
                     icons: payload.icons || [],
@@ -107,25 +110,30 @@
                     timer: 0,
                     searchTimer: 0,
                     hotTimer: 0,
-                    searching: false,
                     alive: true,
                 };
             },
             computed: {
                 searchOff: function () {
-                    return this.status !== 'ready' || this.searching;
+                    return this.status !== 'ready';
+                },
+                showCatalogEmpty: function () {
+                    return this.status === 'ready' && !this.items.length && !this.q && this.loadedQuery === '';
+                },
+                showSearchEmpty: function () {
+                    return this.status === 'ready' && !this.items.length && !!this.q && this.loadedQuery === this.q;
                 },
             },
             mounted: function () {
                 var self = this;
                 this.onOnline = function () {
                     if (self.status === 'error') {
-                        self.load();
+                        self.load(self.q);
                     }
                 };
                 window.addEventListener('online', this.onOnline);
                 if (!payload.guest) {
-                    this.load();
+                    this.load('');
                 }
             },
             beforeUnmount: function () {
@@ -142,26 +150,46 @@
                 text: function (key) {
                     return BX.message(key) || '';
                 },
+                mapItems: function (rows) {
+                    var self = this;
+
+                    return rows.map(function (item, index) {
+                        var icon = self.icons.length ? self.icons[index % self.icons.length] : null;
+
+                        return {
+                            id: item.id,
+                            name: item.name || '',
+                            url: item.url || '',
+                            count: item.count || '',
+                            icon: icon,
+                        };
+                    });
+                },
                 clear: function () {
                     this.q = '';
+                    this.pendingNavigate = false;
                     window.clearTimeout(this.searchTimer);
-                    this.onSearch('');
+                    if (this.defaultItems.length) {
+                        this.items = this.defaultItems.slice();
+                        this.loadedQuery = '';
+                    }
+                    this.load('');
                     if (this.$refs.query) {
                         this.$refs.query.focus();
                     }
                 },
-                openSingle: function () {
-                    if (this.searchOff || this.items.length !== 1) {
+                onSubmit: function () {
+                    if (this.searchOff) {
                         return;
                     }
-                    var url = this.items[0].url;
-                    if (url) {
-                        window.location.assign(url);
-                    }
+                    this.pendingNavigate = true;
+                    window.clearTimeout(this.searchTimer);
+                    this.load(this.q);
                 },
                 onSearch: function (value) {
                     var self = this;
                     this.q = value;
+                    this.pendingNavigate = false;
                     window.clearTimeout(this.searchTimer);
                     this.searchTimer = window.setTimeout(function () {
                         self.load(value);
@@ -177,11 +205,12 @@
                 },
                 retry: function () {
                     this.spinning = true;
-                    this.load();
+                    this.pendingNavigate = false;
+                    this.load(this.q);
                 },
                 load: function (query) {
                     var self = this;
-                    var needle = typeof query === 'string' ? query : '';
+                    var needle = typeof query === 'string' ? query : this.q;
                     var initial = needle === '' && this.status !== 'ready';
                     var token = ++this.token;
                     if (this.controller) {
@@ -192,8 +221,6 @@
                     this.controller = controller;
                     if (initial) {
                         this.status = 'loading';
-                    } else {
-                        this.searching = true;
                     }
                     this.timer = window.setTimeout(function () {
                         if (token !== self.token || !self.alive) {
@@ -204,7 +231,7 @@
                             controller.abort();
                         }
                         self.spinning = false;
-                        self.searching = false;
+                        self.pendingNavigate = false;
                         self.status = 'error';
                     }, TIMEOUT);
                     BX.ajax.runComponentAction(payload.component, 'list', {
@@ -218,33 +245,37 @@
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
-                        self.searching = false;
                         var data = response && response.data ? response.data : null;
                         var rows = data && Array.isArray(data.items) ? data.items : null;
                         if (!rows) {
+                            self.pendingNavigate = false;
                             self.status = 'error';
 
                             return;
                         }
-                        self.items = rows.map(function (item, index) {
-                            var icon = self.icons.length ? self.icons[index % self.icons.length] : null;
-
-                            return {
-                                id: item.id,
-                                name: item.name || '',
-                                url: item.url || '',
-                                count: item.count || '',
-                                icon: icon,
-                            };
-                        });
+                        var mapped = self.mapItems(rows);
+                        self.items = mapped;
+                        self.loadedQuery = needle;
+                        if (needle === '') {
+                            self.defaultItems = mapped.slice();
+                        }
                         self.status = 'ready';
+                        if (self.pendingNavigate && needle === self.q && mapped.length === 1) {
+                            self.pendingNavigate = false;
+                            var url = mapped[0].url;
+                            if (url) {
+                                window.location.assign(url);
+                            }
+                        } else {
+                            self.pendingNavigate = false;
+                        }
                     }, function (response) {
                         if (token !== self.token || !self.alive) {
                             return;
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
-                        self.searching = false;
+                        self.pendingNavigate = false;
                         self.status = denied(response) ? 'denied' : 'error';
                     });
                 },
