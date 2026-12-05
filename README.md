@@ -1,197 +1,97 @@
 # belvebcorp
 
-Корпоративный портал банковской системы **belveb**. Проект работает на **1С-Битрикс: Управление сайтом** (Bitrix Framework), редакция **«Стандарт»**, ядро **≥ 26.800.0**.
+Корпоративный портал **belveb** на **1С-Битрикс: Управление сайтом** (редакция «Стандарт», ядро **≥ 26.800.0**).
 
-Репозиторий хранит кастомный код сайта из каталога `local/`: шаблон, обработчики, компоненты и локальные модули. Ядро Bitrix, обновления и секреты стенда в репозиторий не входят.
+**Корень этого репозитория** — содержимое каталога `local/` на сервере Bitrix. Ядро, `bitrix/` и секреты стенда в git не входят.
 
-Правила разработки — в [AGENTS.md](AGENTS.md).
+Правила для разработки и агентов — [AGENTS.md](AGENTS.md).
 
 ## Стек
 
-- 1С-Битрикс: Управление сайтом, редакция «Стандарт»
-- Bitrix Framework, API ядра D7 (`Bitrix\Main` и модули ядра)
-- PHP
+- PHP ≥ 8.1, Bitrix D7
+- Интерфейс: Vue 3 из ядра (`ui.vue3`), Tailwind CSS 4
+- Зависимости PHP: `composer.json` (PhpSpreadsheet и др.)
+- Сборка фронта шаблона: Node.js в `templates/belvebcorp/`
 
-## Что лежит в репозитории
+## Структура репозитория
 
 | Путь | Назначение |
 |------|------------|
-| `templates/belvebcorp/` | Шаблон сайта |
-| `php_interface/` | События, сервисы, агенты, константы |
-| `components/` | Свои компоненты |
-| `modules/` | Локальные модули со своей установкой |
-| `ajax/` | Точечные AJAX-эндпоинты |
-| `tools/` | Разовые скрипты и миграции |
+| `templates/belvebcorp/` | Шаблон сайта, Tailwind, JS-бандлы |
+| `php_interface/` | Автозагрузка, события, сервисы, агенты |
+| `components/belveb/` | Компоненты портала |
+| `ui/` | Общие PHP/Vue-фрагменты |
+| `ajax/` | Точечные внешние эндпоинты |
+| `admin_pages/` | Страницы админки |
+| `config/` | Матрица доступа и конфигурация |
+| `tools/` | CLI, импорт УП, миграции, `setup_access.php` |
+| `tests/unit/` | PHP unit-тесты |
+| `tests/e2e/` | Playwright + AI E2E |
+| `docs/` | Документация (права доступа и др.) |
 
-## Ветки
+## Локальная разработка
+
+1. Клонировать репозиторий в `local/` стенда Bitrix (или работать в отдельном clone и синхронизировать на сервер).
+2. `composer install` в корне репозитория.
+3. Скопировать `.env.example` → `.env`, заполнить ID инфоблоков и параметры стенда (см. комментарии в example).
+4. Для правок вёрстки:
+
+```bash
+cd templates/belvebcorp
+npm ci
+npm run build:css    # при изменении Tailwind / app.css
+# при изменении исходников modal/toast/docs/… — соответствующий npm run build:*
+```
+
+## Тесты
+
+**Unit (PHP)** — на PR в `dev`/`main` в GitHub Actions; локально:
+
+```bash
+php tests/unit/UpImportTest.php   # и остальные tests/unit/*Test.php — см. .github/workflows/unit-tests.yml
+node tools/booking-domain-check.js
+```
+
+**E2E** — [tests/e2e/README.md](tests/e2e/README.md):
+
+```bash
+cd tests/e2e
+cp .env.example .env   # SITE_URL, DEV_SITE_*, при необходимости ROLE_* и ключи LLM
+npm ci && npx playwright install chromium
+npm run test:deterministic
+npm run test:access    # матрица прав (read-only GET)
+```
+
+Выбор AI-spec по изменённым файлам: `npm run select -- <пути>`. Индекс spec — [tests/e2e/specs/INDEX.md](tests/e2e/specs/INDEX.md).
+
+Ручной прогон матрицы прав в CI: workflow **Access role tests** (`workflow_dispatch`).
+
+## Ветки и доставка
 
 | Ветка | Роль |
 |-------|------|
-| `main` | Стабильная ветка |
-| `dev` | Интеграция изменений |
+| `main` | Продакшен |
+| `dev` | Интеграция |
 
-Изменение начинается с ветки от `dev` (`feat/…`, `fix/…`, `docs/…`). В `dev` и `main` код попадает только через pull request: рабочая ветка → `dev` → `main`.
+Рабочая ветка от `dev` → PR в `dev` → PR `dev` → `main`.
 
-## Медиатека: счётчики альбомов
+После **merge PR в `dev`** workflow **Deploy Dev** (self-hosted runner, label `dev`) выполняет `git pull`, `composer install`, `rsync` в `/home/bitrix/www/local/`. На сервер не попадают `.git/`, `.github/`, `tests/`, `README.md`, `AGENTS.md`, `.env.example`; файл `.env` на стенде не перезаписывается.
 
-`FILES_COUNT_PHOTO` и `FILES_SIZE` альбома считает только `Belveb\Media\AlbumCounters` по HL `BelvebMediaFile` (`UF_STATUS = ready`). В форме элемента поля только для чтения (тип `belveb_media_counter`).
+Первичная настройка: self-hosted runner с лейблом `dev`, каталоги `/home/bitrix/belvebcorp-repo` и `/home/bitrix/www/local`. Deploy key (пользователь `bitrix`): `~/.ssh/belvebcorp_deploy_key`, публичный ключ в GitHub Deploy keys, в `~/.ssh/config` для `github.com` — `IdentityFile` и `IdentitiesOnly yes`. Подробности шагов — [.github/workflows/deploy-dev.yml](.github/workflows/deploy-dev.yml).
 
-- Пересчёт: `php tools/media_recalc_counters.php --album=<ID>|--all [--dry-run]`.
-- Импорт из старого свойства `PHOTO`: `php tools/migrate_media_photo.php --album=<ID>|--all [--dry-run] [--clear-property] [--user=<ID>]`. Оригинал копируется в `/upload/media/<ID>/`, порядок берётся по `PROPERTY_VALUE_ID`, `--clear-property` срабатывает только если у всех файлов альбома есть читаемая копия и нет пропущенных значений.
-- Один раз на стенде: `php tools/media_counter_type.php`, он переводит свойства в тип «только чтение».
-- Значения пишутся через `CIBlockElement::SetPropertyValuesEx` и только при изменении. Но ядро всё равно двигает дату «Изменён» (`TIMESTAMP_X`) при реальной записи, поэтому альбомы нельзя сортировать или фильтровать по ней: для этого есть свойство `DATE`.
+## Операции на стенде (кратко)
 
-## Агенты
+- **Cron агентов Bitrix:** в `dbconn.php` вне git — `define('BX_CRONTAB_SUPPORT', true);` и минутный вызов `bitrix/modules/main/tools/cron_events.php` (агенты уведомлений, очереди и т.д.).
+- **Импорт УП:** `php tools/up_import.php` (inbox — `BELVEB_UP_INBOX` в `.env`); журнал — `upload/up/logs/`. Сценарии и фикстуры — `tests/fixtures/up_import/README.md`.
+- **Медиатека:** пересчёт счётчиков — `php tools/media_recalc_counters.php`; миграция фото — `php tools/migrate_media_photo.php`; тип свойств — `php tools/media_counter_type.php` (см. `--help` у скриптов).
+- **Права доступа:** `php tools/setup_access.php --dry-run` / `--apply` — [docs/access/ACCESS_GUIDE.md](docs/access/ACCESS_GUIDE.md).
 
-Периодические агенты (`Belveb\Notify\CleanupAgent`, `Belveb\Notify\DispatchAgent`, `Belveb\UpImport\ImportAgent`) на хитах не запускаются, пока на сайт никто не заходит. Для dev и прода в `/bitrix/php_interface/dbconn.php` (файл вне репозитория):
+## Документация
 
-```php
-define('BX_CRONTAB_SUPPORT', true);
-```
-
-Crontab пользователя веб-сервера, раз в минуту (путь к `www` — по стенду):
-
-```text
-* * * * * /usr/bin/php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php > /dev/null 2>&1
-```
-
-Без cron очередь рассылки двигается на первом заходе. В админке «Настройки → Инструменты → Агенты» у `\Belveb\Notify\DispatchAgent::run();` дата последнего запуска обновляется раз в минуту.
-
-Альтернатива для UP Import: запуск напрямую через cron:
-
-```text
-*/15 * * * * /usr/bin/php /home/bitrix/www/local/tools/up_import.php --local --inbox=/path/to/inbox > /dev/null 2>&1
-```
-
-## Импорт УП: подразделение
-
-Подразделение берётся из активного элемента инфоблока `BELVEB_DEPARTMENTS_IBLOCK_ID`.
-
-1. Сначала `XML_ID` сравнивается с `IndexZP`. Одно совпадение — это подразделение, даже если название в строке пустое.
-2. Если такой `XML_ID` есть у нескольких элементов, по названию поиск не идёт и строка попадает в отчёт как `unknown_department`.
-3. Если `IndexZP` пуст или такого `XML_ID` нет — ищется одно совпадение по нормализованному названию: пробелы схлопнуты, регистр не учитывается.
-4. Без поиска функция выходит только когда пусты и `IndexZP`, и название.
-
-Если ID инфоблока не задан, один раз за прогон в журнал импорта пишется WARN. В пробном прогоне та же строка уходит в его лог. Назначение подразделения пропускается, импорт продолжается.
-
-## Импорт УП: группы
-
-Каждому импортируемому сотруднику назначается группа `employer`. Группа `boss` добавляется при `CAT=1` или при пустом `CAT`, если должность содержит «начальник», «руководитель» или «директор» и не начинается с «заместитель». Группы ищутся по `STRING_ID`.
-
-- **Новый пользователь** — в членство попадают только посчитанные группы плюс `editor_career`, `editor_absence` и администраторы (группа 1), если они уже есть; лишние группы снимаются.
-- **Существующий пользователь** — импорт только **добавляет** посчитанные группы, если их ещё нет. Ничего не снимает: вручную выданные группы и ранее назначенный `boss` остаются, даже если в новой строке `CAT` пустой.
-- **Пробный прогон** (`--dry-run`) группы не меняет.
-
-## Импорт УП: деактивация и новые строки
-
-Пользователь считается уволенным по строке УП, если `Image=Y` **или** дата `DTEOUT` раньше сегодняшнего дня. Пустой `DTEOUT`, `000000`, `0` и дата сегодня или в будущем увольнением не считаются.
-
-| Ситуация | Поведение |
-|----------|-----------|
-| **Существующий** пользователь, увольнение по правилу выше | `ACTIVE=N` (счётчик `deactivated`), как раньше; флаг `UF_UP_MANUAL_DEACTIVATED` по-прежнему запрещает повторную активацию |
-| **Новая** строка без пользователя с таким табельным, уже уволена | пользователь **не создаётся**; счётчик `skipped`; в журнале код `dismissed_new` с табельным и `IndexZP` (без ФИО и прочих ПДн) |
-| **Новая** строка, увольнения нет | создание как раньше (`created`) |
-| **Пробный прогон** (`--dry-run`) | те же счётчики, без записи в БД; `dismissed_new` только в dry-run логе |
-
-Отсутствия (`ZP_ALL`, `ZP_CHIEF`) для табельного, по которому пользователь не создан (в том числе после `dismissed_new`), обрабатываются так же, как для любого неизвестного табельного: запись пропускается с причиной `user`, без отдельной ошибки импорта сотрудников.
-
-Коды пропусков и ошибок строк — в журнале `upload/up/logs/` (отдельный файл с суффиксом `_dryrun` для пробного прогона).
-
-## Журнал входа Active Directory
-
-Отказ входа пишется в `/upload/ad_logs/` (файл на дату, JSON без пароля) и в журнал событий ядра с типом `BELVEB_AUTH_FAIL`.
-
-`Belveb\UploadLog` кладёт в каталог `.htaccess` с `Deny from all`. Это закрывает отдачу файла только на Apache. Nginx `.htaccess` не читает, поэтому на стенде нужен отдельный запрет:
-
-```nginx
-location ^~ /upload/ad_logs/ {
-    deny all;
-}
-```
-
-## Автоматическое развёртывание на dev
-
-При merge pull request в ветку `dev` код автоматически разворачивается на dev-сервер через GitHub Actions.
-
-### Первоначальная настройка сервера
-
-Выполняется один раз администратором сервера:
-
-1. **Установить GitHub Actions Runner**
-   
-   Зайти на странице репозитория: Settings → Actions → Runners → New self-hosted runner.
-   
-   Выполнить команды установки для Linux x64 (как показано на странице), работая от пользователя `bitrix`:
-   
-   ```bash
-   # От пользователя bitrix
-   mkdir -p ~/actions-runner && cd ~/actions-runner
-   # Скачать и распаковать runner (URL с GitHub)
-   # Выполнить конфигурацию с лейблом dev
-   ./config.sh --url https://github.com/<owner>/<repo> --token <TOKEN> --labels dev
-   ```
-   
-   При конфигурации указать лейбл `dev`, чтобы воркер обрабатывал только задачи dev-развёртывания.
-
-2. **Настроить runner как сервис**
-   
-   ```bash
-   # От root или через sudo
-   cd /home/bitrix/actions-runner
-   sudo ./svc.sh install bitrix
-   sudo ./svc.sh start
-   ```
-   
-   Сервис запустится от пользователя `bitrix` и будет автоматически стартовать при перезагрузке.
-
-3. **Настроить deploy key для доступа к репозиторию**
-   
-   Создать SSH-ключ для доступа на чтение:
-   
-   ```bash
-   # От пользователя bitrix
-   ssh-keygen -t ed25519 -C "belvebcorp-dev-deploy" -f ~/.ssh/belvebcorp_deploy_key
-   # Не ставить пароль на ключ для автоматизации
-   
-   # Установить правильные права доступа
-   chmod 600 ~/.ssh/belvebcorp_deploy_key
-   chmod 644 ~/.ssh/belvebcorp_deploy_key.pub
-   ```
-   
-   Добавить публичный ключ (`~/.ssh/belvebcorp_deploy_key.pub`) в Settings → Deploy keys репозитория с правами только на чтение.
-   
-   Настроить SSH config для использования этого ключа:
-   
-   ```bash
-   # ~/.ssh/config
-   Host github.com
-       IdentityFile ~/.ssh/belvebcorp_deploy_key
-       IdentitiesOnly yes
-   ```
-   
-   Проверить SSH-доступ:
-   
-   ```bash
-   # От пользователя bitrix
-   ssh -T git@github.com
-   # Должно вывести: "Hi <username>! You've successfully authenticated..."
-   ```
-   
-   **Важно**: Workflow автоматически клонирует репозиторий через SSH при первом запуске. Deploy key обязателен для работы развёртывания.
-
-4. **Проверить доступ к директории**
-   
-   ```bash
-   # Проверить, что /home/bitrix/www/local существует и доступен для записи
-   test -d /home/bitrix/www/local && echo "OK" || echo "Нужно создать /home/bitrix/www/local"
-   ```
-
-### Что развёртывается
-
-Из репозитория на сервер копируются все файлы, кроме:
-
-- `.git/`, `.github/` — служебные файлы git и CI/CD
-- `node_modules/` — зависимости для сборки (в продакшене не нужны)
-- `.gitignore`, `.env.example`, `README.md`, `AGENTS.md` — документация и примеры
-
-Файл `.env` на сервере не затрагивается и содержит настройки окружения (ID инфоблоков и другие параметры стенда). Если его ещё нет, создать на основе `.env.example` и заполнить значения вручную.
+| Файл | Содержание |
+|------|------------|
+| [AGENTS.md](AGENTS.md) | Конвенции кода, Vue, безопасность, тесты |
+| [tests/e2e/README.md](tests/e2e/README.md) | E2E, CI, assistant-driven режим |
+| [docs/access/ACCESS_GUIDE.md](docs/access/ACCESS_GUIDE.md) | Роли и `setup_access` |
+| [docs/access/TZ_CUSTOM_ACCESS.md](docs/access/TZ_CUSTOM_ACCESS.md) | ТЗ по кастомным правам |
+| [UP_IMPORT_FIXES.md](UP_IMPORT_FIXES.md) | История исправлений импорта УП |
