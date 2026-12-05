@@ -69,12 +69,16 @@ jobs:
           rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
+            --exclude='.agents/' \
+            --exclude='.claude/' \
+            --exclude='.cursor/' \
             --exclude='node_modules/' \
             --exclude='tests/' \
             --exclude='.gitignore' \
             --exclude='.env.example' \
             --exclude='README.md' \
             --exclude='AGENTS.md' \
+            --exclude='CLAUDE.md' \
             "$REPO_DIR/" "$WEB_DIR/"
 
           # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)

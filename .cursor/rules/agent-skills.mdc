@@ -1,0 +1,14 @@
+---
+description: Project Agent Skills live in .agents/skills; load SKILL.md when the task matches its description.
+alwaysApply: true
+---
+
+Жёсткие правила — в `AGENTS.md`.
+
+Подробные how-to — в `.agents/skills/<skill-name>/SKILL.md` и `rules/`. Открывай только скилл и rule-файлы, релевантные задаче:
+
+- Портал (Vue, ajax/, структура, i18n, тесты) → `belveb-portal`
+- Bitrix D7 API (HttpClient, cache, events, …) → `belveb-bitrix-core`
+- SQL / ORM → `belveb-bitrix-sql`
+
+Каталог и источники: `.agents/skills/README.md`.

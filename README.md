@@ -75,7 +75,7 @@ npm run test:access    # матрица прав (read-only GET)
 
 Рабочая ветка от `dev` → PR в `dev` → PR `dev` → `main`.
 
-После **merge PR в `dev`** workflow **Deploy Dev** (self-hosted runner, label `dev`) выполняет `git pull`, `composer install`, `rsync` в `/home/bitrix/www/local/`. На сервер не попадают `.git/`, `.github/`, `tests/`, `README.md`, `AGENTS.md`, `.env.example`; файл `.env` на стенде не перезаписывается.
+После **merge PR в `dev`** workflow **Deploy Dev** (self-hosted runner, label `dev`) выполняет `git pull`, `composer install`, `rsync` в `/home/bitrix/www/local/`. На сервер не попадают `.git/`, `.github/`, `.agents/`, `.claude/`, `.cursor/`, `tests/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `.env.example`; файл `.env` на стенде не перезаписывается.
 
 Первичная настройка: self-hosted runner с лейблом `dev`, каталоги `/home/bitrix/belvebcorp-repo` и `/home/bitrix/www/local`. Deploy key (пользователь `bitrix`): `~/.ssh/belvebcorp_deploy_key`, публичный ключ в GitHub Deploy keys, в `~/.ssh/config` для `github.com` — `IdentityFile` и `IdentitiesOnly yes`. Подробности шагов — [.github/workflows/deploy-dev.yml](.github/workflows/deploy-dev.yml).
 
