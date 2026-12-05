@@ -110,6 +110,7 @@
                     timer: 0,
                     searchTimer: 0,
                     hotTimer: 0,
+                    loadingQuery: null,
                     alive: true,
                 };
             },
@@ -165,10 +166,23 @@
                         };
                     });
                 },
+                applies: function (token, needle) {
+                    return this.alive && token === this.token && needle === this.q;
+                },
+                invalidateInFlight: function () {
+                    this.token++;
+                    window.clearTimeout(this.timer);
+                    if (this.controller) {
+                        this.controller.abort();
+                        this.controller = null;
+                    }
+                    this.loadingQuery = null;
+                },
                 clear: function () {
                     this.q = '';
                     this.pendingNavigate = false;
                     window.clearTimeout(this.searchTimer);
+                    this.invalidateInFlight();
                     if (this.defaultItems.length) {
                         this.items = this.defaultItems.slice();
                         this.loadedQuery = '';
@@ -191,6 +205,7 @@
                     this.q = value;
                     this.pendingNavigate = false;
                     window.clearTimeout(this.searchTimer);
+                    this.invalidateInFlight();
                     this.searchTimer = window.setTimeout(function () {
                         self.load(value);
                     }, DEBOUNCE_MS);
@@ -204,6 +219,9 @@
                     }, 1600);
                 },
                 retry: function () {
+                    if (this.status === 'loading') {
+                        return;
+                    }
                     this.spinning = true;
                     this.pendingNavigate = false;
                     this.load(this.q);
@@ -211,7 +229,6 @@
                 load: function (query) {
                     var self = this;
                     var needle = typeof query === 'string' ? query : this.q;
-                    var initial = needle === '' && this.status !== 'ready';
                     var token = ++this.token;
                     if (this.controller) {
                         this.controller.abort();
@@ -219,11 +236,15 @@
                     window.clearTimeout(this.timer);
                     var controller = typeof AbortController === 'function' ? new AbortController() : null;
                     this.controller = controller;
-                    if (initial) {
+                    this.loadingQuery = needle;
+                    if (this.status === 'error') {
+                        this.status = 'loading';
+                        this.spinning = true;
+                    } else if (needle === '' && this.status !== 'ready') {
                         this.status = 'loading';
                     }
                     this.timer = window.setTimeout(function () {
-                        if (token !== self.token || !self.alive) {
+                        if (!self.applies(token, needle)) {
                             return;
                         }
                         self.token++;
@@ -232,6 +253,7 @@
                         }
                         self.spinning = false;
                         self.pendingNavigate = false;
+                        self.loadingQuery = null;
                         self.status = 'error';
                     }, TIMEOUT);
                     BX.ajax.runComponentAction(payload.component, 'list', {
@@ -240,11 +262,12 @@
                         data: {q: needle},
                         signal: controller ? controller.signal : undefined,
                     }).then(function (response) {
-                        if (token !== self.token || !self.alive) {
+                        if (!self.applies(token, needle)) {
                             return;
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
+                        self.loadingQuery = null;
                         var data = response && response.data ? response.data : null;
                         var rows = data && Array.isArray(data.items) ? data.items : null;
                         if (!rows) {
@@ -260,7 +283,7 @@
                             self.defaultItems = mapped.slice();
                         }
                         self.status = 'ready';
-                        if (self.pendingNavigate && needle === self.q && mapped.length === 1) {
+                        if (self.pendingNavigate && mapped.length === 1) {
                             self.pendingNavigate = false;
                             var url = mapped[0].url;
                             if (url) {
@@ -270,12 +293,16 @@
                             self.pendingNavigate = false;
                         }
                     }, function (response) {
-                        if (token !== self.token || !self.alive) {
+                        if (!self.applies(token, needle)) {
+                            return;
+                        }
+                        if (controller && controller.signal && controller.signal.aborted) {
                             return;
                         }
                         window.clearTimeout(self.timer);
                         self.spinning = false;
                         self.pendingNavigate = false;
+                        self.loadingQuery = null;
                         self.status = denied(response) ? 'denied' : 'error';
                     });
                 },
