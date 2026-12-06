@@ -1,0 +1,49 @@
+# Rsync exclude list for dev deploy → /home/bitrix/www/local/
+# This file is not copied to the server (listed below).
+
+# --- Repository / CI / agents (not runtime) ---
+.git/
+.github/
+.deployignore
+.gitignore
+.env.example
+.agents/
+.claude/
+.cursor/
+
+# --- Tests and Node deps ---
+tests/
+node_modules/
+
+# --- Documentation and dev notes (no PHP reads these at runtime) ---
+*.md
+docs/
+UP_IMPORT_FIXES.md
+
+# --- Composer: vendor/ is synced in a separate rsync --delete step ---
+composer.json
+composer.lock
+vendor/
+
+# --- Frontend package manifests (built assets stay) ---
+package.json
+package-lock.json
+
+# --- Tailwind input; runtime uses templates/belvebcorp/styles.css ---
+templates/belvebcorp/src/
+
+# --- esbuild sources; runtime loads bundles (+ modal/ready.js, toast/boot.js) ---
+templates/belvebcorp/js/modal/entry.js
+templates/belvebcorp/js/modal/vue-shim.js
+templates/belvebcorp/js/toast/entry.js
+templates/belvebcorp/js/docs/entry.js
+templates/belvebcorp/js/photoswipe/entry.js
+templates/belvebcorp/js/media-uploader/entry.js
+templates/belvebcorp/js/media-uploader/api.js
+templates/belvebcorp/js/media-uploader/chunk-uploader.js
+templates/belvebcorp/js/media-uploader/app.html
+
+# --- tools/: PHP CLI stays; build/check helpers are dev-only ---
+tools/*.py
+tools/booking-domain-check.js
+tools/access_matrix.static.json
