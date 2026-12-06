@@ -71,35 +71,3 @@ jobs:
 
           # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)
           rsync -a --delete "$REPO_DIR/vendor/" "$WEB_DIR/vendor/"
-
-          # One-off hygiene: remove known dev-only paths (no blanket --delete on WEB_DIR).
-          stale_rm() {
-            local p="$1"
-            if [ -e "$p" ]; then
-              echo "Removing stale deploy path: $p"
-              rm -rf "$p"
-            fi
-          }
-          stale_rm "$WEB_DIR/docs"
-          stale_rm "$WEB_DIR/UP_IMPORT_FIXES.md"
-          stale_rm "$WEB_DIR/composer.json"
-          stale_rm "$WEB_DIR/composer.lock"
-          stale_rm "$WEB_DIR/README.md"
-          stale_rm "$WEB_DIR/AGENTS.md"
-          stale_rm "$WEB_DIR/CLAUDE.md"
-          stale_rm "$WEB_DIR/templates/belvebcorp/package.json"
-          stale_rm "$WEB_DIR/templates/belvebcorp/package-lock.json"
-          stale_rm "$WEB_DIR/templates/belvebcorp/src"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/modal/entry.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/modal/vue-shim.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/toast/entry.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/docs/entry.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/photoswipe/entry.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/media-uploader/entry.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/media-uploader/api.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/media-uploader/chunk-uploader.js"
-          stale_rm "$WEB_DIR/templates/belvebcorp/js/media-uploader/app.html"
-          stale_rm "$WEB_DIR/tools/build_access_matrix.py"
-          stale_rm "$WEB_DIR/tools/access_matrix_checks_extra.py"
-          stale_rm "$WEB_DIR/tools/booking-domain-check.js"
-          stale_rm "$WEB_DIR/tools/access_matrix.static.json"
