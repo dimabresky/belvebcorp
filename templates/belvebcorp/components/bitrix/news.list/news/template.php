@@ -42,6 +42,27 @@ $link = static function (array $card): string {
 
     return $url;
 };
+
+$stats = static function (array $card, int $size, string $extra = ''): void {
+    $liked = !empty($card['LIKED']) ? ' is-liked' : '';
+    $class = 'belveb-news__stats' . ($extra !== '' ? ' ' . $extra : '');
+    ?>
+    <span class="<?= $class ?>">
+        <span class="belveb-news__stat<?= $liked ?>">
+            <img src="<?= belvebTemplateImage(!empty($card['LIKED']) ? 'news/icon-like-active.svg' : 'news/icon-like.svg') ?>" width="<?= $size ?>" height="<?= $size ?>" alt="">
+            <span><?= (int) ($card['LIKES'] ?? 0) ?></span>
+        </span>
+        <span class="belveb-news__stat">
+            <img src="<?= belvebTemplateImage('news/icon-comment.svg') ?>" width="<?= $size ?>" height="<?= $size ?>" alt="">
+            <span><?= (int) ($card['COMMENTS'] ?? 0) ?></span>
+        </span>
+        <span class="belveb-news__stat">
+            <img src="<?= belvebTemplateImage('news/icon-eye.svg') ?>" width="<?= $size ?>" height="<?= $size ?>" alt="">
+            <span><?= (int) ($card['VIEWS'] ?? 0) ?></span>
+        </span>
+    </span>
+    <?php
+};
 ?>
 <div class="belveb-news">
     <?php if (is_array($hero)) { ?>
@@ -72,10 +93,7 @@ $link = static function (array $card): string {
                             <span><?= htmlspecialcharsbx($hero['AUTHOR']) ?></span>
                         </span>
                     <?php } ?>
-                    <span class="belveb-news__views belveb-news__views--light">
-                        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S4.6 4.6 10 4.6 18.2 10 18.2 10 15.4 15.4 10 15.4 1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-                        <span><?= (int) $hero['VIEWS'] ?></span>
-                    </span>
+                    <?php $stats($hero, 18, 'belveb-news__stats--light'); ?>
                 </span>
             </a>
             <div class="belveb-news__side">
@@ -96,10 +114,7 @@ $link = static function (array $card): string {
                                         <span class="belveb-news__side-date"><?= htmlspecialcharsbx($card['DATE']) ?> <?= GetMessage('BELVEB_NEWS_YEAR_SUFFIX') ?></span>
                                     <?php } ?>
                                     <span class="belveb-news__side-name" title="<?= htmlspecialcharsbx($card['NAME']) ?>"><?= htmlspecialcharsbx($card['NAME']) ?></span>
-                                    <span class="belveb-news__views">
-                                        <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S4.6 4.6 10 4.6 18.2 10 18.2 10 15.4 15.4 10 15.4 1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-                                        <span><?= (int) $card['VIEWS'] ?></span>
-                                    </span>
+                                    <?php $stats($card, 15, 'belveb-news__stats--side'); ?>
                                 </span>
                             </a>
                         </li>
@@ -120,7 +135,7 @@ $link = static function (array $card): string {
                     </span>
                     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                 </button>
-                <ul class="belveb-news__menu" data-news-menu hidden>
+                <ul class="belveb-news__menu" data-news-menu>
                     <?php foreach ($dates as $code => $label) {
                         $href = $folder . ($sectionCode !== '' ? rawurlencode($sectionCode) . '/' : '') . ($code === 'all' ? '' : '?date=' . rawurlencode($code));
                         ?>
@@ -136,7 +151,7 @@ $link = static function (array $card): string {
                     </span>
                     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                 </button>
-                <ul class="belveb-news__menu" data-news-menu hidden>
+                <ul class="belveb-news__menu" data-news-menu>
                     <li><a data-news-nav data-news-section="" href="<?= htmlspecialcharsbx($folder . $dateQuery) ?>"<?= $sectionCode === '' ? ' aria-current="true"' : '' ?>><?= GetMessage('BELVEB_NEWS_SECTION_ALL') ?></a></li>
                     <?php foreach ($sections as $section) {
                         $code = (string) $section['CODE'];
@@ -193,10 +208,7 @@ $link = static function (array $card): string {
                                     <span class="belveb-news__card-date"><?= htmlspecialcharsbx($card['DATE']) ?> <?= GetMessage('BELVEB_NEWS_YEAR_SUFFIX') ?></span>
                                 <?php } ?>
                                 <h3 class="belveb-news__card-title" title="<?= htmlspecialcharsbx($card['NAME']) ?>"><?= htmlspecialcharsbx($card['NAME']) ?></h3>
-                                <span class="belveb-news__views">
-                                    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S4.6 4.6 10 4.6 18.2 10 18.2 10 15.4 15.4 10 15.4 1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-                                    <span><?= (int) $card['VIEWS'] ?></span>
-                                </span>
+                                <?php $stats($card, 20); ?>
                                 <?php if ($url !== '') { ?>
                                     <span class="belveb-news__more"><?= GetMessage('BELVEB_NEWS_MORE') ?></span>
                                 <?php } ?>

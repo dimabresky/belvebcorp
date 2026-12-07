@@ -2,6 +2,7 @@
 
 namespace Belveb;
 
+use Belveb\News\Reactions;
 use Belveb\News\Views;
 use Bitrix\Iblock\PropertyTable;
 use Bitrix\Main\Loader;
@@ -47,6 +48,7 @@ final class NewsIblockInstaller
         $this->ensureFields($id);
         $this->ensureProperty($id);
         Views::ensureTable();
+        Reactions::ensureTables();
 
         return [
             'id' => $id,
