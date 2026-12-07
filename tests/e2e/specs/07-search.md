@@ -4,6 +4,8 @@ title: Глобальный поиск
 paths:
   - components/belveb/search.header/**/*
   - php_interface/include/classes/Site/GlobalSearch.php
+  - php_interface/include/classes/People/Employees.php
+  - php_interface/include/classes/People/DirectorySearch.php
   - php_interface/include/lang/ru/classes/Site/GlobalSearch.php
   - templates/belvebcorp/header.php
 urls:
@@ -15,7 +17,7 @@ readonly: true
 # Тест: Глобальный поиск
 
 ## Описание
-Глобальный поиск в шапке (`belveb:search.header`): подсказки из поискового индекса Битрикс, выпадающий список без отдельной страницы результатов.
+Глобальный поиск в шапке (`belveb:search.header`): подсказки из поискового индекса Битрикс и сотрудники (как в телефонном справочнике, с 3 символов), выпадающий список без отдельной страницы результатов.
 
 Enter переходит к активному (или первому) пункту подсказки. Отдельной страницы `/search/` нет.
 
