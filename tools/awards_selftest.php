@@ -981,6 +981,16 @@ try {
         $check('query year', $byYear['total'] > 0);
         $check('query years', in_array((int) $today->format('Y'), AdminQuery::years(), true));
         $check('query batch', $batchValue !== '' && $byBatch['total'] === 1);
+        if ($batchValue !== '') {
+            $batchPrefix = substr($batchValue, 0, 8);
+            $byBatchPrefix = AdminQuery::list(['batchId' => $batchPrefix], 0, 50, 'ID', 'DESC');
+            $check('query batch prefix', $byBatchPrefix['total'] === $byBatch['total']);
+            $noBatch = AdminQuery::list([], 0, 50, 'ID', 'DESC');
+            $byBatchShort = AdminQuery::list(['batchId' => substr($batchValue, 0, 7)], 0, 50, 'ID', 'DESC');
+            $check('query batch ignored short', $byBatchShort['total'] === $noBatch['total']);
+            $byBatchNonHex = AdminQuery::list(['batchId' => 'zzzzzzzz'], 0, 50, 'ID', 'DESC');
+            $check('query batch ignored non-hex', $byBatchNonHex['total'] === $noBatch['total']);
+        }
         $check('query employee name', $byName['total'] > 0);
         if ($tab === null) {
             $skip('query tab number', 'user field is missing');

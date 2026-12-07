@@ -159,9 +159,11 @@ final class AdminQuery
                 $query->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
             }
         }
-        $batchId = (string) ($filter['batchId'] ?? '');
+        $batchId = strtolower(trim((string) ($filter['batchId'] ?? '')));
         if (preg_match('/^[a-f0-9]{32}$/', $batchId) === 1) {
             $query->where('BATCH_ID', $batchId);
+        } elseif (preg_match('/^[a-f0-9]{8,31}$/', $batchId) === 1) {
+            $query->whereLike('BATCH_ID', $batchId . '%');
         }
         $dismissed = (string) ($filter['dismissed'] ?? '');
         if ($dismissed === 'Y') {

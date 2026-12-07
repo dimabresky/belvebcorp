@@ -104,6 +104,7 @@ $filterFields = [
         'id' => 'BATCH_ID',
         'name' => Loc::getMessage('BELVEB_AWARDS_ADM_FILTER_BATCH'),
         'filterable' => '',
+        'default' => true,
     ],
     [
         'id' => 'DISMISSED',
@@ -148,7 +149,7 @@ $batchQuery = strtolower(trim((string) ($_GET['batch'] ?? '')));
 if ($batchId === '' && preg_match('/^[a-f0-9]{32}$/', $batchQuery) === 1) {
     $batchId = $batchQuery;
 }
-if (preg_match('/^[a-f0-9]{32}$/', $batchId) === 1) {
+if (preg_match('/^[a-f0-9]{8,32}$/', $batchId) === 1) {
     $serviceFilter['batchId'] = $batchId;
 }
 $dismissed = (string) ($filterValues['DISMISSED'] ?? '');
