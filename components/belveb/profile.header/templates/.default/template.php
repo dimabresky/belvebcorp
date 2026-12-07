@@ -49,6 +49,7 @@ $payload = [
         'instruction' => belvebTemplateImage('profile/icon-instruction.svg'),
         'instructionMark' => belvebTemplateImage('profile/icon-instruction-mark.svg'),
         'download' => belvebTemplateImage('profile/icon-download.svg'),
+        'birthday' => belvebTemplateImage('icon-birthday.svg'),
     ],
 ];
 

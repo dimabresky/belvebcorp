@@ -5,6 +5,7 @@ namespace Belveb\Departments;
 use Belveb\People\Employees as People;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\ProfilePage;
 use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
 use Bitrix\Main\Localization\Loc;
@@ -342,6 +343,7 @@ final class Employees
             'mailto' => self::mailto($email),
             'avatar' => Avatar::view($user, 96, $visibility),
             'directoryUrl' => self::DIRECTORY,
+            'profileUrl' => ProfilePage::url($id),
         ];
     }
 
