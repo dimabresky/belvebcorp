@@ -22,7 +22,7 @@ Loc::loadMessages(__FILE__);
 /**
  * Rooms and bookings for the room page and the my-bookings page.
  *
- * shortcut: timeline DATE_FROM ranges are filtered in PHP because the stand stores d.m.Y; completePastBookings uses ORM <=DATE_TO with Bitrix DateTime (same format as bitrixDateTime writes) before past().
+ * shortcut: DATE_FROM/DATE_TO are filtered in PHP because the stand stores d.m.Y H:i:s strings (DateTime::toString()); completePastBookings selects booked rows by STATUS only and applies past() in PHP.
  */
 final class BookingService
 {
@@ -988,7 +988,6 @@ final class BookingService
         $enums = self::enums();
         $now = new \DateTimeImmutable('now');
         $clock = ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')];
-        $endNotAfterNow = DateTime::createFromPhp(\DateTime::createFromImmutable($now));
         $completed = 0;
         $lastId = 0;
         $fetchSize = min(500, $limit);
@@ -997,9 +996,8 @@ final class BookingService
             $collection = $class::getList([
                 'filter' => [
                     '=ACTIVE' => 'Y',
-                    '=STATUS' => $bookedId,
+                    '=STATUS.VALUE' => $bookedId,
                     '>ID' => $lastId,
-                    '<=DATE_TO' => $endNotAfterNow,
                 ],
                 'select' => ['ID', 'DATE_FROM', 'DATE_TO', 'STATUS'],
                 'order' => ['ID' => 'ASC'],
@@ -1956,7 +1954,16 @@ final class BookingService
 
     private static function plain(mixed $value): mixed
     {
-        if ($value instanceof ValueStorage || (is_object($value) && method_exists($value, 'getValue'))) {
+        if ($value instanceof ValueStorage) {
+            return $value->getValue();
+        }
+        if (is_object($value) && method_exists($value, 'getValue')) {
+            return $value->getValue();
+        }
+        if (is_object($value)
+            && !($value instanceof \DateTimeInterface)
+            && !($value instanceof DateTime)
+            && !($value instanceof Date)) {
             return $value->getValue();
         }
 

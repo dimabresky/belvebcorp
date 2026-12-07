@@ -105,8 +105,9 @@ final class BookingCompleteAgentTest
         $completionBlock = $end === false ? substr($source, $start) : substr($source, $start, $end - $start);
         $this->assert(str_contains($completionBlock, 'function markCompletedBatch'), 'batch update is isolated');
         $this->assert(str_contains($completionBlock, 'enumId(\'STATUS\', \'completed\')'), 'completed enum is used');
-        $this->assert(str_contains($completionBlock, '<=DATE_TO'), 'db prefilter on booking end datetime');
-        $this->assert(str_contains($completionBlock, 'past($row, $clock)'), 'past() is the final gate');
+        $this->assert(str_contains($completionBlock, '\'=STATUS.VALUE\''), 'booked filter uses STATUS.VALUE');
+        $this->assert(!str_contains($completionBlock, '<=DATE_TO'), 'no unreliable ORM date prefilter on DATE_TO');
+        $this->assert(str_contains($completionBlock, 'past($row, $clock)'), 'past() decides completion');
         $this->assert(
             !str_contains($completionBlock, 'OnBelvebBookingCreated'),
             'completion path does not dispatch booking created notifications'

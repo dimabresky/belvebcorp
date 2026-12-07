@@ -166,7 +166,7 @@ try {
             return 0;
         }
         $value = $object->get('STATUS');
-        if (is_object($value) && method_exists($value, 'getValue')) {
+        if (is_object($value)) {
             return (int) $value->getValue();
         }
 
