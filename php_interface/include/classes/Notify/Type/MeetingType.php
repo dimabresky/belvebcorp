@@ -7,7 +7,7 @@ use Bitrix\Main\Type\Date;
 
 final class MeetingType implements TypeInterface
 {
-    private const KINDS = ['invite', 'moved', 'cancelled'];
+    private const KINDS = ['invite', 'moved', 'changed', 'cancelled'];
 
     public function code(): string
     {
@@ -24,6 +24,8 @@ final class MeetingType implements TypeInterface
             'timeTo' => true,
             'participantsTotal' => true,
             'kind' => true,
+            'changes' => true,
+            'changeSummary' => true,
         ];
         if (array_diff_key($payload, $allowed) !== []) {
             throw new NotifyException('payload');
@@ -62,6 +64,17 @@ final class MeetingType implements TypeInterface
             throw new NotifyException('payload');
         }
 
+        $changes = [];
+        if (array_key_exists('changes', $payload) && is_array($payload['changes'])) {
+            foreach ($payload['changes'] as $field) {
+                $code = trim((string) $field);
+                if ($code !== '') {
+                    $changes[] = $code;
+                }
+            }
+        }
+        $changeSummary = mb_substr(trim((string) ($payload['changeSummary'] ?? '')), 0, 500);
+
         return [
             'bookingId' => $bookingId,
             'roomName' => $roomName,
@@ -70,6 +83,8 @@ final class MeetingType implements TypeInterface
             'timeTo' => $timeTo,
             'participantsTotal' => $participantsTotal,
             'kind' => $kind,
+            'changes' => $changes,
+            'changeSummary' => $changeSummary,
         ];
     }
 
@@ -92,6 +107,7 @@ final class MeetingType implements TypeInterface
             'dateText' => self::dateText((string) ($payload['date'] ?? '')),
             'room' => (string) ($payload['roomName'] ?? ''),
             'kind' => (string) ($payload['kind'] ?? 'invite'),
+            'changeSummary' => (string) ($payload['changeSummary'] ?? ''),
         ];
     }
 

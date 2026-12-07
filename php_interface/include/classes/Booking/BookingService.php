@@ -971,6 +971,51 @@ final class BookingService
     }
 
     /**
+     * Normalized row for {@see BookingIblockEvents} and booking notifications.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function notificationSnapshot(int $id): ?array
+    {
+        if ($id < 1 || !self::iblockReady()) {
+            return null;
+        }
+
+        $catalog = self::catalog();
+        $found = self::bookings($catalog['roomsById'], ['ids' => [$id]], $catalog['roomIds']);
+        $booking = self::bookingById($found, $id);
+        if ($booking === null) {
+            return null;
+        }
+
+        $participantIds = [];
+        foreach ($booking['participants'] as $person) {
+            $participantIds[] = (int) $person['id'];
+        }
+
+        try {
+            $date = self::day((string) $booking['date'])->format('Y-m-d');
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $booking['id'],
+            'title' => (string) $booking['title'],
+            'description' => (string) $booking['description'],
+            'date' => $date,
+            'timeFrom' => (string) $booking['timeFrom'],
+            'timeTo' => (string) $booking['timeTo'],
+            'roomId' => (int) ($catalog['roomIds'][$booking['room']['code']] ?? 0),
+            'roomName' => (string) $booking['room']['title'],
+            'organizerId' => (int) $booking['organizer']['id'],
+            'participantIds' => $participantIds,
+            'peopleTotal' => count($booking['participants']),
+            'status' => (string) $booking['status'],
+        ];
+    }
+
+    /**
      * Marks up to $limit past "booked" rows as completed. Uses the same end/past rule as {@see past()}.
      */
     public static function completePastBookings(int $limit): int
@@ -1054,34 +1099,37 @@ final class BookingService
         }
 
         $completedId = self::enumId('STATUS', 'completed');
-        $done = 0;
-        foreach ($ids as $id) {
-            if ($done >= $limit) {
-                break;
-            }
-            try {
-                $object = $class::getByPrimary($id, ['select' => ['ID', 'STATUS']])->fetchObject();
-                if ($object === null) {
-                    continue;
-                }
-                $statusId = (int) self::scalar($object, 'STATUS');
-                if (($enums['xml'][$statusId] ?? '') !== 'booked') {
-                    continue;
-                }
-                if ($statusId !== $bookedId) {
-                    continue;
-                }
-                $object->set('STATUS', $completedId);
-                $result = $object->save();
-                if ($result->isSuccess()) {
-                    $done++;
-                }
-            } catch (\Throwable $exception) {
-                AddMessage2Log($exception->getMessage(), 'belveb.booking');
-            }
-        }
 
-        return $done;
+        return BookingIblockEvents::withoutNotifications(static function () use ($class, $ids, $bookedId, $enums, $completedId, $limit): int {
+            $done = 0;
+            foreach ($ids as $id) {
+                if ($done >= $limit) {
+                    break;
+                }
+                try {
+                    $object = $class::getByPrimary($id, ['select' => ['ID', 'STATUS']])->fetchObject();
+                    if ($object === null) {
+                        continue;
+                    }
+                    $statusId = (int) self::scalar($object, 'STATUS');
+                    if (($enums['xml'][$statusId] ?? '') !== 'booked') {
+                        continue;
+                    }
+                    if ($statusId !== $bookedId) {
+                        continue;
+                    }
+                    $object->set('STATUS', $completedId);
+                    $result = $object->save();
+                    if ($result->isSuccess()) {
+                        $done++;
+                    }
+                } catch (\Throwable $exception) {
+                    AddMessage2Log($exception->getMessage(), 'belveb.booking');
+                }
+            }
+
+            return $done;
+        });
     }
 
     /**

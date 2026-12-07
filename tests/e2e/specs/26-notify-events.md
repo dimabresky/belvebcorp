@@ -33,7 +33,7 @@ restore: true
 
 1. Открыть `/booking/` и `/employers/birthdays/`. HTTP 200. Нет `Fatal error`, `Warning:`, `Notice:` и ошибок JavaScript.
 
-2. На любой из этих страниц вызвать `BX.ajax.runComponentAction('belveb:notify', 'list', {mode: 'class', data: {limit: 50}})`. `status = success`. Для каждого элемента `type = meeting`: `view.title`, `view.time` (`HH:MM–HH:MM`), `view.date`, `view.room` непустые, `view.kind ∈ {invite, moved, cancelled}`, `view.author` не `null` и `view.author.id` ≠ id `admin`. Для `type = birthday`: `view.author` не `null` и ≠ `admin`, `view.text` непустой. Нет элементов — шаг пропускается с пометкой «нет данных».
+2. На любой из этих страниц вызвать `BX.ajax.runComponentAction('belveb:notify', 'list', {mode: 'class', data: {limit: 50}})`. `status = success`. Для каждого элемента `type = meeting`: `view.title`, `view.time` (`HH:MM–HH:MM`), `view.date`, `view.room` непустые, `view.kind ∈ {invite, moved, changed, cancelled}`, `view.author` не `null` и `view.author.id` ≠ id `admin`. Для `type = birthday`: `view.author` не `null` и ≠ `admin`, `view.text` непустой. Нет элементов — шаг пропускается с пометкой «нет данных».
 
 3. Админка уведомлений (`/bitrix/admin/belveb_notify_list.php`): список **без** изменения фильтров и сортировки; первое сообщение с источником `booking` (если есть) открыть на просмотр: среди получателей нет автора. То же для `birthday_congrat`: ровно один получатель. Ничего не сохранять, кнопок действий не нажимать.
 
