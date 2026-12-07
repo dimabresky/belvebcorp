@@ -1,0 +1,50 @@
+# Rsync exclude list for dev deploy → /home/bitrix/www/local/
+# Leading "/" = anchored to the transfer root (repository root).
+# Unanchored patterns match in any subdirectory.
+
+# --- Repository / CI / agents (repo root only) ---
+/.git/
+/.github/
+/.deployignore
+/.gitignore
+/.env.example
+/.agents/
+/.claude/
+/.cursor/
+
+# --- Tests (repo root only) ---
+/tests/
+
+# --- Node modules (any depth) ---
+node_modules/
+
+# --- Documentation: repo guides + markdown files (no .md in runtime PHP/Vue tree) ---
+/docs/
+/UP_IMPORT_FIXES.md
+*.md
+
+# --- Composer: vendor/ is synced in a separate rsync --delete step ---
+/composer.json
+/composer.lock
+/vendor/
+
+# --- Frontend package manifests and build sources (template only) ---
+/templates/belvebcorp/package.json
+/templates/belvebcorp/package-lock.json
+/templates/belvebcorp/src/
+
+# --- esbuild sources; runtime loads bundles (+ modal/ready.js, toast/boot.js) ---
+/templates/belvebcorp/js/modal/entry.js
+/templates/belvebcorp/js/modal/vue-shim.js
+/templates/belvebcorp/js/toast/entry.js
+/templates/belvebcorp/js/docs/entry.js
+/templates/belvebcorp/js/photoswipe/entry.js
+/templates/belvebcorp/js/media-uploader/entry.js
+/templates/belvebcorp/js/media-uploader/api.js
+/templates/belvebcorp/js/media-uploader/chunk-uploader.js
+/templates/belvebcorp/js/media-uploader/app.html
+
+# --- tools/: PHP CLI stays; build/check helpers are dev-only (repo tools/ only) ---
+/tools/*.py
+/tools/booking-domain-check.js
+/tools/access_matrix.static.json

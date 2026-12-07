@@ -66,19 +66,7 @@ jobs:
           REPO_DIR="/home/bitrix/belvebcorp-repo"
           WEB_DIR="/home/bitrix/www/local"
           
-          rsync -a \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='.agents/' \
-            --exclude='.claude/' \
-            --exclude='.cursor/' \
-            --exclude='node_modules/' \
-            --exclude='tests/' \
-            --exclude='.gitignore' \
-            --exclude='.env.example' \
-            --exclude='README.md' \
-            --exclude='AGENTS.md' \
-            --exclude='CLAUDE.md' \
+          rsync -a --exclude-from="$REPO_DIR/.deployignore" \
             "$REPO_DIR/" "$WEB_DIR/"
 
           # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)

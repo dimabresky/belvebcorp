@@ -75,7 +75,7 @@ npm run test:access    # матрица прав (read-only GET)
 
 Рабочая ветка от `dev` → PR в `dev` → PR `dev` → `main`.
 
-После **merge PR в `dev`** workflow **Deploy Dev** (self-hosted runner, label `dev`) выполняет `git pull`, `composer install`, `rsync` в `/home/bitrix/www/local/`. На сервер не попадают `.git/`, `.github/`, `.agents/`, `.claude/`, `.cursor/`, `tests/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `.env.example`; файл `.env` на стенде не перезаписывается.
+После **merge PR в `dev`** workflow **Deploy Dev** (self-hosted runner, label `dev`) выполняет `git pull`, `composer install`, `rsync` в `/home/bitrix/www/local/` по списку [.deployignore](.deployignore) (`rsync --exclude-from`). На сервер не попадают исходники репозитория (`.git/`, `.github/`, агентские каталоги), `/tests/`, корневой `/docs/` (не `templates/.../js/docs/` с runtime-бандлами), все `*.md`, `/composer.json`/`composer.lock` (каталог `vendor/` синхронизируется отдельно), манифесты и исходники сборки шаблона (`/templates/belvebcorp/package.json`, `src/`, entry-файлы esbuild и т.п.), dev-утилиты в `/tools/` (`*.py`, `booking-domain-check.js`, `access_matrix.static.json`). В CI скрипт `.github/scripts/verify-deployignore.sh` проверяет rsync-список. Файл `.env` на стенде не перезаписывается. Лишние файлы в веб-корне workflow не удаляет (только `vendor/` синхронизируется с `--delete`).
 
 Первичная настройка: self-hosted runner с лейблом `dev`, каталоги `/home/bitrix/belvebcorp-repo` и `/home/bitrix/www/local`. Deploy key (пользователь `bitrix`): `~/.ssh/belvebcorp_deploy_key`, публичный ключ в GitHub Deploy keys, в `~/.ssh/config` для `github.com` — `IdentityFile` и `IdentitiesOnly yes`. Подробности шагов — [.github/workflows/deploy-dev.yml](.github/workflows/deploy-dev.yml).
 
