@@ -92,6 +92,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\SupervisoryCatalogSeeder' => '/local/php_interface/include/classes/SupervisoryCatalogSeeder.php',
     'Belveb\SupervisoryIblockInstaller' => '/local/php_interface/include/classes/SupervisoryIblockInstaller.php',
     'Belveb\Booking\AmenityTable' => '/local/php_interface/include/classes/Booking/AmenityTable.php',
+    'Belveb\Booking\BookingChangeDetector' => '/local/php_interface/include/classes/Booking/BookingChangeDetector.php',
+    'Belveb\Booking\BookingIblockEvents' => '/local/php_interface/include/classes/Booking/BookingIblockEvents.php',
     'Belveb\Booking\BookingService' => '/local/php_interface/include/classes/Booking/BookingService.php',
     'Belveb\Booking\CompleteAgent' => '/local/php_interface/include/classes/Booking/CompleteAgent.php',
     'Belveb\Booking\ReportXlsx' => '/local/php_interface/include/classes/Booking/ReportXlsx.php',

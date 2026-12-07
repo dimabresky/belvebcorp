@@ -190,6 +190,12 @@
                         if (kind === 'moved') {
                             return message('BELVEB_NOTIFY_LIST_MEETING_MOVED');
                         }
+                        if (kind === 'changed') {
+                            return message('BELVEB_NOTIFY_LIST_MEETING_CHANGED');
+                        }
+                        if (kind === 'cancelled') {
+                            return message('BELVEB_NOTIFY_LIST_MEETING_CANCELLED');
+                        }
                         if (kind === 'invite') {
                             return message('BELVEB_NOTIFY_LIST_MEETING_INVITE');
                         }
@@ -203,6 +209,16 @@
                 meetingText: function (item) {
                     var view = item.view || {};
                     var author = view.author && view.author.name ? view.author.name : '';
+                    var kind = view.kind || '';
+                    if (kind === 'cancelled') {
+                        return message('BELVEB_NOTIFY_LIST_MEETING_CANCELLED_TEXT', {
+                            '#AUTHOR#': author,
+                            '#TITLE#': view.title || '',
+                        });
+                    }
+                    if ((kind === 'changed' || kind === 'moved') && view.changeSummary) {
+                        return view.changeSummary;
+                    }
                     return message('BELVEB_NOTIFY_LIST_MEETING_TEXT', {
                         '#AUTHOR#': author,
                         '#TITLE#': view.title || '',
