@@ -16,10 +16,6 @@
         const closeMenus = function () {
             root.querySelectorAll('[data-news-toggle]').forEach(function (button) {
                 button.setAttribute('aria-expanded', 'false');
-                const menu = button.parentElement.querySelector('[data-news-menu]');
-                if (menu) {
-                    menu.hidden = true;
-                }
             });
         };
 
@@ -186,7 +182,6 @@
                 const open = button.getAttribute('aria-expanded') === 'true';
                 closeMenus();
                 if (!open && menu) {
-                    menu.hidden = false;
                     button.setAttribute('aria-expanded', 'true');
                 }
                 return;

@@ -6,6 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @var array $arResult */
 
+use Belveb\News\Reactions;
 use Belveb\News\Views;
 use Bitrix\Iblock\SectionTable;
 use Bitrix\Main\UserTable;
@@ -82,3 +83,80 @@ $arResult['NEWS_PHOTO'] = $authorPhoto;
 $arResult['NEWS_PICTURE'] = $picture;
 $arResult['NEWS_VIEWS'] = $views;
 $arResult['NEWS_HTML'] = \Belveb\RichText::clean((string) ($arResult['DETAIL_TEXT'] ?? ''));
+$arResult['NEWS_HTML'] = (static function (string $html): string {
+    if ($html === '' || !str_contains($html, '<img')) {
+        return $html;
+    }
+    $dom = new DOMDocument();
+    $errors = libxml_use_internal_errors(true);
+    $dom->loadHTML('<?xml encoding="UTF-8"><div id="belveb-news-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    libxml_use_internal_errors($errors);
+    $root = $dom->getElementById('belveb-news-root');
+    if (!$root instanceof DOMElement) {
+        return $html;
+    }
+    $images = [];
+    foreach ($root->getElementsByTagName('img') as $img) {
+        $images[] = $img;
+    }
+    $sideAlign = static function (DOMElement $img): string {
+        $own = strtolower(trim($img->getAttribute('align')));
+        if ($own === 'left' || $own === 'right') {
+            return $own;
+        }
+        $style = strtolower($img->getAttribute('style'));
+        if (preg_match('/float\s*:\s*(left|right)/', $style, $match) === 1) {
+            return $match[1];
+        }
+        for ($node = $img->parentNode; $node instanceof DOMElement && $node->getAttribute('id') !== 'belveb-news-root'; $node = $node->parentNode) {
+            $align = strtolower(trim($node->getAttribute('align')));
+            if ($align === 'left' || $align === 'right') {
+                return $align;
+            }
+            $parentStyle = strtolower($node->getAttribute('style'));
+            if (preg_match('/text-align\s*:\s*(left|right)/', $parentStyle, $match) === 1) {
+                return $match[1];
+            }
+        }
+
+        return '';
+    };
+    foreach ($images as $img) {
+        if (!$img instanceof DOMElement || $img->parentNode === null || $img->parentNode->nodeName === 'figure') {
+            continue;
+        }
+        $align = $sideAlign($img);
+        if ($align !== '') {
+            $img->setAttribute('data-align', $align);
+        }
+        $title = trim($img->getAttribute('title'));
+        if ($title === '') {
+            continue;
+        }
+        $figure = $dom->createElement('figure');
+        if ($align !== '') {
+            $figure->setAttribute('data-align', $align);
+        }
+        $caption = $dom->createElement('figcaption');
+        $caption->appendChild($dom->createTextNode($title));
+        $img->parentNode->replaceChild($figure, $img);
+        $figure->appendChild($img);
+        $figure->appendChild($caption);
+    }
+    $out = '';
+    foreach ($root->childNodes as $child) {
+        $out .= $dom->saveHTML($child);
+    }
+
+    return $out;
+})($arResult['NEWS_HTML']);
+global $USER;
+$userId = is_object($USER) && $USER->IsAuthorized() ? (int) $USER->GetID() : 0;
+$counts = Reactions::counts([$elementId], $userId);
+$state = $counts[$elementId] ?? ['likes' => 0, 'comments' => 0, 'liked' => false];
+$arResult['NEWS_LIKES'] = (int) $state['likes'];
+$arResult['NEWS_COMMENTS'] = (int) $state['comments'];
+$arResult['NEWS_LIKED'] = (bool) $state['liked'];
+$arResult['NEWS_THREAD'] = $elementId > 0 ? Reactions::thread($elementId) : [];
+$arResult['NEWS_CAN_REACT'] = $userId > 0;

@@ -8,6 +8,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var array $arParams */
 
 use Belveb\News\Period;
+use Belveb\News\Reactions;
 use Belveb\News\Views;
 use Bitrix\Iblock\SectionTable;
 use Bitrix\Main\Context;
@@ -141,6 +142,9 @@ $card = static function (array $item, bool $list) use ($sections, $authors, $pic
         'SECTION' => (string) ($sections[$sectionId]['NAME'] ?? ''),
         'AUTHOR' => $authors[$authorId]['NAME'] ?? '',
         'PHOTO' => $authors[$authorId]['PHOTO'] ?? '',
+        'LIKES' => 0,
+        'COMMENTS' => 0,
+        'LIKED' => false,
     ];
 };
 
@@ -151,13 +155,33 @@ foreach ($arResult['ITEMS'] as $item) {
     }
     $items[] = $card($item, true);
 }
-$arResult['ITEMS'] = $items;
 
 $popularCards = [];
 foreach ($popular as $item) {
     $popularCards[] = $card($item, false);
 }
-$arResult['POPULAR'] = array_slice($popularCards, 0, 5);
+$popularCards = array_slice($popularCards, 0, 5);
+
+global $USER;
+$userId = is_object($USER) && $USER->IsAuthorized() ? (int) $USER->GetID() : 0;
+$ids = [];
+foreach (array_merge($items, $popularCards) as $item) {
+    $ids[] = (int) ($item['ID'] ?? 0);
+}
+$counts = Reactions::counts($ids, $userId);
+$fill = static function (array $cards) use ($counts): array {
+    foreach ($cards as $index => $item) {
+        $id = (int) ($item['ID'] ?? 0);
+        $state = $counts[$id] ?? ['likes' => 0, 'comments' => 0, 'liked' => false];
+        $cards[$index]['LIKES'] = (int) $state['likes'];
+        $cards[$index]['COMMENTS'] = (int) $state['comments'];
+        $cards[$index]['LIKED'] = (bool) $state['liked'];
+    }
+
+    return $cards;
+};
+$arResult['ITEMS'] = $fill($items);
+$arResult['POPULAR'] = $fill($popularCards);
 $arResult['SECTIONS'] = array_values($sections);
 $arResult['FILTER_DATE'] = Period::code((string) Context::getCurrent()->getRequest()->get('date'));
 $arResult['FILTER_SECTION'] = (string) ($arParams['PARENT_SECTION_CODE'] ?? '');

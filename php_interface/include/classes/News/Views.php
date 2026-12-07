@@ -86,17 +86,20 @@ final class Views
             ->where('VIEW_DATE', '>=', $from)
             ->setGroup(['ELEMENT_ID'])
             ->setOrder(['HITS' => 'DESC', 'ELEMENT_ID' => 'DESC'])
-            ->setLimit($limit)
             ->exec();
 
-        $ids = [];
+        $scores = [];
         while ($row = $rows->fetch()) {
             $id = (int) ($row['ELEMENT_ID'] ?? 0);
             if ($id > 0) {
-                $ids[] = $id;
+                $scores[$id] = (int) ($row['HITS'] ?? 0);
             }
         }
+        foreach (Reactions::windowPoints($from) as $id => $points) {
+            $scores[$id] = ($scores[$id] ?? 0) + $points;
+        }
+        arsort($scores);
 
-        return $ids;
+        return array_slice(array_map('intval', array_keys($scores)), 0, $limit);
     }
 }
