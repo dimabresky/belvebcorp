@@ -33,8 +33,11 @@ $parseDate = static function (mixed $raw): ?Date {
         } catch (\Throwable) {
         }
     }
-
-    return null;
+    try {
+        return new Date($raw);
+    } catch (\Throwable) {
+        return null;
+    }
 };
 
 $sTableID = 'tbl_belveb_awards';
@@ -137,11 +140,21 @@ $employee = trim((string) ($filterValues['EMPLOYEE'] ?? ''));
 if ($employee !== '') {
     $serviceFilter['employee'] = $employee;
 }
-$awardedFrom = $parseDate($filterValues['AWARDED_AT_from'] ?? null);
+$awardedFrom = $parseDate(
+    $filterValues['>=AWARDED_AT']
+    ?? $filterValues['>AWARDED_AT']
+    ?? $filterValues['AWARDED_AT_from']
+    ?? null
+);
 if ($awardedFrom !== null) {
     $serviceFilter['awardedFrom'] = $awardedFrom;
 }
-$awardedTo = $parseDate($filterValues['AWARDED_AT_to'] ?? null);
+$awardedTo = $parseDate(
+    $filterValues['<=AWARDED_AT']
+    ?? $filterValues['<AWARDED_AT']
+    ?? $filterValues['AWARDED_AT_to']
+    ?? null
+);
 if ($awardedTo !== null) {
     $serviceFilter['awardedTo'] = $awardedTo;
 }
