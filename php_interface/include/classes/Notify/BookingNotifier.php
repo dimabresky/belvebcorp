@@ -180,14 +180,19 @@ final class BookingNotifier
                 'participantsTotal' => $booking['peopleTotal'],
                 'kind' => 'cancelled',
             ],
-            authorId: $booking['organizerId'],
+            authorId: self::noticeAuthorId($booking['organizerId'], $actorId),
             createdBy: $actorId > 0 ? $actorId : null,
             sourceType: 'booking',
             sourceId: (string) $booking['id'],
-            dedupKey: 'booking:' . $booking['id'] . ':cancelled',
+            dedupKey: null,
             notifyAuthor: false,
             dispatch: count($active) > Dispatcher::NOW_MAX ? Draft::DISPATCH_AUTO : Draft::DISPATCH_NOW,
         ));
+    }
+
+    private static function noticeAuthorId(int $organizerId, int $actorId): int
+    {
+        return $actorId > 0 ? $actorId : $organizerId;
     }
 
     /**

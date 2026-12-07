@@ -386,6 +386,8 @@ final class BookingService
             return self::reject('TIME_BUSY', 'BELVEB_BOOKING_SAVE_FAILED');
         }
 
+        $beforeNotify = null;
+
         try {
             $rangeEnd = $until->modify('+1 day')->setTime(0, 0);
             $bookings = self::bookings($catalog['roomsById'], [
