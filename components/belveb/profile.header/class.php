@@ -51,6 +51,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         'WORK_POSITION',
         'WORK_PHONE',
         'PERSONAL_MOBILE',
+        'PERSONAL_PHONE',
         'WORK_DEPARTMENT',
         'PERSONAL_PHOTO',
         'UF_TABEL_NUM',
@@ -463,7 +464,12 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $phone = $this->text($row['WORK_PHONE'] ?? '');
         $mobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
         if ($colleagueView) {
-            $phones = $visibility->phones($userId, $phone, $mobile);
+            $phones = $visibility->phones(
+                $userId,
+                $phone,
+                $mobile,
+                $this->text($row['PERSONAL_PHONE'] ?? '')
+            );
             $phone = $phones['work'];
             $mobile = $phones['mobile'];
         }

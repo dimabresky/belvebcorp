@@ -1,6 +1,7 @@
 <?php
 
 // Access: CLI only. Creates /profile/user/index.php and urlrewrite for /profile/{id}/.
+// Default: dry-run plan. Use --apply to write.
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -16,7 +17,6 @@ if ($script === '' || realpath($script) !== realpath(__FILE__)) {
 }
 
 $apply = in_array('--apply', $argv, true);
-$dryRun = in_array('--dry-run', $argv, true) || !$apply;
 
 $documentRoot = dirname(__DIR__, 2);
 $_SERVER['DOCUMENT_ROOT'] = $documentRoot;
@@ -52,19 +52,53 @@ $rewrite = [
     'SORT' => 110,
 ];
 
-$lines = [];
-$lines[] = $dryRun ? 'DRY-RUN' : 'APPLY';
-$lines[] = 'Target: ' . $targetFile;
-$lines[] = 'Urlrewrite: ' . $rewrite['CONDITION'] . ' -> ' . $rewrite['PATH'];
+/**
+ * @return list<array<string, mixed>>
+ */
+function profileColleagueUrlRewriteRows(string $siteId, string $ruleId): array
+{
+    if (!class_exists(\CUrlRewriter::class)) {
+        return [];
+    }
 
-if (!$dryRun) {
+    $rows = \CUrlRewriter::GetList([
+        'SITE_ID' => $siteId,
+        'ID' => $ruleId,
+    ]);
+    if (!is_array($rows)) {
+        return [];
+    }
+
+    return array_values(array_filter($rows, static fn ($row): bool => is_array($row)));
+}
+
+$siteId = defined('SITE_ID') ? (string) SITE_ID : 's1';
+$existing = profileColleagueUrlRewriteRows($siteId, $rewrite['ID']);
+$indexExists = is_file($targetFile);
+
+$lines = [];
+$lines[] = $apply ? 'APPLY' : 'DRY-RUN';
+$lines[] = 'Site: ' . $siteId;
+$lines[] = 'Target: ' . $targetFile . ($indexExists ? ' (exists)' : ' (missing)');
+$lines[] = 'Urlrewrite: ' . $rewrite['CONDITION'] . ' -> ' . $rewrite['PATH'];
+$lines[] = 'Rule ID: ' . $rewrite['ID'] . ' (' . ($existing === [] ? 'missing' : 'present, ' . count($existing) . ' row(s)') . ')';
+
+$wouldWriteIndex = !$indexExists || (is_readable($targetFile) && trim((string) file_get_contents($targetFile)) !== trim($stub));
+$wouldAddRule = $existing === [];
+
+if ($apply) {
     if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
         fwrite(STDERR, "Cannot create {$targetDir}\n");
         exit(1);
     }
-    if (file_put_contents($targetFile, $stub . "\n") === false) {
-        fwrite(STDERR, "Cannot write {$targetFile}\n");
-        exit(1);
+    if ($wouldWriteIndex) {
+        if (file_put_contents($targetFile, $stub . "\n") === false) {
+            fwrite(STDERR, "Cannot write {$targetFile}\n");
+            exit(1);
+        }
+        $lines[] = 'Wrote ' . $targetFile;
+    } else {
+        $lines[] = 'Index unchanged.';
     }
 
     if (!\Bitrix\Main\Loader::includeModule('main')) {
@@ -72,17 +106,9 @@ if (!$dryRun) {
         exit(1);
     }
 
-    $existing = [];
-    if (class_exists(\CUrlRewriter::class)) {
-        $list = \CUrlRewriter::GetList(SITE_ID, ['ID' => $rewrite['ID']]);
-        while (is_array($list) && ($row = $list->Fetch())) {
-            $existing[] = $row;
-        }
-    }
-
-    if ($existing === [] && class_exists(\CUrlRewriter::class)) {
+    if ($wouldAddRule) {
         \CUrlRewriter::Add([
-            'SITE_ID' => SITE_ID,
+            'SITE_ID' => $siteId,
             'CONDITION' => $rewrite['CONDITION'],
             'RULE' => $rewrite['RULE'],
             'ID' => $rewrite['ID'],
@@ -91,8 +117,20 @@ if (!$dryRun) {
         ]);
         $lines[] = 'Urlrewrite rule added.';
     } else {
-        $lines[] = 'Urlrewrite rule already present or CUrlRewriter unavailable.';
+        $lines[] = 'Urlrewrite rule already present.';
     }
+} else {
+    if ($wouldWriteIndex) {
+        $lines[] = 'Would write ' . $targetFile;
+    } else {
+        $lines[] = 'Index already up to date.';
+    }
+    if ($wouldAddRule) {
+        $lines[] = 'Would add urlrewrite rule.';
+    } else {
+        $lines[] = 'Urlrewrite rule already present.';
+    }
+    $lines[] = 'Re-run with --apply to execute.';
 }
 
 fwrite(STDOUT, implode(PHP_EOL, $lines) . PHP_EOL);

@@ -25,6 +25,7 @@ final class ProfileColleagueViewTest
         $this->testUrl();
         $this->testParseUserId();
         $this->testSanitizeColleagueCard();
+        $this->testProfileHeaderColleaguePhones();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -124,6 +125,17 @@ final class ProfileColleagueViewTest
             'birthday' => true,
         ]);
         $this->assert($duplicate['MOBILE'] === '', 'duplicate mobile dropped when same as work');
+    }
+
+    private function testProfileHeaderColleaguePhones(): void
+    {
+        $path = __DIR__ . '/../../components/belveb/profile.header/class.php';
+        $source = (string) file_get_contents($path);
+        $this->assert(str_contains($source, "'PERSONAL_PHONE'"), 'profile FIELDS include PERSONAL_PHONE');
+        $this->assert(
+            str_contains($source, "\$this->text(\$row['PERSONAL_PHONE'] ?? '')"),
+            'colleague person() passes PERSONAL_PHONE into phones()'
+        );
     }
 }
 
