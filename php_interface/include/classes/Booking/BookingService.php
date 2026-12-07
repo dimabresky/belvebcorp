@@ -402,6 +402,8 @@ final class BookingService
                 }
             }
 
+            $beforeNotify = $originId > 0 ? self::notificationSnapshot($originId) : null;
+
             $connection->startTransaction();
             try {
                 $saved = self::store(
@@ -429,6 +431,13 @@ final class BookingService
             return self::reject('SAVE_FAILED', 'BELVEB_BOOKING_SAVE_FAILED');
         } finally {
             $connection->unlock($lock);
+        }
+
+        if ($originId > 0 && $beforeNotify !== null) {
+            $afterNotify = self::notificationSnapshot($originId);
+            if ($afterNotify !== null) {
+                BookingIblockEvents::dispatch($beforeNotify, $afterNotify, (int) $viewer['id']);
+            }
         }
 
         if ($originId === 0) {
@@ -558,6 +567,14 @@ final class BookingService
             $ids = array_values(array_unique($ids));
         }
 
+        $beforeNotify = [];
+        foreach ($ids as $cancelId) {
+            $snapshot = self::notificationSnapshot($cancelId);
+            if ($snapshot !== null && ($snapshot['status'] ?? '') === 'booked') {
+                $beforeNotify[$cancelId] = $snapshot;
+            }
+        }
+
         $connection = Application::getConnection();
         $connection->startTransaction();
         try {
@@ -571,6 +588,14 @@ final class BookingService
                 return self::reject('SAVE_FAILED', 'BELVEB_BOOKING_SAVE_FAILED');
             }
             throw $ex;
+        }
+
+        $actorId = (int) $viewer['id'];
+        foreach ($beforeNotify as $cancelId => $snapshot) {
+            $afterNotify = self::notificationSnapshot($cancelId);
+            if ($afterNotify !== null) {
+                BookingIblockEvents::dispatch($snapshot, $afterNotify, $actorId);
+            }
         }
 
         return ['id' => $id, 'ids' => $ids, 'status' => 'cancelled'];
@@ -893,7 +918,10 @@ final class BookingService
             self::fillSeries($object, $repeat, $repeatFrom, $repeatUntil, $seriesRoot, $sourceId);
         }
 
-        $result = $object->save();
+        $save = static fn (): \Bitrix\Main\ORM\Data\Result => $object->save();
+        $result = $id > 0
+            ? BookingIblockEvents::withoutNotifications($save)
+            : $save();
         if (!$result->isSuccess()) {
             throw new RuntimeException(implode(', ', $result->getErrorMessages()));
         }
@@ -959,7 +987,7 @@ final class BookingService
         $object->set('STATUS', self::enumId('STATUS', 'cancelled'));
         $object->set('CANCELLED_AT', (new DateTime())->toString());
         $object->set('CANCELLED_BY', (string) $viewerId);
-        $result = $object->save();
+        $result = BookingIblockEvents::withoutNotifications(static fn (): \Bitrix\Main\ORM\Data\Result => $object->save());
         if (!$result->isSuccess()) {
             throw new RuntimeException(implode(', ', $result->getErrorMessages()));
         }
