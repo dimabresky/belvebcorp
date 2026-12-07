@@ -152,6 +152,15 @@ a.belveb-news-detail__stat {
     list-style: disc outside;
 }
 
+.belveb-news-detail__text ul li::marker {
+    color: #5b77fb;
+}
+
+.belveb-news-detail__text > table:first-of-type {
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
 .belveb-news-detail__text ol {
     list-style: decimal outside;
 }
@@ -205,26 +214,28 @@ a.belveb-news-detail__stat {
     text-align: center;
 }
 
-.belveb-news-detail__text img[data-align="left"],
-.belveb-news-detail__text figure[data-align="left"] {
-    float: left;
-    margin-right: 20px;
-    margin-left: 0;
-}
+@media (min-width: 701px) {
+    .belveb-news-detail__text img[data-align="left"],
+    .belveb-news-detail__text figure[data-align="left"] {
+        float: left;
+        margin-right: 20px;
+        margin-left: 0;
+    }
 
-.belveb-news-detail__text img[data-align="right"],
-.belveb-news-detail__text figure[data-align="right"] {
-    float: right;
-    margin-right: 0;
-    margin-left: 20px;
-}
+    .belveb-news-detail__text img[data-align="right"],
+    .belveb-news-detail__text figure[data-align="right"] {
+        float: right;
+        margin-right: 0;
+        margin-left: 20px;
+    }
 
-.belveb-news-detail__text figure[data-align="left"] figcaption {
-    text-align: left;
-}
+    .belveb-news-detail__text figure[data-align="left"] figcaption {
+        text-align: left;
+    }
 
-.belveb-news-detail__text figure[data-align="right"] figcaption {
-    text-align: right;
+    .belveb-news-detail__text figure[data-align="right"] figcaption {
+        text-align: right;
+    }
 }
 
 @media (max-width: 700px) {
