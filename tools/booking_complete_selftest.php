@@ -52,6 +52,8 @@ try {
 
     $install = (new BookingInstaller())->install();
     $check('installer idempotent', is_array($install['created']));
+    $secondInstall = (new BookingInstaller())->install();
+    $check('installer stable interval', $secondInstall['created'] === []);
     $agent = \CAgent::GetList([], ['NAME' => CompleteAgent::getCall()])->Fetch();
     $check('agent registered', is_array($agent));
     $check('agent interval', is_array($agent) && (int) $agent['AGENT_INTERVAL'] === CompleteAgent::getInterval());
