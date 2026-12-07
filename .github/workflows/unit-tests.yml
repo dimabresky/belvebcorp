@@ -86,6 +86,9 @@ jobs:
       - name: Run booking participant capacity unit tests
         run: php tests/unit/BookingParticipantCapacityTest.php
 
+      - name: Run booking complete agent unit tests
+        run: php tests/unit/BookingCompleteAgentTest.php
+
       - name: Run departments home tiles unit tests
         run: php tests/unit/DepartmentsHomeTilesTest.php
 
