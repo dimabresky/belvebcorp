@@ -194,13 +194,16 @@ final class BookingIblockEvents
         }
 
         $ids = [];
-        $organizerId = (int) ($snapshot['organizerId'] ?? 0);
         foreach ((array) ($snapshot['participantIds'] ?? []) as $value) {
             $id = (int) $value;
-            if ($id < 1 || $id === $organizerId || isset($exclude[$id])) {
+            if ($id < 1 || isset($exclude[$id])) {
                 continue;
             }
             $ids[$id] = $id;
+        }
+        $organizerId = (int) ($snapshot['organizerId'] ?? 0);
+        if ($organizerId > 0 && !isset($exclude[$organizerId]) && !isset($ids[$organizerId])) {
+            $ids[$organizerId] = $organizerId;
         }
 
         return array_values($ids);

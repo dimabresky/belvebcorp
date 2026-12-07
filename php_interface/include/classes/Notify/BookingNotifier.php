@@ -145,7 +145,7 @@ final class BookingNotifier
                 'changes' => $changeFields,
                 'changeSummary' => $changeSummary,
             ],
-            authorId: $booking['organizerId'],
+            authorId: self::noticeAuthorId($booking['organizerId'], $actorId),
             createdBy: $actorId > 0 ? $actorId : null,
             sourceType: 'booking',
             sourceId: (string) $booking['id'],
