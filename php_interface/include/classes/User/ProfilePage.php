@@ -12,8 +12,6 @@ final class ProfilePage
     /** Page property: skip ЛК tabs block (favorites, bookings, notifications, awards). */
     public const HIDE_CABINET_PAGE_PROPERTY = 'hide_profile_cabinet';
 
-    private const LEGACY_COLLEAGUE_PAGE_REFERENCE = 'profile-colleague.php';
-
     public static function url(int $userId): string
     {
         if ($userId < 1) {
@@ -52,22 +50,6 @@ final class ProfilePage
         }
 
         return (bool) preg_match('#^/profile/\d+$#', $path);
-    }
-
-    public static function colleagueIndexReferencesLegacyPage(string $indexPhpContents): bool
-    {
-        return str_contains($indexPhpContents, self::LEGACY_COLLEAGUE_PAGE_REFERENCE);
-    }
-
-    public static function recommendedColleagueIndexPhp(): string
-    {
-        return <<<'PHP'
-<?php
-require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/header.php';
-$APPLICATION->SetTitle('Профиль');
-$APPLICATION->IncludeComponent('belveb:profile.user', '', ['SEF_FOLDER' => '/profile/']);
-require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/footer.php';
-PHP;
     }
 
     /**

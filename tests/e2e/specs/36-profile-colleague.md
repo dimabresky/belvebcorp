@@ -8,7 +8,6 @@ paths:
   - php_interface/include/classes/User/ProfilePage.php
   - ui/people/person-card.php
   - templates/belvebcorp/header.php
-  - tools/install_profile_colleague_route.php
 urls:
   - /employers/birthdays/
   - /profile/
@@ -26,7 +25,7 @@ readonly: true
 
 - Пользователь авторизован (сессия USER или admin)
 - На `/employers/birthdays/` (вкладка «Ближайшие 7 дней» или «В этом месяце», если «Сегодня» пуста) есть карточка с именем-ссылкой на `/profile/{id}/` через `belveb-person-card`
-- На стенде есть `/profile/user/index.php` с `belveb:profile.user` и выполнен `php tools/install_profile_colleague_route.php --apply` (urlrewrite)
+- На стенде настроены urlrewrite `/profile/{id}/` → `/profile/user/index.php` (`RULE` → `USER_ID`) и `/profile/user/index.php` с `belveb:profile.user`
 
 ## Шаги
 

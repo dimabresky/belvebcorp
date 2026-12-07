@@ -27,7 +27,6 @@ final class ProfileColleagueViewTest
         $this->testSanitizeColleagueCard();
         $this->testProfileHeaderColleaguePhones();
         $this->testColleagueCabinetHidden();
-        $this->testLegacyColleagueIndexDetection();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -165,21 +164,6 @@ final class ProfileColleagueViewTest
             str_contains($profilePageSource, '/profile/user/index.php'),
             'shouldHidePersonalCabinet checks colleague script path'
         );
-
-        $installSource = (string) file_get_contents(__DIR__ . '/../../tools/install_profile_colleague_route.php');
-        $this->assert(!str_contains($installSource, 'pages/profile-colleague.php'), 'installer does not ship legacy page path');
-        $this->assert(!str_contains($installSource, 'file_put_contents'), 'installer does not write index.php');
-        $this->assert(str_contains($installSource, 'colleagueIndexReferencesLegacyPage'), 'installer detects legacy index');
-        $this->assert(str_contains($installSource, 'exit(2)'), 'installer fails apply when legacy index remains');
-    }
-
-    private function testLegacyColleagueIndexDetection(): void
-    {
-        $legacy = "require '/local/templates/belvebcorp/pages/profile-colleague.php';";
-        $modern = ProfilePage::recommendedColleagueIndexPhp();
-        $this->assert(ProfilePage::colleagueIndexReferencesLegacyPage($legacy), 'legacy require detected');
-        $this->assert(!ProfilePage::colleagueIndexReferencesLegacyPage($modern), 'recommended index is not legacy');
-        $this->assert(str_contains($modern, "IncludeComponent('belveb:profile.user'"), 'recommended index uses profile.user');
     }
 }
 
