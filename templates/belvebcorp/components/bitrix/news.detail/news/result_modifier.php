@@ -84,7 +84,7 @@ $arResult['NEWS_PICTURE'] = $picture;
 $arResult['NEWS_VIEWS'] = $views;
 $arResult['NEWS_HTML'] = \Belveb\RichText::clean((string) ($arResult['DETAIL_TEXT'] ?? ''));
 $arResult['NEWS_HTML'] = (static function (string $html): string {
-    if ($html === '' || !str_contains($html, '<img')) {
+    if ($html === '' || (!str_contains($html, '<img') && !str_contains($html, '<table'))) {
         return $html;
     }
     $dom = new DOMDocument();
@@ -143,6 +143,23 @@ $arResult['NEWS_HTML'] = (static function (string $html): string {
         $img->parentNode->replaceChild($figure, $img);
         $figure->appendChild($img);
         $figure->appendChild($caption);
+    }
+    $tables = [];
+    foreach ($root->getElementsByTagName('table') as $table) {
+        $tables[] = $table;
+    }
+    foreach ($tables as $table) {
+        if (!$table instanceof DOMElement || $table->parentNode === null) {
+            continue;
+        }
+        $parent = $table->parentNode;
+        if ($parent instanceof DOMElement && $parent->getAttribute('class') === 'belveb-news-table') {
+            continue;
+        }
+        $wrap = $dom->createElement('div');
+        $wrap->setAttribute('class', 'belveb-news-table');
+        $parent->insertBefore($wrap, $table);
+        $wrap->appendChild($table);
     }
     $out = '';
     foreach ($root->childNodes as $child) {
