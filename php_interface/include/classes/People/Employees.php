@@ -12,6 +12,9 @@ use Bitrix\Main\UserTable;
  */
 final class Employees
 {
+    /** Max rows for header search suggest (see {@see \Belveb\Site\GlobalSearch}). */
+    public const DIRECTORY_SUGGEST_LIMIT = 6;
+
     /**
      * Active colleagues with a name. Search criteria stay with the caller.
      *
@@ -28,6 +31,105 @@ final class Employees
                 '!=LAST_NAME' => '',
             ],
         ];
+    }
+
+    /**
+     * Directory list filter: base employee set, optional {@see DirectorySearch} branch.
+     * Empty query — all directory employees. Non-empty with no match — null.
+     *
+     * @return array<int|string, mixed>|null
+     */
+    public static function listFilter(string $query): ?array
+    {
+        $resolved = DirectorySearch::resolveQuery($query);
+        if ($resolved === null) {
+            return null;
+        }
+
+        $filter = self::baseFilter();
+        if ($resolved === '') {
+            return $filter;
+        }
+
+        $search = DirectorySearch::filter($resolved);
+        if ($search === null) {
+            return null;
+        }
+        $filter[] = $search;
+
+        return $filter;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    public static function displayName(array $row): string
+    {
+        $parts = [];
+        foreach (['LAST_NAME', 'NAME', 'SECOND_NAME'] as $key) {
+            $part = trim((string) ($row[$key] ?? ''));
+            if ($part !== '') {
+                $parts[] = $part;
+            }
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
+     * Same selection as the phone directory for a non-empty query (≥ {@see DirectorySearch::MIN_QUERY_LENGTH}).
+     *
+     * @return list<array{id: int, name: string, position: string}>
+     */
+    public static function findByDirectoryQuery(string $query, int $limit = self::DIRECTORY_SUGGEST_LIMIT): array
+    {
+        $resolved = DirectorySearch::resolveQuery($query);
+        if ($resolved === null || $resolved === '' || mb_strlen($resolved) < DirectorySearch::MIN_QUERY_LENGTH) {
+            return [];
+        }
+
+        $limit = max(1, min(self::DIRECTORY_SUGGEST_LIMIT, $limit));
+        $filter = self::listFilter($query);
+        if ($filter === null) {
+            return [];
+        }
+
+        $listQuery = [
+            'filter' => $filter,
+            'select' => ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'WORK_POSITION'],
+            'order' => [
+                'LAST_NAME' => 'ASC',
+                'NAME' => 'ASC',
+                'SECOND_NAME' => 'ASC',
+                'ID' => 'ASC',
+            ],
+            'limit' => $limit,
+            'data_doubling' => false,
+        ];
+        DirectorySearch::applyUserListRuntime($listQuery, $resolved);
+
+        $rows = [];
+        $list = UserTable::getList($listQuery);
+        while ($user = $list->fetch()) {
+            if (!is_array($user)) {
+                continue;
+            }
+            $id = (int) ($user['ID'] ?? 0);
+            if ($id < 1) {
+                continue;
+            }
+            $name = self::displayName($user);
+            if ($name === '') {
+                continue;
+            }
+            $rows[] = [
+                'id' => $id,
+                'name' => $name,
+                'position' => trim((string) ($user['WORK_POSITION'] ?? '')),
+            ];
+        }
+
+        return $rows;
     }
 
     /**

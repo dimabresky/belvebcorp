@@ -26,6 +26,7 @@ final class GlobalSearchTest
         $this->testIsValidQuery();
         $this->testNormalizeResultUrl();
         $this->testSearchResultPriority();
+        $this->testMergeSuggestItems();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -118,6 +119,30 @@ final class GlobalSearchTest
             GlobalSearch::searchResultPriority($iblock, 'ресурс') === 200,
             'iblock priority equals CSearch rank'
         );
+    }
+
+    private function testMergeSuggestItems(): void
+    {
+        $employee = [
+            'title' => 'Иванов Иван',
+            'url' => '/profile/1/',
+            'context' => 'Аналитик',
+            'type' => 'Сотрудники',
+        ];
+        $page = [
+            'title' => 'Новости',
+            'url' => '/news/',
+            'context' => '',
+            'type' => 'Страница',
+        ];
+
+        $merged = GlobalSearch::mergeSuggestItems([$employee, $employee], [$page, $page], 3);
+        $this->assert(count($merged) === 3, 'employees capped then site fills limit');
+        $this->assert($merged[0]['type'] === 'Сотрудники', 'employees first');
+        $this->assert($merged[2]['url'] === '/news/', 'site item after employees');
+
+        $tight = GlobalSearch::mergeSuggestItems([$employee], [$page], 2);
+        $this->assert(count($tight) === 2, 'respects total limit');
     }
 }
 

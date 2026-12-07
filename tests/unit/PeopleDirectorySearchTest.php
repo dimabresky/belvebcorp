@@ -6,8 +6,10 @@
  */
 
 require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
+require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.php';
 
 use Belveb\People\DirectorySearch;
+use Belveb\People\Employees;
 
 final class PeopleDirectorySearchTest
 {
@@ -28,6 +30,8 @@ final class PeopleDirectorySearchTest
         $this->testPhoneBranch();
         $this->testWorkDepartmentBranch();
         $this->testFormattedPhoneMatching();
+        $this->testEmployeesHelpers();
+        $this->testResolveQueryWildcards();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -189,6 +193,32 @@ final class PeopleDirectorySearchTest
         }
 
         return true;
+    }
+
+    private function testEmployeesHelpers(): void
+    {
+        $this->assert(
+            Employees::displayName([
+                'LAST_NAME' => 'Иванов',
+                'NAME' => 'Иван',
+                'SECOND_NAME' => 'Иванович',
+            ]) === 'Иванов Иван Иванович',
+            'displayName full'
+        );
+        $base = Employees::listFilter('');
+        $this->assert(is_array($base) && ($base['=ACTIVE'] ?? '') === 'Y', 'listFilter empty -> base');
+        $withQuery = Employees::listFilter('петров');
+        $this->assert(is_array($withQuery) && count($withQuery) > count($base ?? []), 'listFilter adds search branch');
+    }
+
+    private function testResolveQueryWildcards(): void
+    {
+        $this->assert(DirectorySearch::resolveQuery('') === '', 'empty raw -> no search');
+        $this->assert(DirectorySearch::resolveQuery('  ') === '', 'spaces only -> no search');
+        $this->assert(DirectorySearch::resolveQuery('%%%') === null, 'wildcards only -> no matches');
+        $this->assert(DirectorySearch::resolveQuery('%_%') === null, 'mixed wildcards -> no matches');
+        $this->assert(Employees::listFilter('%%%') === null, 'listFilter wildcards -> null');
+        $this->assert(Employees::listFilter('%_%') === null, 'listFilter wildcards mixed -> null');
     }
 }
 

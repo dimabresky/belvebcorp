@@ -105,18 +105,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
      */
     private function filter(string $query): ?array
     {
-        $filter = Employees::baseFilter();
-        if ($query === '') {
-            return $filter;
-        }
-
-        $search = DirectorySearch::filter($query);
-        if ($search === null) {
-            return null;
-        }
-        $filter[] = $search;
-
-        return $filter;
+        return Employees::listFilter($query);
     }
 
     private function url(string $query, string $order): string

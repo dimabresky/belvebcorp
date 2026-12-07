@@ -2,7 +2,11 @@
 
 namespace Belveb\Site;
 
+use Belveb\People\DirectorySearch;
+use Belveb\People\Employees;
+use Belveb\User\ProfilePage;
 use Bitrix\Iblock\IblockTable;
+use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
 
@@ -16,6 +20,9 @@ final class GlobalSearch
     public const DEBOUNCE_MS_DEFAULT = 300;
 
     public const RESULT_LIMIT_DEFAULT = 8;
+
+    /** Keep in sync with {@see Employees::DIRECTORY_SUGGEST_LIMIT}. */
+    public const EMPLOYEE_SUGGEST_LIMIT = 6;
 
     /** How many CSearch rows to read before re-ranking (iblock hits otherwise crowd out main). */
     private const SEARCH_BUFFER_SIZE = 32;
@@ -70,11 +77,16 @@ final class GlobalSearch
         if ($query === '' || mb_strlen($query) < $minLength) {
             return [];
         }
-        if (!Loader::includeModule('search')) {
-            return [];
-        }
 
         $limit = max(1, min(20, $limit));
+
+        $employeeCap = min(self::EMPLOYEE_SUGGEST_LIMIT, $limit);
+        $employeeItems = self::findEmployeeItems($query, $employeeCap);
+        $siteLimit = max(0, $limit - count($employeeItems));
+
+        if (!Loader::includeModule('search') || $siteLimit < 1) {
+            return self::mergeSuggestItems($employeeItems, [], $limit);
+        }
 
         $obSearch = new \CSearch();
         $obSearch->SetOptions([
@@ -110,20 +122,75 @@ final class GlobalSearch
                 <=> self::searchResultPriority($left, $query)
         );
 
-        $results = [];
+        $siteItems = [];
         foreach ($buffer as $row) {
-            $results[] = [
+            $siteItems[] = [
                 'title' => trim(strip_tags(self::rawField($row, 'TITLE'))),
                 'url' => self::normalizeResultUrl(self::rawField($row, 'URL'), self::siteServerName()),
                 'context' => self::formatContext($row),
                 'type' => self::formatType($row),
             ];
-            if (count($results) >= $limit) {
+            if (count($siteItems) >= $siteLimit) {
                 break;
             }
         }
 
-        return $results;
+        return self::mergeSuggestItems($employeeItems, $siteItems, $limit);
+    }
+
+    /**
+     * @param list<array{title: string, url: string, context: string, type: string}> $employees
+     * @param list<array{title: string, url: string, context: string, type: string}> $site
+     *
+     * @return list<array{title: string, url: string, context: string, type: string}>
+     */
+    public static function mergeSuggestItems(array $employees, array $site, int $limit): array
+    {
+        $limit = max(1, min(20, $limit));
+        $employeeCap = min(self::EMPLOYEE_SUGGEST_LIMIT, $limit);
+        $employees = array_slice($employees, 0, $employeeCap);
+        $remaining = max(0, $limit - count($employees));
+        $site = array_slice($site, 0, $remaining);
+
+        return array_merge($employees, $site);
+    }
+
+    /**
+     * @return list<array{title: string, url: string, context: string, type: string}>
+     */
+    private static function findEmployeeItems(string $query, int $maxEmployees): array
+    {
+        if ($maxEmployees < 1 || (int) CurrentUser::get()->getId() < 1) {
+            return [];
+        }
+        if (mb_strlen(DirectorySearch::normalize($query)) < DirectorySearch::MIN_QUERY_LENGTH) {
+            return [];
+        }
+
+        $typeLabel = (string) Loc::getMessage('BELVEB_GLOBAL_SEARCH_TYPE_EMPLOYEES');
+        if ($typeLabel === '' || $typeLabel === 'BELVEB_GLOBAL_SEARCH_TYPE_EMPLOYEES') {
+            $typeLabel = 'Сотрудники';
+        }
+
+        $items = [];
+        foreach (Employees::findByDirectoryQuery($query, $maxEmployees) as $row) {
+            $id = (int) ($row['id'] ?? 0);
+            if ($id < 1) {
+                continue;
+            }
+            $title = trim((string) ($row['name'] ?? ''));
+            if ($title === '') {
+                continue;
+            }
+            $items[] = [
+                'title' => $title,
+                'url' => ProfilePage::url($id),
+                'context' => trim((string) ($row['position'] ?? '')),
+                'type' => $typeLabel,
+            ];
+        }
+
+        return $items;
     }
 
     /**
