@@ -100,15 +100,44 @@ $arResult['NEWS_HTML'] = (static function (string $html): string {
     foreach ($root->getElementsByTagName('img') as $img) {
         $images[] = $img;
     }
+    $sideAlign = static function (DOMElement $img): string {
+        $own = strtolower(trim($img->getAttribute('align')));
+        if ($own === 'left' || $own === 'right') {
+            return $own;
+        }
+        $style = strtolower($img->getAttribute('style'));
+        if (preg_match('/float\s*:\s*(left|right)/', $style, $match) === 1) {
+            return $match[1];
+        }
+        for ($node = $img->parentNode; $node instanceof DOMElement && $node->getAttribute('id') !== 'belveb-news-root'; $node = $node->parentNode) {
+            $align = strtolower(trim($node->getAttribute('align')));
+            if ($align === 'left' || $align === 'right') {
+                return $align;
+            }
+            $parentStyle = strtolower($node->getAttribute('style'));
+            if (preg_match('/text-align\s*:\s*(left|right)/', $parentStyle, $match) === 1) {
+                return $match[1];
+            }
+        }
+
+        return '';
+    };
     foreach ($images as $img) {
         if (!$img instanceof DOMElement || $img->parentNode === null || $img->parentNode->nodeName === 'figure') {
             continue;
+        }
+        $align = $sideAlign($img);
+        if ($align !== '') {
+            $img->setAttribute('data-align', $align);
         }
         $title = trim($img->getAttribute('title'));
         if ($title === '') {
             continue;
         }
         $figure = $dom->createElement('figure');
+        if ($align !== '') {
+            $figure->setAttribute('data-align', $align);
+        }
         $caption = $dom->createElement('figcaption');
         $caption->appendChild($dom->createTextNode($title));
         $img->parentNode->replaceChild($figure, $img);

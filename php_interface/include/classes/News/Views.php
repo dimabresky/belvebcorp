@@ -86,7 +86,6 @@ final class Views
             ->where('VIEW_DATE', '>=', $from)
             ->setGroup(['ELEMENT_ID'])
             ->setOrder(['HITS' => 'DESC', 'ELEMENT_ID' => 'DESC'])
-            ->setLimit($limit)
             ->exec();
 
         $scores = [];

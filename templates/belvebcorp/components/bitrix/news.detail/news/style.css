@@ -205,19 +205,39 @@ a.belveb-news-detail__stat {
     text-align: center;
 }
 
-.belveb-news-detail__text img[align="left"],
-.belveb-news-detail__text img[align="right"],
-.belveb-news-detail__text img[align="center"],
-.belveb-news-detail__text img[align="middle"] {
-    float: none;
-    margin-right: auto;
-    margin-left: auto;
+.belveb-news-detail__text img[data-align="left"],
+.belveb-news-detail__text figure[data-align="left"] {
+    float: left;
+    margin-right: 20px;
+    margin-left: 0;
+}
+
+.belveb-news-detail__text img[data-align="right"],
+.belveb-news-detail__text figure[data-align="right"] {
+    float: right;
+    margin-right: 0;
+    margin-left: 20px;
+}
+
+.belveb-news-detail__text figure[data-align="left"] figcaption {
+    text-align: left;
+}
+
+.belveb-news-detail__text figure[data-align="right"] figcaption {
+    text-align: right;
 }
 
 @media (max-width: 700px) {
     .belveb-news-detail__text img,
     .belveb-news-detail__text figure {
+        float: none;
         max-width: 100%;
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .belveb-news-detail__text figcaption {
+        text-align: center;
     }
 }
 

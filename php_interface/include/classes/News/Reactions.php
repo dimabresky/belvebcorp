@@ -5,6 +5,7 @@ namespace Belveb\News;
 use Belveb\NewsIblockInstaller;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Application;
+use Bitrix\Main\DB\SqlQueryException;
 use Bitrix\Main\Loader;
 use Bitrix\Main\ORM\Fields\ExpressionField;
 use Bitrix\Main\Type\DateTime;
@@ -147,13 +148,19 @@ final class Reactions
             LikeTable::delete((int) $existing['ID']);
             $liked = false;
         } else {
-            $add = LikeTable::add([
-                'ELEMENT_ID' => $elementId,
-                'USER_ID' => $userId,
-                'CREATED_AT' => new DateTime(),
-            ]);
-            if (!$add->isSuccess()) {
-                return null;
+            try {
+                $add = LikeTable::add([
+                    'ELEMENT_ID' => $elementId,
+                    'USER_ID' => $userId,
+                    'CREATED_AT' => new DateTime(),
+                ]);
+                if (!$add->isSuccess()) {
+                    return null;
+                }
+            } catch (SqlQueryException $exception) {
+                if (!self::duplicateLike($exception)) {
+                    throw $exception;
+                }
             }
             $liked = true;
         }
@@ -216,8 +223,7 @@ final class Reactions
         if ($elementId <= 0 || $userId <= 0 || !self::elementOpen($elementId)) {
             return null;
         }
-        $text = trim(strip_tags($text));
-        $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', $text) ?? '';
+        $text = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', $text) ?? '');
         if ($text === '' || mb_strlen($text) > self::TEXT_LIMIT) {
             return null;
         }
@@ -276,6 +282,15 @@ final class Reactions
             . ' ON ' . $table
             . ' (' . $helper->quote('ELEMENT_ID') . ', ' . $helper->quote('USER_ID') . ')'
         );
+    }
+
+    private static function duplicateLike(SqlQueryException $exception): bool
+    {
+        $message = $exception->getMessage();
+
+        return str_contains($message, 'ux_belveb_news_like')
+            || str_contains($message, '1062')
+            || str_contains($message, 'Duplicate');
     }
 
     private static function elementOpen(int $elementId): bool
