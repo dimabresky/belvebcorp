@@ -1,0 +1,107 @@
+<?php
+
+/**
+ * Past-booking completion uses BookingService::past() for end datetime.
+ * Run: php tests/unit/BookingCompleteAgentTest.php
+ */
+
+namespace Bitrix\Main\Localization {
+    class Loc
+    {
+        public static function loadMessages(string $file): void
+        {
+        }
+
+        public static function getMessage(string $code, ?array $replace = null): string
+        {
+            return $code;
+        }
+    }
+}
+
+namespace {
+    require_once __DIR__ . '/../../php_interface/include/classes/Booking/BookingService.php';
+}
+
+namespace {
+final class BookingCompleteAgentTest
+{
+    private int $passed = 0;
+    private int $failed = 0;
+
+    /** @var list<string> */
+    private array $failures = [];
+
+    public function run(): int
+    {
+        echo "BookingCompleteAgent Unit Tests\n";
+        echo str_repeat('=', 50) . "\n\n";
+
+        $this->testPastEndSemantics();
+        $this->testCompleteAgentContract();
+        $this->testCompletePastBookingsEntryPoint();
+
+        echo "\n" . str_repeat('=', 50) . "\n";
+        echo "Results: {$this->passed} passed, {$this->failed} failed\n";
+
+        if ($this->failed > 0) {
+            echo "\nFailures:\n";
+            foreach ($this->failures as $failure) {
+                echo "  - {$failure}\n";
+            }
+        }
+
+        return $this->failed > 0 ? 1 : 0;
+    }
+
+    private function assert(bool $condition, string $message): void
+    {
+        if ($condition) {
+            $this->passed++;
+            echo '.';
+        } else {
+            $this->failed++;
+            $this->failures[] = $message;
+            echo 'F';
+        }
+    }
+
+    private function testPastEndSemantics(): void
+    {
+        $clock = ['date' => '07.12.2026', 'time' => '14:30'];
+        $pastYesterday = ['date' => '06.12.2026', 'timeTo' => '23:59'];
+        $pastEarlierToday = ['date' => '07.12.2026', 'timeTo' => '14:30'];
+        $stillToday = ['date' => '07.12.2026', 'timeTo' => '14:31'];
+        $future = ['date' => '08.12.2026', 'timeTo' => '09:00'];
+
+        $this->assert(Belveb\Booking\BookingService::past($pastYesterday, $clock), 'yesterday is past');
+        $this->assert(Belveb\Booking\BookingService::past($pastEarlierToday, $clock), 'end at clock is past');
+        $this->assert(!Belveb\Booking\BookingService::past($stillToday, $clock), 'end after clock is not past');
+        $this->assert(!Belveb\Booking\BookingService::past($future, $clock), 'future day is not past');
+    }
+
+    private function testCompleteAgentContract(): void
+    {
+        $path = __DIR__ . '/../../php_interface/include/classes/Booking/CompleteAgent.php';
+        $source = (string) file_get_contents($path);
+        $this->assert(str_contains($source, 'CompleteAgent::run();'), 'agent returns its call string');
+        $this->assert(str_contains($source, '900'), 'agent interval is 15 minutes');
+        $this->assert(str_contains($source, 'completePastBookings'), 'agent delegates to BookingService');
+    }
+
+    private function testCompletePastBookingsEntryPoint(): void
+    {
+        $path = __DIR__ . '/../../php_interface/include/classes/Booking/BookingService.php';
+        $source = (string) file_get_contents($path);
+        $this->assert(str_contains($source, 'function completePastBookings'), 'batch completion entry exists');
+        $this->assert(str_contains($source, 'function markCompletedBatch'), 'batch update is isolated');
+        $this->assert(str_contains($source, 'enumId(\'STATUS\', \'completed\')'), 'completed enum is used');
+        $this->assert(
+            !str_contains($source, 'OnBelvebBookingCreated'),
+            'completion path does not dispatch booking created notifications'
+        );
+    }
+}
+
+exit((new BookingCompleteAgentTest())->run());
+}

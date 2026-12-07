@@ -965,6 +965,125 @@ final class BookingService
         }
     }
 
+    public static function iblockReady(): bool
+    {
+        return self::dataClass('BELVEB_BOOKINGS_IBLOCK_ID') !== null;
+    }
+
+    /**
+     * Marks up to $limit past "booked" rows as completed. Uses the same end/past rule as {@see past()}.
+     */
+    public static function completePastBookings(int $limit): int
+    {
+        if ($limit < 1 || !self::iblockReady()) {
+            return 0;
+        }
+
+        $class = self::dataClass('BELVEB_BOOKINGS_IBLOCK_ID');
+        if ($class === null) {
+            return 0;
+        }
+
+        $bookedId = self::enumId('STATUS', 'booked');
+        $enums = self::enums();
+        $now = new \DateTimeImmutable('now');
+        $clock = ['date' => $now->format('d.m.Y'), 'time' => $now->format('H:i')];
+        $completed = 0;
+        $lastId = 0;
+        $fetchSize = min(500, $limit);
+
+        while ($completed < $limit) {
+            $collection = $class::getList([
+                'filter' => [
+                    '=ACTIVE' => 'Y',
+                    '=STATUS' => $bookedId,
+                    '>ID' => $lastId,
+                ],
+                'select' => ['ID', 'DATE_FROM', 'DATE_TO', 'STATUS'],
+                'order' => ['ID' => 'ASC'],
+                'limit' => $fetchSize,
+            ])->fetchCollection();
+            $batch = [];
+            $scanned = 0;
+            foreach ($collection as $element) {
+                $scanned++;
+                $id = (int) $element->getId();
+                $lastId = $id;
+                $from = self::splitDateTime(self::scalar($element, 'DATE_FROM'));
+                $to = self::splitDateTime(self::scalar($element, 'DATE_TO'));
+                if ($from === null || $to === null) {
+                    continue;
+                }
+                $row = ['date' => $from[0], 'timeTo' => $to[1]];
+                if (!self::past($row, $clock)) {
+                    continue;
+                }
+                $batch[] = $id;
+            }
+            if ($scanned === 0) {
+                break;
+            }
+            if ($batch !== []) {
+                try {
+                    $completed += self::markCompletedBatch($batch, $bookedId, $enums, $limit - $completed);
+                } catch (\Throwable $exception) {
+                    AddMessage2Log($exception->getMessage(), 'belveb.booking');
+                }
+            }
+            if ($scanned < $fetchSize) {
+                break;
+            }
+        }
+
+        return $completed;
+    }
+
+    /**
+     * @param list<int> $ids
+     * @param array{xml: array<int, string>, id: array<string, array<string, int>>} $enums
+     */
+    private static function markCompletedBatch(array $ids, int $bookedId, array $enums, int $limit): int
+    {
+        if ($limit < 1 || $ids === []) {
+            return 0;
+        }
+
+        $class = self::dataClass('BELVEB_BOOKINGS_IBLOCK_ID');
+        if ($class === null) {
+            return 0;
+        }
+
+        $completedId = self::enumId('STATUS', 'completed');
+        $done = 0;
+        foreach ($ids as $id) {
+            if ($done >= $limit) {
+                break;
+            }
+            try {
+                $object = $class::getByPrimary($id, ['select' => ['ID', 'STATUS']])->fetchObject();
+                if ($object === null) {
+                    continue;
+                }
+                $statusId = (int) self::scalar($object, 'STATUS');
+                if (($enums['xml'][$statusId] ?? '') !== 'booked') {
+                    continue;
+                }
+                if ($statusId !== $bookedId) {
+                    continue;
+                }
+                $object->set('STATUS', $completedId);
+                $result = $object->save();
+                if ($result->isSuccess()) {
+                    $done++;
+                }
+            } catch (\Throwable $exception) {
+                AddMessage2Log($exception->getMessage(), 'belveb.booking');
+            }
+        }
+
+        return $done;
+    }
+
     /**
      * @return array{rooms: list<array<string, mixed>>, roomIds: array<string, int>, roomsById: array<int, array<string, mixed>>, types: list<array{xmlId: string, name: string}>}
      */
