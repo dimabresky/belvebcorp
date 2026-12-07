@@ -2,6 +2,7 @@
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_admin_before.php';
 
+use Belveb\Admin\AdminUiDateFilter;
 use Belveb\Vacancies\Access;
 use Belveb\Vacancies\AdminQuery;
 use Belveb\Vacancies\AdminView;
@@ -120,13 +121,12 @@ $mail = (string) ($filterValues['MAIL'] ?? '');
 if (isset($mailItems[$mail]) && $mail !== '') {
     $serviceFilter['mail'] = $mail;
 }
-$dateFrom = trim((string) ($filterValues['CREATED_AT_from'] ?? ''));
-if ($dateFrom !== '') {
-    $serviceFilter['dateFrom'] = $dateFrom;
+$createdBounds = AdminUiDateFilter::boundsAsDates($filterValues, 'CREATED_AT');
+if ($createdBounds['from'] !== null) {
+    $serviceFilter['dateFrom'] = $createdBounds['from']->format('Y-m-d');
 }
-$dateTo = trim((string) ($filterValues['CREATED_AT_to'] ?? ''));
-if ($dateTo !== '') {
-    $serviceFilter['dateTo'] = $dateTo;
+if ($createdBounds['to'] !== null) {
+    $serviceFilter['dateTo'] = $createdBounds['to']->format('Y-m-d');
 }
 $search = trim((string) ($filterValues['Q'] ?? ''));
 if ($search !== '') {

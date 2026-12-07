@@ -12,14 +12,17 @@ class Date
     public function __construct(?string $value = null, string $format = 'Y-m-d')
     {
         if ($value === null) {
-            // Default to today
             $this->value = date('Y-m-d');
-        } elseif ($format === 'Y-m-d') {
-            $this->value = $value;
-        } else {
-            $dt = \DateTime::createFromFormat($format, $value);
-            $this->value = $dt ? $dt->format('Y-m-d') : $value;
+
+            return;
         }
+        $dt = \DateTime::createFromFormat($format, $value);
+        $errors = \DateTime::getLastErrors();
+        $clean = $errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0);
+        if (!$dt instanceof \DateTime || !$clean) {
+            throw new \Bitrix\Main\ObjectException('Invalid date');
+        }
+        $this->value = $dt->format('Y-m-d');
     }
 
     public function format(string $format): string
@@ -32,5 +35,24 @@ class Date
     {
         $dt = \DateTime::createFromFormat('Y-m-d', $this->value);
         return $dt ? $dt->getTimestamp() : 0;
+    }
+}
+
+class DateTime extends Date
+{
+    public function __construct(?string $value = null, string $format = 'Y-m-d H:i:s')
+    {
+        if ($value === null) {
+            parent::__construct(date('Y-m-d'), 'Y-m-d');
+
+            return;
+        }
+        $dt = \DateTime::createFromFormat($format, $value);
+        $errors = \DateTime::getLastErrors();
+        $clean = $errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0);
+        if (!$dt instanceof \DateTime || !$clean) {
+            throw new \Bitrix\Main\ObjectException('Invalid datetime');
+        }
+        parent::__construct($dt->format('Y-m-d'), 'Y-m-d');
     }
 }

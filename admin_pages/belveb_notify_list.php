@@ -2,6 +2,7 @@
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_admin_before.php';
 
+use Belveb\Admin\AdminUiDateFilter;
 use Belveb\Notify\Access;
 use Belveb\Notify\AdminLog;
 use Belveb\Notify\AdminView;
@@ -12,33 +13,11 @@ use Belveb\Notify\NotifyException;
 use Belveb\Notify\Type\TypeRegistry;
 use Belveb\NotifyInstaller;
 use Bitrix\Main\Localization\Loc;
-use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
 use Bitrix\Main\UserTable;
 
 Loc::loadMessages(__FILE__);
 Access::requirePage();
-
-$parseDate = static function (mixed $raw): ?Date {
-    if ($raw instanceof Date) {
-        return $raw;
-    }
-    $raw = trim((string) $raw);
-    if ($raw === '') {
-        return null;
-    }
-    foreach (['Y-m-d', 'd.m.Y', 'd.m.Y H:i:s', 'Y-m-d H:i:s'] as $format) {
-        try {
-            return new Date($raw, $format);
-        } catch (\Throwable) {
-        }
-    }
-    try {
-        return new Date($raw);
-    } catch (\Throwable) {
-        return null;
-    }
-};
 
 $userHtml = static function (?int $userId, array $users, string $emptyKey): string {
     $label = htmlspecialcharsbx(AdminView::userLabel($userId, $users, $emptyKey));
@@ -147,13 +126,12 @@ $search = trim((string) ($filterValues['TITLE'] ?? ''));
 if ($search !== '') {
     $serviceFilter['search'] = $search;
 }
-$dateFrom = $parseDate($filterValues['CREATED_AT_from'] ?? null);
-if ($dateFrom !== null) {
-    $serviceFilter['dateFrom'] = $dateFrom;
+$createdBounds = AdminUiDateFilter::boundsAsDates($filterValues, 'CREATED_AT');
+if ($createdBounds['from'] !== null) {
+    $serviceFilter['dateFrom'] = $createdBounds['from'];
 }
-$dateTo = $parseDate($filterValues['CREATED_AT_to'] ?? null);
-if ($dateTo !== null) {
-    $serviceFilter['dateTo'] = $dateTo;
+if ($createdBounds['to'] !== null) {
+    $serviceFilter['dateTo'] = $createdBounds['to'];
 }
 $status = (string) ($filterValues['STATUS'] ?? '');
 if (isset($statusItems[$status]) && $status !== '') {

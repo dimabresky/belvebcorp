@@ -56,6 +56,9 @@ jobs:
       - name: Run IblockAdminGuard unit tests
         run: php tests/unit/IblockAdminGuardTest.php
 
+      - name: Run AdminUiDateFilter unit tests
+        run: php tests/unit/AdminUiDateFilterTest.php
+
       - name: Run MatrixResolver unit tests
         run: php tests/unit/MatrixResolverTest.php
 

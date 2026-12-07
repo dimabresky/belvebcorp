@@ -2,6 +2,7 @@
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_admin_before.php';
 
+use Belveb\Admin\AdminUiDateFilter;
 use Belveb\Absence\AbsenceException;
 use Belveb\Absence\Access;
 use Belveb\Absence\AdminLog;
@@ -11,26 +12,10 @@ use Belveb\Absence\Person;
 use Belveb\Absence\RecordService;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Localization\Loc;
-use Bitrix\Main\Type\Date;
 
 Loc::loadMessages(__FILE__);
 Loc::loadMessages($_SERVER['DOCUMENT_ROOT'] . '/local/php_interface/include/classes/Absence/AdminView.php');
 Access::requirePage();
-
-$parseDate = static function (mixed $raw): ?Date {
-    $raw = trim((string) $raw);
-    if ($raw === '') {
-        return null;
-    }
-    foreach (['d.m.Y', 'Y-m-d', 'd.m.Y H:i:s', 'Y-m-d H:i:s'] as $format) {
-        try {
-            return new Date($raw, $format);
-        } catch (\Throwable) {
-        }
-    }
-
-    return null;
-};
 
 $sTableID = 'tbl_belveb_absence';
 $oSort = new CAdminUiSorting($sTableID, 'UF_DATE_FROM', 'desc');
@@ -85,13 +70,12 @@ $active = (string) ($filterValues['ACTIVE'] ?? '');
 if ($active === 'Y' || $active === 'N') {
     $serviceFilter['active'] = $active;
 }
-$from = $parseDate($filterValues['PERIOD_from'] ?? null);
-if ($from !== null) {
-    $serviceFilter['from'] = $from;
+$periodBounds = AdminUiDateFilter::boundsAsDates($filterValues, 'PERIOD');
+if ($periodBounds['from'] !== null) {
+    $serviceFilter['from'] = $periodBounds['from'];
 }
-$to = $parseDate($filterValues['PERIOD_to'] ?? null);
-if ($to !== null) {
-    $serviceFilter['to'] = $to;
+if ($periodBounds['to'] !== null) {
+    $serviceFilter['to'] = $periodBounds['to'];
 }
 $substitute = trim((string) ($filterValues['SUBSTITUTE'] ?? ''));
 if ($substitute !== '') {
