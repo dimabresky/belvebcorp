@@ -5,7 +5,7 @@ namespace Belveb;
 use Belveb\Booking\CompleteAgent;
 
 /**
- * Registers booking maintenance agents. A second run keeps existing agents.
+ * Registers booking maintenance agents. Re-runs update the configured interval when it changed.
  */
 final class BookingInstaller
 {
@@ -16,8 +16,9 @@ final class BookingInstaller
     {
         $created = [];
         $firstRun = (new \DateTime('+1 minute'))->format('d.m.Y H:i:s');
-        if ($this->ensureAgent(CompleteAgent::getCall(), CompleteAgent::getInterval(), $firstRun)) {
-            $created[] = 'agent:booking_complete';
+        $change = $this->ensureAgent(CompleteAgent::getCall(), CompleteAgent::getInterval(), $firstRun);
+        if ($change !== null) {
+            $created[] = $change;
         }
 
         return ['created' => $created];
@@ -28,14 +29,20 @@ final class BookingInstaller
         return \Belveb\Booking\BookingService::iblockReady();
     }
 
-    private function ensureAgent(string $call, int $interval, string $firstRun): bool
+    private function ensureAgent(string $call, int $interval, string $firstRun): ?string
     {
         $found = \CAgent::GetList(['ID' => 'ASC'], ['NAME' => $call])->Fetch();
         if (is_array($found)) {
-            return false;
+            if ((int) $found['AGENT_INTERVAL'] !== $interval) {
+                \CAgent::Update($found['ID'], ['AGENT_INTERVAL' => $interval]);
+
+                return 'agent:booking_complete_interval';
+            }
+
+            return null;
         }
         \CAgent::AddAgent($call, '', 'N', $interval, '', 'Y', $firstRun);
 
-        return true;
+        return 'agent:booking_complete';
     }
 }

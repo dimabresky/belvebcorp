@@ -8,7 +8,7 @@ final class CompleteAgent
 
     private const BATCH_LIMIT = 500;
 
-    private const INTERVAL_SECONDS = 900;
+    private const INTERVAL_SECONDS = 300;
 
     public static function run(): string
     {

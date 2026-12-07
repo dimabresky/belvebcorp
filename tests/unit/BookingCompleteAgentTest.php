@@ -21,6 +21,7 @@ namespace Bitrix\Main\Localization {
 
 namespace {
     require_once __DIR__ . '/../../php_interface/include/classes/Booking/BookingService.php';
+    require_once __DIR__ . '/../../php_interface/include/classes/Booking/CompleteAgent.php';
 }
 
 namespace {
@@ -40,6 +41,7 @@ final class BookingCompleteAgentTest
         $this->testPastEndSemantics();
         $this->testCompleteAgentContract();
         $this->testCompletePastBookingsEntryPoint();
+        $this->testInstallerSyncsInterval();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -85,8 +87,9 @@ final class BookingCompleteAgentTest
         $path = __DIR__ . '/../../php_interface/include/classes/Booking/CompleteAgent.php';
         $source = (string) file_get_contents($path);
         $this->assert(str_contains($source, 'CompleteAgent::run();'), 'agent returns its call string');
-        $this->assert(str_contains($source, '900'), 'agent interval is 15 minutes');
+        $this->assert(str_contains($source, 'INTERVAL_SECONDS = 300'), 'agent interval is 5 minutes');
         $this->assert(str_contains($source, 'completePastBookings'), 'agent delegates to BookingService');
+        $this->assert(Belveb\Booking\CompleteAgent::getInterval() === 300, 'getInterval returns 300 seconds');
     }
 
     private function testCompletePastBookingsEntryPoint(): void
@@ -100,6 +103,15 @@ final class BookingCompleteAgentTest
             !str_contains($source, 'OnBelvebBookingCreated'),
             'completion path does not dispatch booking created notifications'
         );
+    }
+
+    private function testInstallerSyncsInterval(): void
+    {
+        $path = __DIR__ . '/../../php_interface/include/classes/BookingInstaller.php';
+        $source = (string) file_get_contents($path);
+        $this->assert(str_contains($source, 'AGENT_INTERVAL'), 'installer reads agent interval');
+        $this->assert(str_contains($source, 'CAgent::Update'), 'installer updates existing agent interval');
+        $this->assert(str_contains($source, 'agent:booking_complete_interval'), 'interval sync is reported');
     }
 }
 

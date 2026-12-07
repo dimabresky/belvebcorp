@@ -37,6 +37,9 @@ if ($created === []) {
     fwrite(STDOUT, "exists\n");
     exit(0);
 }
+if (in_array('agent:booking_complete_interval', $created, true)) {
+    fwrite(STDOUT, "interval_updated\n");
+}
 foreach ($created as $item) {
     fwrite(STDOUT, $item . PHP_EOL);
 }
