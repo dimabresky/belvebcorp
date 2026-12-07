@@ -93,6 +93,7 @@ $filterFields = [
         'id' => 'EMPLOYEE',
         'name' => Loc::getMessage('BELVEB_AWARDS_ADM_FILTER_EMPLOYEE'),
         'filterable' => '',
+        'quickSearch' => '',
         'default' => true,
     ],
     [

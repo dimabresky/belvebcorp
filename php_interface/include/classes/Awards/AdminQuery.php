@@ -148,7 +148,25 @@ final class AdminQuery
         }
         $employee = str_replace(['%', '_'], '', trim((string) ($filter['employee'] ?? '')));
         if ($employee !== '') {
-            if (preg_match('/^\d+$/', $employee) === 1) {
+            $employeeHex = strtolower($employee);
+            $batchExact = preg_match('/^[a-f0-9]{32}$/', $employeeHex) === 1;
+            $batchPrefix = !$batchExact && preg_match('/^[a-f0-9]{8,31}$/', $employeeHex) === 1;
+            $isDigits = preg_match('/^\d+$/', $employee) === 1;
+            if ($batchExact || $batchPrefix) {
+                $or = Query::filter()->logic('or');
+                if ($isDigits) {
+                    $or->where('USER_ID', (int) $employee);
+                    $or->where('SNAP_TAB_NUMBER', $employee);
+                } else {
+                    $or->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
+                }
+                if ($batchExact) {
+                    $or->where('BATCH_ID', $employeeHex);
+                } else {
+                    $or->whereLike('BATCH_ID', $employeeHex . '%');
+                }
+                $query->where($or);
+            } elseif ($isDigits) {
                 $query->where(
                     Query::filter()
                         ->logic('or')
@@ -156,21 +174,7 @@ final class AdminQuery
                         ->where('SNAP_TAB_NUMBER', $employee)
                 );
             } else {
-                $employeeHex = strtolower($employee);
-                $batchFromSearch = preg_match('/^[a-f0-9]{32}$/', $employeeHex) === 1
-                    || preg_match('/^[a-f0-9]{8,31}$/', $employeeHex) === 1;
-                if ($batchFromSearch) {
-                    $or = Query::filter()->logic('or');
-                    $or->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
-                    if (preg_match('/^[a-f0-9]{32}$/', $employeeHex) === 1) {
-                        $or->where('BATCH_ID', $employeeHex);
-                    } else {
-                        $or->whereLike('BATCH_ID', $employeeHex . '%');
-                    }
-                    $query->where($or);
-                } else {
-                    $query->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
-                }
+                $query->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
             }
         }
         $batchId = strtolower(trim((string) ($filter['batchId'] ?? '')));
