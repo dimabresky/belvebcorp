@@ -257,7 +257,8 @@ a.belveb-news-detail__stat {
     }
 
     .belveb-news-detail__text .belveb-news-table table {
-        width: max-content;
+        width: auto;
+        min-width: 100%;
         max-width: none;
     }
 }
