@@ -107,7 +107,23 @@ final class ProfileColleagueViewTest
             'birthday' => true,
         ]);
         $this->assert($partial['PHONE'] !== '' && $partial['MOBILE'] !== '', 'phones kept when allowed');
-        $this->assert($partial['MOBILE'] === '', 'duplicate mobile dropped when same as work');
+
+        $duplicate = ProfilePage::sanitizeColleagueCard([
+            'PHONE' => '+375 (29) 123-45-67',
+            'PHONE_HREF' => 'tel:+375291234567',
+            'MOBILE' => '+375 (29) 123-45-67',
+            'MOBILE_HREF' => 'tel:+375291234567',
+            'PHOTO' => '',
+            'AVATAR' => ['photo' => ''],
+            'BIRTHDAY' => '',
+            'CONSENTS' => ['items' => [], 'codes' => [], 'checked' => []],
+            'COLLEAGUE_HINTS' => ['avatar' => false, 'phone' => false],
+        ], [
+            'avatar' => true,
+            'phone' => true,
+            'birthday' => true,
+        ]);
+        $this->assert($duplicate['MOBILE'] === '', 'duplicate mobile dropped when same as work');
     }
 }
 
