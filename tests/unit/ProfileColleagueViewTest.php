@@ -26,6 +26,7 @@ final class ProfileColleagueViewTest
         $this->testParseUserId();
         $this->testSanitizeColleagueCard();
         $this->testProfileHeaderColleaguePhones();
+        $this->testColleagueCabinetHidden();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -135,6 +136,33 @@ final class ProfileColleagueViewTest
         $this->assert(
             str_contains($source, "\$this->text(\$row['PERSONAL_PHONE'] ?? '')"),
             'colleague person() passes PERSONAL_PHONE into phones()'
+        );
+    }
+
+    private function testColleagueCabinetHidden(): void
+    {
+        $this->assert(ProfilePage::isColleagueProfilePath('/profile/42/'), 'numeric colleague path');
+        $this->assert(ProfilePage::isColleagueProfilePath('/profile/42'), 'numeric colleague path no slash');
+        $this->assert(!ProfilePage::isColleagueProfilePath('/profile/'), 'own profile root is not colleague');
+        $this->assert(!ProfilePage::isColleagueProfilePath('/profile/bookings/'), 'bookings tab is not colleague path');
+        $this->assert(!ProfilePage::isColleagueProfilePath('/profile/notifications/'), 'notifications tab is not colleague');
+
+        $userSource = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.user/class.php');
+        $this->assert(
+            str_contains($userSource, 'ProfilePage::markColleagueView'),
+            'profile.user marks colleague cabinet hidden'
+        );
+
+        $headerSource = (string) file_get_contents(__DIR__ . '/../../templates/belvebcorp/header.php');
+        $this->assert(
+            str_contains($headerSource, 'ProfilePage::shouldHidePersonalCabinet'),
+            'header skips personal cabinet include on colleague profile'
+        );
+
+        $profilePageSource = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php');
+        $this->assert(
+            str_contains($profilePageSource, '/profile/user/index.php'),
+            'shouldHidePersonalCabinet checks colleague script path'
         );
     }
 }

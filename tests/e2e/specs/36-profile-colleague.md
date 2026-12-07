@@ -7,6 +7,7 @@ paths:
   - components/belveb/employers.birthdays/**/*
   - php_interface/include/classes/User/ProfilePage.php
   - ui/people/person-card.php
+  - templates/belvebcorp/header.php
 urls:
   - /employers/birthdays/
   - /profile/
@@ -24,13 +25,13 @@ readonly: true
 
 - Пользователь авторизован (сессия USER или admin)
 - На `/employers/birthdays/` (вкладка «Ближайшие 7 дней» или «В этом месяце», если «Сегодня» пуста) есть карточка с именем-ссылкой на `/profile/{id}/` через `belveb-person-card`
-- На стенде выполнен `php tools/install_profile_colleague_route.php --apply` (urlrewrite и `/profile/user/index.php`)
+- На стенде настроены urlrewrite `/profile/{id}/` → `/profile/user/index.php` (`RULE` → `USER_ID`) и `/profile/user/index.php` с `belveb:profile.user`
 
 ## Шаги
 
 1. Открыть `/employers/birthdays/`, HTTP 200 (навигация с `waitUntil: domcontentloaded`, как в других deterministic-тестах). Переключать вкладки периода при необходимости.
 2. В `#employers-birthdays .birthdays-grid` найти ссылку `a[href^="/profile/"]`, у которой ID **не** равен `BX.message('USER_ID')` (не ссылка из шапки на свой профиль). Если такой нет — тест пропускается. Перейти по ней. HTTP 200, виден `#profile-header-app` и имя в `#profile-name`.
-3. Убедиться, что нет кнопки «Редактировать профиль», «Расчетный листок», переключателей согласий видимости.
+3. Убедиться, что нет кнопки «Редактировать профиль», «Расчетный листок», переключателей согласий видимости, блока вкладок ЛК (`.belveb-profile-tabs`, `#profile-tab-panel`) и текста «Мои бронирования» (личные избранное/бронирования/уведомления/награды зрителя не показываются).
 4. Открыть `/profile/999999991/`. Ожидается HTTP 404 (страница «не найдена»), не форма входа.
 
 ## Критерии

@@ -70,6 +70,9 @@ test.describe('Colleague profile', () => {
     await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Расчетный листок/i })).toHaveCount(0);
     await expect(page.locator('.profile-edit-notes')).toHaveCount(0);
+    await expect(page.locator('.belveb-profile-tabs')).toHaveCount(0);
+    await expect(page.locator('#profile-tab-panel')).toHaveCount(0);
+    await expect(page.getByText('Мои бронирования')).toHaveCount(0);
 
     expect(errors, 'no page errors on colleague profile').toEqual([]);
   });

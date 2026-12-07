@@ -58,6 +58,7 @@ class ProfileUserComponent extends CBitrixComponent
         }
 
         $APPLICATION->SetTitle($this->pageTitle($subjectId));
+        ProfilePage::markColleagueView($APPLICATION);
 
         $this->arResult = [
             'SUBJECT_USER_ID' => $subjectId,
