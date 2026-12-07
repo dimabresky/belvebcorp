@@ -6,6 +6,13 @@
  */
 
 namespace {
+    if (!function_exists('FormatDate')) {
+        function FormatDate($format, $timestamp): string
+        {
+            return '1 January';
+        }
+    }
+
     require_once __DIR__ . '/../../php_interface/include/classes/Booking/BookingChangeDetector.php';
     require_once __DIR__ . '/../../php_interface/include/classes/Notify/NotifyException.php';
     require_once __DIR__ . '/../../php_interface/include/classes/Notify/Type/TypeInterface.php';
