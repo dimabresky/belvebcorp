@@ -152,6 +152,14 @@ button[aria-disabled="true"],
     padding: 20px;
 }
 
+@media (width >= 120rem) {
+    .page-shell {
+        column-gap: 81px;
+        padding-left: var(--layout-inset);
+        padding-right: 198px;
+    }
+}
+
 .page-sidebar .sidebar-block {
     padding: 20px;
 }
