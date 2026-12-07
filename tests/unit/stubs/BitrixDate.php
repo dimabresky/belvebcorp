@@ -16,11 +16,6 @@ class Date
 
             return;
         }
-        if ($format === 'Y-m-d') {
-            $this->value = $value;
-
-            return;
-        }
         $dt = \DateTime::createFromFormat($format, $value);
         $errors = \DateTime::getLastErrors();
         $clean = $errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0);
