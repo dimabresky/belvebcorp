@@ -30,6 +30,7 @@ define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
+use Belveb\Admin\AdminUiDateFilter;
 use Belveb\Vacancies\Access;
 use Belveb\Vacancies\AdminQuery;
 use Belveb\Vacancies\Applicant;
@@ -67,6 +68,16 @@ $check = static function (string $name, bool $ok) use (&$failed): void {
 $skip = static function (string $name, string $reason): void {
     echo 'skip ' . $name . ': ' . $reason . PHP_EOL;
 };
+
+$applicationBounds = AdminUiDateFilter::boundsAsDates([
+    '>=CREATED_AT' => '2024-06-15',
+    '<=CREATED_AT' => '16.06.2024',
+], 'CREATED_AT');
+$check(
+    'admin ui list CREATED_AT bounds',
+    $applicationBounds['from']?->format('Y-m-d') === '2024-06-15'
+    && $applicationBounds['to']?->format('Y-m-d') === '2024-06-16'
+);
 
 $vacancyIblock = Iblocks::vacanciesId();
 $departmentIblock = Iblocks::departmentsId();

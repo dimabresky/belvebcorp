@@ -31,6 +31,7 @@ define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
+use Belveb\Admin\AdminUiDateFilter;
 use Belveb\Birthday\CongratTable;
 use Belveb\Birthday\Stickers;
 use Belveb\Notify\Access;
@@ -76,6 +77,25 @@ $expect = static function (string $name, string $code, callable $call) use ($che
         $check($name, $exception->error === $code);
     }
 };
+
+$createdBounds = AdminUiDateFilter::boundsAsDates([
+    '>=CREATED_AT' => '07.12.2024',
+    '<=CREATED_AT' => '2024-12-08',
+], 'CREATED_AT');
+$check(
+    'admin ui list CREATED_AT bounds',
+    $createdBounds['from']?->format('Y-m-d') === '2024-12-07'
+    && $createdBounds['to']?->format('Y-m-d') === '2024-12-08'
+);
+$legacyCreated = AdminUiDateFilter::boundsAsDates([
+    'CREATED_AT_from' => '2024-01-01',
+    'CREATED_AT_to' => '01.01.2024',
+], 'CREATED_AT');
+$check(
+    'admin ui list CREATED_AT legacy keys',
+    $legacyCreated['from']?->format('Y-m-d') === '2024-01-01'
+    && $legacyCreated['to']?->format('Y-m-d') === '2024-01-01'
+);
 
 $scriptClean = Html::clean('<p>ok</p><script>alert(1)</script><img src=x onerror=alert(1)><a href="javascript:alert(1)">x</a>');
 $check('html drops script and javascript', !str_contains($scriptClean, 'script') && !str_contains($scriptClean, 'javascript:') && !str_contains($scriptClean, '<img'));

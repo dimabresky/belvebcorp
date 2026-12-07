@@ -25,6 +25,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Absence\Person' => '/local/php_interface/include/classes/Absence/Person.php',
     'Belveb\Absence\RecordService' => '/local/php_interface/include/classes/Absence/RecordService.php',
     'Belveb\AbsenceInstaller' => '/local/php_interface/include/classes/AbsenceInstaller.php',
+    'Belveb\Admin\AdminUiDateFilter' => '/local/php_interface/include/classes/Admin/AdminUiDateFilter.php',
     'Belveb\AjaxAccessEvents' => '/local/php_interface/include/classes/AjaxAccessEvents.php',
     'Belveb\Access\AccessMatrix' => '/local/php_interface/include/classes/Access/AccessMatrix.php',
     'Belveb\Access\MatrixResolver' => '/local/php_interface/include/classes/Access/MatrixResolver.php',
