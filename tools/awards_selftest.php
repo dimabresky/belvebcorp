@@ -848,6 +848,32 @@ try {
             'SNAP_FULL_NAME' => 'Скан Черновик',
             'CREATED_AT' => new DateTime(),
         ]);
+        $dateListHas = static function (array $listed, int $id): bool {
+            foreach ($listed['items'] as $item) {
+                if ((int) ($item['ID'] ?? 0) === $id) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+        $fourDaysAgo = (new Date())->add('-4 day');
+        $tomorrow = (new Date())->add('+1 day');
+        $todayRange = AdminQuery::list(['awardedFrom' => $today, 'awardedTo' => $today], 0, 200, 'ID', 'DESC');
+        $check(
+            'query date today range',
+            $dateListHas($todayRange, $awardId) && !$dateListHas($todayRange, $draftScanAward)
+        );
+        $toOldOnly = AdminQuery::list(['awardedTo' => $fourDaysAgo], 0, 200, 'ID', 'DESC');
+        $check(
+            'query date to old only',
+            $dateListHas($toOldOnly, $draftScanAward) && !$dateListHas($toOldOnly, $awardId)
+        );
+        $fromTomorrow = AdminQuery::list(['awardedFrom' => $tomorrow], 0, 200, 'ID', 'DESC');
+        $check(
+            'query date from tomorrow',
+            !$dateListHas($fromTomorrow, $awardId) && !$dateListHas($fromTomorrow, $draftScanAward)
+        );
         if (!function_exists('imagecreatetruecolor')) {
             $skip('ownScan file', 'gd is missing');
         } else {
@@ -990,6 +1016,12 @@ try {
             $check('query batch ignored short', $byBatchShort['total'] === $noBatch['total']);
             $byBatchNonHex = AdminQuery::list(['batchId' => 'zzzzzzzz'], 0, 50, 'ID', 'DESC');
             $check('query batch ignored non-hex', $byBatchNonHex['total'] === $noBatch['total']);
+            $byFindBatch = AdminQuery::list(['employee' => $batchPrefix], 0, 50, 'ID', 'DESC');
+            $check('query find batch prefix', $byFindBatch['total'] === $byBatch['total']);
+            if (preg_match('/^\d{8,32}$/', $batchPrefix) === 1) {
+                $byFindDigitBatch = AdminQuery::list(['employee' => $batchPrefix], 0, 50, 'ID', 'DESC');
+                $check('query find digit batch prefix', $byFindDigitBatch['total'] === $byBatch['total']);
+            }
         }
         $check('query employee name', $byName['total'] > 0);
         if ($tab === null) {
