@@ -33,13 +33,26 @@
         flex: 0 1 auto;
         width: auto;
         min-width: 0;
-        max-width: none;
+        max-width: fit-content;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-facts__section a,
+    .profile-facts__section p {
+        overflow-wrap: anywhere;
     }
 
     .profile-facts__section + .profile-facts__section {
         border-left: 1px solid #e7e7f0;
         padding-left: 50px;
         margin-left: 50px;
+    }
+}
+
+@media (min-width: 80rem) and (max-width: 89.99rem) {
+    .profile-facts__section + .profile-facts__section {
+        margin-left: 25px;
+        padding-left: 25px;
     }
 }
 
