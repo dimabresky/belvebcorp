@@ -63,8 +63,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             </div>
         </div>
 
-        <div class="profile-facts grid grid-cols-1 gap-6 min-[30rem]:grid-cols-2 xl:grid-cols-3 xl:gap-[50px]">
-            <div class="flex flex-col gap-3">
+        <div class="profile-facts grid grid-cols-1 gap-6 min-[30rem]:grid-cols-2">
+            <div class="profile-facts__section flex flex-col gap-3">
                 <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
                     <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
                         <img :src="assets.contacts" width="17" height="17" alt="">
@@ -117,7 +117,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 </div>
             </div>
 
-            <div class="flex flex-col gap-3 min-[30rem]:border-l min-[30rem]:border-[#e7e7f0] min-[30rem]:pl-[25px]">
+            <div class="profile-facts__section flex flex-col gap-3">
                 <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
                     <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
                         <img :src="assets.pin" width="17" height="17" alt="">
@@ -140,7 +140,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 </div>
             </div>
 
-            <div v-if="saved.manager" class="flex flex-col gap-[15px] min-[30rem]:border-l min-[30rem]:border-[#e7e7f0] min-[30rem]:pl-[25px]">
+            <div v-if="saved.manager" class="profile-facts__section flex flex-col gap-[15px]">
                 <h2 class="flex items-center gap-[15px] text-[20px] font-bold leading-7 text-heading">
                     <span class="inline-flex size-[35px] items-center justify-center rounded-full bg-tint">
                         <img :src="assets.person" width="15" height="17" alt="">

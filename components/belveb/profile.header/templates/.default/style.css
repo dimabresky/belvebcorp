@@ -7,6 +7,40 @@
     padding: 20px;
 }
 
+@media (min-width: 30rem) {
+    .profile-facts__section + .profile-facts__section {
+        border-left: 1px solid #e7e7f0;
+        padding-left: 25px;
+    }
+}
+
+@media (min-width: 80rem) {
+    .profile-cover-frame,
+    .profile-facts {
+        padding-left: clamp(45px, 4.6875vw, 90px);
+        padding-right: clamp(45px, 4.6875vw, 90px);
+    }
+
+    .profile-facts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 0;
+    }
+
+    .profile-facts > .profile-facts__section {
+        flex: 0 1 auto;
+        width: auto;
+        max-width: 100%;
+    }
+
+    .profile-facts__section + .profile-facts__section {
+        padding-left: 50px;
+        margin-left: 50px;
+    }
+}
+
 .profile-cover-save {
     display: flex;
     flex-direction: column;
