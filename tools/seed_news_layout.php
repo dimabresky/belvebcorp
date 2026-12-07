@@ -91,20 +91,37 @@ $dropFiles = static function (array $ids): void {
         }
     }
 };
+$found = \CIBlockElement::GetList([], [
+    'IBLOCK_ID' => $iblockId,
+    'XML_ID' => BELVEB_NEWS_LAYOUT_XML,
+    'CHECK_PERMISSIONS' => 'N',
+], false, ['nTopCount' => 1], ['ID', 'DETAIL_TEXT', 'PREVIEW_PICTURE', 'DETAIL_PICTURE'])->Fetch();
 $previous = [];
-$stored = FileTable::getList([
-    'filter' => [
-        '=MODULE_ID' => 'iblock',
-        '%ORIGINAL_NAME' => 'news-layout-',
-    ],
-    'select' => ['ID', 'ORIGINAL_NAME'],
-]);
-while ($row = $stored->fetch()) {
-    $name = (string) ($row['ORIGINAL_NAME'] ?? '');
-    if (preg_match('/^news-layout-[1-5]\.png$/', $name) === 1) {
-        $previous[] = (int) $row['ID'];
+if (is_array($found)) {
+    $previous[] = (int) ($found['PREVIEW_PICTURE'] ?? 0);
+    $previous[] = (int) ($found['DETAIL_PICTURE'] ?? 0);
+    $detail = (string) ($found['DETAIL_TEXT'] ?? '');
+    if (preg_match_all('#/upload/([^"\'?\s]+)#', $detail, $matches) > 0) {
+        foreach ($matches[1] as $relative) {
+            $relative = rawurldecode($relative);
+            $slash = strrpos($relative, '/');
+            if ($slash === false) {
+                continue;
+            }
+            $row = FileTable::getRow([
+                'filter' => [
+                    '=SUBDIR' => substr($relative, 0, $slash),
+                    '=FILE_NAME' => substr($relative, $slash + 1),
+                ],
+                'select' => ['ID'],
+            ]);
+            if (is_array($row)) {
+                $previous[] = (int) $row['ID'];
+            }
+        }
     }
 }
+$previous = array_values(array_unique(array_filter($previous)));
 $files = [];
 $fail = static function (string $message) use (&$files, $dropFiles): void {
     $dropFiles($files);
@@ -223,12 +240,6 @@ $html = <<<HTML
 <p><img src="{$square}" width="360" height="360" alt="Описание изображения 5" title="Заголовок квадратного изображения"></p>
 <p>Последний абзац без картинки. У квадратного изображения выравнивание не задано, поэтому оно и подпись стоят по центру.</p>
 HTML;
-
-$found = \CIBlockElement::GetList([], [
-    'IBLOCK_ID' => $iblockId,
-    'XML_ID' => BELVEB_NEWS_LAYOUT_XML,
-    'CHECK_PERMISSIONS' => 'N',
-], false, ['nTopCount' => 1], ['ID'])->Fetch();
 
 $fields = [
     'IBLOCK_ID' => $iblockId,
