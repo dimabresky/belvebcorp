@@ -85,7 +85,7 @@ $openLabel = static function (string $name): string {
                                 <div class="flex items-center gap-[19px]">
                                     <?php belvebAvatar($avatar, 50); ?>
                                     <div class="min-w-0">
-                                        <a class="text-[18px] font-medium leading-5 text-foreground underline-offset-2 hover:underline" href="<?= htmlspecialcharsbx((string) ($row['profileUrl'] ?? '')) ?>"><?= htmlspecialcharsbx($name) ?></a>
+                                        <p class="text-[18px] font-medium leading-5 text-foreground"><?= htmlspecialcharsbx($name) ?></p>
                                         <?php if ($position !== '') { ?>
                                             <p class="text-[13px] leading-[15px] text-muted"><?= htmlspecialcharsbx($position) ?></p>
                                         <?php } ?>
@@ -176,8 +176,7 @@ $openLabel = static function (string $name): string {
         <div class="flex items-center gap-6 pr-16">
             <belveb-avatar-frame :view="person.avatar" :size="115" kind="auto"></belveb-avatar-frame>
             <div class="min-w-0">
-                <a v-if="person.profileUrl" class="text-[25px] font-bold leading-7 text-foreground underline-offset-2 hover:underline" :href="person.profileUrl">{{ person.name }}</a>
-                <p v-else class="text-[25px] font-bold leading-7 text-foreground">{{ person.name }}</p>
+                <p class="text-[25px] font-bold leading-7 text-foreground">{{ person.name }}</p>
                 <p v-if="person.position" class="mt-2.5 text-[20px] leading-[18px] text-muted">{{ person.position }}</p>
                 <p v-if="person.department" class="employers-drawer-department">{{ person.department }}</p>
             </div>
@@ -246,9 +245,6 @@ $openLabel = static function (string $name): string {
                 </p>
                 <p class="pt-1 text-[15px] leading-[15px] text-foreground">{{ person.birthday }}</p>
             </div>
-            <p v-if="person.profileUrl" class="mt-6">
-                <a class="btn btn-primary-sm h-10 rounded-[24px] px-4 text-[15px] font-medium leading-[15px]" :href="person.profileUrl"><?= GetMessage('BELVEB_EMPLOYERS_PROFILE') ?></a>
-            </p>
             <div data-duties>
                 <p class="text-[15px] font-medium leading-5 text-[#1f2937]"><?= GetMessage('BELVEB_EMPLOYERS_DUTIES') ?></p>
                 <div v-if="person.instructionName" data-duties-state="filled" class="mt-[9px] rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">

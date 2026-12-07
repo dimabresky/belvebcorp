@@ -1,17 +1,20 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Colleague profile', () => {
-  test('opens from directory without edit controls', async ({ page }) => {
+  test('opens from birthdays list without edit controls', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => {
       errors.push(error.message);
     });
 
-    const listResponse = await page.goto('/employers/');
-    expect(listResponse?.status(), 'employers returns 200').toBe(200);
+    const listResponse = await page.goto('/employers/birthdays/');
+    expect(listResponse?.status(), 'birthdays page returns 200').toBe(200);
 
-    const profileLink = page.locator('#employers-list a[href^="/profile/"]').first();
-    await expect(profileLink, 'directory links to colleague profile').toBeVisible();
+    const profileLink = page.locator('a[href^="/profile/"]').first();
+    if ((await profileLink.count()) === 0) {
+      await page.getByRole('button', { name: /Ближайшие 7 дней/i }).click();
+    }
+    await expect(profileLink, 'birthdays list links to colleague profile').toBeVisible({ timeout: 15_000 });
     const href = await profileLink.getAttribute('href');
     expect(href, 'profile href').toMatch(/^\/profile\/\d+\/$/);
 

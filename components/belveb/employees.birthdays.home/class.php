@@ -176,6 +176,7 @@ class EmployeesBirthdaysHomeComponent extends CBitrixComponent implements Contro
                 continue;
             }
             $card['state'] = $withState && isset($done[$card['id'] . '|' . $card['celebration']]) ? 'done' : ($withState ? 'open' : '');
+            $card['profileUrl'] = ProfilePage::url($id);
             $people[] = $card;
         }
 

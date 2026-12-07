@@ -8,7 +8,6 @@ $MESS['BELVEB_EMPLOYERS_COL_PHONE'] = 'Телефон';
 $MESS['BELVEB_EMPLOYERS_COL_EMAIL'] = 'Почта';
 $MESS['BELVEB_EMPLOYERS_OPEN_COL'] = 'Подробнее';
 $MESS['BELVEB_EMPLOYERS_OPEN'] = 'Карточка: #NAME#';
-$MESS['BELVEB_EMPLOYERS_PROFILE'] = 'Открыть профиль';
 $MESS['BELVEB_EMPLOYERS_INNER'] = 'Вн.';
 $MESS['BELVEB_EMPLOYERS_EMPTY'] = 'Работники не найдены';
 $MESS['BELVEB_EMPLOYERS_SORT'] = 'Сортировка по ФИО';

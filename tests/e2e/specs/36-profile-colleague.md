@@ -4,9 +4,11 @@ title: Профиль коллеги (только просмотр)
 paths:
   - components/belveb/profile.user/**/*
   - components/belveb/profile.header/**/*
+  - components/belveb/employers.birthdays/**/*
   - php_interface/include/classes/User/ProfilePage.php
+  - ui/people/person-card.php
 urls:
-  - /employers/
+  - /employers/birthdays/
   - /profile/
 priority: normal
 readonly: true
@@ -21,19 +23,19 @@ readonly: true
 ## Предусловия
 
 - Пользователь авторизован (сессия USER или admin)
-- На `/employers/` есть хотя бы одна строка со ссылкой на `/profile/{id}/`
+- На `/employers/birthdays/` (вкладка «Ближайшие 7 дней» или «В этом месяце», если «Сегодня» пуста) есть карточка с именем-ссылкой на `/profile/{id}/` через `belveb-person-card`
 - На стенде выполнен `php tools/install_profile_colleague_route.php --apply` (urlrewrite и `/profile/user/index.php`)
 
 ## Шаги
 
-1. Открыть `/employers/`, HTTP 200. В таблице найти ссылку на профиль (`href` вида `/profile/число/`).
+1. Открыть `/employers/birthdays/`, HTTP 200. При необходимости переключить период, пока не появится карточка с ссылкой на профиль (`href` вида `/profile/число/`).
 2. Перейти по первой такой ссылки. HTTP 200, виден `#profile-header-app` и имя в `#profile-name`.
 3. Убедиться, что нет кнопки «Редактировать профиль», «Расчетный листок», переключателей согласий видимости.
 4. Открыть `/profile/999999991/`. Ожидается HTTP 404 (страница «не найдена»), не форма входа.
 
 ## Критерии
 
-- HTTP `/employers/`: 200
+- HTTP `/employers/birthdays/`: 200
 - HTTP профиля коллеги: 200
 - HTTP `/profile/999999991/`: 404
 - Нет JS-ошибок на странице профиля коллеги
