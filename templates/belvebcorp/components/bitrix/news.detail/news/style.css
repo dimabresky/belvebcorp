@@ -156,7 +156,7 @@ a.belveb-news-detail__stat {
     color: #5b77fb;
 }
 
-.belveb-news-detail__text > .belveb-news-table:first-of-type {
+.belveb-news-detail__text > .belveb-news-table:not(.belveb-news-table ~ .belveb-news-table) {
     margin-top: 16px;
     margin-bottom: 16px;
 }
