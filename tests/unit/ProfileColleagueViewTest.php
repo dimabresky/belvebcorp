@@ -158,6 +158,17 @@ final class ProfileColleagueViewTest
             str_contains($headerSource, 'ProfilePage::shouldHidePersonalCabinet'),
             'header skips personal cabinet include on colleague profile'
         );
+
+        $profilePageSource = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php');
+        $this->assert(
+            str_contains($profilePageSource, '/profile/user/index.php'),
+            'shouldHidePersonalCabinet checks colleague script path'
+        );
+
+        $installSource = (string) file_get_contents(__DIR__ . '/../../tools/install_profile_colleague_route.php');
+        $this->assert(!str_contains($installSource, 'profile-colleague.php'), 'installer does not reference pages file');
+        $this->assert(!str_contains($installSource, 'file_put_contents'), 'installer does not write index.php');
+        $this->assert(str_contains($installSource, "IncludeComponent('belveb:profile.user'"), 'installer suggests profile.user index');
     }
 }
 

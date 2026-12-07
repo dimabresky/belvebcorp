@@ -1,7 +1,8 @@
 <?php
 
-// Access: CLI only. Creates /profile/user/index.php and urlrewrite for /profile/{id}/.
-// Default: dry-run plan. Use --apply to write.
+// Access: CLI only. Adds urlrewrite /profile/{id}/ -> /profile/user/index.php (idempotent).
+// Does not create or modify /profile/user/index.php — deploy that file manually.
+// Default: dry-run plan. Use --apply to add the urlrewrite rule.
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -28,19 +29,13 @@ define('DisableEventsCheck', true);
 
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
-$targetDir = $documentRoot . '/profile/user';
-$targetFile = $targetDir . '/index.php';
-$pageSource = $documentRoot . '/local/templates/belvebcorp/pages/profile-colleague.php';
-if (!is_file($pageSource)) {
-    fwrite(STDERR, "Missing page source: {$pageSource}\n");
-    exit(1);
-}
+$indexFile = $documentRoot . '/profile/user/index.php';
 
-$stub = <<<'PHP'
+$indexExample = <<<'PHP'
 <?php
 require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/header.php';
 $APPLICATION->SetTitle('Профиль');
-require $_SERVER['DOCUMENT_ROOT'] . '/local/templates/belvebcorp/pages/profile-colleague.php';
+$APPLICATION->IncludeComponent('belveb:profile.user', '', ['SEF_FOLDER' => '/profile/']);
 require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/footer.php';
 PHP;
 
@@ -74,33 +69,26 @@ function profileColleagueUrlRewriteRows(string $siteId, string $ruleId): array
 
 $siteId = defined('SITE_ID') ? (string) SITE_ID : 's1';
 $existing = profileColleagueUrlRewriteRows($siteId, $rewrite['ID']);
-$indexExists = is_file($targetFile);
+$indexExists = is_file($indexFile);
 
 $lines = [];
 $lines[] = $apply ? 'APPLY' : 'DRY-RUN';
 $lines[] = 'Site: ' . $siteId;
-$lines[] = 'Target: ' . $targetFile . ($indexExists ? ' (exists)' : ' (missing)');
+$lines[] = 'Index: ' . $indexFile . ($indexExists ? ' (present)' : ' (missing — create manually)');
 $lines[] = 'Urlrewrite: ' . $rewrite['CONDITION'] . ' -> ' . $rewrite['PATH'];
 $lines[] = 'Rule ID: ' . $rewrite['ID'] . ' (' . ($existing === [] ? 'missing' : 'present, ' . count($existing) . ' row(s)') . ')';
 
-$wouldWriteIndex = !$indexExists || (is_readable($targetFile) && trim((string) file_get_contents($targetFile)) !== trim($stub));
+if (!$indexExists) {
+    $lines[] = 'WARNING: index.php is missing; urlrewrite alone is not enough.';
+    $lines[] = 'Suggested /profile/user/index.php:';
+    $lines[] = '---';
+    $lines[] = $indexExample;
+    $lines[] = '---';
+}
+
 $wouldAddRule = $existing === [];
 
 if ($apply) {
-    if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
-        fwrite(STDERR, "Cannot create {$targetDir}\n");
-        exit(1);
-    }
-    if ($wouldWriteIndex) {
-        if (file_put_contents($targetFile, $stub . "\n") === false) {
-            fwrite(STDERR, "Cannot write {$targetFile}\n");
-            exit(1);
-        }
-        $lines[] = 'Wrote ' . $targetFile;
-    } else {
-        $lines[] = 'Index unchanged.';
-    }
-
     if (!\Bitrix\Main\Loader::includeModule('main')) {
         fwrite(STDERR, "main module missing\n");
         exit(1);
@@ -120,17 +108,12 @@ if ($apply) {
         $lines[] = 'Urlrewrite rule already present.';
     }
 } else {
-    if ($wouldWriteIndex) {
-        $lines[] = 'Would write ' . $targetFile;
-    } else {
-        $lines[] = 'Index already up to date.';
-    }
     if ($wouldAddRule) {
         $lines[] = 'Would add urlrewrite rule.';
     } else {
         $lines[] = 'Urlrewrite rule already present.';
     }
-    $lines[] = 'Re-run with --apply to execute.';
+    $lines[] = 'Re-run with --apply to add the rule.';
 }
 
 fwrite(STDOUT, implode(PHP_EOL, $lines) . PHP_EOL);
