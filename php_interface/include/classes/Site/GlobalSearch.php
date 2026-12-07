@@ -21,7 +21,8 @@ final class GlobalSearch
 
     public const RESULT_LIMIT_DEFAULT = 8;
 
-    public const EMPLOYEE_SUGGEST_LIMIT = Employees::DIRECTORY_SUGGEST_LIMIT;
+    /** Keep in sync with {@see Employees::DIRECTORY_SUGGEST_LIMIT}. */
+    public const EMPLOYEE_SUGGEST_LIMIT = 6;
 
     /** How many CSearch rows to read before re-ranking (iblock hits otherwise crowd out main). */
     private const SEARCH_BUFFER_SIZE = 32;

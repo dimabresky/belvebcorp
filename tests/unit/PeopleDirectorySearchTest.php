@@ -31,6 +31,7 @@ final class PeopleDirectorySearchTest
         $this->testWorkDepartmentBranch();
         $this->testFormattedPhoneMatching();
         $this->testEmployeesHelpers();
+        $this->testResolveQueryWildcards();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -208,6 +209,16 @@ final class PeopleDirectorySearchTest
         $this->assert(is_array($base) && ($base['=ACTIVE'] ?? '') === 'Y', 'listFilter empty -> base');
         $withQuery = Employees::listFilter('петров');
         $this->assert(is_array($withQuery) && count($withQuery) > count($base ?? []), 'listFilter adds search branch');
+    }
+
+    private function testResolveQueryWildcards(): void
+    {
+        $this->assert(DirectorySearch::resolveQuery('') === '', 'empty raw -> no search');
+        $this->assert(DirectorySearch::resolveQuery('  ') === '', 'spaces only -> no search');
+        $this->assert(DirectorySearch::resolveQuery('%%%') === null, 'wildcards only -> no matches');
+        $this->assert(DirectorySearch::resolveQuery('%_%') === null, 'mixed wildcards -> no matches');
+        $this->assert(Employees::listFilter('%%%') === null, 'listFilter wildcards -> null');
+        $this->assert(Employees::listFilter('%_%') === null, 'listFilter wildcards mixed -> null');
     }
 }
 

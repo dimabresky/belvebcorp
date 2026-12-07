@@ -41,13 +41,17 @@ final class Employees
      */
     public static function listFilter(string $query): ?array
     {
+        $resolved = DirectorySearch::resolveQuery($query);
+        if ($resolved === null) {
+            return null;
+        }
+
         $filter = self::baseFilter();
-        $query = DirectorySearch::normalize($query);
-        if ($query === '') {
+        if ($resolved === '') {
             return $filter;
         }
 
-        $search = DirectorySearch::filter($query);
+        $search = DirectorySearch::filter($resolved);
         if ($search === null) {
             return null;
         }
@@ -79,8 +83,8 @@ final class Employees
      */
     public static function findByDirectoryQuery(string $query, int $limit = self::DIRECTORY_SUGGEST_LIMIT): array
     {
-        $query = DirectorySearch::normalize($query);
-        if ($query === '' || mb_strlen($query) < DirectorySearch::MIN_QUERY_LENGTH) {
+        $resolved = DirectorySearch::resolveQuery($query);
+        if ($resolved === null || $resolved === '' || mb_strlen($resolved) < DirectorySearch::MIN_QUERY_LENGTH) {
             return [];
         }
 
@@ -102,7 +106,7 @@ final class Employees
             'limit' => $limit,
             'data_doubling' => false,
         ];
-        DirectorySearch::applyUserListRuntime($listQuery, $query);
+        DirectorySearch::applyUserListRuntime($listQuery, $resolved);
 
         $rows = [];
         $list = UserTable::getList($listQuery);

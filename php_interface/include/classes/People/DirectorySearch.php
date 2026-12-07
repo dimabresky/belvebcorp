@@ -26,6 +26,23 @@ final class DirectorySearch
      *
      * @return array<int|string, mixed>|null
      */
+    /**
+     * Resolves a raw directory query: empty string — no search term; null — term is present but matches nothing (e.g. wildcards only).
+     */
+    public static function resolveQuery(string $raw): ?string
+    {
+        $trimmed = trim($raw);
+        if ($trimmed === '') {
+            return '';
+        }
+        $normalized = self::normalize($raw);
+        if ($normalized === '') {
+            return null;
+        }
+
+        return $normalized;
+    }
+
     public static function filter(string $query): ?array
     {
         $query = self::normalize($query);
@@ -34,8 +51,10 @@ final class DirectorySearch
         }
 
         $branches = [];
-        self::appendBranch($branches, UserUtils::getAdminSearchFilter(['FIND' => $query]));
-        self::appendBranch($branches, UserUtils::getUserSearchFilter(['FIND' => $query]));
+        if (class_exists(UserUtils::class)) {
+            self::appendBranch($branches, UserUtils::getAdminSearchFilter(['FIND' => $query]));
+            self::appendBranch($branches, UserUtils::getUserSearchFilter(['FIND' => $query]));
+        }
         self::appendBranch($branches, self::workDepartmentBranch($query));
         self::appendBranch($branches, self::phoneBranch($query));
 
