@@ -96,11 +96,19 @@ final class BookingCompleteAgentTest
     {
         $path = __DIR__ . '/../../php_interface/include/classes/Booking/BookingService.php';
         $source = (string) file_get_contents($path);
-        $this->assert(str_contains($source, 'function completePastBookings'), 'batch completion entry exists');
-        $this->assert(str_contains($source, 'function markCompletedBatch'), 'batch update is isolated');
-        $this->assert(str_contains($source, 'enumId(\'STATUS\', \'completed\')'), 'completed enum is used');
+        $start = strpos($source, 'public static function completePastBookings');
+        $this->assert($start !== false, 'batch completion entry exists');
+        if ($start === false) {
+            return;
+        }
+        $end = strpos($source, 'private static function catalog()', $start);
+        $completionBlock = $end === false ? substr($source, $start) : substr($source, $start, $end - $start);
+        $this->assert(str_contains($completionBlock, 'function markCompletedBatch'), 'batch update is isolated');
+        $this->assert(str_contains($completionBlock, 'enumId(\'STATUS\', \'completed\')'), 'completed enum is used');
+        $this->assert(str_contains($completionBlock, '<=DATE_TO'), 'db prefilter on booking end datetime');
+        $this->assert(str_contains($completionBlock, 'past($row, $clock)'), 'past() is the final gate');
         $this->assert(
-            !str_contains($source, 'OnBelvebBookingCreated'),
+            !str_contains($completionBlock, 'OnBelvebBookingCreated'),
             'completion path does not dispatch booking created notifications'
         );
     }
