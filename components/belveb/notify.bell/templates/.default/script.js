@@ -241,7 +241,7 @@
                             '#TITLE#': view.title || '',
                         });
                     }
-                    if (kind === 'changed' && view.changeSummary) {
+                    if ((kind === 'changed' || kind === 'moved') && view.changeSummary) {
                         return view.changeSummary;
                     }
                     return message('BELVEB_NOTIFY_BELL_MEETING_TEXT', {
