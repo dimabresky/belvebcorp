@@ -156,7 +156,21 @@ final class AdminQuery
                         ->where('SNAP_TAB_NUMBER', $employee)
                 );
             } else {
-                $query->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
+                $employeeHex = strtolower($employee);
+                $batchFromSearch = preg_match('/^[a-f0-9]{32}$/', $employeeHex) === 1
+                    || preg_match('/^[a-f0-9]{8,31}$/', $employeeHex) === 1;
+                if ($batchFromSearch) {
+                    $or = Query::filter()->logic('or');
+                    $or->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
+                    if (preg_match('/^[a-f0-9]{32}$/', $employeeHex) === 1) {
+                        $or->where('BATCH_ID', $employeeHex);
+                    } else {
+                        $or->whereLike('BATCH_ID', $employeeHex . '%');
+                    }
+                    $query->where($or);
+                } else {
+                    $query->whereLike('SNAP_FULL_NAME', '%' . $employee . '%');
+                }
             }
         }
         $batchId = strtolower(trim((string) ($filter['batchId'] ?? '')));

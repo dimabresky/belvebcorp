@@ -990,6 +990,8 @@ try {
             $check('query batch ignored short', $byBatchShort['total'] === $noBatch['total']);
             $byBatchNonHex = AdminQuery::list(['batchId' => 'zzzzzzzz'], 0, 50, 'ID', 'DESC');
             $check('query batch ignored non-hex', $byBatchNonHex['total'] === $noBatch['total']);
+            $byFindBatch = AdminQuery::list(['employee' => $batchPrefix], 0, 50, 'ID', 'DESC');
+            $check('query find batch prefix', $byFindBatch['total'] === $byBatch['total']);
         }
         $check('query employee name', $byName['total'] > 0);
         if ($tab === null) {
