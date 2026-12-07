@@ -29,6 +29,7 @@ define('DisableEventsCheck', true);
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
 use Belveb\NewsIblockInstaller;
+use Bitrix\Main\FileTable;
 use Bitrix\Main\Loader;
 
 if (!Loader::includeModule('iblock')) {
@@ -83,22 +84,46 @@ $samples = [
     ['w' => 360, 'h' => 360, 'rgb' => [51, 55, 64], 'label' => '360×360'],
 ];
 
+$dropFiles = static function (array $ids): void {
+    foreach ($ids as $id) {
+        if ((int) $id > 0) {
+            \CFile::Delete((int) $id);
+        }
+    }
+};
+$previous = [];
+$stored = FileTable::getList([
+    'filter' => [
+        '=MODULE_ID' => 'iblock',
+        '%ORIGINAL_NAME' => 'news-layout-',
+    ],
+    'select' => ['ID', 'ORIGINAL_NAME'],
+]);
+while ($row = $stored->fetch()) {
+    $name = (string) ($row['ORIGINAL_NAME'] ?? '');
+    if (preg_match('/^news-layout-[1-5]\.png$/', $name) === 1) {
+        $previous[] = (int) $row['ID'];
+    }
+}
 $files = [];
+$fail = static function (string $message) use (&$files, $dropFiles): void {
+    $dropFiles($files);
+    fwrite(STDERR, $message . PHP_EOL);
+    exit(1);
+};
 foreach ($samples as $index => $sample) {
     $path = tempnam(sys_get_temp_dir(), 'news-layout-');
     if ($path === false) {
-        fwrite(STDERR, "Cannot create a temporary image.\n");
-        exit(1);
+        $fail('Cannot create a temporary image.');
     }
     $png = $path . '.png';
     if (!rename($path, $png)) {
-        fwrite(STDERR, "Cannot prepare a temporary image.\n");
-        exit(1);
+        $fail('Cannot prepare a temporary image.');
     }
     $image = imagecreatetruecolor($sample['w'], $sample['h']);
     if ($image === false) {
-        fwrite(STDERR, "Cannot draw a sample image.\n");
-        exit(1);
+        @unlink($png);
+        $fail('Cannot draw a sample image.');
     }
     $fill = imagecolorallocate($image, $sample['rgb'][0], $sample['rgb'][1], $sample['rgb'][2]);
     $ink = imagecolorallocate($image, 255, 255, 255);
@@ -115,8 +140,7 @@ foreach ($samples as $index => $sample) {
     ], 'iblock');
     @unlink($png);
     if ((int) $saved <= 0) {
-        fwrite(STDERR, "Cannot save a sample image.\n");
-        exit(1);
+        $fail('Cannot save a sample image.');
     }
     $files[] = (int) $saved;
 }
@@ -137,8 +161,7 @@ try {
     $tall = htmlspecialcharsbx($src($files[3]));
     $square = htmlspecialcharsbx($src($files[4]));
 } catch (RuntimeException $exception) {
-    fwrite(STDERR, $exception->getMessage() . PHP_EOL);
-    exit(1);
+    $fail($exception->getMessage());
 }
 
 $html = <<<HTML
@@ -232,18 +255,17 @@ if (is_array($found)) {
     $id = (int) $found['ID'];
     unset($fields['IBLOCK_ID'], $fields['XML_ID']);
     if (!$element->Update($id, $fields)) {
-        fwrite(STDERR, $element->LAST_ERROR . PHP_EOL);
-        exit(1);
+        $fail((string) $element->LAST_ERROR);
     }
     $action = 'updated';
 } else {
     $id = (int) $element->Add($fields);
     if ($id <= 0) {
-        fwrite(STDERR, $element->LAST_ERROR . PHP_EOL);
-        exit(1);
+        $fail((string) $element->LAST_ERROR);
     }
     $action = 'created';
 }
+$dropFiles(array_diff($previous, $files));
 
 $sectionCode = (string) ($section['CODE'] ?? '');
 fwrite(STDOUT, $action . PHP_EOL);
