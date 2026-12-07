@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\User\Avatar;
+use Belveb\User\ProfilePage;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UserTable;
@@ -340,10 +341,12 @@ $topMenu = [
                 SITE_TEMPLATE_PATH . '/components/bitrix/breadcrumb/.default/template.php'
             );
         }
-        $APPLICATION->IncludeComponent('bitrix:main.include', '', [
-            'AREA_FILE_SHOW' => 'sect',
-            'AREA_FILE_SUFFIX' => 'inc',
-            'AREA_FILE_RECURSIVE' => 'Y',
-            'EDIT_TEMPLATE' => '',
-        ], false);
+        if (!ProfilePage::shouldHidePersonalCabinet($APPLICATION)) {
+            $APPLICATION->IncludeComponent('bitrix:main.include', '', [
+                'AREA_FILE_SHOW' => 'sect',
+                'AREA_FILE_SUFFIX' => 'inc',
+                'AREA_FILE_RECURSIVE' => 'Y',
+                'EDIT_TEMPLATE' => '',
+            ], false);
+        }
         ?>

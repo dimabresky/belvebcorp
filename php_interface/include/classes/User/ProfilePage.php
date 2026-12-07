@@ -9,6 +9,9 @@ final class ProfilePage
 {
     public const OWN_URL = '/profile/';
 
+    /** Page property: skip ЛК tabs block (favorites, bookings, notifications, awards). */
+    public const HIDE_CABINET_PAGE_PROPERTY = 'hide_profile_cabinet';
+
     public static function url(int $userId): string
     {
         if ($userId < 1) {
@@ -16,6 +19,37 @@ final class ProfilePage
         }
 
         return '/profile/' . $userId . '/';
+    }
+
+    public static function markColleagueView(\CMain $application): void
+    {
+        $application->SetPageProperty(self::HIDE_CABINET_PAGE_PROPERTY, 'Y');
+    }
+
+    public static function shouldHidePersonalCabinet(\CMain $application): bool
+    {
+        if ($application->GetPageProperty(self::HIDE_CABINET_PAGE_PROPERTY) === 'Y') {
+            return true;
+        }
+
+        if (self::isColleagueProfilePath((string) $application->GetCurPage(false))) {
+            return true;
+        }
+
+        $script = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+
+        return str_contains($script, '/profile/user/index.php');
+    }
+
+    public static function isColleagueProfilePath(string $path): bool
+    {
+        $path = explode('?', $path, 2)[0];
+        $path = rtrim($path, '/');
+        if ($path === '' || $path === rtrim(self::OWN_URL, '/')) {
+            return false;
+        }
+
+        return (bool) preg_match('#^/profile/\d+$#', $path);
     }
 
     /**
