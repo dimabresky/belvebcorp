@@ -4,6 +4,8 @@
 // Does not create or modify /profile/user/index.php — deploy that file manually.
 // Default: dry-run plan. Use --apply to add the urlrewrite rule.
 
+use Belveb\User\ProfilePage;
+
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     header('Content-Type: text/plain; charset=UTF-8');
@@ -30,14 +32,7 @@ define('DisableEventsCheck', true);
 require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
 
 $indexFile = $documentRoot . '/profile/user/index.php';
-
-$indexExample = <<<'PHP'
-<?php
-require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/header.php';
-$APPLICATION->SetTitle('Профиль');
-$APPLICATION->IncludeComponent('belveb:profile.user', '', ['SEF_FOLDER' => '/profile/']);
-require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/footer.php';
-PHP;
+$indexExample = ProfilePage::recommendedColleagueIndexPhp();
 
 $rewrite = [
     'CONDITION' => '#^/profile/([0-9]+)/?$#',
@@ -70,6 +65,8 @@ function profileColleagueUrlRewriteRows(string $siteId, string $ruleId): array
 $siteId = defined('SITE_ID') ? (string) SITE_ID : 's1';
 $existing = profileColleagueUrlRewriteRows($siteId, $rewrite['ID']);
 $indexExists = is_file($indexFile);
+$indexBody = $indexExists && is_readable($indexFile) ? (string) file_get_contents($indexFile) : '';
+$legacyIndex = $indexBody !== '' && ProfilePage::colleagueIndexReferencesLegacyPage($indexBody);
 
 $lines = [];
 $lines[] = $apply ? 'APPLY' : 'DRY-RUN';
@@ -78,12 +75,22 @@ $lines[] = 'Index: ' . $indexFile . ($indexExists ? ' (present)' : ' (missing �
 $lines[] = 'Urlrewrite: ' . $rewrite['CONDITION'] . ' -> ' . $rewrite['PATH'];
 $lines[] = 'Rule ID: ' . $rewrite['ID'] . ' (' . ($existing === [] ? 'missing' : 'present, ' . count($existing) . ' row(s)') . ')';
 
-if (!$indexExists) {
-    $lines[] = 'WARNING: index.php is missing; urlrewrite alone is not enough.';
-    $lines[] = 'Suggested /profile/user/index.php:';
+$appendIndexGuidance = static function () use (&$lines, $indexExample): void {
+    $lines[] = 'Replace /profile/user/index.php with:';
     $lines[] = '---';
     $lines[] = $indexExample;
     $lines[] = '---';
+};
+
+if (!$indexExists) {
+    $lines[] = 'WARNING: index.php is missing; urlrewrite alone is not enough.';
+    $appendIndexGuidance();
+}
+
+if ($legacyIndex) {
+    $lines[] = '*** ERROR: index.php still requires removed templates/belvebcorp/pages/profile-colleague.php.';
+    $lines[] = 'Update index.php manually before colleague profiles will work (installer will not overwrite it).';
+    $appendIndexGuidance();
 }
 
 $wouldAddRule = $existing === [];
@@ -117,4 +124,9 @@ if ($apply) {
 }
 
 fwrite(STDOUT, implode(PHP_EOL, $lines) . PHP_EOL);
+
+if ($apply && $legacyIndex) {
+    exit(2);
+}
+
 exit(0);
