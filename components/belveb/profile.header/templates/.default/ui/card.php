@@ -23,7 +23,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             <div class="relative z-[1] flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
                 <div class="relative w-fit shrink-0">
                     <belveb-avatar class="[--avatar-size:110px] xl:[--avatar-size:130px]" ring :view="profileAvatar"></belveb-avatar>
-                    <p v-if="!editing && saved.hints.avatar" class="mt-1 text-center text-caption text-white/80">{{ msg('BELVEB_PROFILE_HINT_AVATAR') }}</p>
+                    <p v-if="canEdit && !editing && saved.hints.avatar" class="mt-1 text-center text-caption text-white/80">{{ msg('BELVEB_PROFILE_HINT_AVATAR') }}</p>
                     <button v-if="editing" type="button" class="icon-button absolute right-0 bottom-0 size-10 bg-white" :aria-label="msg('BELVEB_PROFILE_EDIT_PHOTO')" @click="openPhoto">
                         <img :src="assets.editDark" width="16" height="16" alt="">
                     </button>
@@ -55,7 +55,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                                 <span class="profile-cover-edit-icon"></span>
                                 {{ msg('BELVEB_PROFILE_EDIT') }}
                             </button>
-                            <a class="btn profile-cover-payslip h-10 rounded-[24px] border border-white bg-transparent px-4 text-[15px] font-medium leading-[15px] text-white" href="#">{{ msg('BELVEB_PROFILE_PAYSLIP') }}</a>
+                            <a v-if="canEdit" class="btn profile-cover-payslip h-10 rounded-[24px] border border-white bg-transparent px-4 text-[15px] font-medium leading-[15px] text-white" href="#">{{ msg('BELVEB_PROFILE_PAYSLIP') }}</a>
                         </div>
                     </div>
                     <p v-if="saved.tabel" class="text-[15px] leading-[18px] text-white/80">{{ msg('BELVEB_PROFILE_NUMBER') }} {{ saved.tabel }}</p>
@@ -80,7 +80,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</p>
                         <a v-if="saved.phoneHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.phoneHref">{{ saved.phone }}</a>
                         <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.phone }}</p>
-                        <p v-if="saved.hints.phone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
+                        <p v-if="canEdit && saved.hints.phone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                     </div>
                     <div v-if="saved.mobile" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</p>
@@ -90,6 +90,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     <div v-if="saved.inner" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
                         <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.inner }}</p>
+                    </div>
+                    <div v-if="saved.birthday" class="flex flex-col">
+                        <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.birthday" width="18" height="18" alt="">{{ msg('BELVEB_PROFILE_BIRTHDAY') }}</p>
+                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.birthday }}</p>
                     </div>
                 </div>
                 <div v-else class="flex flex-col gap-[15px]">
@@ -150,7 +154,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 <div class="relative flex items-start gap-5">
                     <belveb-avatar :view="saved.manager.avatar" :size="60"></belveb-avatar>
                     <div class="min-w-0">
-                        <p v-if="saved.manager.name" class="text-[18px] font-bold leading-[22px] text-foreground">{{ saved.manager.name }}</p>
+                        <a v-if="saved.manager.profileUrl && saved.manager.name" class="text-[18px] font-bold leading-[22px] text-foreground underline-offset-2 hover:underline" :href="saved.manager.profileUrl">{{ saved.manager.name }}</a>
+                        <p v-else-if="saved.manager.name" class="text-[18px] font-bold leading-[22px] text-foreground">{{ saved.manager.name }}</p>
                         <p v-if="saved.manager.position" class="mt-[5px] text-[13px] leading-[15px] text-muted">{{ saved.manager.position }}</p>
                         <div class="mt-[9px] flex flex-col gap-[5px]">
                             <div v-if="saved.manager.email">
@@ -641,7 +646,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             dutiesEmpty: !!card.DUTIES_EMPTY,
             instructionMissing: !!card.INSTRUCTION_MISSING,
             instruction: instructionCard(card.INSTRUCTION),
+            birthday: card.BIRTHDAY || '',
             manager: manager ? {
+                id: manager.ID || 0,
                 name: manager.NAME || '',
                 position: manager.POSITION || '',
                 photo: manager.PHOTO || '',
@@ -649,6 +656,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 email: manager.EMAIL || '',
                 phone: manager.PHONE || '',
                 phoneHref: manager.PHONE_HREF || '',
+                profileUrl: manager.PROFILE_URL || '',
             } : null,
             cover: coverCard(card.COVER),
             consents: cloneConsents(card.CONSENTS || {}),

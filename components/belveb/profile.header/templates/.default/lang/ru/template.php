@@ -9,6 +9,7 @@ $MESS['BELVEB_PROFILE_MAIL'] = 'Почта';
 $MESS['BELVEB_PROFILE_PHONE'] = 'Рабочий телефон';
 $MESS['BELVEB_PROFILE_MOBILE'] = 'Мобильный телефон';
 $MESS['BELVEB_PROFILE_EXTENSION'] = 'Внутренний номер';
+$MESS['BELVEB_PROFILE_BIRTHDAY'] = 'День рождения';
 $MESS['BELVEB_PROFILE_WORKPLACE'] = 'Место работы';
 $MESS['BELVEB_PROFILE_DEPARTMENT'] = 'Департамент';
 $MESS['BELVEB_PROFILE_POSITION'] = 'Должность';

@@ -80,6 +80,9 @@ jobs:
       - name: Run People directory search unit tests
         run: php tests/unit/PeopleDirectorySearchTest.php
 
+      - name: Run profile colleague view unit tests
+        run: php tests/unit/ProfileColleagueViewTest.php
+
       - name: Run global search unit tests
         run: php tests/unit/GlobalSearchTest.php
 

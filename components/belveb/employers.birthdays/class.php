@@ -10,6 +10,7 @@ use Belveb\Birthday\Card;
 use Belveb\Birthday\Congratulations;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\ProfilePage;
 use Bitrix\Main\Type\Date;
 
 class EmployersBirthdaysComponent extends CBitrixComponent
@@ -52,6 +53,7 @@ class EmployersBirthdaysComponent extends CBitrixComponent
                 $state = isset($done[$id . '|' . $card['celebration']]) ? 'done' : 'open';
             }
             $card['state'] = $state;
+            $card['profileUrl'] = ProfilePage::url($id);
             $people[] = $card;
         }
 

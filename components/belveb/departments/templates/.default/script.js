@@ -413,7 +413,8 @@
                     });
                 },
                 openPerson: function (person) {
-                    window.location.assign((person && person.directoryUrl) || '/employers/');
+                    var url = (person && (person.profileUrl || person.directoryUrl)) || '/employers/';
+                    window.location.assign(url);
                 },
                 onPopState: function () {
                     var route = parseLocation();

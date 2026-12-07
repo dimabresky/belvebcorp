@@ -234,6 +234,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\UploadLog' => '/local/php_interface/include/classes/UploadLog.php',
     'Belveb\User\Avatar' => '/local/php_interface/include/classes/User/Avatar.php',
     'Belveb\User\ColleagueVisibility' => '/local/php_interface/include/classes/User/ColleagueVisibility.php',
+    'Belveb\User\ProfilePage' => '/local/php_interface/include/classes/User/ProfilePage.php',
     'Belveb\User\VisibilityAgreements' => '/local/php_interface/include/classes/User/VisibilityAgreements.php',
     'Belveb\User\VisibilityConsentsInstaller' => '/local/php_interface/include/classes/User/VisibilityConsentsInstaller.php',
     'Belveb\User\AvatarColorInstaller' => '/local/php_interface/include/classes/User/AvatarColorInstaller.php',

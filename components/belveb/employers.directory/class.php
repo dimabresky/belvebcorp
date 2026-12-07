@@ -9,6 +9,7 @@ use Belveb\People\DirectorySearch;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\ProfilePage;
 use Bitrix\Main\UserTable;
 
 class EmployersDirectoryComponent extends CBitrixComponent
@@ -212,6 +213,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'instructionName' => $duties['instructionName'],
             'instructionVersion' => $duties['instructionVersion'],
             'instructionPreview' => $duties['instructionPreview'],
+            'profileUrl' => ProfilePage::url($id),
         ];
     }
 

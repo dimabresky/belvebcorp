@@ -10,6 +10,7 @@ use Belveb\Auth\ConsentSync;
 use Belveb\Auth\Consents;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\ProfilePage;
 use Belveb\Absence\AbsenceService;
 use Belveb\People\Search;
 use Belveb\Profile\CoverException;
@@ -60,6 +61,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         'UF_COVER_THEME',
         'UF_COVER_FILE',
         'UF_COVER_DIM',
+        'PERSONAL_BIRTHDAY',
     ];
 
     private ErrorCollection $errors;
@@ -89,11 +91,22 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
+     * @param array<string, mixed> $arParams
+     * @return array<string, mixed>
+     */
+    public function onPrepareComponentParams($arParams): array
+    {
+        $arParams['SUBJECT_USER_ID'] = ProfilePage::parseUserId($arParams['SUBJECT_USER_ID'] ?? 0);
+
+        return $arParams;
+    }
+
+    /**
      * @return list<string>
      */
     protected function listKeysSignedParameters(): array
     {
-        return [];
+        return ['SUBJECT_USER_ID'];
     }
 
     /**
@@ -104,6 +117,12 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      */
     public function saveAction(): ?array
     {
+        if ($this->isColleagueView()) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
         $userId = $this->userId();
         if ($userId < 1) {
             $this->fail('forbidden');
@@ -193,6 +212,12 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      */
     public function saveCoverAction(string $theme = '', string $dim = '', string $reset = 'N'): ?array
     {
+        if ($this->isColleagueView()) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
         $userId = $this->userId();
         if ($userId < 1) {
             $this->fail('forbidden');
@@ -312,7 +337,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      */
     public function peopleAction(string $query = ''): ?array
     {
-        if ($this->userId() < 1) {
+        if ($this->isColleagueView() || $this->userId() < 1) {
             $this->fail('forbidden');
 
             return null;
@@ -323,9 +348,14 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
     public function executeComponent(): void
     {
+        $viewerId = $this->userId();
+        $subjectId = $this->subjectUserId();
         $card = $this->card();
-        $card['CAN_EDIT'] = $this->userId() > 0;
-        $card['USER_ID'] = $this->userId();
+        $card['CAN_EDIT'] = $viewerId > 0 && $subjectId === $viewerId;
+        $card['USER_ID'] = $viewerId;
+        $card['SUBJECT_USER_ID'] = $subjectId;
+        $card['PROFILE_URL'] = ProfilePage::url($subjectId);
+        $card['IS_COLLEAGUE_VIEW'] = $this->isColleagueView();
         $card['COMPONENT'] = $this->getName();
         $card['SIGNED_PARAMETERS'] = $this->getSignedParameters();
         $card['SAVE_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'save');
@@ -341,21 +371,48 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     private function card(): array
     {
         $card = $this->blank();
-        $userId = $this->userId();
-        $row = $this->user($userId, false);
+        $viewerId = $this->userId();
+        $subjectId = $this->subjectUserId();
+        $colleagueView = $this->isColleagueView();
+        $row = $this->user($subjectId, $colleagueView);
         if ($row === null) {
             return $card;
         }
 
-        $visibility = ColleagueVisibility::viewer($userId);
-        $card = $this->person($row, $visibility);
+        $visibility = $colleagueView
+            ? ColleagueVisibility::viewer()
+            : ColleagueVisibility::viewer($subjectId);
+        $card = $this->person($row, $visibility, $colleagueView);
         $bossId = $this->userIdValue($row['UF_BOSS_ID'] ?? 0);
-        $boss = ($bossId > 0 && $bossId !== $userId) ? $this->user($bossId, true) : null;
+        $boss = ($bossId > 0 && $bossId !== $subjectId) ? $this->user($bossId, true) : null;
         $card['MANAGER'] = $boss === null ? null : $this->manager($boss, $visibility);
-        $card['CONSENTS'] = $this->consentsPayload($userId);
-        $card['COLLEAGUE_HINTS'] = $this->colleagueHints($userId);
+        if ($colleagueView) {
+            $see = $visibility->colleaguesSee($subjectId);
+            $card = ProfilePage::sanitizeColleagueCard($card, $see);
+        } else {
+            $card['CONSENTS'] = $this->consentsPayload($subjectId);
+            $card['COLLEAGUE_HINTS'] = $this->colleagueHints($subjectId);
+        }
 
         return $card;
+    }
+
+    private function isColleagueView(): bool
+    {
+        $viewerId = $this->userId();
+        $subjectId = $this->subjectUserId();
+
+        return $viewerId > 0 && $subjectId > 0 && $subjectId !== $viewerId;
+    }
+
+    private function subjectUserId(): int
+    {
+        $fromParam = ProfilePage::parseUserId($this->arParams['SUBJECT_USER_ID'] ?? 0);
+        if ($fromParam > 0) {
+            return $fromParam;
+        }
+
+        return $this->userId();
     }
 
     /**
@@ -381,6 +438,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'INSTRUCTION_MISSING' => false,
             'INSTRUCTION' => null,
             'MANAGER' => null,
+            'BIRTHDAY' => '',
             'COVER' => CoverService::fallback(),
             'CONSENTS' => [
                 'items' => [],
@@ -398,12 +456,17 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    private function person(array $row, ?ColleagueVisibility $visibility = null): array
+    private function person(array $row, ?ColleagueVisibility $visibility = null, bool $colleagueView = false): array
     {
         $visibility ??= ColleagueVisibility::viewer();
         $userId = (int) ($row['ID'] ?? 0);
         $phone = $this->text($row['WORK_PHONE'] ?? '');
         $mobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
+        if ($colleagueView) {
+            $phones = $visibility->phones($userId, $phone, $mobile);
+            $phone = $phones['work'];
+            $mobile = $phones['mobile'];
+        }
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
         $item = $instruction['item'];
 
@@ -418,6 +481,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE_HREF' => $this->phoneHref($phone),
             'MOBILE' => $mobile,
             'MOBILE_HREF' => $this->phoneHref($mobile),
+            'BIRTHDAY' => $colleagueView
+                ? $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId)
+                : '',
             'INNER_PHONE' => $this->text($row['UF_INNER_PHONE'] ?? ''),
             'DEPARTMENT' => $this->text($row['WORK_DEPARTMENT'] ?? ''),
             'ADDRESS' => $this->text($row['UF_ADDRESS'] ?? ''),
@@ -445,6 +511,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $phone = $phones['work'] !== '' ? $phones['work'] : $phones['mobile'];
 
         return [
+            'ID' => $id,
             'NAME' => $this->fullName($row),
             'POSITION' => $this->text($row['WORK_POSITION'] ?? ''),
             'PHOTO' => $visibility->canSeeAvatar($id) ? $this->photo($row['PERSONAL_PHOTO'] ?? 0) : '',
@@ -452,6 +519,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
+            'PROFILE_URL' => ProfilePage::url($id),
         ];
     }
 
@@ -580,6 +648,12 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      */
     private function absence(callable $call): ?array
     {
+        if ($this->isColleagueView()) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
         $userId = $this->userId();
         if ($userId < 1) {
             $this->fail('forbidden');
