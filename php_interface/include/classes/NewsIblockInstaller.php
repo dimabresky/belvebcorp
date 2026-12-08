@@ -23,6 +23,12 @@ final class NewsIblockInstaller
 
     public const AUTHOR_CODE = 'AUTHOR';
 
+    public const GALLERY_CODE = 'GALLERY';
+
+    public const GALLERY_PER_ROW_CODE = 'GALLERY_PER_ROW';
+
+    public const GALLERY_PLACE_CODE = 'GALLERY_PLACE';
+
     private const API_CODE = 'BelvebNews';
 
     /**
@@ -47,6 +53,7 @@ final class NewsIblockInstaller
         $this->ensureCombinedList($id);
         $this->ensureFields($id);
         $this->ensureProperty($id);
+        $this->ensureGallery($id);
         Views::ensureTable();
         Reactions::ensureTables();
 
@@ -204,6 +211,105 @@ final class NewsIblockInstaller
         ]);
         if (!$id) {
             throw new RuntimeException('AUTHOR was not created. ' . $property->LAST_ERROR);
+        }
+    }
+
+    private function ensureGallery(int $iblockId): void
+    {
+        $this->ensureFileProperty($iblockId, self::GALLERY_CODE, (string) Loc::getMessage('BELVEB_NEWS_PROP_GALLERY'), 200);
+        $perRow = [];
+        for ($count = 1; $count <= 8; $count++) {
+            $perRow[] = [
+                'VALUE' => (string) $count,
+                'XML_ID' => (string) $count,
+                'DEF' => $count === 3 ? 'Y' : 'N',
+                'SORT' => $count * 10,
+            ];
+        }
+        $this->ensureListProperty(
+            $iblockId,
+            self::GALLERY_PER_ROW_CODE,
+            (string) Loc::getMessage('BELVEB_NEWS_PROP_GALLERY_PER_ROW'),
+            'L',
+            210,
+            $perRow
+        );
+        $this->ensureListProperty(
+            $iblockId,
+            self::GALLERY_PLACE_CODE,
+            (string) Loc::getMessage('BELVEB_NEWS_PROP_GALLERY_PLACE'),
+            'C',
+            220,
+            [
+                [
+                    'VALUE' => (string) Loc::getMessage('BELVEB_NEWS_GALLERY_ABOVE'),
+                    'XML_ID' => 'above',
+                    'DEF' => 'N',
+                    'SORT' => 10,
+                ],
+                [
+                    'VALUE' => (string) Loc::getMessage('BELVEB_NEWS_GALLERY_BELOW'),
+                    'XML_ID' => 'below',
+                    'DEF' => 'Y',
+                    'SORT' => 20,
+                ],
+            ]
+        );
+    }
+
+    private function ensureFileProperty(int $iblockId, string $code, string $name, int $sort): void
+    {
+        $found = \CIBlockProperty::GetList([], [
+            'IBLOCK_ID' => $iblockId,
+            'CODE' => $code,
+        ])->Fetch();
+        if (is_array($found)) {
+            return;
+        }
+
+        $property = new \CIBlockProperty();
+        $id = $property->Add([
+            'IBLOCK_ID' => $iblockId,
+            'NAME' => $name,
+            'CODE' => $code,
+            'PROPERTY_TYPE' => PropertyTable::TYPE_FILE,
+            'IS_REQUIRED' => 'N',
+            'MULTIPLE' => 'Y',
+            'FILE_TYPE' => 'jpg, jpeg, png, gif, webp',
+            'SORT' => $sort,
+        ]);
+        if (!$id) {
+            throw new RuntimeException($code . ' was not created. ' . $property->LAST_ERROR);
+        }
+    }
+
+    /**
+     * @param list<array{VALUE: string, XML_ID: string, DEF: string, SORT: int}> $values
+     */
+    private function ensureListProperty(int $iblockId, string $code, string $name, string $listType, int $sort, array $values): void
+    {
+        $found = \CIBlockProperty::GetList([], [
+            'IBLOCK_ID' => $iblockId,
+            'CODE' => $code,
+        ])->Fetch();
+        if (is_array($found)) {
+            return;
+        }
+
+        $property = new \CIBlockProperty();
+        $id = $property->Add([
+            'IBLOCK_ID' => $iblockId,
+            'NAME' => $name,
+            'CODE' => $code,
+            'PROPERTY_TYPE' => PropertyTable::TYPE_LIST,
+            'LIST_TYPE' => $listType,
+            'IS_REQUIRED' => 'N',
+            'MULTIPLE' => 'N',
+            'SORT' => $sort,
+            'VALUES' => $values,
+        ]);
+        if (!$id) {
+            throw new RuntimeException($code . ' was not created. ' . $property->LAST_ERROR);
         }
     }
 

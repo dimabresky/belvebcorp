@@ -177,3 +177,39 @@ $arResult['NEWS_COMMENTS'] = (int) $state['comments'];
 $arResult['NEWS_LIKED'] = (bool) $state['liked'];
 $arResult['NEWS_THREAD'] = $elementId > 0 ? Reactions::thread($elementId) : [];
 $arResult['NEWS_CAN_REACT'] = $userId > 0;
+
+$gallery = [];
+$galleryCols = 3;
+$galleryPlace = 'below';
+$iblockId = (int) ($arResult['IBLOCK_ID'] ?? 0);
+if ($elementId > 0 && $iblockId > 0) {
+    $properties = \CIBlockElement::GetProperty($iblockId, $elementId, ['sort' => 'asc'], []);
+    while ($row = $properties->Fetch()) {
+        $code = (string) ($row['CODE'] ?? '');
+        if ($code === 'GALLERY') {
+            $file = \CFile::GetFileArray((int) ($row['VALUE'] ?? 0));
+            if (!is_array($file) || ($file['SRC'] ?? '') === '') {
+                continue;
+            }
+            $gallery[] = [
+                'src' => (string) $file['SRC'],
+                'width' => max(1, (int) ($file['WIDTH'] ?? 0)),
+                'height' => max(1, (int) ($file['HEIGHT'] ?? 0)),
+                'alt' => (string) ($file['DESCRIPTION'] ?? ''),
+            ];
+            continue;
+        }
+        if ($code === 'GALLERY_PER_ROW') {
+            $count = (int) ($row['VALUE_XML_ID'] ?? 0);
+            if ($count >= 1 && $count <= 8) {
+                $galleryCols = $count;
+            }
+        }
+        if ($code === 'GALLERY_PLACE' && in_array((string) ($row['VALUE_XML_ID'] ?? ''), ['above', 'below'], true)) {
+            $galleryPlace = (string) $row['VALUE_XML_ID'];
+        }
+    }
+}
+$arResult['NEWS_GALLERY'] = $gallery;
+$arResult['NEWS_GALLERY_COLS'] = $galleryCols;
+$arResult['NEWS_GALLERY_PLACE'] = $galleryPlace;
