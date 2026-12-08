@@ -134,6 +134,43 @@ final class Badge
     }
 
     /**
+     * Same rules as {@see fromRow()}, using AbsenceService list cards (newest first).
+     *
+     * @param list<array<string, mixed>> $items
+     * @return array{type: string, label: string, icon: string}|null
+     */
+    public static function fromServiceCards(array $items, ?Date $today = null): ?array
+    {
+        $today ??= Period::today();
+        foreach ($items as $item) {
+            if (!is_array($item) || ($item['status'] ?? '') !== 'now') {
+                continue;
+            }
+            $type = (string) ($item['type'] ?? '');
+            if ($type === '') {
+                $type = 'other';
+            }
+            $source = (string) ($item['source'] ?? '');
+            if (!self::visibleSource($source, $type)) {
+                continue;
+            }
+            $end = null;
+            if (!($item['open'] ?? false)) {
+                $end = Period::fromMixed($item['end'] ?? null);
+            }
+            $custom = trim((string) ($item['typeTitle'] ?? ''));
+
+            return [
+                'type' => $type,
+                'label' => self::label($type, $end, $custom),
+                'icon' => self::ICON[$type] ?? self::ICON['other'],
+            ];
+        }
+
+        return null;
+    }
+
+    /**
      * @return array{type: string, label: string, icon: string}|null
      */
     public static function fromRow(array $row, ?Date $today = null): ?array

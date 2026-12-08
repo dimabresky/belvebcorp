@@ -105,6 +105,7 @@ namespace {
             $this->testOtherCustomTitle();
             $this->testCoversToday();
             $this->testVisibleSources();
+            $this->testFromServiceCards();
 
             echo "\n" . str_repeat('=', 50) . "\n";
             echo "Passed: {$this->passed}, Failed: {$this->failed}\n";

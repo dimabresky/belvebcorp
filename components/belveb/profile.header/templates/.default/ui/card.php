@@ -1734,6 +1734,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (data.today) {
                     this.absToday = data.today;
                 }
+                if (Object.prototype.hasOwnProperty.call(data, 'badge')) {
+                    this.saved.absence = absenceCard(data.badge);
+                }
             },
             absencePeriod: function (item) {
                 if (item.open || !item.end) {
