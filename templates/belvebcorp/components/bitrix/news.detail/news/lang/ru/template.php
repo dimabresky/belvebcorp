@@ -12,3 +12,5 @@ $MESS['BELVEB_NEWS_REPLY'] = 'Ответить';
 $MESS['BELVEB_NEWS_REPLY_ONE'] = 'ответ';
 $MESS['BELVEB_NEWS_REPLY_FEW'] = 'ответа';
 $MESS['BELVEB_NEWS_REPLY_MANY'] = 'ответов';
+$MESS['BELVEB_NEWS_GALLERY_PREV'] = 'Предыдущие фото';
+$MESS['BELVEB_NEWS_GALLERY_NEXT'] = 'Следующие фото';

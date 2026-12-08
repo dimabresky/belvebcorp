@@ -8,6 +8,152 @@
     };
 
     ready(function () {
+        var gallery = document.querySelector('[data-news-gallery]');
+        if (gallery && window.BX && BX.BelvebPhotoSwipe && BX.BelvebPhotoSwipe.Lightbox && BX.BelvebPhotoSwipe.Core) {
+            var lightbox = new BX.BelvebPhotoSwipe.Lightbox({
+                gallery: gallery,
+                children: 'a[data-pswp-width]',
+                pswpModule: BX.BelvebPhotoSwipe.Core
+            });
+            lightbox.init();
+        }
+        if (gallery) {
+            var track = gallery.querySelector('[data-news-gallery-track]');
+            var prev = gallery.querySelector('[data-news-gallery-prev]');
+            var next = gallery.querySelector('[data-news-gallery-next]');
+            var photos = track ? track.querySelectorAll('a') : [];
+            var cols = parseInt(gallery.style.getPropertyValue('--news-gallery-cols'), 10) || 3;
+            var index = 0;
+            var mobile = function () {
+                return window.matchMedia('(max-width: 700px)').matches;
+            };
+            var place = function () {
+                if (!track) {
+                    return;
+                }
+                var max = Math.max(0, photos.length - cols);
+                if (mobile() || photos.length <= cols) {
+                    track.style.transform = '';
+                    if (prev) {
+                        prev.hidden = true;
+                    }
+                    if (next) {
+                        next.hidden = true;
+                    }
+                    return;
+                }
+                if (index < 0) {
+                    index = 0;
+                }
+                if (index > max) {
+                    index = max;
+                }
+                var step = photos.length > 1
+                    ? photos[1].offsetLeft - photos[0].offsetLeft
+                    : photos[0].offsetWidth;
+                track.style.transform = 'translateX(' + (-index * step) + 'px)';
+                if (prev) {
+                    prev.hidden = index === 0;
+                }
+                if (next) {
+                    next.hidden = index >= max;
+                }
+            };
+            if (prev) {
+                prev.addEventListener('click', function () {
+                    index -= 1;
+                    place();
+                });
+            }
+            if (next) {
+                next.addEventListener('click', function () {
+                    index += 1;
+                    place();
+                });
+            }
+            var view = gallery.querySelector('.belveb-news-gallery__view');
+            var dragging = false;
+            var moved = false;
+            var startX = 0;
+            var startShift = 0;
+            var stepSize = function () {
+                if (!photos.length) {
+                    return 0;
+                }
+                return photos.length > 1
+                    ? photos[1].offsetLeft - photos[0].offsetLeft
+                    : photos[0].offsetWidth;
+            };
+            var canSlide = function () {
+                return !!track && !mobile() && photos.length > cols;
+            };
+            if (view && track) {
+                var onMove = function (event) {
+                    if (!dragging) {
+                        return;
+                    }
+                    var delta = event.clientX - startX;
+                    if (Math.abs(delta) > 4) {
+                        moved = true;
+                    }
+                    var step = stepSize();
+                    var maxShift = -Math.max(0, photos.length - cols) * step;
+                    var shift = startShift + delta;
+                    if (shift > 0) {
+                        shift = shift / 3;
+                    } else if (shift < maxShift) {
+                        shift = maxShift + (shift - maxShift) / 3;
+                    }
+                    track.style.transform = 'translateX(' + shift + 'px)';
+                };
+                var endDrag = function (event) {
+                    if (!dragging) {
+                        return;
+                    }
+                    dragging = false;
+                    window.removeEventListener('pointermove', onMove);
+                    window.removeEventListener('pointerup', endDrag);
+                    window.removeEventListener('pointercancel', endDrag);
+                    view.classList.remove('is-dragging');
+                    track.style.transition = '';
+                    var delta = event.clientX - startX;
+                    var step = stepSize();
+                    if (step > 0 && Math.abs(delta) > step * 0.2) {
+                        index += delta < 0 ? 1 : -1;
+                    }
+                    place();
+                };
+                view.addEventListener('pointerdown', function (event) {
+                    if (!canSlide() || event.button !== 0 || dragging) {
+                        return;
+                    }
+                    event.preventDefault();
+                    dragging = true;
+                    moved = false;
+                    startX = event.clientX;
+                    startShift = -index * stepSize();
+                    track.style.transition = 'none';
+                    view.classList.add('is-dragging');
+                    window.addEventListener('pointermove', onMove);
+                    window.addEventListener('pointerup', endDrag);
+                    window.addEventListener('pointercancel', endDrag);
+                });
+                view.addEventListener('dragstart', function (event) {
+                    event.preventDefault();
+                });
+                track.addEventListener('click', function (event) {
+                    if (!moved) {
+                        return;
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                    moved = false;
+                }, true);
+            }
+            window.addEventListener('resize', place);
+            place();
+        }
+
         var form = document.querySelector('[data-news-form]');
         var like = document.querySelector('[data-news-like]');
         if (!form && !like) {

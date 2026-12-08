@@ -5,6 +5,34 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 /** @var array $arResult */
+/** @var CBitrixComponentTemplate $this */
+
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/photoswipe/photoswipe.js');
+
+$gallery = is_array($arResult['NEWS_GALLERY'] ?? null) ? $arResult['NEWS_GALLERY'] : [];
+$galleryCols = (int) ($arResult['NEWS_GALLERY_COLS'] ?? 3);
+$galleryAbove = ($arResult['NEWS_GALLERY_PLACE'] ?? 'below') === 'above';
+$renderGallery = static function () use ($gallery, $galleryCols): void {
+    if ($gallery === []) {
+        return;
+    } ?>
+    <div class="belveb-news-gallery" style="--news-gallery-cols: <?= $galleryCols ?>" data-news-gallery>
+        <div class="belveb-news-gallery__view">
+            <div class="belveb-news-gallery__track" data-news-gallery-track>
+                <?php foreach ($gallery as $photo) { ?>
+                    <a href="<?= htmlspecialcharsbx((string) $photo['src']) ?>" data-pswp-width="<?= (int) $photo['width'] ?>" data-pswp-height="<?= (int) $photo['height'] ?>">
+                        <img src="<?= htmlspecialcharsbx((string) $photo['src']) ?>" alt="<?= htmlspecialcharsbx((string) ($photo['alt'] ?? '')) ?>">
+                    </a>
+                <?php } ?>
+            </div>
+        </div>
+        <?php if (count($gallery) > $galleryCols) { ?>
+            <button type="button" class="belveb-news-gallery__prev" data-news-gallery-prev aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_NEWS_GALLERY_PREV')) ?>" hidden></button>
+            <button type="button" class="belveb-news-gallery__next" data-news-gallery-next aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_NEWS_GALLERY_NEXT')) ?>"></button>
+        <?php } ?>
+    </div>
+<?php };
 
 $date = (string) ($arResult['DISPLAY_ACTIVE_FROM'] ?? '');
 $thread = is_array($arResult['NEWS_THREAD'] ?? null) ? $arResult['NEWS_THREAD'] : [];
@@ -82,7 +110,13 @@ $avatar = static function (array $item): void {
     <?php if (($arResult['NEWS_PICTURE'] ?? '') !== '') { ?>
         <img class="belveb-news-detail__photo" src="<?= htmlspecialcharsbx($arResult['NEWS_PICTURE']) ?>" alt="">
     <?php } ?>
+    <?php if ($galleryAbove) {
+        $renderGallery();
+    } ?>
     <div class="belveb-news-detail__text belveb-editor"><?= $arResult['NEWS_HTML'] ?></div>
+    <?php if (!$galleryAbove) {
+        $renderGallery();
+    } ?>
 </article>
 
 <?php if ($canReact) { ?>
