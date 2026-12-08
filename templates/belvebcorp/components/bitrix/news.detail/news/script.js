@@ -24,6 +24,8 @@
             var photos = track ? track.querySelectorAll('a') : [];
             var cols = parseInt(gallery.style.getPropertyValue('--news-gallery-cols'), 10) || 3;
             var index = 0;
+            var startY = 0;
+            var axis = '';
             var mobile = function () {
                 return window.matchMedia('(max-width: 700px)').matches;
             };
@@ -93,6 +95,23 @@
                         return;
                     }
                     var delta = event.clientX - startX;
+                    if (axis === '' && event.pointerType !== 'mouse') {
+                        var vertical = event.clientY - startY;
+                        if (Math.abs(vertical) < 8 && Math.abs(delta) < 8) {
+                            return;
+                        }
+                        if (Math.abs(vertical) > Math.abs(delta)) {
+                            dragging = false;
+                            window.removeEventListener('pointermove', onMove);
+                            window.removeEventListener('pointerup', endDrag);
+                            window.removeEventListener('pointercancel', endDrag);
+                            view.classList.remove('is-dragging');
+                            track.style.transition = '';
+                            place();
+                            return;
+                        }
+                        axis = 'x';
+                    }
                     if (Math.abs(delta) > 4) {
                         moved = true;
                     }
@@ -127,10 +146,14 @@
                     if (!canSlide() || event.button !== 0 || dragging) {
                         return;
                     }
-                    event.preventDefault();
+                    if (event.pointerType === 'mouse') {
+                        event.preventDefault();
+                    }
                     dragging = true;
                     moved = false;
+                    axis = event.pointerType === 'mouse' ? 'x' : '';
                     startX = event.clientX;
+                    startY = event.clientY;
                     startShift = -index * stepSize();
                     track.style.transition = 'none';
                     view.classList.add('is-dragging');
