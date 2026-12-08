@@ -52,11 +52,8 @@ $payload = [
         'birthday' => belvebTemplateImage('icon-birthday.svg'),
     ],
     'absenceIcons' => [
-        'vacation' => belvebTemplateImage('icon-palm.svg'),
         'sick' => belvebTemplateImage('icon-absence-sick.svg'),
-        'trip' => '/local/components/belveb/absent.managers/templates/.default/images/icon-trip.svg',
-        'training' => '/local/components/belveb/absent.managers/templates/.default/images/icon-training.svg',
-        'other' => '/local/components/belveb/absent.managers/templates/.default/images/icon-other.svg',
+        'vacation' => belvebTemplateImage('icon-absence-vacation.svg'),
     ],
 ];
 

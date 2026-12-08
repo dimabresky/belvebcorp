@@ -168,9 +168,12 @@ namespace {
         private function testIconKey(): void
         {
             $this->assertEquals('sick', Badge::iconKey(Badge::TYPE_SICK), 'Sick icon key');
-            $this->assertEquals('vacation', Badge::iconKey('vacation'), 'Vacation icon key');
-            $this->assertEquals('other', Badge::iconKey(''), 'Empty type falls back to other');
-            $this->assertEquals('other', Badge::iconKey('unknown'), 'Unknown type falls back to other');
+            $this->assertEquals('vacation', Badge::iconKey(Badge::TYPE_VACATION), 'Vacation icon key');
+            $this->assertEquals(null, Badge::iconKey('trip'), 'Trip has no icon');
+            $this->assertEquals(null, Badge::iconKey('training'), 'Training has no icon');
+            $this->assertEquals(null, Badge::iconKey('other'), 'Other has no icon');
+            $this->assertEquals(null, Badge::iconKey(''), 'Empty type has no icon');
+            $this->assertEquals(null, Badge::iconKey('unknown'), 'Unknown type has no icon');
         }
 
         private function assert(bool $condition, string $label): void

@@ -32,7 +32,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div class="min-w-0">
                             <p v-if="!editing && saved.absence" class="profile-absence-badge">
-                                <img class="profile-absence-badge__icon" :src="absenceIcon(saved.absence)" width="16" height="15" alt="" aria-hidden="true">
+                                <img v-if="absenceBadgeIcon(saved.absence)" class="profile-absence-badge__icon" :src="absenceBadgeIcon(saved.absence).src" :width="absenceBadgeIcon(saved.absence).width" :height="absenceBadgeIcon(saved.absence).height" alt="" aria-hidden="true">
                                 <span>{{ saved.absence.label }}</span>
                             </p>
                             <h1 id="profile-name" class="text-[24px] font-medium leading-[28px] text-white xl:text-[30px]">{{ saved.name }}</h1>
@@ -681,7 +681,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         return {
             type: raw.type || 'other',
             label: raw.label || '',
-            icon: raw.icon || raw.type || 'other',
+            icon: raw.icon || null,
         };
     }
 
@@ -1086,17 +1086,20 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     BX.BelvebToast.show(kind, text);
                 }
             },
-            absenceIcon: function (absence) {
+            absenceBadgeIcon: function (absence) {
                 var icons = this.payload.absenceIcons || {};
-                var key = absence && absence.icon ? absence.icon : (absence && absence.type ? absence.type : 'other');
-                if (key === 'vacation' && icons.vacation) {
-                    return icons.vacation;
+                var key = absence && absence.icon;
+                if (key !== 'sick' && key !== 'vacation') {
+                    return null;
                 }
-                if (icons[key]) {
-                    return icons[key];
+                var src = icons[key];
+                if (!src) {
+                    return null;
                 }
 
-                return icons.other || '';
+                return key === 'vacation'
+                    ? { src: src, width: 17, height: 17 }
+                    : { src: src, width: 16, height: 15 };
             },
             enter: function () {
                 if (!this.canEdit || this.editing) {

@@ -22,11 +22,8 @@ $sortUrl = (string) ($arResult['SORT_URL'] ?? '/employers/');
 $resetUrl = (string) ($arResult['RESET_URL'] ?? '/employers/');
 $modalJs = SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js';
 $absenceIcons = [
-    'vacation' => '/local/components/belveb/absent.managers/templates/.default/images/icon-vacation.svg',
     'sick' => belvebTemplateImage('icon-absence-sick.svg'),
-    'trip' => '/local/components/belveb/absent.managers/templates/.default/images/icon-trip.svg',
-    'training' => '/local/components/belveb/absent.managers/templates/.default/images/icon-training.svg',
-    'other' => '/local/components/belveb/absent.managers/templates/.default/images/icon-other.svg',
+    'vacation' => belvebTemplateImage('icon-absence-vacation.svg'),
 ];
 
 $openLabel = static function (string $name): string {
@@ -188,7 +185,7 @@ $openLabel = static function (string $name): string {
                 <div v-if="person.department || person.absence" class="employers-drawer-badges">
                     <p v-if="person.department" class="employers-drawer-department">{{ person.department }}</p>
                     <p v-if="person.absence" class="employers-drawer-absence">
-                        <img class="employers-drawer-absence__icon" :src="absenceIcon(person.absence)" width="16" height="15" alt="" aria-hidden="true">
+                        <img v-if="absenceBadgeIcon(person.absence)" class="employers-drawer-absence__icon" :src="absenceBadgeIcon(person.absence).src" :width="absenceBadgeIcon(person.absence).width" :height="absenceBadgeIcon(person.absence).height" alt="" aria-hidden="true">
                         <span>{{ person.absence.label }}</span>
                     </p>
                 </div>
@@ -395,13 +392,19 @@ BX.ready(function () {
                 setTab: function (tab) {
                     this.tab = tab;
                 },
-                absenceIcon: function (absence) {
-                    var key = absence && absence.icon ? absence.icon : (absence && absence.type ? absence.type : 'other');
-                    if (absenceIcons[key]) {
-                        return absenceIcons[key];
+                absenceBadgeIcon: function (absence) {
+                    var key = absence && absence.icon;
+                    if (key !== 'sick' && key !== 'vacation') {
+                        return null;
+                    }
+                    var src = absenceIcons[key];
+                    if (!src) {
+                        return null;
                     }
 
-                    return absenceIcons.other || '';
+                    return key === 'vacation'
+                        ? { src: src, width: 17, height: 17 }
+                        : { src: src, width: 16, height: 15 };
                 },
                 zIndex: function () {
                     return 40;
