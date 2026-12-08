@@ -53,7 +53,7 @@ $payload = [
     ],
     'absenceIcons' => [
         'vacation' => belvebTemplateImage('icon-palm.svg'),
-        'sick' => '/local/components/belveb/absent.managers/templates/.default/images/icon-sick.svg',
+        'sick' => belvebTemplateImage('icon-absence-sick.svg'),
         'trip' => '/local/components/belveb/absent.managers/templates/.default/images/icon-trip.svg',
         'training' => '/local/components/belveb/absent.managers/templates/.default/images/icon-training.svg',
         'other' => '/local/components/belveb/absent.managers/templates/.default/images/icon-other.svg',

@@ -23,7 +23,7 @@ $resetUrl = (string) ($arResult['RESET_URL'] ?? '/employers/');
 $modalJs = SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js';
 $absenceIcons = [
     'vacation' => '/local/components/belveb/absent.managers/templates/.default/images/icon-vacation.svg',
-    'sick' => '/local/components/belveb/absent.managers/templates/.default/images/icon-sick.svg',
+    'sick' => belvebTemplateImage('icon-absence-sick.svg'),
     'trip' => '/local/components/belveb/absent.managers/templates/.default/images/icon-trip.svg',
     'training' => '/local/components/belveb/absent.managers/templates/.default/images/icon-training.svg',
     'other' => '/local/components/belveb/absent.managers/templates/.default/images/icon-other.svg',
@@ -188,7 +188,7 @@ $openLabel = static function (string $name): string {
                 <div v-if="person.department || person.absence" class="employers-drawer-badges">
                     <p v-if="person.department" class="employers-drawer-department">{{ person.department }}</p>
                     <p v-if="person.absence" class="employers-drawer-absence">
-                        <img class="employers-drawer-absence__icon" :src="absenceIcon(person.absence)" width="16" height="16" alt="">
+                        <img class="employers-drawer-absence__icon" :src="absenceIcon(person.absence)" width="16" height="15" alt="" aria-hidden="true">
                         <span>{{ person.absence.label }}</span>
                     </p>
                 </div>
@@ -396,9 +396,9 @@ BX.ready(function () {
                     this.tab = tab;
                 },
                 absenceIcon: function (absence) {
-                    var type = absence && absence.type ? absence.type : 'other';
-                    if (absenceIcons[type]) {
-                        return absenceIcons[type];
+                    var key = absence && absence.icon ? absence.icon : (absence && absence.type ? absence.type : 'other');
+                    if (absenceIcons[key]) {
+                        return absenceIcons[key];
                     }
 
                     return absenceIcons.other || '';

@@ -13,6 +13,8 @@ Loc::loadMessages(__FILE__);
  */
 final class Badge
 {
+    public const TYPE_SICK = 'sick';
+
     /** @var array<string, string> */
     private const ICON = [
         'vacation' => 'vacation',
@@ -152,8 +154,17 @@ final class Badge
         return [
             'type' => $type,
             'label' => self::label($type, $to, $custom),
-            'icon' => self::ICON[$type] ?? self::ICON['other'],
+            'icon' => self::iconKey($type),
         ];
+    }
+
+    public static function iconKey(string $type): string
+    {
+        if ($type === '') {
+            $type = 'other';
+        }
+
+        return self::ICON[$type] ?? self::ICON['other'];
     }
 
     public static function label(string $type, ?Date $end, string $customTitle = ''): string
