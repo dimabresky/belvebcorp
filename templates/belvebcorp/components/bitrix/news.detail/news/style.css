@@ -389,23 +389,9 @@ a.belveb-news-detail__stat {
 }
 
 @media (max-width: 700px) {
-    .belveb-news-gallery__view {
-        touch-action: auto;
-    }
-
-    .belveb-news-gallery__track {
-        flex-direction: column;
-        transform: none;
-    }
-
     .belveb-news-gallery__track a {
-        flex-basis: auto;
+        flex-basis: 100%;
         width: 100%;
-    }
-
-    .belveb-news-gallery__prev,
-    .belveb-news-gallery__next {
-        display: none;
     }
 }
 

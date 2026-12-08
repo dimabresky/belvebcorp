@@ -27,7 +27,7 @@ $renderGallery = static function () use ($gallery, $galleryCols): void {
                 <?php } ?>
             </div>
         </div>
-        <?php if (count($gallery) > $galleryCols) { ?>
+        <?php if (count($gallery) > 1) { ?>
             <button type="button" class="belveb-news-gallery__prev" data-news-gallery-prev aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_NEWS_GALLERY_PREV')) ?>" hidden></button>
             <button type="button" class="belveb-news-gallery__next" data-news-gallery-next aria-label="<?= htmlspecialcharsbx(GetMessage('BELVEB_NEWS_GALLERY_NEXT')) ?>"></button>
         <?php } ?>

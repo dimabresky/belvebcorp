@@ -26,15 +26,16 @@
             var index = 0;
             var startY = 0;
             var axis = '';
-            var mobile = function () {
-                return window.matchMedia('(max-width: 700px)').matches;
+            var visibleCols = function () {
+                return window.matchMedia('(max-width: 700px)').matches ? 1 : cols;
             };
             var place = function () {
                 if (!track) {
                     return;
                 }
-                var max = Math.max(0, photos.length - cols);
-                if (mobile() || photos.length <= cols) {
+                var shown = visibleCols();
+                var max = Math.max(0, photos.length - shown);
+                if (photos.length <= shown) {
                     track.style.transform = '';
                     if (prev) {
                         prev.hidden = true;
@@ -87,7 +88,7 @@
                     : photos[0].offsetWidth;
             };
             var canSlide = function () {
-                return !!track && !mobile() && photos.length > cols;
+                return !!track && photos.length > visibleCols();
             };
             if (view && track) {
                 var onMove = function (event) {
@@ -116,7 +117,7 @@
                         moved = true;
                     }
                     var step = stepSize();
-                    var maxShift = -Math.max(0, photos.length - cols) * step;
+                    var maxShift = -Math.max(0, photos.length - visibleCols()) * step;
                     var shift = startShift + delta;
                     if (shift > 0) {
                         shift = shift / 3;
@@ -135,10 +136,12 @@
                     window.removeEventListener('pointercancel', endDrag);
                     view.classList.remove('is-dragging');
                     track.style.transition = '';
-                    var delta = event.clientX - startX;
-                    var step = stepSize();
-                    if (step > 0 && Math.abs(delta) > step * 0.2) {
-                        index += delta < 0 ? 1 : -1;
+                    if (event.type !== 'pointercancel') {
+                        var delta = event.clientX - startX;
+                        var step = stepSize();
+                        if (step > 0 && Math.abs(delta) > step * 0.2) {
+                            index += delta < 0 ? 1 : -1;
+                        }
                     }
                     place();
                 };
