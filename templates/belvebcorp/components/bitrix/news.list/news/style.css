@@ -6,11 +6,11 @@
 .belveb-news__popular {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
-    gap: 30px;
+    gap: 20px;
     align-items: stretch;
     border: 2px solid #e7e7f0;
     border-radius: 20px;
-    padding: 30px;
+    padding: 20px;
     background: #fff;
 }
 
@@ -19,7 +19,7 @@
     display: block;
     min-height: 455px;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: 10px;
     background: #1c2430;
     color: #fff;
     text-decoration: none;
@@ -216,8 +216,8 @@
 
 .belveb-news__thumb {
     display: block;
-    width: 130px;
-    height: 100%;
+    width: 100%;
+    height: 100px;
     overflow: hidden;
     border-radius: 5px;
     background: #e9ecff;
