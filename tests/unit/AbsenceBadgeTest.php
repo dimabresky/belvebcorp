@@ -157,6 +157,63 @@ namespace {
             $this->assert(!Badge::visibleSource('self', 'vacation'), 'Self vacation hidden');
         }
 
+        private function testFromServiceCards(): void
+        {
+            $today = new Date('2026-05-10', 'Y-m-d');
+            $plan = Badge::fromServiceCards([[
+                'status' => 'plan',
+                'type' => 'sick',
+                'source' => 'self',
+                'start' => '2026-05-11',
+                'end' => '2026-05-12',
+                'open' => false,
+            ]], $today);
+            $this->assert($plan === null, 'Planned sick skipped');
+
+            $badge = Badge::fromServiceCards([[
+                'status' => 'now',
+                'type' => 'sick',
+                'source' => 'self',
+                'start' => '2026-05-10',
+                'end' => '2026-05-12',
+                'open' => false,
+            ]], $today);
+            $this->assert(is_array($badge), 'Current self sick');
+            if (is_array($badge)) {
+                $this->assertEquals('Больничный', $badge['label'], 'Sick badge label');
+            }
+
+            $cleared = Badge::fromServiceCards([[
+                'status' => 'done',
+                'type' => 'sick',
+                'source' => 'self',
+                'start' => '2026-05-01',
+                'end' => '2026-05-09',
+                'open' => false,
+            ]], $today);
+            $this->assert($cleared === null, 'Finished sick clears badge');
+
+            $hr = Badge::fromServiceCards([
+                [
+                    'status' => 'now',
+                    'type' => 'vacation',
+                    'source' => 'hr',
+                    'start' => '2026-05-01',
+                    'end' => '2026-09-25',
+                    'open' => false,
+                ],
+                [
+                    'status' => 'now',
+                    'type' => 'sick',
+                    'source' => 'self',
+                    'start' => '2026-05-10',
+                    'end' => '2026-05-12',
+                    'open' => false,
+                ],
+            ], $today);
+            $this->assert(is_array($hr) && $hr['type'] === 'vacation', 'Newest visible card wins');
+        }
+
         private function assert(bool $condition, string $label): void
         {
             if ($condition) {
