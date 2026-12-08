@@ -93,7 +93,7 @@ final class Badge
      */
     public static function visible(array $row, ?Date $today = null): bool
     {
-        if (!self::active($row)) {
+        if (!self::rowIsActive($row)) {
             return false;
         }
         $from = Period::fromMixed($row['UF_DATE_FROM'] ?? null);
@@ -131,43 +131,6 @@ final class Badge
         }
 
         return true;
-    }
-
-    /**
-     * Same rules as {@see fromRow()}, using AbsenceService list cards (newest first).
-     *
-     * @param list<array<string, mixed>> $items
-     * @return array{type: string, label: string, icon: string}|null
-     */
-    public static function fromServiceCards(array $items, ?Date $today = null): ?array
-    {
-        $today ??= Period::today();
-        foreach ($items as $item) {
-            if (!is_array($item) || ($item['status'] ?? '') !== 'now') {
-                continue;
-            }
-            $type = (string) ($item['type'] ?? '');
-            if ($type === '') {
-                $type = 'other';
-            }
-            $source = (string) ($item['source'] ?? '');
-            if (!self::visibleSource($source, $type)) {
-                continue;
-            }
-            $end = null;
-            if (!($item['open'] ?? false)) {
-                $end = Period::fromMixed($item['end'] ?? null);
-            }
-            $custom = trim((string) ($item['typeTitle'] ?? ''));
-
-            return [
-                'type' => $type,
-                'label' => self::label($type, $end, $custom),
-                'icon' => self::ICON[$type] ?? self::ICON['other'],
-            ];
-        }
-
-        return null;
     }
 
     /**
@@ -223,7 +186,7 @@ final class Badge
     /**
      * @param array<string, mixed> $row
      */
-    private static function active(array $row): bool
+    public static function rowIsActive(array $row): bool
     {
         if (!array_key_exists('UF_ACTIVE', $row) || $row['UF_ACTIVE'] === null || $row['UF_ACTIVE'] === '') {
             return true;

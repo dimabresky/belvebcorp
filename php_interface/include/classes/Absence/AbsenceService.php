@@ -312,7 +312,7 @@ final class AbsenceService
         $payload = [
             'items' => $items,
             'today' => self::iso($today),
-            'badge' => Badge::fromServiceCards($items, $today),
+            'badge' => Badge::forUser($userId),
         ];
         if ($focusId === null) {
             return $payload;
