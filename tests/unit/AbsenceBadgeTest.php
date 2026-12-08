@@ -11,6 +11,10 @@ namespace Bitrix\Main\Localization {
             /**
              * @param array<string, string>|null $replace
              */
+            public static function loadMessages(mixed $file): void
+            {
+            }
+
             public static function getMessage(string $code, ?array $replace = null): string
             {
                 $messages = [
