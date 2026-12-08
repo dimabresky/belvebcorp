@@ -19,6 +19,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Absence\AbsenceTable' => '/local/php_interface/include/classes/Absence/AbsenceTable.php',
     'Belveb\Absence\Absent' => '/local/php_interface/include/classes/Absence/Absent.php',
     'Belveb\Absence\Access' => '/local/php_interface/include/classes/Absence/Access.php',
+    'Belveb\Absence\Badge' => '/local/php_interface/include/classes/Absence/Badge.php',
     'Belveb\Absence\Board' => '/local/php_interface/include/classes/Absence/Board.php',
     'Belveb\Absence\Enums' => '/local/php_interface/include/classes/Absence/Enums.php',
     'Belveb\Absence\Period' => '/local/php_interface/include/classes/Absence/Period.php',

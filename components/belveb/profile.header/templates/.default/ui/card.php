@@ -31,6 +31,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 <div class="flex min-w-0 flex-1 flex-col gap-[5px]">
                     <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div class="min-w-0">
+                            <p v-if="!editing && saved.absence" class="profile-absence-badge">
+                                <img class="profile-absence-badge__icon" :src="absenceIcon(saved.absence)" width="16" height="16" alt="">
+                                <span>{{ saved.absence.label }}</span>
+                            </p>
                             <h1 id="profile-name" class="text-[24px] font-medium leading-[28px] text-white xl:text-[30px]">{{ saved.name }}</h1>
                             <p v-if="saved.position" class="mt-[5px] text-[18px] leading-[18px] text-white xl:text-[20px]">{{ saved.position }}</p>
                         </div>
@@ -665,6 +669,19 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 avatar: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.avatar),
                 phone: !!(card.COLLEAGUE_HINTS && card.COLLEAGUE_HINTS.phone),
             },
+            absence: absenceCard(card.ABSENCE),
+        };
+    }
+
+    function absenceCard(raw) {
+        if (!raw || typeof raw !== 'object' || !raw.label) {
+            return null;
+        }
+
+        return {
+            type: raw.type || 'other',
+            label: raw.label || '',
+            icon: raw.icon || raw.type || 'other',
         };
     }
 
@@ -1068,6 +1085,18 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (window.BX && BX.BelvebToast) {
                     BX.BelvebToast.show(kind, text);
                 }
+            },
+            absenceIcon: function (absence) {
+                var icons = this.payload.absenceIcons || {};
+                var type = absence && absence.type ? absence.type : 'other';
+                if (type === 'vacation' && icons.vacation) {
+                    return icons.vacation;
+                }
+                if (icons[type]) {
+                    return icons[type];
+                }
+
+                return icons.other || '';
             },
             enter: function () {
                 if (!this.canEdit || this.editing) {
@@ -1704,6 +1733,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.absences = data.items || [];
                 if (data.today) {
                     this.absToday = data.today;
+                }
+                if (Object.prototype.hasOwnProperty.call(data, 'badge')) {
+                    this.saved.absence = absenceCard(data.badge);
                 }
             },
             absencePeriod: function (item) {

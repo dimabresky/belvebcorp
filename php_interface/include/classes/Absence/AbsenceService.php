@@ -297,7 +297,7 @@ final class AbsenceService
     }
 
     /**
-     * @return array{items: list<array<string, mixed>>, today: string}
+     * @return array{items: list<array<string, mixed>>, today: string, badge: array{type: string, label: string, icon: string}|null}
      */
     private static function payload(int $userId, ?int $focusId = null): array
     {
@@ -312,6 +312,7 @@ final class AbsenceService
         $payload = [
             'items' => $items,
             'today' => self::iso($today),
+            'badge' => Badge::forUser($userId),
         ];
         if ($focusId === null) {
             return $payload;

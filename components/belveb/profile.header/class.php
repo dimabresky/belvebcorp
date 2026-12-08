@@ -12,6 +12,7 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\ProfilePage;
 use Belveb\Absence\AbsenceService;
+use Belveb\Absence\Badge;
 use Belveb\People\Search;
 use Belveb\Profile\CoverException;
 use Belveb\Profile\CoverService;
@@ -450,6 +451,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 'avatar' => false,
                 'phone' => false,
             ],
+            'ABSENCE' => null,
         ];
     }
 
@@ -498,6 +500,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'INSTRUCTION' => $item,
             'MANAGER' => null,
             'COVER' => CoverService::read($row),
+            'ABSENCE' => Badge::forUser($userId),
         ];
     }
 

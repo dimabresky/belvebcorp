@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Absence\Badge;
 use Belveb\JobInstruction;
 use Belveb\People\DirectorySearch;
 use Belveb\People\Employees;
@@ -136,6 +137,11 @@ class EmployersDirectoryComponent extends CBitrixComponent
             $views[$view['id']] = $view;
         }
         $instructions = JobInstruction::summaries($this->instructionIds($users));
+        $absenceIds = [];
+        foreach ($users as $user) {
+            $absenceIds[] = (int) ($user['ID'] ?? 0);
+        }
+        $absences = Badge::forUsers($absenceIds);
 
         $rows = [];
         foreach ($users as $user) {
@@ -144,7 +150,8 @@ class EmployersDirectoryComponent extends CBitrixComponent
                 $user,
                 $views[$id] ?? Avatar::unnamed($id, $this->fullName($user), 50, $visibility),
                 $visibility,
-                $instructions
+                $instructions,
+                $absences[$id] ?? null,
             );
         }
 
@@ -174,8 +181,13 @@ class EmployersDirectoryComponent extends CBitrixComponent
      * @param array<int, array{name: string, version: string, preview: string}> $instructions
      * @return array<string, mixed>
      */
-    private function row(array $user, array $avatar, ColleagueVisibility $visibility, array $instructions): array
-    {
+    private function row(
+        array $user,
+        array $avatar,
+        ColleagueVisibility $visibility,
+        array $instructions,
+        ?array $absence = null,
+    ): array {
         $id = (int) ($user['ID'] ?? 0);
         $phoneFields = $visibility->phones(
             $id,
@@ -201,6 +213,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'instructionName' => $duties['instructionName'],
             'instructionVersion' => $duties['instructionVersion'],
             'instructionPreview' => $duties['instructionPreview'],
+            'absence' => $absence,
         ];
     }
 

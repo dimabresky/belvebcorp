@@ -59,18 +59,42 @@
     background-color: #6177f3;
 }
 
-.employers-drawer-department {
+.employers-drawer-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.employers-drawer-department,
+.employers-drawer-absence {
     display: inline-flex;
     align-items: center;
     max-width: 100%;
     height: auto;
-    margin-top: 15px;
+    margin: 0;
     padding: 4px 12px;
     border-radius: 15px;
-    background: var(--color-tint);
-    color: var(--color-heading);
     font-size: 13px;
     line-height: 18px;
+}
+
+.employers-drawer-department {
+    background: var(--color-tint);
+    color: var(--color-heading);
+}
+
+.employers-drawer-absence {
+    gap: 6px;
+    padding-left: 8px;
+    background: #e8f7fc;
+    color: #0e7490;
+    font-weight: 500;
+}
+
+.employers-drawer-absence__icon {
+    flex-shrink: 0;
 }
 
 .employers-drawer-panel img {

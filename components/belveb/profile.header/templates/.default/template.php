@@ -51,6 +51,13 @@ $payload = [
         'download' => belvebTemplateImage('profile/icon-download.svg'),
         'birthday' => belvebTemplateImage('icon-birthday.svg'),
     ],
+    'absenceIcons' => [
+        'vacation' => belvebTemplateImage('icon-palm.svg'),
+        'sick' => '/local/components/belveb/absent.managers/templates/.default/images/icon-sick.svg',
+        'trip' => '/local/components/belveb/absent.managers/templates/.default/images/icon-trip.svg',
+        'training' => '/local/components/belveb/absent.managers/templates/.default/images/icon-training.svg',
+        'other' => '/local/components/belveb/absent.managers/templates/.default/images/icon-other.svg',
+    ],
 ];
 
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';

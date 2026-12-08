@@ -7,6 +7,26 @@
     padding: 20px;
 }
 
+.profile-absence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+     margin-bottom: 8px;
+    padding: 4px 12px 4px 8px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 92%);
+    color: var(--color-heading);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.profile-absence-badge__icon {
+    flex-shrink: 0;
+}
+
 .profile-cover-save {
     display: flex;
     flex-direction: column;

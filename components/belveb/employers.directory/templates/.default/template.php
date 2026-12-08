@@ -21,6 +21,13 @@ $rows = is_array($arResult['ROWS'] ?? null) ? $arResult['ROWS'] : [];
 $sortUrl = (string) ($arResult['SORT_URL'] ?? '/employers/');
 $resetUrl = (string) ($arResult['RESET_URL'] ?? '/employers/');
 $modalJs = SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js';
+$absenceIcons = [
+    'vacation' => '/local/components/belveb/absent.managers/templates/.default/images/icon-vacation.svg',
+    'sick' => '/local/components/belveb/absent.managers/templates/.default/images/icon-sick.svg',
+    'trip' => '/local/components/belveb/absent.managers/templates/.default/images/icon-trip.svg',
+    'training' => '/local/components/belveb/absent.managers/templates/.default/images/icon-training.svg',
+    'other' => '/local/components/belveb/absent.managers/templates/.default/images/icon-other.svg',
+];
 
 $openLabel = static function (string $name): string {
     return str_replace('#NAME#', $name, (string) GetMessage('BELVEB_EMPLOYERS_OPEN'));
@@ -178,7 +185,13 @@ $openLabel = static function (string $name): string {
             <div class="min-w-0">
                 <p class="text-[25px] font-bold leading-7 text-foreground">{{ person.name }}</p>
                 <p v-if="person.position" class="mt-2.5 text-[20px] leading-[18px] text-muted">{{ person.position }}</p>
-                <p v-if="person.department" class="employers-drawer-department">{{ person.department }}</p>
+                <div v-if="person.department || person.absence" class="employers-drawer-badges">
+                    <p v-if="person.department" class="employers-drawer-department">{{ person.department }}</p>
+                    <p v-if="person.absence" class="employers-drawer-absence">
+                        <img class="employers-drawer-absence__icon" :src="absenceIcon(person.absence)" width="16" height="16" alt="">
+                        <span>{{ person.absence.label }}</span>
+                    </p>
+                </div>
             </div>
         </div>
         <div class="employers-drawer-tabs mt-8" role="tablist">
@@ -267,6 +280,7 @@ BX.ready(function () {
     var form = document.getElementById('employers-search');
     var input = form ? form.querySelector('[name="q"]') : null;
     var modalJs = <?= Json::encode($modalJs) ?>;
+    var absenceIcons = <?= Json::encode($absenceIcons) ?>;
     var vm = null;
     var shown = input ? input.value.trim() : '';
     if (shown.length < 3) {
@@ -380,6 +394,14 @@ BX.ready(function () {
                 },
                 setTab: function (tab) {
                     this.tab = tab;
+                },
+                absenceIcon: function (absence) {
+                    var type = absence && absence.type ? absence.type : 'other';
+                    if (absenceIcons[type]) {
+                        return absenceIcons[type];
+                    }
+
+                    return absenceIcons.other || '';
                 },
                 zIndex: function () {
                     return 40;
