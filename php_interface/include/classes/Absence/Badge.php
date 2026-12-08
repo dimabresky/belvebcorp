@@ -13,13 +13,14 @@ Loc::loadMessages(__FILE__);
  */
 final class Badge
 {
+    public const TYPE_SICK = 'sick';
+
+    public const TYPE_VACATION = 'vacation';
+
     /** @var array<string, string> */
     private const ICON = [
-        'vacation' => 'vacation',
-        'sick' => 'sick',
-        'trip' => 'trip',
-        'training' => 'training',
-        'other' => 'other',
+        self::TYPE_SICK => self::TYPE_SICK,
+        self::TYPE_VACATION => self::TYPE_VACATION,
     ];
 
     public static function forUser(int $userId): ?array
@@ -34,7 +35,7 @@ final class Badge
 
     /**
      * @param list<int> $userIds
-     * @return array<int, array{type: string, label: string, icon: string}>
+     * @return array<int, array{type: string, label: string, icon: string|null}>
      */
     public static function forUsers(array $userIds): array
     {
@@ -134,7 +135,7 @@ final class Badge
     }
 
     /**
-     * @return array{type: string, label: string, icon: string}|null
+     * @return array{type: string, label: string, icon: string|null}|null
      */
     public static function fromRow(array $row, ?Date $today = null): ?array
     {
@@ -152,8 +153,17 @@ final class Badge
         return [
             'type' => $type,
             'label' => self::label($type, $to, $custom),
-            'icon' => self::ICON[$type] ?? self::ICON['other'],
+            'icon' => self::iconKey($type),
         ];
+    }
+
+    public static function iconKey(string $type): ?string
+    {
+        if ($type === '') {
+            return null;
+        }
+
+        return self::ICON[$type] ?? null;
     }
 
     public static function label(string $type, ?Date $end, string $customTitle = ''): string

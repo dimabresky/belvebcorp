@@ -106,6 +106,7 @@ namespace {
             $this->testCoversToday();
             $this->testVisibleSources();
             $this->testRowIsActive();
+            $this->testIconKey();
 
             echo "\n" . str_repeat('=', 50) . "\n";
             echo "Passed: {$this->passed}, Failed: {$this->failed}\n";
@@ -162,6 +163,17 @@ namespace {
             $this->assert(Badge::rowIsActive([]), 'Missing flag counts as active');
             $this->assert(Badge::rowIsActive(['UF_ACTIVE' => 1]), 'Explicit active');
             $this->assert(!Badge::rowIsActive(['UF_ACTIVE' => 0]), 'Inactive row');
+        }
+
+        private function testIconKey(): void
+        {
+            $this->assertEquals('sick', Badge::iconKey(Badge::TYPE_SICK), 'Sick icon key');
+            $this->assertEquals('vacation', Badge::iconKey(Badge::TYPE_VACATION), 'Vacation icon key');
+            $this->assertEquals(null, Badge::iconKey('trip'), 'Trip has no icon');
+            $this->assertEquals(null, Badge::iconKey('training'), 'Training has no icon');
+            $this->assertEquals(null, Badge::iconKey('other'), 'Other has no icon');
+            $this->assertEquals(null, Badge::iconKey(''), 'Empty type has no icon');
+            $this->assertEquals(null, Badge::iconKey('unknown'), 'Unknown type has no icon');
         }
 
         private function assert(bool $condition, string $label): void

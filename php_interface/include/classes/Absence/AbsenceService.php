@@ -297,7 +297,7 @@ final class AbsenceService
     }
 
     /**
-     * @return array{items: list<array<string, mixed>>, today: string, badge: array{type: string, label: string, icon: string}|null}
+     * @return array{items: list<array<string, mixed>>, today: string, badge: array{type: string, label: string, icon: string|null}|null}
      */
     private static function payload(int $userId, ?int $focusId = null): array
     {
