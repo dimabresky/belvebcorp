@@ -169,7 +169,7 @@ final class GlobalSearch
 
         $typeLabel = (string) Loc::getMessage('BELVEB_GLOBAL_SEARCH_TYPE_EMPLOYEES');
         if ($typeLabel === '' || $typeLabel === 'BELVEB_GLOBAL_SEARCH_TYPE_EMPLOYEES') {
-            $typeLabel = 'Сотрудники';
+            $typeLabel = 'Работники';
         }
 
         $items = [];

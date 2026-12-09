@@ -127,7 +127,7 @@ final class GlobalSearchTest
             'title' => 'Иванов Иван',
             'url' => '/profile/1/',
             'context' => 'Аналитик',
-            'type' => 'Сотрудники',
+            'type' => 'Работники',
         ];
         $page = [
             'title' => 'Новости',
@@ -138,7 +138,7 @@ final class GlobalSearchTest
 
         $merged = GlobalSearch::mergeSuggestItems([$employee, $employee], [$page, $page], 3);
         $this->assert(count($merged) === 3, 'employees capped then site fills limit');
-        $this->assert($merged[0]['type'] === 'Сотрудники', 'employees first');
+        $this->assert($merged[0]['type'] === 'Работники', 'employees first');
         $this->assert($merged[2]['url'] === '/news/', 'site item after employees');
 
         $tight = GlobalSearch::mergeSuggestItems([$employee], [$page], 2);
