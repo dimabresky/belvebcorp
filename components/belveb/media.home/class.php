@@ -4,9 +4,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Departments\Access;
 use Belveb\Media\Catalog;
 use Belveb\Media\MediaException;
 use Belveb\Media\Query;
+use Bitrix\Main\Engine\ActionFilter\Authentication;
 use Bitrix\Main\Engine\ActionFilter\Csrf;
 use Bitrix\Main\Engine\ActionFilter\HttpMethod;
 use Bitrix\Main\Engine\Contract\Controllerable;
@@ -46,6 +48,7 @@ class MediaHomeComponent extends CBitrixComponent implements Controllerable, Err
                 'prefilters' => [
                     new HttpMethod([HttpMethod::METHOD_POST]),
                     new Csrf(),
+                    new Authentication(),
                 ],
             ],
         ];
@@ -73,12 +76,21 @@ class MediaHomeComponent extends CBitrixComponent implements Controllerable, Err
     }
 
     /**
-     * Latest albums or every album of the period. Guest-readable public card fields only.
+     * Latest albums or every album of the period. 401 from the auth filter and `forbidden` are the lock state.
      *
      * @return array<string, mixed>|null null with an error code `date` or `unavailable`
      */
     public function listAction(): ?array
     {
+        if (!Access::canView()) {
+            $this->errors->setError(new Error(
+                (string) Loc::getMessage('BELVEB_MEDIA_HOME_DENIED'),
+                'forbidden'
+            ));
+
+            return null;
+        }
+
         try {
             if (!Catalog::isAvailable()) {
                 throw new MediaException('unavailable');
@@ -100,8 +112,14 @@ class MediaHomeComponent extends CBitrixComponent implements Controllerable, Err
 
     public function executeComponent(): void
     {
+        $back = (string) $this->request->getRequestUri();
+        if ($back === '' || str_contains($back, '://') || str_starts_with($back, '//')) {
+            $back = '/';
+        }
+
+        $guest = !Access::canView();
         $view = ['status' => 'error'];
-        if (Catalog::isAvailable()) {
+        if (!$guest && Catalog::isAvailable()) {
             try {
                 $view = $this->view(new Query());
             } catch (\Throwable $exception) {
@@ -110,6 +128,8 @@ class MediaHomeComponent extends CBitrixComponent implements Controllerable, Err
         }
 
         $this->arResult = [
+            'GUEST' => $guest,
+            'AUTH_URL' => '/auth/?backurl=' . rawurlencode($back),
             'COMPONENT' => $this->getName(),
             'SIGNED' => $this->getSignedParameters(),
             'TODAY' => date('Y-m-d'),
