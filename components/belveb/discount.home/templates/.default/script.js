@@ -1,7 +1,7 @@
 (function () {
     function boot() {
         var root = document.querySelector('.belveb-home-discount');
-        if (!root) {
+        if (!root || root.getAttribute('data-home-discount-guest') === 'Y') {
             return;
         }
         root.addEventListener('click', function (event) {

@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Departments\Access;
 use Belveb\DiscountIblockInstaller;
 use Bitrix\Main\Application;
 use Bitrix\Main\Loader;
@@ -29,6 +30,23 @@ class BelvebDiscountHome extends CBitrixComponent
 
     public function executeComponent(): void
     {
+        $back = (string) $this->request->getRequestUri();
+        if ($back === '' || str_contains($back, '://') || str_starts_with($back, '//')) {
+            $back = '/';
+        }
+
+        if (!Access::canView()) {
+            $this->arResult = [
+                'GUEST' => true,
+                'AUTH_URL' => '/auth/?backurl=' . rawurlencode($back),
+                'SECTIONS' => [],
+                'GROUPS' => [],
+            ];
+            $this->includeComponentTemplate();
+
+            return;
+        }
+
         if (!$this->startResultCache()) {
             return;
         }
@@ -59,6 +77,8 @@ class BelvebDiscountHome extends CBitrixComponent
         }
 
         $this->arResult = [
+            'GUEST' => false,
+            'AUTH_URL' => '',
             'SECTIONS' => $sections,
             'GROUPS' => $groups,
         ];
