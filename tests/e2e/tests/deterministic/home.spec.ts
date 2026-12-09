@@ -4,7 +4,37 @@ import { test, expect } from '@playwright/test';
  * Home live blocks (templates/belvebcorp/pages/home.php):
  * [data-home-employees], sections employees-title/events-title, sidebar,
  * canteen accordion toggle open/close, links to /employers/birthdays/ and /canteen/.
+ *
+ * Favorite resources (belveb:resources.sidebar): guests must not see [data-fav-resources].
  */
+
+const favResourcesTitle = 'Избранные ресурсы';
+
+test.describe('Home page — favorite resources sidebar (read-only)', () => {
+  test.describe('guest', () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+
+    test('guest home page does not render favorite resources block', async ({ page }) => {
+      await page.goto('/');
+      await page.waitForLoadState('domcontentloaded');
+
+      await expect(page.locator('[data-fav-resources]')).toHaveCount(0);
+      await expect(page.locator('.belveb-fav-resources')).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: favResourcesTitle })).toHaveCount(0);
+
+      await expect(page.locator('.page-sidebar')).toBeVisible();
+    });
+  });
+
+  test('authenticated home page shows favorite resources block', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('domcontentloaded');
+
+    const favBlock = page.locator('[data-fav-resources]');
+    await expect(favBlock).toBeVisible();
+    await expect(favBlock.getByRole('heading', { name: favResourcesTitle })).toBeVisible();
+  });
+});
 
 test.describe('Home page live blocks (read-only)', () => {
   test.beforeEach(async ({ page }) => {
