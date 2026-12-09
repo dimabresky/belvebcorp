@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\News\Access;
 use Belveb\News\Views;
 use Belveb\NewsIblockInstaller;
 use Bitrix\Iblock\IblockTable;
@@ -23,12 +24,29 @@ class BelvebNewsHome extends CBitrixComponent
 
     public function executeComponent(): void
     {
-        $this->arResult = [
+        $back = (string) $this->request->getRequestUri();
+        if ($back === '' || str_contains($back, '://') || str_starts_with($back, '//')) {
+            $back = '/';
+        }
+
+        $guest = !Access::canView();
+        $empty = [
+            'GUEST' => $guest,
+            'AUTH_URL' => '/auth/?backurl=' . rawurlencode($back),
+            'LIST_URL' => '/news/',
             'SECTIONS' => [],
             'GROUPS' => [],
             'POPULAR' => [],
             'EMPTY' => true,
         ];
+        if ($guest) {
+            $this->arResult = $empty;
+            $this->includeComponentTemplate();
+
+            return;
+        }
+
+        $this->arResult = $empty;
         if (!Loader::includeModule('iblock')) {
             $this->includeComponentTemplate();
 
@@ -53,6 +71,9 @@ class BelvebNewsHome extends CBitrixComponent
         $this->fillAuthors($authors, $groups, $popular);
 
         $this->arResult = [
+            'GUEST' => false,
+            'AUTH_URL' => '/auth/?backurl=' . rawurlencode($back),
+            'LIST_URL' => '/news/',
             'SECTIONS' => $sections,
             'GROUPS' => $groups,
             'POPULAR' => $popular,

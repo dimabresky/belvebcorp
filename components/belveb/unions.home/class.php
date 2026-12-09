@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\AssociationsIblockInstaller;
+use Belveb\Departments\Access;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 
@@ -25,11 +26,19 @@ class BelvebUnionsHome extends CBitrixComponent
 
     public function executeComponent(): void
     {
+        $back = (string) $this->request->getRequestUri();
+        if ($back === '' || str_contains($back, '://') || str_starts_with($back, '//')) {
+            $back = '/';
+        }
+
+        $guest = !Access::canView();
         $this->arResult = [
+            'GUEST' => $guest,
             'LIST_URL' => (string) $this->arParams['LIST_URL'],
+            'AUTH_URL' => '/auth/?backurl=' . rawurlencode($back),
             'ITEMS' => [],
         ];
-        if (!Loader::includeModule('iblock')) {
+        if ($guest || !Loader::includeModule('iblock')) {
             $this->includeComponentTemplate();
 
             return;
