@@ -12,7 +12,9 @@ class BelvebCanteenComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
-        if (!Access::canView()) {
+        $template = (string) $this->getTemplateName();
+        $isSidebarWidget = $template === '' || $template === '.default';
+        if ($isSidebarWidget && !Access::canView()) {
             return;
         }
 
