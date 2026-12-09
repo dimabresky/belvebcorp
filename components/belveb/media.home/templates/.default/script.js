@@ -77,7 +77,13 @@
                     return this.applied.from + ':' + this.applied.to + ':' + this.items.length;
                 },
             },
+            watch: {
+                status: function () {
+                    this.syncRootBusy();
+                },
+            },
             mounted: function () {
+                this.syncRootBusy();
                 this.$nextTick(this.syncSwiper);
             },
             beforeUnmount: function () {
@@ -99,6 +105,17 @@
                     this.hotTimer = window.setTimeout(function () {
                         self.hot = false;
                     }, 1600);
+                },
+                syncRootBusy: function () {
+                    var root = document.getElementById('media-home-root');
+                    if (!root) {
+                        return;
+                    }
+                    if (this.status === 'loading') {
+                        root.setAttribute('aria-busy', 'true');
+                    } else {
+                        root.removeAttribute('aria-busy');
+                    }
                 },
                 queryData: function (query) {
                     var data = {};
