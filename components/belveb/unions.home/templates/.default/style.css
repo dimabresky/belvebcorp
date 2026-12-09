@@ -43,6 +43,7 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    gap: 8px;
     box-sizing: border-box;
     min-width: 190px;
     height: 40px;
@@ -61,6 +62,112 @@
 
 .belveb-home-unions__all:hover {
     color: #5b78fb;
+}
+
+.belveb-home-unions__all.is-locked,
+.belveb-home-unions__all.is-locked:hover {
+    border-color: #d5d6e0;
+    color: #9799b1;
+    cursor: default;
+}
+
+.belveb-home-unions__grid.is-inert {
+    pointer-events: none;
+    user-select: none;
+}
+
+.belveb-home-unions__item.is-ghost {
+    filter: blur(3px);
+    cursor: default;
+    pointer-events: none;
+}
+
+.belveb-home-unions__bar {
+    display: block;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 70%);
+}
+
+.belveb-home-unions__bar.is-mark {
+    width: 55px;
+    height: 55px;
+    margin-bottom: 12px;
+}
+
+.belveb-home-unions__bar.is-name {
+    height: 14px;
+    width: 72%;
+}
+
+.belveb-home-unions__bar.is-text {
+    height: 10px;
+    width: 88%;
+    margin-top: 8px;
+}
+
+.belveb-home-unions__bar.is-more {
+    height: 10px;
+    width: 42%;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.belveb-home-unions__plate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid #6177f3;
+    border-radius: 10px;
+    background: #e9ecff;
+}
+
+.belveb-home-unions__lock {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    background: #fff;
+    animation: belveb-unions-wobble 1.6s ease-in-out infinite;
+}
+
+.belveb-home-unions__plate-copy {
+    min-width: 0;
+    flex: 1 1 220px;
+}
+
+.belveb-home-unions__plate-title {
+    display: block;
+    color: #0d0c54;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.belveb-home-unions__plate-text {
+    display: block;
+    margin-top: 4px;
+    color: #333740;
+    font-size: 16px;
+    line-height: 20px;
+}
+
+@keyframes belveb-unions-wobble {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(-8deg);
+    }
+    75% {
+        transform: rotate(8deg);
+    }
 }
 
 .belveb-home-unions__empty {
@@ -180,6 +287,10 @@
     .belveb-home-unions__more,
     .belveb-home-unions__more img {
         transition: none;
+    }
+
+    .belveb-home-unions__lock {
+        animation: none;
     }
 }
 
