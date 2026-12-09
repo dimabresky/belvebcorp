@@ -174,6 +174,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\Media\ZipException' => '/local/php_interface/include/classes/Media/ZipException.php',
     'Belveb\Media\ZipPacker' => '/local/php_interface/include/classes/Media/ZipPacker.php',
     'Belveb\Media\ZipResponse' => '/local/php_interface/include/classes/Media/ZipResponse.php',
+    'Belveb\News\Access' => '/local/php_interface/include/classes/News/Access.php',
     'Belveb\News\CommentTable' => '/local/php_interface/include/classes/News/CommentTable.php',
     'Belveb\News\LikeTable' => '/local/php_interface/include/classes/News/LikeTable.php',
     'Belveb\News\Period' => '/local/php_interface/include/classes/News/Period.php',

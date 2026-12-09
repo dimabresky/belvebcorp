@@ -6,6 +6,63 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 /** @var array $arResult */
 
+$guest = !empty($arResult['GUEST']);
+$listUrl = (string) ($arResult['LIST_URL'] ?? '/news/');
+$authUrl = (string) ($arResult['AUTH_URL'] ?? '/auth/?backurl=' . rawurlencode('/'));
+$lockIcon = '/local/components/belveb/home.employees/templates/.default/images/icon-lock.svg';
+$enterIcon = '/local/components/belveb/home.employees/templates/.default/images/icon-enter.svg';
+
+if ($guest) {
+    ?>
+<section class="belveb-home-news is-guest" aria-labelledby="belveb-home-news-title" data-home-news-guest>
+    <div class="belveb-home-news__main">
+        <div class="belveb-home-news__head">
+            <h2 id="belveb-home-news-title" class="belveb-home-news__heading"><?= GetMessage('BELVEB_NEWS_HOME_TITLE') ?></h2>
+            <div class="belveb-home-news__filters is-off" aria-hidden="true">
+                <button type="button" class="belveb-home-news__chip is-active" disabled><?= GetMessage('BELVEB_NEWS_HOME_ALL') ?></button>
+            </div>
+        </div>
+        <div class="belveb-home-news__plate">
+            <span class="belveb-home-news__lock"><img src="<?= htmlspecialcharsbx($lockIcon) ?>" width="22" height="22" alt=""></span>
+            <span class="belveb-home-news__plate-copy">
+                <span class="belveb-home-news__plate-title"><?= GetMessage('BELVEB_NEWS_HOME_DENIED_TITLE') ?></span>
+                <span class="belveb-home-news__plate-text"><?= GetMessage('BELVEB_NEWS_HOME_DENIED_TEXT') ?></span>
+            </span>
+            <a class="btn btn-primary h-10 shrink-0 gap-1 rounded-[10px] px-3 text-[20px]" href="<?= htmlspecialcharsbx($authUrl) ?>">
+                <img src="<?= htmlspecialcharsbx($enterIcon) ?>" width="25" height="25" alt="">
+                <?= GetMessage('BELVEB_NEWS_HOME_LOGIN') ?>
+            </a>
+        </div>
+        <div class="belveb-home-news__cards is-inert" aria-hidden="true">
+            <?php for ($n = 0; $n < 2; $n++) { ?>
+                <div class="belveb-home-news__card is-ghost">
+                    <span class="belveb-home-news__bar is-photo"></span>
+                    <span class="belveb-home-news__bar is-line"></span>
+                    <span class="belveb-home-news__bar is-line is-short"></span>
+                </div>
+            <?php } ?>
+        </div>
+    </div>
+    <aside class="belveb-home-news__popular is-inert" aria-hidden="true">
+        <h3 class="belveb-home-news__popular-title"><?= GetMessage('BELVEB_NEWS_HOME_POPULAR') ?></h3>
+        <div class="belveb-home-news__popular-list">
+            <?php for ($n = 0; $n < 3; $n++) { ?>
+                <div class="belveb-home-news__popular-item is-ghost">
+                    <span class="belveb-home-news__bar is-popular"></span>
+                    <span class="belveb-home-news__bar is-date"></span>
+                </div>
+            <?php } ?>
+        </div>
+        <button type="button" class="belveb-home-news__all is-locked" disabled>
+            <img src="<?= htmlspecialcharsbx($lockIcon) ?>" width="16" height="16" alt="">
+            <?= GetMessage('BELVEB_NEWS_HOME_ALL') ?>
+        </button>
+    </aside>
+</section>
+    <?php
+    return;
+}
+
 $sections = is_array($arResult['SECTIONS'] ?? null) ? $arResult['SECTIONS'] : [];
 $groups = is_array($arResult['GROUPS'] ?? null) ? $arResult['GROUPS'] : [];
 $popular = is_array($arResult['POPULAR'] ?? null) ? $arResult['POPULAR'] : [];
@@ -83,6 +140,6 @@ $year = GetMessage('BELVEB_NEWS_HOME_YEAR');
                 </<?= $tag ?>>
             <?php } ?>
         </div>
-        <a class="belveb-home-news__all" href="/news/"><?= GetMessage('BELVEB_NEWS_HOME_ALL') ?></a>
+        <a class="belveb-home-news__all" href="<?= htmlspecialcharsbx($listUrl) ?>"><?= GetMessage('BELVEB_NEWS_HOME_ALL') ?></a>
     </aside>
 </section>
