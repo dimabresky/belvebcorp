@@ -110,6 +110,110 @@
     color: #5b78fb;
 }
 
+.belveb-home-discount__all.is-locked,
+.belveb-home-discount__all.is-locked:hover {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-color: #d5d6e0;
+    color: #9799b1;
+    cursor: default;
+}
+
+.belveb-home-discount__filters.is-off .belveb-home-discount__chip {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.belveb-home-discount__cards.is-inert {
+    pointer-events: none;
+    user-select: none;
+}
+
+.belveb-home-discount__card.is-ghost {
+    filter: blur(3px);
+    pointer-events: none;
+}
+
+.belveb-home-discount__bar {
+    display: block;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 70%);
+}
+
+.belveb-home-discount__bar.is-logo {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+}
+
+.belveb-home-discount__bar.is-name {
+    height: 14px;
+    width: 72%;
+}
+
+.belveb-home-discount__bar.is-offer {
+    height: 12px;
+    width: 56%;
+    margin-top: 6px;
+}
+
+.belveb-home-discount__bar.is-until {
+    height: 10px;
+    width: 40%;
+    margin-top: 6px;
+}
+
+.belveb-home-discount__plate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid #6177f3;
+    border-radius: 10px;
+    background: #e9ecff;
+}
+
+.belveb-home-discount__lock {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    background: #fff;
+    animation: belveb-discount-wobble 1.6s ease-in-out infinite;
+}
+
+@keyframes belveb-discount-wobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-4deg); }
+    75% { transform: rotate(4deg); }
+}
+
+.belveb-home-discount__plate-copy {
+    min-width: 0;
+    flex: 1 1 220px;
+}
+
+.belveb-home-discount__plate-title {
+    display: block;
+    color: #0d0c54;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.belveb-home-discount__plate-text {
+    display: block;
+    margin-top: 4px;
+    color: #333740;
+    font-size: 16px;
+    line-height: 20px;
+}
+
 .belveb-home-discount__cards {
     display: grid;
     grid-template-columns: 1fr;
