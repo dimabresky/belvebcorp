@@ -935,6 +935,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (this.photoFile || (this.photoRemoved && this.saved.photo)) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_PHOTO'));
                 }
+                if (this.pvDirty()) {
+                    list.push(msg('BELVEB_PROFILE_DIRTY_CONSENTS'));
+                }
 
                 return list;
             },
@@ -942,12 +945,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (!this.draft) {
                     return [];
                 }
-                var list = [];
-                if (this.pvDirty()) {
-                    list.push(msg('BELVEB_PROFILE_DIRTY_CONSENTS'));
-                }
 
-                return list;
+                return [];
             },
             isDirty: function () {
                 return this.storedList.length > 0 || this.pageList.length > 0;
@@ -1785,6 +1784,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.leave();
                     return;
                 }
+                var pageOnlyDirty = this.pageList.length > 0;
                 var self = this;
                 var data = new FormData();
                 data.append('sessid', BX.bitrix_sessid());
@@ -1819,7 +1819,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         body = {};
                     }
                     if (body.status === 'success' && body.data) {
-                        var localToo = consentsChanged;
+                        var localToo = pageOnlyDirty;
                         if (self.draft) {
                             if (consentsChanged) {
                                 self.keepPrototype();

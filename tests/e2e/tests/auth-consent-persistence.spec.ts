@@ -123,7 +123,7 @@ test.describe('auth consent saved on login', () => {
         await box.setChecked(value);
       }
     }
-    await page.getByRole('button', { name: /Сохранить|Оставить/i }).click();
+    await page.getByRole('button', { name: /Сохранить изменения/ }).click();
     await page.close();
   });
 });
