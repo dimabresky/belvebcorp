@@ -65,7 +65,7 @@ test.describe('Header search employees (read-only)', () => {
     await expect(colleagueItem.first(), 'colleague suggest item').toBeVisible({ timeout: 10000 });
 
     const meta = await colleagueItem.first().locator('.belveb-header-search__item-meta').textContent();
-    expect.soft(String(meta || '').trim()).toMatch(/Сотрудник/i);
+    expect.soft(String(meta || '').trim()).toMatch(/Работник/i);
 
     await colleagueItem.first().click();
     await expect(page).toHaveURL(new RegExp(`/profile/${sample!.id}/?`), { timeout: 15000 });
