@@ -5,12 +5,17 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\CanteenIblockInstaller;
+use Belveb\Departments\Access;
 use Bitrix\Main\Loader;
 
 class BelvebCanteenComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
+        if (!Access::canView()) {
+            return;
+        }
+
         $this->arResult = $this->load();
         $this->includeComponentTemplate();
     }
