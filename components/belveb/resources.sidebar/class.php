@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+use Belveb\Departments\Access;
 use Belveb\ResourceIcon;
 use Belveb\Resources\LandingPage;
 use Belveb\ResourcesFavorites;
@@ -15,6 +16,10 @@ class BelvebResourcesSidebar extends CBitrixComponent
 {
     public function executeComponent(): void
     {
+        if (!Access::canView()) {
+            return;
+        }
+
         $this->arResult = [
             'IBLOCK_ID' => 0,
             'ITEMS' => [],
