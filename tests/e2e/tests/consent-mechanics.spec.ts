@@ -51,7 +51,7 @@ async function applyConsents(page: import('@playwright/test').Page, snapshot: Co
       await box.setChecked(value);
     }
   }
-  await page.getByRole('button', { name: /Сохранить|Оставить/i }).click();
+  await page.getByRole('button', { name: /Сохранить изменения/ }).click();
   await expect(page.getByRole('button', { name: /Редактировать/i })).toBeVisible({ timeout: 60_000 });
 }
 
@@ -82,7 +82,7 @@ test('consent mechanics: avatar hidden from colleague', async ({ browser }) => {
     if (await photoConsent.count()) {
       await photoConsent.setChecked(false);
     }
-    await ownerPage.getByRole('button', { name: /Сохранить|Оставить/i }).click();
+    await ownerPage.getByRole('button', { name: /Сохранить изменения/ }).click();
     await expect(ownerPage.getByText(/скрыто от коллег/i)).toBeVisible({ timeout: 60_000 });
 
     await viewerPage.goto(`${process.env.SITE_URL || 'http://177.177.212.67'}/employers/?q=${encodeURIComponent(ownerLastName)}`);
@@ -97,7 +97,7 @@ test('consent mechanics: avatar hidden from colleague', async ({ browser }) => {
     const restorePhoto = ownerPage.locator('input[type="checkbox"][data-consent="photo"]');
     if (await restorePhoto.count()) {
       await restorePhoto.setChecked(true);
-      await ownerPage.getByRole('button', { name: /Сохранить|Оставить/i }).click();
+      await ownerPage.getByRole('button', { name: /Сохранить изменения/ }).click();
     }
   } finally {
     if (initial) {
