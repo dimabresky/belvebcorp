@@ -28,7 +28,7 @@ $iconEmpty = $templateFolder . '/images/icon-photo-off.svg';
     <p class="mt-2.5 text-[20px] leading-[22px] text-muted">{{ text('BELVEB_MEDIA_HOME_ERROR_TEXT') }}</p>
     <button type="button" class="btn mt-6 h-[45px] rounded-md border border-primary px-6 text-[20px] font-medium text-primary" @click="retry">{{ text('BELVEB_MEDIA_HOME_RETRY') }}</button>
 </div>
-<div v-else-if="!items.length" class="media-home__offset flex flex-col items-center px-4 py-10 text-center" role="status">
+<div v-else-if="status === 'ready' && !items.length" class="media-home__offset flex flex-col items-center px-4 py-10 text-center" role="status">
     <span class="flex size-[60px] items-center justify-center rounded-[10px] bg-tint">
         <img src="<?= htmlspecialcharsbx($iconEmpty) ?>" width="35" height="35" alt="">
     </span>
