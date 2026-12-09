@@ -1407,7 +1407,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     if (body.status === 'success' && body.data) {
                         self.saved.cover = coverCard(body.data);
                         self.closeCover();
-                        self.toast('success', 'BELVEB_PROFILE_COVER_SAVED');
+                        self.toast('success', 'BELVEB_PROFILE_SAVED');
                         return;
                     }
                     var errorText = body.errors && body.errors[0] && body.errors[0].message;
@@ -1784,7 +1784,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.leave();
                     return;
                 }
-                var pageOnlyDirty = this.pageList.length > 0;
                 var self = this;
                 var data = new FormData();
                 data.append('sessid', BX.bitrix_sessid());
@@ -1819,7 +1818,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         body = {};
                     }
                     if (body.status === 'success' && body.data) {
-                        var localToo = pageOnlyDirty;
                         if (self.draft) {
                             if (consentsChanged) {
                                 self.keepPrototype();
@@ -1843,7 +1841,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         if (self.editing) {
                             self.leave();
                         }
-                        self.toast('success', localToo ? 'BELVEB_PROFILE_SAVED_MIXED' : 'BELVEB_PROFILE_SAVED');
+                        self.toast('success', 'BELVEB_PROFILE_SAVED');
                         return;
                     }
                     var errorText = body.errors && body.errors[0] && body.errors[0].message;
