@@ -3,6 +3,22 @@
 
     var TIMEOUT = 15000;
 
+    function denied(response) {
+        var status = response && response.status;
+        if (status === 401 || status === 403) {
+            return true;
+        }
+        var xhr = response && (response.xhr || response.request);
+        var http = xhr && xhr.status;
+        if (http === 401 || http === 403) {
+            return true;
+        }
+        var errors = (response && response.errors) || [];
+        var code = errors[0] ? String(errors[0].code || '') : '';
+
+        return code === 'invalid_authentication' || code === 'forbidden';
+    }
+
     BX.ready(function () {
         var dataNode = document.getElementById('media-home-data');
         if (!dataNode) {
@@ -10,7 +26,7 @@
         }
         var payload = JSON.parse(dataNode.textContent);
         var bitrixVue = BX.Vue3.BitrixVue;
-        var view = payload.view || {};
+        var view = payload.guest ? {status: 'denied', items: []} : (payload.view || {});
 
         var app = bitrixVue.createApp({
             template: '#media-home',
@@ -25,6 +41,11 @@
                     items: view.items || [],
                     total: view.total || 0,
                     foundWord: view.foundWord || '',
+                    authUrl: payload.authUrl || '/auth/',
+                    lockIcon: payload.lockIcon || '',
+                    enterIcon: payload.enterIcon || '',
+                    hot: false,
+                    hotTimer: 0,
                     pending: {from: '', to: ''},
                     applied: {from: from, to: to},
                     lastQuery: {from: from, to: to},
@@ -62,6 +83,7 @@
             beforeUnmount: function () {
                 this.destroySwiper();
                 window.clearTimeout(this.timer);
+                window.clearTimeout(this.hotTimer);
                 if (this.controller) {
                     this.controller.abort();
                 }
@@ -69,6 +91,14 @@
             methods: {
                 text: function (key) {
                     return BX.message(key) || '';
+                },
+                nudge: function () {
+                    var self = this;
+                    this.hot = true;
+                    window.clearTimeout(this.hotTimer);
+                    this.hotTimer = window.setTimeout(function () {
+                        self.hot = false;
+                    }, 1600);
                 },
                 queryData: function (query) {
                     var data = {};
@@ -80,6 +110,9 @@
                     return data;
                 },
                 load: function (query) {
+                    if (payload.guest || this.status === 'denied') {
+                        return;
+                    }
                     var self = this;
                     var next = {from: query.from || '', to: query.to || query.from || ''};
                     var token = ++this.token;
@@ -132,7 +165,7 @@
                         if (self.$refs.dates) {
                             self.$refs.dates.set('', '');
                         }
-                        self.status = 'error';
+                        self.status = denied(response) ? 'denied' : 'error';
                     });
                 },
                 apply: function () {
