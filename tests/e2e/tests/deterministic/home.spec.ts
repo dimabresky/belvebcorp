@@ -9,14 +9,15 @@ import { test, expect } from '@playwright/test';
  */
 
 const favResourcesTitle = 'Избранные ресурсы';
+const GOTO_HOME = { waitUntil: 'domcontentloaded' as const };
 
 test.describe('Home page — favorite resources sidebar (read-only)', () => {
   test.describe('guest', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
     test('guest home page does not render favorite resources block', async ({ page }) => {
-      await page.goto('/');
-      await page.waitForLoadState('domcontentloaded');
+      await page.goto('/', GOTO_HOME);
+      await expect(page.locator('main.page-main')).toBeVisible();
 
       await expect(page.locator('[data-fav-resources]')).toHaveCount(0);
       await expect(page.locator('.belveb-fav-resources')).toHaveCount(0);
@@ -27,8 +28,8 @@ test.describe('Home page — favorite resources sidebar (read-only)', () => {
   });
 
   test('authenticated home page shows favorite resources block', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/', GOTO_HOME);
+    await expect(page.locator('main.page-main')).toBeVisible();
 
     const favBlock = page.locator('[data-fav-resources]');
     await expect(favBlock).toBeVisible();
@@ -38,8 +39,8 @@ test.describe('Home page — favorite resources sidebar (read-only)', () => {
 
 test.describe('Home page live blocks (read-only)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/', GOTO_HOME);
+    await expect(page.locator('main.page-main')).toBeVisible();
   });
 
   test('home page has [data-home-employees] block', async ({ page }) => {
