@@ -69,78 +69,11 @@ test.describe('Home page live blocks (read-only)', () => {
     await expect(sidebar).toBeVisible();
   });
 
-  test('canteen accordion toggle opens and closes', async ({ page }) => {
-    // Canteen is in sidebar: components/belveb/canteen/templates/.default/template.php
-    // Uses [data-canteen] section with .canteen-toggle button
-    const canteenSection = page.locator('[data-canteen]').first();
-    
-    const canteenExists = await canteenSection.count() > 0;
-    if (!canteenExists) {
-      test.skip(); // Sidebar not visible or canteen component not loaded
-      return;
-    }
-
-    await expect(canteenSection).toBeVisible();
-
-    // Toggle button: button.canteen-toggle with aria-expanded
-    const toggleButton = canteenSection.locator('button.canteen-toggle, button.sidebar-block-toggle').first();
-    
-    if (await toggleButton.count() === 0) {
-      test.skip(); // No toggle button
-      return;
-    }
-
-    await expect(toggleButton).toBeVisible();
-
-    // Content panel: .canteen-panel or #canteen-panel
-    const contentPanel = canteenSection.locator('.canteen-panel, #canteen-panel').first();
-    
-    if (await contentPanel.count() === 0) {
-      test.skip(); // No content panel
-      return;
-    }
-
-    // Get initial state via aria-expanded
-    const initialExpanded = await toggleButton.getAttribute('aria-expanded');
-    const initiallyOpen = initialExpanded === 'true';
-
-    // Click toggle to change state
-    await toggleButton.click();
-    await page.waitForTimeout(300); // Allow animation
-
-    // Check state changed
-    const afterFirstClick = await toggleButton.getAttribute('aria-expanded');
-    expect(afterFirstClick).not.toBe(initialExpanded);
-
-    // Click again to restore
-    await toggleButton.click();
-    await page.waitForTimeout(300);
-
-    const afterSecondClick = await toggleButton.getAttribute('aria-expanded');
-    expect(afterSecondClick).toBe(initialExpanded);
-  });
-
   test('home page has link to /employers/birthdays/', async ({ page }) => {
     const birthdaysLink = page.locator(
       'main.page-main a[href="/employers/birthdays/"], main.page-main a[href*="birthdays"]'
     ).first();
     await expect(birthdaysLink).toBeVisible();
-  });
-
-  test('home page has link to /canteen/', async ({ page }) => {
-    // Canteen "Смотреть всё" link: components/belveb/canteen/templates/.default/template.php:107
-    // Inside [data-canteen] section
-    const canteenLink = page.locator(
-      'main.page-main [data-canteen] a[href="/canteen/"], main.page-main a[href="/canteen/"]'
-    ).first();
-    
-    const hasLink = await canteenLink.count() > 0;
-    if (!hasLink) {
-      test.skip(); // Canteen sidebar not visible or in empty state
-      return;
-    }
-
-    await expect(canteenLink).toBeVisible();
   });
 
   test('home page employees and events sections have aligned top edges', async ({ page }) => {
@@ -159,5 +92,67 @@ test.describe('Home page live blocks (read-only)', () => {
     // Top edges should be aligned (difference <= 1px)
     const topDiff = Math.abs(employeesBox.y - eventsBox.y);
     expect(topDiff, 'Employees and events sections should have aligned top edges').toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe('Home sidebar canteen (read-only) — guest', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('guest does not see canteen menu block in sidebar', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('domcontentloaded');
+
+    await expect(page.locator('.page-sidebar [data-canteen]')).toHaveCount(0);
+    await expect(
+      page.locator('.page-sidebar :text("Меню столовой"), .page-sidebar :text("Столовая")')
+    ).toHaveCount(0);
+  });
+});
+
+test.describe('Home sidebar canteen (read-only) — authenticated', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('domcontentloaded');
+  });
+
+  test('authorized user sees canteen menu block in sidebar', async ({ page }) => {
+    const canteenSection = page.locator('.page-sidebar [data-canteen]').first();
+    await expect(canteenSection).toBeVisible();
+    await expect(canteenSection.locator('button.canteen-toggle, button.sidebar-block-toggle').first()).toBeVisible();
+  });
+
+  test('canteen accordion toggle opens and closes', async ({ page }) => {
+    const canteenSection = page.locator('.page-sidebar [data-canteen]').first();
+    await expect(canteenSection).toBeVisible();
+
+    const toggleButton = canteenSection.locator('button.canteen-toggle, button.sidebar-block-toggle').first();
+    await expect(toggleButton).toBeVisible();
+
+    const initialExpanded = await toggleButton.getAttribute('aria-expanded');
+
+    await toggleButton.click();
+    await page.waitForTimeout(300);
+
+    const afterFirstClick = await toggleButton.getAttribute('aria-expanded');
+    expect(afterFirstClick).not.toBe(initialExpanded);
+
+    await toggleButton.click();
+    await page.waitForTimeout(300);
+
+    const afterSecondClick = await toggleButton.getAttribute('aria-expanded');
+    expect(afterSecondClick).toBe(initialExpanded);
+  });
+
+  test('sidebar has link to /canteen/ when menu is ready', async ({ page }) => {
+    const canteenSection = page.locator('.page-sidebar [data-canteen]').first();
+    await expect(canteenSection).toBeVisible();
+
+    const canteenLink = canteenSection.locator('a[href="/canteen/"]');
+    if ((await canteenLink.count()) === 0) {
+      test.skip(true, 'Canteen sidebar is not in ready state on this stand');
+      return;
+    }
+
+    await expect(canteenLink.first()).toBeVisible();
   });
 });

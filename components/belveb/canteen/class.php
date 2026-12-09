@@ -5,12 +5,19 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\CanteenIblockInstaller;
+use Belveb\Departments\Access;
 use Bitrix\Main\Loader;
 
 class BelvebCanteenComponent extends CBitrixComponent
 {
     public function executeComponent(): void
     {
+        $template = (string) $this->getTemplateName();
+        $isSidebarWidget = $template === '' || $template === '.default';
+        if ($isSidebarWidget && !Access::canView()) {
+            return;
+        }
+
         $this->arResult = $this->load();
         $this->includeComponentTemplate();
     }
