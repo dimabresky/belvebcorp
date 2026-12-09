@@ -8,7 +8,7 @@
     };
 
     ready(function () {
-        const root = document.querySelector('.belveb-home-news');
+        const root = document.querySelector('.belveb-home-news:not([data-home-news-guest])');
         if (!root) {
             return;
         }
