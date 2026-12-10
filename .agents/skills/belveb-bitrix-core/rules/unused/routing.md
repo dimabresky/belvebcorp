@@ -1,6 +1,6 @@
 # Routing (контекст belvebcorp)
 
-В репозитории **нет** каталогов `routes/` и custom module routing — навигация через страницы Bitrix и компоненты. Полное правило upstream: [bitrix-tools/best-practice `routing.md`](https://github.com/bitrix-tools/best-practice/blob/main/skills/bitrix-best-practice-core/rules/routing.md).
+В репозитории **нет** каталогов `routes/` и custom module routing — навигация через страницы Bitrix и компоненты. Полное правило upstream: [bitrix-tools/best-practice `routing.md`](https://github.com/bitrix-tools/best-practice/blob/main/skills/bitrix-best-practice-core/routing.md).
 
 ## Когда читать upstream
 

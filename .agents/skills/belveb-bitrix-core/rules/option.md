@@ -5,7 +5,7 @@
 - Этот файл покрывает `Bitrix\Main\Config\Option`, legacy `COption`, а также связанные contract points вроде `default_option.php`, module `options.php` и site-specific options.
 - Этот файл помогает выбрать между `Option::get()`, `getRealValue()`, `getForModule()`, `set()` и `delete()` для постоянной конфигурации модуля или портала.
 - Этот файл не описывает `CUserOptions`, `CPageOption` и другие user- или request-scoped настройки интерфейса.
-- Этот файл не описывает временное runtime-state с TTL, progress/checkpoint, one-time token или другой state между запросами; для них переходи в `rules/persistent-storage.md`.
+- Этот файл не описывает временное runtime-state с TTL, progress/checkpoint, one-time token или другой state между запросами; для них переходи в `rules/unused/persistent-storage.md`.
 
 ## Rules
 
@@ -20,18 +20,14 @@
 - Помни, что `Option` хранит строки. Явно приводи тип на границе чтения и записи, а не рассчитывай на legacy-обёртки вроде `GetOptionInt()` как на preferred path.
 - Используй `Option::delete()` только для осознанного удаления или сброса значения и с явным фильтром `name` / `site_id`, если нужен точечный reset. Не заменяй обычное обновление паттерном "delete, потом set".
 - Учитывай side effects записи: `Option::set()` сбрасывает cache по модулю, может загрузить `option_triggers.php` и шлёт `OnAfterSetOption`. Не используй `Option` как chatty storage для часто меняющегося operational state.
-- Не сохраняй в `Option` временный progress, checkpoint, runtime timestamp, one-time token или другое состояние сценария, которое должно естественно истекать. Для такого state переходи в `rules/persistent-storage.md`.
+- Не сохраняй в `Option` временный progress, checkpoint, runtime timestamp, one-time token или другое состояние сценария, которое должно естественно истекать. Для такого state переходи в `rules/unused/persistent-storage.md`.
 
 ## Decision Guide
 
 - Если значение является deploy-time конфигом, secret или file-based настройкой окружения, используй `Configuration` / `.settings.php`, а не `Option`.
 - Если значение является постоянной настройкой модуля или портала без TTL и должно переживать админское редактирование, используй `Option`.
-- Если значение временное, высококардинальное или влияет на flow-state сценария между запросами, переходи в `rules/persistent-storage.md`.
+- Если значение временное, высококардинальное или влияет на flow-state сценария между запросами, переходи в `rules/unused/persistent-storage.md`.
 - Если значение можно безопасно потерять и заново пересчитать из первичного источника, используй `Cache` или `ManagedCache`, а не `Option`.
-
-## Related Rules
-
-- `rules/persistent-storage.md` — для временного server-side state между запросами, который не должен становиться постоянной конфигурацией.
 
 ## Example 1
 
@@ -148,14 +144,3 @@ if (COption::GetOptionString('main', 'strong_update_check', 'Y') === 'Y')
 - Не использовать `Option` для progress/checkpoint, который должен истечь или иметь TTL.
 - Не писать новый код на `COption`, если нет явной legacy-границы.
 - Не рассчитывать на неявный current site там, где по смыслу нужна глобальная настройка модуля.
-
-## Checklist
-
-- Для новой постоянной настройки выбран `Bitrix\Main\Config\Option`, а не `COption`?
-- `Option` используется именно для постоянной конфигурации без TTL, а не для временного runtime-state?
-- Для обычного чтения выбран `Option::get()`, а `getRealValue()` оставлен только для сценариев, где важен факт реального сохранения значения?
-- Дефолты, являющиеся частью контракта модуля, вынесены в `default_option.php`, а `Option::get()` вызван двумя аргументами без дублирования default и лишнего пустого `$siteId`?
-- Scope записи выбран осознанно: глобальная опция не записывается случайно в site-specific key или наоборот?
-- `Option::delete()` не используется как грубая замена обычному обновлению значения?
-- В коде учтено, что `Option::set()` вызывает cache invalidation и event/trigger side effects?
-- Если данные временные или должны естественно истекать, код отправлен в `rules/persistent-storage.md`, а не сохраняет их в `Option`?

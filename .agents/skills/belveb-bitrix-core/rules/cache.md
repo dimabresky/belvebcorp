@@ -5,8 +5,8 @@
 - Этот файл покрывает выбор между `Bitrix\Main\Data\Cache`, `Bitrix\Main\Data\ManagedCache` и `Bitrix\Main\Data\TaggedCache` для server-side read-cache, который можно безопасно потерять и пересчитать.
 - Этот файл также покрывает modern entry points вроде `Cache::createInstance()`, `Application::getInstance()->getCache()`, `getManagedCache()`, `getTaggedCache()` и container-bound cache services из `main/.settings.php`, если главный вопрос состоит именно в выборе cache API.
 - Этот файл фиксирует legacy-границу для `CPHPCache`, `CCacheManager`, `$CACHE_MANAGER` и `CStackCacheManager`.
-- Этот файл не решает, нужно ли хранить runtime-state или постоянную конфигурацию вместо cache; для этого переходи в `rules/persistent-storage.md` и `rules/option.md`.
-- Этот файл не описывает общий DI flow, service registration strategy и выбор между `ServiceLocator`, autowiring и ручным `new` как самостоятельную тему; для этого переходи в `rules/service-locator.md`.
+- Этот файл не решает, нужно ли хранить runtime-state или постоянную конфигурацию вместо cache; для этого переходи в `rules/unused/persistent-storage.md` и `rules/option.md`.
+- Этот файл не описывает общий DI flow, service registration strategy и выбор между `ServiceLocator`, autowiring и ручным `new` как самостоятельную тему; для этого переходи в `rules/unused/service-locator.md`.
 - Этот файл не описывает HTTP/browser cache (`setCacheTime()`, cache headers, `Last-Modified`) и не заменяет component lifecycle API вроде `startResultCache()`; здесь важен именно выбор `Bitrix\Main\Data\*` cache layer.
 
 ## Rules
@@ -37,16 +37,9 @@
 - Если данные читаются много раз за hit и у них есть понятный ключ или группа инвалидции, выбирай `ManagedCache`.
 - Если одна доменная сущность должна сбрасывать несколько cache paths, выбирай `Cache` плюс `TaggedCache`.
 - Если задача состоит именно в root-level получении shared cache manager из контейнера, используй `ServiceLocator::get(ManagedCache::class)` или `ServiceLocator::get(TaggedCache::class)`, а не ручную сборку этих зависимостей.
-- Если главный вопрос не про read-cache, а про временное состояние сценария между запросами, переходи в `rules/persistent-storage.md`.
+- Если главный вопрос не про read-cache, а про временное состояние сценария между запросами, переходи в `rules/unused/persistent-storage.md`.
 - Если значение является постоянной настройкой, а не derived data, переходи в `rules/option.md`.
-- Если основной вопрос уже не про cache semantics, а про то, как именно dependency должна приходить через DI, переходи в `rules/service-locator.md`.
-
-## Related Rules
-
-- `rules/persistent-storage.md` — для границы между cache и временным runtime-state, который не должен теряться как обычный performance cache.
-- `rules/option.md` — для постоянной конфигурации модуля или портала, где данные не являются derived cache.
-- `rules/service-locator.md` — для общего выбора между `ServiceLocator`, autowiring и ручным созданием dependency.
-- `rules/response.md` — для HTTP/browser cache и response-level cache headers.
+- Если основной вопрос уже не про cache semantics, а про то, как именно dependency должна приходить через DI, переходи в `rules/unused/service-locator.md`.
 
 ## Example 1
 
@@ -330,17 +323,3 @@ $localCache = Cache::createInstance();
 - Регистрировать теги без `startTagCache()` / `endTagCache()` или забывать `abortTagCache()` на failure path.
 - Доставать `ManagedCache` или `TaggedCache` через `Application` / `ServiceLocator` внутри provider, который сам мог быть создан контейнером и получить эти зависимости через конструктор.
 - Подменять flow-state cache-слоем только потому, что нужен key-value API с TTL.
-
-## Checklist
-
-- Данные действительно являются derived read-cache, а не runtime-state или постоянной настройкой?
-- Для простого TTL-cache выбран `Cache`, а не `ManagedCache` или `TaggedCache` без дополнительной необходимости?
-- Для shared registry-style cache выбран `ManagedCache`, если важны `uniqueId` / `tableId` и явная инвалидция?
-- `TaggedCache` используется только вместе с обычным cache path и решает именно invalidation by tag, а не хранение payload?
-- Для `Cache` заданы устойчивые `cacheId`, `cacheDir` и осознанный TTL?
-- На failure path после `startDataCache()` вызывается `abortDataCache()`, если payload не должен быть сохранён?
-- После изменения первичных данных есть явный `clean()` / `cleanDir()` / `clearByTag()` path?
-- `ManagedCache` и `TaggedCache` не достаются вручную внутри provider, если сам provider может быть создан контейнером с autowiring?
-- Если cache manager нужен в composition root или другом внешнем entry point, выбран понятный container-native path вроде `ServiceLocator::get(ManagedCache::class)` / `get(TaggedCache::class)`?
-- Local `Cache` не насажен как безусловный shared singleton там, где коду нужен отдельный рабочий instance?
-- Legacy API вроде `CPHPCache`, `CCacheManager` и `CStackCacheManager` не используются как новый default path вне явной legacy-границы?

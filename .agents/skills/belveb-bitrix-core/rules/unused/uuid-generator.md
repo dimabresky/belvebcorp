@@ -4,7 +4,7 @@
 
 - Этот файл покрывает `Bitrix\Main\UuidGenerator` и выбор `UuidGenerator::generateV4()` как product default для случайных opaque identifier в прикладном Bitrix-коде.
 - Этот файл помогает развести UUID v4 с `uniqid()`, прямым `Random::getBytes()`, ручной сборкой UUID и детерминированными ID, которые должны повторяться для одного и того же входа.
-- Этот файл не описывает TTL, storage key design и выбор между runtime-state и конфигурацией; если UUID используется как ключ временного server-side state, переходи в `rules/persistent-storage.md`.
+- Этот файл не описывает TTL, storage key design и выбор между runtime-state и конфигурацией; если UUID используется как ключ временного server-side state, переходи в `persistent-storage.md`.
 - Этот файл не описывает защиту client round-trip параметров и не заменяет boundary validation; если UUID уходит клиенту и потом возвращается назад как access-sensitive параметр, применяй repo-specific security rules и отдельно валидируй вход.
 
 ## Rules
@@ -25,7 +25,7 @@
 - Если один и тот же вход должен давать один и тот же идентификатор, не используй `UuidGenerator::generateV4()`; выбери детерминированный доменный identifier.
 - Если legacy или внешний contract требует строку вида `{uuid}`, сгенерируй обычный UUID через `UuidGenerator::generateV4()` и добавь wrapper только на boundary.
 - Если нужен только локальный идентификатор для DOM, HTML container или другого короткоживущего page/request-level сценария, допустим более простой механизм вроде `uniqid()`.
-- Если спор идет не о генерации UUID, а о том, где хранить ключ, сколько он живет и что означает его отсутствие, переходи в `rules/persistent-storage.md`.
+- Если спор идет не о генерации UUID, а о том, где хранить ключ, сколько он живет и что означает его отсутствие, переходи в `persistent-storage.md`.
 
 ## Example 1
 
@@ -115,12 +115,3 @@ final class UploadWidgetRenderer
 	}
 }
 ```
-
-## Checklist
-
-- Для нового случайного identifier выбран `UuidGenerator::generateV4()`, а не новый локальный helper или ручная сборка UUID?
-- Сценарий, где нужен стабильный identifier для одинакового входа, не решается случайным UUID по инерции?
-- Legacy wrapper вроде `{uuid}` добавляется только на boundary, а не превращен в отдельный альтернативный генератор?
-- Если UUID хранится в строковом поле или публичном contract, формат `36 chars + lowercase + dashes` не потерян по пути?
-- Если UUID пришел извне и влияет на lookup или доступ, в коде есть отдельная boundary validation, а не слепое доверие к строке?
-- `uniqid()` не стал новым default и остался только в локальном page/request-level exception-path?

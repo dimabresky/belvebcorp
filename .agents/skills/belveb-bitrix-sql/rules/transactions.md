@@ -197,21 +197,3 @@ function renameUser(int $userId, string $name): void
 	$connection->commitTransaction();
 }
 ```
-
-## Related Rules
-
-- [query-execution.md](query-execution.md) — выбор SQL API, соединения и безопасная сборка запросов.
-- [orm-persistence-write.md](orm-persistence-write.md) — проверка результатов ORM-записи и persistence lifecycle.
-
-## Checklist
-
-- Все операции транзакции используют одно и то же соединение?
-- У каждого успешно открытого уровня есть владелец его завершения при успехе и ошибке?
-- Ошибка начала уровня не приводит к rollback неоткрытого уровня?
-- Внутренний commit не считается окончательной фиксацией данных?
-- При вложенном rollback учтены различия MySQL и PostgreSQL?
-- После внутреннего rollback оставшийся внешний уровень явно завершается?
-- Неуспешный ORM `Result`, требующий отмены операции, проверяется явно?
-- После ошибки самого commit/rollback отсутствует слепой повторный rollback?
-- Код не обходит счётчик уровней ручным transaction SQL и не завершает неоткрытый уровень?
-- Семантика savepoint не переносится без проверки на другой драйвер?

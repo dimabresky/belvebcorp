@@ -38,12 +38,6 @@
 - Array filter допустим как compatibility path в существующем коде, но не должен появляться как новый preferred pattern рядом с `ConditionTree`.
 - `fetch()` / `fetchAll()` остаются нормальным выбором для aggregation, lightweight payload и горячих read paths, где Objectify не дает полезного контракта.
 
-## Related Rules
-
-- `rules/orm-objectify.md` — для выбора между объектами и массивами после query и для дальнейшей работы с `EntityObject` / `Collection`.
-- `rules/orm-persistence-write.md` — для write-path после чтения и для `buildFilterSql()` как мостика в mass write/delete сценарии.
-- `rules/orm-datamanager-map.md` — для entity map, relations и field declarations, на которые опирается query.
-
 ## Example 1
 
 Показывает: default path для нового чтения через `query()` и `ConditionTree`.
@@ -158,15 +152,3 @@ $result = TaskTable::getList([
 	'order' => ['ID' => 'DESC'],
 ]);
 ```
-
-## Checklist
-
-- Новый read-path начинается с `query()`, а не с `getList()` / `getRow()` по инерции?
-- Для нового фильтра используется `ConditionTree`, если логика уже сложнее простого compatibility-case?
-- `getList()` и array filter оставлены только как legacy boundary, а не как новый recommended pattern?
-- Между `fetchObject()` / `fetchCollection()` и `fetch()` / `fetchAll()` выбран осознанный result shape?
-- Object fetch не используется для aggregation или другого result shape, который не является сущностью?
-- Runtime fields регистрируются через field objects, а не через устаревший array-expression path?
-- `disableDataDoubling()` применяется как специальный инструмент для relation filter, а не как слепой default?
-- Доступ к private fields включается явно, если он действительно нужен?
-- Для mass SQL-сценария используется `buildFilterSql()`, если нужно переиспользовать ORM filter contract?

@@ -26,12 +26,6 @@
 - Если полноценный JWT/JWK parsing не нужен, но контракт требует unpadded Base64 URL-safe encode/decode для JOSE-совместимых фрагментов, используй `JWT::urlsafeB64Encode()` / `JWT::urlsafeB64Decode()`.
 - Если задача на самом деле про хранение секретов, TTL токена, endpoint lifecycle или политику аутентификации, этот файл не является главным правилом.
 
-## Related Rules
-
-- `rules/controller.md` - для controller lifecycle, filters и HTTP boundary вокруг JWT/JWK endpoint'ов.
-- `rules/request.md` - для выбора request API, если JWT/JWK/JOSE-данные приходят из query, header, cookie или JSON body.
-- `rules/persistent-storage.md` - если спор идет не о формате токена, а о хранении server-side token state, nonce, one-time key или TTL-состояния между запросами.
-
 ## Example 1
 
 Показывает: default path для выпуска и проверки JWT с явным алгоритмом и allowlist.
@@ -126,13 +120,3 @@ final class RsaKeyFragmentReader
 - `JWK::parseKey()` и `JWK::parseKeySet()` не являются общим parser-ом для любых key types; не подменяй этим ограниченным helper-ом сценарии с private keys или неподдержанным `kty`.
 - Наличие старого локального `base64UrlEncode()` в legacy-коде не делает его preferred path для нового кода рядом с `Bitrix\Main\Web\JWT`.
 - Если код уже живет вне JOSE/JWT/JWK-контракта и ему нужен обычный Base64, не тащи `JWT` в этот сценарий только потому, что у класса есть похожий helper.
-
-## Checklist
-
-- Для выпуска и проверки JWT используются `JWT::encode()` / `JWT::decode()`, а не ручная сборка сегментов и подписи?
-- В `JWT::decode()` передан явный allowlist алгоритмов, а не пустой или неявный набор?
-- Для JWK/JWKS verification key material выбран `JWK::parseKeySet()` / `JWK::parseKey()`, если сценарий действительно укладывается в RSA public key path?
-- Base64 URL-safe encode/decode выполняется через `JWT::urlsafeB64Encode()` / `JWT::urlsafeB64Decode()`, если это JOSE-compatible contract, а не generic Base64?
-- В коде не появился новый локальный helper для base64url там, где уже подходит `Bitrix\Main\Web\JWT`?
-- Exception-path с raw `n` / `e` decode не подменяет собой default path через `JWK::parseKey()` для обычного прикладного JWK parsing?
-- Файл не подменяет собой правила хранения token state, request parsing и controller lifecycle?

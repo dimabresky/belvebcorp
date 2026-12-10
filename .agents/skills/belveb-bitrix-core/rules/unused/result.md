@@ -5,7 +5,7 @@
 - Этот файл покрывает `Bitrix\Main\Result` из `main/lib/Result.php` как стандартный return-contract для service, command и integration layer.
 - Этот файл помогает решить, когда возвращать именно `Result`, как собирать success/failure outcome через `setData()`, `addError()` и `addErrors()`, и какой payload допустимо класть в `getData()`.
 - Этот файл не подменяет собой правила про `Bitrix\Main\Error`, `ErrorCollection`, `code`, `customData` и выбор между `getError()` и `getErrors()`; за error-contract переходи в `rules/error.md`.
-- Этот файл не описывает целиком controller lifecycle и типы HTTP-ответов; за `addError()` / `return null` / `AjaxJson` переходи в `rules/controller.md` и `rules/response.md`.
+- Этот файл не описывает целиком controller lifecycle и типы HTTP-ответов; за `addError()` / `return null` / `AjaxJson` переходи в `../component-actions.md` и `../response.md`.
 
 ## Rules
 
@@ -28,13 +28,7 @@
 - Если хочется создать отдельный `FooResult` только ради пары полей и `isSuccess`, сначала проверь, не выражается ли тот же контракт обычным `Bitrix\Main\Result`.
 - Если typed success-accessor заметно упрощает контракт, допустим наследник `Result` с `readonly` property или доменными getter-методами, но ошибки должны по-прежнему жить в базовом `Result`.
 - Если задача упирается не в сам `Result`, а в публичный контракт ошибок, переходи в `rules/error.md`.
-- Если вопрос про то, как controller завершает lifecycle после получения `Result`, переходи в `rules/controller.md` и `rules/response.md`.
-
-## Related Rules
-
-- `rules/error.md` — для `Error`, `ErrorCollection`, `code`, `customData`, `getError()` и `getErrors()`.
-- `rules/controller.md` — для controller lifecycle после получения `Result`.
-- `rules/response.md` — для `AjaxJson`, `Json` и других response paths поверх уже готового `Result`.
+- Если вопрос про то, как controller завершает lifecycle после получения `Result`, переходи в `../component-actions.md` и `../response.md`.
 
 ## Example 1
 
@@ -168,13 +162,3 @@ final class TeamResult extends Result
 - Не заводи в наследнике `Result` собственные поля `error`, `errors` или отдельный `isSuccess()`, если тот же flow уже выражен базовым классом.
 - Не складывай в `setData()` сырой внешний payload целиком, если вызывающему нужны только 1-2 согласованных поля.
 - Не схлопывай `getErrors()` в одну строку перед пробросом между слоями.
-
-## Checklist
-
-- Если методу нужен return DTO или outcome-contract между слоями, выбран именно `Bitrix\Main\Result`, а не самодельный контейнер?
-- `Result` используется только там, где действительно нужен success/failure contract с payload и ошибками, а не как универсальная обертка для любого метода?
-- В `setData()` лежит минимальный и заранее понятный payload для вызывающего кода?
-- Если используется наследник `Result`, он только типизирует контракт и не подменяет базовый error-flow собственными полями или своим `isSuccess()`?
-- После `addError()` или `addErrors()` failure-path завершается без смешивания с success-data, если metadata на ошибке не оговорена явно?
-- Вложенные ошибки пробрасываются через `addErrors($nestedResult->getErrors())`, а не схлопываются в одну строку?
-- Граница между `Result`-правилом и error/controller/response rules сохранена без дублирования соседних тем?

@@ -30,10 +30,6 @@
 - Если потерю значения можно безопасно пережить и просто пересчитать данные заново, используй `Cache` или `ManagedCache`.
 - Если данные нужны только в рамках request batching и дальше всё равно должны уйти в persistent storage, используй `DeferredStorageDecorator` поверх `PersistentStorageInterface`.
 
-## Related Rules
-
-- `rules/option.md` — для постоянной конфигурации модуля или портала через `Bitrix\Main\Config\Option`, `default_option.php` и site-specific options.
-
 ## Example 1
 
 Показывает: базовый рекомендуемый путь для временного server-side state, который переживает запрос и естественно истекает.
@@ -163,14 +159,3 @@ final class CounterPresenter
 	}
 }
 ```
-
-## Checklist
-
-- Временное server-side состояние, которое должно истечь, хранится в `PersistentStorageInterface`, а не в `Option`?
-- `Option` используется только для постоянной конфигурации, feature flags, product-policy или site-specific settings без TTL?
-- Для `PersistentStorageInterface` задан явный положительный TTL, а не неявное бессрочное хранение?
-- Cache или `ManagedCache` не используется как источник истины для flow-state, если потеря значения меняет поведение сценария?
-- `PersistentStorageInterface` не используется вместо cache там, где значение можно безопасно пересчитать из первичного источника?
-- Ключи storage namespaced и выражают доменный контекст, а не являются короткими глобальными строками без префикса?
-- Payload для storage остаётся JSON-safe и не тащит в `JsonField` сложные объекты с неявной сериализацией?
-- Для request batching выбран `DeferredStorageDecorator`, если код делает много локальных `set()` перед финальным сохранением?

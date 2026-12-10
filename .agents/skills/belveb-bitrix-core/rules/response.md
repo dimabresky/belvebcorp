@@ -5,7 +5,7 @@
 - Этот файл покрывает `Bitrix\Main\Response`, `Bitrix\Main\HttpResponse` и основные `Bitrix\Main\Engine\Response\*` как штатный response layer в Bitrix-коде.
 - Этот файл помогает выбрать между plain data из controller, `Json`, `AjaxJson`, `Redirect`, render-response, `File` и низкоуровневым `HttpResponse`.
 - Этот файл помогает развести response API с ручным `header()`, `Set-Cookie`, `setcookie()` и ad hoc output protocol.
-- Этот файл не описывает controller lifecycle, filters и orchestration action целиком; для этого переходи в `rules/controller.md`.
+- Этот файл не описывает controller lifecycle, filters и orchestration action целиком; для этого переходи в `rules/component-actions.md`.
 - Этот файл не превращается в каталог всех специализированных response-классов ядра и не описывает подробно legacy output buffering или cookie policy.
 
 ## Rules
@@ -36,11 +36,6 @@
 - Если нужен HTML/view/component response, используй `render*` helper или `Component` / `HtmlContent`.
 - Если нужен file download, используй `Engine\Response\File`.
 - Если хочется звать `setContent()` или `header()` из controller action, сначала проверь, не выражается ли сценарий штатным response type.
-
-## Related Rules
-
-- `rules/controller.md` — для того, как action возвращает response в общем controller lifecycle и где проходит граница между orchestration и response handling.
-- `rules/request.md` — для чтения request headers, cookies и JSON body до сборки ответа.
 
 ## Example 1
 
@@ -189,14 +184,3 @@ final class HealthcheckResponseFactory
 	}
 }
 ```
-
-## Checklist
-
-- Для ответа выбран штатный response mechanism Bitrix, а не ручной `header()` по инерции?
-- JSON response оформлен через `Json` или `AjaxJson`, если нужен именно этот envelope, а не через ручной `json_encode()` + `Content-Type`?
-- Redirect оформлен через `redirectTo()` или `Redirect`, а не через ручной `Location`?
-- Cookies ставятся через `Web\Cookie` и `addCookie()`, а не через `Set-Cookie` string или `setcookie()` как default?
-- `allowPersistentCookies()` используется только там, где сценарий действительно про consent на persistent cookies?
-- Render/file scenarios не сведены к `setContent()` и ручным заголовкам, если у Bitrix уже есть подходящий response type?
-- Low-level `setContent()` / `appendContent()` / `copyHeadersTo()` не стали общим паттерном для обычных controller action?
-- Если в коде все же остался ручной `header()`, это действительно legacy или boundary-исключение, а не новый default?

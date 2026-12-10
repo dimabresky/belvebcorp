@@ -5,8 +5,8 @@
 - Этот файл покрывает `Bitrix\Main\Validation`: attributes из `Bitrix\Main\Validation\Rule\...`, `ValidationService`, `ValidationResult`, `ValidationError`, `ValidationGroup`, `ValidationParameter` и `#[Validatable]`.
 - Этот файл помогает выбрать между validation attributes на scalar-параметрах, request DTO через `ValidationParameter` и явным `ValidationService::validate()` вне controller AutoWire.
 - Этот файл описывает built-in validation rules, class-level validation и написание custom validators / custom attributes.
-- Этот файл не описывает controller lifecycle целиком, response handling, `addError()` и filters; для этого переходи в `rules/controller.md`.
-- Этот файл не описывает URI-level ограничения; для этого переходи в `rules/routing.md`.
+- Этот файл не описывает controller lifecycle целиком, response handling, `addError()` и filters; для этого переходи в `../component-actions.md`.
+- Этот файл не описывает URI-level ограничения; для этого переходи в `routing.md`.
 - Этот файл не описывает ORM field validators и другие не-`Bitrix\Main\Validation` validation pipelines как основной default.
 
 ## Rules
@@ -114,11 +114,6 @@
 - `Bitrix\Main\Validation\Rule\OnlyOneOfPropertyRequired`
   Когда использовать: из нескольких полей должен быть заполнен ровно один вариант.
   Underlying mechanism: отдельная логика в самом attribute, без выделенного built-in validator.
-
-## Related Rules
-
-- `rules/controller.md` — для выбора controller pattern, lifecycle ошибок, `addError()` и того, где заканчивается ответственность action.
-- `rules/routing.md` — для route-level ограничений вроде `where(...)`, HTTP-методов и legacy routing handler-ов.
 
 ## Example 1
 
@@ -375,14 +370,3 @@ final readonly class PublishRequest
 	}
 }
 ```
-
-## Checklist
-
-- Для простого scalar input использованы attributes на параметрах action вместо лишнего DTO?
-- Для связного input contract выбран request DTO + `ValidationParameter`, если нужны маппинг, нормализация или несколько связанных правил?
-- Built-in rules использованы как default path до написания custom validator?
-- `#[Validatable]` применяется только к вложенным объектам или коллекциям объектов, которые несут собственные validation rules?
-- Межполевая зависимость выражена через class-level rule, а не через ручную проверку в controller?
-- `ValidationGroup` введен только там, где реально есть несколько самостоятельных режимов валидации?
-- При custom validation логика оформлена через `ValidatorInterface` и attribute, а не вынесена в ad hoc проверки по месту использования?
-- Ответственность validation не смешана с controller lifecycle, filters и route-level ограничениями?

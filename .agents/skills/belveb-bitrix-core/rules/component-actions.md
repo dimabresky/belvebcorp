@@ -9,7 +9,7 @@
 - Публичный контракт — методы `<имя>Action()`; бизнес-логику выноси в `php_interface/include/classes/` (`*Service`, доменные классы), не раздувай action.
 - Настраивай доступ через `configureActions()`: `prefilters` (`Authentication`, `HttpMethod`, `Csrf` и др.). В проекте чаще `configureActions()`, чем attributes — повторяй соседний компонент.
 - Реализуй `Errorable`: `ErrorCollection` в конструкторе, `getErrors()`, `getErrorByCode()`; ошибки action — `addError(new Error(…))` или доменные коды как в соседних компонентах.
-- Гость на action компонента: **HTTP 401**, JSON (через prefilters). Для точек в `ajax/` — см. skill `belveb-portal`, rule `ajax-endpoints.md` (**403**).
+- Гость на action компонента: **HTTP 401**, JSON (через prefilters). Для точек в `ajax/` — см. **AGENTS.md** (безопасность, **403**).
 - Вход компонента: предпочитай `$this->request` (`Bitrix\Main\Request`) вместо `$_GET`/`$_POST`/`$_REQUEST`. Новый код — через `getPost()`, `getQuery()`, `getFile()`; legacy array-access в старых файлах не размножай.
 - Не вставляй `sessid` в HTML — Bitrix подставляет при `runComponentAction`.
 - Имена: компонент `belveb:имя` без дублирования namespace в имени PHP-класса.
@@ -20,8 +20,8 @@
 - [request.md](./request.md) — чтение query/post/JSON.
 - [response.md](./response.md) — типы ответа (если action возвращает не массив).
 - [error.md](./error.md) — контракт ошибок.
-- [result.md](./result.md) — `Bitrix\Main\Result` из сервисов.
-- [validation.md](./validation.md) — валидация входа.
+- [result.md](./unused/result.md) — `Bitrix\Main\Result` из сервисов.
+- [validation.md](./unused/validation.md) — валидация входа.
 
 ## Пример
 

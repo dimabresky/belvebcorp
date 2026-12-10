@@ -5,7 +5,7 @@
 - Этот файл покрывает `Bitrix\Main\Command\CommandInterface`, `AbstractCommand`, `CommandValidationException` и `CommandException` из `main/lib/Command/`.
 - Команда оформляет одну прикладную операцию с явными входными данными и результатом. Используй её, когда операции нужен отдельный вызываемый контракт; не выделяй команду для каждого вспомогательного метода. Границы доменов и устройство application layer определяй по соглашениям модуля.
 - Это не CLI-команды из `Bitrix\Main\Cli\Command`: `CommandInterface` задаёт только `run(): Result`, без регистрации, очереди или command bus.
-- За выбором validation attributes переходи в [validation.md](validation.md), за payload результата — в [result.md](result.md), за контрактом ошибок — в [error.md](error.md). HTTP-адаптацию описывает [controller.md](controller.md).
+- За выбором validation attributes переходи в [validation.md](validation.md), за payload результата — в [result.md](result.md), за контрактом ошибок — в [error.md](../error.md). HTTP-адаптацию описывает [component-actions.md](../component-actions.md).
 
 ## Rules
 
@@ -198,14 +198,3 @@ final class PublishDocumentCommand extends AbstractCommand
 ```
 
 Валидация и `beforeRun()` выполняются до открытия транзакции, `afterRun()` — после её завершения. Изменения БД, которые должны откатываться вместе с операцией, держи внутри `execute()`. Письма и другие внешние эффекты rollback не отменяет.
-
-## Checklist
-
-- Команда реализует `execute(): Result`, а вызывающий код использует `run()`?
-- Входные данные и validation attributes объявлены на свойствах команды?
-- При переопределении `validate()` сохранены штатные проверки?
-- Вызывающий код различает неуспешный `Result` и `CommandValidationException`?
-- Success-payload читается после `isSuccess()`?
-- `beforeRun()` возвращает `null` именно на пути продолжения?
-- `afterRun()` не используется как гарантированная очистка или сигнал успешного commit?
-- Для атомарной операции транзакция находится внутри `execute()` и откатывается при отказе и исключении?

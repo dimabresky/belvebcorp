@@ -5,9 +5,9 @@
 - Этот файл покрывает выбор между `Bitrix\Main\DI\ServiceLocator`, action autowiring и ручным `new` при получении shared service-зависимостей в Bitrix-коде.
 - Этот файл покрывает `ServiceLocator::getInstance()`, `get()`, `has()`, `addInstance()`, `addInstanceLazy()` и регистрацию сервисов через `{module}/.settings.php`.
 - Этот файл помогает решить, когда зависимость должна приходить из контейнера по FQCN или service id, а когда допустимо создать объект вручную.
-- Этот файл не описывает controller lifecycle, filters и общие правила для `*Action()`; для них переходи в `rules/controller.md`.
-- Этот файл не описывает выбор между `PersistentStorageInterface`, `Option` и cache; для этого переходи в `rules/persistent-storage.md`.
-- Этот файл не описывает validation pipeline и `ValidationService` как отдельную тему; для этого переходи в `rules/validation.md`.
+- Этот файл не описывает controller lifecycle, filters и общие правила для `*Action()`; для них переходи в `../component-actions.md`.
+- Этот файл не описывает выбор между `PersistentStorageInterface`, `Option` и cache; для этого переходи в `persistent-storage.md`.
+- Этот файл не описывает validation pipeline и `ValidationService` как отдельную тему; для этого переходи в `validation.md`.
 
 ## Rules
 
@@ -32,12 +32,6 @@
 - Если dependency выражена интерфейсом или требует нестандартной сборки, регистрируй её в `.settings.php`.
 - Если объект краткоживущий и сам по себе не является shared service, создавай его через `new`.
 - Если объект требует runtime-аргументы, которые контейнер не должен угадывать, используй factory или явную сборку вместо прямого `get(ClassName::class)`.
-
-## Related Rules
-
-- `rules/controller.md` — для тонкого controller action, action parameter autowiring и общих container-friendly правил controller layer.
-- `rules/persistent-storage.md` — для сценариев, где `ServiceLocator` используется только как путь к `PersistentStorageInterface`, а главный вопрос состоит в выборе storage-механизма.
-- `rules/validation.md` — для случаев, где `ServiceLocator` лишь достаёт `ValidationService`, а главный выбор касается validation attributes, DTO и `ValidationParameter`.
 
 ## Example 1
 
@@ -163,12 +157,3 @@ final class InviteScenarioFactory
 - String service id вроде `'main.validation.service'` допустим, если это уже устоявшийся framework API и FQCN не является единственным canonical key.
 - Legacy singleton вроде `Application::getInstance()` или `EventManager::getInstance()` может встречаться как часть framework integration, но для нового shared service предпочитай `ServiceLocator` или action autowiring.
 - `addInstance()` и `addInstanceLazy()` допустимы в bootstrap / registration code, но не как массовый паттерн прикладной логики.
-
-## Checklist
-
-- Shared service не создаётся вручную через `new`, если его можно получить через action autowiring, constructor dependency или `ServiceLocator`?
-- Для controller dependency выбран action parameter / `AutoWire`, а не ad hoc создание внутри action?
-- Для interface или abstract dependency есть явная регистрация в `.settings.php`?
-- `ServiceLocator::get(ClassName::class)` не используется для класса с runtime-specific scalar или нетипизированными constructor arguments без отдельной registration/factory стратегии?
-- `new` оставлен только для локальных short-lived объектов, value objects, response/filter objects, decorator/factory cases или других осознанных исключений?
-- `addInstance()` и `addInstanceLazy()` не используются как обычная замена dependency flow в прикладном коде?
