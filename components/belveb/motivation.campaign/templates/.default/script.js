@@ -44,6 +44,10 @@
         };
         var resetForm = function () {
             form.reset();
+            Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), function (input) {
+                input.value = '';
+                input.defaultValue = '';
+            });
             Array.prototype.forEach.call(form.querySelectorAll('[aria-pressed="true"]'), function (button) {
                 button.setAttribute('aria-pressed', 'false');
             });

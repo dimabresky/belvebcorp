@@ -37,7 +37,7 @@ final class CatalogInstaller
         }
 
         return [
-            'offices' => $this->ensureIblock(self::OFFICES_CODE, self::OFFICES_API, 'BELVEB_MOTIVATION_OFFICES_NAME', 310),
+            'offices' => $this->ensureIblock(self::OFFICES_CODE, self::OFFICES_API, 'BELVEB_MOTIVATION_OFFICES_NAME', 310, ['2' => 'R', '1' => 'X']),
             'requests' => $this->ensureRequests(),
         ];
     }
@@ -65,7 +65,7 @@ final class CatalogInstaller
 
     private function ensureRequests(): int
     {
-        $id = $this->ensureIblock(self::REQUESTS_CODE, self::REQUESTS_API, 'BELVEB_MOTIVATION_REQUESTS_NAME', 320);
+        $id = $this->ensureIblock(self::REQUESTS_CODE, self::REQUESTS_API, 'BELVEB_MOTIVATION_REQUESTS_NAME', 320, ['1' => 'X', '2' => 'D']);
         $sort = 100;
         foreach ([
             'EMPLOYEE_NAME',
@@ -88,7 +88,10 @@ final class CatalogInstaller
         return $id;
     }
 
-    private function ensureIblock(string $code, string $api, string $namePhrase, int $sort): int
+    /**
+     * @param array<string, string> $groups
+     */
+    private function ensureIblock(string $code, string $api, string $namePhrase, int $sort, array $groups): int
     {
         $found = \CIBlock::GetList([], [
             'TYPE' => self::TYPE_ID,
@@ -96,7 +99,10 @@ final class CatalogInstaller
             'CHECK_PERMISSIONS' => 'N',
         ])->Fetch();
         if (is_array($found)) {
-            return (int) $found['ID'];
+            $id = (int) $found['ID'];
+            \CIBlock::SetPermission($id, $groups);
+
+            return $id;
         }
 
         $iblock = new \CIBlock();
@@ -111,7 +117,7 @@ final class CatalogInstaller
             'LID' => $sites,
             'SITE_ID' => $sites,
             'SORT' => $sort,
-            'GROUP_ID' => ['2' => 'R', '1' => 'X'],
+            'GROUP_ID' => $groups,
             'RIGHTS_MODE' => 'S',
             'VERSION' => 2,
             'INDEX_ELEMENT' => 'N',

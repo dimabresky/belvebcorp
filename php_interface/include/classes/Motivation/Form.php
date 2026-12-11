@@ -67,7 +67,7 @@ final class Form
     {
         $codes = [];
         foreach ($this->fields() as $code => $field) {
-            if (!$field['optional']) {
+            if (!$field['optional'] && $field['type'] !== 'readonly') {
                 $codes[] = $code;
             }
         }

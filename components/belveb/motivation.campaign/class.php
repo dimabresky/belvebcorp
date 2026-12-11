@@ -57,7 +57,7 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
      */
     public function listKeysSignedParameters(): array
     {
-        return ['SHOW', 'REQUIRED', 'LOG'];
+        return ['SHOW', 'REQUIRED', 'LOG', 'CRM_ENTITY_TYPE_ID'];
     }
 
     /**
@@ -77,16 +77,18 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
     {
         global $USER, $APPLICATION;
 
-        $this->rememberRuntime();
         if (!is_object($USER) || $USER->IsAuthorized() !== true) {
             $APPLICATION->AuthForm((string) Loc::getMessage('BELVEB_MOTIVATION_AUTH'));
 
             return;
         }
 
-        CrmLists::remember((int) ($this->arParams['CRM_ENTITY_TYPE_ID'] ?? CrmLists::DEFAULT_ENTITY));
+        CrmLists::keep(
+            (string) ($this->arParams['CRM_REST'] ?? ''),
+            (int) ($this->arParams['CRM_ENTITY_TYPE_ID'] ?? 0)
+        );
         $shown = $this->codes('SHOW', $this->form->shownByDefault());
-        $required = array_values(array_intersect($this->codes('REQUIRED', $this->form->requiredByDefault()), $shown));
+        $required = $this->requiredCodes($shown);
         $places = $this->places();
         $this->arResult = [
             'SIGNED' => $this->getSignedParameters(),
@@ -122,7 +124,10 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
             return null;
         }
         try {
-            return CrmLists::sync($webhook, (int) $entityTypeId);
+            $result = CrmLists::sync($webhook, (int) $entityTypeId);
+            CrmLists::keep($webhook, (int) $entityTypeId);
+
+            return $result;
         } catch (\RuntimeException $exception) {
             $this->errors->setError(new Error($exception->getMessage(), 'sync'));
 
@@ -146,7 +151,7 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
         }
 
         $shown = $this->codes('SHOW', $this->form->shownByDefault());
-        $required = array_values(array_intersect($this->codes('REQUIRED', $this->form->requiredByDefault()), $shown));
+        $required = $this->requiredCodes($shown);
         $clean = $this->clean($raw, $shown, $this->employee($userId));
         $error = $this->invalid($clean, $shown, $required);
         if ($error !== '') {
@@ -156,7 +161,7 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
             return null;
         }
 
-        $id = $this->store($clean);
+        $id = $this->store($clean, $userId);
         if ($id <= 0) {
             $this->logSubmit('local_save_failed', 0, $clean, '');
             $this->errors->setError(new Error((string) Loc::getMessage('BELVEB_MOTIVATION_SAVE_ERROR'), 'save'));
@@ -165,16 +170,20 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
         }
 
         $this->logSubmit('local_saved', $id, $clean, '');
-        $runtime = $this->runtime();
+        $entity = (int) ($this->arParams['CRM_ENTITY_TYPE_ID'] ?? 0);
+        if ($entity <= 0) {
+            $entity = CrmLists::entityTypeId();
+        }
         try {
-            $crmId = CrmLists::addItem($runtime['webhook'], $runtime['entity'], $clean);
+            $crmId = CrmLists::addItem(CrmLists::webhook(), $entity, $clean);
         } catch (\RuntimeException $exception) {
-            $this->logCrm($id, $clean, 0, $exception);
+            $this->logCrm($id, $clean, 0, $exception, $entity);
             $this->errors->setError(new Error($exception->getMessage(), 'crm'));
 
             return null;
         }
-        $this->logCrm($id, $clean, $crmId, null);
+        $this->forgetPending();
+        $this->logCrm($id, $clean, $crmId, null, $entity);
 
         return ['id' => $id];
     }
@@ -205,12 +214,11 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
     /**
      * @param array<string, string> $clean
      */
-    private function logCrm(int $localId, array $clean, int $crmId, ?\RuntimeException $error): void
+    private function logCrm(int $localId, array $clean, int $crmId, ?\RuntimeException $error, int $entity): void
     {
         if (($this->arParams['LOG'] ?? 'N') !== 'Y') {
             return;
         }
-        $runtime = $this->runtime();
         if ($error instanceof \Belveb\Motivation\CrmFailure) {
             $diagnostic = $error->logText();
         } elseif ($error !== null) {
@@ -219,63 +227,18 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
             $diagnostic = 'status=200 bitrix=- description="-" detail="-"';
         }
         $line = sprintf(
-            '// %s stage=crm_result local_id=%d crm_id=%d entity=%d webhook=%s runtime=%s http=%s method=crm.item.add useOriginalUfNames=Y categoryId=default archived=skipped %s sent=%s %s',
+            '// %s stage=crm_result local_id=%d crm_id=%d entity=%d webhook=%s http=%s method=crm.item.add useOriginalUfNames=Y categoryId=default archived=skipped %s sent=%s %s',
             date('Y-m-d H:i:s'),
             $localId,
             $crmId,
-            $runtime['entity'],
-            $runtime['webhook'] === '' ? 'missing' : 'present',
-            $runtime['source'],
+            $entity,
+            CrmLists::webhook() === '' ? 'missing' : 'present',
             $crmId > 0 ? 'sent' : 'error',
             $diagnostic,
             CrmLists::itemShape($clean),
             CrmLists::itemReport($clean)
         );
         $this->appendLog($line);
-    }
-
-    /**
-     * @return array{webhook: string, entity: int, source: string}
-     */
-    private function runtime(): array
-    {
-        $path = $this->runtimePath();
-        if (!is_file($path)) {
-            return ['webhook' => '', 'entity' => 0, 'source' => 'missing'];
-        }
-        $data = include $path;
-        if (!is_array($data)) {
-            return ['webhook' => '', 'entity' => 0, 'source' => 'empty'];
-        }
-
-        return [
-            'webhook' => CrmLists::normalize((string) ($data['webhook'] ?? '')),
-            'entity' => (int) ($data['entity'] ?? 0),
-            'source' => 'page',
-        ];
-    }
-
-    private function rememberRuntime(): void
-    {
-        $path = $this->runtimePath();
-        $directory = dirname($path);
-        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-            return;
-        }
-        $payload = var_export([
-            'webhook' => CrmLists::normalize((string) ($this->arParams['CRM_REST'] ?? '')),
-            'entity' => (int) ($this->arParams['CRM_ENTITY_TYPE_ID'] ?? 0),
-        ], true);
-        file_put_contents(
-            $path,
-            "<?php\nif (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {\n    http_response_code(404);\n    exit;\n}\nreturn {$payload};\n",
-            LOCK_EX
-        );
-    }
-
-    private function runtimePath(): string
-    {
-        return dirname(__FILE__) . '/logs/submit-runtime.php';
     }
 
     private function appendLog(string $line): void
@@ -289,6 +252,21 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
             file_put_contents($path, "<?php\nhttp_response_code(404);\nexit;\n", LOCK_EX);
         }
         file_put_contents($path, $line . "\n", FILE_APPEND | LOCK_EX);
+    }
+
+    /**
+     * @param list<string> $shown
+     * @return list<string>
+     */
+    private function requiredCodes(array $shown): array
+    {
+        $required = array_values(array_intersect($this->codes('REQUIRED', $this->form->requiredByDefault()), $shown));
+        $fields = $this->form->fields();
+
+        return array_values(array_filter(
+            $required,
+            static fn (string $code): bool => ($fields[$code]['type'] ?? '') !== 'readonly'
+        ));
     }
 
     /**
@@ -569,7 +547,7 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
     /**
      * @param array<string, string> $clean
      */
-    private function store(array $clean): int
+    private function store(array $clean, int $userId): int
     {
         if (!Loader::includeModule('iblock')) {
             return 0;
@@ -582,6 +560,7 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
         if (!is_array($found)) {
             return 0;
         }
+        $iblockId = (int) $found['ID'];
         $map = [
             'EMPLOYEE_NAME' => $clean['employee_name'],
             'EMPLOYEE_NUMBER' => $clean['employee_number'],
@@ -596,15 +575,80 @@ class MotivationCampaignComponent extends CBitrixComponent implements Controller
             'OFFICE' => $clean['office'],
             'MANAGER_NAME' => $clean['manager_name'],
         ];
+        $name = 'Заявка ' . ($clean['client_unp'] !== '' ? $clean['client_unp'] : date('d.m.Y H:i'));
+        $existing = $this->pendingId($userId, $clean);
         $element = new \CIBlockElement();
-        $id = $element->Add([
-            'IBLOCK_ID' => (int) $found['ID'],
+        if ($existing > 0 && $this->requestExists($iblockId, $existing)) {
+            $element->Update($existing, ['NAME' => $name]);
+            \CIBlockElement::SetPropertyValuesEx($existing, $iblockId, $map);
+
+            return $existing;
+        }
+        $id = (int) $element->Add([
+            'IBLOCK_ID' => $iblockId,
             'ACTIVE' => 'Y',
-            'NAME' => 'Заявка ' . ($clean['client_unp'] !== '' ? $clean['client_unp'] : date('d.m.Y H:i')),
+            'NAME' => $name,
             'PROPERTY_VALUES' => $map,
         ]);
+        if ($id > 0) {
+            $this->rememberPending($userId, $clean, $id);
+        }
 
-        return (int) $id;
+        return $id;
+    }
+
+    /**
+     * @param array<string, string> $clean
+     */
+    private function pendingId(int $userId, array $clean): int
+    {
+        $stored = \Bitrix\Main\Application::getInstance()->getSession()->get('BELVEB_MOTIVATION_PENDING');
+        if (!is_array($stored) || (int) ($stored['user'] ?? 0) !== $userId) {
+            return 0;
+        }
+        if ((string) ($stored['key'] ?? '') !== $this->pendingKey($clean)) {
+            return 0;
+        }
+
+        return (int) ($stored['id'] ?? 0);
+    }
+
+    /**
+     * @param array<string, string> $clean
+     */
+    private function rememberPending(int $userId, array $clean, int $id): void
+    {
+        \Bitrix\Main\Application::getInstance()->getSession()->set('BELVEB_MOTIVATION_PENDING', [
+            'user' => $userId,
+            'key' => $this->pendingKey($clean),
+            'id' => $id,
+        ]);
+    }
+
+    private function forgetPending(): void
+    {
+        \Bitrix\Main\Application::getInstance()->getSession()->remove('BELVEB_MOTIVATION_PENDING');
+    }
+
+    /**
+     * @param array<string, string> $clean
+     */
+    private function pendingKey(array $clean): string
+    {
+        ksort($clean);
+
+        return hash('sha256', implode("\n", $clean));
+    }
+
+    private function requestExists(int $iblockId, int $id): bool
+    {
+        $row = \CIBlockElement::GetList([], [
+            'ID' => $id,
+            'IBLOCK_ID' => $iblockId,
+            'CHECK_PERMISSIONS' => 'N',
+        ], false, false, ['ID'])->Fetch();
+
+        return is_array($row);
     }
 
     private function officesId(): int

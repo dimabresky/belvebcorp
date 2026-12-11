@@ -68,12 +68,24 @@ final class CrmLists
         Loc::loadMessages(__FILE__);
     }
 
-    public static function remember(int $entityTypeId): void
+    /**
+     * Saves a non-empty webhook and entity id only when the value changed.
+     * An empty webhook does not erase the stored one.
+     */
+    public static function keep(string $webhook, int $entityTypeId): void
     {
-        if ($entityTypeId > 0) {
+        $webhook = self::normalize($webhook);
+        if ($webhook !== '' && $webhook !== self::webhook()) {
+            Option::set(self::MODULE_ID, 'webhook', $webhook);
+        }
+        if ($entityTypeId > 0 && (string) $entityTypeId !== (string) Option::get(self::MODULE_ID, 'entity_type_id', '')) {
             Option::set(self::MODULE_ID, 'entity_type_id', (string) $entityTypeId);
         }
-        Option::delete(self::MODULE_ID, ['name' => 'webhook']);
+    }
+
+    public static function webhook(): string
+    {
+        return self::normalize((string) Option::get(self::MODULE_ID, 'webhook', ''));
     }
 
     /**
