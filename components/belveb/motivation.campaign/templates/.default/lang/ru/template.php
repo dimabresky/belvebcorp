@@ -1,0 +1,35 @@
+<?php
+
+$MESS['BELVEB_MOTIVATION_DOC_CAPTION'] = 'Документ кампании';
+$MESS['BELVEB_MOTIVATION_DOC_TITLE'] = 'Условия мотивационной кампании по привлечению корпоративных клиентов';
+$MESS['BELVEB_MOTIVATION_OPEN'] = 'Открыть';
+$MESS['BELVEB_MOTIVATION_DOWNLOAD'] = 'Скачать';
+$MESS['BELVEB_MOTIVATION_PROGRESS'] = 'Ход заполнения';
+$MESS['BELVEB_MOTIVATION_FORM_TITLE'] = 'Направить нового клиента';
+$MESS['BELVEB_MOTIVATION_FORM_LEAD'] = 'Поля со звёздочкой обязательны. ФИО, табельный номер и должность подставлены из профиля.';
+$MESS['BELVEB_MOTIVATION_READY'] = 'Готово';
+$MESS['BELVEB_MOTIVATION_OF'] = 'из';
+$MESS['BELVEB_MOTIVATION_UNP_PLACEHOLDER'] = '9 цифр';
+$MESS['BELVEB_MOTIVATION_UNP_HINT'] = 'Девять цифр, например 190123456';
+$MESS['BELVEB_MOTIVATION_CITY_PLACEHOLDER'] = 'Выберите город';
+$MESS['BELVEB_MOTIVATION_CITY_SEARCH'] = 'Поиск';
+$MESS['BELVEB_MOTIVATION_PHONE_PLACEHOLDER'] = '+375 (29) 123-45-67';
+$MESS['BELVEB_MOTIVATION_PHONE_HINT'] = 'Формат подставится сам, достаточно вводить цифры';
+$MESS['BELVEB_MOTIVATION_DEPARTMENT_PLACEHOLDER'] = 'Выберите подразделение';
+$MESS['BELVEB_MOTIVATION_PRODUCT_PLACEHOLDER'] = 'Выберите продукт';
+$MESS['BELVEB_MOTIVATION_OFFICE_PLACEHOLDER'] = 'Выберите офис';
+$MESS['BELVEB_MOTIVATION_PERSON_PLACEHOLDER'] = 'ФИО контактного лица';
+$MESS['BELVEB_MOTIVATION_MANAGER_PLACEHOLDER'] = 'ФИО менеджера';
+$MESS['BELVEB_MOTIVATION_MANAGER_HINT'] = 'Если клиент уже общался с менеджером';
+$MESS['BELVEB_MOTIVATION_CONSENT'] = 'Я ознакомился(-ась) с условиями мотивационной кампании и подтверждаю, что контактное лицо клиента согласно на передачу его данных банку.';
+$MESS['BELVEB_MOTIVATION_OPEN_TERMS'] = 'Открыть условия кампании';
+$MESS['BELVEB_MOTIVATION_FILLED'] = 'Заполнено';
+$MESS['BELVEB_MOTIVATION_DRAFT'] = 'Сохранить черновик';
+$MESS['BELVEB_MOTIVATION_DRAFT_SAVED'] = 'Черновик сохранён';
+$MESS['BELVEB_MOTIVATION_SUBMIT'] = 'Отправить заявку';
+$MESS['BELVEB_MOTIVATION_SENDING'] = 'Отправка';
+$MESS['BELVEB_MOTIVATION_SENT'] = 'Заявка отправлена';
+$MESS['BELVEB_MOTIVATION_CHECK'] = 'Заполните обязательные поля';
+$MESS['BELVEB_MOTIVATION_LAST_PLACEHOLDER'] = 'Фамилия';
+$MESS['BELVEB_MOTIVATION_NAME_PLACEHOLDER'] = 'Имя';
+$MESS['BELVEB_MOTIVATION_MIDDLE_PLACEHOLDER'] = 'Отчество';

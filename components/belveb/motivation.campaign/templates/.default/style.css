@@ -1,0 +1,827 @@
+.motivation {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    color: #333740;
+}
+
+.motivation-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px;
+    border: 2px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.motivation-file__main,
+.motivation-file__actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.motivation-file__main {
+    gap: 20px;
+    min-width: 0;
+}
+
+.motivation-file__icon {
+    position: relative;
+    display: grid;
+    flex: 0 0 80px;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background: #e9ecff;
+}
+
+.motivation-file__tag {
+    position: absolute;
+    left: 10px;
+    bottom: 18px;
+    padding: 4px 5px;
+    border-radius: 4px;
+    background: #eb4254;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.motivation-file__text {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.motivation-file__caption,
+.motivation-file__size {
+    color: #9799b1;
+    font-size: 16px;
+    line-height: 18px;
+}
+
+.motivation-file__title {
+    color: #333740;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.motivation-file__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: 5px;
+    height: 40px;
+    padding: 0 20px;
+    border: 1px solid rgba(91, 120, 251, 0.6);
+    border-radius: 10px;
+    background: transparent;
+    color: #0d0c54;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.8px;
+    line-height: 20px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .3s, background-color .3s, border-color .3s;
+}
+
+.motivation-file__button svg {
+    flex: 0 0 auto;
+}
+
+.motivation-file__button:hover,
+.motivation-file__button:focus-visible {
+    border-color: #5b78fb;
+    background: transparent;
+    color: #5b78fb;
+}
+
+.motivation-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.motivation-progress,
+.motivation-section,
+.motivation-submit {
+    border: 1px solid #e7e7f0;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.motivation-progress {
+    border-color: #e9ecff;
+    padding: 20px;
+}
+
+.motivation-progress__title,
+.motivation-section h3,
+.motivation-main__intro h2 {
+    margin: 0;
+    color: #333740;
+    font-weight: 700;
+}
+
+.motivation-progress__title {
+    font-size: 15px;
+    line-height: 21px;
+}
+
+.motivation-progress__bar {
+    overflow: hidden;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: #e7e7f0;
+}
+
+.motivation-progress__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #6177f3;
+    transition: width .3s;
+}
+
+.motivation-progress__count {
+    margin-top: 6px;
+    color: #9799b1;
+    font-size: 13px;
+    line-height: 19.5px;
+}
+
+.motivation-progress__steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+}
+
+.motivation-progress__steps li,
+.motivation-section__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.motivation-progress__badge,
+.motivation-section__badge {
+    display: grid;
+    flex: 0 0 36px;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: #6177f3;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    transition: background-color .3s;
+}
+
+.motivation-progress__badge.is-swap,
+.motivation-section__badge.is-swap {
+    animation: motivation-badge .3s;
+}
+
+@keyframes motivation-badge {
+    from {
+        transform: scale(.7);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+.motivation-progress__steps .is-done .motivation-progress__badge,
+.motivation-section.is-done .motivation-section__badge {
+    background: #46be87;
+}
+
+.motivation-progress__name {
+    display: block;
+    color: #333740;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 21px;
+}
+
+.motivation-progress__step-count,
+.motivation-section__titles p,
+.motivation-field__hint {
+    color: #9799b1;
+}
+
+.motivation-progress__step-count,
+.motivation-section__status {
+    font-size: 15px;
+    line-height: 21px;
+}
+
+.motivation-progress__steps .is-done .motivation-progress__step-count,
+.motivation-section.is-done .motivation-section__status {
+    color: #46be87;
+}
+
+.motivation-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.motivation-main__intro h2 {
+    font-size: 20px;
+    line-height: 1.1;
+}
+
+.motivation-main__intro p {
+    max-width: 690px;
+    margin: 6px 0 0;
+    color: #9799b1;
+    font-size: 18px;
+    line-height: 1.1;
+}
+
+.motivation-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+}
+
+.motivation-section__titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.motivation-section h3 {
+    font-size: 20px;
+    line-height: 25px;
+}
+
+.motivation-section__titles p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 21px;
+}
+
+.motivation-section__status {
+    color: #9799b1;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.motivation-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
+}
+
+.motivation-fields--employee {
+    gap: 14px 20px;
+}
+
+.motivation-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.motivation-field--client_segment,
+.motivation-field--product {
+    grid-column: 1 / -1;
+}
+
+.motivation-field__label {
+    color: #333740;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 21px;
+}
+
+.motivation-fields--employee .motivation-field__label {
+    color: #9799b1;
+    font-size: 14px;
+    line-height: 19.5px;
+}
+
+.motivation-field__value {
+    color: #333740;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.motivation-field__mark {
+    margin-left: 2px;
+    color: #eb4254;
+}
+
+.motivation-fields--products .motivation-field--office,
+.motivation-fields--products .motivation-field--manager_name {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 8px;
+}
+
+.motivation-fields--products .motivation-field--office .motivation-field__label,
+.motivation-fields--products .motivation-field--manager_name .motivation-field__label {
+    align-self: end;
+}
+
+.motivation-input {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px;
+    border: 1px solid #c3c2d3;
+    border-radius: 10px;
+    background: #fff;
+    color: #333740;
+    font: inherit;
+    font-size: 15px;
+    transition: border-color .3s, background-color .3s;
+}
+
+.motivation-input:focus {
+    border-color: #6177f3;
+    outline: none;
+}
+
+.motivation-input::placeholder {
+    color: #9799b1;
+}
+
+.motivation-select {
+    position: relative;
+    min-width: 0;
+}
+
+.motivation-select__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    height: 50px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border, #e7e7f0);
+    border-radius: 10px;
+    background: var(--color-surface, #fff);
+    color: var(--color-foreground, #333740);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .3s, border-color .3s;
+}
+
+.motivation-select__button:hover,
+.motivation-select__button:focus-visible,
+.motivation-select.is-open .motivation-select__button {
+    border-color: #6177f3;
+    color: #6177f3;
+}
+
+.motivation-select__value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.motivation-select__value.is-placeholder {
+    color: #9799b1;
+}
+
+.motivation-select__chevron {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-right: 1.5px solid var(--color-muted, #9799b1);
+    border-bottom: 1.5px solid var(--color-muted, #9799b1);
+    transform: rotate(45deg);
+    transition: transform .3s, margin-top .3s, border-color .3s;
+}
+
+.motivation-select.is-open .motivation-select__chevron,
+.motivation-select__button:hover .motivation-select__chevron,
+.motivation-select__button:focus-visible .motivation-select__chevron {
+    border-color: #6177f3;
+}
+
+.motivation-select.is-open .motivation-select__chevron {
+    margin-top: 4px;
+    transform: rotate(225deg);
+}
+
+.motivation-select__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--color-border, #e7e7f0);
+    border-radius: 15px;
+    background: var(--color-surface, #fff);
+    box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
+.motivation-select__search {
+    border-bottom: 1px solid var(--color-border, #e7e7f0);
+    padding: 12px;
+}
+
+.motivation-select__search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border, #e7e7f0);
+    border-radius: 10px;
+    background: var(--color-surface, #fff);
+    color: var(--color-foreground, #333740);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+}
+
+.motivation-select__search input::placeholder {
+    color: #9799b1;
+}
+
+.motivation-select__region[hidden],
+.motivation-select__option[hidden] {
+    display: none;
+}
+
+.motivation-select__group {
+    margin: 0;
+    padding: 10px 16px 4px;
+    color: #9799b1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.motivation-select__option {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    color: var(--color-foreground, #333740);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .3s, background-color .3s;
+}
+
+.motivation-select__option.is-current,
+.motivation-select__option:hover,
+.motivation-select__option:focus-visible {
+    background: var(--color-tint, #e9ecff);
+    color: var(--color-heading, #0d0c54);
+}
+
+.motivation-select.is-locked .motivation-select__button,
+.motivation-select.is-locked .motivation-select__button:hover,
+.motivation-select.is-locked .motivation-select__button:focus-visible {
+    border-color: var(--color-border, #e7e7f0);
+    background: #f7f8fc;
+    color: #9799b1;
+    cursor: default;
+}
+
+.motivation-field__hint {
+    font-size: 15px;
+    line-height: 19.6px;
+}
+
+.motivation-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.motivation-choice {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 1px solid #c3c2d3;
+    border-radius: 12px;
+    background: #fff;
+    color: #333740;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .3s, background-color .3s, color .3s;
+}
+
+.motivation-choice:hover,
+.motivation-choice:focus-visible {
+    border-color: #6177f3;
+    color: #0d0c54;
+}
+
+.motivation-choice--chip {
+    flex: 0 0 auto;
+    min-height: 50px;
+    padding: 0 18px;
+    border-color: #9799b1;
+    border-radius: 999px;
+}
+
+.motivation-choice[aria-pressed="true"] {
+    border-color: #6177f3;
+    background: #e9ecff;
+    color: #0d0c54;
+}
+
+.motivation-consent {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #333740;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1.1;
+    cursor: pointer;
+}
+
+.motivation-consent input {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    opacity: 0;
+}
+
+.motivation-consent__mark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border: 2px solid #9799b1;
+    border-radius: 4px;
+    background: #fff;
+    transition: border-color .3s, background-color .3s;
+}
+
+.motivation-consent__mark::after {
+    content: "";
+    display: none;
+}
+
+.motivation-consent input:checked+.motivation-consent__mark {
+    border-color: #6177f3;
+    background: #6177f3;
+}
+
+.motivation-consent input:checked+.motivation-consent__mark::after {
+    display: block;
+    width: 4px;
+    height: 7px;
+    margin-top: -1px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.motivation-consent input:focus-visible+.motivation-consent__mark {
+    outline: 2px solid #6177f3;
+    outline-offset: 2px;
+}
+
+.motivation-consent:hover .motivation-consent__mark,
+.motivation-consent:focus-within .motivation-consent__mark {
+    border-color: #6177f3;
+}
+
+.motivation-consent__text {
+    transition: color .3s;
+}
+
+.motivation-consent:hover .motivation-consent__text,
+.motivation-consent:focus-within .motivation-consent__text {
+    color: #6177f3;
+}
+
+.motivation-terms {
+    align-self: flex-start;
+    margin-left: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #6177f3;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 18px;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color .3s;
+}
+
+.motivation-terms:hover,
+.motivation-terms:focus-visible {
+    color: #5b77fb;
+}
+
+.motivation-submit {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 13.3px rgba(26, 23, 68, 0.1);
+}
+
+.motivation-submit__meter {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.motivation-submit__meter p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 21px;
+}
+
+.motivation-submit__bar {
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin: 6px 0 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e9ecff;
+}
+
+.motivation-submit__bar span {
+    display: block;
+    width: 0;
+    height: 6px;
+    border-radius: 999px;
+    background: #6177f3;
+    transition: width .3s;
+}
+
+.motivation-submit__draft,
+.motivation-submit__send {
+    flex: 0 0 185px;
+    height: 45px;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .3s, color .3s, border-color .3s;
+}
+
+.motivation-submit__draft {
+    border: 1px solid #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.motivation-submit__draft:hover,
+.motivation-submit__draft:focus-visible {
+    background: #e9ecff;
+}
+
+.motivation-submit__send {
+    border: 1px solid #6177f3;
+    background: #6177f3;
+    color: #fff;
+}
+
+.motivation-submit__send:hover,
+.motivation-submit__send:focus-visible {
+    border-color: #6177f3;
+    background: #fff;
+    color: #6177f3;
+}
+
+.motivation-submit__send.is-loading,
+.motivation-submit__send.is-loading:hover,
+.motivation-submit__send.is-loading:focus-visible {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #6177f3;
+    color: #fff;
+    cursor: wait;
+}
+
+.motivation-submit__send.is-loading::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: motivation-send-spin .7s linear infinite;
+}
+
+@keyframes motivation-send-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.motivation-submit__note {
+    position: absolute;
+    margin: 0;
+}
+
+.motivation-submit {
+    position: relative;
+    flex-wrap: wrap;
+}
+
+.motivation-submit.is-floating {
+    position: fixed;
+    z-index: 25;
+    bottom: 20px;
+    box-sizing: border-box;
+}
+
+.motivation-submit__note {
+    position: static;
+    flex: 1 1 100%;
+    color: #333740;
+    font-size: 15px;
+}
+
+@media (max-width: 1199px) {
+
+    .motivation-main .motivation-fields,
+    .motivation-main .motivation-fields--contact {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 999px) {
+
+    .motivation-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 900px) {
+
+    .motivation-file,
+    .motivation-submit {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .motivation-file {
+        padding: 16px;
+    }
+
+    .motivation-file__title {
+        font-size: 18px;
+    }
+
+    .motivation-submit__draft,
+    .motivation-submit__send {
+        flex-basis: auto;
+        width: 100%;
+    }
+}
