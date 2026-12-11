@@ -83,6 +83,12 @@ class SearchHeaderComponent extends CBitrixComponent implements Controllerable, 
 
     public function executeComponent(): void
     {
+        global $USER;
+
+        if (!is_object($USER) || $USER->IsAuthorized() !== true) {
+            return;
+        }
+
         $this->loadGlobalSearchPhrases();
 
         $this->arResult = [

@@ -98,7 +98,9 @@ $topMenu = [
     $APPLICATION->IncludeComponent('bitrix:menu', 'menu', $topMenu + ['VIEW' => 'desktop'], false);
     ?>
     <div class="header-tools ml-auto flex w-auto min-w-0 shrink-0 items-center gap-2 lg:gap-5">
+        <?php if ($headerAuthorized) { ?>
         <?php $APPLICATION->IncludeComponent('belveb:search.header', '', [], false); ?>
+        <?php } ?>
         <?php $APPLICATION->IncludeComponent('belveb:notify.bell', '', [], false); ?>
         <?php if ($headerAuthorized) { ?>
         <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
