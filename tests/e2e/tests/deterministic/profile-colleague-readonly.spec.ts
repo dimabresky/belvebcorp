@@ -9,7 +9,7 @@ type EmployerPerson = {
 };
 
 async function employersWithInstruction(page: Page): Promise<EmployerPerson | null> {
-  const listResponse = await page.goto('/employers/');
+  const listResponse = await page.goto('/employers/', GOTO_DOM_CONTENT_LOADED);
   if (listResponse?.status() !== 200) {
     return null;
   }
