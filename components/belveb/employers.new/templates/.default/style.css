@@ -103,12 +103,19 @@
     box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
 }
 
-.new-toolbar [role="group"] button {
+.period-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.new-toolbar [role="group"] .pill {
     transition: color .3s, background-color .3s;
 }
 
-.new-toolbar [role="group"] button:hover:not([aria-pressed="true"]),
-.new-toolbar [role="group"] button:focus-visible:not([aria-pressed="true"]) {
+.new-toolbar [role="group"] .pill:hover:not(.pill-active),
+.new-toolbar [role="group"] .pill:focus-visible:not(.pill-active) {
     color: #6177f3;
 }
 
@@ -285,7 +292,7 @@
 
     .new-card a,
     .new-card__btn,
-    .new-toolbar [role="group"] button,
+    .new-toolbar [role="group"] .pill,
     .new-dept,
     .new-option,
     .new-status__tab,

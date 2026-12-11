@@ -11,13 +11,13 @@ if (defined('BELVEB_PERIOD_PILLS_UI')) {
 define('BELVEB_PERIOD_PILLS_UI', true);
 ?>
 <template id="ui-period-pills">
-<div class="flex items-center gap-2" role="group" :aria-label="label">
+<div class="period-pills" role="group" :aria-label="label">
     <button
         v-for="option in options"
         :key="option.id"
         type="button"
-        class="h-[55px] rounded-full px-5 text-[15px] font-medium"
-        :class="option.id === modelValue ? 'bg-primary text-white' : 'bg-tint text-muted'"
+        class="pill"
+        :class="{'pill-active': option.id === modelValue}"
         :aria-pressed="option.id === modelValue ? 'true' : 'false'"
         @click="$emit('update:modelValue', option.id)"
     >{{ option.label }}</button>
