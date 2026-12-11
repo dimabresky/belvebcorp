@@ -172,7 +172,7 @@ $hint = [
                                                 <button type="button" role="option" class="motivation-select__option<?= (string) $item['code'] === $selected ? ' is-current' : '' ?>" data-value="<?= htmlspecialcharsbx((string) $item['code']) ?>" aria-selected="<?= (string) $item['code'] === $selected ? 'true' : 'false' ?>"><?= htmlspecialcharsbx((string) $item['label']) ?></button>
                                             <?php } ?>
                                         </div>
-                                        <input type="hidden" name="<?= htmlspecialcharsbx($code) ?>" value="<?= htmlspecialcharsbx($selected) ?>" data-placeholder="<?= htmlspecialcharsbx($listHint) ?>">
+                                        <input type="hidden" name="<?= htmlspecialcharsbx($code) ?>" value="<?= htmlspecialcharsbx($selected) ?>" data-initial="<?= htmlspecialcharsbx($selected) ?>" data-placeholder="<?= htmlspecialcharsbx($listHint) ?>">
                                     </div>
                                 <?php } elseif ($field['type'] === 'choice') { ?>
                                     <span class="motivation-field__label"><?= htmlspecialcharsbx((string) $field['label']) ?><?= $mark ?></span>

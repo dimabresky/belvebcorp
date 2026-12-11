@@ -45,8 +45,9 @@
         var resetForm = function () {
             form.reset();
             Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), function (input) {
-                input.value = '';
-                input.defaultValue = '';
+                var initial = input.hasAttribute('data-initial') ? input.getAttribute('data-initial') || '' : '';
+                input.value = initial;
+                input.defaultValue = initial;
             });
             Array.prototype.forEach.call(form.querySelectorAll('[aria-pressed="true"]'), function (button) {
                 button.setAttribute('aria-pressed', 'false');
