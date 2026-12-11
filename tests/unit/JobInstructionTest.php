@@ -222,6 +222,8 @@ namespace {
             $this->assert(JobInstruction::resolve('') === ['missing' => false, 'item' => null], 'blank link is not missing');
             $this->assert(JobInstruction::summaries([]) === [], 'empty batch does not query');
             $this->assert(JobInstruction::summaries([0, -1, '0']) === [], 'non-positive batch does not query');
+            $this->assert(JobInstruction::filePayload(null) === null, 'no file for unset link');
+            $this->assert(JobInstruction::filePayload(0) === null, 'no file for zero link');
         }
 
         private function testProfileDelegates(): void

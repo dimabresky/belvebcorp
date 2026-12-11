@@ -27,6 +27,7 @@ $profile = is_array($arResult) ? $arResult : [];
 $payload = [
     'card' => $profile,
     'canEdit' => !empty($profile['CAN_EDIT']),
+    'instructionDownloadUrl' => (string) ($profile['INSTRUCTION_DOWNLOAD_URL'] ?? ''),
     'signedParameters' => (string) ($profile['SIGNED_PARAMETERS'] ?? ''),
     'saveUrl' => (string) ($profile['SAVE_URL'] ?? ''),
     'coverUrl' => (string) ($profile['COVER_URL'] ?? ''),

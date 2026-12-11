@@ -251,6 +251,70 @@ final class JobInstruction
     }
 
     /**
+     * @return array{path: string, name: string, type: string}|null
+     */
+    public static function filePayload(mixed $link): ?array
+    {
+        $id = self::linkId($link);
+        if ($id < 1) {
+            return null;
+        }
+        $iblockId = self::iblockId();
+        if ($iblockId < 1) {
+            return null;
+        }
+
+        $result = \CIBlockElement::GetList(
+            [],
+            [
+                'ID' => $id,
+                'IBLOCK_ID' => $iblockId,
+                'ACTIVE' => 'Y',
+                'CHECK_PERMISSIONS' => 'Y',
+            ],
+            false,
+            ['nTopCount' => 1],
+            [
+                'ID',
+                'PROPERTY_' . JobInstructionsIblockInstaller::FILE_CODE,
+            ]
+        );
+        $row = is_object($result) ? $result->Fetch() : false;
+        if (!is_array($row)) {
+            return null;
+        }
+
+        $fileId = self::fileId($row);
+        if ($fileId < 1) {
+            return null;
+        }
+
+        $file = \CFile::GetFileArray($fileId);
+        if (!is_array($file)) {
+            return null;
+        }
+
+        $path = (string) ($file['SRC'] ?? '');
+        if ($path === '') {
+            return null;
+        }
+
+        $absolute = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '') . $path;
+        if ($absolute === '' || !is_file($absolute)) {
+            return null;
+        }
+
+        $name = (string) ($file['ORIGINAL_NAME'] ?? $file['FILE_NAME'] ?? 'instruction.pdf');
+        $type = (string) ($file['CONTENT_TYPE'] ?? 'application/octet-stream');
+
+        return [
+            'path' => $absolute,
+            'name' => $name,
+            'type' => $type !== '' ? $type : 'application/octet-stream',
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $row
      */
     private static function file(array $row): string
@@ -267,6 +331,19 @@ final class JobInstruction
         $src = (string) \CFile::GetPath($id);
 
         return self::publicPath($src);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function fileId(array $row): int
+    {
+        $value = $row['PROPERTY_' . JobInstructionsIblockInstaller::FILE_CODE . '_VALUE'] ?? 0;
+        if (is_array($value)) {
+            $value = $value['ID'] ?? $value['VALUE'] ?? 0;
+        }
+
+        return max(0, (int) $value);
     }
 
     private static function meta(string $name, string $version, string $approved): string

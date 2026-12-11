@@ -5,7 +5,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Media\NotFound;
-use Belveb\People\Employees;
 use Belveb\User\ProfilePage;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\UserTable;
@@ -51,7 +50,7 @@ class ProfileUserComponent extends CBitrixComponent
             LocalRedirect(ProfilePage::OWN_URL);
         }
 
-        if (!$this->isVisibleEmployee($subjectId)) {
+        if (!ProfilePage::isVisibleEmployee($subjectId)) {
             NotFound::show((string) Loc::getMessage('BELVEB_PROFILE_USER_NOT_FOUND'));
 
             return;
@@ -86,20 +85,6 @@ class ProfileUserComponent extends CBitrixComponent
         }
 
         return ProfilePage::parseUserId($this->request->get('USER_ID'));
-    }
-
-    private function isVisibleEmployee(int $userId): bool
-    {
-        $filter = Employees::baseFilter();
-        $filter['=ID'] = $userId;
-
-        $row = UserTable::getList([
-            'filter' => $filter,
-            'select' => ['ID'],
-            'limit' => 1,
-        ])->fetch();
-
-        return is_array($row);
     }
 
     private function pageTitle(int $userId): string

@@ -3,6 +3,26 @@ import { GOTO_DOM_CONTENT_LOADED } from '../lib/content-link';
 
 const BIRTHDAY_CARD_PROFILE_LINK = '#employers-birthdays .birthdays-grid a[href^="/profile/"]';
 
+type EmployerPerson = {
+  id: number;
+  instructionName?: string;
+};
+
+async function employersWithInstruction(page: Page): Promise<EmployerPerson | null> {
+  const listResponse = await page.goto('/employers/');
+  if (listResponse?.status() !== 200) {
+    return null;
+  }
+
+  const raw = await page.locator('#employers-data').textContent();
+  const rows = JSON.parse(raw || '[]') as EmployerPerson[];
+  if (!Array.isArray(rows)) {
+    return null;
+  }
+
+  return rows.find((person) => String(person.instructionName || '').trim() !== '') ?? null;
+}
+
 async function currentUserId(page: Page): Promise<number> {
   const raw = await page.evaluate(() => {
     const bx = (window as { BX?: { message?: (key: string) => string } }).BX;
@@ -75,6 +95,41 @@ test.describe('Colleague profile', () => {
     await expect(page.getByText('Мои бронирования')).toHaveCount(0);
 
     expect(errors, 'no page errors on colleague profile').toEqual([]);
+  });
+
+  test('shows read-only job instruction block for colleague with linked instruction', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => {
+      errors.push(error.message);
+    });
+
+    const linked = await employersWithInstruction(page);
+    if (!linked || linked.id < 1) {
+      test.skip(true, 'no employee with a linked job instruction in directory data');
+
+      return;
+    }
+
+    const myId = await currentUserId(page);
+    if (linked.id === myId) {
+      test.skip(true, 'directory linked instruction row is the current user');
+
+      return;
+    }
+
+    const profileResponse = await page.goto(`/profile/${linked.id}/`, GOTO_DOM_CONTENT_LOADED);
+    expect(profileResponse?.status(), 'colleague profile returns 200').toBe(200);
+
+    const duties = page.locator('[data-profile-duties]');
+    await expect(duties).toBeVisible();
+    await expect(duties).toContainText('Должностные обязанности');
+    await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toHaveCount(0);
+    await expect(duties.locator('[data-profile-instruction-open]')).toHaveCount(1);
+
+    await duties.locator('[data-profile-instruction-open]').click();
+    await expect(page.getByRole('button', { name: /Закрыть/i })).toBeVisible();
+
+    expect(errors, 'no page errors when opening instruction popup').toEqual([]);
   });
 
   test('returns 404 for unknown employee id', async ({ page }) => {
