@@ -34,6 +34,7 @@ final class ColleagueVisibilityPolicyTest
         $this->testDirectoryMobileMatchHelpers();
         $this->testVisibleDirectoryMatchHelpers();
         $this->testFindByDirectoryQueryFetchesBeforeLimit();
+        $this->testExtraMobileDirectoryPrivacy();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -200,6 +201,103 @@ final class ColleagueVisibilityPolicyTest
         $this->assert(
             DirectorySearch::matchesPhoneFields($hiddenMobileUser, '17 200', DirectorySearch::WORK_PHONE_FIELDS),
             'spaced query can match visible work phone field'
+        );
+    }
+
+    private function testExtraMobileDirectoryPrivacy(): void
+    {
+        $user = [
+            'ID' => 55,
+            'NAME' => 'Олег',
+            'LAST_NAME' => 'Козлов',
+            'SECOND_NAME' => '',
+            'EMAIL' => 'kozlov@bank.by',
+            'WORK_DEPARTMENT' => 'Операционный офис',
+            'WORK_POSITION' => 'Специалист',
+            'LOGIN' => 'kozlov',
+            'WORK_PHONE' => '+375 17 300-00-01',
+            'PERSONAL_MOBILE' => '',
+            'PERSONAL_PHONE' => '',
+            'UF_INNER_PHONE' => '',
+            MobPhones::FIELD => ['+375 (33) 555-66-77'],
+        ];
+        $this->assert(
+            DirectorySearch::matchesMobilePhoneFields($user, '335556677')
+                || DirectorySearch::matchesPhoneFields($user, '335556677', array_merge(
+                    DirectorySearch::MOBILE_PHONE_FIELDS,
+                    [MobPhones::FIELD]
+                )),
+            'extra mobile matches for privacy filter input'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, '335556677', false) === false,
+            'colleague cannot keep hit that matches only hidden extra mobile'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, '17 300', false) === true,
+            'colleague can keep hit on visible work phone'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, '335556677', true) === true,
+            'viewer with mobile visibility keeps extra mobile hit'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, 'Козлов', false) === true,
+            'name match keeps user without mobile consent'
+        );
+
+        $searchSource = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/Search.php'
+        );
+        $this->assert(
+            str_contains($searchSource, 'filterDirectoryResults'),
+            'staff search applies directory mobile privacy filter'
+        );
+    }
+
+    /**
+     * Mirrors {@see \Belveb\People\Employees} directory privacy for unit tests without Bitrix.
+     *
+     * @param array<string, mixed> $user
+     */
+    private function keepDirectoryUser(array $user, string $query, bool $canSeeMobile): bool
+    {
+        $id = (int) ($user['ID'] ?? 0);
+        if ($id < 1) {
+            return false;
+        }
+        if ($canSeeMobile) {
+            return true;
+        }
+        if (DirectorySearch::matchesVisibleDirectory($user, $query)) {
+            return true;
+        }
+        if (DirectorySearch::matchesPhoneFields($user, $query, DirectorySearch::WORK_PHONE_FIELDS)) {
+            return true;
+        }
+        if ($this->matchesMobilePhonesIncludingExtras($user, $query)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     */
+    private function matchesMobilePhonesIncludingExtras(array $user, string $query): bool
+    {
+        if (DirectorySearch::matchesMobilePhoneFields($user, $query)) {
+            return true;
+        }
+        if (!array_key_exists(MobPhones::FIELD, $user)) {
+            return false;
+        }
+
+        return DirectorySearch::matchesPhoneFields(
+            $user,
+            $query,
+            array_merge(DirectorySearch::MOBILE_PHONE_FIELDS, [MobPhones::FIELD])
         );
     }
 

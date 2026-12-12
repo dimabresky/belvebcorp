@@ -2,6 +2,7 @@
 
 namespace Belveb\People;
 
+use Belveb\User\MobPhones;
 use Bitrix\Main\ORM\Fields\ExpressionField;
 use Bitrix\Main\UserUtils;
 
@@ -19,13 +20,43 @@ final class DirectorySearch
     public const PHONE_STRIP_CHARS = [' ', '(', ')', '-', '+'];
 
     /** @var list<string> */
-    private const PHONE_FIELDS = ['WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE'];
+    private const BASE_PHONE_FIELDS = ['WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE'];
 
     /** @var list<string> */
     public const WORK_PHONE_FIELDS = ['WORK_PHONE', 'UF_INNER_PHONE'];
 
     /** @var list<string> */
     public const MOBILE_PHONE_FIELDS = ['PERSONAL_MOBILE', 'PERSONAL_PHONE'];
+
+    /**
+     * Phone columns used in UserTable filters and digit runtime (except {@see MobPhones::FIELD} runtime).
+     *
+     * @return list<string>
+     */
+    public static function phoneFields(): array
+    {
+        $fields = self::BASE_PHONE_FIELDS;
+        if (MobPhones::storageReady()) {
+            $fields[] = MobPhones::FIELD;
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Scalar and multi-value mobile columns for post-filter matching.
+     *
+     * @return list<string>
+     */
+    public static function mobilePhoneFields(): array
+    {
+        $fields = self::MOBILE_PHONE_FIELDS;
+        if (MobPhones::storageReady()) {
+            $fields[] = MobPhones::FIELD;
+        }
+
+        return $fields;
+    }
 
     /**
      * Bitrix filter fragment merged with {@see Employees::baseFilter()}, or null when nothing to match.
@@ -101,7 +132,10 @@ final class DirectorySearch
     public static function phoneDigitRuntimeFields(): array
     {
         $fields = [];
-        foreach (self::PHONE_FIELDS as $source) {
+        foreach (self::phoneFields() as $source) {
+            if ($source === MobPhones::FIELD) {
+                continue;
+            }
             $fields[] = new ExpressionField(
                 self::phoneDigitsFieldName($source),
                 self::phoneDigitsExpressionSql(),
@@ -162,22 +196,48 @@ final class DirectorySearch
         }
         $digits = self::digits($needle);
         foreach ($fields as $field) {
-            $value = trim((string) ($user[$field] ?? ''));
-            if ($value === '') {
-                continue;
-            }
-            if (mb_stripos($value, $needle) !== false) {
-                return true;
-            }
-            if ($digits !== '' && strlen($digits) >= self::MIN_QUERY_LENGTH) {
-                $fieldDigits = self::digits(self::stripPhoneFormatting($value));
-                if ($fieldDigits !== '' && str_contains($fieldDigits, $digits)) {
+            foreach (self::phoneFieldValues($user, $field) as $value) {
+                if ($value === '') {
+                    continue;
+                }
+                if (mb_stripos($value, $needle) !== false) {
                     return true;
+                }
+                if ($digits !== '' && strlen($digits) >= self::MIN_QUERY_LENGTH) {
+                    $fieldDigits = self::digits(self::stripPhoneFormatting($value));
+                    if ($fieldDigits !== '' && str_contains($fieldDigits, $digits)) {
+                        return true;
+                    }
                 }
             }
         }
 
         return false;
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     */
+    public static function matchesMobilePhoneFields(array $user, string $query): bool
+    {
+        return self::matchesPhoneFields($user, $query, self::mobilePhoneFields());
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     * @return list<string>
+     */
+    private static function phoneFieldValues(array $user, string $field): array
+    {
+        if ($field === MobPhones::FIELD) {
+            return MobPhones::list($user[$field] ?? null);
+        }
+        $value = $user[$field] ?? '';
+        if (is_array($value)) {
+            $value = reset($value);
+        }
+
+        return [trim((string) $value)];
     }
 
     /**
@@ -307,7 +367,7 @@ final class DirectorySearch
     private static function rawPhoneOr(string $needle): array
     {
         $or = ['LOGIC' => 'OR'];
-        foreach (self::PHONE_FIELDS as $field) {
+        foreach (self::phoneFields() as $field) {
             $or[] = ['%=' . $field => $needle];
         }
 
@@ -321,7 +381,12 @@ final class DirectorySearch
     {
         $needle = '%' . $digits . '%';
         $or = ['LOGIC' => 'OR'];
-        foreach (self::PHONE_FIELDS as $field) {
+        foreach (self::phoneFields() as $field) {
+            if ($field === MobPhones::FIELD) {
+                $or[] = ['%=' . $field => $needle];
+
+                continue;
+            }
             $or[] = ['%=' . self::phoneDigitsFieldName($field) => $needle];
         }
 

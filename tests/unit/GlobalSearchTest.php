@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/../../php_interface/include/classes/Site/GlobalSearch.php';
+require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.php';
 
 use Belveb\Site\GlobalSearch;
 
@@ -27,6 +28,7 @@ final class GlobalSearchTest
         $this->testNormalizeResultUrl();
         $this->testSearchResultPriority();
         $this->testMergeSuggestItems();
+        $this->testEmployeeSuggestWiring();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -143,6 +145,28 @@ final class GlobalSearchTest
 
         $tight = GlobalSearch::mergeSuggestItems([$employee], [$page], 2);
         $this->assert(count($tight) === 2, 'respects total limit');
+    }
+
+    private function testEmployeeSuggestWiring(): void
+    {
+        $globalSource = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/Site/GlobalSearch.php'
+        );
+        $this->assert(
+            str_contains($globalSource, 'Employees::findByDirectoryQuery'),
+            'header search employees use directory query pipeline'
+        );
+        $this->assert(
+            str_contains($globalSource, "'context' => trim((string) (\$row['position'] ?? ''))"),
+            'employee suggest context is position not phone'
+        );
+        $employeesSource = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/Employees.php'
+        );
+        $this->assert(
+            str_contains($employeesSource, 'filterDirectoryResults'),
+            'directory query applies mobile privacy before returning rows'
+        );
     }
 }
 
