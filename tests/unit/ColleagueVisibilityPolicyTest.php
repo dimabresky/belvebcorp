@@ -159,6 +159,41 @@ final class ColleagueVisibilityPolicyTest
             str_contains($employeesSource, 'matchesVisibleDirectory'),
             'privacy filter uses visible directory matcher'
         );
+
+        $hiddenMobileUser = [
+            'ID' => 29,
+            'NAME' => 'Анна',
+            'LAST_NAME' => 'Сидорова',
+            'SECOND_NAME' => '',
+            'EMAIL' => 'a.sidorova@bank.by',
+            'WORK_DEPARTMENT' => 'Сервисный офис 999',
+            'WORK_POSITION' => 'Специалист',
+            'LOGIN' => 'sidorova',
+            'WORK_PHONE' => '+375 17 200-00-00',
+            'PERSONAL_MOBILE' => '+375 29 999-88-77',
+            'PERSONAL_PHONE' => '',
+            'UF_INNER_PHONE' => '',
+        ];
+        $this->assert(
+            DirectorySearch::matchesNonPhoneDirectory($hiddenMobileUser, '29'),
+            'digit token 29 visible via user id'
+        );
+        $this->assert(
+            DirectorySearch::matchesNonPhoneDirectory($hiddenMobileUser, '999'),
+            'digit token 999 visible via department'
+        );
+        $this->assert(
+            !DirectorySearch::matchesVisibleDirectory($hiddenMobileUser, '29 999'),
+            'spaced mobile fragments do not count as visible directory match'
+        );
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($hiddenMobileUser, '29 999', DirectorySearch::MOBILE_PHONE_FIELDS),
+            'spaced query still matches hidden mobile digits for privacy filter'
+        );
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($hiddenMobileUser, '17 200', DirectorySearch::WORK_PHONE_FIELDS),
+            'spaced query can match visible work phone field'
+        );
     }
 
     private function testFindByDirectoryQueryFetchesBeforeLimit(): void

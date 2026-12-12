@@ -225,8 +225,31 @@ final class DirectorySearch
         if (!is_array($tokens) || count($tokens) < 2) {
             return false;
         }
+        if (self::isSpacedDigitFragmentQuery($tokens)) {
+            return false;
+        }
         foreach ($tokens as $token) {
             if (!self::matchesNonPhoneDirectory($user, $token)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Spaced numeric tokens (e.g. "29 999") must not pass multi-field visible matching
+     * when each fragment happens to appear in unrelated visible columns.
+     *
+     * @param list<string> $tokens
+     */
+    private static function isSpacedDigitFragmentQuery(array $tokens): bool
+    {
+        if (count($tokens) < 2) {
+            return false;
+        }
+        foreach ($tokens as $token) {
+            if (preg_match('/^\d+$/', $token) !== 1) {
                 return false;
             }
         }
