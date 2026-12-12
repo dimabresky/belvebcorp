@@ -46,13 +46,11 @@ final class ProfileInnerPhone
     }
 
     /**
-     * Value for CUser::Update when the inner number was cleared.
+     * Value for CUser::Update — single string UF (MULTIPLE=N) is cleared with an empty string, not false.
      */
-    public static function bitrixFieldValue(string $value): string|false
+    public static function bitrixFieldValue(string $value): string
     {
-        $value = trim($value);
-
-        return $value === '' ? false : $value;
+        return trim($value);
     }
 
     private static function looksLikeBelarusMobile(string $raw): bool

@@ -73,8 +73,12 @@ final class ProfileInnerPhoneSaveTest
 
     private function testBitrixFieldValue(): void
     {
-        $this->assert(ProfileInnerPhone::bitrixFieldValue('') === false, 'empty clears field');
+        $this->assert(ProfileInnerPhone::bitrixFieldValue('') === '', 'empty passes empty string for Bitrix UF clear');
         $this->assert(ProfileInnerPhone::bitrixFieldValue('1234') === '1234', 'non-empty kept');
+        $this->assert(
+            ProfileInnerPhone::bitrixFieldValue('  5678  ') === '5678',
+            'trimmed before CUser::Update'
+        );
     }
 
     private function testProfileHeaderGuards(): void
