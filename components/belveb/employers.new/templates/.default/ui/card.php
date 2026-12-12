@@ -30,7 +30,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     class="flex flex-col gap-[10px]"
                     :class="person.duties ? 'mt-[5px]' : 'mt-[10px]'"
                 >
-                    <a v-if="person.phone" class="flex items-center gap-[10px] text-[13px] leading-[15px] text-foreground" :href="'tel:' + person.phone">
+                    <template v-if="person.mobileLines && person.mobileLines.length">
+                        <a v-for="(line, phoneIndex) in person.mobileLines" :key="'welcome-mob-' + phoneIndex" class="flex items-center gap-[10px] text-[13px] leading-[15px] text-foreground" :href="line.href || undefined">
+                            <img :src="phoneIcon" width="15" height="15" alt="">
+                            <span>{{ line.text }}</span>
+                        </a>
+                    </template>
+                    <a v-else-if="person.phone" class="flex items-center gap-[10px] text-[13px] leading-[15px] text-foreground" :href="'tel:' + person.phone">
                         <img :src="phoneIcon" width="15" height="15" alt="">
                         <span>{{ person.phone }}</span>
                     </a>

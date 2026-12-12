@@ -10,6 +10,8 @@ use Belveb\People\DirectorySearch;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhones;
+use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\UserTable;
 
 class EmployersDirectoryComponent extends CBitrixComponent
@@ -51,7 +53,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
         $filter = $this->filter($query);
         $listQuery = [
             'filter' => $filter ?? [],
-            'select' => array_values(array_unique(array_merge(self::FIELDS, Avatar::select()))),
+            'select' => MobPhonesDisplay::appendSelect(
+                array_values(array_unique(array_merge(self::FIELDS, Avatar::select())))
+            ),
             'order' => [
                 'LAST_NAME' => $direction,
                 'NAME' => $direction,
@@ -209,7 +213,12 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'avatar' => $avatar,
             'email' => $this->text($user['EMAIL'] ?? ''),
             'emailHref' => $this->mailHref($this->text($user['EMAIL'] ?? '')),
-            'phones' => $this->phonesFrom($phoneFields['work'], $phoneFields['mobile']),
+            'phones' => MobPhonesDisplay::directoryContactLinks(
+                $phoneFields['work'],
+                $phoneFields['mobile'],
+                $user[MobPhones::FIELD] ?? null,
+                $visibility->canSeeMobile($id),
+            ),
             'inner' => $this->text($user['UF_INNER_PHONE'] ?? ''),
             'address' => $this->text($user['UF_ADDRESS'] ?? ''),
             'birthday' => $visibility->birthdayLabel($user['PERSONAL_BIRTHDAY'] ?? null, $id),
@@ -218,26 +227,6 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'instructionPreview' => $duties['instructionPreview'],
             'absence' => $absence,
         ];
-    }
-
-    /**
-     * @param array<string, mixed> $user
-     * @return list<array{text: string, href: string}>
-     */
-    private function phonesFrom(string $work, string $mobile): array
-    {
-        $phones = [];
-        foreach ([$work, $mobile] as $phone) {
-            if ($phone === '') {
-                continue;
-            }
-            $phones[] = [
-                'text' => $phone,
-                'href' => $this->phoneHref($phone),
-            ];
-        }
-
-        return $phones;
     }
 
     /**
@@ -263,19 +252,6 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
 
         return trim((string) $value);
-    }
-
-    private function phoneHref(string $phone): string
-    {
-        $digits = preg_replace('/\D+/', '', $phone) ?? '';
-        if ($digits === '') {
-            return '';
-        }
-        if (str_contains($phone, '+') || str_starts_with($digits, '375')) {
-            return 'tel:+' . $digits;
-        }
-
-        return 'tel:' . $digits;
     }
 
     private function mailHref(string $email): string

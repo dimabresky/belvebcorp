@@ -5,6 +5,9 @@
  * Run: php tests/unit/ProfileColleagueViewTest.php
  */
 
+require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhonesDisplay.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php';
 
 use Belveb\User\ProfilePage;
@@ -81,6 +84,8 @@ final class ProfileColleagueViewTest
             'BIRTHDAY' => '12 марта',
             'CONSENTS' => ['items' => [['id' => 1]], 'codes' => ['photo' => 1], 'checked' => [1]],
             'COLLEAGUE_HINTS' => ['avatar' => true, 'phone' => true],
+            'MOB_PHONES' => ['+375 (33) 222-22-22'],
+            'MOB_PHONES_HREFS' => ['tel:+375332222222'],
         ];
 
         $hidden = ProfilePage::sanitizeColleagueCard($card, [
@@ -91,6 +96,7 @@ final class ProfileColleagueViewTest
             'birthday' => false,
         ]);
         $this->assert($hidden['PHONE'] !== '' && $hidden['MOBILE'] === '', 'only mobile cleared without consent');
+        $this->assert(($hidden['MOB_PHONES'] ?? ['x']) === [], 'extras cleared without mobile consent');
         $this->assert($hidden['PHOTO'] === '' && ($hidden['AVATAR']['photo'] ?? 'x') === '', 'photo cleared');
         $this->assert($hidden['BIRTHDAY'] === '', 'birthday cleared');
         $this->assert(($hidden['CONSENTS']['items'] ?? null) === [], 'consents stripped');
@@ -130,6 +136,28 @@ final class ProfileColleagueViewTest
             'birthday' => true,
         ]);
         $this->assert($duplicate['MOBILE'] === '', 'duplicate mobile dropped when same as work');
+
+        $workDuplicateExtra = ProfilePage::sanitizeColleagueCard([
+            'PHONE' => '+375 (29) 123-45-67',
+            'PHONE_HREF' => 'tel:+375291234567',
+            'MOBILE' => '+375 (29) 123-45-67',
+            'MOBILE_HREF' => 'tel:+375291234567',
+            'MOB_PHONES' => ['+375 (29) 123-45-67', '+375 (33) 200-00-02'],
+            'MOB_PHONES_HREFS' => [],
+            'PHOTO' => '',
+            'AVATAR' => ['photo' => ''],
+            'BIRTHDAY' => '',
+            'CONSENTS' => ['items' => [], 'codes' => [], 'checked' => []],
+            'COLLEAGUE_HINTS' => ['avatar' => false, 'phone' => false],
+        ], [
+            'avatar' => true,
+            'phone' => true,
+            'birthday' => true,
+        ]);
+        $this->assert(
+            $workDuplicateExtra['MOB_PHONES'] === ['+375 (33) 200-00-02'],
+            'extras deduped against work when primary mobile collapsed'
+        );
     }
 
     private function testPrepareColleagueInstructionCard(): void

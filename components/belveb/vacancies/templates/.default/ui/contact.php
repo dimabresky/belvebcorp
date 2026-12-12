@@ -17,10 +17,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <p v-if="contact.department" class="text-[13px] leading-[15px] text-heading">{{ contact.department }}</p>
                     </div>
                     <div class="mt-[15px] flex flex-col gap-[5px]">
-                        <p v-if="contact.phone" class="flex items-center gap-[5px] text-[15px] leading-5 text-foreground">
-                            <img :src="images + 'icon-phone.svg'" width="17" height="17" alt="">
-                            <a :href="telHref">{{ contact.phone }}</a>
-                        </p>
+                        <template v-if="contactPhones.length">
+                            <p v-for="(phoneLine, phoneIndex) in contactPhones" :key="'vacancy-phone-' + phoneIndex" class="flex items-center gap-[5px] text-[15px] leading-5 text-foreground">
+                                <img :src="images + 'icon-phone.svg'" width="17" height="17" alt="">
+                                <a :href="phoneLine.href || undefined">{{ phoneLine.text }}</a>
+                            </p>
+                        </template>
                         <p v-if="contact.email" class="flex items-center gap-[5px] text-[15px] leading-5 text-foreground">
                             <img :src="images + 'icon-email.svg'" width="17" height="17" alt="">
                             <a :href="'mailto:' + contact.email">{{ contact.email }}</a>

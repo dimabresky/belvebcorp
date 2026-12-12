@@ -16,7 +16,7 @@ final class VacancyReader
 
     private const CACHE_TTL = 3600;
 
-    private const CACHE_DIR = '/belveb/vacancies/reader/2';
+    private const CACHE_DIR = '/belveb/vacancies/reader/3';
 
     /**
      * @return array{
@@ -37,8 +37,20 @@ final class VacancyReader
         $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = min($filter->page, $pages);
         $slice = array_slice($matched['rows'], ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE);
+        $responsibleIds = [];
+        foreach ($slice as $row) {
+            $responsibleId = (int) ($row['responsibleId'] ?? 0);
+            if ($responsibleId > 0) {
+                $responsibleIds[] = $responsibleId;
+            }
+        }
+        $contacts = Applicant::contactMany($responsibleIds);
         $items = [];
         foreach ($slice as $row) {
+            $responsibleId = (int) ($row['responsibleId'] ?? 0);
+            if ($responsibleId > 0) {
+                $row['contact'] = $contacts[$responsibleId] ?? null;
+            }
             $items[] = VacancyCard::public($row);
         }
         $actual = new VacancyFilter(
@@ -191,9 +203,9 @@ final class VacancyReader
             $iso = (string) ($row['date'] ?? '');
             $city = (string) ($row['city'] ?? '');
             $location = (string) ($row['location'] ?? '');
-            $contact = VacancyCard::contact($row['contact'] ?? null);
             $prepared[] = [
                 'id' => (int) ($row['id'] ?? 0),
+                'responsibleId' => (int) ($row['responsibleId'] ?? 0),
                 'name' => (string) ($row['name'] ?? ''),
                 'office' => (string) ($row['office'] ?? ''),
                 'departmentId' => (int) ($row['departmentId'] ?? 0),
@@ -206,7 +218,6 @@ final class VacancyReader
                 'managerial' => (bool) ($row['managerial'] ?? false),
                 'blocks' => $blocks,
                 'documents' => VacancyCard::documents($row['documents'] ?? []),
-                'contact' => $contact,
                 'searchText' => implode("\n", $search),
             ];
         }

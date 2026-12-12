@@ -116,6 +116,7 @@ final class ProfilePage
         if (!$mobileAllowed) {
             $card['MOBILE'] = '';
             $card['MOBILE_HREF'] = '';
+            $card = MobPhonesDisplay::clearProfileCardExtras($card);
         }
         if ($mobileAllowed) {
             $work = trim((string) ($card['PHONE'] ?? ''));
@@ -123,6 +124,18 @@ final class ProfilePage
             if ($mobile !== '' && $mobile === $work) {
                 $card['MOBILE'] = '';
                 $card['MOBILE_HREF'] = '';
+            }
+            if (is_array($card['MOB_PHONES'] ?? null)) {
+                $primary = trim((string) ($card['MOBILE'] ?? ''));
+                $card['MOB_PHONES'] = ProfileMobPhones::withoutMatching(
+                    MobPhones::sanitize($card['MOB_PHONES']),
+                    $primary,
+                    $work,
+                );
+                $card['MOB_PHONES_HREFS'] = array_map(
+                    static fn (string $phone): string => MobPhonesDisplay::telHref($phone),
+                    $card['MOB_PHONES']
+                );
             }
         }
         if (!($see['birthday'] ?? false)) {

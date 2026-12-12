@@ -4,6 +4,8 @@ namespace Belveb\Welcome;
 
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhones;
+use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\Type\Date;
 
 /**
@@ -22,12 +24,15 @@ final class Person
         ?array $department,
         ?array $manager,
         Date $today,
+        ?int $viewerId = null,
     ): array {
         $last = trim((string) ($user['LAST_NAME'] ?? ''));
         $first = trim((string) ($user['NAME'] ?? ''));
         $second = trim((string) ($user['SECOND_NAME'] ?? ''));
         $start = Period::fromMixed($user['UF_START_DATE'] ?? null) ?? $today;
-        $visibility = ColleagueVisibility::viewer();
+        $visibility = ($viewerId !== null && $viewerId > 0)
+            ? ColleagueVisibility::viewer($viewerId)
+            : ColleagueVisibility::viewer();
         $id = (int) ($user['ID'] ?? 0);
         $phones = $visibility->phones(
             $id,
@@ -35,7 +40,16 @@ final class Person
             self::text($user['PERSONAL_MOBILE'] ?? ''),
             self::text($user['PERSONAL_PHONE'] ?? '')
         );
-        $phone = $phones['work'] !== '' ? $phones['work'] : $phones['mobile'];
+        $work = $phones['work'];
+        $mobileAllowed = $visibility->canSeeMobile($id);
+        $mobileLines = $work === ''
+            ? MobPhonesDisplay::visibleLinks(
+                $phones['mobile'],
+                $user[MobPhones::FIELD] ?? null,
+                $mobileAllowed,
+            )
+            : [];
+        $phone = $work !== '' ? $work : ($mobileLines[0]['text'] ?? '');
         if ($phone === '') {
             $phone = self::text($user['UF_INNER_PHONE'] ?? '');
         }
@@ -53,6 +67,7 @@ final class Person
             'isFirstDay' => $start->format('Y-m-d') === $today->format('Y-m-d'),
             'duties' => self::nullable(self::cut(self::text($user['UF_DUTIES'] ?? ''), 500)),
             'phone' => self::nullable($phone),
+            'mobileLines' => $mobileLines,
             'email' => self::nullable(self::text($user['EMAIL'] ?? '')),
             'office' => self::nullable(self::text($user['UF_ADDRESS'] ?? '')),
             'manager' => $manager,

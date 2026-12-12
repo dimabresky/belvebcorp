@@ -85,12 +85,14 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <a v-if="saved.phoneHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.phoneHref">{{ saved.phone }}</a>
                         <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.phone }}</p>
                     </div>
-                    <div v-if="saved.mobile || (canEdit && saved.hints.phone)" class="flex flex-col">
+                    <div v-if="savedMobileLines.length || (canEdit && saved.hints.phone)" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</p>
-                        <template v-if="saved.mobile">
-                            <a v-if="saved.mobileHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.mobileHref">{{ saved.mobile }}</a>
-                            <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.mobile }}</p>
-                        </template>
+                        <div v-if="savedMobileLines.length" class="flex flex-col gap-1 pt-1">
+                            <template v-for="(line, mobLineIndex) in savedMobileLines" :key="'mob-line-' + mobLineIndex">
+                                <a v-if="line.href" class="text-[15px] font-medium leading-[15px] text-foreground" :href="line.href">{{ line.text }}</a>
+                                <p v-else class="text-[15px] font-medium leading-[15px] text-foreground">{{ line.text }}</p>
+                            </template>
+                        </div>
                         <p v-if="canEdit && saved.hints.phone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                     </div>
                     <div v-if="saved.inner" class="flex flex-col">
@@ -924,6 +926,29 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
 
                 return this.draft.mobPhones.length < this.maxMobPhones;
+            },
+            savedMobileLines: function () {
+                var lines = [];
+                var mobile = this.saved.mobile || '';
+                if (mobile) {
+                    lines.push({
+                        text: mobile,
+                        href: this.saved.mobileHref || '',
+                    });
+                }
+                var extras = Array.isArray(this.saved.mobPhones) ? this.saved.mobPhones : [];
+                var hrefs = Array.isArray(this.saved.mobPhonesHrefs) ? this.saved.mobPhonesHrefs : [];
+                for (var i = 0; i < extras.length; i++) {
+                    if (!extras[i]) {
+                        continue;
+                    }
+                    lines.push({
+                        text: extras[i],
+                        href: hrefs[i] || '',
+                    });
+                }
+
+                return lines;
             },
             instructionFileHref: function () {
                 var item = this.saved.instruction;

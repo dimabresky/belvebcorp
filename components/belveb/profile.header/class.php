@@ -11,6 +11,7 @@ use Belveb\Auth\Consents;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
+use Belveb\User\MobPhonesDisplay;
 use Belveb\User\ProfileMobPhones;
 use Belveb\User\ProfilePage;
 use Belveb\Absence\AbsenceService;
@@ -254,7 +255,11 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        $mobCard = $this->mobPhonesCardForRow($fresh);
+        $mobCard = MobPhonesDisplay::profileCardExtras(
+            $person['MOBILE'],
+            $fresh[MobPhones::FIELD] ?? null,
+            true,
+        );
 
         return [
             'PHONE' => $person['PHONE'],
@@ -608,8 +613,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
             'MOBILE' => $mobile,
-            'MOBILE_HREF' => $this->phoneHref($mobile),
-            ...($colleagueView || !$this->mobPhonesStorageReady() ? [] : $this->mobPhonesCardForRow($row)),
+            'MOBILE_HREF' => MobPhonesDisplay::telHref($mobile),
+            ...MobPhonesDisplay::profileCardExtras(
+                $mobile,
+                $row[MobPhones::FIELD] ?? null,
+                !$colleagueView || $visibility->canSeeMobile($userId),
+                $phone,
+            ),
             'BIRTHDAY' => $colleagueView
                 ? $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId)
                 : '',
@@ -812,19 +822,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         return MobPhones::storageReady();
     }
 
-    /**
-     * @param array<string, mixed> $row
-     * @return array{MOB_PHONES: list<string>, MOB_PHONES_HREFS: list<string>}
-     */
-    private function mobPhonesCardForRow(array $row): array
-    {
-        if (!$this->mobPhonesStorageReady()) {
-            return ['MOB_PHONES' => [], 'MOB_PHONES_HREFS' => []];
-        }
-
-        return $this->mobPhonesCard(MobPhones::list($row[MobPhones::FIELD] ?? null));
-    }
-
     private function fail(string $code): void
     {
         $key = match ($code) {
@@ -903,33 +900,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         return $src;
     }
 
-    /**
-     * @param list<string> $phones
-     * @return array{MOB_PHONES: list<string>, MOB_PHONES_HREFS: list<string>}
-     */
-    private function mobPhonesCard(array $phones): array
-    {
-        $phones = MobPhones::sanitize($phones);
-        $hrefs = [];
-        foreach ($phones as $phone) {
-            $hrefs[] = $this->phoneHref($phone);
-        }
-
-        return ['MOB_PHONES' => $phones, 'MOB_PHONES_HREFS' => $hrefs];
-    }
-
     private function phoneHref(string $phone): string
     {
-        $digits = preg_replace('/\D+/', '', $phone) ?? '';
-        if ($digits === '') {
-            return '';
-        }
-
-        if (str_contains($phone, '+') || str_starts_with($digits, '375')) {
-            return 'tel:+' . $digits;
-        }
-
-        return 'tel:' . $digits;
+        return MobPhonesDisplay::telHref($phone);
     }
 
     private function syncConsents(int $userId): bool

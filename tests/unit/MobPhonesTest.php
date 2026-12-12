@@ -6,8 +6,10 @@
  */
 
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
 
 use Belveb\User\MobPhones;
+use Belveb\User\ProfileMobPhones;
 
 final class MobPhonesTest
 {
@@ -26,6 +28,7 @@ final class MobPhonesTest
         $this->testList();
         $this->testCap();
         $this->testDigitKey();
+        $this->testWithoutMatching();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -99,6 +102,16 @@ final class MobPhonesTest
         $this->assert(MobPhones::digitKey('+375291112233') === '291112233', 'compact key');
         $this->assert(MobPhones::sameNumber('+375291112233', '+375 (29) 111-22-33'), 'sameNumber across formats');
         $this->assert(!MobPhones::sameNumber('+375 (29) 111-22-33', '+375 (29) 222-22-22'), 'sameNumber distinguishes');
+    }
+
+    private function testWithoutMatching(): void
+    {
+        $list = ProfileMobPhones::withoutMatching(
+            ['+375 (29) 111-11-11', '+375 (33) 222-22-22'],
+            '+375 (29) 111-11-11',
+            '+375 (17) 200-00-00',
+        );
+        $this->assert($list === ['+375 (33) 222-22-22'], 'withoutMatching drops multiple targets');
     }
 }
 
