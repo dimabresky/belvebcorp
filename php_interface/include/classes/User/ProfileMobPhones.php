@@ -124,14 +124,12 @@ final class ProfileMobPhones
     }
 
     /**
-     * Value for CUser::Update when all additional numbers were removed.
+     * Value for CUser::Update — multiple UF string fields must get an array to clear rows in b_utm_user.
      *
-     * @return list<string>|false
+     * @return list<string>
      */
-    public static function bitrixFieldValue(array $phones): array|false
+    public static function bitrixFieldValue(array $phones): array
     {
-        $list = MobPhones::sanitize($phones);
-
-        return $list === [] ? false : $list;
+        return MobPhones::sanitize($phones);
     }
 }
