@@ -7,16 +7,6 @@
             : null;
     }
 
-    function idsMatch(list, id) {
-        var target = Number(id);
-        if (!Number.isFinite(target)) {
-            return false;
-        }
-        return list.some(function (item) {
-            return Number(item) === target;
-        });
-    }
-
     function boot() {
         var node = document.getElementById('belveb-auth-data');
         var root = document.getElementById('belveb-auth');
@@ -46,14 +36,18 @@
                     countPattern: payload.count || '',
                     checked: initial.checked,
                     master: initial.master,
+                    hasStoredState: initial.hasStoredState === true,
+                    userTouched: false,
                     login: '',
                     password: '',
                     open: true,
                     pending: false,
                     failed: false,
                     stateLogin: '',
+                    stateRequestSeq: 0,
                     stateTimer: null,
                     syncingMaster: false,
+                    syncingFromServer: false,
                     checksEpoch: 0,
                 };
             },
@@ -71,24 +65,37 @@
                 checked: {
                     deep: true,
                     handler: function () {
+                        if (this.syncingFromServer) {
+                            return;
+                        }
                         if (!this.syncingMaster) {
                             this.checksEpoch += 1;
                             this.syncMasterFromChildren();
+                            this.userTouched = true;
+                            this.persist();
                         }
-                        this.persist();
                     },
                 },
                 master: function () {
-                    if (!this.syncingMaster) {
-                        this.persist();
+                    if (this.syncingFromServer || this.syncingMaster) {
+                        return;
                     }
+                    this.userTouched = true;
+                    this.persist();
                 },
                 login: function () {
+                    if (String(this.login || '').trim() === '') {
+                        this.stateRequestSeq += 1;
+                        this.stateLogin = '';
+                    }
                     this.queueState();
                 },
             },
             methods: {
                 persist: function () {
+                    if (!this.userTouched) {
+                        return;
+                    }
                     var api = storageApi();
                     if (!api) {
                         return;
@@ -96,6 +103,7 @@
                     api.storeUiState(this.master, this.checked, this.agreements);
                 },
                 applyMaster: function () {
+                    this.userTouched = true;
                     this.checksEpoch += 1;
                     var on = this.master === true;
                     var self = this;
@@ -133,36 +141,50 @@
                     }, 300);
                 },
                 loadState: function (epoch) {
-                    var login = String(this.login || '').trim();
-                    if (login === '' || login === this.stateLogin) {
-                        return;
-                    }
-                    var self = this;
-                    BX.ajax.runComponentAction(this.component, 'consentState', {
-                        mode: 'class',
-                        data: {login: login},
-                    }).then(function (response) {
-                        if (epoch !== self.checksEpoch) {
+                    if (store.shouldLoadServerConsentUi(this.hasStoredState, this.userTouched)) {
+                        var login = String(this.login || '').trim();
+                        if (login === '' || login === this.stateLogin) {
                             return;
                         }
-                        var data = response && response.data ? response.data : null;
-                        if (!data) {
+                        var self = this;
+                        var seq = self.stateRequestSeq + 1;
+                        self.stateRequestSeq = seq;
+                        BX.ajax.runComponentAction(this.component, 'consentState', {
+                            mode: 'class',
+                            data: {login: login},
+                        }).then(function (response) {
+                            if (epoch !== self.checksEpoch) {
+                                return;
+                            }
+                            if (seq !== self.stateRequestSeq) {
+                                return;
+                            }
+                            var currentLogin = String(self.login || '').trim();
+                            if (currentLogin === '' || currentLogin !== login) {
+                                return;
+                            }
+                            if (!store.shouldLoadServerConsentUi(self.hasStoredState, self.userTouched)) {
+                                return;
+                            }
+                            var data = response && response.data ? response.data : null;
+                            if (!data) {
+                                return;
+                            }
+                            self.stateLogin = login;
+                            var checked = store.checkedFromServerIds(
+                                self.agreements,
+                                store.serverConsentIds(data),
+                            );
+                            self.syncingFromServer = true;
+                            self.syncingMaster = true;
+                            self.checked = checked;
+                            self.syncMasterFromChildren();
+                            self.syncingMaster = false;
+                            self.syncingFromServer = false;
+                        }).catch(function () {
                             return;
-                        }
-                        self.stateLogin = login;
-                        var ids = Array.isArray(data.ids) ? data.ids : [];
-                        var checked = {};
-                        self.agreements.forEach(function (item) {
-                            checked[item.id] = idsMatch(ids, item.id);
                         });
-                        self.syncingMaster = true;
-                        self.checked = checked;
-                        self.syncMasterFromChildren();
-                        self.syncingMaster = false;
-                        self.persist();
-                    }).catch(function () {
-                        return;
-                    });
+                    }
                 },
                 submit: function () {
                     if (this.pending) {
@@ -194,6 +216,7 @@
                             self.failed = true;
                             return;
                         }
+                        self.userTouched = true;
                         self.persist();
                         window.location.href = redirect;
                     }).catch(function () {

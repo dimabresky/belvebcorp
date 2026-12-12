@@ -206,8 +206,10 @@
             checked[id] = false;
         });
         var master = false;
+        var hasStoredState = false;
         var saved = parseSaved(readRaw());
         if (saved !== null) {
+            hasStoredState = true;
             var savedActive = Array.isArray(saved.active)
                 ? saved.active.map(function (id) {
                     return Number(id);
@@ -231,6 +233,7 @@
         return {
             checked: checked,
             master: master,
+            hasStoredState: hasStoredState,
         };
     }
 
@@ -242,6 +245,41 @@
         });
         var payload = buildPayload(master, checkedById, activeIds);
         write(JSON.stringify(payload));
+    }
+
+    function consentIdsMatch(list, id) {
+        var target = Number(id);
+        if (!Number.isFinite(target)) {
+            return false;
+        }
+        if (!Array.isArray(list)) {
+            return false;
+        }
+        return list.some(function (item) {
+            return Number(item) === target;
+        });
+    }
+
+    function checkedFromServerIds(agreements, ids) {
+        var checked = {};
+        if (!Array.isArray(agreements)) {
+            return checked;
+        }
+        agreements.forEach(function (item) {
+            checked[item.id] = consentIdsMatch(ids, item.id);
+        });
+        return checked;
+    }
+
+    function shouldLoadServerConsentUi(hasStoredState, userTouched) {
+        return hasStoredState !== true && userTouched !== true;
+    }
+
+    function serverConsentIds(data) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.ids)) {
+            return [];
+        }
+        return data.ids;
     }
 
     function syncFromConsents(consents) {
@@ -288,6 +326,10 @@
         initialUiState: initialUiState,
         storeUiState: storeUiState,
         syncFromConsents: syncFromConsents,
+        consentIdsMatch: consentIdsMatch,
+        checkedFromServerIds: checkedFromServerIds,
+        shouldLoadServerConsentUi: shouldLoadServerConsentUi,
+        serverConsentIds: serverConsentIds,
         readRaw: readRaw,
         write: write,
     };

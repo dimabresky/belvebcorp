@@ -169,4 +169,31 @@ assert.strictEqual(uiCookieRepairsStorage.checked[7], false);
 assert.strictEqual(S.parseSaved(storage[S.STORAGE_KEY]) !== null, true);
 assert.strictEqual(S.parseSaved(storage[S.STORAGE_KEY])['3'], true);
 
+const agreementsShort = [{id: 3}, {id: 7}];
+assert.strictEqual(S.shouldLoadServerConsentUi(false, false), true);
+assert.strictEqual(S.shouldLoadServerConsentUi(true, false), false);
+assert.strictEqual(S.shouldLoadServerConsentUi(false, true), false);
+
+const fromServer = S.checkedFromServerIds(agreementsShort, [7]);
+assert.strictEqual(fromServer[3], false);
+assert.strictEqual(fromServer[7], true);
+assert.deepStrictEqual(S.serverConsentIds({ids: [7]}), [7]);
+assert.deepStrictEqual(S.serverConsentIds({ids: []}), []);
+
+storage[S.STORAGE_KEY] = JSON.stringify(S.buildPayload(true, {3: true, 7: true}, [3, 7]));
+const uiStored = S.initialUiState(agreementsShort);
+assert.strictEqual(uiStored.hasStoredState, true);
+assert.strictEqual(uiStored.checked[3] && uiStored.checked[7], true);
+assert.strictEqual(S.shouldLoadServerConsentUi(uiStored.hasStoredState, false), false);
+
+delete storage[S.STORAGE_KEY];
+delete cookieJar[S.COOKIE_NAME];
+const uiClean = S.initialUiState(agreementsShort);
+assert.strictEqual(uiClean.hasStoredState, false);
+
+let ephemeral = S.checkedFromServerIds(agreementsShort, [7]);
+ephemeral = S.checkedFromServerIds(agreementsShort, S.serverConsentIds({ids: []}));
+assert.strictEqual(ephemeral[3], false);
+assert.strictEqual(ephemeral[7], false);
+
 console.log('auth-consent-storage-check: ok');
