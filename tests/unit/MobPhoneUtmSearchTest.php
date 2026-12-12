@@ -116,12 +116,17 @@ final class MobPhoneUtmSearchTest
     private function testResolverEmptyWhenStorageNotReady(): void
     {
         MobPhoneUtmSearch::setResolverForTests(static fn (array $needles): array => [99]);
+        $this->assert(
+            MobPhoneUtmSearch::userIdsByDigitNeedles(['295000000']) === [99],
+            'test resolver runs before storageReady check'
+        );
+        MobPhoneUtmSearch::setResolverForTests(null);
         $source = (string) file_get_contents(
             __DIR__ . '/../../php_interface/include/classes/People/MobPhoneUtmSearch.php'
         );
         $this->assert(
-            str_contains($source, 'MobPhones::storageReady()'),
-            'utm search guarded by storageReady'
+            str_contains($source, 'resolverForTests') && str_contains($source, 'MobPhones::storageReady()'),
+            'production path guarded by storageReady when resolver unset'
         );
     }
 
@@ -167,6 +172,12 @@ final class MobPhoneUtmSearchTest
             'utm query strips phone formatting in SQL'
         );
         $this->assert(str_contains($utmSource, 'b_utm_user'), 'utm query targets multiple UF table');
+        $this->assert(str_contains($utmSource, "ACTIVE") && str_contains($utmSource, 'INNER JOIN'), 'utm query joins active users');
+        $this->assert(str_contains($utmSource, 'ORDER BY'), 'utm query orders user ids');
+        $this->assert(
+            !preg_match('/LIMIT\s+500\b/i', $utmSource),
+            'utm query does not silently cap at 500 rows'
+        );
     }
 }
 

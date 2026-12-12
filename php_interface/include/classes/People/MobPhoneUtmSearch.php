@@ -23,7 +23,7 @@ final class MobPhoneUtmSearch
      */
     public static function setResolverForTests(?callable $resolver): void
     {
-        self::$resolver = $resolver;
+        self::$resolverForTests = $resolver;
     }
 
     /**
@@ -37,8 +37,8 @@ final class MobPhoneUtmSearch
         if ($needles === []) {
             return [];
         }
-        if (self::$resolver !== null) {
-            $ids = (self::$resolver)($needles);
+        if (self::$resolverForTests !== null) {
+            $ids = (self::$resolverForTests)($needles);
             if (!is_array($ids)) {
                 return [];
             }
@@ -111,8 +111,7 @@ final class MobPhoneUtmSearch
             . ' AND u.' . $activeColumn . " = 'Y'"
             . ' WHERE utm.' . $fieldColumn . ' = ' . $fieldId
             . ' AND (' . implode(' OR ', $conditions) . ')'
-            . ' ORDER BY utm.' . $valueIdColumn . ' ASC'
-            . ' LIMIT ' . self::MAX_USER_IDS;
+            . ' ORDER BY utm.' . $valueIdColumn . ' ASC';
 
         $ids = [];
         try {
@@ -133,11 +132,6 @@ final class MobPhoneUtmSearch
         return self::uniquePositiveIds($ids);
     }
 
-    /**
-     * @param list<string> $digitNeedles
-     *
-     * @return list<string>
-     */
     /**
      * @param list<string> $digitNeedles
      *

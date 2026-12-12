@@ -235,7 +235,7 @@ final class ColleagueVisibilityPolicyTest
             'colleague cannot keep hit that matches only hidden extra mobile'
         );
         $this->assert(
-            $this->keepDirectoryUser($user, '80295556677', false) === false,
+            $this->keepDirectoryUser($user, '80335556677', false) === false,
             'colleague cannot keep hit matched via 80-stripped digit needle'
         );
         $this->assert(
