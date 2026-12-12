@@ -44,6 +44,7 @@
                     pending: false,
                     failed: false,
                     stateLogin: '',
+                    stateRequestSeq: 0,
                     stateTimer: null,
                     syncingMaster: false,
                     syncingFromServer: false,
@@ -83,6 +84,10 @@
                     this.persist();
                 },
                 login: function () {
+                    if (String(this.login || '').trim() === '') {
+                        this.stateRequestSeq += 1;
+                        this.stateLogin = '';
+                    }
                     this.queueState();
                 },
             },
@@ -142,11 +147,20 @@
                             return;
                         }
                         var self = this;
+                        var seq = self.stateRequestSeq + 1;
+                        self.stateRequestSeq = seq;
                         BX.ajax.runComponentAction(this.component, 'consentState', {
                             mode: 'class',
                             data: {login: login},
                         }).then(function (response) {
                             if (epoch !== self.checksEpoch) {
+                                return;
+                            }
+                            if (seq !== self.stateRequestSeq) {
+                                return;
+                            }
+                            var currentLogin = String(self.login || '').trim();
+                            if (currentLogin === '' || currentLogin !== login) {
                                 return;
                             }
                             if (!store.shouldLoadServerConsentUi(self.hasStoredState, self.userTouched)) {
