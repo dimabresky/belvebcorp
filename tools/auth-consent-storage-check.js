@@ -142,4 +142,31 @@ assert.strictEqual(synced['9'], true);
 assert.strictEqual(synced['7'], undefined);
 assert.strictEqual(synced.master, true);
 
+delete storage[S.STORAGE_KEY];
+storage[S.LEGACY_STORAGE_KEY] = JSON.stringify(
+    S.buildPayload(true, {3: true, 7: true, 9: true}, [3, 7, 9]),
+);
+cookieJar[S.COOKIE_NAME] = '{"v":1,"active":[3,';
+const uiLegacyBeatsBadCookie = S.initialUiState(agreements);
+assert.strictEqual(uiLegacyBeatsBadCookie.master, true);
+assert.strictEqual(uiLegacyBeatsBadCookie.checked[7], true);
+assert.strictEqual(storage[S.LEGACY_STORAGE_KEY] == null, true);
+assert.strictEqual(S.parseSaved(storage[S.STORAGE_KEY]) !== null, true);
+
+delete storage[S.STORAGE_KEY];
+delete storage[S.LEGACY_STORAGE_KEY];
+cookieJar[S.COOKIE_NAME] = '{"truncated":';
+assert.strictEqual(S.readRaw(), null);
+assert.strictEqual(storage[S.STORAGE_KEY] == null, true);
+
+storage[S.STORAGE_KEY] = '{not-valid-json';
+cookieJar[S.COOKIE_NAME] = JSON.stringify(
+    S.buildPayload(false, {3: true, 7: false, 9: false}, [3, 7, 9]),
+);
+const uiCookieRepairsStorage = S.initialUiState(agreements);
+assert.strictEqual(uiCookieRepairsStorage.checked[3], true);
+assert.strictEqual(uiCookieRepairsStorage.checked[7], false);
+assert.strictEqual(S.parseSaved(storage[S.STORAGE_KEY]) !== null, true);
+assert.strictEqual(S.parseSaved(storage[S.STORAGE_KEY])['3'], true);
+
 console.log('auth-consent-storage-check: ok');

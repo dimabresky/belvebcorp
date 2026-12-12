@@ -152,8 +152,9 @@
         try {
             var current = localStorage.getItem(STORAGE_KEY);
             var fromCookie = readCookie(COOKIE_NAME);
-            var hasCookie = fromCookie !== null && fromCookie !== '';
-            if (current === null && !hasCookie && parseSaved(legacy) !== null) {
+            var hasValidCurrent = current !== null && current !== '' && parseSaved(current) !== null;
+            var hasValidCookie = fromCookie !== null && fromCookie !== '' && parseSaved(fromCookie) !== null;
+            if (!hasValidCurrent && !hasValidCookie && parseSaved(legacy) !== null) {
                 localStorage.setItem(STORAGE_KEY, legacy);
             }
             localStorage.removeItem(LEGACY_STORAGE_KEY);
@@ -170,18 +171,19 @@
         } catch (error) {
             fromStorage = null;
         }
-        if (fromStorage !== null && fromStorage !== '') {
+        if (fromStorage !== null && fromStorage !== '' && parseSaved(fromStorage) !== null) {
             return fromStorage;
         }
         var fromCookie = readCookie(COOKIE_NAME);
-        if (fromCookie !== null && fromCookie !== '') {
+        if (fromCookie !== null && fromCookie !== '' && parseSaved(fromCookie) !== null) {
             try {
                 localStorage.setItem(STORAGE_KEY, fromCookie);
             } catch (error) {
                 return fromCookie;
             }
+            return fromCookie;
         }
-        return fromCookie;
+        return null;
     }
 
     function write(rawJson) {
