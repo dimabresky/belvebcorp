@@ -2,6 +2,9 @@
 
 namespace Belveb\User;
 
+use Belveb\People\Employees;
+use Bitrix\Main\UserTable;
+
 /**
  * Colleague profile URLs under /profile/{userId}/.
  */
@@ -57,6 +60,46 @@ final class ProfilePage
      * @param array<string, mixed> $card
      * @return array<string, mixed>
      */
+    public static function isVisibleEmployee(int $userId): bool
+    {
+        if ($userId < 1) {
+            return false;
+        }
+
+        $filter = Employees::baseFilter();
+        $filter['=ID'] = $userId;
+
+        $row = UserTable::getList([
+            'filter' => $filter,
+            'select' => ['ID'],
+            'limit' => 1,
+        ])->fetch();
+
+        return is_array($row);
+    }
+
+    /**
+     * Hides the public upload path on colleague profiles; PDF is served via a component action.
+     *
+     * @param array<string, mixed> $card
+     * @return array<string, mixed>
+     */
+    public static function prepareColleagueInstructionCard(array $card): array
+    {
+        if (empty($card['IS_COLLEAGUE_VIEW']) || !is_array($card['INSTRUCTION'] ?? null)) {
+            return $card;
+        }
+
+        $instruction = $card['INSTRUCTION'];
+        if (($instruction['FILE'] ?? '') !== '') {
+            $instruction['HAS_FILE'] = true;
+            $instruction['FILE'] = '';
+        }
+        $card['INSTRUCTION'] = $instruction;
+
+        return $card;
+    }
+
     public static function sanitizeColleagueCard(array $card, array $see): array
     {
         if (!($see['avatar'] ?? false)) {

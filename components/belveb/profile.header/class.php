@@ -19,7 +19,10 @@ use Belveb\Profile\CoverService;
 use Belveb\Profile\ImageException;
 use Belveb\Profile\ImageUpload;
 use Belveb\JobInstruction;
+use Bitrix\Main\Engine\ActionFilter\Authentication;
+use Bitrix\Main\Engine\ActionFilter\Csrf;
 use Bitrix\Main\Engine\Contract\Controllerable;
+use Bitrix\Main\Engine\Response\File;
 use Bitrix\Main\Engine\UrlManager;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
@@ -76,7 +79,14 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
     public function configureActions(): array
     {
-        return [];
+        return [
+            'instructionDownload' => [
+                'prefilters' => [
+                    new Csrf(),
+                    new Authentication(),
+                ],
+            ],
+        ];
     }
 
     /**
@@ -348,6 +358,39 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         return ['people' => Search::find($query)];
     }
 
+    /**
+     * Read-only PDF for the subject user's linked job instruction (colleague or own profile).
+     */
+    public function instructionDownloadAction(): ?File
+    {
+        $viewerId = $this->userId();
+        $subjectId = $this->subjectUserId();
+        if ($viewerId < 1 || !$this->canViewSubjectProfile($subjectId)) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        $row = $this->user($subjectId, $subjectId !== $viewerId);
+        if ($row === null) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        $file = JobInstruction::filePayload($row['UF_JOB_INSTRUCTION'] ?? null);
+        if ($file === null) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+
+        $response = new File($file['path'], $file['name'], $file['type']);
+        $response->addHeader('X-Content-Type-Options', 'nosniff');
+
+        return $response;
+    }
+
     public function executeComponent(): void
     {
         $viewerId = $this->userId();
@@ -363,8 +406,30 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $card['SAVE_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'save');
         $card['COVER_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'saveCover');
         $card['COVER_THEMES'] = CoverService::themesForClient();
+        $card = ProfilePage::prepareColleagueInstructionCard($card);
+        if (
+            !empty($card['IS_COLLEAGUE_VIEW'])
+            && is_array($card['INSTRUCTION'] ?? null)
+            && !empty($card['INSTRUCTION']['HAS_FILE'])
+        ) {
+            $card['INSTRUCTION_DOWNLOAD_URL'] = (string) UrlManager::getInstance()
+                ->createByBitrixComponent($this, 'instructionDownload');
+        }
         $this->arResult = $card;
         $this->includeComponentTemplate();
+    }
+
+    private function canViewSubjectProfile(int $subjectId): bool
+    {
+        $viewerId = $this->userId();
+        if ($viewerId < 1 || $subjectId < 1) {
+            return false;
+        }
+        if ($subjectId === $viewerId) {
+            return true;
+        }
+
+        return ProfilePage::isVisibleEmployee($subjectId);
     }
 
     /**

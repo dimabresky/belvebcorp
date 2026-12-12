@@ -304,7 +304,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         <p v-else class="mt-4 text-body text-muted">{{ msg('BELVEB_PROFILE_ABS_EMPTY') }}</p>
     </section>
 
-    <section class="profile-duties rounded-[16px] border border-[#e7e7f0] bg-white shadow-[0_1px_1px_rgba(0,0,0,0.05)]" aria-labelledby="profile-duties">
+    <section class="profile-duties rounded-[16px] border border-[#e7e7f0] bg-white shadow-[0_1px_1px_rgba(0,0,0,0.05)]" aria-labelledby="profile-duties" data-profile-duties>
         <div class="flex flex-col gap-[19px]">
             <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex min-w-0 items-center gap-3">
@@ -324,14 +324,14 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         </p>
                     </div>
                 </div>
-                <button v-if="saved.instruction" type="button" class="inline-flex h-10 w-fit shrink-0 items-center gap-1 rounded-[10px] bg-[#6366f1] px-3 text-[15px] font-medium leading-4 text-white hover:bg-[#4f46e5]" @click="pop = null; modal = 'instruction'">
+                <button v-if="saved.instruction" type="button" class="inline-flex h-10 w-fit shrink-0 items-center gap-1 rounded-[10px] bg-[#6366f1] px-3 text-[15px] font-medium leading-4 text-white hover:bg-[#4f46e5]" data-profile-instruction-open @click="pop = null; modal = 'instruction'">
                     <img :src="assets.instruction" width="18" height="18" alt="">
                     {{ msg('BELVEB_PROFILE_INSTRUCTION') }}
                 </button>
             </div>
-            <p v-if="saved.instructionMissing" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_MISSING') }}</p>
-            <p v-else-if="!saved.instruction || (!saved.instruction.text && !saved.instruction.html)" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_EMPTY') }}</p>
-            <p v-else-if="saved.instruction.text" class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
+            <p v-if="saved.instructionMissing" data-duties-state="missing" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_MISSING') }}</p>
+            <p v-else-if="!saved.instruction || (!saved.instruction.text && !saved.instruction.html)" data-duties-state="empty" class="rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ msg('BELVEB_PROFILE_DUTIES_EMPTY') }}</p>
+            <p v-else-if="saved.instruction.text" data-duties-state="filled" class="whitespace-pre-line rounded-[12px] bg-[#f9fafb] p-3 text-[15px] leading-[18px] text-[#4b5563]">{{ saved.instruction.text }}</p>
         </div>
     </section>
 
@@ -352,7 +352,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             <div v-if="saved.instruction.html" class="job-instruction belveb-editor mt-9" v-html="saved.instruction.html"></div>
             <div class="mt-9 flex flex-wrap justify-end gap-3 border-t border-border pt-6">
                 <button id="profile-instruction-close" type="button" class="btn btn-ghost" @click="modal = ''">{{ msg('BELVEB_PROFILE_INSTRUCTION_CLOSE') }}</button>
-                <a v-if="saved.instruction.file" class="btn btn-primary gap-2" :href="saved.instruction.file" target="_blank" rel="noopener noreferrer">
+                <a v-if="saved.instruction.hasFile" class="btn btn-primary gap-2" :href="instructionFileHref" target="_blank" rel="noopener noreferrer">
                     <img :src="assets.download" width="13" height="13" alt="">
                     {{ msg('BELVEB_PROFILE_INSTRUCTION_DOWNLOAD') }}
                 </a>
@@ -625,6 +625,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             approved: raw.APPROVED || '',
             approvedBy: raw.APPROVED_BY || '',
             acknowledged: raw.ACKNOWLEDGED || '',
+            hasFile: !!(raw.HAS_FILE || raw.FILE),
             file: raw.FILE || '',
             meta: raw.META || '',
         };
@@ -855,6 +856,17 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             },
             canEdit: function () {
                 return !!this.payload.canEdit;
+            },
+            instructionFileHref: function () {
+                var item = this.saved.instruction;
+                if (!item || !item.hasFile) {
+                    return '';
+                }
+                if (this.payload.instructionDownloadUrl) {
+                    return withSession(this.payload.instructionDownloadUrl);
+                }
+
+                return item.file || '';
             },
             assets: function () {
                 return this.payload.assets || {};

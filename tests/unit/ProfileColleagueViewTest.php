@@ -25,8 +25,10 @@ final class ProfileColleagueViewTest
         $this->testUrl();
         $this->testParseUserId();
         $this->testSanitizeColleagueCard();
+        $this->testPrepareColleagueInstructionCard();
         $this->testProfileHeaderColleaguePhones();
         $this->testColleagueCabinetHidden();
+        $this->testColleagueInstructionDownload();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -126,6 +128,41 @@ final class ProfileColleagueViewTest
             'birthday' => true,
         ]);
         $this->assert($duplicate['MOBILE'] === '', 'duplicate mobile dropped when same as work');
+    }
+
+    private function testPrepareColleagueInstructionCard(): void
+    {
+        $own = ProfilePage::prepareColleagueInstructionCard([
+            'IS_COLLEAGUE_VIEW' => false,
+            'INSTRUCTION' => ['FILE' => '/upload/a.pdf', 'NAME' => 'X'],
+        ]);
+        $this->assert(($own['INSTRUCTION']['FILE'] ?? '') === '/upload/a.pdf', 'own profile keeps file path');
+
+        $colleague = ProfilePage::prepareColleagueInstructionCard([
+            'IS_COLLEAGUE_VIEW' => true,
+            'INSTRUCTION' => ['FILE' => '/upload/a.pdf', 'NAME' => 'X'],
+        ]);
+        $this->assert(($colleague['INSTRUCTION']['FILE'] ?? 'x') === '', 'colleague card drops public path');
+        $this->assert(!empty($colleague['INSTRUCTION']['HAS_FILE']), 'colleague card flags attached file');
+
+        $noFile = ProfilePage::prepareColleagueInstructionCard([
+            'IS_COLLEAGUE_VIEW' => true,
+            'INSTRUCTION' => ['FILE' => '', 'NAME' => 'X'],
+        ]);
+        $this->assert(empty($noFile['INSTRUCTION']['HAS_FILE']), 'no file flag when path empty');
+    }
+
+    private function testColleagueInstructionDownload(): void
+    {
+        $header = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/class.php');
+        $this->assert(str_contains($header, 'function instructionDownloadAction'), 'secured instruction download action');
+        $this->assert(str_contains($header, 'ProfilePage::isVisibleEmployee'), 'download uses employee visibility');
+        $this->assert(str_contains($header, 'JobInstruction::filePayload'), 'download reads file via JobInstruction');
+        $this->assert(str_contains($header, 'prepareColleagueInstructionCard'), 'colleague card hides raw upload path');
+
+        $user = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.user/class.php');
+        $this->assert(str_contains($user, 'ProfilePage::isVisibleEmployee'), 'profile.user shares visibility helper');
+        $this->assert(!str_contains($user, 'private function isVisibleEmployee'), 'duplicate visibility helper removed');
     }
 
     private function testProfileHeaderColleaguePhones(): void
