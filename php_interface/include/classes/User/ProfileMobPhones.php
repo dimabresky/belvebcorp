@@ -7,19 +7,30 @@ namespace Belveb\User;
  */
 final class ProfileMobPhones
 {
+    public const ERROR_INVALID = 'invalid';
+    public const ERROR_LIMIT = 'limit';
+
+    /**
+     * @param list<string>|null $phones
+     */
+    public function __construct(
+        public readonly ?array $phones,
+        public readonly ?string $error = null,
+    ) {
+    }
+
     /**
      * @param list<mixed> $raw Request values (mobPhones[])
      * @param list<string> $stored Values already in the database
      * @param string $primaryMobile Saved primary mobile (PERSONAL_MOBILE)
      * @param callable(string, string): ?string $phoneField Same rules as profile work/mobile fields
-     * @return list<string>|null Null when any non-empty value is invalid
      */
     public static function fromRequest(
         array $raw,
         array $stored,
         string $primaryMobile,
         callable $phoneField,
-    ): ?array {
+    ): self {
         $stored = MobPhones::sanitize($stored);
         $normalized = [];
 
@@ -34,7 +45,7 @@ final class ProfileMobPhones
 
             $matchedStored = false;
             foreach ($stored as $one) {
-                if ($text === $one) {
+                if ($text === $one || MobPhones::sameNumber($text, $one)) {
                     $normalized[] = $one;
                     $matchedStored = true;
                     break;
@@ -46,15 +57,21 @@ final class ProfileMobPhones
 
             $phone = $phoneField($text, '');
             if ($phone === null || $phone === '') {
-                return null;
+                return new self(null, self::ERROR_INVALID);
             }
             $normalized[] = $phone;
         }
 
-        $list = MobPhones::sanitize($normalized);
-        $list = self::withoutPrimary($list, $primaryMobile);
+        $storedAdjusted = self::withoutPrimary(MobPhones::sanitize($stored), $primaryMobile);
+        $list = self::withoutPrimary(MobPhones::sanitize($normalized), $primaryMobile);
+        $newCount = count($list);
+        $storedCount = count($storedAdjusted);
 
-        return MobPhones::cap($list);
+        if ($newCount > MobPhones::MAX_COUNT && $newCount > $storedCount) {
+            return new self(null, self::ERROR_LIMIT);
+        }
+
+        return new self($list);
     }
 
     /**
@@ -71,7 +88,7 @@ final class ProfileMobPhones
 
         $out = [];
         foreach ($list as $phone) {
-            if ($phone === $primary) {
+            if (MobPhones::sameNumber($phone, $primary)) {
                 continue;
             }
             $out[] = $phone;

@@ -35,6 +35,7 @@ $payload = [
     'coverThemes' => is_array($profile['COVER_THEMES'] ?? null) ? $profile['COVER_THEMES'] : [],
     'maxBytes' => 5242880,
     'maxMobPhones' => MobPhones::MAX_COUNT,
+    'mobPhonesReady' => MobPhones::storageReady(),
     'modalJs' => SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js',
     'assets' => [
         'cover' => belvebTemplateImage('profile/cover.png'),

@@ -27,7 +27,8 @@ final class ProfileMobPhonesSaveTest
         $this->testWithoutPrimary();
         $this->testBitrixFieldValue();
         $this->testFromRequest();
-        $this->testCap();
+        $this->testLimitRules();
+        $this->testProfileHeaderGuards();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -76,7 +77,13 @@ final class ProfileMobPhonesSaveTest
         $list = ['+375 (29) 222-22-22', $primary, '+375 (33) 333-33-33'];
         $this->assert(
             ProfileMobPhones::withoutPrimary($list, $primary) === ['+375 (29) 222-22-22', '+375 (33) 333-33-33'],
-            'drops primary duplicate'
+            'drops primary duplicate exact'
+        );
+        $legacyPrimary = '+375291111111';
+        $extras = ['+375 (29) 222-22-22', '+375292222222'];
+        $this->assert(
+            ProfileMobPhones::withoutPrimary($extras, $legacyPrimary) === ['+375 (29) 222-22-22'],
+            'drops primary duplicate across formats'
         );
         $this->assert(
             ProfileMobPhones::withoutPrimary($list, '') === MobPhones::sanitize($list),
@@ -105,8 +112,19 @@ final class ProfileMobPhonesSaveTest
             $this->phoneField(...)
         );
         $this->assert(
-            $parsed === ['+375 (29) 200-00-00', '+375 (29) 300-00-00'],
+            $parsed->error === null && $parsed->phones === ['+375 (29) 200-00-00', '+375 (29) 300-00-00'],
             'keeps stored formatting and appends valid new'
+        );
+
+        $legacyStored = ProfileMobPhones::fromRequest(
+            ['+375292000000'],
+            ['+375 (29) 200-00-00'],
+            $primary,
+            $this->phoneField(...)
+        );
+        $this->assert(
+            $legacyStored->error === null && $legacyStored->phones === ['+375 (29) 200-00-00'],
+            'matches stored legacy digit format'
         );
 
         $dropsPrimary = ProfileMobPhones::fromRequest(
@@ -116,7 +134,7 @@ final class ProfileMobPhonesSaveTest
             $this->phoneField(...)
         );
         $this->assert(
-            $dropsPrimary === ['+375 (29) 400-00-00'],
+            $dropsPrimary->error === null && $dropsPrimary->phones === ['+375 (29) 400-00-00'],
             'removes number equal to primary mobile'
         );
 
@@ -126,25 +144,71 @@ final class ProfileMobPhonesSaveTest
             $primary,
             $this->phoneField(...)
         );
-        $this->assert($invalid === null, 'invalid input returns null');
+        $this->assert($invalid->error === ProfileMobPhones::ERROR_INVALID, 'invalid input returns invalid error');
 
         $cleared = ProfileMobPhones::fromRequest(['', '  '], $stored, $primary, $this->phoneField(...));
-        $this->assert($cleared === [], 'all empty yields empty list');
-    }
+        $this->assert($cleared->error === null && $cleared->phones === [], 'all empty yields empty list');
 
-    private function testCap(): void
-    {
-        $phones = [];
-        for ($i = 0; $i < 7; $i++) {
-            $phones[] = '+375 (29) 100-00-' . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
-        }
-        $capped = ProfileMobPhones::fromRequest(
-            $phones,
+        $dedupeExtras = ProfileMobPhones::fromRequest(
+            ['+375 (29) 500-00-00', '+375295000000'],
             [],
-            '',
+            $primary,
             $this->phoneField(...)
         );
-        $this->assert(is_array($capped) && count($capped) === MobPhones::MAX_COUNT, 'request capped at MAX_COUNT');
+        $this->assert(
+            $dedupeExtras->error === null && $dedupeExtras->phones === ['+375 (29) 500-00-00'],
+            'dedupes extras by digit key in one save'
+        );
+    }
+
+    private function testLimitRules(): void
+    {
+        $primary = '+375 (29) 111-11-11';
+        $six = [];
+        for ($i = 0; $i < 6; $i++) {
+            $six[] = '+375 (29) 10' . $i . '-00-0' . $i;
+        }
+
+        $overNew = ProfileMobPhones::fromRequest($six, [], $primary, $this->phoneField(...));
+        $this->assert(
+            $overNew->error === ProfileMobPhones::ERROR_LIMIT,
+            'six new numbers exceed max with limit error'
+        );
+
+        $adminSeven = [];
+        for ($i = 0; $i < 7; $i++) {
+            $adminSeven[] = '+375 (29) 20' . $i . '-00-0' . $i;
+        }
+        $preserve = ProfileMobPhones::fromRequest($adminSeven, $adminSeven, $primary, $this->phoneField(...));
+        $this->assert(
+            $preserve->error === null && $preserve->phones !== null && count($preserve->phones) === 7,
+            'seven admin numbers preserved on unrelated save'
+        );
+
+        $addToSeven = ProfileMobPhones::fromRequest(
+            array_merge($adminSeven, ['+375 (29) 999-99-99']),
+            $adminSeven,
+            $primary,
+            $this->phoneField(...)
+        );
+        $this->assert(
+            $addToSeven->error === ProfileMobPhones::ERROR_LIMIT,
+            'cannot grow admin list beyond prior count when over max'
+        );
+    }
+
+    private function testProfileHeaderGuards(): void
+    {
+        $header = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/class.php');
+        $mob = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/MobPhones.php');
+
+        $this->assert(str_contains($mob, 'function storageReady'), 'MobPhones storageReady exists');
+        $this->assert(str_contains($header, 'mobPhonesStorageReady'), 'profile header checks mob phone storage');
+        $this->assert(str_contains($header, 'MOB_PHONES_READY'), 'card exposes mob phone readiness');
+        $this->assert(
+            !preg_match('/' . preg_quote('MobPhones::FIELD', '/') . '\s*,\s*\n\s*\]/', $header),
+            'UF_MOB_PHONE not unconditionally in FIELDS'
+        );
     }
 }
 

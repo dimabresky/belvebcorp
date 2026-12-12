@@ -119,7 +119,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <p v-if="!draft && saved.hints.phone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
-                    <div v-if="draft" class="flex flex-col gap-3">
+                    <div v-if="draft && mobPhonesReady" class="flex flex-col gap-3">
                         <div v-for="(mobExtra, mobIndex) in draft.mobPhones" :key="'mob-extra-' + mobIndex" class="flex flex-col gap-1">
                             <div class="flex items-center justify-between gap-2">
                                 <label class="flex min-w-0 items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" :for="'profile-mob-extra-' + mobIndex">
@@ -911,6 +911,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             canEdit: function () {
                 return !!this.payload.canEdit;
             },
+            mobPhonesReady: function () {
+                return !!this.payload.mobPhonesReady;
+            },
             maxMobPhones: function () {
                 var limit = parseInt(this.payload.maxMobPhones, 10);
                 return isFinite(limit) && limit > 0 ? limit : 5;
@@ -1009,7 +1012,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (this.draft.mobile !== this.saved.mobile) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_MOBILE'));
                 }
-                if (this.mobPhonesDirty()) {
+                if (this.mobPhonesReady && this.mobPhonesDirty()) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_MOBILE_EXTRA'));
                 }
                 if (this.photoFile || (this.photoRemoved && this.saved.photo)) {
@@ -1912,7 +1915,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
                 var phoneChanged = this.draft.phone !== this.saved.phone;
                 var mobileChanged = this.draft.mobile !== this.saved.mobile;
-                var mobPhonesChanged = this.mobPhonesDirty();
+                var mobPhonesChanged = this.mobPhonesReady && this.mobPhonesDirty();
                 var photoChanged = !!this.photoFile || (this.photoRemoved && !!this.saved.photo);
                 var consentsChanged = this.pvDirty();
                 if (!phoneChanged && !mobileChanged && !mobPhonesChanged && !photoChanged && !consentsChanged) {
@@ -1925,10 +1928,12 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 data.append('signedParameters', this.payload.signedParameters || '');
                 data.append('phone', this.draft.phone);
                 data.append('mobile', this.draft.mobile);
-                data.append('mobPhonesPosted', 'Y');
-                (this.draft.mobPhones || []).forEach(function (item) {
-                    data.append('mobPhones[]', item || '');
-                });
+                if (self.mobPhonesReady) {
+                    data.append('mobPhonesPosted', 'Y');
+                    (self.draft.mobPhones || []).forEach(function (item) {
+                        data.append('mobPhones[]', item || '');
+                    });
+                }
                 if (this.photoFile) {
                     data.append('photo', this.photoFile);
                 } else if (this.photoRemoved) {
