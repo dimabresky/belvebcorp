@@ -11,6 +11,7 @@ require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php'
 
 use Belveb\People\DirectorySearch;
 use Belveb\People\MobPhoneUtmSearch;
+use Belveb\User\MobPhones;
 
 final class MobPhoneUtmSearchTest
 {
@@ -29,6 +30,7 @@ final class MobPhoneUtmSearchTest
         $this->testResolverMatchesFormattedStorage();
         $this->testResolverEmptyWhenStorageNotReady();
         $this->testFilterBranch();
+        $this->testPrivacyUsesDigitLikeNeedles();
         $this->testStrippedColumnSql();
 
         MobPhoneUtmSearch::setResolverForTests(null);

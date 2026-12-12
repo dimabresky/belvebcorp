@@ -15,10 +15,8 @@ final class MobPhoneUtmSearch
     /** UTM digit search uses longer needles only (avoids huge partial matches). */
     private const UTM_MIN_NEEDLE_LENGTH = 6;
 
-    private const MAX_USER_IDS = 2000;
-
     /** @var null|callable(list<string>): list<int> */
-    private static $resolver = null;
+    private static $resolverForTests = null;
 
     /**
      * @param null|callable(list<string>): list<int> $resolver Unit-test stub (no DB).
@@ -107,7 +105,7 @@ final class MobPhoneUtmSearch
         $userIdColumn = $helper->quote('ID');
         $activeColumn = $helper->quote('ACTIVE');
 
-        $sql = 'SELECT DISTINCT ' . $valueIdColumn
+        $sql = 'SELECT DISTINCT utm.' . $valueIdColumn
             . ' FROM ' . $table . ' utm'
             . ' INNER JOIN ' . $userTable . ' u ON u.' . $userIdColumn . ' = utm.' . $valueIdColumn
             . ' AND u.' . $activeColumn . " = 'Y'"
