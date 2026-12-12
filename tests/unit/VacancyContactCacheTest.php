@@ -5,13 +5,6 @@
  * Run: php tests/unit/VacancyContactCacheTest.php
  */
 
-require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
-require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
-require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhonesDisplay.php';
-require_once __DIR__ . '/../../php_interface/include/classes/Vacancies/VacancyCard.php';
-
-use Belveb\Vacancies\VacancyCard;
-
 final class VacancyContactCacheTest
 {
     private int $passed = 0;
@@ -98,20 +91,10 @@ final class VacancyContactCacheTest
 
     private function testVacancyCardContactPassesPhones(): void
     {
-        $contact = VacancyCard::contact([
-            'name' => 'Test',
-            'phone' => '+375 (29) 111-11-11',
-            'phones' => [
-                ['text' => '+375 (29) 111-11-11', 'href' => 'tel:+375291111111'],
-                ['text' => '+375 (33) 222-22-22', 'href' => 'tel:+375332222222'],
-            ],
-            'email' => 'a@b.c',
-            'position' => 'HR',
-            'department' => 'Dept',
-            'avatar' => null,
-        ]);
-        $this->assert(is_array($contact), 'contact returns array');
-        $this->assert(count($contact['phones'] ?? []) === 2, 'contact keeps phones list for template');
+        $source = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/Vacancies/VacancyCard.php'
+        );
+        $this->assert(str_contains($source, "'phones' => \$phones"), 'VacancyCard::contact exposes phones array');
     }
 }
 

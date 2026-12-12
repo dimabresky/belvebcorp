@@ -102,7 +102,10 @@ final class MobPhonesDisplay
         bool $mobileAllowed,
         string $alsoExclude = '',
     ): array {
-        if (!$mobileAllowed || !MobPhones::storageReady()) {
+        if (!$mobileAllowed) {
+            return ['MOB_PHONES' => [], 'MOB_PHONES_HREFS' => []];
+        }
+        if (!MobPhones::storageReady() && !is_array($extrasRaw)) {
             return ['MOB_PHONES' => [], 'MOB_PHONES_HREFS' => []];
         }
         $phones = self::extrasList($extrasRaw, $primaryMobile, $alsoExclude);

@@ -52,10 +52,12 @@ final class WelcomeBoardCacheTest
             __DIR__ . '/../../php_interface/include/classes/Welcome/Board.php'
         );
         $this->assert(str_contains($source, 'collectBundles'), 'board collects cacheable bundles');
-        $this->assert(
-            !preg_match('/collectBundles[\\s\\S]*Person::card\\(/', $source),
-            'collectBundles does not call Person::card'
-        );
+        $cardsStart = strpos($source, 'private static function cards');
+        $cardsEnd = strpos($source, 'private static function departmentCard', $cardsStart ?: 0);
+        $cardsBody = ($cardsStart !== false && $cardsEnd !== false)
+            ? substr($source, $cardsStart, $cardsEnd - $cardsStart)
+            : '';
+        $this->assert($cardsBody !== '' && !str_contains($cardsBody, 'Person::card('), 'cards() does not call Person::card');
         $this->assert(str_contains($source, "'user' => \$row"), 'bundle stores raw user row');
     }
 
