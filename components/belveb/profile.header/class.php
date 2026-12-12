@@ -172,13 +172,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        $rawInner = $this->request['innerPhone'] ?? '';
-        if (!is_string($rawInner)) {
-            $this->fail('inner_phone');
-
-            return null;
-        }
-
         $phone = $this->phoneField($rawPhone, $this->text($row['WORK_PHONE'] ?? ''));
         $mobile = $this->phoneField($rawMobile, $this->text($row['PERSONAL_MOBILE'] ?? ''));
         if ($phone === null || $mobile === null) {
@@ -187,19 +180,28 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        $storedInner = $this->text($row['UF_INNER_PHONE'] ?? '');
-        $inner = ProfileInnerPhone::fromRequest($rawInner, $storedInner);
-        if ($inner === null) {
-            $this->fail('inner_phone');
-
-            return null;
-        }
-
         $fields = [
             'WORK_PHONE' => $phone,
             'PERSONAL_MOBILE' => $mobile,
-            'UF_INNER_PHONE' => ProfileInnerPhone::bitrixFieldValue($inner),
         ];
+
+        $post = $this->request->getPostList()->toArray();
+        if (array_key_exists('innerPhone', $post)) {
+            $rawInner = $post['innerPhone'];
+            if (!is_string($rawInner)) {
+                $this->fail('inner_phone');
+
+                return null;
+            }
+            $storedInner = $this->text($row['UF_INNER_PHONE'] ?? '');
+            $inner = ProfileInnerPhone::fromRequest($rawInner, $storedInner);
+            if ($inner === null) {
+                $this->fail('inner_phone');
+
+                return null;
+            }
+            $fields['UF_INNER_PHONE'] = ProfileInnerPhone::bitrixFieldValue($inner);
+        }
         if ($this->mobPhonesStorageReady()) {
             $storedMobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
             $mobPhonesPosted = (string) ($this->request['mobPhonesPosted'] ?? '') === 'Y';

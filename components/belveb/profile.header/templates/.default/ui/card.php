@@ -554,9 +554,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         if (text.length > innerPhoneMaxLength) {
             return false;
         }
-        if (/\+?\s*375/.test(text)) {
-            return false;
-        }
         var digits = text.replace(/\D/g, '');
         if (/^375\d{9}$/.test(digits)) {
             return false;

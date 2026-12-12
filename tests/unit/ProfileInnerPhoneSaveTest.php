@@ -59,6 +59,8 @@ final class ProfileInnerPhoneSaveTest
         $this->assert(ProfileInnerPhone::normalize('12   34') === '12 34', 'collapses whitespace');
         $this->assert(ProfileInnerPhone::normalize('+375 (29) 123-45-67') === null, 'rejects belarus mobile');
         $this->assert(ProfileInnerPhone::normalize('291234567') === null, 'rejects 9-digit mobile body');
+        $this->assert(ProfileInnerPhone::normalize('375') === '375', 'short extension with 375 substring allowed');
+        $this->assert(ProfileInnerPhone::normalize('доб. 1375') === 'доб. 1375', 'extension containing 375 digits allowed');
         $this->assert(ProfileInnerPhone::normalize(str_repeat('1', 41)) === null, 'max length');
     }
 
@@ -87,6 +89,10 @@ final class ProfileInnerPhoneSaveTest
         $card = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/templates/.default/ui/card.php');
 
         $this->assert(str_contains($header, 'ProfileInnerPhone::fromRequest'), 'save uses ProfileInnerPhone');
+        $this->assert(
+            str_contains($header, "array_key_exists('innerPhone'"),
+            'UF_INNER_PHONE skipped when innerPhone not posted'
+        );
         $this->assert(str_contains($header, "'INNER_PHONE'"), 'save response includes INNER_PHONE');
         $this->assert(str_contains($card, 'innerPhone'), 'form posts innerPhone');
         $this->assert(str_contains($card, 'profile-inner-phone'), 'edit form always has inner input');

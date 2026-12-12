@@ -55,10 +55,6 @@ final class ProfileInnerPhone
 
     private static function looksLikeBelarusMobile(string $raw): bool
     {
-        if (preg_match('/\+?\s*375/u', $raw) === 1) {
-            return true;
-        }
-
         $digits = preg_replace('/\D+/', '', $raw) ?? '';
         if ($digits === '') {
             return false;
