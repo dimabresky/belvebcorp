@@ -183,7 +183,7 @@ final class DirectorySearch
     /**
      * @param array<string, mixed> $user
      */
-    public static function matchesNonPhoneDirectory(string $user, string $query): bool
+    public static function matchesNonPhoneDirectory(array $user, string $query): bool
     {
         $needle = self::normalize($query);
         if ($needle === '') {
