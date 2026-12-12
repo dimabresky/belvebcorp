@@ -132,7 +132,7 @@ final class DirectorySearch
     public static function phoneDigitRuntimeFields(): array
     {
         $fields = [];
-        foreach (self::phoneFields() as $source) {
+        foreach (self::scalarPhoneFields() as $source) {
             $fields[] = new ExpressionField(
                 self::phoneDigitsFieldName($source),
                 self::phoneDigitsExpressionSql(),
@@ -143,6 +143,16 @@ final class DirectorySearch
         return $fields;
     }
 
+    /**
+     * Scalar UserTable phone columns (excludes multiple UF_MOB_PHONE).
+     *
+     * @return list<string>
+     */
+    public static function scalarPhoneFields(): array
+    {
+        return self::BASE_PHONE_FIELDS;
+    }
+
     public static function phoneDigitsFieldName(string $sourceField): string
     {
         return $sourceField . self::PHONE_DIGITS_SUFFIX;
@@ -150,12 +160,47 @@ final class DirectorySearch
 
     public static function phoneDigitsExpressionSql(): string
     {
-        $sql = '%s';
+        return self::strippedColumnSql('%s');
+    }
+
+    public static function strippedColumnSql(string $columnSql): string
+    {
+        $sql = $columnSql;
         foreach (self::PHONE_STRIP_CHARS as $char) {
             $sql = "REPLACE($sql, '" . str_replace("'", "''", $char) . "', '')";
         }
 
         return $sql;
+    }
+
+    /**
+     * Digit fragments for DB phone matching (full digits plus stripped country prefixes).
+     *
+     * @return list<string>
+     */
+    public static function digitLikeNeedles(string $query): array
+    {
+        $digits = self::digits(self::normalize($query));
+        if ($digits === '') {
+            return [];
+        }
+
+        $candidates = [$digits];
+        if (str_starts_with($digits, '375') && strlen($digits) > 3) {
+            $candidates[] = substr($digits, 3);
+        }
+        if (str_starts_with($digits, '80') && strlen($digits) > 2) {
+            $candidates[] = substr($digits, 2);
+        }
+
+        $needles = [];
+        foreach ($candidates as $candidate) {
+            if (strlen($candidate) >= self::MIN_QUERY_LENGTH) {
+                $needles[$candidate] = $candidate;
+            }
+        }
+
+        return array_values($needles);
     }
 
     public static function normalize(string $query): string
@@ -337,9 +382,12 @@ final class DirectorySearch
         $or = ['LOGIC' => 'OR'];
         $or[] = self::rawPhoneOr($query);
 
-        $digits = self::digits($query);
-        if (strlen($digits) >= self::MIN_QUERY_LENGTH) {
-            $or[] = self::digitPhoneOr($digits);
+        $needles = self::digitLikeNeedles($query);
+        if ($needles !== []) {
+            $digitBranch = self::digitPhoneOr($needles);
+            if ($digitBranch !== []) {
+                $or[] = $digitBranch;
+            }
         }
 
         return count($or) > 1 ? $or : [];
@@ -374,15 +422,25 @@ final class DirectorySearch
     /**
      * @return array<int|string, mixed>
      */
-    private static function digitPhoneOr(string $digits): array
+    /**
+     * @param list<string> $digitNeedles
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function digitPhoneOr(array $digitNeedles): array
     {
-        $needle = '%' . $digits . '%';
         $or = ['LOGIC' => 'OR'];
-        foreach (self::phoneFields() as $field) {
-            $or[] = ['%=' . self::phoneDigitsFieldName($field) => $needle];
+        foreach (self::scalarPhoneFields() as $field) {
+            foreach ($digitNeedles as $digits) {
+                $or[] = ['%=' . self::phoneDigitsFieldName($field) => '%' . $digits . '%'];
+            }
+        }
+        $utmBranch = MobPhoneUtmSearch::filterBranch($digitNeedles);
+        if ($utmBranch !== []) {
+            $or[] = $utmBranch;
         }
 
-        return $or;
+        return count($or) > 1 ? $or : [];
     }
 
     /**

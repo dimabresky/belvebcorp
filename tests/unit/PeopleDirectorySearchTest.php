@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
+require_once __DIR__ . '/../../php_interface/include/classes/People/MobPhoneUtmSearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
 
@@ -251,8 +252,8 @@ final class PeopleDirectorySearchTest
             'phone search gates UF_MOB_PHONE on storageReady'
         );
         $this->assert(
-            str_contains($source, 'phoneDigitsFieldName($source)') && str_contains($source, 'MobPhones::FIELD'),
-            'UF_MOB_PHONE uses digit runtime field when storage is ready'
+            str_contains($source, 'scalarPhoneFields') && str_contains($source, 'MobPhoneUtmSearch::filterBranch'),
+            'extra mobile digit search uses b_utm_user branch instead of scalar runtime'
         );
         $employeesSource = (string) file_get_contents(
             __DIR__ . '/../../php_interface/include/classes/People/Employees.php'
