@@ -121,20 +121,20 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
     }
 
     /**
-     * @return array{found: bool, ids: list<int>}|null
+     * @return array{ids: list<int>}|null
      */
     public function consentStateAction(string $login = ''): ?array
     {
         $login = trim($login);
         if ($login === '' || mb_strlen($login) > 255) {
-            return ['found' => false, 'ids' => []];
+            return ['ids' => []];
         }
         $userId = Account::idByLogin($login);
         if ($userId < 1) {
-            return ['found' => false, 'ids' => []];
+            return ['ids' => []];
         }
 
-        return ['found' => true] + ConsentSync::state($userId);
+        return ConsentSync::state($userId);
     }
 
     private function fail(): void

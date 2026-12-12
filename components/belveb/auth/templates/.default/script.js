@@ -36,6 +36,8 @@
                     countPattern: payload.count || '',
                     checked: initial.checked,
                     master: initial.master,
+                    hasStoredState: initial.hasStoredState === true,
+                    userTouched: false,
                     login: '',
                     password: '',
                     open: true,
@@ -44,6 +46,7 @@
                     stateLogin: '',
                     stateTimer: null,
                     syncingMaster: false,
+                    syncingFromServer: false,
                     checksEpoch: 0,
                 };
             },
@@ -61,17 +64,23 @@
                 checked: {
                     deep: true,
                     handler: function () {
+                        if (this.syncingFromServer) {
+                            return;
+                        }
                         if (!this.syncingMaster) {
                             this.checksEpoch += 1;
                             this.syncMasterFromChildren();
+                            this.userTouched = true;
+                            this.persist();
                         }
-                        this.persist();
                     },
                 },
                 master: function () {
-                    if (!this.syncingMaster) {
-                        this.persist();
+                    if (this.syncingFromServer || this.syncingMaster) {
+                        return;
                     }
+                    this.userTouched = true;
+                    this.persist();
                 },
                 login: function () {
                     this.queueState();
@@ -79,6 +88,9 @@
             },
             methods: {
                 persist: function () {
+                    if (!this.userTouched) {
+                        return;
+                    }
                     var api = storageApi();
                     if (!api) {
                         return;
@@ -86,6 +98,7 @@
                     api.storeUiState(this.master, this.checked, this.agreements);
                 },
                 applyMaster: function () {
+                    this.userTouched = true;
                     this.checksEpoch += 1;
                     var on = this.master === true;
                     var self = this;
@@ -123,32 +136,41 @@
                     }, 300);
                 },
                 loadState: function (epoch) {
-                    var login = String(this.login || '').trim();
-                    if (login === '' || login === this.stateLogin) {
-                        return;
+                    if (store.shouldLoadServerConsentUi(this.hasStoredState, this.userTouched)) {
+                        var login = String(this.login || '').trim();
+                        if (login === '' || login === this.stateLogin) {
+                            return;
+                        }
+                        var self = this;
+                        BX.ajax.runComponentAction(this.component, 'consentState', {
+                            mode: 'class',
+                            data: {login: login},
+                        }).then(function (response) {
+                            if (epoch !== self.checksEpoch) {
+                                return;
+                            }
+                            if (!store.shouldLoadServerConsentUi(self.hasStoredState, self.userTouched)) {
+                                return;
+                            }
+                            var data = response && response.data ? response.data : null;
+                            if (!data) {
+                                return;
+                            }
+                            self.stateLogin = login;
+                            var checked = store.checkedFromServerIds(
+                                self.agreements,
+                                store.serverConsentIds(data),
+                            );
+                            self.syncingFromServer = true;
+                            self.syncingMaster = true;
+                            self.checked = checked;
+                            self.syncMasterFromChildren();
+                            self.syncingMaster = false;
+                            self.syncingFromServer = false;
+                        }).catch(function () {
+                            return;
+                        });
                     }
-                    var self = this;
-                    BX.ajax.runComponentAction(this.component, 'consentState', {
-                        mode: 'class',
-                        data: {login: login},
-                    }).then(function (response) {
-                        if (epoch !== self.checksEpoch) {
-                            return;
-                        }
-                        var data = response && response.data ? response.data : null;
-                        if (!data || !store.shouldApplyServerConsentState(data)) {
-                            return;
-                        }
-                        self.stateLogin = login;
-                        var checked = store.checkedFromServerIds(self.agreements, data.ids);
-                        self.syncingMaster = true;
-                        self.checked = checked;
-                        self.syncMasterFromChildren();
-                        self.syncingMaster = false;
-                        self.persist();
-                    }).catch(function () {
-                        return;
-                    });
                 },
                 submit: function () {
                     if (this.pending) {
@@ -180,6 +202,7 @@
                             self.failed = true;
                             return;
                         }
+                        self.userTouched = true;
                         self.persist();
                         window.location.href = redirect;
                     }).catch(function () {

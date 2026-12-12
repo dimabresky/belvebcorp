@@ -206,8 +206,10 @@
             checked[id] = false;
         });
         var master = false;
+        var hasStoredState = false;
         var saved = parseSaved(readRaw());
         if (saved !== null) {
+            hasStoredState = true;
             var savedActive = Array.isArray(saved.active)
                 ? saved.active.map(function (id) {
                     return Number(id);
@@ -231,6 +233,7 @@
         return {
             checked: checked,
             master: master,
+            hasStoredState: hasStoredState,
         };
     }
 
@@ -268,8 +271,15 @@
         return checked;
     }
 
-    function shouldApplyServerConsentState(data) {
-        return !!(data && typeof data === 'object' && data.found === true);
+    function shouldLoadServerConsentUi(hasStoredState, userTouched) {
+        return hasStoredState !== true && userTouched !== true;
+    }
+
+    function serverConsentIds(data) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.ids)) {
+            return [];
+        }
+        return data.ids;
     }
 
     function syncFromConsents(consents) {
@@ -318,7 +328,8 @@
         syncFromConsents: syncFromConsents,
         consentIdsMatch: consentIdsMatch,
         checkedFromServerIds: checkedFromServerIds,
-        shouldApplyServerConsentState: shouldApplyServerConsentState,
+        shouldLoadServerConsentUi: shouldLoadServerConsentUi,
+        serverConsentIds: serverConsentIds,
         readRaw: readRaw,
         write: write,
     };
