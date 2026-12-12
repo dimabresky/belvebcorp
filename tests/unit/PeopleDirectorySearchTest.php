@@ -6,10 +6,13 @@
  */
 
 require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
+require_once __DIR__ . '/../../php_interface/include/classes/People/MobPhoneUtmSearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
 
 use Belveb\People\DirectorySearch;
 use Belveb\People\Employees;
+use Belveb\User\MobPhones;
 
 final class PeopleDirectorySearchTest
 {
@@ -32,6 +35,8 @@ final class PeopleDirectorySearchTest
         $this->testFormattedPhoneMatching();
         $this->testEmployeesHelpers();
         $this->testResolveQueryWildcards();
+        $this->testExtraMobilePhoneMatching();
+        $this->testPhoneFieldsStorageGuard();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -209,6 +214,58 @@ final class PeopleDirectorySearchTest
         $this->assert(is_array($base) && ($base['=ACTIVE'] ?? '') === 'Y', 'listFilter empty -> base');
         $withQuery = Employees::listFilter('петров');
         $this->assert(is_array($withQuery) && count($withQuery) > count($base ?? []), 'listFilter adds search branch');
+    }
+
+    private function testExtraMobilePhoneMatching(): void
+    {
+        $user = [
+            'PERSONAL_MOBILE' => '+375 29 100-00-01',
+            'PERSONAL_PHONE' => '',
+            MobPhones::FIELD => ['+375 (33) 222-33-44', '80291112233'],
+        ];
+        $fields = array_merge(DirectorySearch::MOBILE_PHONE_FIELDS, [MobPhones::FIELD]);
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '+375 (33) 222-33-44', $fields),
+            'extra mobile raw format'
+        );
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '332223344', $fields),
+            'extra mobile digit fragment'
+        );
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '29-111-22-33', $fields),
+            'extra mobile 80-prefixed stored value'
+        );
+        $this->assert(
+            !DirectorySearch::matchesPhoneFields($user, '170000000', $fields),
+            'non-matching digits on mobile fields'
+        );
+    }
+
+    private function testPhoneFieldsStorageGuard(): void
+    {
+        $source = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php'
+        );
+        $this->assert(
+            str_contains($source, 'MobPhones::storageReady()'),
+            'phone search gates UF_MOB_PHONE on storageReady'
+        );
+        $this->assert(
+            str_contains($source, 'scalarPhoneFields') && str_contains($source, 'MobPhoneUtmSearch::filterBranch'),
+            'extra mobile digit search uses b_utm_user branch instead of scalar runtime'
+        );
+        $employeesSource = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/Employees.php'
+        );
+        $this->assert(
+            str_contains($employeesSource, 'MobPhonesDisplay::appendSelect'),
+            'directory suggest selects UF_MOB_PHONE when ready'
+        );
+        $this->assert(
+            str_contains($employeesSource, 'matchesMobilePhoneFields'),
+            'privacy filter includes extra mobile numbers'
+        );
     }
 
     private function testResolveQueryWildcards(): void

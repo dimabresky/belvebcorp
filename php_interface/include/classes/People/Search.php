@@ -2,6 +2,7 @@
 
 namespace Belveb\People;
 
+use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\UserTable;
 
@@ -37,7 +38,12 @@ final class Search
             $extra[] = $search;
         }
 
-        return array_values(self::staff($extra, self::LIMIT, $query));
+        $phoneLike = $query !== '' && DirectorySearch::isPhoneLikeQuery($query);
+        $fetchLimit = $phoneLike
+            ? min(500, max(self::LIMIT * 15, 50))
+            : self::LIMIT;
+
+        return array_values(self::staff($extra, self::LIMIT, $query, $phoneLike, $fetchLimit));
     }
 
     public static function isStaff(int $id): bool
@@ -46,15 +52,20 @@ final class Search
             return false;
         }
 
-        return self::staff(['=ID' => $id], 1, '') !== [];
+        return self::staff(['=ID' => $id], 1, '', false, 1) !== [];
     }
 
     /**
      * @param array<int|string, mixed> $extra
      * @return array<int, array{id: int, name: string}>
      */
-    private static function staff(array $extra = [], int $limit = 0, string $searchQuery = ''): array
-    {
+    private static function staff(
+        array $extra = [],
+        int $resultLimit = 0,
+        string $searchQuery = '',
+        bool $phoneLike = false,
+        int $fetchLimit = 0,
+    ): array {
         $filter = [
             '=ACTIVE' => 'Y',
             '@GROUPS.GROUP.STRING_ID' => self::GROUPS,
@@ -67,23 +78,49 @@ final class Search
             }
         }
 
+        $select = ['ID', 'NAME', 'LAST_NAME', 'LOGIN'];
+        if ($phoneLike) {
+            $select = MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge(
+                $select,
+                [
+                    'SECOND_NAME',
+                    'EMAIL',
+                    'WORK_DEPARTMENT',
+                    'WORK_POSITION',
+                    'WORK_PHONE',
+                    'PERSONAL_MOBILE',
+                    'PERSONAL_PHONE',
+                    'UF_INNER_PHONE',
+                ]
+            ))));
+        }
+
         $query = [
             'filter' => $filter,
-            'select' => ['ID', 'NAME', 'LAST_NAME', 'LOGIN'],
+            'select' => $select,
             'order' => ['LAST_NAME' => 'ASC', 'NAME' => 'ASC'],
             'data_doubling' => false,
         ];
-        if ($limit > 0) {
-            $query['limit'] = $limit;
+        $fetchLimit = $fetchLimit > 0 ? $fetchLimit : $resultLimit;
+        if ($fetchLimit > 0) {
+            $query['limit'] = $fetchLimit;
         }
         if ($searchQuery !== '') {
             DirectorySearch::applyUserListRuntime($query, $searchQuery);
         }
 
+        $users = UserTable::getList($query)->fetchAll();
+        if ($phoneLike && $searchQuery !== '') {
+            $users = Employees::filterDirectoryResults($users, $searchQuery);
+        }
+
         $people = [];
-        foreach (UserTable::getList($query)->fetchAll() as $row) {
+        foreach ($users as $row) {
             $id = (int) $row['ID'];
             $people[$id] = ['id' => $id, 'name' => self::personName($row)];
+            if ($resultLimit > 0 && count($people) >= $resultLimit) {
+                break;
+            }
         }
 
         return $people;

@@ -91,22 +91,25 @@ final class MobPhones
 
     public static function storageReady(): bool
     {
-        static $ready = null;
-        if (is_bool($ready)) {
-            return $ready;
+        return self::fieldId() > 0;
+    }
+
+    public static function fieldId(): int
+    {
+        static $fieldId = null;
+        if (is_int($fieldId)) {
+            return $fieldId;
         }
+        $fieldId = 0;
         if (!class_exists(\CUserTypeEntity::class)) {
-            return false;
+            return 0;
+        }
+        $row = \CUserTypeEntity::GetList([], ['ENTITY_ID' => 'USER', 'FIELD_NAME' => self::FIELD])->Fetch();
+        if (is_array($row)) {
+            $fieldId = (int) ($row['ID'] ?? 0);
         }
 
-        $found = false;
-        $list = \CUserTypeEntity::GetList([], ['ENTITY_ID' => 'USER', 'FIELD_NAME' => self::FIELD]);
-        if (is_object($list) && is_array($list->Fetch())) {
-            $found = true;
-        }
-        $ready = $found;
-
-        return $ready;
+        return $fieldId;
     }
 
     /**

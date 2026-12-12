@@ -83,6 +83,12 @@ jobs:
       - name: Run People directory search unit tests
         run: php tests/unit/PeopleDirectorySearchTest.php
 
+      - name: Run mob phone UTM search unit tests
+        run: php tests/unit/MobPhoneUtmSearchTest.php
+
+      - name: Run People staff search unit tests
+        run: php tests/unit/PeopleSearchTest.php
+
       - name: Run profile colleague view unit tests
         run: php tests/unit/ProfileColleagueViewTest.php
 

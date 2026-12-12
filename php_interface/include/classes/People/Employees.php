@@ -3,6 +3,7 @@
 namespace Belveb\People;
 
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\ORM\Fields\DatetimeField;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
@@ -98,10 +99,10 @@ final class Employees
         $phoneLike = DirectorySearch::isPhoneLikeQuery($resolved);
         $select = ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'WORK_POSITION'];
         if ($phoneLike) {
-            $select = array_values(array_unique(array_merge(
+            $select = MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge(
                 $select,
                 ['EMAIL', 'LOGIN', 'WORK_DEPARTMENT', 'WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE']
-            )));
+            ))));
         }
         $fetchLimit = $phoneLike ? min(100, max($limit * 15, 50)) : $limit;
         $listQuery = [
@@ -192,7 +193,7 @@ final class Employees
         if (DirectorySearch::matchesPhoneFields($user, $query, DirectorySearch::WORK_PHONE_FIELDS)) {
             return true;
         }
-        if (DirectorySearch::matchesPhoneFields($user, $query, DirectorySearch::MOBILE_PHONE_FIELDS)) {
+        if (DirectorySearch::matchesMobilePhoneFields($user, $query)) {
             return false;
         }
 
