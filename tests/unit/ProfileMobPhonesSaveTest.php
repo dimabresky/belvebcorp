@@ -117,10 +117,14 @@ final class ProfileMobPhonesSaveTest
 
     private function testBitrixFieldValue(): void
     {
-        $this->assert(ProfileMobPhones::bitrixFieldValue([]) === false, 'empty clears field');
+        $this->assert(ProfileMobPhones::bitrixFieldValue([]) === [], 'empty passes empty array for Bitrix UF clear');
         $this->assert(
             ProfileMobPhones::bitrixFieldValue(['+375 (29) 100-00-01']) === ['+375 (29) 100-00-01'],
             'non-empty array kept'
+        );
+        $this->assert(
+            ProfileMobPhones::bitrixFieldValue(['', '  ']) === [],
+            'blank entries sanitize to empty array for UF clear'
         );
     }
 
@@ -172,6 +176,27 @@ final class ProfileMobPhonesSaveTest
 
         $cleared = ProfileMobPhones::fromRequest(['', '  '], $stored, $primary, $this->phoneField(...));
         $this->assert($cleared->error === null && $cleared->phones === [], 'all empty yields empty list');
+
+        $twoStored = ['+375 (29) 200-00-00', '+375 (33) 300-00-00'];
+        $removeAllRows = ProfileMobPhones::fromRequest([], $twoStored, $primary, $this->phoneField(...));
+        $this->assert(
+            $removeAllRows->error === null && $removeAllRows->phones === [],
+            'missing mobPhones[] with posted flag yields empty list'
+        );
+
+        $keepOneOfTwo = ProfileMobPhones::fromRequest(
+            ['+375 (29) 200-00-00'],
+            $twoStored,
+            $primary,
+            $this->phoneField(...)
+        );
+        $this->assert(
+            $keepOneOfTwo->error === null && $keepOneOfTwo->phones === ['+375 (29) 200-00-00'],
+            'partial removal keeps one of two stored numbers'
+        );
+
+        $ufUpdateEmpty = ProfileMobPhones::bitrixFieldValue($removeAllRows->phones ?? []);
+        $this->assert($ufUpdateEmpty === [], 'CUser::Update gets [] not false when all extras cleared');
 
         $dedupeExtras = ProfileMobPhones::fromRequest(
             ['+375 (29) 500-00-00', '+375295000000'],
