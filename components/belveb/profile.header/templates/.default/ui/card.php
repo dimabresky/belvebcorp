@@ -119,6 +119,22 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <p v-if="!draft && saved.hints.phone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
+                    <div v-if="draft && mobPhonesReady" class="flex flex-col gap-3">
+                        <div v-for="(mobExtra, mobIndex) in draft.mobPhones" :key="'mob-extra-' + mobIndex" class="flex flex-col gap-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="flex min-w-0 items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" :for="'profile-mob-extra-' + mobIndex">
+                                    <img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE_EXTRA') }}
+                                </label>
+                                <button type="button" class="shrink-0 text-[13px] font-medium text-primary" :aria-label="msg('BELVEB_PROFILE_MOBILE_EXTRA_REMOVE')" @click="removeMobPhone(mobIndex)">{{ msg('BELVEB_PROFILE_MOBILE_EXTRA_REMOVE') }}</button>
+                            </div>
+                            <input :id="'profile-mob-extra-' + mobIndex" class="<?= $field ?>" :class="mobPhonesErrors[mobIndex] ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="mobExtra" :aria-invalid="mobPhonesErrors[mobIndex] ? 'true' : 'false'" @input="onMobPhone($event, mobIndex)">
+                            <p v-if="mobPhonesErrors[mobIndex]" class="text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-ghost h-10" :disabled="!canAddMobPhone" @click="addMobPhone">{{ msg('BELVEB_PROFILE_MOBILE_EXTRA_ADD') }}</button>
+                            <p v-if="!canAddMobPhone && maxMobPhones" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_MOBILE_EXTRA_LIMIT').replace('#LIMIT#', String(maxMobPhones)) }}</p>
+                        </div>
+                    </div>
                     <div v-if="saved.inner">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
                         <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.inner }}</p>
@@ -509,6 +525,40 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         return phoneDigits(value).length === 9;
     }
 
+    function mobPhoneOk(value, savedList) {
+        var text = String(value || '').trim();
+        if (!text) {
+            return true;
+        }
+        if (Array.isArray(savedList) && savedList.indexOf(text) >= 0) {
+            return true;
+        }
+
+        return phoneDigits(text).length === 9;
+    }
+
+    function mobPhonesComparable(list) {
+        if (!Array.isArray(list)) {
+            return [];
+        }
+        return list.map(function (item) {
+            return String(item || '').trim();
+        }).filter(function (item) {
+            return item !== '';
+        });
+    }
+
+    function mobPhonesEqual(left, right) {
+        var a = mobPhonesComparable(left);
+        var b = mobPhonesComparable(right);
+        if (a.length !== b.length) {
+            return false;
+        }
+        return a.every(function (item, index) {
+            return item === b[index];
+        });
+    }
+
     function imageProblem(file, maxBytes) {
         if (!file) {
             return 'type';
@@ -646,6 +696,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             phoneHref: card.PHONE_HREF || '',
             mobile: card.MOBILE || '',
             mobileHref: card.MOBILE_HREF || '',
+            mobPhones: Array.isArray(card.MOB_PHONES) ? card.MOB_PHONES.slice() : [],
+            mobPhonesHrefs: Array.isArray(card.MOB_PHONES_HREFS) ? card.MOB_PHONES_HREFS.slice() : [],
             inner: card.INNER_PHONE || '',
             department: card.DEPARTMENT || '',
             address: card.ADDRESS || '',
@@ -837,6 +889,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 saving: false,
                 phoneError: false,
                 mobileError: false,
+                mobPhonesErrors: {},
                 modal: '',
                 pop: null,
                 lockSvg: LOCK_SVG,
@@ -857,6 +910,20 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             },
             canEdit: function () {
                 return !!this.payload.canEdit;
+            },
+            mobPhonesReady: function () {
+                return !!this.payload.mobPhonesReady;
+            },
+            maxMobPhones: function () {
+                var limit = parseInt(this.payload.maxMobPhones, 10);
+                return isFinite(limit) && limit > 0 ? limit : 5;
+            },
+            canAddMobPhone: function () {
+                if (!this.draft || !Array.isArray(this.draft.mobPhones)) {
+                    return false;
+                }
+
+                return this.draft.mobPhones.length < this.maxMobPhones;
             },
             instructionFileHref: function () {
                 var item = this.saved.instruction;
@@ -944,6 +1011,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
                 if (this.draft.mobile !== this.saved.mobile) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_MOBILE'));
+                }
+                if (this.mobPhonesReady && this.mobPhonesDirty()) {
+                    list.push(msg('BELVEB_PROFILE_DIRTY_MOBILE_EXTRA'));
                 }
                 if (this.photoFile || (this.photoRemoved && this.saved.photo)) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_PHOTO'));
@@ -1129,6 +1199,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.draft = {
                     phone: this.saved.phone,
                     mobile: this.saved.mobile,
+                    mobPhones: this.saved.mobPhones.slice(),
                     pv: pv,
                 };
                 this.photoFile = null;
@@ -1136,6 +1207,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.photoPreview = this.saved.photo;
                 this.phoneError = false;
                 this.mobileError = false;
+                this.mobPhonesErrors = {};
                 this.editing = true;
                 markLower(true);
                 this.loadAbsences();
@@ -1189,6 +1261,48 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             },
             onMobile: function (event) {
                 this.maskPhone('mobile', event);
+            },
+            onMobPhone: function (event, index) {
+                if (!this.draft || !Array.isArray(this.draft.mobPhones)) {
+                    return;
+                }
+                var digits = phoneDigits(event.target.value);
+                this.draft.mobPhones[index] = digits.length ? formatPhone(digits) : '';
+                event.target.value = this.draft.mobPhones[index];
+                if (this.mobPhonesErrors[index]) {
+                    var next = Object.assign({}, this.mobPhonesErrors);
+                    delete next[index];
+                    this.mobPhonesErrors = next;
+                }
+            },
+            addMobPhone: function () {
+                if (!this.draft || !this.canAddMobPhone) {
+                    return;
+                }
+                this.draft.mobPhones.push('');
+            },
+            removeMobPhone: function (index) {
+                if (!this.draft || !Array.isArray(this.draft.mobPhones)) {
+                    return;
+                }
+                this.draft.mobPhones.splice(index, 1);
+                var next = {};
+                var self = this;
+                Object.keys(this.mobPhonesErrors).forEach(function (key) {
+                    var old = parseInt(key, 10);
+                    if (old === index) {
+                        return;
+                    }
+                    next[old > index ? old - 1 : old] = self.mobPhonesErrors[key];
+                });
+                this.mobPhonesErrors = next;
+            },
+            mobPhonesDirty: function () {
+                if (!this.draft) {
+                    return false;
+                }
+
+                return !mobPhonesEqual(this.draft.mobPhones, this.saved.mobPhones);
             },
             maskPhone: function (key, event) {
                 var digits = phoneDigits(event.target.value);
@@ -1786,14 +1900,25 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
                 this.phoneError = !phoneOk(this.draft.phone, this.saved.phone);
                 this.mobileError = !phoneOk(this.draft.mobile, this.saved.mobile);
-                if (this.phoneError || this.mobileError) {
+                var mobErrors = {};
+                var savedMob = this.saved.mobPhones || [];
+                if (Array.isArray(this.draft.mobPhones)) {
+                    this.draft.mobPhones.forEach(function (item, index) {
+                        if (!mobPhoneOk(item, savedMob)) {
+                            mobErrors[index] = true;
+                        }
+                    });
+                }
+                this.mobPhonesErrors = mobErrors;
+                if (this.phoneError || this.mobileError || Object.keys(mobErrors).length > 0) {
                     return;
                 }
                 var phoneChanged = this.draft.phone !== this.saved.phone;
                 var mobileChanged = this.draft.mobile !== this.saved.mobile;
+                var mobPhonesChanged = this.mobPhonesReady && this.mobPhonesDirty();
                 var photoChanged = !!this.photoFile || (this.photoRemoved && !!this.saved.photo);
                 var consentsChanged = this.pvDirty();
-                if (!phoneChanged && !mobileChanged && !photoChanged && !consentsChanged) {
+                if (!phoneChanged && !mobileChanged && !mobPhonesChanged && !photoChanged && !consentsChanged) {
                     this.leave();
                     return;
                 }
@@ -1803,6 +1928,12 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 data.append('signedParameters', this.payload.signedParameters || '');
                 data.append('phone', this.draft.phone);
                 data.append('mobile', this.draft.mobile);
+                if (self.mobPhonesReady) {
+                    data.append('mobPhonesPosted', 'Y');
+                    (self.draft.mobPhones || []).forEach(function (item) {
+                        data.append('mobPhones[]', item || '');
+                    });
+                }
                 if (this.photoFile) {
                     data.append('photo', this.photoFile);
                 } else if (this.photoRemoved) {
@@ -1850,6 +1981,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         self.saved.phoneHref = body.data.PHONE_HREF || '';
                         self.saved.mobile = body.data.MOBILE || '';
                         self.saved.mobileHref = body.data.MOBILE_HREF || '';
+                        self.saved.mobPhones = Array.isArray(body.data.MOB_PHONES) ? body.data.MOB_PHONES.slice() : [];
+                        self.saved.mobPhonesHrefs = Array.isArray(body.data.MOB_PHONES_HREFS) ? body.data.MOB_PHONES_HREFS.slice() : [];
                         self.saved.photo = body.data.PHOTO || '';
                         if (self.editing) {
                             self.leave();

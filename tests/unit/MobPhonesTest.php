@@ -24,6 +24,8 @@ final class MobPhonesTest
 
         $this->testSanitize();
         $this->testList();
+        $this->testCap();
+        $this->testDigitKey();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -62,6 +64,10 @@ final class MobPhonesTest
             'dedupe keeps order'
         );
         $this->assert(
+            MobPhones::sanitize(['+375 (29) 111-22-33', '+375291112233']) === ['+375 (29) 111-22-33'],
+            'dedupe by digit key'
+        );
+        $this->assert(
             MobPhones::sanitize(['work', null, 12, []]) === ['work', '12'],
             'skips non-scalar'
         );
@@ -78,6 +84,21 @@ final class MobPhonesTest
             'array value'
         );
         $this->assert(MobPhones::FIELD === 'UF_MOB_PHONE', 'field code');
+    }
+
+    private function testCap(): void
+    {
+        $list = ['a', 'b', 'c', 'd', 'e', 'f'];
+        $this->assert(MobPhones::cap($list, 3) === ['a', 'b', 'c'], 'cap trims to limit');
+        $this->assert(MobPhones::MAX_COUNT === 5, 'default max count');
+    }
+
+    private function testDigitKey(): void
+    {
+        $this->assert(MobPhones::digitKey('+375 (29) 111-22-33') === '291112233', 'formatted key');
+        $this->assert(MobPhones::digitKey('+375291112233') === '291112233', 'compact key');
+        $this->assert(MobPhones::sameNumber('+375291112233', '+375 (29) 111-22-33'), 'sameNumber across formats');
+        $this->assert(!MobPhones::sameNumber('+375 (29) 111-22-33', '+375 (29) 222-22-22'), 'sameNumber distinguishes');
     }
 }
 

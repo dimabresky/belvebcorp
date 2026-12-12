@@ -1,0 +1,122 @@
+<?php
+
+namespace Belveb\User;
+
+/**
+ * Profile edit: parse and normalize UF_MOB_PHONE before user save.
+ */
+final class ProfileMobPhones
+{
+    public const ERROR_INVALID = 'invalid';
+    public const ERROR_LIMIT = 'limit';
+
+    /**
+     * @param list<string>|null $phones
+     */
+    public function __construct(
+        public readonly ?array $phones,
+        public readonly ?string $error = null,
+    ) {
+    }
+
+    /**
+     * @param list<mixed> $raw Request values (mobPhones[])
+     * @param list<string> $stored Values already in the database
+     * @param string $primaryMobile Saved primary mobile (PERSONAL_MOBILE)
+     * @param callable(string, string): ?string $phoneField Same rules as profile work/mobile fields
+     */
+    public static function fromRequest(
+        array $raw,
+        array $stored,
+        string $primaryMobile,
+        callable $phoneField,
+    ): self {
+        $stored = MobPhones::sanitize($stored);
+        $normalized = [];
+
+        foreach ($raw as $item) {
+            if (!is_string($item) && !is_int($item) && !is_float($item)) {
+                continue;
+            }
+            $text = trim((string) $item);
+            if ($text === '') {
+                continue;
+            }
+
+            $matchedStored = false;
+            foreach ($stored as $one) {
+                if ($text === $one || MobPhones::sameNumber($text, $one)) {
+                    $normalized[] = $one;
+                    $matchedStored = true;
+                    break;
+                }
+            }
+            if ($matchedStored) {
+                continue;
+            }
+
+            $duplicateInRequest = false;
+            foreach ($normalized as $one) {
+                if (MobPhones::sameNumber($text, $one)) {
+                    $duplicateInRequest = true;
+                    break;
+                }
+            }
+            if ($duplicateInRequest) {
+                continue;
+            }
+
+            $phone = $phoneField($text, '');
+            if ($phone === null || $phone === '') {
+                return new self(null, self::ERROR_INVALID);
+            }
+            $normalized[] = $phone;
+        }
+
+        $storedAdjusted = self::withoutPrimary(MobPhones::sanitize($stored), $primaryMobile);
+        $list = self::withoutPrimary(MobPhones::sanitize($normalized), $primaryMobile);
+        $newCount = count($list);
+        $storedCount = count($storedAdjusted);
+
+        if ($newCount > MobPhones::MAX_COUNT && $newCount > $storedCount) {
+            return new self(null, self::ERROR_LIMIT);
+        }
+
+        return new self($list);
+    }
+
+    /**
+     * @param list<string> $phones
+     * @return list<string>
+     */
+    public static function withoutPrimary(array $phones, string $primaryMobile): array
+    {
+        $primary = trim($primaryMobile);
+        $list = MobPhones::sanitize($phones);
+        if ($primary === '') {
+            return $list;
+        }
+
+        $out = [];
+        foreach ($list as $phone) {
+            if (MobPhones::sameNumber($phone, $primary)) {
+                continue;
+            }
+            $out[] = $phone;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Value for CUser::Update when all additional numbers were removed.
+     *
+     * @return list<string>|false
+     */
+    public static function bitrixFieldValue(array $phones): array|false
+    {
+        $list = MobPhones::sanitize($phones);
+
+        return $list === [] ? false : $list;
+    }
+}
