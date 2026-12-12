@@ -36,10 +36,9 @@ final class MobPhonesDisplay
             return [];
         }
         $primary = trim($primaryMobile);
-        if (!MobPhones::storageReady()) {
-            return $primary !== '' ? [$primary] : [];
-        }
-        $extras = self::extrasList($extrasRaw, $primary, $alsoExclude);
+        $extras = MobPhones::storageReady() || is_array($extrasRaw)
+            ? self::extrasList($extrasRaw, $primary, $alsoExclude)
+            : [];
         $lines = [];
         if ($primary !== '') {
             $lines[] = $primary;

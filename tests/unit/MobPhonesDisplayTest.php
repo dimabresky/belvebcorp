@@ -152,6 +152,15 @@ final class MobPhonesDisplayTest
         $this->assert(in_array('ID', $select, true), 'appendSelect keeps fields');
         $numbers = MobPhonesDisplay::visibleNumbers('+375 (29) 111-11-11', null, true);
         $this->assert($numbers === ['+375 (29) 111-11-11'], 'primary only when storage unavailable');
+        $withArray = MobPhonesDisplay::visibleNumbers(
+            '+375 (29) 111-11-11',
+            ['+375 (33) 222-22-22'],
+            true,
+        );
+        $this->assert(
+            $withArray === ['+375 (29) 111-11-11', '+375 (33) 222-22-22'],
+            'in-memory extras work without UF storage'
+        );
     }
 }
 
