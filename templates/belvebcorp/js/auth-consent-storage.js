@@ -63,7 +63,12 @@
         for (var i = 0; i < parts.length; i += 1) {
             var chunk = parts[i].replace(/^\s+/, '');
             if (chunk.indexOf(prefix) === 0) {
-                return decodeURIComponent(chunk.substring(prefix.length));
+                var raw = chunk.substring(prefix.length);
+                try {
+                    return decodeURIComponent(raw);
+                } catch (error) {
+                    return raw;
+                }
             }
         }
         return null;
@@ -146,7 +151,9 @@
         }
         try {
             var current = localStorage.getItem(STORAGE_KEY);
-            if (current === null && parseSaved(legacy) !== null) {
+            var fromCookie = readCookie(COOKIE_NAME);
+            var hasCookie = fromCookie !== null && fromCookie !== '';
+            if (current === null && !hasCookie && parseSaved(legacy) !== null) {
                 localStorage.setItem(STORAGE_KEY, legacy);
             }
             localStorage.removeItem(LEGACY_STORAGE_KEY);
