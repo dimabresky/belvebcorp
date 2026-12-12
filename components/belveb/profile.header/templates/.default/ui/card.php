@@ -543,6 +543,30 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
 
     var innerPhoneMaxLength = 40;
 
+    function innerPhoneLooksLikeBelarusMobile(text) {
+        if (/\+[\s]*375/.test(text)) {
+            return true;
+        }
+        var digits = String(text || '').replace(/\D/g, '');
+        if (!digits) {
+            return false;
+        }
+        if (digits.indexOf('00375') === 0) {
+            var national00375 = digits.slice(5);
+            if (national00375.length >= 9) {
+                return true;
+            }
+        }
+        if (digits.indexOf('375') === 0 && digits.length >= 12) {
+            return true;
+        }
+        if (digits.indexOf('80') === 0 && digits.length === 11) {
+            return true;
+        }
+
+        return digits.length === 9;
+    }
+
     function innerPhoneOk(value, stored) {
         var text = String(value || '').trim();
         if (!text) {
@@ -554,12 +578,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         if (text.length > innerPhoneMaxLength) {
             return false;
         }
-        var digits = text.replace(/\D/g, '');
-        if (/^375\d{9}$/.test(digits)) {
-            return false;
-        }
 
-        return digits.length !== 9;
+        return !innerPhoneLooksLikeBelarusMobile(text);
     }
 
     function mobPhonesComparable(list) {

@@ -23,6 +23,7 @@ final class ProfileInnerPhoneSaveTest
         echo str_repeat('=', 50) . "\n\n";
 
         $this->testNormalize();
+        $this->testLooksLikeBelarusMobile();
         $this->testFromRequest();
         $this->testBitrixFieldValue();
         $this->testProfileHeaderGuards();
@@ -61,7 +62,27 @@ final class ProfileInnerPhoneSaveTest
         $this->assert(ProfileInnerPhone::normalize('291234567') === null, 'rejects 9-digit mobile body');
         $this->assert(ProfileInnerPhone::normalize('375') === '375', 'short extension with 375 substring allowed');
         $this->assert(ProfileInnerPhone::normalize('доб. 1375') === 'доб. 1375', 'extension containing 375 digits allowed');
+        $this->assert(ProfileInnerPhone::normalize('доб. 375') === 'доб. 375', 'short extension with 375 label allowed');
         $this->assert(ProfileInnerPhone::normalize(str_repeat('1', 41)) === null, 'max length');
+    }
+
+    private function testLooksLikeBelarusMobile(): void
+    {
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('375') === false, 'short 375 extension');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('1375') === false, '1375 extension');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('3756') === false, '3756 extension');
+
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('375123456') === true, 'nine digits starting with 375');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('291234567') === true, 'nine-digit national body');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('375291234567') === true, '375 plus nine digits');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('00375291234567') === true, '00375 international prefix');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('80291234567') === true, '80 plus nine digits');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('+375 (29) 123-45-67') === true, 'formatted +375');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('+37529123456789') === true, '+375 with extra digits');
+
+        $card = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/templates/.default/ui/card.php');
+        $this->assert(str_contains($card, 'innerPhoneLooksLikeBelarusMobile'), 'client uses shared mobile detector');
+        $this->assert(str_contains($card, "digits.indexOf('00375') === 0"), 'client checks 00375 prefix');
     }
 
     private function testFromRequest(): void
@@ -99,6 +120,7 @@ final class ProfileInnerPhoneSaveTest
         $this->assert(str_contains($header, "'INNER_PHONE'"), 'save response includes INNER_PHONE');
         $this->assert(str_contains($card, 'innerPhone'), 'form posts innerPhone');
         $this->assert(str_contains($card, 'profile-inner-phone'), 'edit form always has inner input');
+        $this->assert(str_contains($card, '!innerPhoneLooksLikeBelarusMobile(text)'), 'client rejects via mobile detector');
         $this->assert(!preg_match('/v-if="saved\.inner".*\n.*profile-inner-phone/s', $card), 'inner input not behind saved.inner');
     }
 }

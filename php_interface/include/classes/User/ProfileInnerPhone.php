@@ -53,14 +53,33 @@ final class ProfileInnerPhone
         return trim($value);
     }
 
-    private static function looksLikeBelarusMobile(string $raw): bool
+    /**
+     * Belarus mobile / national dial patterns that must not be stored as an inner extension.
+     */
+    public static function looksLikeBelarusMobile(string $raw): bool
     {
+        if (preg_match('/\+[\s]*375/u', $raw) === 1) {
+            return true;
+        }
+
         $digits = preg_replace('/\D+/', '', $raw) ?? '';
         if ($digits === '') {
             return false;
         }
-        if (str_starts_with($digits, '375')) {
-            return strlen(substr($digits, 3)) === 9;
+
+        if (str_starts_with($digits, '00375')) {
+            $national = substr($digits, 5);
+            if (strlen($national) >= 9) {
+                return true;
+            }
+        }
+
+        if (str_starts_with($digits, '375') && strlen($digits) >= 12) {
+            return true;
+        }
+
+        if (str_starts_with($digits, '80') && strlen($digits) === 11) {
+            return true;
         }
 
         return strlen($digits) === 9;
