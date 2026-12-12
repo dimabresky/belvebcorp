@@ -246,6 +246,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\CardFieldsInstaller' => '/local/php_interface/include/classes/User/CardFieldsInstaller.php',
     'Belveb\User\MobPhoneInstaller' => '/local/php_interface/include/classes/User/MobPhoneInstaller.php',
     'Belveb\User\MobPhones' => '/local/php_interface/include/classes/User/MobPhones.php',
+    'Belveb\User\ProfileMobPhones' => '/local/php_interface/include/classes/User/ProfileMobPhones.php',
     'Belveb\ShopCatalogSeeder' => '/local/php_interface/include/classes/ShopCatalogSeeder.php',
     'Belveb\ShopIblockInstaller' => '/local/php_interface/include/classes/ShopIblockInstaller.php',
     'Belveb\Site\GlobalSearch' => '/local/php_interface/include/classes/Site/GlobalSearch.php',

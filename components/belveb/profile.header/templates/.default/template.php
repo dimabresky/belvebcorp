@@ -7,6 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var CBitrixComponentTemplate $this */
 /** @var array $arResult */
 
+use Belveb\User\MobPhones;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UI\Extension;
@@ -33,6 +34,7 @@ $payload = [
     'coverUrl' => (string) ($profile['COVER_URL'] ?? ''),
     'coverThemes' => is_array($profile['COVER_THEMES'] ?? null) ? $profile['COVER_THEMES'] : [],
     'maxBytes' => 5242880,
+    'maxMobPhones' => MobPhones::MAX_COUNT,
     'modalJs' => SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js',
     'assets' => [
         'cover' => belvebTemplateImage('profile/cover.png'),

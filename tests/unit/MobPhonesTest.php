@@ -24,6 +24,7 @@ final class MobPhonesTest
 
         $this->testSanitize();
         $this->testList();
+        $this->testCap();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -78,6 +79,13 @@ final class MobPhonesTest
             'array value'
         );
         $this->assert(MobPhones::FIELD === 'UF_MOB_PHONE', 'field code');
+    }
+
+    private function testCap(): void
+    {
+        $list = ['a', 'b', 'c', 'd', 'e', 'f'];
+        $this->assert(MobPhones::cap($list, 3) === ['a', 'b', 'c'], 'cap trims to limit');
+        $this->assert(MobPhones::MAX_COUNT === 5, 'default max count');
     }
 }
 

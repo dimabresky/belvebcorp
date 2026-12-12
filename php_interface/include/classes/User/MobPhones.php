@@ -9,6 +9,8 @@ final class MobPhones
 {
     public const FIELD = 'UF_MOB_PHONE';
 
+    public const MAX_COUNT = 5;
+
     /**
      * @param mixed $value Raw Bitrix user field value
      * @return list<string>
@@ -51,5 +53,18 @@ final class MobPhones
         }
 
         return $out;
+    }
+
+    /**
+     * @param list<string> $phones
+     * @return list<string>
+     */
+    public static function cap(array $phones, int $max = self::MAX_COUNT): array
+    {
+        if ($max < 1) {
+            return [];
+        }
+
+        return array_slice(self::sanitize($phones), 0, $max);
     }
 }

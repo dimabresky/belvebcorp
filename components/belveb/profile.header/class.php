@@ -10,6 +10,8 @@ use Belveb\Auth\ConsentSync;
 use Belveb\Auth\Consents;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhones;
+use Belveb\User\ProfileMobPhones;
 use Belveb\User\ProfilePage;
 use Belveb\Absence\AbsenceService;
 use Belveb\Absence\Badge;
@@ -67,6 +69,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         'UF_COVER_FILE',
         'UF_COVER_DIM',
         'PERSONAL_BIRTHDAY',
+        MobPhones::FIELD,
     ];
 
     private ErrorCollection $errors;
@@ -125,7 +128,17 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      * Stores the work phone, mobile phone and profile photo of the current user.
      * Any other posted field is ignored.
      *
-     * @return array{PHONE: string, PHONE_HREF: string, MOBILE: string, MOBILE_HREF: string, PHOTO: string}|null
+     * @return array{
+     *     PHONE: string,
+     *     PHONE_HREF: string,
+     *     MOBILE: string,
+     *     MOBILE_HREF: string,
+     *     MOB_PHONES: list<string>,
+     *     MOB_PHONES_HREFS: list<string>,
+     *     PHOTO: string,
+     *     CONSENTS: array<string, mixed>,
+     *     COLLEAGUE_HINTS: array{avatar: bool, phone: bool},
+     * }|null
      */
     public function saveAction(): ?array
     {
@@ -165,10 +178,40 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
+        $storedMobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
+        $mobPhonesPosted = (string) ($this->request['mobPhonesPosted'] ?? '') === 'Y';
+        $storedMobPhones = MobPhones::list($row[MobPhones::FIELD] ?? null);
+        $mobPhones = $storedMobPhones;
+        if ($mobPhonesPosted) {
+            $rawMobPhones = $this->request['mobPhones'] ?? [];
+            if (!is_array($rawMobPhones)) {
+                $this->fail('phone');
+
+                return null;
+            }
+            $parsed = ProfileMobPhones::fromRequest(
+                $rawMobPhones,
+                $storedMobPhones,
+                $mobile,
+                $this->phoneField(...)
+            );
+            if ($parsed === null) {
+                $this->fail('phone');
+
+                return null;
+            }
+            $mobPhones = $parsed;
+        } elseif ($mobile !== $storedMobile) {
+            $mobPhones = ProfileMobPhones::withoutPrimary($storedMobPhones, $mobile);
+        }
+
         $fields = [
             'WORK_PHONE' => $phone,
             'PERSONAL_MOBILE' => $mobile,
         ];
+        if ($mobPhonesPosted || $mobile !== $storedMobile) {
+            $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue($mobPhones);
+        }
         $oldPhoto = (int) ($row['PERSONAL_PHOTO'] ?? 0);
         $upload = $this->request->getFile('photo');
         $hasUpload = is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
@@ -206,11 +249,15 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
+        $mobCard = $this->mobPhonesCard(MobPhones::list($fresh[MobPhones::FIELD] ?? null));
+
         return [
             'PHONE' => $person['PHONE'],
             'PHONE_HREF' => $person['PHONE_HREF'],
             'MOBILE' => $person['MOBILE'],
             'MOBILE_HREF' => $person['MOBILE_HREF'],
+            'MOB_PHONES' => $mobCard['MOB_PHONES'],
+            'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
             'PHOTO' => $person['PHOTO'],
             'CONSENTS' => $this->consentsPayload($userId),
             'COLLEAGUE_HINTS' => $this->colleagueHints($userId),
@@ -498,6 +545,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE_HREF' => '',
             'MOBILE' => '',
             'MOBILE_HREF' => '',
+            'MOB_PHONES' => [],
+            'MOB_PHONES_HREFS' => [],
             'INNER_PHONE' => '',
             'DEPARTMENT' => '',
             'ADDRESS' => '',
@@ -554,6 +603,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE_HREF' => $this->phoneHref($phone),
             'MOBILE' => $mobile,
             'MOBILE_HREF' => $this->phoneHref($mobile),
+            ...($colleagueView ? [] : $this->mobPhonesCard(MobPhones::list($row[MobPhones::FIELD] ?? null))),
             'BIRTHDAY' => $colleagueView
                 ? $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId)
                 : '',
@@ -820,6 +870,21 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         return $src;
+    }
+
+    /**
+     * @param list<string> $phones
+     * @return array{MOB_PHONES: list<string>, MOB_PHONES_HREFS: list<string>}
+     */
+    private function mobPhonesCard(array $phones): array
+    {
+        $phones = MobPhones::sanitize($phones);
+        $hrefs = [];
+        foreach ($phones as $phone) {
+            $hrefs[] = $this->phoneHref($phone);
+        }
+
+        return ['MOB_PHONES' => $phones, 'MOB_PHONES_HREFS' => $hrefs];
     }
 
     private function phoneHref(string $phone): string
