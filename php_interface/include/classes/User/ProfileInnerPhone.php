@@ -78,7 +78,7 @@ final class ProfileInnerPhone
             return true;
         }
 
-        if (str_starts_with($digits, '80') && strlen($digits) === 11) {
+        if (str_starts_with($digits, '80') && strlen($digits) >= 11) {
             return true;
         }
 

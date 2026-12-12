@@ -77,6 +77,8 @@ final class ProfileInnerPhoneSaveTest
         $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('375291234567') === true, '375 plus nine digits');
         $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('00375291234567') === true, '00375 international prefix');
         $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('80291234567') === true, '80 plus nine digits');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('802912345678') === true, '80 plus extra digits rejected');
+        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('8012') === false, 'short 80 extension allowed');
         $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('+375 (29) 123-45-67') === true, 'formatted +375');
         $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('+37529123456789') === true, '+375 with extra digits');
 

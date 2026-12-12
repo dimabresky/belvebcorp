@@ -560,7 +560,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         if (digits.indexOf('375') === 0 && digits.length >= 12) {
             return true;
         }
-        if (digits.indexOf('80') === 0 && digits.length === 11) {
+        if (digits.indexOf('80') === 0 && digits.length >= 11) {
             return true;
         }
 
