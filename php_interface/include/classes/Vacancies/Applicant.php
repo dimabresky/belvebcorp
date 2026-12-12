@@ -3,6 +3,9 @@
 namespace Belveb\Vacancies;
 
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhones;
+use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\UserTable;
 
 final class Applicant
@@ -100,13 +103,14 @@ final class Applicant
             return [];
         }
 
-        $select = array_values(array_unique(array_merge([
+        $select = MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge([
+            'ID',
             'WORK_PHONE',
             'PERSONAL_MOBILE',
             'PERSONAL_PHONE',
             'WORK_POSITION',
             'WORK_DEPARTMENT',
-        ], Avatar::select())));
+        ], Avatar::select()))));
         $result = UserTable::getList([
             'filter' => ['@ID' => array_values($ids), '=ACTIVE' => 'Y'],
             'select' => $select,
@@ -115,16 +119,34 @@ final class Applicant
         while ($row = $result->fetch()) {
             $users[] = $row;
         }
-        $views = Avatar::viewMany($users, 85);
+        $visibility = ColleagueVisibility::viewer();
+        $visibility->preload(array_map(static fn (array $row): int => (int) ($row['ID'] ?? 0), $users));
+        $views = Avatar::viewMany($users, 85, $visibility);
         $found = [];
         foreach ($users as $index => $row) {
+            $userId = (int) ($row['ID'] ?? 0);
             $name = self::fullName($row);
             if ($name === '') {
                 $name = trim((string) ($row['LOGIN'] ?? ''));
             }
-            $found[(int) $row['ID']] = [
+            $phones = $visibility->phones(
+                $userId,
+                trim((string) ($row['WORK_PHONE'] ?? '')),
+                trim((string) ($row['PERSONAL_MOBILE'] ?? '')),
+                trim((string) ($row['PERSONAL_PHONE'] ?? ''))
+            );
+            $work = $phones['work'];
+            $contactPhones = $work !== ''
+                ? [['text' => $work, 'href' => MobPhonesDisplay::telHref($work)]]
+                : MobPhonesDisplay::visibleLinks(
+                    $phones['mobile'],
+                    $row[MobPhones::FIELD] ?? null,
+                    $visibility->canSeeMobile($userId),
+                );
+            $found[$userId] = [
                 'name' => $name,
-                'phone' => self::phone($row),
+                'phone' => $contactPhones[0]['text'] ?? '',
+                'phones' => $contactPhones,
                 'email' => trim((string) ($row['EMAIL'] ?? '')),
                 'position' => trim((string) ($row['WORK_POSITION'] ?? '')),
                 'department' => trim((string) ($row['WORK_DEPARTMENT'] ?? '')),

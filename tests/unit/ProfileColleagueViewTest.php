@@ -5,6 +5,9 @@
  * Run: php tests/unit/ProfileColleagueViewTest.php
  */
 
+require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhonesDisplay.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php';
 
 use Belveb\User\ProfilePage;
@@ -81,6 +84,8 @@ final class ProfileColleagueViewTest
             'BIRTHDAY' => '12 марта',
             'CONSENTS' => ['items' => [['id' => 1]], 'codes' => ['photo' => 1], 'checked' => [1]],
             'COLLEAGUE_HINTS' => ['avatar' => true, 'phone' => true],
+            'MOB_PHONES' => ['+375 (33) 222-22-22'],
+            'MOB_PHONES_HREFS' => ['tel:+375332222222'],
         ];
 
         $hidden = ProfilePage::sanitizeColleagueCard($card, [
@@ -91,6 +96,7 @@ final class ProfileColleagueViewTest
             'birthday' => false,
         ]);
         $this->assert($hidden['PHONE'] !== '' && $hidden['MOBILE'] === '', 'only mobile cleared without consent');
+        $this->assert(($hidden['MOB_PHONES'] ?? ['x']) === [], 'extras cleared without mobile consent');
         $this->assert($hidden['PHOTO'] === '' && ($hidden['AVATAR']['photo'] ?? 'x') === '', 'photo cleared');
         $this->assert($hidden['BIRTHDAY'] === '', 'birthday cleared');
         $this->assert(($hidden['CONSENTS']['items'] ?? null) === [], 'consents stripped');

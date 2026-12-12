@@ -7,6 +7,7 @@ use Belveb\Awards\Employee;
 use Belveb\Departments\Catalog;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
+use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\Data\Cache;
 use Bitrix\Main\ORM\Fields\DatetimeField;
 use Bitrix\Main\Type\Date;
@@ -370,7 +371,13 @@ final class Board
      */
     private static function select(): array
     {
-        $select = array_merge(Avatar::select(), ['WORK_POSITION', 'WORK_PHONE']);
+        $select = array_merge(Avatar::select(), [
+            'WORK_POSITION',
+            'WORK_PHONE',
+            'PERSONAL_MOBILE',
+            'PERSONAL_PHONE',
+            'EMAIL',
+        ]);
         $entity = UserTable::getEntity();
         foreach (['UF_START_DATE', 'UF_DUTIES', 'UF_ADDRESS', 'UF_INNER_PHONE', 'UF_DEPARTMENT', 'UF_BOSS_ID'] as $name) {
             if ($entity->hasField($name)) {
@@ -382,7 +389,7 @@ final class Board
             $select[] = $dismiss;
         }
 
-        return array_values(array_unique($select));
+        return MobPhonesDisplay::appendSelect(array_values(array_unique($select)));
     }
 
     private static function bound(Date $day, bool $end): Date|DateTime

@@ -210,13 +210,17 @@ $openLabel = static function (string $name): string {
                 <a v-if="person.emailHref" class="pt-1 text-[15px] leading-[15px] text-foreground" :href="person.emailHref">{{ person.email }}</a>
                 <p v-else class="pt-1 text-[15px] leading-[15px] text-foreground">{{ person.email }}</p>
             </div>
-            <div v-for="(phone, index) in person.phones" :key="index">
+            <div v-if="person.phones && person.phones.length">
                 <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary">
                     <img src="<?= belvebTemplateImage('profile/icon-phone.svg') ?>" width="17" height="17" alt="">
                     <?= GetMessage('BELVEB_EMPLOYERS_PHONE') ?>
                 </p>
-                <a v-if="phone.href" class="pt-1 text-[15px] leading-[15px] text-foreground" :href="phone.href">{{ phone.text }}</a>
-                <p v-else class="pt-1 text-[15px] leading-[15px] text-foreground">{{ phone.text }}</p>
+                <div class="flex flex-col gap-1 pt-1">
+                    <template v-for="(phone, index) in person.phones" :key="index">
+                        <a v-if="phone.href" class="text-[15px] leading-[15px] text-foreground" :href="phone.href">{{ phone.text }}</a>
+                        <p v-else class="text-[15px] leading-[15px] text-foreground">{{ phone.text }}</p>
+                    </template>
+                </div>
             </div>
             <div v-if="person.inner">
                 <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary">

@@ -5,6 +5,8 @@ namespace Belveb\Departments;
 use Belveb\People\Employees as People;
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhones;
+use Belveb\User\MobPhonesDisplay;
 use Belveb\User\ProfilePage;
 use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
@@ -173,13 +175,13 @@ final class Employees
         $users = [];
         $list = UserTable::getList([
             'filter' => People::baseFilter(),
-            'select' => array_values(array_unique(array_merge(Avatar::select(), [
+            'select' => MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge(Avatar::select(), [
                 'WORK_PHONE',
                 'PERSONAL_PHONE',
                 'PERSONAL_MOBILE',
                 'WORK_POSITION',
                 'UF_DEPARTMENT',
-            ]))),
+            ])))),
             'order' => [
                 'LAST_NAME' => 'ASC',
                 'NAME' => 'ASC',
@@ -329,7 +331,16 @@ final class Employees
             self::scalar($user['PERSONAL_MOBILE'] ?? ''),
             self::scalar($user['PERSONAL_PHONE'] ?? '')
         );
-        $phone = $phones['work'] !== '' ? $phones['work'] : ($phones['mobile'] !== '' ? $phones['mobile'] : '');
+        $work = $phones['work'];
+        $mobileAllowed = $visibility->canSeeMobile($id);
+        $mobileLines = $work === ''
+            ? MobPhonesDisplay::visibleLinks(
+                $phones['mobile'],
+                $user[MobPhones::FIELD] ?? null,
+                $mobileAllowed,
+            )
+            : [];
+        $phone = $work !== '' ? $work : ($mobileLines[0]['text'] ?? '');
         $email = trim((string) ($user['EMAIL'] ?? ''));
 
         return [
@@ -339,6 +350,7 @@ final class Employees
             'department' => $department,
             'phone' => $phone,
             'tel' => self::tel($phone),
+            'mobileLines' => $mobileLines,
             'email' => $email,
             'mailto' => self::mailto($email),
             'avatar' => Avatar::view($user, 96, $visibility),

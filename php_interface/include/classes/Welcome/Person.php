@@ -4,6 +4,8 @@ namespace Belveb\Welcome;
 
 use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhones;
+use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\Type\Date;
 
 /**
@@ -35,7 +37,16 @@ final class Person
             self::text($user['PERSONAL_MOBILE'] ?? ''),
             self::text($user['PERSONAL_PHONE'] ?? '')
         );
-        $phone = $phones['work'] !== '' ? $phones['work'] : $phones['mobile'];
+        $work = $phones['work'];
+        $mobileAllowed = $visibility->canSeeMobile($id);
+        $mobileLines = $work === ''
+            ? MobPhonesDisplay::visibleLinks(
+                $phones['mobile'],
+                $user[MobPhones::FIELD] ?? null,
+                $mobileAllowed,
+            )
+            : [];
+        $phone = $work !== '' ? $work : ($mobileLines[0]['text'] ?? '');
         if ($phone === '') {
             $phone = self::text($user['UF_INNER_PHONE'] ?? '');
         }
@@ -53,6 +64,7 @@ final class Person
             'isFirstDay' => $start->format('Y-m-d') === $today->format('Y-m-d'),
             'duties' => self::nullable(self::cut(self::text($user['UF_DUTIES'] ?? ''), 500)),
             'phone' => self::nullable($phone),
+            'mobileLines' => $mobileLines,
             'email' => self::nullable(self::text($user['EMAIL'] ?? '')),
             'office' => self::nullable(self::text($user['UF_ADDRESS'] ?? '')),
             'manager' => $manager,

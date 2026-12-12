@@ -349,9 +349,17 @@
                 images: {type: String, default: ''},
             },
             computed: {
-                telHref: function () {
-                    var phone = String(this.contact.phone || '').replace(/[^\d+]/g, '');
-                    return phone ? 'tel:' + phone : '';
+                contactPhones: function () {
+                    if (Array.isArray(this.contact.phones) && this.contact.phones.length) {
+                        return this.contact.phones;
+                    }
+                    var phone = String(this.contact.phone || '').trim();
+                    if (!phone) {
+                        return [];
+                    }
+                    var digits = phone.replace(/[^\d+]/g, '');
+
+                    return [{text: phone, href: digits ? 'tel:' + digits : ''}];
                 },
             },
             template: '#vacancies-contact',

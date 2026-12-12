@@ -10,7 +10,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div v-for="person in people" :key="person.id" class="cursor-pointer" @click="onOpen($event, person)">
             <belveb-person-card :person="person" :avatar-size="72">
                 <template v-slot:contacts>
-                    <p v-if="person.phone" class="flex items-center gap-2 text-[15px] leading-5 text-foreground">
+                    <div v-if="person.mobileLines && person.mobileLines.length" class="flex flex-col gap-1">
+                        <p v-for="(line, lineIndex) in person.mobileLines" :key="'mob-' + person.id + '-' + lineIndex" class="flex items-center gap-2 text-[15px] leading-5 text-foreground">
+                            <img :src="images + 'icon-phone.svg'" width="17" height="17" alt="">
+                            <a :href="line.href || undefined" :aria-label="text('BELVEB_DEPARTMENTS_PHONE')">{{ line.text }}</a>
+                        </p>
+                    </div>
+                    <p v-else-if="person.phone" class="flex items-center gap-2 text-[15px] leading-5 text-foreground">
                         <img :src="images + 'icon-phone.svg'" width="17" height="17" alt="">
                         <a :href="person.tel || undefined" :aria-label="text('BELVEB_DEPARTMENTS_PHONE')">{{ person.phone }}</a>
                     </p>

@@ -12,7 +12,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <p class="text-[18px] font-bold leading-6 text-foreground">{{ person.name }}</p>
                 <p v-if="person.position" class="mt-1 text-[13px] leading-4 text-muted">{{ person.position }}</p>
                 <p v-if="person.department" class="mt-1 text-[14px] leading-5 text-heading">{{ person.department }}</p>
-                <p v-if="person.phone" class="mt-3 flex items-center gap-2 text-[15px] leading-5 text-foreground">
+                <div v-if="person.mobileLines && person.mobileLines.length" class="mt-3 flex flex-col gap-1">
+                    <p v-for="(line, lineIndex) in person.mobileLines" :key="'head-mob-' + lineIndex" class="flex items-center gap-2 text-[15px] leading-5 text-foreground">
+                        <img :src="images + 'icon-phone.svg'" width="17" height="17" alt="">
+                        <a :href="line.href || undefined" :aria-label="text('BELVEB_DEPARTMENTS_PHONE')">{{ line.text }}</a>
+                    </p>
+                </div>
+                <p v-else-if="person.phone" class="mt-3 flex items-center gap-2 text-[15px] leading-5 text-foreground">
                     <img :src="images + 'icon-phone.svg'" width="17" height="17" alt="">
                     <a :href="person.tel || undefined" :aria-label="text('BELVEB_DEPARTMENTS_PHONE')">{{ person.phone }}</a>
                 </p>

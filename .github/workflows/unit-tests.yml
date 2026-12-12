@@ -95,6 +95,9 @@ jobs:
       - name: Run profile mob phones save unit tests
         run: php tests/unit/ProfileMobPhonesSaveTest.php
 
+      - name: Run mob phones display unit tests
+        run: php tests/unit/MobPhonesDisplayTest.php
+
       - name: Run global search unit tests
         run: php tests/unit/GlobalSearchTest.php
 
