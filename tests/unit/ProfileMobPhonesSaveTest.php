@@ -67,6 +67,19 @@ final class ProfileMobPhonesSaveTest
         if (preg_match('/^\+375 \(\d{2}\) \d{3}-\d{2}-\d{2}$/', $raw) === 1) {
             return $raw;
         }
+        $digits = preg_replace('/\D+/', '', $raw) ?? '';
+        if (str_starts_with($digits, '375')) {
+            $digits = substr($digits, 3);
+        }
+        if (strlen($digits) === 9) {
+            return sprintf(
+                '+375 (%s) %s-%s-%s',
+                substr($digits, 0, 2),
+                substr($digits, 2, 3),
+                substr($digits, 5, 2),
+                substr($digits, 7, 2)
+            );
+        }
 
         return null;
     }

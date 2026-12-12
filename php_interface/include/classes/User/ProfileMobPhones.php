@@ -55,6 +55,17 @@ final class ProfileMobPhones
                 continue;
             }
 
+            $duplicateInRequest = false;
+            foreach ($normalized as $one) {
+                if (MobPhones::sameNumber($text, $one)) {
+                    $duplicateInRequest = true;
+                    break;
+                }
+            }
+            if ($duplicateInRequest) {
+                continue;
+            }
+
             $phone = $phoneField($text, '');
             if ($phone === null || $phone === '') {
                 return new self(null, self::ERROR_INVALID);
