@@ -244,6 +244,34 @@
         write(JSON.stringify(payload));
     }
 
+    function consentIdsMatch(list, id) {
+        var target = Number(id);
+        if (!Number.isFinite(target)) {
+            return false;
+        }
+        if (!Array.isArray(list)) {
+            return false;
+        }
+        return list.some(function (item) {
+            return Number(item) === target;
+        });
+    }
+
+    function checkedFromServerIds(agreements, ids) {
+        var checked = {};
+        if (!Array.isArray(agreements)) {
+            return checked;
+        }
+        agreements.forEach(function (item) {
+            checked[item.id] = consentIdsMatch(ids, item.id);
+        });
+        return checked;
+    }
+
+    function shouldApplyServerConsentState(data) {
+        return !!(data && typeof data === 'object' && data.found === true);
+    }
+
     function syncFromConsents(consents) {
         var items = consents && Array.isArray(consents.items) ? consents.items : [];
         var activeIds = activeIdsFromItems(items);
@@ -288,6 +316,9 @@
         initialUiState: initialUiState,
         storeUiState: storeUiState,
         syncFromConsents: syncFromConsents,
+        consentIdsMatch: consentIdsMatch,
+        checkedFromServerIds: checkedFromServerIds,
+        shouldApplyServerConsentState: shouldApplyServerConsentState,
         readRaw: readRaw,
         write: write,
     };

@@ -169,4 +169,21 @@ assert.strictEqual(uiCookieRepairsStorage.checked[7], false);
 assert.strictEqual(S.parseSaved(storage[S.STORAGE_KEY]) !== null, true);
 assert.strictEqual(S.parseSaved(storage[S.STORAGE_KEY])['3'], true);
 
+const agreementsShort = [{id: 3}, {id: 7}];
+assert.strictEqual(S.shouldApplyServerConsentState(null), false);
+assert.strictEqual(S.shouldApplyServerConsentState({ids: [3]}), false);
+assert.strictEqual(S.shouldApplyServerConsentState({found: false, ids: []}), false);
+assert.strictEqual(S.shouldApplyServerConsentState({found: true, ids: []}), true);
+
+const fromServer = S.checkedFromServerIds(agreementsShort, [7]);
+assert.strictEqual(fromServer[3], false);
+assert.strictEqual(fromServer[7], true);
+
+const currentUi = {3: true, 7: true};
+const unknownLoginPayload = {found: false, ids: []};
+if (S.shouldApplyServerConsentState(unknownLoginPayload)) {
+    Object.assign(currentUi, S.checkedFromServerIds(agreementsShort, unknownLoginPayload.ids));
+}
+assert.strictEqual(currentUi[3] && currentUi[7], true);
+
 console.log('auth-consent-storage-check: ok');
