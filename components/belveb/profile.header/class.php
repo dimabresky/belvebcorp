@@ -12,6 +12,7 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\ProfileInnerPhone;
 use Belveb\User\ProfileMobPhones;
 use Belveb\User\ProfilePage;
 use Belveb\Absence\AbsenceService;
@@ -125,7 +126,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * Stores the work phone, mobile phone and profile photo of the current user.
+     * Stores work and mobile phones, inner extension, and profile photo for the current user.
      * Any other posted field is ignored.
      *
      * @return array{
@@ -135,6 +136,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      *     MOBILE_HREF: string,
      *     MOB_PHONES: list<string>,
      *     MOB_PHONES_HREFS: list<string>,
+     *     INNER_PHONE: string,
      *     PHOTO: string,
      *     CONSENTS: array<string, mixed>,
      *     COLLEAGUE_HINTS: array{avatar: bool, phone: bool},
@@ -170,6 +172,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
+        $rawInner = $this->request['innerPhone'] ?? '';
+        if (!is_string($rawInner)) {
+            $this->fail('inner_phone');
+
+            return null;
+        }
+
         $phone = $this->phoneField($rawPhone, $this->text($row['WORK_PHONE'] ?? ''));
         $mobile = $this->phoneField($rawMobile, $this->text($row['PERSONAL_MOBILE'] ?? ''));
         if ($phone === null || $mobile === null) {
@@ -178,9 +187,18 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
+        $storedInner = $this->text($row['UF_INNER_PHONE'] ?? '');
+        $inner = ProfileInnerPhone::fromRequest($rawInner, $storedInner);
+        if ($inner === null) {
+            $this->fail('inner_phone');
+
+            return null;
+        }
+
         $fields = [
             'WORK_PHONE' => $phone,
             'PERSONAL_MOBILE' => $mobile,
+            'UF_INNER_PHONE' => ProfileInnerPhone::bitrixFieldValue($inner),
         ];
         if ($this->mobPhonesStorageReady()) {
             $storedMobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
@@ -268,6 +286,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'MOBILE_HREF' => $person['MOBILE_HREF'],
             'MOB_PHONES' => $mobCard['MOB_PHONES'],
             'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
+            'INNER_PHONE' => $person['INNER_PHONE'],
             'PHOTO' => $person['PHOTO'],
             'CONSENTS' => $this->consentsPayload($userId),
             'COLLEAGUE_HINTS' => $this->colleagueHints($userId),
@@ -826,6 +845,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     {
         $key = match ($code) {
             'phone' => 'BELVEB_PROFILE_ERROR_PHONE',
+            'inner_phone' => 'BELVEB_PROFILE_ERROR_INNER_PHONE',
             'mob_limit' => 'BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT',
             'photo' => 'BELVEB_PROFILE_ERROR_PHOTO',
             'consent' => 'BELVEB_PROFILE_ERROR_CONSENT',

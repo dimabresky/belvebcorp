@@ -1,6 +1,7 @@
 <?php
 
 $MESS['BELVEB_PROFILE_ERROR_PHONE'] = 'Введите номер полностью: +375 (29) 123-45-67.';
+$MESS['BELVEB_PROFILE_ERROR_INNER_PHONE'] = 'Внутренний номер — короткий добавочный. Не используйте формат +375.';
 $MESS['BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT'] = 'Можно добавить не больше 5 дополнительных мобильных номеров. Удалите лишние или обратитесь к администратору.';
 $MESS['BELVEB_PROFILE_ERROR_PHOTO'] = 'Фото должно быть JPG, PNG или WebP до 5 МБ.';
 $MESS['BELVEB_PROFILE_ERROR_SAVE'] = 'Не удалось сохранить профиль.';
