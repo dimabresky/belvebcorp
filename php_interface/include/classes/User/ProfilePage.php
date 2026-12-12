@@ -108,12 +108,16 @@ final class ProfilePage
                 $card['AVATAR']['photo'] = '';
             }
         }
-        if (!($see['phone'] ?? false)) {
+        $mobileAllowed = $see['mobile'] ?? $see['phone'] ?? false;
+        if (!($see['workPhone'] ?? true)) {
             $card['PHONE'] = '';
             $card['PHONE_HREF'] = '';
+        }
+        if (!$mobileAllowed) {
             $card['MOBILE'] = '';
             $card['MOBILE_HREF'] = '';
-        } else {
+        }
+        if ($mobileAllowed) {
             $work = trim((string) ($card['PHONE'] ?? ''));
             $mobile = trim((string) ($card['MOBILE'] ?? ''));
             if ($mobile !== '' && $mobile === $work) {

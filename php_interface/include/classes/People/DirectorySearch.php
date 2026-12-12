@@ -21,6 +21,12 @@ final class DirectorySearch
     /** @var list<string> */
     private const PHONE_FIELDS = ['WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE'];
 
+    /** @var list<string> */
+    public const WORK_PHONE_FIELDS = ['WORK_PHONE', 'UF_INNER_PHONE'];
+
+    /** @var list<string> */
+    public const MOBILE_PHONE_FIELDS = ['PERSONAL_MOBILE', 'PERSONAL_PHONE'];
+
     /**
      * Bitrix filter fragment merged with {@see Employees::baseFilter()}, or null when nothing to match.
      *
@@ -137,6 +143,64 @@ final class DirectorySearch
     public static function digits(string $query): string
     {
         return preg_replace('/\D+/', '', $query) ?? '';
+    }
+
+    public static function isPhoneLikeQuery(string $query): bool
+    {
+        return strlen(self::digits(self::normalize($query))) >= self::MIN_QUERY_LENGTH;
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     * @param list<string> $fields
+     */
+    public static function matchesPhoneFields(array $user, string $query, array $fields): bool
+    {
+        $needle = self::normalize($query);
+        if ($needle === '') {
+            return false;
+        }
+        $digits = self::digits($needle);
+        foreach ($fields as $field) {
+            $value = trim((string) ($user[$field] ?? ''));
+            if ($value === '') {
+                continue;
+            }
+            if (mb_stripos($value, $needle) !== false) {
+                return true;
+            }
+            if ($digits !== '' && strlen($digits) >= self::MIN_QUERY_LENGTH) {
+                $fieldDigits = self::digits(self::stripPhoneFormatting($value));
+                if ($fieldDigits !== '' && str_contains($fieldDigits, $digits)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     */
+    public static function matchesNonPhoneDirectory(string $user, string $query): bool
+    {
+        $needle = self::normalize($query);
+        if ($needle === '') {
+            return false;
+        }
+        $name = Employees::displayName($user);
+        if ($name !== '' && mb_stripos($name, $needle) !== false) {
+            return true;
+        }
+        foreach (['EMAIL', 'WORK_DEPARTMENT', 'WORK_POSITION', 'LOGIN'] as $field) {
+            $value = trim((string) ($user[$field] ?? ''));
+            if ($value !== '' && mb_stripos($value, $needle) !== false) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function stripPhoneFormatting(string $value): string
