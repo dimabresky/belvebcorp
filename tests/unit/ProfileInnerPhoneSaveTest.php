@@ -23,7 +23,6 @@ final class ProfileInnerPhoneSaveTest
         echo str_repeat('=', 50) . "\n\n";
 
         $this->testNormalize();
-        $this->testLooksLikeBelarusMobile();
         $this->testFromRequest();
         $this->testBitrixFieldValue();
         $this->testProfileHeaderGuards();
@@ -56,47 +55,23 @@ final class ProfileInnerPhoneSaveTest
     private function testNormalize(): void
     {
         $this->assert(ProfileInnerPhone::normalize('') === '', 'empty string');
-        $this->assert(ProfileInnerPhone::normalize('  12-34  ') === '12-34', 'trims and keeps extension');
-        $this->assert(ProfileInnerPhone::normalize('12   34') === '12 34', 'collapses whitespace');
-        $this->assert(ProfileInnerPhone::normalize('+375 (29) 123-45-67') === null, 'rejects belarus mobile');
-        $this->assert(ProfileInnerPhone::normalize('291234567') === null, 'rejects 9-digit mobile body');
-        $this->assert(ProfileInnerPhone::normalize('375') === '375', 'short extension with 375 substring allowed');
-        $this->assert(ProfileInnerPhone::normalize('доб. 1375') === 'доб. 1375', 'extension containing 375 digits allowed');
-        $this->assert(ProfileInnerPhone::normalize('доб. 375') === 'доб. 375', 'short extension with 375 label allowed');
+        $this->assert(ProfileInnerPhone::normalize('  1234  ') === '1234', 'trim whitespace');
+        $this->assert(ProfileInnerPhone::normalize('375') === '375', 'digits only');
+        $this->assert(ProfileInnerPhone::normalize('12-34') === null, 'rejects hyphen');
+        $this->assert(ProfileInnerPhone::normalize('12 34') === null, 'rejects spaces');
+        $this->assert(ProfileInnerPhone::normalize('доб. 375') === null, 'rejects letters');
+        $this->assert(ProfileInnerPhone::normalize('+375291234567') === null, 'rejects plus');
         $this->assert(ProfileInnerPhone::normalize(str_repeat('1', 41)) === null, 'max length');
-    }
-
-    private function testLooksLikeBelarusMobile(): void
-    {
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('375') === false, 'short 375 extension');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('1375') === false, '1375 extension');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('3756') === false, '3756 extension');
-
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('375123456') === true, 'nine digits starting with 375');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('291234567') === true, 'nine-digit national body');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('375291234567') === true, '375 plus nine digits');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('00375291234567') === true, '00375 international prefix');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('80291234567') === true, '80 plus nine digits');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('802912345678') === true, '80 plus extra digits rejected');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('8012') === false, 'short 80 extension allowed');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('+375 (29) 123-45-67') === true, 'formatted +375');
-        $this->assert(ProfileInnerPhone::looksLikeBelarusMobile('+37529123456789') === true, '+375 with extra digits');
-
-        $card = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/templates/.default/ui/card.php');
-        $this->assert(str_contains($card, 'innerPhoneLooksLikeBelarusMobile'), 'client uses shared mobile detector');
-        $this->assert(str_contains($card, "digits.indexOf('00375') === 0"), 'client checks 00375 prefix');
     }
 
     private function testFromRequest(): void
     {
         $stored = '12-34';
         $this->assert(ProfileInnerPhone::fromRequest('', $stored) === '', 'clear field');
-        $this->assert(ProfileInnerPhone::fromRequest('12-34', $stored) === '12-34', 'unchanged keeps stored');
-        $this->assert(ProfileInnerPhone::fromRequest(' 5678 ', '') === '5678', 'new value normalized');
-        $this->assert(
-            ProfileInnerPhone::fromRequest('+375 (29) 100-00-01', '') === null,
-            'full belarus mobile rejected'
-        );
+        $this->assert(ProfileInnerPhone::fromRequest('12-34', $stored) === '12-34', 'unchanged legacy keeps stored');
+        $this->assert(ProfileInnerPhone::fromRequest(' 5678 ', '') === '5678', 'new digits normalized');
+        $this->assert(ProfileInnerPhone::fromRequest('12-34', '1234') === null, 'new invalid value rejected');
+        $this->assert(ProfileInnerPhone::fromRequest('12-34', '12-34') === '12-34', 'legacy unchanged even if not digits-only rule');
     }
 
     private function testBitrixFieldValue(): void
@@ -122,7 +97,10 @@ final class ProfileInnerPhoneSaveTest
         $this->assert(str_contains($header, "'INNER_PHONE'"), 'save response includes INNER_PHONE');
         $this->assert(str_contains($card, 'innerPhone'), 'form posts innerPhone');
         $this->assert(str_contains($card, 'profile-inner-phone'), 'edit form always has inner input');
-        $this->assert(str_contains($card, '!innerPhoneLooksLikeBelarusMobile(text)'), 'client rejects via mobile detector');
+        $this->assert(str_contains($card, "replace(/\\D/g, '')"), 'input strips non-digits');
+        $this->assert(str_contains($card, 'inputmode="numeric"'), 'numeric input mode');
+        $this->assert(str_contains($card, '/^\\d+$/'), 'client digits-only check');
+        $this->assert(!str_contains($card, 'innerPhoneLooksLikeBelarusMobile'), 'no belarus mobile heuristics');
         $this->assert(!preg_match('/v-if="saved\.inner".*\n.*profile-inner-phone/s', $card), 'inner input not behind saved.inner');
     }
 }

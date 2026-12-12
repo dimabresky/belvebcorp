@@ -27,18 +27,15 @@ final class ProfileInnerPhone
     }
 
     /**
-     * Empty string is valid (clear). Null means invalid input.
+     * Empty string is valid (clear). Null means invalid input (non-digits or too long).
      */
     public static function normalize(string $raw): ?string
     {
-        $raw = trim(preg_replace('/\s+/u', ' ', $raw) ?? '');
+        $raw = trim($raw);
         if ($raw === '') {
             return '';
         }
-        if (mb_strlen($raw) > self::MAX_LENGTH) {
-            return null;
-        }
-        if (self::looksLikeBelarusMobile($raw)) {
+        if (strlen($raw) > self::MAX_LENGTH || !ctype_digit($raw)) {
             return null;
         }
 
@@ -51,37 +48,5 @@ final class ProfileInnerPhone
     public static function bitrixFieldValue(string $value): string
     {
         return trim($value);
-    }
-
-    /**
-     * Belarus mobile / national dial patterns that must not be stored as an inner extension.
-     */
-    public static function looksLikeBelarusMobile(string $raw): bool
-    {
-        if (preg_match('/\+[\s]*375/u', $raw) === 1) {
-            return true;
-        }
-
-        $digits = preg_replace('/\D+/', '', $raw) ?? '';
-        if ($digits === '') {
-            return false;
-        }
-
-        if (str_starts_with($digits, '00375')) {
-            $national = substr($digits, 5);
-            if (strlen($national) >= 9) {
-                return true;
-            }
-        }
-
-        if (str_starts_with($digits, '375') && strlen($digits) >= 12) {
-            return true;
-        }
-
-        if (str_starts_with($digits, '80') && strlen($digits) >= 11) {
-            return true;
-        }
-
-        return strlen($digits) === 9;
     }
 }

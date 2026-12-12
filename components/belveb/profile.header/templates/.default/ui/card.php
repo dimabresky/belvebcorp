@@ -139,7 +139,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     </div>
                     <div v-if="draft">
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-inner-phone"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</label>
-                        <input id="profile-inner-phone" class="<?= $field ?>" :class="innerPhoneError ? '!border-[var(--color-toast-error)]' : ''" type="text" inputmode="tel" autocomplete="off" maxlength="40" :value="draft.inner" :aria-invalid="innerPhoneError ? 'true' : 'false'" @input="onInnerPhone">
+                        <input id="profile-inner-phone" class="<?= $field ?>" :class="innerPhoneError ? '!border-[var(--color-toast-error)]' : ''" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="40" :value="draft.inner" :aria-invalid="innerPhoneError ? 'true' : 'false'" @input="onInnerPhone">
                         <p class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HR_OPTIONAL') }}</p>
                         <p v-if="innerPhoneError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_INNER_INVALID') }}</p>
                     </div>
@@ -543,30 +543,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
 
     var innerPhoneMaxLength = 40;
 
-    function innerPhoneLooksLikeBelarusMobile(text) {
-        if (/\+[\s]*375/.test(text)) {
-            return true;
-        }
-        var digits = String(text || '').replace(/\D/g, '');
-        if (!digits) {
-            return false;
-        }
-        if (digits.indexOf('00375') === 0) {
-            var national00375 = digits.slice(5);
-            if (national00375.length >= 9) {
-                return true;
-            }
-        }
-        if (digits.indexOf('375') === 0 && digits.length >= 12) {
-            return true;
-        }
-        if (digits.indexOf('80') === 0 && digits.length >= 11) {
-            return true;
-        }
-
-        return digits.length === 9;
-    }
-
     function innerPhoneOk(value, stored) {
         var text = String(value || '').trim();
         if (!text) {
@@ -579,7 +555,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             return false;
         }
 
-        return !innerPhoneLooksLikeBelarusMobile(text);
+        return /^\d+$/.test(text);
     }
 
     function mobPhonesComparable(list) {
@@ -1340,7 +1316,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (!this.draft) {
                     return;
                 }
-                this.draft.inner = String(event.target.value || '').slice(0, innerPhoneMaxLength);
+                this.draft.inner = String(event.target.value || '').replace(/\D/g, '').slice(0, innerPhoneMaxLength);
                 event.target.value = this.draft.inner;
                 if (this.innerPhoneError) {
                     this.innerPhoneError = false;
