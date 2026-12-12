@@ -55,33 +55,44 @@ final class ProfileMobPhonesSaveTest
         }
     }
 
+    /**
+     * Mirrors ProfileHeaderComponent::phoneField() + normalizePhone().
+     */
     private function phoneField(string $raw, string $stored): ?string
+    {
+        $phone = $this->normalizePhone($raw);
+        if ($phone !== null) {
+            return $phone;
+        }
+        if (trim($raw) === $stored) {
+            return $stored;
+        }
+
+        return null;
+    }
+
+    private function normalizePhone(string $raw): ?string
     {
         $raw = trim($raw);
         if ($raw === '') {
             return '';
         }
-        if ($raw === $stored) {
-            return $stored;
-        }
-        if (preg_match('/^\+375 \(\d{2}\) \d{3}-\d{2}-\d{2}$/', $raw) === 1) {
-            return $raw;
-        }
+
         $digits = preg_replace('/\D+/', '', $raw) ?? '';
         if (str_starts_with($digits, '375')) {
             $digits = substr($digits, 3);
         }
-        if (strlen($digits) === 9) {
-            return sprintf(
-                '+375 (%s) %s-%s-%s',
-                substr($digits, 0, 2),
-                substr($digits, 2, 3),
-                substr($digits, 5, 2),
-                substr($digits, 7, 2)
-            );
+        if (strlen($digits) !== 9) {
+            return null;
         }
 
-        return null;
+        return sprintf(
+            '+375 (%s) %s-%s-%s',
+            substr($digits, 0, 2),
+            substr($digits, 2, 3),
+            substr($digits, 5, 2),
+            substr($digits, 7, 2)
+        );
     }
 
     private function testWithoutPrimary(): void
