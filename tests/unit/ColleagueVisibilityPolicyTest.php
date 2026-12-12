@@ -247,6 +247,26 @@ final class ColleagueVisibilityPolicyTest
             'viewer with mobile visibility keeps extra mobile hit'
         );
         $this->assert(
+            $this->keepDirectoryUser($user, '+375295000000', true) === true,
+            'privileged viewer keeps hit on international digit query'
+        );
+
+        $hiddenUfOnly = $user;
+        $hiddenUfOnly[MobPhones::FIELD] = ['+375 (29) 500-00-00'];
+        $hiddenUfOnly['PERSONAL_MOBILE'] = '';
+        $this->assert(
+            $this->keepDirectoryUser($hiddenUfOnly, '+375295000000', false) === false,
+            'colleague cannot keep UF-only hit for +375 digit query'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($hiddenUfOnly, '80295000000', false) === false,
+            'colleague cannot keep UF-only hit for 80-prefixed query'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($hiddenUfOnly, '+375295000000', true) === true,
+            'privileged viewer keeps UF-only international digit hit'
+        );
+        $this->assert(
             $this->keepDirectoryUser($user, 'Козлов', false) === true,
             'name match keeps user without mobile consent'
         );
