@@ -165,7 +165,7 @@ final class ColleagueVisibilityPolicyTest
             'NAME' => 'Анна',
             'LAST_NAME' => 'Сидорова',
             'SECOND_NAME' => '',
-            'EMAIL' => 'a.sidorova@bank.by',
+            'EMAIL' => 'staff29@bank.by',
             'WORK_DEPARTMENT' => 'Сервисный офис 999',
             'WORK_POSITION' => 'Специалист',
             'LOGIN' => 'sidorova',
@@ -175,8 +175,12 @@ final class ColleagueVisibilityPolicyTest
             'UF_INNER_PHONE' => '',
         ];
         $this->assert(
+            DirectorySearch::matchesVisibleDirectory($hiddenMobileUser, '29'),
+            'single-token exact user id still matches via matchesVisibleDirectory'
+        );
+        $this->assert(
             DirectorySearch::matchesNonPhoneDirectory($hiddenMobileUser, '29'),
-            'digit token 29 visible via user id'
+            'digit token 29 visible via email'
         );
         $this->assert(
             DirectorySearch::matchesNonPhoneDirectory($hiddenMobileUser, '999'),
