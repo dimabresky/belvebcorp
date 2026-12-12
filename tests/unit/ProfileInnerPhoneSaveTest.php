@@ -70,7 +70,10 @@ final class ProfileInnerPhoneSaveTest
         $this->assert(ProfileInnerPhone::fromRequest('', $stored) === '', 'clear field');
         $this->assert(ProfileInnerPhone::fromRequest('12-34', $stored) === '12-34', 'unchanged keeps stored');
         $this->assert(ProfileInnerPhone::fromRequest(' 5678 ', '') === '5678', 'new value normalized');
-        $this->assert(ProfileInnerPhone::fromRequest('+375 29 100', '') === null, 'invalid mobile rejected');
+        $this->assert(
+            ProfileInnerPhone::fromRequest('+375 (29) 100-00-01', '') === null,
+            'full belarus mobile rejected'
+        );
     }
 
     private function testBitrixFieldValue(): void
