@@ -75,6 +75,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
                     $users[] = $user;
                 }
             }
+            if ($query !== '') {
+                $users = Employees::filterDirectoryResults($users, $query);
+            }
         }
         $rows = $this->rows($users);
 

@@ -86,9 +86,11 @@ final class ProfileColleagueViewTest
         $hidden = ProfilePage::sanitizeColleagueCard($card, [
             'avatar' => false,
             'phone' => false,
+            'workPhone' => true,
+            'mobile' => false,
             'birthday' => false,
         ]);
-        $this->assert($hidden['PHONE'] === '' && $hidden['MOBILE'] === '', 'phones cleared');
+        $this->assert($hidden['PHONE'] !== '' && $hidden['MOBILE'] === '', 'only mobile cleared without consent');
         $this->assert($hidden['PHOTO'] === '' && ($hidden['AVATAR']['photo'] ?? 'x') === '', 'photo cleared');
         $this->assert($hidden['BIRTHDAY'] === '', 'birthday cleared');
         $this->assert(($hidden['CONSENTS']['items'] ?? null) === [], 'consents stripped');

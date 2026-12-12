@@ -84,12 +84,14 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</p>
                         <a v-if="saved.phoneHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.phoneHref">{{ saved.phone }}</a>
                         <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.phone }}</p>
-                        <p v-if="canEdit && saved.hints.phone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                     </div>
-                    <div v-if="saved.mobile" class="flex flex-col">
+                    <div v-if="saved.mobile || (canEdit && saved.hints.phone)" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</p>
-                        <a v-if="saved.mobileHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.mobileHref">{{ saved.mobile }}</a>
-                        <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.mobile }}</p>
+                        <template v-if="saved.mobile">
+                            <a v-if="saved.mobileHref" class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" :href="saved.mobileHref">{{ saved.mobile }}</a>
+                            <p v-else class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.mobile }}</p>
+                        </template>
+                        <p v-if="canEdit && saved.hints.phone" class="pt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                     </div>
                     <div v-if="saved.inner" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
@@ -108,14 +110,13 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-phone"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</label>
                         <input id="profile-phone" class="<?= $field ?>" :class="phoneError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.phone" :aria-invalid="phoneError ? 'true' : 'false'" @input="onPhone">
-                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
-                        <p v-if="!draft && saved.hints.phone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                         <p v-if="phoneError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-mobile"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</label>
                         <input id="profile-mobile" class="<?= $field ?>" :class="mobileError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.mobile" :aria-invalid="mobileError ? 'true' : 'false'" @input="onMobile">
                         <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
+                        <p v-if="!draft && saved.hints.phone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
                     <div v-if="saved.inner">

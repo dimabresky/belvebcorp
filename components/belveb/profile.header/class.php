@@ -892,7 +892,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
         return [
             'avatar' => !$see['avatar'],
-            'phone' => !$see['phone'],
+            'phone' => !($see['mobile'] ?? $see['phone'] ?? false),
         ];
     }
 }

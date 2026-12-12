@@ -2,6 +2,7 @@
 
 namespace Belveb\People;
 
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Main\ORM\Fields\DatetimeField;
 use Bitrix\Main\Type\Date;
 use Bitrix\Main\Type\DateTime;
@@ -94,26 +95,38 @@ final class Employees
             return [];
         }
 
+        $phoneLike = DirectorySearch::isPhoneLikeQuery($resolved);
+        $select = ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'WORK_POSITION'];
+        if ($phoneLike) {
+            $select = array_values(array_unique(array_merge(
+                $select,
+                ['EMAIL', 'LOGIN', 'WORK_DEPARTMENT', 'WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE']
+            )));
+        }
+        $fetchLimit = $phoneLike ? min(100, max($limit * 15, 50)) : $limit;
         $listQuery = [
             'filter' => $filter,
-            'select' => ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'WORK_POSITION'],
+            'select' => $select,
             'order' => [
                 'LAST_NAME' => 'ASC',
                 'NAME' => 'ASC',
                 'SECOND_NAME' => 'ASC',
                 'ID' => 'ASC',
             ],
-            'limit' => $limit,
+            'limit' => $fetchLimit,
             'data_doubling' => false,
         ];
         DirectorySearch::applyUserListRuntime($listQuery, $resolved);
 
-        $rows = [];
+        $users = [];
         $list = UserTable::getList($listQuery);
         while ($user = $list->fetch()) {
-            if (!is_array($user)) {
-                continue;
+            if (is_array($user)) {
+                $users[] = $user;
             }
+        }
+        $rows = [];
+        foreach (self::filterDirectoryResults($users, $query) as $user) {
             $id = (int) ($user['ID'] ?? 0);
             if ($id < 1) {
                 continue;
@@ -127,9 +140,63 @@ final class Employees
                 'name' => $name,
                 'position' => trim((string) ($user['WORK_POSITION'] ?? '')),
             ];
+            if (count($rows) >= $limit) {
+                break;
+            }
         }
 
         return $rows;
+    }
+
+    /**
+     * Drops hits that match only via mobile phones hidden from colleagues.
+     *
+     * @param list<array<string, mixed>> $users
+     * @return list<array<string, mixed>>
+     */
+    public static function filterDirectoryResults(array $users, string $query): array
+    {
+        if ($users === [] || !DirectorySearch::isPhoneLikeQuery($query)) {
+            return $users;
+        }
+        $visibility = ColleagueVisibility::viewer();
+        $visibility->preload(array_map(
+            static fn (array $user): int => (int) ($user['ID'] ?? 0),
+            $users
+        ));
+        $kept = [];
+        foreach ($users as $user) {
+            if (self::keepDirectoryUser($user, $query, $visibility)) {
+                $kept[] = $user;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     */
+    private static function keepDirectoryUser(array $user, string $query, ColleagueVisibility $visibility): bool
+    {
+        $id = (int) ($user['ID'] ?? 0);
+        if ($id < 1) {
+            return false;
+        }
+        if ($visibility->canSeeMobile($id)) {
+            return true;
+        }
+        if (DirectorySearch::matchesVisibleDirectory($user, $query)) {
+            return true;
+        }
+        if (DirectorySearch::matchesPhoneFields($user, $query, DirectorySearch::WORK_PHONE_FIELDS)) {
+            return true;
+        }
+        if (DirectorySearch::matchesPhoneFields($user, $query, DirectorySearch::MOBILE_PHONE_FIELDS)) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

@@ -116,17 +116,19 @@ final class ColleagueVisibility
 
     public function canSeePhone(int $subjectId): bool
     {
-        return $this->flag($subjectId)['phone'];
+        $flags = $this->flag($subjectId);
+
+        return $flags['workPhone'] || $flags['mobile'];
     }
 
     public function canSeeWorkPhone(int $subjectId): bool
     {
-        return $this->canSeePhone($subjectId);
+        return $this->flag($subjectId)['workPhone'];
     }
 
     public function canSeeMobile(int $subjectId): bool
     {
-        return $this->canSeePhone($subjectId);
+        return $this->flag($subjectId)['mobile'];
     }
 
     public function canSeeBirthday(int $subjectId): bool
@@ -159,8 +161,10 @@ final class ColleagueVisibility
         if ($this->isOwner($subjectId) || $this->viewerAdmin) {
             return ['work' => $work, 'mobile' => $mobile];
         }
-        if (!$this->canSeePhone($subjectId)) {
+        if (!$this->canSeeWorkPhone($subjectId)) {
             $work = '';
+        }
+        if (!$this->canSeeMobile($subjectId)) {
             $mobile = '';
         }
         if ($mobile === $work) {
@@ -187,13 +191,13 @@ final class ColleagueVisibility
             $this->preload([$subjectId]);
         }
         $consents = $this->consents[$subjectId] ?? [];
-        $phone = $this->accepted($consents, VisibilityAgreements::ROLE_PHONE);
+        $mobile = $this->accepted($consents, VisibilityAgreements::ROLE_PHONE);
 
         return [
             'avatar' => $this->accepted($consents, VisibilityAgreements::ROLE_PHOTO),
-            'phone' => $phone,
-            'workPhone' => $phone,
-            'mobile' => $phone,
+            'phone' => $mobile,
+            'workPhone' => true,
+            'mobile' => $mobile,
             'birthday' => $this->accepted($consents, VisibilityAgreements::ROLE_BIRTHDAY),
         ];
     }
@@ -228,13 +232,13 @@ final class ColleagueVisibility
             ];
         }
         $consents = $this->consents[$subjectId] ?? [];
-        $phone = $this->accepted($consents, VisibilityAgreements::ROLE_PHONE);
+        $mobile = $this->accepted($consents, VisibilityAgreements::ROLE_PHONE);
 
         return [
             'avatar' => $this->accepted($consents, VisibilityAgreements::ROLE_PHOTO),
-            'phone' => $phone,
-            'workPhone' => $phone,
-            'mobile' => $phone,
+            'phone' => $mobile,
+            'workPhone' => true,
+            'mobile' => $mobile,
             'birthday' => $this->accepted($consents, VisibilityAgreements::ROLE_BIRTHDAY),
         ];
     }
@@ -260,7 +264,7 @@ final class ColleagueVisibility
         return [
             'avatar' => false,
             'phone' => false,
-            'workPhone' => false,
+            'workPhone' => true,
             'mobile' => false,
             'birthday' => false,
         ];
