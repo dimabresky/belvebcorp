@@ -244,6 +244,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\VisibilityConsentsInstaller' => '/local/php_interface/include/classes/User/VisibilityConsentsInstaller.php',
     'Belveb\User\AvatarColorInstaller' => '/local/php_interface/include/classes/User/AvatarColorInstaller.php',
     'Belveb\User\CardFieldsInstaller' => '/local/php_interface/include/classes/User/CardFieldsInstaller.php',
+    'Belveb\User\MobPhoneInstaller' => '/local/php_interface/include/classes/User/MobPhoneInstaller.php',
+    'Belveb\User\MobPhones' => '/local/php_interface/include/classes/User/MobPhones.php',
     'Belveb\ShopCatalogSeeder' => '/local/php_interface/include/classes/ShopCatalogSeeder.php',
     'Belveb\ShopIblockInstaller' => '/local/php_interface/include/classes/ShopIblockInstaller.php',
     'Belveb\Site\GlobalSearch' => '/local/php_interface/include/classes/Site/GlobalSearch.php',
