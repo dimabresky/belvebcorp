@@ -127,9 +127,10 @@ final class ProfilePage
             }
             if (is_array($card['MOB_PHONES'] ?? null)) {
                 $primary = trim((string) ($card['MOBILE'] ?? ''));
-                $card['MOB_PHONES'] = ProfileMobPhones::withoutPrimary(
+                $card['MOB_PHONES'] = ProfileMobPhones::withoutMatching(
                     MobPhones::sanitize($card['MOB_PHONES']),
-                    $primary
+                    $primary,
+                    $work,
                 );
                 $card['MOB_PHONES_HREFS'] = array_map(
                     static fn (string $phone): string => MobPhonesDisplay::telHref($phone),

@@ -618,6 +618,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 $mobile,
                 $row[MobPhones::FIELD] ?? null,
                 !$colleagueView || $visibility->canSeeMobile($userId),
+                $phone,
             ),
             'BIRTHDAY' => $colleagueView
                 ? $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId)

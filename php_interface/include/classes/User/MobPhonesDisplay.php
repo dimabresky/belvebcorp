@@ -26,8 +26,12 @@ final class MobPhonesDisplay
      *
      * @return list<string>
      */
-    public static function visibleNumbers(string $primaryMobile, mixed $extrasRaw, bool $mobileAllowed): array
-    {
+    public static function visibleNumbers(
+        string $primaryMobile,
+        mixed $extrasRaw,
+        bool $mobileAllowed,
+        string $alsoExclude = '',
+    ): array {
         if (!$mobileAllowed) {
             return [];
         }
@@ -35,7 +39,7 @@ final class MobPhonesDisplay
         if (!MobPhones::storageReady()) {
             return $primary !== '' ? [$primary] : [];
         }
-        $extras = ProfileMobPhones::withoutPrimary(MobPhones::list($extrasRaw), $primary);
+        $extras = self::extrasList($extrasRaw, $primary, $alsoExclude);
         $lines = [];
         if ($primary !== '') {
             $lines[] = $primary;
@@ -50,10 +54,14 @@ final class MobPhonesDisplay
     /**
      * @return list<array{text: string, href: string}>
      */
-    public static function visibleLinks(string $primaryMobile, mixed $extrasRaw, bool $mobileAllowed): array
-    {
+    public static function visibleLinks(
+        string $primaryMobile,
+        mixed $extrasRaw,
+        bool $mobileAllowed,
+        string $alsoExclude = '',
+    ): array {
         $links = [];
-        foreach (self::visibleNumbers($primaryMobile, $extrasRaw, $mobileAllowed) as $phone) {
+        foreach (self::visibleNumbers($primaryMobile, $extrasRaw, $mobileAllowed, $alsoExclude) as $phone) {
             $links[] = [
                 'text' => $phone,
                 'href' => self::telHref($phone),
@@ -79,7 +87,7 @@ final class MobPhonesDisplay
         if ($work !== '') {
             $links[] = ['text' => $work, 'href' => self::telHref($work)];
         }
-        foreach (self::visibleLinks($primaryMobile, $extrasRaw, $mobileAllowed) as $row) {
+        foreach (self::visibleLinks($primaryMobile, $extrasRaw, $mobileAllowed, $work) as $row) {
             $links[] = $row;
         }
 
@@ -89,12 +97,16 @@ final class MobPhonesDisplay
     /**
      * @return array{MOB_PHONES: list<string>, MOB_PHONES_HREFS: list<string>}
      */
-    public static function profileCardExtras(string $primaryMobile, mixed $extrasRaw, bool $mobileAllowed): array
-    {
+    public static function profileCardExtras(
+        string $primaryMobile,
+        mixed $extrasRaw,
+        bool $mobileAllowed,
+        string $alsoExclude = '',
+    ): array {
         if (!$mobileAllowed || !MobPhones::storageReady()) {
             return ['MOB_PHONES' => [], 'MOB_PHONES_HREFS' => []];
         }
-        $phones = ProfileMobPhones::withoutPrimary(MobPhones::list($extrasRaw), $primaryMobile);
+        $phones = self::extrasList($extrasRaw, $primaryMobile, $alsoExclude);
         $hrefs = [];
         foreach ($phones as $phone) {
             $hrefs[] = self::telHref($phone);
@@ -123,5 +135,17 @@ final class MobPhonesDisplay
         }
 
         return 'tel:' . $digits;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function extrasList(mixed $extrasRaw, string $primaryMobile, string $alsoExclude = ''): array
+    {
+        return ProfileMobPhones::withoutMatching(
+            MobPhones::list($extrasRaw),
+            $primaryMobile,
+            $alsoExclude,
+        );
     }
 }

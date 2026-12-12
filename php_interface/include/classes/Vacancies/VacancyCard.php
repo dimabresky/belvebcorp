@@ -181,9 +181,34 @@ final class VacancyCard
         }
         $avatar = self::avatar($row['avatar'] ?? null, $name);
 
+        $phones = [];
+        if (is_array($row['phones'] ?? null)) {
+            foreach ($row['phones'] as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $text = trim((string) ($item['text'] ?? ''));
+                if ($text === '') {
+                    continue;
+                }
+                $href = trim((string) ($item['href'] ?? ''));
+                $phones[] = [
+                    'text' => $text,
+                    'href' => $href !== '' ? $href : self::telHref($text),
+                ];
+            }
+        }
+        if ($phones === [] && $phone !== '') {
+            $phones[] = [
+                'text' => $phone,
+                'href' => self::telHref($phone),
+            ];
+        }
+
         return [
             'name' => $name,
             'phone' => $phone,
+            'phones' => $phones,
             'email' => $email,
             'position' => $position,
             'department' => trim((string) ($row['department'] ?? '')),

@@ -136,6 +136,28 @@ final class ProfileColleagueViewTest
             'birthday' => true,
         ]);
         $this->assert($duplicate['MOBILE'] === '', 'duplicate mobile dropped when same as work');
+
+        $workDuplicateExtra = ProfilePage::sanitizeColleagueCard([
+            'PHONE' => '+375 (29) 123-45-67',
+            'PHONE_HREF' => 'tel:+375291234567',
+            'MOBILE' => '+375 (29) 123-45-67',
+            'MOBILE_HREF' => 'tel:+375291234567',
+            'MOB_PHONES' => ['+375 (29) 123-45-67', '+375 (33) 200-00-02'],
+            'MOB_PHONES_HREFS' => [],
+            'PHOTO' => '',
+            'AVATAR' => ['photo' => ''],
+            'BIRTHDAY' => '',
+            'CONSENTS' => ['items' => [], 'codes' => [], 'checked' => []],
+            'COLLEAGUE_HINTS' => ['avatar' => false, 'phone' => false],
+        ], [
+            'avatar' => true,
+            'phone' => true,
+            'birthday' => true,
+        ]);
+        $this->assert(
+            $workDuplicateExtra['MOB_PHONES'] === ['+375 (33) 200-00-02'],
+            'extras deduped against work when primary mobile collapsed'
+        );
     }
 
     private function testPrepareColleagueInstructionCard(): void

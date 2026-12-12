@@ -109,6 +109,21 @@ final class ProfileMobPhones
     }
 
     /**
+     * @param list<string> $phones
+     * @param list<string> $match
+     * @return list<string>
+     */
+    public static function withoutMatching(array $phones, string ...$match): array
+    {
+        $list = MobPhones::sanitize($phones);
+        foreach ($match as $candidate) {
+            $list = self::withoutPrimary($list, $candidate);
+        }
+
+        return $list;
+    }
+
+    /**
      * Value for CUser::Update when all additional numbers were removed.
      *
      * @return list<string>|false

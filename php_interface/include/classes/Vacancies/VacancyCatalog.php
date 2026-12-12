@@ -15,7 +15,7 @@ final class VacancyCatalog
 
     private const CACHE_TTL = 3600;
 
-    private const PUBLISHED_DIR = '/belveb/vacancies/published/2';
+    private const PUBLISHED_DIR = '/belveb/vacancies/published/3';
 
     private const NAMES_DIR = '/belveb/vacancies/names';
 
@@ -239,11 +239,6 @@ final class VacancyCatalog
                 $responsibleIds[] = $row['responsibleId'];
             }
         }
-        $contacts = Applicant::contactMany($responsibleIds);
-        foreach ($rows as $index => $row) {
-            $rows[$index]['contact'] = $contacts[$row['responsibleId']] ?? null;
-        }
-
         return $rows;
     }
 

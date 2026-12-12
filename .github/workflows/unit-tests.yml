@@ -98,6 +98,12 @@ jobs:
       - name: Run mob phones display unit tests
         run: php tests/unit/MobPhonesDisplayTest.php
 
+      - name: Run vacancy contact cache unit tests
+        run: php tests/unit/VacancyContactCacheTest.php
+
+      - name: Run welcome board cache unit tests
+        run: php tests/unit/WelcomeBoardCacheTest.php
+
       - name: Run global search unit tests
         run: php tests/unit/GlobalSearchTest.php
 

@@ -24,12 +24,15 @@ final class Person
         ?array $department,
         ?array $manager,
         Date $today,
+        ?int $viewerId = null,
     ): array {
         $last = trim((string) ($user['LAST_NAME'] ?? ''));
         $first = trim((string) ($user['NAME'] ?? ''));
         $second = trim((string) ($user['SECOND_NAME'] ?? ''));
         $start = Period::fromMixed($user['UF_START_DATE'] ?? null) ?? $today;
-        $visibility = ColleagueVisibility::viewer();
+        $visibility = ($viewerId !== null && $viewerId > 0)
+            ? ColleagueVisibility::viewer($viewerId)
+            : ColleagueVisibility::viewer();
         $id = (int) ($user['ID'] ?? 0);
         $phones = $visibility->phones(
             $id,

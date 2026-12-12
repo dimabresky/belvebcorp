@@ -21,7 +21,7 @@ final class Board
 {
     private const CACHE_TTL = 3600;
 
-    private const CACHE_DIR = '/belveb/welcome/board';
+    private const CACHE_DIR = '/belveb/welcome/board/2';
 
     private const PAGE = 12;
 
@@ -46,7 +46,7 @@ final class Board
             return self::payload($query, [], ['all' => 0, 'ungreeted' => 0, 'greeted' => 0]);
         }
 
-        $people = self::cached($query);
+        $people = self::presentPeople(self::cached($query), $query);
         $people = array_values(array_filter(
             $people,
             static fn (array $person): bool => (int) ($person['id'] ?? 0) !== $query['viewerId']
@@ -117,7 +117,7 @@ final class Board
             }
         }
 
-        $items = self::collect($query);
+        $items = self::collectBundles($query);
         if ($cache->startDataCache()) {
             $cache->endDataCache($items);
         }
@@ -126,10 +126,38 @@ final class Board
     }
 
     /**
+     * @param list<array{user: array<string, mixed>, department: array<string, mixed>|null, manager: array<string, mixed>|null}> $bundles
+     * @param array{viewerId: int} $query
+     * @return list<array<string, mixed>>
+     */
+    private static function presentPeople(array $bundles, array $query): array
+    {
+        if ($bundles === []) {
+            return [];
+        }
+        $today = Period::today();
+        $people = [];
+        foreach ($bundles as $bundle) {
+            if (!is_array($bundle['user'] ?? null)) {
+                continue;
+            }
+            $people[] = Person::card(
+                $bundle['user'],
+                is_array($bundle['department'] ?? null) ? $bundle['department'] : null,
+                is_array($bundle['manager'] ?? null) ? $bundle['manager'] : null,
+                $today,
+                (int) $query['viewerId'],
+            );
+        }
+
+        return $people;
+    }
+
+    /**
      * @param array{from: string, to: string, departmentId: int, city: string, viewerId: int} $query
      * @return list<array<string, mixed>>
      */
-    private static function collect(array $query): array
+    private static function collectBundles(array $query): array
     {
         $entity = UserTable::getEntity();
         if (!$entity->hasField('UF_START_DATE')) {
@@ -173,8 +201,7 @@ final class Board
     {
         $catalog = self::catalog();
         $managers = self::managers($rows, $catalog, $query['departmentId']);
-        $today = Period::today();
-        $cards = [];
+        $bundles = [];
         foreach ($rows as $row) {
             $departmentId = Person::departmentId($row['UF_DEPARTMENT'] ?? null, $catalog, $query['departmentId']);
             if ($query['departmentId'] > 0 && $departmentId !== $query['departmentId']) {
@@ -193,11 +220,14 @@ final class Board
             } elseif ($headId > 0 && isset($managers[$headId])) {
                 $manager = $managers[$headId];
             }
-            $card = Person::card($row, self::departmentCard($department), $manager, $today);
-            $cards[] = $card;
+            $bundles[] = [
+                'user' => $row,
+                'department' => self::departmentCard($department),
+                'manager' => $manager,
+            ];
         }
 
-        return $cards;
+        return $bundles;
     }
 
     /**

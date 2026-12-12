@@ -135,14 +135,12 @@ final class Applicant
                 trim((string) ($row['PERSONAL_MOBILE'] ?? '')),
                 trim((string) ($row['PERSONAL_PHONE'] ?? ''))
             );
-            $work = $phones['work'];
-            $contactPhones = $work !== ''
-                ? [['text' => $work, 'href' => MobPhonesDisplay::telHref($work)]]
-                : MobPhonesDisplay::visibleLinks(
-                    $phones['mobile'],
-                    $row[MobPhones::FIELD] ?? null,
-                    $visibility->canSeeMobile($userId),
-                );
+            $contactPhones = MobPhonesDisplay::directoryContactLinks(
+                $phones['work'],
+                $phones['mobile'],
+                $row[MobPhones::FIELD] ?? null,
+                $visibility->canSeeMobile($userId),
+            );
             $found[$userId] = [
                 'name' => $name,
                 'phone' => $contactPhones[0]['text'] ?? '',

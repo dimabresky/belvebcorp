@@ -29,6 +29,7 @@ final class MobPhonesDisplayTest
         $this->testConsentHidden();
         $this->testDirectoryLinks();
         $this->testProfileExtrasWithoutPrimary();
+        $this->testExtrasExcludeWork();
         $this->testStorageReadySafe();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -122,6 +123,27 @@ final class MobPhonesDisplayTest
         );
         $this->assert($card['MOB_PHONES'] === ['+375 (33) 200-00-02'], 'profile extras skip primary duplicate');
         $this->assert(count($card['MOB_PHONES_HREFS']) === 1, 'hrefs for extras');
+    }
+
+    private function testExtrasExcludeWork(): void
+    {
+        $work = '+375 (17) 200-00-00';
+        $extras = MobPhonesDisplay::profileCardExtras(
+            '',
+            [$work, '+375 (33) 222-22-22'],
+            true,
+            $work,
+        );
+        $this->assert($extras['MOB_PHONES'] === ['+375 (33) 222-22-22'], 'extra matching work phone removed');
+
+        $links = MobPhonesDisplay::directoryContactLinks(
+            $work,
+            '+375 (29) 111-11-11',
+            [$work, '+375 (33) 333-33-33'],
+            true,
+        );
+        $texts = array_column($links, 'text');
+        $this->assert(count($texts) === 3 && !in_array($work, array_slice($texts, 1), true), 'directory extras skip work duplicate');
     }
 
     private function testStorageReadySafe(): void
