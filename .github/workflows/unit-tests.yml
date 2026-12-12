@@ -131,6 +131,12 @@ jobs:
       - name: Run booking domain self-check
         run: node tools/booking-domain-check.js
 
+      - name: Run auth consent storage self-check
+        run: node tools/auth-consent-storage-check.js
+
+      - name: Run AuthConsentCookie unit tests
+        run: php tests/unit/AuthConsentCookieTest.php
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest

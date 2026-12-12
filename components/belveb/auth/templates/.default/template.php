@@ -14,6 +14,7 @@ use Bitrix\Main\Web\Json;
 
 Extension::load('ui.vue3');
 Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/styles.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/auth-consent-storage.js');
 
 $folder = $this->GetFolder();
 $config = [

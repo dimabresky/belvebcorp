@@ -1,0 +1,127 @@
+// Assert-based self-check of /auth/ consent localStorage helpers.
+// Run: node tools/auth-consent-storage-check.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const storage = {};
+const cookieJar = {};
+
+const localStorage = {
+    getItem(key) {
+        return Object.prototype.hasOwnProperty.call(storage, key) ? storage[key] : null;
+    },
+    setItem(key, value) {
+        storage[key] = String(value);
+    },
+    removeItem(key) {
+        delete storage[key];
+    },
+};
+
+const document = {
+    get cookie() {
+        return Object.keys(cookieJar)
+            .map((name) => `${name}=${encodeURIComponent(cookieJar[name])}`)
+            .join('; ');
+    },
+    set cookie(value) {
+        const chunk = String(value).split(';')[0];
+        const eq = chunk.indexOf('=');
+        if (eq < 1) {
+            return;
+        }
+        const name = chunk.slice(0, eq).trim();
+        const raw = chunk.slice(eq + 1);
+        cookieJar[name] = decodeURIComponent(raw);
+    },
+};
+
+const BX = {
+    namespace(name) {
+        return name.split('.').reduce((node, part) => (node[part] = node[part] || {}), BX);
+    },
+};
+
+const context = vm.createContext({
+    window: {},
+    globalThis: {},
+    BX,
+    document,
+    localStorage,
+    JSON,
+    Object,
+    Array,
+    String,
+    Number,
+    Boolean,
+    parseInt,
+});
+context.window = context;
+context.globalThis = context;
+
+vm.runInContext(
+    fs.readFileSync(path.join(__dirname, '../templates/belvebcorp/js/auth-consent-storage.js'), 'utf8'),
+    context,
+    {filename: 'auth-consent-storage.js'},
+);
+
+const S = context.BelvebAuthConsentStorage;
+const agreements = [{id: 3}, {id: 7}, {id: 9}];
+
+assert.strictEqual(S.STORAGE_KEY, 'belveb_auth_consents');
+assert.strictEqual(S.parseSaved('not-json'), null);
+assert.strictEqual(S.parseSaved('[]'), null);
+
+const payload = S.buildPayload(true, {3: true, 7: true, 9: true}, [3, 7, 9]);
+assert.strictEqual(payload.v, 1);
+assert.deepStrictEqual(payload.active, [3, 7, 9]);
+assert.strictEqual(payload.master, true);
+assert.strictEqual(payload['7'], true);
+
+const checked = S.checkedMapFromSaved(payload, [3, 7, 9]);
+assert.strictEqual(checked[3] && checked[7] && checked[9], true);
+assert.strictEqual(S.masterFromSaved(payload, checked, [3, 7, 9]), true);
+
+const partial = S.buildPayload(false, {3: true, 7: false, 9: false}, [3, 7, 9]);
+assert.strictEqual(partial.master, false);
+assert.strictEqual(partial['3'], true);
+assert.strictEqual(partial['7'], undefined);
+
+const stale = Object.assign({}, partial, {active: [3, 7]});
+storage[S.STORAGE_KEY] = JSON.stringify(stale);
+const uiMixed = S.initialUiState(agreements);
+assert.strictEqual(uiMixed.checked[3], true);
+assert.strictEqual(uiMixed.checked[7], false);
+assert.strictEqual(uiMixed.checked[9], false);
+
+storage[S.LEGACY_STORAGE_KEY] = JSON.stringify(S.buildPayload(true, {3: true, 7: true, 9: true}, [3, 7, 9]));
+delete storage[S.STORAGE_KEY];
+const uiLegacy = S.initialUiState(agreements);
+assert.strictEqual(uiLegacy.master, true);
+assert.strictEqual(storage[S.LEGACY_STORAGE_KEY] == null, true);
+
+delete storage[S.STORAGE_KEY];
+cookieJar[S.COOKIE_NAME] = JSON.stringify(S.buildPayload(true, {3: true}, [3, 7, 9]));
+const uiCookie = S.initialUiState(agreements);
+assert.strictEqual(uiCookie.checked[3], true);
+assert.strictEqual(storage[S.STORAGE_KEY] !== null, true);
+
+S.storeUiState(false, {3: false, 7: false, 9: false}, agreements);
+const reread = S.parseSaved(storage[S.STORAGE_KEY]);
+assert.strictEqual(reread.master, false);
+assert.strictEqual(reread['3'], undefined);
+
+S.syncFromConsents({
+    items: [{id: 9}, {id: 3}],
+    checked: [3, 9],
+});
+const synced = S.parseSaved(storage[S.STORAGE_KEY]);
+assert.deepStrictEqual(synced.active, [3, 9]);
+assert.strictEqual(synced['3'], true);
+assert.strictEqual(synced['9'], true);
+assert.strictEqual(synced['7'], undefined);
+assert.strictEqual(synced.master, true);
+
+console.log('auth-consent-storage-check: ok');

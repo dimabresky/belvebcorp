@@ -1,63 +1,10 @@
 (function () {
-    var COOKIE_NAME = 'belveb_auth_consents';
-    var LEGACY_STORAGE = 'belveb.auth.consents';
-    var COOKIE_MAX_AGE = 31536000;
-
-    function idKey(id) {
-        return String(id);
-    }
-
-    function readCookie(name) {
-        var prefix = name + '=';
-        var parts = document.cookie.split(';');
-        for (var i = 0; i < parts.length; i++) {
-            var chunk = parts[i].replace(/^\s+/, '');
-            if (chunk.indexOf(prefix) === 0) {
-                return decodeURIComponent(chunk.substring(prefix.length));
-            }
-        }
-        return null;
-    }
-
-    function writeCookie(name, value) {
-        document.cookie = name + '=' + encodeURIComponent(value)
-            + '; path=/; max-age=' + String(COOKIE_MAX_AGE)
-            + '; samesite=lax';
-    }
-
-    function migrateLegacyStorage() {
-        var legacy = null;
-        try {
-            legacy = localStorage.getItem(LEGACY_STORAGE);
-        } catch (error) {
-            return;
-        }
-        if (legacy === null) {
-            return;
-        }
-        try {
-            if (readCookie(COOKIE_NAME) === null) {
-                writeCookie(COOKIE_NAME, legacy);
-            }
-            localStorage.removeItem(LEGACY_STORAGE);
-        } catch (error) {
-            return;
-        }
-    }
-
-    function parseSaved(raw) {
-        if (raw === null) {
-            return null;
-        }
-        try {
-            var saved = JSON.parse(raw);
-            if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-                return null;
-            }
-            return saved;
-        } catch (error) {
-            return null;
-        }
+    function storageApi() {
+        return window.BX
+            && BX.Belveb
+            && BX.Belveb.AuthConsentStorage
+            ? BX.Belveb.AuthConsentStorage
+            : null;
     }
 
     function idsMatch(list, id) {
@@ -70,45 +17,14 @@
         });
     }
 
-    function isChecked(saved, id) {
-        if (!saved) {
-            return false;
-        }
-        return saved[id] === true || saved[idKey(id)] === true || saved[String(id)] === true;
-    }
-
-    function initialUiState(agreements) {
-        migrateLegacyStorage();
-        var checked = {};
-        agreements.forEach(function (item) {
-            checked[item.id] = false;
-        });
-        var master = false;
-        var saved = parseSaved(readCookie(COOKIE_NAME));
-        if (saved !== null) {
-            agreements.forEach(function (item) {
-                checked[item.id] = isChecked(saved, item.id);
-            });
-            if (saved.master === true || saved.gate === true) {
-                master = true;
-            } else if (saved.master === false || saved.gate === false) {
-                master = false;
-            } else {
-                master = agreements.length > 0 && agreements.every(function (item) {
-                    return checked[item.id] === true;
-                });
-            }
-        }
-        return {
-            checked: checked,
-            master: master,
-        };
-    }
-
     function boot() {
         var node = document.getElementById('belveb-auth-data');
         var root = document.getElementById('belveb-auth');
         if (!node || !root || !window.BX || !BX.Vue3 || !BX.Vue3.BitrixVue) {
+            return;
+        }
+        var store = storageApi();
+        if (!store) {
             return;
         }
         var payload = {};
@@ -118,7 +34,7 @@
             payload = {};
         }
         var agreements = Array.isArray(payload.agreements) ? payload.agreements : [];
-        var initial = initialUiState(agreements);
+        var initial = store.initialUiState(agreements);
         BX.Vue3.BitrixVue.createApp({
             template: '#belveb-auth-form',
             data: function () {
@@ -159,12 +75,12 @@
                             this.checksEpoch += 1;
                             this.syncMasterFromChildren();
                         }
-                        this.store();
+                        this.persist();
                     },
                 },
                 master: function () {
                     if (!this.syncingMaster) {
-                        this.store();
+                        this.persist();
                     }
                 },
                 login: function () {
@@ -172,18 +88,12 @@
                 },
             },
             methods: {
-                store: function () {
-                    var next = {master: this.master === true};
-                    this.agreements.forEach(function (item) {
-                        if (this.checked[item.id] === true) {
-                            next[idKey(item.id)] = true;
-                        }
-                    }, this);
-                    try {
-                        writeCookie(COOKIE_NAME, JSON.stringify(next));
-                    } catch (error) {
+                persist: function () {
+                    var api = storageApi();
+                    if (!api) {
                         return;
                     }
+                    api.storeUiState(this.master, this.checked, this.agreements);
                 },
                 applyMaster: function () {
                     this.checksEpoch += 1;
@@ -197,7 +107,7 @@
                         self.checked[item.id] = on;
                     });
                     self.syncingMaster = false;
-                    this.store();
+                    this.persist();
                 },
                 syncMasterFromChildren: function () {
                     if (this.agreements.length === 0) {
@@ -249,7 +159,7 @@
                         self.checked = checked;
                         self.syncMasterFromChildren();
                         self.syncingMaster = false;
-                        self.store();
+                        self.persist();
                     }).catch(function () {
                         return;
                     });
@@ -284,7 +194,7 @@
                             self.failed = true;
                             return;
                         }
-                        self.store();
+                        self.persist();
                         window.location.href = redirect;
                     }).catch(function () {
                         self.pending = false;
