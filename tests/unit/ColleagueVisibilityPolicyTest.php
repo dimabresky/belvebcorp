@@ -8,6 +8,9 @@
 require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.php';
 require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ColleagueVisibility.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhonesDisplay.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php';
 
 use Belveb\People\DirectorySearch;
