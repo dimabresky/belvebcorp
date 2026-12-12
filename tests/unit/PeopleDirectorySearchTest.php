@@ -251,8 +251,8 @@ final class PeopleDirectorySearchTest
             'phone search gates UF_MOB_PHONE on storageReady'
         );
         $this->assert(
-            str_contains($source, 'if ($source === MobPhones::FIELD)') && str_contains($source, 'continue'),
-            'UF_MOB_PHONE skipped for digit ExpressionField'
+            str_contains($source, 'phoneDigitsFieldName($source)') && str_contains($source, 'MobPhones::FIELD'),
+            'UF_MOB_PHONE uses digit runtime field when storage is ready'
         );
         $employeesSource = (string) file_get_contents(
             __DIR__ . '/../../php_interface/include/classes/People/Employees.php'

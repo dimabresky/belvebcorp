@@ -39,8 +39,11 @@ final class Search
         }
 
         $phoneLike = $query !== '' && DirectorySearch::isPhoneLikeQuery($query);
+        $fetchLimit = $phoneLike
+            ? min(500, max(self::LIMIT * 15, 50))
+            : self::LIMIT;
 
-        return array_values(self::staff($extra, self::LIMIT, $query, $phoneLike));
+        return array_values(self::staff($extra, self::LIMIT, $query, $phoneLike, $fetchLimit));
     }
 
     public static function isStaff(int $id): bool
@@ -49,7 +52,7 @@ final class Search
             return false;
         }
 
-        return self::staff(['=ID' => $id], 1, '') !== [];
+        return self::staff(['=ID' => $id], 1, '', false, 1) !== [];
     }
 
     /**
@@ -58,9 +61,10 @@ final class Search
      */
     private static function staff(
         array $extra = [],
-        int $limit = 0,
+        int $resultLimit = 0,
         string $searchQuery = '',
         bool $phoneLike = false,
+        int $fetchLimit = 0,
     ): array {
         $filter = [
             '=ACTIVE' => 'Y',
@@ -97,8 +101,9 @@ final class Search
             'order' => ['LAST_NAME' => 'ASC', 'NAME' => 'ASC'],
             'data_doubling' => false,
         ];
-        if ($limit > 0) {
-            $query['limit'] = $limit;
+        $fetchLimit = $fetchLimit > 0 ? $fetchLimit : $resultLimit;
+        if ($fetchLimit > 0) {
+            $query['limit'] = $fetchLimit;
         }
         if ($searchQuery !== '') {
             DirectorySearch::applyUserListRuntime($query, $searchQuery);
@@ -113,6 +118,9 @@ final class Search
         foreach ($users as $row) {
             $id = (int) $row['ID'];
             $people[$id] = ['id' => $id, 'name' => self::personName($row)];
+            if ($resultLimit > 0 && count($people) >= $resultLimit) {
+                break;
+            }
         }
 
         return $people;

@@ -14,6 +14,7 @@ require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhonesDispl
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php';
 
 use Belveb\People\DirectorySearch;
+use Belveb\User\MobPhones;
 use Belveb\User\ProfilePage;
 
 final class ColleagueVisibilityPolicyTest
@@ -252,6 +253,10 @@ final class ColleagueVisibilityPolicyTest
         $this->assert(
             str_contains($searchSource, 'filterDirectoryResults'),
             'staff search applies directory mobile privacy filter'
+        );
+        $this->assert(
+            str_contains($searchSource, 'fetchLimit') && str_contains($searchSource, 'resultLimit'),
+            'staff search over-fetches before privacy filter'
         );
     }
 

@@ -29,7 +29,7 @@ final class DirectorySearch
     public const MOBILE_PHONE_FIELDS = ['PERSONAL_MOBILE', 'PERSONAL_PHONE'];
 
     /**
-     * Phone columns used in UserTable filters and digit runtime (except {@see MobPhones::FIELD} runtime).
+     * Phone columns used in UserTable filters and digit runtime fields.
      *
      * @return list<string>
      */
@@ -133,9 +133,6 @@ final class DirectorySearch
     {
         $fields = [];
         foreach (self::phoneFields() as $source) {
-            if ($source === MobPhones::FIELD) {
-                continue;
-            }
             $fields[] = new ExpressionField(
                 self::phoneDigitsFieldName($source),
                 self::phoneDigitsExpressionSql(),
@@ -382,11 +379,6 @@ final class DirectorySearch
         $needle = '%' . $digits . '%';
         $or = ['LOGIC' => 'OR'];
         foreach (self::phoneFields() as $field) {
-            if ($field === MobPhones::FIELD) {
-                $or[] = ['%=' . $field => $needle];
-
-                continue;
-            }
             $or[] = ['%=' . self::phoneDigitsFieldName($field) => $needle];
         }
 
