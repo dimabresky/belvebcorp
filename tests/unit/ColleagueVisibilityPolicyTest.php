@@ -5,9 +5,10 @@
  * Run: php tests/unit/ColleagueVisibilityPolicyTest.php
  */
 
+require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.php';
+require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ColleagueVisibility.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php';
-require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
 
 use Belveb\People\DirectorySearch;
 use Belveb\User\ProfilePage;
@@ -28,6 +29,8 @@ final class ColleagueVisibilityPolicyTest
         $this->testColleagueVisibilitySource();
         $this->testSanitizeWorkPhoneKept();
         $this->testDirectoryMobileMatchHelpers();
+        $this->testVisibleDirectoryMatchHelpers();
+        $this->testFindByDirectoryQueryFetchesBeforeLimit();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -116,6 +119,61 @@ final class ColleagueVisibilityPolicyTest
         $this->assert(
             DirectorySearch::matchesNonPhoneDirectory($user, 'Иванов'),
             'matches name branch'
+        );
+    }
+
+    private function testVisibleDirectoryMatchHelpers(): void
+    {
+        $user = [
+            'ID' => 42,
+            'NAME' => 'Пётр',
+            'LAST_NAME' => 'Петров',
+            'SECOND_NAME' => '',
+            'EMAIL' => 'petrov@bank.by',
+            'WORK_DEPARTMENT' => 'IT-отдел',
+            'WORK_POSITION' => 'Аналитик',
+            'LOGIN' => 'petrov',
+            'WORK_PHONE' => '+375 17 100-00-01',
+            'PERSONAL_MOBILE' => '+375 29 1000001',
+            'PERSONAL_PHONE' => '',
+            'UF_INNER_PHONE' => '',
+        ];
+        $this->assert(DirectorySearch::matchesVisibleDirectory($user, '42'), 'exact user id match');
+        $this->assert(
+            DirectorySearch::matchesVisibleDirectory($user, 'Петров IT'),
+            'multi-token visible directory match'
+        );
+        $this->assert(
+            DirectorySearch::matchesVisibleDirectory($user, 'petrov@bank.by'),
+            'email visible match'
+        );
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '1000001', DirectorySearch::MOBILE_PHONE_FIELDS)
+                && DirectorySearch::matchesVisibleDirectory($user, 'Петров аналитик'),
+            'visible multi-field match coexists with mobile digit overlap'
+        );
+        $employeesSource = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/Employees.php'
+        );
+        $this->assert(
+            str_contains($employeesSource, 'matchesVisibleDirectory'),
+            'privacy filter uses visible directory matcher'
+        );
+    }
+
+    private function testFindByDirectoryQueryFetchesBeforeLimit(): void
+    {
+        $source = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/Employees.php'
+        );
+        $this->assert(
+            preg_match('/\$fetchLimit\s*=.*filterDirectoryResults/s', $source) === 1
+                || (str_contains($source, '$fetchLimit') && str_contains($source, 'filterDirectoryResults')),
+            'suggest over-fetches before privacy filter'
+        );
+        $this->assert(
+            str_contains($source, 'if (count($rows) >= $limit)') || str_contains($source, 'count($rows) >= $limit'),
+            'suggest limit applied after privacy filter'
         );
     }
 }

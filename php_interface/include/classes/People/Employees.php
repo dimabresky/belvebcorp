@@ -95,13 +95,15 @@ final class Employees
             return [];
         }
 
+        $phoneLike = DirectorySearch::isPhoneLikeQuery($resolved);
         $select = ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'WORK_POSITION'];
-        if (DirectorySearch::isPhoneLikeQuery($resolved)) {
+        if ($phoneLike) {
             $select = array_values(array_unique(array_merge(
                 $select,
                 ['EMAIL', 'LOGIN', 'WORK_DEPARTMENT', 'WORK_PHONE', 'PERSONAL_MOBILE', 'PERSONAL_PHONE', 'UF_INNER_PHONE']
             )));
         }
+        $fetchLimit = $phoneLike ? min(100, max($limit * 15, 50)) : $limit;
         $listQuery = [
             'filter' => $filter,
             'select' => $select,
@@ -111,7 +113,7 @@ final class Employees
                 'SECOND_NAME' => 'ASC',
                 'ID' => 'ASC',
             ],
-            'limit' => $limit,
+            'limit' => $fetchLimit,
             'data_doubling' => false,
         ];
         DirectorySearch::applyUserListRuntime($listQuery, $resolved);
@@ -138,6 +140,9 @@ final class Employees
                 'name' => $name,
                 'position' => trim((string) ($user['WORK_POSITION'] ?? '')),
             ];
+            if (count($rows) >= $limit) {
+                break;
+            }
         }
 
         return $rows;
@@ -181,7 +186,7 @@ final class Employees
         if ($visibility->canSeeMobile($id)) {
             return true;
         }
-        if (DirectorySearch::matchesNonPhoneDirectory($user, $query)) {
+        if (DirectorySearch::matchesVisibleDirectory($user, $query)) {
             return true;
         }
         if (DirectorySearch::matchesPhoneFields($user, $query, DirectorySearch::WORK_PHONE_FIELDS)) {

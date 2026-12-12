@@ -203,6 +203,37 @@ final class DirectorySearch
         return false;
     }
 
+    /**
+     * Visible directory fields (name, email, department, position, login, user id).
+     *
+     * @param array<string, mixed> $user
+     */
+    public static function matchesVisibleDirectory(array $user, string $query): bool
+    {
+        $needle = self::normalize($query);
+        if ($needle === '') {
+            return false;
+        }
+        $id = (int) ($user['ID'] ?? 0);
+        if ($id > 0 && preg_match('/^\d+$/', $needle) === 1 && (int) $needle === $id) {
+            return true;
+        }
+        if (self::matchesNonPhoneDirectory($user, $query)) {
+            return true;
+        }
+        $tokens = preg_split('/\s+/u', $needle, -1, PREG_SPLIT_NO_EMPTY);
+        if (!is_array($tokens) || count($tokens) < 2) {
+            return false;
+        }
+        foreach ($tokens as $token) {
+            if (!self::matchesNonPhoneDirectory($user, $token)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static function stripPhoneFormatting(string $value): string
     {
         return str_replace(self::PHONE_STRIP_CHARS, '', $value);
