@@ -236,7 +236,13 @@ final class DirectorySearch
         if ($needle === '') {
             return false;
         }
-        $digits = self::digits($needle);
+        $digitNeedles = self::digitLikeNeedles($query);
+        if ($digitNeedles === []) {
+            $digits = self::digits($needle);
+            if ($digits !== '' && strlen($digits) >= self::MIN_QUERY_LENGTH) {
+                $digitNeedles = [$digits];
+            }
+        }
         foreach ($fields as $field) {
             foreach (self::phoneFieldValues($user, $field) as $value) {
                 if ($value === '') {
@@ -245,9 +251,15 @@ final class DirectorySearch
                 if (mb_stripos($value, $needle) !== false) {
                     return true;
                 }
-                if ($digits !== '' && strlen($digits) >= self::MIN_QUERY_LENGTH) {
-                    $fieldDigits = self::digits(self::stripPhoneFormatting($value));
-                    if ($fieldDigits !== '' && str_contains($fieldDigits, $digits)) {
+                if ($digitNeedles === []) {
+                    continue;
+                }
+                $fieldDigits = self::digits(self::stripPhoneFormatting($value));
+                if ($fieldDigits === '') {
+                    continue;
+                }
+                foreach ($digitNeedles as $digitNeedle) {
+                    if (str_contains($fieldDigits, $digitNeedle)) {
                         return true;
                     }
                 }
@@ -435,7 +447,7 @@ final class DirectorySearch
                 $or[] = ['%=' . self::phoneDigitsFieldName($field) => '%' . $digits . '%'];
             }
         }
-        $utmBranch = MobPhoneUtmSearch::filterBranch($digitNeedles);
+        $utmBranch = MobPhoneUtmSearch::filterBranch(MobPhoneUtmSearch::utmSearchNeedles($digitNeedles));
         if ($utmBranch !== []) {
             $or[] = $utmBranch;
         }

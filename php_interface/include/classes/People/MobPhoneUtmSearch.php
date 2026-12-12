@@ -12,7 +12,10 @@ final class MobPhoneUtmSearch
 {
     private const UTM_TABLE = 'b_utm_user';
 
-    private const MAX_USER_IDS = 500;
+    /** UTM digit search uses longer needles only (avoids huge partial matches). */
+    private const UTM_MIN_NEEDLE_LENGTH = 6;
+
+    private const MAX_USER_IDS = 2000;
 
     /** @var null|callable(list<string>): list<int> */
     private static $resolver = null;
@@ -32,10 +35,7 @@ final class MobPhoneUtmSearch
      */
     public static function userIdsByDigitNeedles(array $digitNeedles): array
     {
-        if (!MobPhones::storageReady()) {
-            return [];
-        }
-        $needles = self::normalizeNeedles($digitNeedles);
+        $needles = self::utmSearchNeedles(self::normalizeNeedles($digitNeedles));
         if ($needles === []) {
             return [];
         }
@@ -46,6 +46,9 @@ final class MobPhoneUtmSearch
             }
 
             return self::uniquePositiveIds($ids);
+        }
+        if (!MobPhones::storageReady()) {
+            return [];
         }
 
         return self::queryUserIds($needles);
@@ -89,7 +92,7 @@ final class MobPhoneUtmSearch
         $valueColumn = $helper->quote('VALUE');
         $fieldColumn = $helper->quote('FIELD_ID');
         $valueIdColumn = $helper->quote('VALUE_ID');
-        $strippedValue = DirectorySearch::strippedColumnSql($valueColumn);
+        $strippedValue = DirectorySearch::strippedColumnSql('utm.' . $valueColumn);
 
         $conditions = [];
         foreach ($digitNeedles as $needle) {
@@ -100,10 +103,17 @@ final class MobPhoneUtmSearch
             return [];
         }
 
+        $userTable = $helper->quote('b_user');
+        $userIdColumn = $helper->quote('ID');
+        $activeColumn = $helper->quote('ACTIVE');
+
         $sql = 'SELECT DISTINCT ' . $valueIdColumn
-            . ' FROM ' . $table
-            . ' WHERE ' . $fieldColumn . ' = ' . $fieldId
+            . ' FROM ' . $table . ' utm'
+            . ' INNER JOIN ' . $userTable . ' u ON u.' . $userIdColumn . ' = utm.' . $valueIdColumn
+            . ' AND u.' . $activeColumn . " = 'Y'"
+            . ' WHERE utm.' . $fieldColumn . ' = ' . $fieldId
             . ' AND (' . implode(' OR ', $conditions) . ')'
+            . ' ORDER BY utm.' . $valueIdColumn . ' ASC'
             . ' LIMIT ' . self::MAX_USER_IDS;
 
         $ids = [];
@@ -123,6 +133,28 @@ final class MobPhoneUtmSearch
         }
 
         return self::uniquePositiveIds($ids);
+    }
+
+    /**
+     * @param list<string> $digitNeedles
+     *
+     * @return list<string>
+     */
+    /**
+     * @param list<string> $digitNeedles
+     *
+     * @return list<string>
+     */
+    public static function utmSearchNeedles(array $digitNeedles): array
+    {
+        $out = [];
+        foreach ($digitNeedles as $needle) {
+            if (strlen($needle) >= self::UTM_MIN_NEEDLE_LENGTH) {
+                $out[] = $needle;
+            }
+        }
+
+        return array_values(array_unique($out));
     }
 
     /**

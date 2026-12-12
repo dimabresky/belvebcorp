@@ -73,7 +73,7 @@ final class MobPhoneUtmSearchTest
         );
         $needles80 = DirectorySearch::digitLikeNeedles('80295000000');
         $this->assert(in_array('80295000000', $needles80, true), '80-prefixed query');
-        $this->assert(in_array('2950000000', $needles80, true), '80 stripped variant');
+        $this->assert(in_array('295000000', $needles80, true), '80 stripped variant');
     }
 
     private function testResolverMatchesFormattedStorage(): void
@@ -102,8 +102,8 @@ final class MobPhoneUtmSearchTest
             'digit query finds user with formatted extra mobile'
         );
         $this->assert(
-            MobPhoneUtmSearch::userIdsByDigitNeedles(['50000']) === [101],
-            'short digit fragment matches formatted storage'
+            MobPhoneUtmSearch::userIdsByDigitNeedles(['291']) === [],
+            'short digit fragments skip utm branch'
         );
         $this->assert(
             MobPhoneUtmSearch::userIdsByDigitNeedles(['331112233']) === [102],
@@ -130,6 +130,19 @@ final class MobPhoneUtmSearchTest
         $this->assert(($branch['@ID'] ?? null) === [7, 8], 'filter branch uses @ID');
         MobPhoneUtmSearch::setResolverForTests(static fn (): array => []);
         $this->assert(MobPhoneUtmSearch::filterBranch(['295000000']) === [], 'empty branch when no ids');
+    }
+
+    private function testPrivacyUsesDigitLikeNeedles(): void
+    {
+        $user = [
+            'PERSONAL_MOBILE' => '+375 (29) 500-00-00',
+            MobPhones::FIELD => [],
+        ];
+        $fields = DirectorySearch::MOBILE_PHONE_FIELDS;
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '80295000000', $fields),
+            'privacy matcher sees 80-stripped digit needle'
+        );
     }
 
     private function testStrippedColumnSql(): void
