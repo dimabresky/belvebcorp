@@ -2032,6 +2032,14 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         if (body.data.CONSENTS) {
                             self.saved.consents = cloneConsents(body.data.CONSENTS);
                             self.saved.pv = pvFromConsents(self.saved.consents);
+                            if (
+                                consentsChanged
+                                && window.BX
+                                && BX.Belveb
+                                && BX.Belveb.AuthConsentStorage
+                            ) {
+                                BX.Belveb.AuthConsentStorage.syncFromConsents(self.saved.consents);
+                            }
                         }
                         if (body.data.COLLEAGUE_HINTS) {
                             self.saved.hints = {

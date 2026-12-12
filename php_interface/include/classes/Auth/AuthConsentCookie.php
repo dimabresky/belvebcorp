@@ -22,26 +22,40 @@ final class AuthConsentCookie
     public static function syncFromLogin(array $chosenIds, array $activeIds): void
     {
         try {
-            $chosen = array_flip(self::numbers($chosenIds));
-            $active = self::numbers($activeIds);
-            $payload = ['master' => false];
-            $allOn = $active !== [];
-            foreach ($active as $id) {
-                $on = isset($chosen[$id]);
-                if ($on) {
-                    $payload[(string) $id] = true;
-                } else {
-                    $allOn = false;
-                }
-            }
-            $payload['master'] = $allOn;
-            self::send($payload);
+            self::send(self::buildPayload($chosenIds, $activeIds));
         } catch (\Throwable $exception) {
             $message = $exception->getMessage();
             if ($message !== '') {
                 AddMessage2Log($message, 'belveb.consent');
             }
         }
+    }
+
+    /**
+     * @param list<int|string> $chosenIds
+     * @param list<int|string> $activeIds
+     * @return array<string, mixed>
+     */
+    public static function buildPayload(array $chosenIds, array $activeIds): array
+    {
+        $chosen = array_flip(self::numbers($chosenIds));
+        $active = self::numbers($activeIds);
+        $payload = [
+            'v' => 1,
+            'active' => $active,
+            'master' => false,
+        ];
+        $allOn = $active !== [];
+        foreach ($active as $id) {
+            if (isset($chosen[$id])) {
+                $payload[(string) $id] = true;
+            } else {
+                $allOn = false;
+            }
+        }
+        $payload['master'] = $allOn;
+
+        return $payload;
     }
 
     /**
