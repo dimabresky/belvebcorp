@@ -89,6 +89,9 @@ jobs:
       - name: Run colleague visibility policy unit tests
         run: php tests/unit/ColleagueVisibilityPolicyTest.php
 
+      - name: Run mob phones unit tests
+        run: php tests/unit/MobPhonesTest.php
+
       - name: Run global search unit tests
         run: php tests/unit/GlobalSearchTest.php
 
