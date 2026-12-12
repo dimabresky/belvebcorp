@@ -249,6 +249,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\MobPhones' => '/local/php_interface/include/classes/User/MobPhones.php',
     'Belveb\User\MobPhonesDisplay' => '/local/php_interface/include/classes/User/MobPhonesDisplay.php',
     'Belveb\User\ProfileMobPhones' => '/local/php_interface/include/classes/User/ProfileMobPhones.php',
+    'Belveb\User\ProfileInnerPhone' => '/local/php_interface/include/classes/User/ProfileInnerPhone.php',
     'Belveb\ShopCatalogSeeder' => '/local/php_interface/include/classes/ShopCatalogSeeder.php',
     'Belveb\ShopIblockInstaller' => '/local/php_interface/include/classes/ShopIblockInstaller.php',
     'Belveb\Site\GlobalSearch' => '/local/php_interface/include/classes/Site/GlobalSearch.php',
