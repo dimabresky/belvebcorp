@@ -128,6 +128,9 @@ jobs:
       - name: Run booking notify change unit tests
         run: php tests/unit/BookingNotifyChangeTest.php
 
+      - name: Run notify meeting-cancelled icon unit tests
+        run: php tests/unit/NotifyMeetingCancelledIconTest.php
+
       - name: Run departments home tiles unit tests
         run: php tests/unit/DepartmentsHomeTilesTest.php
 

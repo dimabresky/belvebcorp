@@ -160,8 +160,19 @@
                 icon: function (name) {
                     return images + 'icon-' + name + '.svg';
                 },
+                isMeetingCancelled: function (item) {
+                    return item.type === 'meeting'
+                        && item.view
+                        && item.view.kind === 'cancelled';
+                },
                 typeIcon: function (item) {
+                    if (this.isMeetingCancelled(item)) {
+                        return this.icon('meeting-cancelled');
+                    }
                     return this.icon(item.type === 'birthday' ? 'cake' : 'office');
+                },
+                typeIconSize: function (item) {
+                    return this.isMeetingCancelled(item) ? 25 : 16;
                 },
                 sourceClass: function (item) {
                     if (item.type === 'urgent') {
@@ -169,6 +180,9 @@
                     }
                     if (item.type === 'birthday') {
                         return 'bg-notify-birthday';
+                    }
+                    if (this.isMeetingCancelled(item)) {
+                        return '';
                     }
                     return 'bg-primary';
                 },
