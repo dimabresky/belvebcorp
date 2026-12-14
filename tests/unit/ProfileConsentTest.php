@@ -155,8 +155,9 @@ final class ProfileConsentTest
             preg_match('/syncConsents\(\$userId\).*Update\(\$userId, \$consentPurge\)/s', $header) === 1,
             'purge runs after consent sync'
         );
-        $this->assert(str_contains($header, 'immediateWithdrawalFieldsForRoles'), 'save uses deferred HR field policy');
+        $this->assert(str_contains($header, 'applyEffectsForRoles'), 'save uses shared withdrawal effects');
         $this->assert(str_contains($header, 'revokeConsentAction'), 'immediate consent revoke action');
+        $this->assert(str_contains($header, 'ConsentWithdrawalService::revoke'), 'modal uses ConsentWithdrawalService');
         $this->assert(str_contains($header, 'consent_data'), 'consent_data error code');
         $this->assert(
             !preg_match('/isOwner\(\$subjectId\)\s*\|\|\s*\$this->viewerAdmin/s', $visibility),

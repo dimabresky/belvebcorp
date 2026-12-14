@@ -1490,19 +1490,20 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
                 var self = this;
                 this.consentWithdrawBusy = true;
-                this.consentAction('revokeConsent', {role: role}).then(function (response) {
+                this.consentAction('revokeConsent', {role: role}, true).then(function (response) {
                     if (!response || !response.data) {
+                        self.toastText('error', msg('BELVEB_PROFILE_CONSENT_WITHDRAW_FAIL'));
                         return;
                     }
                     self.applyConsentRefresh(response.data);
                     self.consentWithdrawRole = '';
                     self.modal = '';
-                    self.toastText('success', msg('BELVEB_PROFILE_CONSENT_REVOKED'));
+                    self.toastText('success', msg('BELVEB_PROFILE_CONSENT_WITHDRAW_OK'));
                 }).finally(function () {
                     self.consentWithdrawBusy = false;
                 });
             },
-            consentAction: function (name, data) {
+            consentAction: function (name, data, suppressErrorToast) {
                 var self = this;
                 return BX.ajax.runComponentAction(this.payload.card.COMPONENT, name, {
                     mode: 'class',
@@ -1511,7 +1512,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }).then(function (response) {
                     return response;
                 }, function () {
-                    self.toastText('error', msg('BELVEB_PROFILE_CONSENT_WITHDRAW_FAIL'));
+                    if (!suppressErrorToast) {
+                        self.toastText('error', msg('BELVEB_PROFILE_CONSENT_WITHDRAW_FAIL'));
+                    }
 
                     return null;
                 });

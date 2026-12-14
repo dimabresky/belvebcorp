@@ -12,7 +12,6 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
-use Belveb\User\ConsentWithdrawalLog;
 use Belveb\User\ConsentWithdrawalService;
 use Belveb\User\ProfileConsent;
 use Belveb\User\ProfileInnerPhone;
@@ -319,19 +318,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         $purgeRow = $this->user($userId, false) ?? $row;
-        $consentPurge = $revokeRoles !== []
-            ? ProfileConsent::immediateWithdrawalFieldsForRoles($revokeRoles, $purgeRow)
-            : [];
-        if ($consentPurge !== [] && $USER->Update($userId, $consentPurge) !== true) {
-            $this->fail('save');
-
-            return null;
-        }
-        foreach ($revokeRoles as $revokedRole) {
-            $agreementId = (int) (VisibilityAgreements::map()[$revokedRole] ?? 0);
-            if ($agreementId > 0) {
-                ConsentWithdrawalLog::append($userId, $revokedRole, $agreementId);
-            }
+        if ($revokeRoles !== []) {
+            ConsentWithdrawalService::applyEffectsForRoles($userId, $revokeRoles, $purgeRow);
         }
 
         $fresh = $this->user($userId, false);
@@ -366,7 +354,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
             return null;
         }
-        if (!ConsentWithdrawalService::withdraw($userId, $role, '/profile/')) {
+        $outcome = ConsentWithdrawalService::revoke($userId, $role, '/profile/');
+        if (!$outcome->isSuccess()) {
             $this->fail('consent');
 
             return null;

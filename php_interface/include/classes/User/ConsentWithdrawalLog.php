@@ -13,18 +13,33 @@ final class ConsentWithdrawalLog
 
     private const PENDING_NAME = 'deletion_pending';
 
-    public static function append(int $userId, string $role, int $agreementId): void
-    {
-        if ($userId < 1 || $role === '' || $agreementId < 1) {
+    public static function record(
+        int $userId,
+        string $role,
+        int $agreementId,
+        bool $consentRevoked,
+        ?bool $photoFileRemoved = null,
+        bool $photoDeletionQueued = false,
+    ): void {
+        if ($userId < 1 || $role === '' || $agreementId < 1 || !$consentRevoked) {
             return;
         }
 
-        $entries = self::journal($userId);
-        $entries[] = [
+        $entry = [
             'role' => $role,
             'agreementId' => $agreementId,
             'at' => (new \Bitrix\Main\Type\DateTime())->format(\DateTimeInterface::ATOM),
+            'consentRevoked' => true,
         ];
+        if ($photoFileRemoved !== null) {
+            $entry['photoFileRemoved'] = $photoFileRemoved;
+        }
+        if ($photoDeletionQueued) {
+            $entry['photoDeletionQueued'] = true;
+        }
+
+        $entries = self::journal($userId);
+        $entries[] = $entry;
         \CUserOptions::SetOption(
             self::CATEGORY,
             self::JOURNAL_NAME,
@@ -36,11 +51,17 @@ final class ConsentWithdrawalLog
             'consent withdrawal user=' . $userId . ' role=' . $role . ' agreement=' . $agreementId,
             'belveb.consent'
         );
+    }
+
+    /** @deprecated Use {@see record} */
+    public static function append(int $userId, string $role, int $agreementId): void
+    {
+        self::record($userId, $role, $agreementId, true);
         self::enqueueDeletion($userId, $role);
     }
 
     /**
-     * @return list<array{role: string, agreementId: int, at: string}>
+     * @return list<array<string, mixed>>
      */
     public static function journal(int $userId): array
     {

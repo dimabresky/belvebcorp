@@ -4,7 +4,7 @@ namespace Belveb\User;
 
 /**
  * Extension point: run ordered deletion for consents queued in {@see ConsentWithdrawalLog}.
- * Photo files are removed on withdraw; phone/birthday HR fields stay until this agent applies policy.
+ * Photo files are removed on withdraw when possible; phone/birthday HR fields stay until this agent applies policy.
  */
 final class ConsentDeletionAgent
 {

@@ -169,6 +169,7 @@ $MESS['BELVEB_PROFILE_CONSENT_WITHDRAW_CONFIRM'] = 'Отозвать';
 $MESS['BELVEB_PROFILE_CONSENT_WITHDRAW_CANCEL'] = 'Не отзывать';
 $MESS['BELVEB_PROFILE_CONSENT_REVOKED'] = 'Отозвано';
 $MESS['BELVEB_PROFILE_CONSENT_WITHDRAW_FAIL'] = 'Не удалось отозвать согласие.';
+$MESS['BELVEB_PROFILE_CONSENT_WITHDRAW_OK'] = 'Согласие отозвано.';
 $MESS['BELVEB_PROFILE_WHAT_TITLE'] = 'Что можно изменить';
 $MESS['BELVEB_PROFILE_WHAT_SELF'] = 'Вы редактируете сами';
 $MESS['BELVEB_PROFILE_WHAT_PHOTO'] = 'Фото и фон профиля';
