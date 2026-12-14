@@ -17,6 +17,24 @@ BX.Booking.actionError = function (response) {
     return BX.message('BELVEB_BOOKING_ACTION_FAILED');
 };
 
+// Completed/cancelled rows first, newest id first; past booked rows keep ascending id order.
+BX.Booking.sortPreviousRows = function (rows) {
+    var pastBooked = [];
+    var closed = [];
+    (rows || []).forEach(function (row) {
+        if (row.status === 'completed' || row.status === 'cancelled') {
+            closed.push(row);
+            return;
+        }
+        pastBooked.push(row);
+    });
+    closed.sort(function (left, right) {
+        return Number(right.id) - Number(left.id);
+    });
+
+    return closed.concat(pastBooked);
+};
+
 BX.Booking.mount = function (payload, root) {
     var start = function () {
         BX.Booking.component = payload.component || '';

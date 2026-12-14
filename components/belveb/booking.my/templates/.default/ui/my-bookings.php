@@ -230,7 +230,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         },
         previous: function () {
             var self = this;
-            return this.model.bookings.filter(function (booking) {
+            var rows = this.model.bookings.filter(function (booking) {
                 var mine = booking.organizer().same(self.model.user) || booking.participants().has(self.model.user);
                 if (!mine) {
                     return false;
@@ -245,6 +245,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 }
                 return row;
             });
+            return BX.Booking.sortPreviousRows(rows);
         },
         pageRows: function () {
             var size = 3;

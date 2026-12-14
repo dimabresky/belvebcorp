@@ -131,4 +131,14 @@ const overCapacityDraft = new D.BookingDraft(
 assert.strictEqual(overCapacityDraft.confirm().accepted(), true);
 assert.strictEqual(overCapacityDraft.view().canSubmit, true);
 
+const sorted = BX.Booking.sortPreviousRows([
+    {id: 3, status: 'completed'},
+    {id: 10, status: 'booked'},
+    {id: 7, status: 'cancelled'},
+    {id: 5, status: 'booked'},
+    {id: 9, status: 'completed'},
+]);
+const sortLabels = sorted.map((row) => row.id + ':' + row.status).join(',');
+assert.strictEqual(sortLabels, '9:completed,7:cancelled,3:completed,10:booked,5:booked');
+
 console.log('booking domain: ok');

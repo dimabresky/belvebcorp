@@ -1253,6 +1253,16 @@ final class BookingService
         }
         if ($roomsById === [] && (!empty($scope['room']) || !empty($scope['ids']))) {
             $bookings = [];
+        } elseif (!empty($scope['mine'])) {
+            $rooms = $roomsById === [] ? $catalog['roomsById'] : $roomsById;
+            $bookings = array_merge(
+                self::bookings($rooms, $scope + ['statuses' => ['booked']], $catalog['roomIds']),
+                self::bookings(
+                    $rooms,
+                    $scope + ['statuses' => ['completed', 'cancelled'], 'order' => 'DESC'],
+                    $catalog['roomIds'],
+                ),
+            );
         } else {
             $bookings = self::bookings($roomsById === [] ? $catalog['roomsById'] : $roomsById, $scope, $catalog['roomIds']);
         }
@@ -1300,6 +1310,20 @@ final class BookingService
         }
         if (!empty($scope['room']) && isset($roomIds[$scope['room']])) {
             $filter['=ROOM.VALUE'] = $roomIds[$scope['room']];
+        }
+        if (!empty($scope['statuses']) && is_array($scope['statuses'])) {
+            $statusIds = [];
+            foreach ($scope['statuses'] as $status) {
+                $enumId = self::enumId('STATUS', (string) $status);
+                if ($enumId > 0) {
+                    $statusIds[] = $enumId;
+                }
+            }
+            if ($statusIds !== []) {
+                $filter[count($statusIds) === 1 ? '=STATUS.VALUE' : '@STATUS.VALUE'] = count($statusIds) === 1
+                    ? $statusIds[0]
+                    : $statusIds;
+            }
         }
 
         return $filter;
@@ -1395,6 +1419,9 @@ final class BookingService
         }
 
         $enums = self::enums();
+        $order = !empty($scope['order']) && strtoupper((string) $scope['order']) === 'DESC'
+            ? ['ID' => 'DESC']
+            : ['ID' => 'ASC'];
         $collection = $class::getList([
             'filter' => self::bookingFilter($scope, $roomIds),
             'select' => [
@@ -1402,7 +1429,7 @@ final class BookingService
                 'ROOM', 'ORGANIZER', 'PARTICIPANTS', 'DATE_FROM', 'DATE_TO',
                 'STATUS', 'REPEAT', 'REPEAT_FROM', 'SOURCE', 'SERIES',
             ],
-            'order' => ['ID' => 'ASC'],
+            'order' => $order,
         ])->fetchCollection();
 
         $userIds = [];
