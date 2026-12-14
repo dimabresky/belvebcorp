@@ -374,7 +374,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        return $this->cardAfterConsentChange($userId, $fresh);
+        return array_merge($this->cardAfterConsentChange($userId, $fresh), [
+            'PHOTO_DELETION_QUEUED' => $outcome->photoDeletionQueued,
+        ]);
     }
 
     /**

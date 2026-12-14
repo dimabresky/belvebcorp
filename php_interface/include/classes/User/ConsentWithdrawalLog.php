@@ -53,13 +53,6 @@ final class ConsentWithdrawalLog
         );
     }
 
-    /** @deprecated Use {@see record} */
-    public static function append(int $userId, string $role, int $agreementId): void
-    {
-        self::record($userId, $role, $agreementId, true);
-        self::enqueueDeletion($userId, $role);
-    }
-
     /**
      * @return list<array<string, mixed>>
      */

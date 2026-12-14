@@ -17,6 +17,10 @@ use Belveb\User\VisibilityAgreements;
 
 final class ConsentWithdrawalServiceTest
 {
+    private const AGREEMENT_PHOTO = 101;
+
+    private const AGREEMENT_PHONE = 102;
+
     private int $passed = 0;
     private int $failed = 0;
 
@@ -65,6 +69,18 @@ final class ConsentWithdrawalServiceTest
         }
     }
 
+    private function agreementResolver(): callable
+    {
+        return static function (string $role): int {
+            return match ($role) {
+                VisibilityAgreements::ROLE_PHOTO => self::AGREEMENT_PHOTO,
+                VisibilityAgreements::ROLE_PHONE => self::AGREEMENT_PHONE,
+                VisibilityAgreements::ROLE_BIRTHDAY => 103,
+                default => 0,
+            };
+        };
+    }
+
     private function resetMocks(): void
     {
         $this->callLog = [];
@@ -109,7 +125,8 @@ final class ConsentWithdrawalServiceTest
                 return $updateResult;
             },
             static fn (): bool => $accepted,
-            static fn (): array => [101, 102, 103],
+            static fn (): array => [self::AGREEMENT_PHOTO, self::AGREEMENT_PHONE, 103],
+            $this->agreementResolver(),
         );
     }
 
@@ -171,7 +188,11 @@ final class ConsentWithdrawalServiceTest
                 ?bool $photoFileRemoved,
                 bool $photoDeletionQueued,
             ): void {
-                $this->records[] = compact('role', 'photoFileRemoved', 'photoDeletionQueued');
+                $this->records[] = [
+                    'role' => $role,
+                    'photoFileRemoved' => $photoFileRemoved,
+                    'photoDeletionQueued' => $photoDeletionQueued,
+                ];
                 $this->callLog[] = 'record';
             },
             static fn (): bool => true,
@@ -182,7 +203,8 @@ final class ConsentWithdrawalServiceTest
                 return true;
             },
             static fn (): bool => true,
-            static fn (): array => [201, 202],
+            static fn (): array => [self::AGREEMENT_PHONE],
+            $this->agreementResolver(),
         );
         ConsentWithdrawalService::applyEffectsForRoles(
             1,
@@ -191,7 +213,7 @@ final class ConsentWithdrawalServiceTest
         );
         $this->assert(!$updated, 'phone path does not call user update');
         $this->assert($this->records !== [], 'phone revoke journaled');
-        $this->assert(($this->records[0]['photoFileRemoved'] ?? false) === null || !isset($this->records[0]['photoFileRemoved']), 'no photo flag for phone');
+        $this->assert(!array_key_exists('photoFileRemoved', $this->records[0]), 'no photo flag for phone');
     }
 }
 

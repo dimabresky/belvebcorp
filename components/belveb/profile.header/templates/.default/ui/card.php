@@ -1498,7 +1498,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     self.applyConsentRefresh(response.data);
                     self.consentWithdrawRole = '';
                     self.modal = '';
-                    self.toastText('success', msg('BELVEB_PROFILE_CONSENT_WITHDRAW_OK'));
+                    var toastKey = response.data.PHOTO_DELETION_QUEUED
+                        ? 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK_PHOTO_PENDING'
+                        : 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK';
+                    self.toastText('success', msg(toastKey));
                 }).finally(function () {
                     self.consentWithdrawBusy = false;
                 });

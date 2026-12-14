@@ -24,6 +24,18 @@ final class ConsentWithdrawalService
     /** @var callable(int): list<int>|null */
     private static $acceptedIdsLoader = null;
 
+    /** @var callable(string): int|null */
+    private static $agreementIdResolver = null;
+
+    /** @var callable(int, string): void|null */
+    private static $deletionEnqueuer = null;
+
+    /** @var callable(int, string): void|null */
+    private static $deletionCompleter = null;
+
+    /** @var callable(string, string): void|null */
+    private static $consentLogger = null;
+
     /**
      * Revoke one visibility role (consent sync + withdrawal side effects).
      */
@@ -87,18 +99,17 @@ final class ConsentWithdrawalService
             if ($fields !== []) {
                 if (self::updateUser($userId, $fields)) {
                     $photoFileRemoved = true;
-                    ConsentWithdrawalLog::clearPendingRole($userId, $role);
+                    self::clearPendingDeletion($userId, $role);
                 } else {
                     $photoDeletionQueued = true;
-                    ConsentWithdrawalLog::enqueueDeletion($userId, $role);
-                    AddMessage2Log(
-                        'consent withdrawal photo purge failed, queued for retry user=' . $userId,
-                        'belveb.consent'
+                    self::enqueueDeletion($userId, $role);
+                    self::logConsent(
+                        'consent withdrawal photo purge failed, queued for retry user=' . $userId
                     );
                 }
             }
         } else {
-            ConsentWithdrawalLog::enqueueDeletion($userId, $role);
+            self::enqueueDeletion($userId, $role);
         }
 
         self::record(
@@ -184,8 +195,41 @@ final class ConsentWithdrawalService
         if (!in_array($role, VisibilityAgreements::ROLES, true)) {
             return 0;
         }
+        if (self::$agreementIdResolver !== null) {
+            return (int) (self::$agreementIdResolver)($role);
+        }
 
         return (int) (VisibilityAgreements::map()[$role] ?? 0);
+    }
+
+    private static function enqueueDeletion(int $userId, string $role): void
+    {
+        if (self::$deletionEnqueuer !== null) {
+            (self::$deletionEnqueuer)($userId, $role);
+
+            return;
+        }
+        ConsentWithdrawalLog::enqueueDeletion($userId, $role);
+    }
+
+    private static function clearPendingDeletion(int $userId, string $role): void
+    {
+        if (self::$deletionCompleter !== null) {
+            (self::$deletionCompleter)($userId, $role);
+
+            return;
+        }
+        ConsentWithdrawalLog::clearPendingRole($userId, $role);
+    }
+
+    private static function logConsent(string $message): void
+    {
+        if (self::$consentLogger !== null) {
+            (self::$consentLogger)($message, 'belveb.consent');
+
+            return;
+        }
+        AddMessage2Log($message, 'belveb.consent');
     }
 
     private static function record(
@@ -212,6 +256,10 @@ final class ConsentWithdrawalService
         self::$userUpdater = null;
         self::$acceptanceChecker = null;
         self::$acceptedIdsLoader = null;
+        self::$agreementIdResolver = null;
+        self::$deletionEnqueuer = null;
+        self::$deletionCompleter = null;
+        self::$consentLogger = null;
     }
 
     /**
@@ -221,6 +269,7 @@ final class ConsentWithdrawalService
      * @param callable(int, array<string, mixed>): bool|null $userUpdater
      * @param callable(int, int): bool|null $acceptanceChecker
      * @param callable(int): list<int>|null $acceptedIdsLoader
+     * @param callable(string): int|null $agreementIdResolver
      */
     public static function setGatewaysForTests(
         ?callable $recorder,
@@ -229,6 +278,7 @@ final class ConsentWithdrawalService
         ?callable $userUpdater,
         ?callable $acceptanceChecker = null,
         ?callable $acceptedIdsLoader = null,
+        ?callable $agreementIdResolver = null,
     ): void {
         self::$recorder = $recorder;
         self::$consentApplier = $consentApplier;
@@ -236,5 +286,12 @@ final class ConsentWithdrawalService
         self::$userUpdater = $userUpdater;
         self::$acceptanceChecker = $acceptanceChecker;
         self::$acceptedIdsLoader = $acceptedIdsLoader;
+        self::$agreementIdResolver = $agreementIdResolver;
+        self::$deletionEnqueuer = static function (): void {
+        };
+        self::$deletionCompleter = static function (): void {
+        };
+        self::$consentLogger = static function (): void {
+        };
     }
 }
