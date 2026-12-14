@@ -108,6 +108,16 @@ final class ConsentSync
         ];
     }
 
+    /**
+     * Agreement ids explicitly revoked by the user (still may have ConsentTable history).
+     *
+     * @return list<int>
+     */
+    public static function revokedAgreementIds(int $userId): array
+    {
+        return self::revokedIds($userId);
+    }
+
     public static function isAccepted(int $userId, int $agreementId): bool
     {
         if ($userId < 1 || $agreementId < 1) {

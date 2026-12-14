@@ -12,6 +12,7 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\ConsentWithdrawalService;
 use Belveb\User\ProfileConsent;
 use Belveb\User\ProfileInnerPhone;
 use Belveb\User\ProfileMobPhones;
@@ -85,6 +86,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
     public function configureActions(): array
     {
+        $securePost = [
+            'prefilters' => [
+                new Authentication(),
+                new Csrf(),
+            ],
+        ];
+
         return [
             'instructionDownload' => [
                 'prefilters' => [
@@ -92,6 +100,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                     new Authentication(),
                 ],
             ],
+            'revokeConsent' => $securePost,
         ];
     }
 
@@ -309,13 +318,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         $purgeRow = $this->user($userId, false) ?? $row;
-        $consentPurge = $revokeRoles !== []
-            ? ProfileConsent::purgeFieldsForRoles($revokeRoles, $purgeRow)
-            : [];
-        if ($consentPurge !== [] && $USER->Update($userId, $consentPurge) !== true) {
-            $this->fail('save');
-
-            return null;
+        if ($revokeRoles !== []) {
+            ConsentWithdrawalService::applyEffectsForRoles($userId, $revokeRoles, $purgeRow);
         }
 
         $fresh = $this->user($userId, false);
@@ -325,30 +329,54 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        $visibility = ColleagueVisibility::viewer($userId);
-        $person = $this->person($fresh, $visibility, false);
-        $mobCard = MobPhonesDisplay::profileCardExtras(
-            $person['MOBILE'],
-            $fresh[MobPhones::FIELD] ?? null,
-            $visibility->canSeeMobile($userId),
-            $person['PHONE'],
-        );
+        return $this->cardAfterConsentChange($userId, $fresh);
+    }
 
-        return [
-            'PHONE' => $person['PHONE'],
-            'PHONE_HREF' => $person['PHONE_HREF'],
-            'MOBILE' => $person['MOBILE'],
-            'MOBILE_STORED' => $this->text($fresh['PERSONAL_MOBILE'] ?? ''),
-            'MOBILE_HREF' => $person['MOBILE_HREF'],
-            'MOB_PHONES' => $mobCard['MOB_PHONES'],
-            'MOB_PHONES_STORED' => MobPhones::list($fresh[MobPhones::FIELD] ?? null),
-            'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
-            'INNER_PHONE' => $person['INNER_PHONE'],
-            'PHOTO' => $person['PHOTO'],
-            'BIRTHDAY' => $person['BIRTHDAY'],
-            'CONSENTS' => $this->consentsPayload($userId),
-            'COLLEAGUE_HINTS' => $this->colleagueHints($userId),
-        ];
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function revokeConsentAction(string $role = ''): ?array
+    {
+        if ($this->isColleagueView()) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+        $userId = $this->userId();
+        if ($userId < 1) {
+            $this->fail('forbidden');
+
+            return null;
+        }
+        $role = trim($role);
+        if (!in_array($role, VisibilityAgreements::ROLES, true)) {
+            $this->fail('consent');
+
+            return null;
+        }
+        $outcome = ConsentWithdrawalService::revoke($userId, $role, '/profile/');
+        if (!$outcome->isSuccess()) {
+            $this->fail('consent');
+
+            return null;
+        }
+        AuthConsentCookie::syncFromLogin(
+            array_values(array_filter(
+                ConsentSync::acceptedIds($userId),
+                static fn (int $id): bool => $id > 0
+            )),
+            Consents::ids()
+        );
+        $fresh = $this->user($userId, false);
+        if ($fresh === null) {
+            $this->fail('save');
+
+            return null;
+        }
+
+        return array_merge($this->cardAfterConsentChange($userId, $fresh), [
+            'PHOTO_DELETION_QUEUED' => $outcome->photoDeletionQueued,
+        ]);
     }
 
     /**
@@ -648,6 +676,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 'items' => [],
                 'codes' => [],
                 'checked' => [],
+                'revoked' => [],
             ],
             'COLLEAGUE_HINTS' => [
                 'avatar' => false,
@@ -1048,11 +1077,48 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 $codes[$role] = $id;
             }
         }
+        $revoked = [];
+        foreach (ConsentSync::revokedAgreementIds($userId) as $agreementId) {
+            $revoked[$agreementId] = true;
+        }
 
         return [
             'items' => $items,
             'codes' => $codes,
             'checked' => ConsentSync::acceptedIds($userId),
+            'revoked' => $revoked,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $fresh
+     * @return array<string, mixed>
+     */
+    private function cardAfterConsentChange(int $userId, array $fresh): array
+    {
+        $visibility = ColleagueVisibility::viewer($userId);
+        $person = $this->person($fresh, $visibility, false);
+        $mobCard = MobPhonesDisplay::profileCardExtras(
+            $person['MOBILE'],
+            $fresh[MobPhones::FIELD] ?? null,
+            $visibility->canSeeMobile($userId),
+            $person['PHONE'],
+        );
+
+        return [
+            'PHONE' => $person['PHONE'],
+            'PHONE_HREF' => $person['PHONE_HREF'],
+            'MOBILE' => $person['MOBILE'],
+            'MOBILE_STORED' => $this->text($fresh['PERSONAL_MOBILE'] ?? ''),
+            'MOBILE_HREF' => $person['MOBILE_HREF'],
+            'MOB_PHONES' => $mobCard['MOB_PHONES'],
+            'MOB_PHONES_STORED' => MobPhones::list($fresh[MobPhones::FIELD] ?? null),
+            'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
+            'INNER_PHONE' => $person['INNER_PHONE'],
+            'PHOTO' => $person['PHOTO'],
+            'BIRTHDAY' => $person['BIRTHDAY'],
+            'CONSENTS' => $this->consentsPayload($userId),
+            'COLLEAGUE_HINTS' => $this->colleagueHints($userId),
         ];
     }
 

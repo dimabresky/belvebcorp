@@ -149,6 +149,12 @@ jobs:
       - name: Run consent checkbox label unit tests
         run: php tests/unit/ConsentsCheckboxLabelTest.php
 
+      - name: Run consent withdrawal fields unit tests
+        run: php tests/unit/ConsentWithdrawalFieldsTest.php
+
+      - name: Run consent withdrawal service unit tests
+        run: php tests/unit/ConsentWithdrawalServiceTest.php
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest
