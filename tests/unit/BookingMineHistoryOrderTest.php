@@ -6,10 +6,6 @@
  */
 
 namespace {
-    require_once __DIR__ . '/../../php_interface/include/classes/Booking/BookingService.php';
-}
-
-namespace {
 final class BookingMineHistoryOrderTest
 {
     private int $passed = 0;
