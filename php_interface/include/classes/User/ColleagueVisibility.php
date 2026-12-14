@@ -158,7 +158,7 @@ final class ColleagueVisibility
         if ($mobile === '') {
             $mobile = trim($personalPhone);
         }
-        if ($this->isOwner($subjectId) || $this->viewerAdmin) {
+        if ($this->viewerAdmin) {
             return ['work' => $work, 'mobile' => $mobile];
         }
         if (!$this->canSeeWorkPhone($subjectId)) {
@@ -222,7 +222,7 @@ final class ColleagueVisibility
      */
     private function buildFlags(int $subjectId): array
     {
-        if ($this->isOwner($subjectId) || $this->viewerAdmin) {
+        if ($this->viewerAdmin) {
             return [
                 'avatar' => true,
                 'phone' => true,

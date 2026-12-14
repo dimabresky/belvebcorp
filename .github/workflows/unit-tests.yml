@@ -95,6 +95,9 @@ jobs:
       - name: Run colleague visibility policy unit tests
         run: php tests/unit/ColleagueVisibilityPolicyTest.php
 
+      - name: Run profile consent unit tests
+        run: php tests/unit/ProfileConsentTest.php
+
       - name: Run mob phones unit tests
         run: php tests/unit/MobPhonesTest.php
 
