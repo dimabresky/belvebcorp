@@ -1980,10 +1980,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     return;
                 }
                 var phoneChanged = this.draft.phone !== this.saved.phone;
-                var mobileChanged = this.draft.mobile !== this.saved.mobile;
+                var mobileChanged = this.canEditMobile && this.draft.mobile !== this.saved.mobile;
                 var innerChanged = this.draft.inner !== this.saved.inner;
-                var mobPhonesChanged = this.mobPhonesReady && this.mobPhonesDirty();
-                var photoChanged = !!this.photoFile || (this.photoRemoved && !!this.saved.photo);
+                var mobPhonesChanged = this.canEditMobile && this.mobPhonesReady && this.mobPhonesDirty();
+                var photoChanged = this.canEditPhoto && (!!this.photoFile || (this.photoRemoved && !!this.saved.photo));
                 var consentsChanged = this.pvDirty();
                 if (!phoneChanged && !mobileChanged && !innerChanged && !mobPhonesChanged && !photoChanged && !consentsChanged) {
                     this.leave();
