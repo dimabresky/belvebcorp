@@ -31,4 +31,14 @@ try {
 foreach ($result['deactivated'] as $code) {
     fwrite(STDOUT, 'deactivated ' . $code . PHP_EOL);
 }
+$labels = $result['labels'] ?? ['updated' => [], 'skipped' => [], 'missing' => []];
+foreach ($labels['updated'] ?? [] as $role) {
+    fwrite(STDOUT, 'label-updated ' . $role . PHP_EOL);
+}
+foreach ($labels['skipped'] ?? [] as $role) {
+    fwrite(STDOUT, 'label-skipped ' . $role . PHP_EOL);
+}
+foreach ($labels['missing'] ?? [] as $role) {
+    fwrite(STDOUT, 'label-missing ' . $role . PHP_EOL);
+}
 fwrite(STDOUT, "OK\n");

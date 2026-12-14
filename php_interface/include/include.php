@@ -242,6 +242,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\ColleagueVisibility' => '/local/php_interface/include/classes/User/ColleagueVisibility.php',
     'Belveb\User\ProfilePage' => '/local/php_interface/include/classes/User/ProfilePage.php',
     'Belveb\User\VisibilityAgreements' => '/local/php_interface/include/classes/User/VisibilityAgreements.php',
+    'Belveb\User\VisibilityAgreementLabels' => '/local/php_interface/include/classes/User/VisibilityAgreementLabels.php',
+    'Belveb\User\VisibilityAgreementLabelSync' => '/local/php_interface/include/classes/User/VisibilityAgreementLabelSync.php',
     'Belveb\User\VisibilityConsentsInstaller' => '/local/php_interface/include/classes/User/VisibilityConsentsInstaller.php',
     'Belveb\User\AvatarColorInstaller' => '/local/php_interface/include/classes/User/AvatarColorInstaller.php',
     'Belveb\User\CardFieldsInstaller' => '/local/php_interface/include/classes/User/CardFieldsInstaller.php',

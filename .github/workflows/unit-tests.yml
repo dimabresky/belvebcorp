@@ -146,6 +146,9 @@ jobs:
       - name: Run AuthConsentCookie unit tests
         run: php tests/unit/AuthConsentCookieTest.php
 
+      - name: Run visibility agreement label unit tests
+        run: php tests/unit/VisibilityAgreementLabelsTest.php
+
   e2e-preflight:
     name: E2E pre-flight (typecheck, access --list)
     runs-on: ubuntu-latest

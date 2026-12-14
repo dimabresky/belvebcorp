@@ -71,3 +71,8 @@ jobs:
 
           # vendor/ must mirror composer.lock exactly (drops packages removed from the lock)
           rsync -a --delete "$REPO_DIR/vendor/" "$WEB_DIR/vendor/"
+      - name: Sync visibility UserConsent agreement labels
+        shell: bash
+        run: |
+          set -euo pipefail
+          php /home/bitrix/www/local/tools/sync_visibility_agreement_labels.php
