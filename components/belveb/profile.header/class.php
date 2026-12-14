@@ -197,7 +197,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $revokeRoles = $postedAgreementIds !== null
             ? ProfileConsent::rolesRevokedByChoice($userId, $postedAgreementIds)
             : [];
-        $consentPurge = ProfileConsent::purgeFieldsForRoles($revokeRoles, $row);
 
         $fields = [
             'WORK_PHONE' => $phone,
@@ -301,6 +300,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
+        $purgeRow = $this->user($userId, false) ?? $row;
+        $consentPurge = $revokeRoles !== []
+            ? ProfileConsent::purgeFieldsForRoles($revokeRoles, $purgeRow)
+            : [];
         if ($consentPurge !== [] && $USER->Update($userId, $consentPurge) !== true) {
             $this->fail('save');
 
@@ -665,13 +668,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             );
             $phone = $phones['work'];
             $mobile = $phones['mobile'];
-        } else {
-            if ($mobile === '') {
-                $mobile = $this->text($row['PERSONAL_PHONE'] ?? '');
-            }
-            if (!$visibility->canSeeMobile($userId)) {
-                $mobile = '';
-            }
+        } elseif (!$visibility->canSeeMobile($userId)) {
+            $mobile = '';
+        } elseif ($mobile === '') {
+            $mobile = $this->text($row['PERSONAL_PHONE'] ?? '');
         }
         $mobileVisible = $visibility->canSeeMobile($userId);
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);

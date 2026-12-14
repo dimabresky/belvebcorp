@@ -147,7 +147,7 @@ final class ProfileConsentTest
         $visibility = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/ColleagueVisibility.php');
 
         $this->assert(str_contains($header, 'ProfileConsent::allowsRoleEdit'), 'save checks consent roles with same-save grant');
-        $this->assert(str_contains($header, 'consentPurgeFields'), 'save purges on consent revoke');
+        $this->assert(str_contains($header, 'ProfileConsent::purgeFieldsForRoles'), 'save purges on consent revoke');
         $this->assert(
             preg_match('/syncConsents\(\$userId\).*Update\(\$userId, \$consentPurge\)/s', $header) === 1,
             'purge runs after consent sync'
