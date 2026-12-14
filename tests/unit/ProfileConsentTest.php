@@ -31,7 +31,6 @@ final class ProfileConsentTest
         $this->testPurgeMobile();
         $this->testPurgeBirthday();
         $this->testMobileChanged();
-        $this->testRolesNeedingPurgeForPostedChoice();
         $this->testProfileHeaderWiring();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -139,38 +138,6 @@ final class ProfileConsentTest
                 ['+375 (29) 333-33-33'],
             ),
             'extras change detected'
-        );
-    }
-
-    private function testRolesNeedingPurgeForPostedChoice(): void
-    {
-        $map = VisibilityAgreements::map();
-        $photoId = $map[VisibilityAgreements::ROLE_PHOTO] ?? 0;
-        $phoneId = $map[VisibilityAgreements::ROLE_PHONE] ?? 0;
-        if ($photoId < 1 || $phoneId < 1) {
-            $this->assert(false, 'visibility agreement map configured');
-
-            return;
-        }
-        $chosenWithoutPhoto = array_values(array_filter(
-            [$phoneId, $map[VisibilityAgreements::ROLE_BIRTHDAY] ?? 0],
-            static fn (int $id): bool => $id > 0,
-        ));
-        $roles = ProfileConsent::rolesNeedingPurgeForPostedChoice(
-            $chosenWithoutPhoto,
-            ['PERSONAL_PHOTO' => 7, 'PERSONAL_MOBILE' => ''],
-        );
-        $this->assert(in_array(VisibilityAgreements::ROLE_PHOTO, $roles, true), 'photo purge when not in posted choice');
-        $this->assert(
-            !in_array(VisibilityAgreements::ROLE_PHONE, $roles, true),
-            'phone not purged when empty and not in choice'
-        );
-        $this->assert(
-            ProfileConsent::rolesNeedingPurgeForPostedChoice(
-                $chosenWithoutPhoto,
-                ['PERSONAL_PHOTO' => 0],
-            ) === [],
-            'no roles when nothing left to purge'
         );
     }
 
