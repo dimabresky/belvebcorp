@@ -123,7 +123,7 @@ final class ProfileConsent
         return match ($role) {
             VisibilityAgreements::ROLE_PHOTO => self::purgePhoto($userRow),
             VisibilityAgreements::ROLE_PHONE => self::purgeMobile($userRow),
-            VisibilityAgreements::ROLE_BIRTHDAY => ['PERSONAL_BIRTHDAY' => ''],
+            VisibilityAgreements::ROLE_BIRTHDAY => self::purgeBirthday($userRow),
             default => [],
         };
     }
@@ -152,6 +152,19 @@ final class ProfileConsent
      * @param array<string, mixed> $userRow
      * @return array<string, mixed>
      */
+    /**
+     * @param array<string, mixed> $userRow
+     * @return array<string, mixed>
+     */
+    private static function purgeBirthday(array $userRow): array
+    {
+        if (trim((string) ($userRow['PERSONAL_BIRTHDAY'] ?? '')) === '') {
+            return [];
+        }
+
+        return ['PERSONAL_BIRTHDAY' => ''];
+    }
+
     private static function purgeMobile(array $userRow): array
     {
         $fields = [

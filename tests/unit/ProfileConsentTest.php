@@ -148,7 +148,7 @@ final class ProfileConsentTest
 
         $this->assert(str_contains($header, 'ProfileConsent::allowsRoleEdit'), 'save checks consent roles with same-save grant');
         $this->assert(
-            str_contains($header, 'ProfileConsent::rolesNeedingPurgeForPostedChoice'),
+            str_contains($header, 'ProfileConsent::rolesRevokedByChoice'),
             'save purges on consent revoke'
         );
         $this->assert(
