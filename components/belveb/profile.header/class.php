@@ -12,9 +12,11 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\ProfileConsent;
 use Belveb\User\ProfileInnerPhone;
 use Belveb\User\ProfileMobPhones;
 use Belveb\User\ProfilePage;
+use Belveb\User\VisibilityAgreements;
 use Belveb\Absence\AbsenceService;
 use Belveb\Absence\Badge;
 use Belveb\People\Search;
@@ -180,6 +182,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
+        $storedMobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
+        $mobileConsent = ProfileConsent::hasRole($userId, VisibilityAgreements::ROLE_PHONE);
+        $photoConsent = ProfileConsent::hasRole($userId, VisibilityAgreements::ROLE_PHOTO);
+
         $fields = [
             'WORK_PHONE' => $phone,
             'PERSONAL_MOBILE' => $mobile,
@@ -202,8 +208,11 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             }
             $fields['UF_INNER_PHONE'] = ProfileInnerPhone::bitrixFieldValue($inner);
         }
+        $mobPhonesPosted = false;
+        $storedMobPhones = [];
+        $mobPhones = [];
+        $parsedMobPhones = null;
         if ($this->mobPhonesStorageReady()) {
-            $storedMobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
             $mobPhonesPosted = (string) ($this->request['mobPhonesPosted'] ?? '') === 'Y';
             $storedMobPhones = MobPhones::list($row[MobPhones::FIELD] ?? null);
             $mobPhones = $storedMobPhones;
@@ -231,6 +240,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                     return null;
                 }
                 $mobPhones = $parsed->phones;
+                $parsedMobPhones = $parsed->phones;
             } elseif ($mobile !== $storedMobile) {
                 $mobPhones = ProfileMobPhones::withoutPrimary($storedMobPhones, $mobile);
             }
@@ -238,21 +248,52 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue($mobPhones);
             }
         }
+        if (
+            !$mobileConsent
+            && ProfileConsent::mobileChanged(
+                $mobile,
+                $storedMobile,
+                $mobPhonesPosted,
+                $storedMobPhones,
+                $parsedMobPhones,
+            )
+        ) {
+            $this->fail('consent_data');
+
+            return null;
+        }
+        if (!$mobileConsent) {
+            $fields['PERSONAL_MOBILE'] = $storedMobile;
+            if ($this->mobPhonesStorageReady()) {
+                $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue($storedMobPhones);
+            }
+        }
         $oldPhoto = (int) ($row['PERSONAL_PHOTO'] ?? 0);
         $upload = $this->request->getFile('photo');
         $hasUpload = is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        $removePhoto = (string) ($this->request['removePhoto'] ?? '') === 'Y';
+        if (!$photoConsent && ($hasUpload || ($removePhoto && $oldPhoto > 0))) {
+            $this->fail('consent_data');
+
+            return null;
+        }
         if ($hasUpload) {
             $photo = $this->photoUpload($upload, $oldPhoto);
             if ($photo === null) {
                 return null;
             }
             $fields['PERSONAL_PHOTO'] = $photo;
-        } elseif ((string) ($this->request['removePhoto'] ?? '') === 'Y' && $oldPhoto > 0) {
+        } elseif ($removePhoto && $oldPhoto > 0) {
             $fields['PERSONAL_PHOTO'] = [
                 'del' => 'Y',
                 'old_file' => $oldPhoto,
                 'MODULE_ID' => 'main',
             ];
+        }
+
+        $consentPurge = $this->consentPurgeFields($userId, $row);
+        if ($consentPurge !== []) {
+            $fields = array_merge($fields, $consentPurge);
         }
 
         global $USER;
@@ -290,6 +331,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
             'INNER_PHONE' => $person['INNER_PHONE'],
             'PHOTO' => $person['PHOTO'],
+            'BIRTHDAY' => $person['BIRTHDAY'],
             'CONSENTS' => $this->consentsPayload($userId),
             'COLLEAGUE_HINTS' => $this->colleagueHints($userId),
         ];
@@ -611,16 +653,15 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $userId = (int) ($row['ID'] ?? 0);
         $phone = $this->text($row['WORK_PHONE'] ?? '');
         $mobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
-        if ($colleagueView) {
-            $phones = $visibility->phones(
-                $userId,
-                $phone,
-                $mobile,
-                $this->text($row['PERSONAL_PHONE'] ?? '')
-            );
-            $phone = $phones['work'];
-            $mobile = $phones['mobile'];
-        }
+        $phones = $visibility->phones(
+            $userId,
+            $phone,
+            $mobile,
+            $this->text($row['PERSONAL_PHONE'] ?? '')
+        );
+        $phone = $phones['work'];
+        $mobile = $phones['mobile'];
+        $mobileVisible = $visibility->canSeeMobile($userId);
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
         $item = $instruction['item'];
 
@@ -628,7 +669,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'NAME' => $this->fullName($row),
             'POSITION' => $this->text($row['WORK_POSITION'] ?? ''),
             'TABEL' => $this->text($row['UF_TABEL_NUM'] ?? ''),
-            'PHOTO' => $this->photo($row['PERSONAL_PHOTO'] ?? 0),
+            'PHOTO' => $visibility->canSeeAvatar($userId) ? $this->photo($row['PERSONAL_PHOTO'] ?? 0) : '',
             'AVATAR' => Avatar::view($row, 130, $visibility),
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
@@ -638,12 +679,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             ...MobPhonesDisplay::profileCardExtras(
                 $mobile,
                 $row[MobPhones::FIELD] ?? null,
-                !$colleagueView || $visibility->canSeeMobile($userId),
+                $mobileVisible,
                 $phone,
             ),
-            'BIRTHDAY' => $colleagueView
-                ? $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId)
-                : '',
+            'BIRTHDAY' => $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId),
             'INNER_PHONE' => $this->text($row['UF_INNER_PHONE'] ?? ''),
             'DEPARTMENT' => $this->text($row['WORK_DEPARTMENT'] ?? ''),
             'ADDRESS' => $this->text($row['UF_ADDRESS'] ?? ''),
@@ -851,6 +890,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'mob_limit' => 'BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT',
             'photo' => 'BELVEB_PROFILE_ERROR_PHOTO',
             'consent' => 'BELVEB_PROFILE_ERROR_CONSENT',
+            'consent_data' => 'BELVEB_PROFILE_ERROR_CONSENT_DATA',
             'forbidden' => 'BELVEB_PROFILE_ERROR_FORBIDDEN',
             default => 'BELVEB_PROFILE_ERROR_SAVE',
         };
@@ -925,6 +965,27 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     private function phoneHref(string $phone): string
     {
         return MobPhonesDisplay::telHref($phone);
+    }
+
+    /**
+     * @param array<string, mixed> $userRow
+     * @return array<string, mixed>
+     */
+    private function consentPurgeFields(int $userId, array $userRow): array
+    {
+        $values = $this->request->getPostList()->toArray();
+        $posted = array_key_exists('agreementIds', $values)
+            || (string) ($values['agreementIdsPosted'] ?? '') === 'Y';
+        if (!$posted) {
+            return [];
+        }
+        $ids = $values['agreementIds'] ?? [];
+        if (!is_array($ids)) {
+            return [];
+        }
+        $roles = ProfileConsent::rolesRevokedByChoice($userId, $ids);
+
+        return ProfileConsent::purgeFieldsForRoles($roles, $userRow);
     }
 
     private function syncConsents(int $userId): bool

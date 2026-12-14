@@ -24,7 +24,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 <div class="relative w-fit shrink-0">
                     <belveb-avatar class="[--avatar-size:110px] xl:[--avatar-size:130px]" ring :view="profileAvatar"></belveb-avatar>
                     <p v-if="canEdit && !editing && saved.hints.avatar" class="mt-1 text-center text-caption text-white/80">{{ msg('BELVEB_PROFILE_HINT_AVATAR') }}</p>
-                    <button v-if="editing" type="button" class="icon-button absolute right-0 bottom-0 size-10 bg-white" :aria-label="msg('BELVEB_PROFILE_EDIT_PHOTO')" @click="openPhoto">
+                    <button v-if="editing && canEditPhoto" type="button" class="icon-button absolute right-0 bottom-0 size-10 bg-white" :aria-label="msg('BELVEB_PROFILE_EDIT_PHOTO')" @click="openPhoto">
                         <img :src="assets.editDark" width="16" height="16" alt="">
                     </button>
                 </div>
@@ -116,12 +116,12 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     </div>
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-mobile"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</label>
-                        <input id="profile-mobile" class="<?= $field ?>" :class="mobileError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.mobile" :aria-invalid="mobileError ? 'true' : 'false'" @input="onMobile">
+                        <input id="profile-mobile" class="<?= $field ?>" :class="mobileError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.mobile" :disabled="!canEditMobile" :aria-invalid="mobileError ? 'true' : 'false'" @input="onMobile">
                         <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
                         <p v-if="!draft && saved.hints.phone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
-                    <div v-if="draft && mobPhonesReady" class="flex flex-col gap-3">
+                    <div v-if="draft && mobPhonesReady && canEditMobile" class="flex flex-col gap-3">
                         <div v-for="(mobExtra, mobIndex) in draft.mobPhones" :key="'mob-extra-' + mobIndex" class="flex flex-col gap-1">
                             <div class="flex items-center justify-between gap-2">
                                 <label class="flex min-w-0 items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" :for="'profile-mob-extra-' + mobIndex">
@@ -931,6 +931,12 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             },
             canEdit: function () {
                 return !!this.payload.canEdit;
+            },
+            canEditPhoto: function () {
+                return !!(this.draft && this.draft.pv && this.draft.pv.photo);
+            },
+            canEditMobile: function () {
+                return !!(this.draft && this.draft.pv && this.draft.pv.phone);
             },
             mobPhonesReady: function () {
                 return !!this.payload.mobPhonesReady;
@@ -1996,10 +2002,12 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         data.append('mobPhones[]', item || '');
                     });
                 }
-                if (this.photoFile) {
-                    data.append('photo', this.photoFile);
-                } else if (this.photoRemoved) {
-                    data.append('removePhoto', 'Y');
+                if (this.canEditPhoto) {
+                    if (this.photoFile) {
+                        data.append('photo', this.photoFile);
+                    } else if (this.photoRemoved) {
+                        data.append('removePhoto', 'Y');
+                    }
                 }
                 if (consentsChanged) {
                     var codes = this.saved.consents.codes || {};
@@ -2055,6 +2063,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         self.saved.mobPhonesHrefs = Array.isArray(body.data.MOB_PHONES_HREFS) ? body.data.MOB_PHONES_HREFS.slice() : [];
                         self.saved.inner = body.data.INNER_PHONE || '';
                         self.saved.photo = body.data.PHOTO || '';
+                        if (Object.prototype.hasOwnProperty.call(body.data, 'BIRTHDAY')) {
+                            self.saved.birthday = body.data.BIRTHDAY || '';
+                        }
                         if (self.editing) {
                             self.leave();
                         }

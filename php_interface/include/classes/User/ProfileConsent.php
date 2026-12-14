@@ -1,0 +1,139 @@
+<?php
+
+namespace Belveb\User;
+
+use Belveb\Auth\ConsentSync;
+use Belveb\Auth\Consents;
+
+/**
+ * Profile fields gated by visibility agreements (photo, mobile, birthday).
+ */
+final class ProfileConsent
+{
+    public static function hasRole(int $userId, string $role): bool
+    {
+        if ($userId < 1) {
+            return false;
+        }
+        $agreementId = VisibilityAgreements::map()[$role] ?? 0;
+        if ($agreementId < 1) {
+            return false;
+        }
+
+        return ConsentSync::isAccepted($userId, $agreementId);
+    }
+
+    /**
+     * Roles that are accepted now but will be revoked by the posted consent choice.
+     *
+     * @param list<int|string> $chosenIds
+     * @return list<string>
+     */
+    public static function rolesRevokedByChoice(int $userId, array $chosenIds): array
+    {
+        if ($userId < 1) {
+            return [];
+        }
+        $chosen = Consents::chosen(Consents::ids(), $chosenIds);
+        if ($chosen === null) {
+            return [];
+        }
+        $chosenSet = array_fill_keys($chosen, true);
+        $revoked = [];
+        foreach (VisibilityAgreements::map() as $role => $agreementId) {
+            if (ConsentSync::isAccepted($userId, $agreementId) && !isset($chosenSet[$agreementId])) {
+                $revoked[] = $role;
+            }
+        }
+
+        return $revoked;
+    }
+
+    /**
+     * Bitrix user fields cleared when a visibility role is withdrawn.
+     *
+     * @param list<string> $roles
+     * @param array<string, mixed> $userRow
+     * @return array<string, mixed>
+     */
+    public static function purgeFieldsForRoles(array $roles, array $userRow): array
+    {
+        $fields = [];
+        foreach ($roles as $role) {
+            $fields = array_merge($fields, self::purgeFieldsForRole($role, $userRow));
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @param array<string, mixed> $userRow
+     * @return array<string, mixed>
+     */
+    private static function purgeFieldsForRole(string $role, array $userRow): array
+    {
+        return match ($role) {
+            VisibilityAgreements::ROLE_PHOTO => self::purgePhoto($userRow),
+            VisibilityAgreements::ROLE_PHONE => self::purgeMobile($userRow),
+            VisibilityAgreements::ROLE_BIRTHDAY => ['PERSONAL_BIRTHDAY' => ''],
+            default => [],
+        };
+    }
+
+    /**
+     * @param array<string, mixed> $userRow
+     * @return array<string, mixed>
+     */
+    private static function purgePhoto(array $userRow): array
+    {
+        $oldPhoto = (int) ($userRow['PERSONAL_PHOTO'] ?? 0);
+        if ($oldPhoto < 1) {
+            return [];
+        }
+
+        return [
+            'PERSONAL_PHOTO' => [
+                'del' => 'Y',
+                'old_file' => $oldPhoto,
+                'MODULE_ID' => 'main',
+            ],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $userRow
+     * @return array<string, mixed>
+     */
+    private static function purgeMobile(array $userRow): array
+    {
+        $fields = ['PERSONAL_MOBILE' => ''];
+        if (MobPhones::storageReady()) {
+            $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue([]);
+        }
+
+        return $fields;
+    }
+
+    public static function mobileChanged(
+        string $newMobile,
+        string $storedMobile,
+        bool $mobPhonesPosted,
+        array $storedMobPhones,
+        ?array $parsedMobPhones,
+    ): bool {
+        if (trim($newMobile) !== trim($storedMobile)) {
+            return true;
+        }
+        if (!$mobPhonesPosted) {
+            return false;
+        }
+        if ($parsedMobPhones === null) {
+            return false;
+        }
+
+        $before = ProfileMobPhones::bitrixFieldValue(MobPhones::sanitize($storedMobPhones));
+        $after = ProfileMobPhones::bitrixFieldValue(MobPhones::sanitize($parsedMobPhones));
+
+        return $before !== $after;
+    }
+}
