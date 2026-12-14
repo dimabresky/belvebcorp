@@ -36,14 +36,12 @@ final class Consents
                 continue;
             }
             $agreement = new Agreement($id);
-            if ($agreement->hasErrors()) {
-                $label = (string) ($item['label'] ?? '');
-            } else {
-                $label = (string) $agreement->getLabel();
-                if ($label === '') {
-                    $label = (string) ($item['label'] ?? '');
-                }
-            }
+            $apiLabel = $agreement->hasErrors() ? '' : (string) $agreement->getLabel();
+            $label = self::checkboxLabel(
+                (string) ($item['labelText'] ?? ''),
+                $apiLabel,
+                (string) ($item['label'] ?? '')
+            );
             $code = trim((string) ($item['code'] ?? ''));
             $role = VisibilityAgreements::uiRoleForAgreementId($id);
             $parts = self::parts($label);
@@ -129,6 +127,23 @@ final class Consents
         sort($chosen);
 
         return $chosen;
+    }
+
+    /**
+     * Checkbox text: admin LABEL_TEXT from DB wins over Agreement::getLabel() (standard types use intl, not DB).
+     */
+    public static function checkboxLabel(string $labelTextFromDb, string $agreementApiLabel, string $nameFallback): string
+    {
+        $fromDb = trim($labelTextFromDb);
+        if ($fromDb !== '') {
+            return $fromDb;
+        }
+        $fromApi = trim($agreementApiLabel);
+        if ($fromApi !== '') {
+            return $fromApi;
+        }
+
+        return trim($nameFallback);
     }
 
     /**
