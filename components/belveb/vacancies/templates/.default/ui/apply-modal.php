@@ -118,6 +118,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         target="_blank"
                         rel="noopener"
                     >{{ text('BELVEB_VACANCIES_FORM_CONSENT_LINK') }}</a>
+                    <template v-else>{{ text('BELVEB_VACANCIES_FORM_CONSENT_LINK') }}</template>
+                    {{ text('BELVEB_VACANCIES_FORM_CONSENT_TAIL') }}
                 </span>
             </label>
             <p v-if="form.errors.consent" class="mt-1 text-[13px] text-toast-error">{{ form.errors.consent }}</p>

@@ -27,10 +27,10 @@ $check('photo role listed', in_array(VisibilityAgreements::ROLE_PHOTO, Colleague
 $check('three visibility roles', ColleagueVisibility::VISIBILITY_CODES === VisibilityAgreements::ROLES);
 $check('ui role without env map', VisibilityAgreements::uiRoleForAgreementId(42) === 'a42');
 $check('active list does not use SORT field', !preg_match('/\bSORT\b/', file_get_contents(dirname(__DIR__) . '/php_interface/include/classes/User/VisibilityAgreements.php')));
-$check('label parts', Consents::parts('Я даю %согласие% на обработку') === [
-    'before' => 'Я даю ',
-    'link' => 'согласие',
-    'after' => ' на обработку',
+$check('label parts', Consents::parts('Я даю своё согласие на %обработку персональных данных%') === [
+    'before' => 'Я даю своё согласие на ',
+    'link' => 'обработку персональных данных',
+    'after' => '',
 ]);
 
 if ($failed) {

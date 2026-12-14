@@ -63,13 +63,13 @@ $check('same order', Consents::same([2, 1], ['1', 2]));
 $check('same rejects a gap', !Consents::same([1, 2], [1]));
 $check('same rejects an extra', !Consents::same([1], [1, 2]));
 $check('same empty', Consents::same([], []));
-$check('label parts', Consents::parts('Я даю %согласие% на обработку') === [
-    'before' => 'Я даю ',
-    'link' => 'согласие',
-    'after' => ' на обработку',
+$check('label parts', Consents::parts('Я даю своё согласие на %обработку персональных данных%') === [
+    'before' => 'Я даю своё согласие на ',
+    'link' => 'обработку персональных данных',
+    'after' => '',
 ]);
-$check('label without link', Consents::parts('Согласен') === [
-    'before' => 'Согласен',
+$check('label without link', Consents::parts('Я даю своё согласие на обработку персональных данных') === [
+    'before' => 'Я даю своё согласие на обработку персональных данных',
     'link' => '',
     'after' => '',
 ]);
