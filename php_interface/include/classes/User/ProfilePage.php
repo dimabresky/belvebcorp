@@ -56,7 +56,7 @@ final class ProfilePage
     }
 
     /**
-     * @param array{avatar: bool, phone: bool, workPhone?: bool, mobile?: bool, birthday: bool} $see
+     * @param array{avatar: bool, phone: bool, workPhone?: bool, mobile?: bool, birthday?: bool} $see Birthday is always stripped on colleague profiles.
      * @param array<string, mixed> $card
      * @return array<string, mixed>
      */
@@ -138,9 +138,7 @@ final class ProfilePage
                 );
             }
         }
-        if (!($see['birthday'] ?? false)) {
-            $card['BIRTHDAY'] = '';
-        }
+        $card['BIRTHDAY'] = '';
 
         $card['CONSENTS'] = [
             'items' => [],

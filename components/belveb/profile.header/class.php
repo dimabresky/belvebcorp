@@ -706,7 +706,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 $mobileVisible,
                 $phone,
             ),
-            'BIRTHDAY' => $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId),
+            'BIRTHDAY' => $colleagueView
+                ? ''
+                : $visibility->birthdayLabel($row['PERSONAL_BIRTHDAY'] ?? null, $userId),
             'INNER_PHONE' => $this->text($row['UF_INNER_PHONE'] ?? ''),
             'DEPARTMENT' => $this->text($row['WORK_DEPARTMENT'] ?? ''),
             'ADDRESS' => $this->text($row['UF_ADDRESS'] ?? ''),

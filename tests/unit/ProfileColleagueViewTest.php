@@ -119,6 +119,7 @@ final class ProfileColleagueViewTest
             'birthday' => true,
         ]);
         $this->assert($partial['PHONE'] !== '' && $partial['MOBILE'] !== '', 'phones kept when allowed');
+        $this->assert($partial['BIRTHDAY'] === '', 'birthday always cleared on colleague card');
 
         $duplicate = ProfilePage::sanitizeColleagueCard([
             'PHONE' => '+375 (29) 123-45-67',
@@ -204,6 +205,18 @@ final class ProfileColleagueViewTest
             str_contains($source, "\$this->text(\$row['PERSONAL_PHONE'] ?? '')"),
             'colleague person() passes PERSONAL_PHONE into phones()'
         );
+        $this->assert(
+            str_contains($source, "'BIRTHDAY' => \$colleagueView"),
+            'colleague person() omits birthday before sanitize'
+        );
+
+        $pageSource = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php'
+        );
+        $this->assert(
+            str_contains($pageSource, "\$card['BIRTHDAY'] = '';"),
+            'sanitizeColleagueCard always strips birthday'
+        );
     }
 
     private function testColleagueCabinetHidden(): void
@@ -218,6 +231,14 @@ final class ProfileColleagueViewTest
         $this->assert(
             str_contains($userSource, 'ProfilePage::markColleagueView'),
             'profile.user marks colleague cabinet hidden'
+        );
+
+        $userTemplate = (string) file_get_contents(
+            __DIR__ . '/../../components/belveb/profile.user/templates/.default/template.php'
+        );
+        $this->assert(
+            str_contains($userTemplate, 'mt-[30px]'),
+            'colleague profile template adds breadcrumb gap'
         );
 
         $headerSource = (string) file_get_contents(__DIR__ . '/../../templates/belvebcorp/header.php');
