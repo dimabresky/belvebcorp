@@ -12,6 +12,7 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\ProfilePage;
 use Bitrix\Main\UserTable;
 
 class EmployersDirectoryComponent extends CBitrixComponent
@@ -83,7 +84,8 @@ class EmployersDirectoryComponent extends CBitrixComponent
                 $users = Employees::filterDirectoryResults($users, $query);
             }
         }
-        $rows = $this->rows($users);
+        $viewerId = (int) $USER->GetID();
+        $rows = $this->rows($users, $viewerId);
 
         $this->arResult = [
             'QUERY' => $query,
@@ -136,7 +138,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
      * @param list<array<string, mixed>> $users
      * @return list<array<string, mixed>>
      */
-    private function rows(array $users): array
+    private function rows(array $users, int $viewerId): array
     {
         $visibility = ColleagueVisibility::viewer();
         $views = [];
@@ -159,6 +161,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
                 $visibility,
                 $instructions,
                 $absences[$id] ?? null,
+                $viewerId,
             );
         }
 
@@ -194,6 +197,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
         ColleagueVisibility $visibility,
         array $instructions,
         ?array $absence = null,
+        int $viewerId = 0,
     ): array {
         $id = (int) ($user['ID'] ?? 0);
         $phoneFields = $visibility->phones(
@@ -207,6 +211,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
 
         return [
             'id' => $id,
+            'profileUrl' => $id === $viewerId ? ProfilePage::OWN_URL : ProfilePage::url($id),
             'name' => $this->fullName($user),
             'position' => $this->text($user['WORK_POSITION'] ?? ''),
             'department' => $this->text($user['WORK_DEPARTMENT'] ?? ''),

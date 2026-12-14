@@ -14,6 +14,7 @@ $MESS['BELVEB_EMPLOYERS_SORT'] = 'Сортировка по ФИО';
 $MESS['BELVEB_EMPLOYERS_TAB_CONTACTS'] = 'Контакты';
 $MESS['BELVEB_EMPLOYERS_TAB_ABOUT'] = 'О работнике';
 $MESS['BELVEB_EMPLOYERS_CLOSE'] = 'Закрыть';
+$MESS['BELVEB_EMPLOYERS_VIEW_PROFILE'] = 'Смотреть профиль';
 $MESS['BELVEB_EMPLOYERS_MAIL'] = 'Почта';
 $MESS['BELVEB_EMPLOYERS_PHONE'] = 'Телефон';
 $MESS['BELVEB_EMPLOYERS_EXTENSION'] = 'Внутренний номер';

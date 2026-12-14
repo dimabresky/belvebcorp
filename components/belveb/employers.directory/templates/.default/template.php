@@ -189,6 +189,12 @@ $openLabel = static function (string $name): string {
                         <span>{{ person.absence.label }}</span>
                     </p>
                 </div>
+                <a
+                    v-if="person.profileUrl"
+                    id="employers-drawer-profile"
+                    class="btn btn-primary employers-drawer-profile mt-4 inline-flex h-auto w-fit rounded-[8px] px-4 py-2 text-[14px] leading-5 tracking-normal"
+                    :href="person.profileUrl"
+                ><?= GetMessage('BELVEB_EMPLOYERS_VIEW_PROFILE') ?></a>
             </div>
         </div>
         <div class="employers-drawer-tabs mt-8" role="tablist">

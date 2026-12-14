@@ -67,6 +67,11 @@ const tests: TestCase[] = [
     name: 'JobInstruction helper triggers directory duties and profile instruction specs',
     files: ['php_interface/include/classes/JobInstruction.php'],
     expectedIds: ['employers-duties', 'job-instruction']
+  },
+  {
+    name: 'employers.directory triggers drawer profile spec',
+    files: ['components/belveb/employers.directory/class.php'],
+    expectedIds: ['avatar-initials', 'employers-drawer-profile', 'employers-duties', 'employers-search']
   }
 ];
 

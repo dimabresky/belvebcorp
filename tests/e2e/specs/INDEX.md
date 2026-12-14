@@ -71,6 +71,7 @@ Smoke-тесты гарантируют, что сайт жив и доступ�
 | `access-roles` | 35-access-roles.md | Права ролей по `config/access_matrix.json`, только GET | `config/access_matrix.json`, `tools/setup_access.php`, `php_interface/include/classes/Access/**/*`, `tests/e2e/tests/access/**/*` |
 | `employers-duties` | 36-employers-duties.md | Должностные обязанности в шторке справочника, только чтение | `components/belveb/employers.directory/**/*`, `php_interface/include/classes/JobInstruction.php` |
 | `employers-search` | 37-employers-search.md | Поиск работников в телефонном справочнике, только чтение | `components/belveb/employers.directory/**/*`, `php_interface/include/classes/People/DirectorySearch.php`, `php_interface/include/classes/People/Search.php` |
+| `employers-drawer-profile` | 38-employers-drawer-profile.md | Кнопка «Смотреть профиль» в шторке справочника, только чтение | `components/belveb/employers.directory/**/*`, `php_interface/include/classes/User/ProfilePage.php` |
 
 ## Формат YAML frontmatter
 
