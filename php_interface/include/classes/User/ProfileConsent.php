@@ -70,6 +70,34 @@ final class ProfileConsent
     }
 
     /**
+     * Roles that should be purged for a posted consent choice when the user row still holds data.
+     * Unlike {@see rolesRevokedByChoice}, does not require the agreement to still be accepted (retry-safe).
+     *
+     * @param list<int|string> $chosenIds
+     * @param array<string, mixed> $userRow
+     * @return list<string>
+     */
+    public static function rolesNeedingPurgeForPostedChoice(array $chosenIds, array $userRow): array
+    {
+        $chosen = Consents::chosen(Consents::ids(), $chosenIds);
+        if ($chosen === null) {
+            return [];
+        }
+        $chosenSet = array_fill_keys($chosen, true);
+        $roles = [];
+        foreach (VisibilityAgreements::map() as $role => $agreementId) {
+            if (isset($chosenSet[$agreementId])) {
+                continue;
+            }
+            if (self::purgeFieldsForRoles([$role], $userRow) !== []) {
+                $roles[] = $role;
+            }
+        }
+
+        return $roles;
+    }
+
+    /**
      * Bitrix user fields cleared when a visibility role is withdrawn.
      *
      * @param list<string> $roles

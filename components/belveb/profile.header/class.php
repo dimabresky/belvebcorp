@@ -194,8 +194,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             VisibilityAgreements::ROLE_PHOTO,
             $postedAgreementIds,
         );
-        $revokeRoles = $postedAgreementIds !== null
-            ? ProfileConsent::rolesRevokedByChoice($userId, $postedAgreementIds)
+        $pendingPurgeRoles = $postedAgreementIds !== null
+            ? ProfileConsent::rolesNeedingPurgeForPostedChoice($postedAgreementIds, $row)
             : [];
 
         $fields = [
@@ -275,6 +275,14 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
             return null;
         }
+        if (
+            $hasUpload
+            && in_array(VisibilityAgreements::ROLE_PHOTO, $pendingPurgeRoles, true)
+        ) {
+            $this->fail('consent_data');
+
+            return null;
+        }
         if ($hasUpload) {
             $photo = $this->photoUpload($upload, $oldPhoto);
             if ($photo === null) {
@@ -301,8 +309,11 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         $purgeRow = $this->user($userId, false) ?? $row;
-        $consentPurge = $revokeRoles !== []
-            ? ProfileConsent::purgeFieldsForRoles($revokeRoles, $purgeRow)
+        $purgeRoles = $postedAgreementIds !== null
+            ? ProfileConsent::rolesNeedingPurgeForPostedChoice($postedAgreementIds, $purgeRow)
+            : [];
+        $consentPurge = $purgeRoles !== []
+            ? ProfileConsent::purgeFieldsForRoles($purgeRoles, $purgeRow)
             : [];
         if ($consentPurge !== [] && $USER->Update($userId, $consentPurge) !== true) {
             $this->fail('save');

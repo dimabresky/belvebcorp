@@ -31,6 +31,7 @@ final class ProfileConsentTest
         $this->testPurgeMobile();
         $this->testPurgeBirthday();
         $this->testMobileChanged();
+        $this->testRolesNeedingPurgeForPostedChoice();
         $this->testProfileHeaderWiring();
 
         echo "\n" . str_repeat('=', 50) . "\n";
