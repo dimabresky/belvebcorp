@@ -35,13 +35,13 @@ final class VisibilityAgreements
     /** @var array<string, int>|null */
     private static ?array $resolvedMap = null;
 
-    /** @var list<array{id: int, code: string, name: string, label: string}>|null */
+    /** @var list<array{id: int, code: string, name: string, label: string, labelText: string}>|null */
     private static ?array $resolvedActive = null;
 
     /**
      * All active agreements from the admin (ACTIVE=Y), ID ascending.
      *
-     * @return list<array{id: int, code: string, name: string, label: string}>
+     * @return list<array{id: int, code: string, name: string, label: string, labelText: string}>
      */
     public static function activeAgreements(): array
     {
@@ -62,7 +62,7 @@ final class VisibilityAgreements
     }
 
     /**
-     * @return list<array{id: int, code: string, name: string, label: string}>
+     * @return list<array{id: int, code: string, name: string, label: string, labelText: string}>
      */
     private static function loadActive(): array
     {
@@ -80,16 +80,15 @@ final class VisibilityAgreements
             if ($id < 1) {
                 continue;
             }
-            $label = trim((string) ($row['LABEL_TEXT'] ?? ''));
+            $labelText = trim((string) ($row['LABEL_TEXT'] ?? ''));
             $name = trim((string) ($row['NAME'] ?? ''));
-            if ($label === '') {
-                $label = $name;
-            }
+            $label = $labelText !== '' ? $labelText : $name;
             $rows[] = [
                 'id' => $id,
                 'code' => trim((string) ($row['CODE'] ?? '')),
                 'name' => $name,
                 'label' => $label,
+                'labelText' => $labelText,
             ];
         }
 
