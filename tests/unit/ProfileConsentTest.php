@@ -142,13 +142,48 @@ final class ProfileConsentTest
         );
     }
 
+    private function testRolesNeedingPurgeForPostedChoice(): void
+    {
+        $map = VisibilityAgreements::map();
+        $photoId = $map[VisibilityAgreements::ROLE_PHOTO] ?? 0;
+        $phoneId = $map[VisibilityAgreements::ROLE_PHONE] ?? 0;
+        if ($photoId < 1 || $phoneId < 1) {
+            $this->assert(false, 'visibility agreement map configured');
+
+            return;
+        }
+        $chosenWithoutPhoto = array_values(array_filter(
+            [$phoneId, $map[VisibilityAgreements::ROLE_BIRTHDAY] ?? 0],
+            static fn (int $id): bool => $id > 0,
+        ));
+        $roles = ProfileConsent::rolesNeedingPurgeForPostedChoice(
+            $chosenWithoutPhoto,
+            ['PERSONAL_PHOTO' => 7, 'PERSONAL_MOBILE' => ''],
+        );
+        $this->assert(in_array(VisibilityAgreements::ROLE_PHOTO, $roles, true), 'photo purge when not in posted choice');
+        $this->assert(
+            !in_array(VisibilityAgreements::ROLE_PHONE, $roles, true),
+            'phone not purged when empty and not in choice'
+        );
+        $this->assert(
+            ProfileConsent::rolesNeedingPurgeForPostedChoice(
+                $chosenWithoutPhoto,
+                ['PERSONAL_PHOTO' => 0],
+            ) === [],
+            'no roles when nothing left to purge'
+        );
+    }
+
     private function testProfileHeaderWiring(): void
     {
         $header = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/class.php');
         $visibility = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/ColleagueVisibility.php');
 
         $this->assert(str_contains($header, 'ProfileConsent::allowsRoleEdit'), 'save checks consent roles with same-save grant');
-        $this->assert(str_contains($header, 'ProfileConsent::purgeFieldsForRoles'), 'save purges on consent revoke');
+        $this->assert(
+            str_contains($header, 'ProfileConsent::rolesNeedingPurgeForPostedChoice'),
+            'save purges on consent revoke'
+        );
         $this->assert(
             preg_match('/syncConsents\(\$userId\).*Update\(\$userId, \$consentPurge\)/s', $header) === 1,
             'purge runs after consent sync'
