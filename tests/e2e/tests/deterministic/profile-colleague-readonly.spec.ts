@@ -85,8 +85,37 @@ test.describe('Colleague profile', () => {
     const profileResponse = await page.goto(href, GOTO_DOM_CONTENT_LOADED);
     expect(profileResponse?.status(), 'colleague profile returns 200').toBe(200);
 
-    await expect(page.locator('#profile-header-app')).toBeVisible();
+    const breadcrumb = page.locator('nav[aria-label*="крошки"]');
+    await expect(breadcrumb).toBeVisible();
+    await expect(page.locator('.mt-\\[30px\\] #profile-header-app, #profile-header-app')).toBeVisible();
+    const gap = await breadcrumb.evaluate((nav) => {
+      const next = nav.parentElement?.querySelector('#profile-header-app');
+      if (!next) {
+        return -1;
+      }
+
+      return next.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+    });
+    expect(gap, 'breadcrumb should not touch profile card').toBeGreaterThan(8);
     await expect(page.locator('#profile-name')).not.toBeEmpty();
+    await expect(page.getByText('День рождения', { exact: true })).toHaveCount(0);
+    const birthdayInPayload = await page.evaluate(() => {
+      const scripts = Array.from(document.querySelectorAll('script'));
+      const mount = scripts.find((node) => node.textContent?.includes('profile-header-app'));
+      const match = mount?.textContent?.match(/var payload = (\{[\s\S]*?\});/);
+      if (!match) {
+        return null;
+      }
+
+      try {
+        const parsed = JSON.parse(match[1]) as { card?: { BIRTHDAY?: string } };
+
+        return parsed.card?.BIRTHDAY ?? null;
+      } catch {
+        return '__parse_error__';
+      }
+    });
+    expect(birthdayInPayload, 'colleague card payload must omit birthday').toBe('');
     await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Расчетный листок/i })).toHaveCount(0);
     await expect(page.locator('.profile-edit-notes')).toHaveCount(0);
