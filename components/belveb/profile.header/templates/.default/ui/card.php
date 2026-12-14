@@ -467,9 +467,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         <div class="w-full rounded-[16px] bg-white p-6">
             <h2 id="profile-discard-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_DISCARD_TITLE') }}</h2>
             <p class="mt-2 text-body text-muted">{{ msg('BELVEB_PROFILE_DISCARD_TEXT') }}</p>
-            <div class="mt-6 flex flex-wrap justify-end gap-3">
-                <button id="profile-discard-keep" type="button" class="btn btn-ghost" @click="modal = ''">{{ msg('BELVEB_PROFILE_DISCARD_KEEP') }}</button>
-                <button type="button" class="btn btn-primary" @click="confirmDiscard">{{ msg('BELVEB_PROFILE_DISCARD_OK') }}</button>
+            <div class="mt-6 flex items-stretch gap-3">
+                <button id="profile-discard-keep" type="button" class="btn btn-ghost h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center text-button-lg max-[420px]:text-button" @click="modal = ''">{{ msg('BELVEB_PROFILE_DISCARD_KEEP') }}</button>
+                <button type="button" class="btn btn-primary h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center max-[420px]:text-button" @click="confirmDiscard">{{ msg('BELVEB_PROFILE_DISCARD_OK') }}</button>
             </div>
         </div>
     </ui-modal>
