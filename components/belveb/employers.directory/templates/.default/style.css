@@ -59,6 +59,47 @@
     background-color: #6177f3;
 }
 
+.employers-drawer-head {
+    display: grid;
+    grid-template-columns: 115px minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 16px;
+    padding-right: 64px;
+    align-items: start;
+}
+
+.employers-drawer-head__avatar {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.employers-drawer-head__info {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.employers-drawer-head__profile {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.employers-drawer-profile {
+    box-sizing: border-box;
+    max-width: 100%;
+    width: fit-content;
+    white-space: normal;
+    text-align: center;
+}
+
+@media (max-width: 39.9375rem) {
+
+    .employers-drawer-head__profile {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+    }
+}
+
 .employers-drawer-badges {
     display: flex;
     flex-wrap: wrap;

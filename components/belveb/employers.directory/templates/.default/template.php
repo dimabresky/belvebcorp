@@ -177,9 +177,9 @@ $openLabel = static function (string $name): string {
         <button id="employers-drawer-close" type="button" class="employers-drawer-close absolute top-8 right-8 flex size-[50px] items-center justify-center rounded-full bg-tint" @click="close" aria-label="<?= GetMessage('BELVEB_EMPLOYERS_CLOSE') ?>">
             <img src="<?= belvebTemplateImage('booking/icon-close.svg') ?>" width="16" height="16" alt="">
         </button>
-        <div class="flex items-center gap-6 pr-16">
-            <belveb-avatar-frame :view="person.avatar" :size="115" kind="auto"></belveb-avatar-frame>
-            <div class="min-w-0">
+        <div class="employers-drawer-head">
+            <belveb-avatar-frame class="employers-drawer-head__avatar" :view="person.avatar" :size="115" kind="auto"></belveb-avatar-frame>
+            <div class="employers-drawer-head__info min-w-0">
                 <p class="text-[25px] font-bold leading-7 text-foreground">{{ person.name }}</p>
                 <p v-if="person.position" class="mt-2.5 text-[20px] leading-[18px] text-muted">{{ person.position }}</p>
                 <div v-if="person.department || person.absence" class="employers-drawer-badges">
@@ -190,6 +190,12 @@ $openLabel = static function (string $name): string {
                     </p>
                 </div>
             </div>
+            <a
+                v-if="person.profileUrl"
+                id="employers-drawer-profile"
+                class="btn btn-primary employers-drawer-profile employers-drawer-head__profile inline-flex h-auto rounded-[8px] px-4 py-2 text-[14px] leading-5 tracking-normal"
+                :href="person.profileUrl"
+            ><?= GetMessage('BELVEB_EMPLOYERS_VIEW_PROFILE') ?></a>
         </div>
         <div class="employers-drawer-tabs mt-8" role="tablist">
             <button type="button" role="tab" class="employers-drawer-tab" :class="{'is-current': tab === 'contacts'}" :aria-selected="tab === 'contacts'" @click="setTab('contacts')">
