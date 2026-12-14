@@ -1994,9 +1994,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 data.append('sessid', BX.bitrix_sessid());
                 data.append('signedParameters', this.payload.signedParameters || '');
                 data.append('phone', this.draft.phone);
-                data.append('mobile', this.draft.mobile);
+                data.append('mobile', this.canEditMobile ? this.draft.mobile : (this.saved.mobile || ''));
                 data.append('innerPhone', this.draft.inner || '');
-                if (self.mobPhonesReady) {
+                if (self.mobPhonesReady && self.canEditMobile) {
                     data.append('mobPhonesPosted', 'Y');
                     (self.draft.mobPhones || []).forEach(function (item) {
                         data.append('mobPhones[]', item || '');

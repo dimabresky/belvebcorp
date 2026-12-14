@@ -183,8 +183,18 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         $storedMobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
-        $mobileConsent = ProfileConsent::hasRole($userId, VisibilityAgreements::ROLE_PHONE);
-        $photoConsent = ProfileConsent::hasRole($userId, VisibilityAgreements::ROLE_PHOTO);
+        $postedAgreementIds = $this->postedConsentAgreementIds();
+        $mobileAllowed = ProfileConsent::allowsRoleEdit(
+            $userId,
+            VisibilityAgreements::ROLE_PHONE,
+            $postedAgreementIds,
+        );
+        $photoAllowed = ProfileConsent::allowsRoleEdit(
+            $userId,
+            VisibilityAgreements::ROLE_PHOTO,
+            $postedAgreementIds,
+        );
+        $consentPurge = $this->consentPurgeFields($userId, $row, $postedAgreementIds);
 
         $fields = [
             'WORK_PHONE' => $phone,
@@ -248,21 +258,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue($mobPhones);
             }
         }
-        if (
-            !$mobileConsent
-            && ProfileConsent::mobileChanged(
-                $mobile,
-                $storedMobile,
-                $mobPhonesPosted,
-                $storedMobPhones,
-                $parsedMobPhones,
-            )
-        ) {
-            $this->fail('consent_data');
-
-            return null;
-        }
-        if (!$mobileConsent) {
+        if (!$mobileAllowed) {
             $fields['PERSONAL_MOBILE'] = $storedMobile;
             if ($this->mobPhonesStorageReady()) {
                 $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue($storedMobPhones);
@@ -272,7 +268,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $upload = $this->request->getFile('photo');
         $hasUpload = is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
         $removePhoto = (string) ($this->request['removePhoto'] ?? '') === 'Y';
-        if (!$photoConsent && ($hasUpload || ($removePhoto && $oldPhoto > 0))) {
+        if (!$photoAllowed && ($hasUpload || ($removePhoto && $oldPhoto > 0))) {
             $this->fail('consent_data');
 
             return null;
@@ -291,13 +287,18 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             ];
         }
 
-        $consentPurge = $this->consentPurgeFields($userId, $row);
-        if ($consentPurge !== []) {
-            $fields = array_merge($fields, $consentPurge);
-        }
-
         global $USER;
         if (!is_object($USER) || $USER->Update($userId, $fields) !== true) {
+            $this->fail('save');
+
+            return null;
+        }
+
+        if (!$this->syncConsents($userId)) {
+            return null;
+        }
+
+        if ($consentPurge !== [] && $USER->Update($userId, $consentPurge) !== true) {
             $this->fail('save');
 
             return null;
@@ -310,16 +311,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        $person = $this->person($fresh);
-
-        if (!$this->syncConsents($userId)) {
-            return null;
-        }
-
+        $visibility = ColleagueVisibility::viewer($userId);
+        $person = $this->person($fresh, $visibility, false);
         $mobCard = MobPhonesDisplay::profileCardExtras(
             $person['MOBILE'],
             $fresh[MobPhones::FIELD] ?? null,
-            true,
+            $visibility->canSeeMobile($userId),
+            $person['PHONE'],
         );
 
         return [
@@ -653,14 +651,18 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $userId = (int) ($row['ID'] ?? 0);
         $phone = $this->text($row['WORK_PHONE'] ?? '');
         $mobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
-        $phones = $visibility->phones(
-            $userId,
-            $phone,
-            $mobile,
-            $this->text($row['PERSONAL_PHONE'] ?? '')
-        );
-        $phone = $phones['work'];
-        $mobile = $phones['mobile'];
+        if ($colleagueView) {
+            $phones = $visibility->phones(
+                $userId,
+                $phone,
+                $mobile,
+                $this->text($row['PERSONAL_PHONE'] ?? '')
+            );
+            $phone = $phones['work'];
+            $mobile = $phones['mobile'];
+        } elseif (!$visibility->canSeeMobile($userId)) {
+            $mobile = '';
+        }
         $mobileVisible = $visibility->canSeeMobile($userId);
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
         $item = $instruction['item'];
@@ -675,6 +677,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE' => $phone,
             'PHONE_HREF' => $this->phoneHref($phone),
             'MOBILE' => $mobile,
+            'MOBILE_STORED' => $colleagueView ? '' : $this->text($row['PERSONAL_MOBILE'] ?? ''),
             'MOBILE_HREF' => MobPhonesDisplay::telHref($mobile),
             ...MobPhonesDisplay::profileCardExtras(
                 $mobile,
@@ -968,24 +971,34 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
+     * @param list<int|string>|null $postedAgreementIds
      * @param array<string, mixed> $userRow
      * @return array<string, mixed>
      */
-    private function consentPurgeFields(int $userId, array $userRow): array
+    private function consentPurgeFields(int $userId, array $userRow, ?array $postedAgreementIds): array
+    {
+        if ($postedAgreementIds === null) {
+            return [];
+        }
+        $roles = ProfileConsent::rolesRevokedByChoice($userId, $postedAgreementIds);
+
+        return ProfileConsent::purgeFieldsForRoles($roles, $userRow);
+    }
+
+    /**
+     * @return list<int|string>|null null when consents block was not posted
+     */
+    private function postedConsentAgreementIds(): ?array
     {
         $values = $this->request->getPostList()->toArray();
         $posted = array_key_exists('agreementIds', $values)
             || (string) ($values['agreementIdsPosted'] ?? '') === 'Y';
         if (!$posted) {
-            return [];
+            return null;
         }
         $ids = $values['agreementIds'] ?? [];
-        if (!is_array($ids)) {
-            return [];
-        }
-        $roles = ProfileConsent::rolesRevokedByChoice($userId, $ids);
 
-        return ProfileConsent::purgeFieldsForRoles($roles, $userRow);
+        return is_array($ids) ? $ids : null;
     }
 
     private function syncConsents(int $userId): bool

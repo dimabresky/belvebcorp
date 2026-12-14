@@ -24,6 +24,29 @@ final class ProfileConsent
     }
 
     /**
+     * @param list<int|string>|null $postedAgreementIds null when consents were not posted
+     */
+    public static function allowsRoleEdit(int $userId, string $role, ?array $postedAgreementIds): bool
+    {
+        if (self::hasRole($userId, $role)) {
+            return true;
+        }
+        if ($postedAgreementIds === null) {
+            return false;
+        }
+        $agreementId = VisibilityAgreements::map()[$role] ?? 0;
+        if ($agreementId < 1) {
+            return false;
+        }
+        $chosen = Consents::chosen(Consents::ids(), $postedAgreementIds);
+        if ($chosen === null) {
+            return false;
+        }
+
+        return in_array($agreementId, $chosen, true);
+    }
+
+    /**
      * Roles that are accepted now but will be revoked by the posted consent choice.
      *
      * @param list<int|string> $chosenIds
@@ -106,7 +129,10 @@ final class ProfileConsent
      */
     private static function purgeMobile(array $userRow): array
     {
-        $fields = ['PERSONAL_MOBILE' => ''];
+        $fields = [
+            'PERSONAL_MOBILE' => '',
+            'PERSONAL_PHONE' => '',
+        ];
         if (MobPhones::storageReady()) {
             $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue([]);
         }

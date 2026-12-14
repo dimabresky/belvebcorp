@@ -83,6 +83,7 @@ final class ProfileConsentTest
             ['PERSONAL_MOBILE' => '+375 (29) 111-11-11']
         );
         $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'mobile primary cleared');
+        $this->assert(($fields['PERSONAL_PHONE'] ?? null) === '', 'legacy personal phone cleared');
     }
 
     private function testPurgeBirthday(): void
@@ -145,8 +146,12 @@ final class ProfileConsentTest
         $header = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/class.php');
         $visibility = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/ColleagueVisibility.php');
 
-        $this->assert(str_contains($header, 'ProfileConsent::hasRole'), 'save checks consent roles');
+        $this->assert(str_contains($header, 'ProfileConsent::allowsRoleEdit'), 'save checks consent roles with same-save grant');
         $this->assert(str_contains($header, 'consentPurgeFields'), 'save purges on consent revoke');
+        $this->assert(
+            preg_match('/syncConsents\(\$userId\).*Update\(\$userId, \$consentPurge\)/s', $header) === 1,
+            'purge runs after consent sync'
+        );
         $this->assert(str_contains($header, 'consent_data'), 'consent_data error code');
         $this->assert(
             !preg_match('/isOwner\(\$subjectId\)\s*\|\|\s*\$this->viewerAdmin/s', $visibility),
