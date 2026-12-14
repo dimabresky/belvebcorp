@@ -2070,7 +2070,13 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         self.saved.mobile = body.data.MOBILE || '';
                         self.saved.mobileHref = body.data.MOBILE_HREF || '';
                         self.saved.mobPhones = Array.isArray(body.data.MOB_PHONES) ? body.data.MOB_PHONES.slice() : [];
+                        self.saved.mobPhonesStored = self.saved.mobPhones.slice();
                         self.saved.mobPhonesHrefs = Array.isArray(body.data.MOB_PHONES_HREFS) ? body.data.MOB_PHONES_HREFS.slice() : [];
+                        if (body.data.MOBILE_STORED) {
+                            self.saved.mobileStored = body.data.MOBILE_STORED;
+                        } else if (body.data.MOBILE) {
+                            self.saved.mobileStored = body.data.MOBILE;
+                        }
                         self.saved.inner = body.data.INNER_PHONE || '';
                         self.saved.photo = body.data.PHOTO || '';
                         if (Object.prototype.hasOwnProperty.call(body.data, 'BIRTHDAY')) {

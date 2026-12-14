@@ -327,8 +327,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE' => $person['PHONE'],
             'PHONE_HREF' => $person['PHONE_HREF'],
             'MOBILE' => $person['MOBILE'],
+            'MOBILE_STORED' => $this->text($fresh['PERSONAL_MOBILE'] ?? ''),
             'MOBILE_HREF' => $person['MOBILE_HREF'],
             'MOB_PHONES' => $mobCard['MOB_PHONES'],
+            'MOB_PHONES_STORED' => MobPhones::list($fresh[MobPhones::FIELD] ?? null),
             'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
             'INNER_PHONE' => $person['INNER_PHONE'],
             'PHOTO' => $person['PHOTO'],
@@ -979,21 +981,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     private function phoneHref(string $phone): string
     {
         return MobPhonesDisplay::telHref($phone);
-    }
-
-    /**
-     * @param list<int|string>|null $postedAgreementIds
-     * @param array<string, mixed> $userRow
-     * @return array<string, mixed>
-     */
-    private function consentPurgeFields(int $userId, array $userRow, ?array $postedAgreementIds): array
-    {
-        if ($postedAgreementIds === null) {
-            return [];
-        }
-        $roles = ProfileConsent::rolesRevokedByChoice($userId, $postedAgreementIds);
-
-        return ProfileConsent::purgeFieldsForRoles($roles, $userRow);
     }
 
     /**
