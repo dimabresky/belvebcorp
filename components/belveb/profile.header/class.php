@@ -194,7 +194,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             VisibilityAgreements::ROLE_PHOTO,
             $postedAgreementIds,
         );
-        $consentPurge = $this->consentPurgeFields($userId, $row, $postedAgreementIds);
+        $revokeRoles = $postedAgreementIds !== null
+            ? ProfileConsent::rolesRevokedByChoice($userId, $postedAgreementIds)
+            : [];
+        $consentPurge = ProfileConsent::purgeFieldsForRoles($revokeRoles, $row);
 
         $fields = [
             'WORK_PHONE' => $phone,
@@ -660,8 +663,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             );
             $phone = $phones['work'];
             $mobile = $phones['mobile'];
-        } elseif (!$visibility->canSeeMobile($userId)) {
-            $mobile = '';
+        } else {
+            if ($mobile === '') {
+                $mobile = $this->text($row['PERSONAL_PHONE'] ?? '');
+            }
+            if (!$visibility->canSeeMobile($userId)) {
+                $mobile = '';
+            }
         }
         $mobileVisible = $visibility->canSeeMobile($userId);
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
@@ -678,6 +686,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'PHONE_HREF' => $this->phoneHref($phone),
             'MOBILE' => $mobile,
             'MOBILE_STORED' => $colleagueView ? '' : $this->text($row['PERSONAL_MOBILE'] ?? ''),
+            'MOB_PHONES_STORED' => $colleagueView
+                ? []
+                : MobPhones::list($row[MobPhones::FIELD] ?? null),
             'MOBILE_HREF' => MobPhonesDisplay::telHref($mobile),
             ...MobPhonesDisplay::profileCardExtras(
                 $mobile,

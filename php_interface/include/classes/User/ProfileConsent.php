@@ -28,15 +28,12 @@ final class ProfileConsent
      */
     public static function allowsRoleEdit(int $userId, string $role, ?array $postedAgreementIds): bool
     {
-        if (self::hasRole($userId, $role)) {
-            return true;
-        }
-        if ($postedAgreementIds === null) {
-            return false;
-        }
         $agreementId = VisibilityAgreements::map()[$role] ?? 0;
         if ($agreementId < 1) {
             return false;
+        }
+        if ($postedAgreementIds === null) {
+            return self::hasRole($userId, $role);
         }
         $chosen = Consents::chosen(Consents::ids(), $postedAgreementIds);
         if ($chosen === null) {

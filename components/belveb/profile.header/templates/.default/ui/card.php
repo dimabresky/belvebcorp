@@ -715,8 +715,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             phone: card.PHONE || '',
             phoneHref: card.PHONE_HREF || '',
             mobile: card.MOBILE || '',
+            mobileStored: card.MOBILE_STORED || card.MOBILE || '',
             mobileHref: card.MOBILE_HREF || '',
             mobPhones: Array.isArray(card.MOB_PHONES) ? card.MOB_PHONES.slice() : [],
+            mobPhonesStored: Array.isArray(card.MOB_PHONES_STORED) ? card.MOB_PHONES_STORED.slice() : [],
             mobPhonesHrefs: Array.isArray(card.MOB_PHONES_HREFS) ? card.MOB_PHONES_HREFS.slice() : [],
             inner: card.INNER_PHONE || '',
             department: card.DEPARTMENT || '',
@@ -1251,9 +1253,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 });
                 this.draft = {
                     phone: this.saved.phone,
-                    mobile: this.saved.mobile,
+                    mobile: this.saved.mobile || this.saved.mobileStored || '',
                     inner: this.saved.inner,
-                    mobPhones: this.saved.mobPhones.slice(),
+                    mobPhones: (this.saved.mobPhones.length ? this.saved.mobPhones : this.saved.mobPhonesStored).slice(),
                     pv: pv,
                 };
                 this.photoFile = null;
@@ -1396,6 +1398,14 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     return;
                 }
                 this.draft.pv[key] = !this.draft.pv[key];
+                if (key === 'phone' && this.draft.pv.phone) {
+                    if (!this.draft.mobile && this.saved.mobileStored) {
+                        this.draft.mobile = this.saved.mobileStored;
+                    }
+                    if ((!this.draft.mobPhones || !this.draft.mobPhones.length) && this.saved.mobPhonesStored.length) {
+                        this.draft.mobPhones = this.saved.mobPhonesStored.slice();
+                    }
+                }
             },
             openPhoto: function () {
                 this.photoModal = {
@@ -1994,7 +2004,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 data.append('sessid', BX.bitrix_sessid());
                 data.append('signedParameters', this.payload.signedParameters || '');
                 data.append('phone', this.draft.phone);
-                data.append('mobile', this.canEditMobile ? this.draft.mobile : (this.saved.mobile || ''));
+                data.append('mobile', this.canEditMobile ? this.draft.mobile : (this.saved.mobileStored || ''));
                 data.append('innerPhone', this.draft.inner || '');
                 if (self.mobPhonesReady && self.canEditMobile) {
                     data.append('mobPhonesPosted', 'Y');
