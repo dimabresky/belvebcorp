@@ -108,6 +108,14 @@ body.profile-edit .page-sidebar-view {
     background: #fff;
 }
 
+.profile-edit-notes__lead {
+    margin: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+}
+
 .profile-edit-notes__info {
     border-color: rgba(97, 119, 243, 0.35);
     background: #e9ecff;
