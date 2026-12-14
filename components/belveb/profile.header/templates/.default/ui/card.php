@@ -209,6 +209,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <template v-if="item.url && item.link">{{ item.before }}<a class="text-primary underline" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.link }}</a>{{ item.after }}</template>
                         <template v-else>{{ item.before }}{{ item.link }}{{ item.after }}</template>
                     </p>
+                    <p v-if="consentRevoked(item)" class="mt-1 text-caption text-muted">{{ msg('BELVEB_PROFILE_CONSENT_REVOKED') }}</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <input type="checkbox" class="sr-only" tabindex="-1" :data-consent="item.role" v-model="draft.pv[item.role]">
@@ -463,6 +464,28 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         </div>
     </ui-modal>
 
+    <ui-modal v-if="payload.modal && modal === 'consentWithdraw'" panel-class="w-full max-w-[520px]" labelled-by="profile-consent-withdraw-title" initial-focus="#profile-consent-withdraw-cancel" @close="cancelConsentWithdraw">
+        <div class="w-full rounded-[16px] bg-white p-6">
+            <h2 id="profile-consent-withdraw-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TITLE') }}</h2>
+            <p class="profile-edit-notes__lead mt-2 text-body text-muted">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TEXT') }}</p>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-stretch">
+                <button
+                    id="profile-consent-withdraw-cancel"
+                    type="button"
+                    class="btn btn-ghost h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center text-button-lg max-[420px]:text-button"
+                    :disabled="consentWithdrawBusy"
+                    @click="cancelConsentWithdraw"
+                >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CANCEL') }}</button>
+                <button
+                    type="button"
+                    class="btn btn-primary h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center max-[420px]:text-button"
+                    :disabled="consentWithdrawBusy"
+                    @click="confirmConsentWithdraw"
+                >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CONFIRM') }}</button>
+            </div>
+        </div>
+    </ui-modal>
+
     <ui-modal v-if="payload.modal && modal === 'discard'" panel-class="w-full max-w-[448px]" labelled-by="profile-discard-title" initial-focus="#profile-discard-keep" @close="modal = ''">
         <div class="w-full rounded-[16px] bg-white p-6">
             <h2 id="profile-discard-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_DISCARD_TITLE') }}</h2>
@@ -641,6 +664,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             checked: checked,
             codes: raw && raw.codes && typeof raw.codes === 'object' ? Object.assign({}, raw.codes) : {},
             items: Array.isArray(raw && raw.items) ? raw.items.slice() : [],
+            revoked: raw && raw.revoked && typeof raw.revoked === 'object' ? Object.assign({}, raw.revoked) : {},
         };
     }
 
@@ -925,6 +949,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 absError: '',
                 absBusy: false,
                 absPeopleOpen: false,
+                consentWithdrawRole: '',
+                consentWithdrawBusy: false,
             };
         },
         computed: {
@@ -1395,11 +1421,113 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     return !!left[key] !== !!right[key];
                 });
             },
+            visibilityRole: function (key) {
+                return key === 'photo' || key === 'phone' || key === 'birthday';
+            },
+            consentRevoked: function (item) {
+                if (!item || !item.role) {
+                    return false;
+                }
+                var codes = (this.saved.consents && this.saved.consents.codes) || {};
+                var revoked = (this.saved.consents && this.saved.consents.revoked) || {};
+                var id = parseInt(codes[item.role], 10);
+
+                return id > 0 && revoked[id] === true;
+            },
+            cancelConsentWithdraw: function () {
+                if (this.consentWithdrawBusy) {
+                    return;
+                }
+                this.consentWithdrawRole = '';
+                this.modal = '';
+            },
+            applyConsentRefresh: function (data) {
+                if (!data || !this.draft) {
+                    return;
+                }
+                if (data.CONSENTS) {
+                    this.saved.consents = cloneConsents(data.CONSENTS);
+                    this.saved.pv = pvFromConsents(this.saved.consents);
+                    this.draft.pv = copyPv(this.saved.pv);
+                    if (window.BX && BX.Belveb && BX.Belveb.AuthConsentStorage) {
+                        BX.Belveb.AuthConsentStorage.syncFromConsents(this.saved.consents);
+                    }
+                }
+                if (data.COLLEAGUE_HINTS) {
+                    this.saved.hints = {
+                        avatar: !!data.COLLEAGUE_HINTS.avatar,
+                        phone: !!data.COLLEAGUE_HINTS.phone,
+                    };
+                }
+                if (Object.prototype.hasOwnProperty.call(data, 'PHOTO')) {
+                    this.saved.photo = data.PHOTO || '';
+                    this.photoFile = null;
+                    this.photoRemoved = false;
+                    this.photoPreview = '';
+                }
+                if (Object.prototype.hasOwnProperty.call(data, 'MOBILE')) {
+                    this.saved.mobile = data.MOBILE || '';
+                    this.saved.mobileHref = data.MOBILE_HREF || '';
+                    this.saved.mobileStored = data.MOBILE_STORED || '';
+                }
+                if (Array.isArray(data.MOB_PHONES)) {
+                    this.saved.mobPhones = data.MOB_PHONES.slice();
+                    this.saved.mobPhonesHrefs = Array.isArray(data.MOB_PHONES_HREFS) ? data.MOB_PHONES_HREFS.slice() : [];
+                    this.saved.mobPhonesStored = Array.isArray(data.MOB_PHONES_STORED) ? data.MOB_PHONES_STORED.slice() : [];
+                    if (this.draft) {
+                        this.draft.mobile = this.saved.mobileStored || this.saved.mobile || '';
+                        this.draft.mobPhones = this.saved.mobPhonesStored.slice();
+                    }
+                }
+                if (Object.prototype.hasOwnProperty.call(data, 'BIRTHDAY')) {
+                    this.saved.birthday = data.BIRTHDAY || '';
+                }
+            },
+            confirmConsentWithdraw: function () {
+                var role = this.consentWithdrawRole;
+                if (!role || this.consentWithdrawBusy) {
+                    return;
+                }
+                var self = this;
+                this.consentWithdrawBusy = true;
+                this.consentAction('revokeConsent', {role: role}).then(function (response) {
+                    if (!response || !response.data) {
+                        return;
+                    }
+                    self.applyConsentRefresh(response.data);
+                    self.consentWithdrawRole = '';
+                    self.modal = '';
+                    self.toastText('success', msg('BELVEB_PROFILE_CONSENT_REVOKED'));
+                }).finally(function () {
+                    self.consentWithdrawBusy = false;
+                });
+            },
+            consentAction: function (name, data) {
+                var self = this;
+                return BX.ajax.runComponentAction(this.payload.card.COMPONENT, name, {
+                    mode: 'class',
+                    signedParameters: this.payload.signedParameters || '',
+                    data: data || {},
+                }).then(function (response) {
+                    return response;
+                }, function () {
+                    self.toastText('error', msg('BELVEB_PROFILE_CONSENT_WITHDRAW_FAIL'));
+
+                    return null;
+                });
+            },
             toggleVis: function (key) {
                 if (!this.draft || !this.draft.pv) {
                     return;
                 }
-                this.draft.pv[key] = !this.draft.pv[key];
+                var wasOn = !!this.draft.pv[key];
+                if (wasOn && this.saved.pv && this.saved.pv[key] && this.visibilityRole(key)) {
+                    this.consentWithdrawRole = key;
+                    this.modal = 'consentWithdraw';
+
+                    return;
+                }
+                this.draft.pv[key] = !wasOn;
                 if (key === 'phone' && this.draft.pv.phone) {
                     if (!this.draft.mobile && this.saved.mobileStored) {
                         this.draft.mobile = this.saved.mobileStored;

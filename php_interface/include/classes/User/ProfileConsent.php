@@ -98,7 +98,27 @@ final class ProfileConsent
     }
 
     /**
-     * Bitrix user fields cleared when a visibility role is withdrawn.
+     * Fields updated synchronously on withdraw (portal photo only; not UP-sourced phone/birthday).
+     *
+     * @param list<string> $roles
+     * @param array<string, mixed> $userRow
+     * @return array<string, mixed>
+     */
+    public static function immediateWithdrawalFieldsForRoles(array $roles, array $userRow): array
+    {
+        $fields = [];
+        foreach ($roles as $role) {
+            if ($role !== VisibilityAgreements::ROLE_PHOTO) {
+                continue;
+            }
+            $fields = array_merge($fields, self::purgePhoto($userRow));
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @deprecated Use {@see immediateWithdrawalFieldsForRoles} for consent withdraw; clears mobile/birthday too.
      *
      * @param list<string> $roles
      * @param array<string, mixed> $userRow
