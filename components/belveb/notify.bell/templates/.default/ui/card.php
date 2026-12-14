@@ -21,8 +21,14 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     @keydown.space.prevent="onCardClick($event, item)"
 >
     <span v-if="item.type === 'urgent'" class="absolute inset-y-0 left-0 w-[3px] bg-danger"></span>
+    <span
+        v-if="isMeetingCancelled(item)"
+        class="flex size-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full"
+    >
+        <img :src="icon('meeting-cancelled')" width="25" height="25" alt="">
+    </span>
     <belveb-avatar
-        v-if="item.type !== 'urgent' && item.view && item.view.author"
+        v-else-if="item.type !== 'urgent' && item.view && item.view.author"
         class="shrink-0"
         :view="item.view.author.avatar || {}"
         :size="40"

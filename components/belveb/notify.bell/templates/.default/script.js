@@ -203,6 +203,11 @@
                 icon: function (name) {
                     return images + 'icon-' + name + '.svg';
                 },
+                isMeetingCancelled: function (item) {
+                    return item.type === 'meeting'
+                        && item.view
+                        && item.view.kind === 'cancelled';
+                },
                 isBusy: function (id) {
                     return !!this.busyIds[id];
                 },

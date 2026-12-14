@@ -26,7 +26,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         class="flex size-[25px] shrink-0 items-center justify-center rounded-[12.5px]"
         :class="sourceClass(item)"
     >
-        <img :src="typeIcon(item)" width="16" height="16" alt="">
+        <img :src="typeIcon(item)" :width="typeIconSize(item)" :height="typeIconSize(item)" alt="">
     </span>
     <div
         class="min-w-0 flex-1 cursor-pointer"
