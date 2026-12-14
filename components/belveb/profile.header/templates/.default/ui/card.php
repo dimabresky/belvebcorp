@@ -202,7 +202,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
     <div v-if="editing" class="profile-edit-notes">
         <section class="profile-edit-notes__card">
             <h2 class="text-heading">{{ msg('BELVEB_PROFILE_VIS_TITLE') }}</h2>
-            <p class="text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
+            <p class="profile-edit-notes__lead text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
             <div v-for="item in consentItems" :key="item.id" class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.role">
