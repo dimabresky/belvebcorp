@@ -70,4 +70,40 @@ test.describe('Employers directory drawer profile link', () => {
 
     expect(errors, 'no uncaught page errors').toEqual([]);
   });
+
+  test('profile link does not overlap close button at 360px viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+
+    const response = await page.goto('/employers/');
+    expect(response?.status()).toBe(200);
+
+    const rows = await people(page);
+    expect(rows.length).toBeGreaterThan(0);
+
+    const target = rows[0];
+    await page.locator(`button[data-person="${target.id}"]`).click();
+
+    const drawer = page.locator('#employers-drawer');
+    const link = drawer.locator('#employers-drawer-profile');
+    const close = drawer.locator('#employers-drawer-close');
+
+    await expect(link).toBeVisible();
+    await expect(close).toBeVisible();
+
+    const linkBox = await link.boundingBox();
+    const closeBox = await close.boundingBox();
+    expect(linkBox).not.toBeNull();
+    expect(closeBox).not.toBeNull();
+    if (!linkBox || !closeBox) {
+      return;
+    }
+
+    const overlapsHorizontally = linkBox.x < closeBox.x + closeBox.width
+      && linkBox.x + linkBox.width > closeBox.x;
+    const overlapsVertically = linkBox.y < closeBox.y + closeBox.height
+      && linkBox.y + linkBox.height > closeBox.y;
+
+    expect(overlapsHorizontally && overlapsVertically, 'profile link must not overlap close').toBe(false);
+    expect(linkBox.x + linkBox.width, 'profile link stays within drawer').toBeLessThanOrEqual(360);
+  });
 });
