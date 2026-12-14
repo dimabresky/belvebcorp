@@ -213,7 +213,7 @@ final class ConsentWithdrawalServiceTest
         );
         $this->assert(!$updated, 'phone path does not call user update');
         $this->assert($this->records !== [], 'phone revoke journaled');
-        $this->assert(!array_key_exists('photoFileRemoved', $this->records[0]), 'no photo flag for phone');
+        $this->assert(array_key_exists('photoFileRemoved', $this->records[0]) && $this->records[0]['photoFileRemoved'] === null, 'phone journal has null photo flag');
     }
 }
 
