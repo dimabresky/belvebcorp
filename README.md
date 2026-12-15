@@ -102,17 +102,34 @@ COption::SetOptionString('main', 'agents_use_crontab', 'N');
 
 **Как это устроено в ядре.** Коробочный `cron_events.php` сам `CAgent::CheckAgents()` не вызывает: задаёт `BX_CRONTAB` и завершает работу через `CMain::FinalActions()` → `Application::end()`. В `Application::initializeBackgroundJobs()` задача `CAgent::CheckAgents()` добавляется **только** при `check_agents == 'Y'`; почтовые события (`\Bitrix\Main\Mail\EventManager::checkEvents`) — при `check_events != 'N'`. При `BX_CRONTAB_SUPPORT` логика `CAgent::OnCron()` делит агенты: с cron (`BX_CRONTAB`) выполняются записи с `IS_PERIOD='N'` (почти все проектные агенты), на хитах — только `IS_PERIOD='Y'`. **Важно:** при `check_agents=N` штатный cron агентов **не выполняет вовсе** — на dev в таком режиме агенты фактически не работали с 2026-12-07, пока не включили `check_agents=Y`.
 
-**Crontab** (пользователь веб-сервера `bitrix`, каждую минуту):
+**Crontab** (пользователь веб-сервера `bitrix`, каждую минуту). Рекомендуется защита от наложения запусков — иначе при долгом проходе cron может копить параллельные процессы:
 
 ```cron
-*/1 * * * * php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php > /dev/null 2>&1
+*/1 * * * * /usr/bin/flock -n /tmp/bitrix_cron_events.lock /usr/bin/timeout 600 /usr/bin/php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php > /dev/null 2>&1
 ```
 
-Добавление: `crontab -u bitrix -e` (или `crontab -e`, если уже под пользователем `bitrix`). Если `php` не в PATH cron, укажите полный путь (`which php`).
+- `flock -n` — новый запуск **не стартует**, пока предыдущий держит файл блокировки `/tmp/bitrix_cron_events.lock`.
+- `timeout 600` — зависший процесс завершается через 10 минут.
+- Пути `/usr/bin/php`, `/usr/bin/flock`, `/usr/bin/timeout` уточните на сервере: `which php`, `which flock`, `which timeout` (в cron PATH часто урезан).
+
+**Установка:**
+
+1. `crontab -u bitrix -e`
+2. Удалить старую строку с `cron_events.php` (если есть).
+3. Вставить строку выше (с актуальными путями).
+4. Сохранить и проверить: `crontab -u bitrix -l`.
+
+**Минимальный вариант** (без `flock`/`timeout`, возможны наложения при долгом проходе):
+
+```cron
+*/1 * * * * /usr/bin/php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php > /dev/null 2>&1
+```
+
+Проверка, что не копятся процессы: `ps aux | grep cron_events | grep -v grep` — обычно **не больше одной** строки.
 
 **Проверка:**
 
-1. Вручную под `bitrix`: `php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php`
+1. Вручную под `bitrix`: `/usr/bin/php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php` (путь к `php` — свой)
 2. В MySQL:
 
 ```sql
