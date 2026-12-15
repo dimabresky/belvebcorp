@@ -52,8 +52,6 @@ final class AbsenceService
         string $end,
         bool $open,
         string $num,
-        int $substitute,
-        bool $notify,
     ): array {
         self::guardUser($userId);
         $typeXml = self::manualType($type);
@@ -83,10 +81,9 @@ final class AbsenceService
         string $end,
         bool $open,
         string $num,
-        int $substitute,
-        bool $notify,
     ): array {
         $existing = self::ownManual($userId, $id);
+        self::assertEditable($existing);
         $existingType = Enums::xml((int) ($existing['UF_TYPE'] ?? 0));
         $typeXml = self::manualType($type, $existingType);
         $wasOpen = self::asDate($existing['UF_DATE_TO'] ?? null) === null;
@@ -126,7 +123,7 @@ final class AbsenceService
 
         $today = self::today();
         if (self::status($start, self::asDate($row['UF_DATE_TO'] ?? null), $today) === 'done') {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
+            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_FINISHED'));
         }
 
         if ($start->getTimestamp() > $today->getTimestamp()) {
@@ -205,6 +202,20 @@ final class AbsenceService
         self::assertClear($userId, $ignoreId, $from, $to);
 
         return $result;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function assertEditable(array $row): void
+    {
+        $from = self::asDate($row['UF_DATE_FROM'] ?? null);
+        if ($from === null) {
+            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
+        }
+        if (self::status($from, self::asDate($row['UF_DATE_TO'] ?? null), self::today()) === 'done') {
+            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_FINISHED'));
+        }
     }
 
     private static function manualType(string $type, ?string $fallback = null): string

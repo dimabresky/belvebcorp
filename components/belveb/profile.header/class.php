@@ -500,8 +500,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         string $end = '',
         string $open = 'N',
         string $num = '',
-        int $substitute = 0,
-        string $notify = 'Y',
         string $type = 'sick',
     ): ?array {
         return $this->absence(fn (int $userId): array => AbsenceService::create(
@@ -511,8 +509,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             $end,
             $this->flag($open),
             $num,
-            $substitute,
-            $this->flag($notify, true),
         ));
     }
 
@@ -525,8 +521,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         string $end = '',
         string $open = 'N',
         string $num = '',
-        int $substitute = 0,
-        string $notify = 'Y',
         string $type = '',
     ): ?array {
         return $this->absence(fn (int $userId): array => AbsenceService::update(
@@ -537,8 +531,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             $end,
             $this->flag($open),
             $num,
-            $substitute,
-            $this->flag($notify, true),
         ));
     }
 
@@ -551,7 +543,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * The owner closes their own sick leave, or drops one that has not started.
+     * The owner closes their own manual absence (sick, trip, training), or drops one that has not started.
      *
      * @return array<string, mixed>|null
      */

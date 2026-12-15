@@ -63,7 +63,6 @@ $payload = [
 ];
 
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/avatar.php';
-include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/people-picker.php';
 include __DIR__ . '/ui/card.php';
 include $_SERVER['DOCUMENT_ROOT'] . '/local/ui/modal.php';
 ?>
