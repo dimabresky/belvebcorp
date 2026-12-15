@@ -32,8 +32,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     </div>
     <p v-if="!loading && error" class="mt-8 text-[15px] text-[#e25b5b]">{{ error }}</p>
     <p v-if="!loading && visible.length === 0" class="mt-8 text-[15px] text-muted"><?= GetMessage('BELVEB_BOOKING_NO_BOOKINGS') ?></p>
-    <ul v-if="!loading" class="mt-[31px] flex flex-col gap-[25px]">
-        <li v-for="row in visible" :key="row.id">
+    <ul v-if="!loading" data-booking-section="current" class="mt-[31px] flex flex-col gap-[25px]">
+        <li v-for="row in visible" :key="row.id" :data-booking-id="row.id">
             <booking-room-card :room="row.room" :booking="row" variant="booked" :assets="payload.assets" @details="details(row.id)" @cancel="cancel(row.id)" @cancel-series="cancel(row.id, 1)"></booking-room-card>
         </li>
     </ul>
@@ -47,9 +47,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <?= GetMessage('BELVEB_BOOKING_DOWNLOAD') ?>
         </button>
     </div>
-    <ul class="mt-6 flex flex-col gap-[5px]">
-        <li v-for="row in pageRows" :key="row.id" class="card border-border px-[19px] py-[10px]">
-            <button type="button" class="flex min-h-[45px] w-full items-center gap-[25px] text-left" :aria-expanded="openId === row.id" @click="openId = openId === row.id ? 0 : row.id">
+    <ul data-booking-section="previous" class="mt-6 flex flex-col gap-[5px]">
+        <li v-for="row in pageRows" :key="row.id" :data-booking-id="row.id" class="card border-border px-[19px] py-[10px]">
+            <button type="button" class="flex min-h-[45px] w-full items-center gap-[25px] text-left" :data-booking-id="row.id" :aria-expanded="openId === row.id" @click="openId = openId === row.id ? 0 : row.id">
                 <span class="flex h-[35px] w-[35px] shrink-0 items-center justify-center rounded-[17.5px] border border-[#c3c2d3]">
                     <img :src="payload.assets.chevronSm" width="20" height="20" alt="" :style="openId === row.id ? {transform: 'rotate(180deg)'} : null">
                 </span>

@@ -21,6 +21,16 @@ BX.namespace('Booking.Domain');
         var bookings = payload.bookings.map(function (row) {
             return this.booking(row, rooms, people);
         }, this);
+        var seen = {};
+        bookings = bookings.filter(function (booking) {
+            var id = booking.id();
+            if (seen[id]) {
+                return false;
+            }
+            seen[id] = true;
+
+            return true;
+        });
 
         return {
             payload: payload,
