@@ -6,7 +6,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 ?>
 <template id="booking-room-detail">
 <div v-if="payload.found" class="mt-6 flex w-full flex-col">
-    <booking-room-card :room="room.view()" variant="detail" :assets="payload.assets" :available="available" @book="scrollToTime"></booking-room-card>
+    <booking-room-card :room="room.view()" variant="detail" :assets="payload.assets" :availability="availability" @book="scrollToTime"></booking-room-card>
     <section ref="time" class="mt-12">
         <booking-time-picker
             :clock="payload.clock"
@@ -21,7 +21,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             :time-to="range.end().text()"
             :durations="payload.filterOptions.durations"
             :end-of-day-timeline="timeline"
-            :disabled="!available"
+            :disabled="availability !== 'available'"
             @day="onDay"
             @select="onSelect"
             @duration="onDuration"
@@ -77,8 +77,8 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
                 return slot.view();
             });
         },
-        available: function () {
-            return this.timeline.accepts(this.range);
+        availability: function () {
+            return this.timeline.rangeAvailability(this.range);
         },
         rows: function () {
             var self = this;

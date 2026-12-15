@@ -137,6 +137,9 @@ jobs:
       - name: Run booking complete agent unit tests
         run: php tests/unit/BookingCompleteAgentTest.php
 
+      - name: Run booking reject codes unit tests
+        run: php tests/unit/BookingRejectCodesTest.php
+
       - name: Run booking mine history order unit tests
         run: php tests/unit/BookingMineHistoryOrderTest.php
 

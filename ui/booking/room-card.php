@@ -50,7 +50,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <div class="flex w-full flex-col gap-px">
             <div class="flex items-center justify-between gap-4">
                 <p class="min-w-0 text-[20px] font-medium leading-[28px] text-muted">{{ room.label }}</p>
-                <booking-status-badge v-if="badge" class="shrink-0 !h-[35px] !px-[22px] !text-[15px] !leading-[22px]" :status="badge"></booking-status-badge>
+                <booking-status-badge v-if="badge" data-testid="booking-room-availability" class="shrink-0 !h-[35px] !px-[22px] !text-[15px] !leading-[22px]" :status="badge"></booking-status-badge>
             </div>
             <h3 class="text-[25px] font-bold leading-[32px] text-foreground">{{ room.title }}</h3>
         </div>
@@ -76,12 +76,12 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-card', {
         variant: {type: String, default: 'list'},
         booking: {type: Object, default: null},
         assets: {type: Object, required: true},
-        available: {type: Boolean, default: true},
+        availability: {type: String, default: 'available'},
     },
     computed: {
         badge: function () {
             if (this.variant === 'detail') {
-                return this.available ? 'available' : 'busy';
+                return this.availability;
             }
             return '';
         },
