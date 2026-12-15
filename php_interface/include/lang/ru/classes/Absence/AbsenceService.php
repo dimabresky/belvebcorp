@@ -3,6 +3,7 @@
 $MESS['BELVEB_ABSENCE_ERR_STORAGE'] = 'Список отсутствий ещё не готов. Повторите позже.';
 $MESS['BELVEB_ABSENCE_ERR_NOT_FOUND'] = 'Запись не найдена.';
 $MESS['BELVEB_ABSENCE_ERR_LOCKED'] = 'Эту запись нельзя изменить из профиля.';
+$MESS['BELVEB_ABSENCE_ERR_FINISHED'] = 'Этот период отсутствия уже завершился. Изменить или закрыть его нельзя.';
 $MESS['BELVEB_ABSENCE_ERR_START'] = 'Укажите первый день болезни.';
 $MESS['BELVEB_ABSENCE_ERR_FUTURE'] = 'Больничный начинается не позже сегодняшнего дня. Отсутствие на будущие даты оформляет руководитель.';
 $MESS['BELVEB_ABSENCE_ERR_END'] = 'Укажите последний день или отметьте, что дата выхода неизвестна.';

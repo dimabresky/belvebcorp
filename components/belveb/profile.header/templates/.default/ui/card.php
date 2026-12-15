@@ -257,9 +257,20 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             <div>
                 <p class="text-[15px] font-medium leading-[18px] text-primary">{{ msg('BELVEB_PROFILE_ABS_TYPE') }}</p>
                 <div class="mt-2 flex flex-wrap gap-2" role="group" :aria-label="msg('BELVEB_PROFILE_ABS_TYPE')">
-                    <span class="btn btn-primary-sm h-10 gap-2"><span class="inline-flex" v-html="icon('thermo')"></span>{{ msg('BELVEB_PROFILE_ABS_SICK') }}</span>
-                    <button type="button" class="btn btn-ghost gap-2" @click="openLock($event, 'BELVEB_PROFILE_LOCK_VACATION', '')"><span class="inline-flex" v-html="icon('sun')"></span>{{ msg('BELVEB_PROFILE_ABS_VACATION') }}<span class="inline-flex" v-html="lockSvg"></span></button>
-                    <button type="button" class="btn btn-ghost gap-2" @click="openLock($event, 'BELVEB_PROFILE_LOCK_TRIP', '')"><span class="inline-flex" v-html="icon('brief')"></span>{{ msg('BELVEB_PROFILE_ABS_TRIP') }}<span class="inline-flex" v-html="lockSvg"></span></button>
+                    <button
+                        v-for="opt in absManualTypes"
+                        :key="opt.id"
+                        type="button"
+                        class="btn h-10 gap-2"
+                        :class="absForm.type === opt.id ? 'btn-primary-sm' : 'btn-ghost'"
+                        :aria-pressed="absForm.type === opt.id"
+                        @click="setAbsType(opt.id)"
+                    >
+                        <span class="inline-flex" v-html="icon(opt.icon)"></span>{{ msg(opt.labelKey) }}
+                    </button>
+                    <button type="button" class="btn btn-ghost gap-2" @click="openLock($event, 'BELVEB_PROFILE_LOCK_VACATION_ABS')">
+                        <span class="inline-flex" v-html="icon('sun')"></span>{{ msg('BELVEB_PROFILE_ABS_VACATION') }}<span class="inline-flex" v-html="lockSvg"></span>
+                    </button>
                 </div>
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
@@ -267,44 +278,28 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     <input id="profile-abs-start" ref="absStart" class="<?= $field ?> cursor-pointer" type="text" readonly autocomplete="off" placeholder="дд.мм.гггг">
                 </label>
                 <label class="booking-date relative text-[15px] font-medium leading-[18px] text-primary" for="profile-abs-end">{{ msg('BELVEB_PROFILE_ABS_END') }}
-                    <input id="profile-abs-end" ref="absEnd" class="<?= $field ?> cursor-pointer disabled:bg-canvas disabled:text-muted" type="text" readonly autocomplete="off" placeholder="дд.мм.гггг" :disabled="absForm.open">
+                    <input id="profile-abs-end" ref="absEnd" class="<?= $field ?> cursor-pointer" type="text" readonly autocomplete="off" placeholder="дд.мм.гггг">
                 </label>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-body text-muted">{{ msg('BELVEB_PROFILE_ABS_DAYS') }}</span>
                 <button v-for="chip in [3, 5, 7, 14]" :key="chip" type="button" class="btn h-10" :class="daysMatch(chip) ? 'btn-primary-sm' : 'btn-ghost'" @click="setDays(chip)">{{ msg('BELVEB_PROFILE_ABS_D' + chip) }}</button>
             </div>
-            <label class="flex items-start gap-2 text-body text-foreground"><input type="checkbox" v-model="absForm.open" @change="onAbsOpen">{{ msg('BELVEB_PROFILE_ABS_OPEN') }}</label>
             <p v-if="absSummary" class="text-body text-foreground" aria-live="polite">{{ absSummary }}</p>
-            <div class="grid gap-3 sm:grid-cols-2">
-                <label class="text-[15px] font-medium leading-[18px] text-primary" for="profile-abs-num">{{ msg('BELVEB_PROFILE_ABS_NUM') }} <span class="font-normal text-muted">{{ msg('BELVEB_PROFILE_HR_OPTIONAL') }}</span>
-                    <input id="profile-abs-num" class="<?= $field ?>" type="text" maxlength="20" v-model="absForm.num" :placeholder="msg('BELVEB_PROFILE_ABS_NUM_PH')" autocomplete="off">
-                </label>
-                <div class="relative">
-                    <p class="text-[15px] font-medium leading-[18px] text-primary">{{ msg('BELVEB_PROFILE_ABS_SUB') }} <span class="font-normal text-muted">{{ msg('BELVEB_PROFILE_HR_OPTIONAL') }}</span></p>
-                    <button type="button" class="<?= $field ?> flex items-center justify-between text-left" :aria-expanded="absPeopleOpen" @click="absPeopleOpen = !absPeopleOpen">
-                        <span class="truncate">{{ absForm.substitute ? absForm.substitute.name : msg('BELVEB_PROFILE_ABS_NONE') }}</span>
-                        <span class="inline-flex text-muted" v-html="icon('chevron')"></span>
-                    </button>
-                    <button v-if="absPeopleOpen && absForm.substitute" type="button" class="mt-1 text-body font-medium text-primary" @click="clearSubstitute">{{ msg('BELVEB_PROFILE_ABS_NONE') }}</button>
-                    <belveb-people-picker v-if="absPeopleOpen" :selected="absSelected" :multiple="false" :search="searchStaff" :placeholder="msg('BELVEB_PROFILE_ABS_PEOPLE_SEARCH')" :empty="msg('BELVEB_PROFILE_ABS_PEOPLE_EMPTY')" @toggle="pickSubstitute" @close="absPeopleOpen = false"></belveb-people-picker>
-                </div>
-            </div>
-            <label class="flex items-start gap-2 text-body text-foreground"><input type="checkbox" v-model="absForm.notify">{{ msg('BELVEB_PROFILE_ABS_NOTIFY') }}<template v-if="saved.manager && saved.manager.name">: {{ saved.manager.name }}</template></label>
-            <div class="flex gap-2 rounded-[12px] border border-border bg-white p-3 text-body text-muted">
-                <span class="inline-flex shrink-0 text-primary" v-html="icon('info')"></span>
-                <p>{{ absVis }}</p>
-            </div>
+            <p v-if="absForm.legacyOpen && !absForm.end" class="text-body text-muted">{{ msg('BELVEB_PROFILE_ABS_LEGACY_OPEN') }}</p>
+            <label v-if="absForm.type === 'sick'" class="text-[15px] font-medium leading-[18px] text-primary" for="profile-abs-num">{{ msg('BELVEB_PROFILE_ABS_NUM') }} <span class="font-normal text-muted">{{ msg('BELVEB_PROFILE_HR_OPTIONAL') }}</span>
+                <input id="profile-abs-num" class="<?= $field ?>" type="text" maxlength="20" v-model="absForm.num" :placeholder="msg('BELVEB_PROFILE_ABS_NUM_PH')" autocomplete="off">
+            </label>
             <p v-if="absError" class="text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ absError }}</p>
             <div class="flex flex-wrap gap-3">
-                <button type="submit" class="btn btn-primary-sm h-10" :disabled="absBusy">{{ absForm.id ? msg('BELVEB_PROFILE_ABS_SAVE') : msg('BELVEB_PROFILE_ABS_ADD') }}</button>
+                <button type="submit" class="btn btn-primary-sm h-10" :disabled="absBusy">{{ absForm.id ? msg('BELVEB_PROFILE_ABS_SAVE') : msg('BELVEB_PROFILE_ABS_SUBMIT') }}</button>
                 <button type="button" class="btn btn-ghost" @click="cancelAbsence">{{ msg('BELVEB_PROFILE_CANCEL') }}</button>
             </div>
         </form>
         <ul v-if="absences.length" class="mt-4 flex flex-col gap-3">
             <li v-for="item in absences" :key="item.id" class="flex flex-col gap-3 rounded-[12px] border px-4 py-3 sm:flex-row sm:items-center sm:justify-between" :class="item.status === 'now' ? 'border-primary bg-tint' : 'border-border bg-white'">
                 <div class="flex min-w-0 gap-3">
-                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-tint text-primary" v-html="icon(item.type === 'vacation' ? 'sun' : (item.type === 'trip' ? 'brief' : 'thermo'))"></span>
+                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-tint text-primary" v-html="icon(absenceIcon(item))"></span>
                     <div class="min-w-0">
                         <p class="flex flex-wrap items-center gap-2 text-body text-foreground">
                             <b class="font-medium">{{ item.typeLabel }}</b>
@@ -512,6 +507,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         thermo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 14.76V4.5a2.5 2.5 0 00-5 0v10.26a4.5 4.5 0 105 0z"></path></svg>',
         sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path></svg>',
         brief: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"></path></svg>',
+        study: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 004 19.5v-15A2.5 2.5 0 016.5 2z"></path></svg>',
         info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 8h.01"></path></svg>',
         chevron: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>',
     };
@@ -889,7 +885,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
     }
 
     function blankAbsence(today) {
-        return {id: 0, start: today || '', end: '', open: false, num: '', substitute: null, notify: true};
+        return {id: 0, type: 'sick', start: today || '', end: '', num: '', legacyOpen: false};
     }
 
     function parseIso(iso) {
@@ -1036,7 +1032,11 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 absForm: blankAbsence(''),
                 absError: '',
                 absBusy: false,
-                absPeopleOpen: false,
+                absManualTypes: [
+                    {id: 'sick', icon: 'thermo', labelKey: 'BELVEB_PROFILE_ABS_SICK'},
+                    {id: 'trip', icon: 'brief', labelKey: 'BELVEB_PROFILE_ABS_TRIP'},
+                    {id: 'training', icon: 'study', labelKey: 'BELVEB_PROFILE_ABS_TRAINING'},
+                ],
                 consentWithdrawRole: '',
                 consentWithdrawBusy: false,
             };
@@ -1236,16 +1236,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
 
                 return tiles;
             },
-            absSelected: function () {
-                return this.absForm.substitute ? [this.absForm.substitute] : [];
-            },
             absSummary: function () {
                 var form = this.absForm;
                 if (!this.absOpen) {
                     return '';
-                }
-                if (form.open) {
-                    return msg('BELVEB_PROFILE_ABS_SUM_OPEN');
                 }
                 if (!form.start || !form.end || form.end < form.start) {
                     return '';
@@ -1259,14 +1253,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     .replace('#WORK#', String(work))
                     .replace('#WORK_WORD#', plural(work, msg('BELVEB_PROFILE_ABS_WORK_1'), msg('BELVEB_PROFILE_ABS_WORK_2'), msg('BELVEB_PROFILE_ABS_WORK_5')));
             },
-            absVis: function () {
-                var form = this.absForm;
-                if (form.open || !form.end) {
-                    return msg('BELVEB_PROFILE_ABS_VIS_OPEN');
-                }
-
-                return msg('BELVEB_PROFILE_ABS_VIS_DATE').replace('#DATE#', showDate(form.end));
-            },
         },
         watch: {
             absOpen: function (open) {
@@ -1279,10 +1265,16 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     self.mountAbsDates();
                 });
             },
-            absToday: function (value) {
-                var date = parseIso(value);
-                if (this.absStartPicker && date) {
-                    this.absStartPicker.setOptions({maxDate: date});
+            absToday: function () {
+                this.refreshAbsStartMax();
+            },
+            'absForm.type': function () {
+                this.refreshAbsStartMax();
+                if (this.absOpen) {
+                    var self = this;
+                    this.$nextTick(function () {
+                        self.remountAbsDates();
+                    });
                 }
             },
             'absForm.start': function (value) {
@@ -1406,7 +1398,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.modal = '';
                 this.pop = null;
                 this.absOpen = false;
-                this.absPeopleOpen = false;
                 this.absError = '';
                 markLower(false);
             },
@@ -1877,6 +1868,47 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             icon: function (name) {
                 return ABS_ICONS[name] || '';
             },
+            absenceIcon: function (item) {
+                if (!item || !item.type) {
+                    return 'thermo';
+                }
+                if (item.type === 'vacation') {
+                    return 'sun';
+                }
+                if (item.type === 'trip') {
+                    return 'brief';
+                }
+                if (item.type === 'training') {
+                    return 'study';
+                }
+
+                return 'thermo';
+            },
+            setAbsType: function (type) {
+                if (!type || this.absForm.type === type) {
+                    return;
+                }
+                this.absForm.type = type;
+                if (type !== 'sick') {
+                    this.absForm.num = '';
+                }
+                this.absError = '';
+            },
+            refreshAbsStartMax: function () {
+                if (!this.absStartPicker) {
+                    return;
+                }
+                var today = parseIso(this.absToday);
+                if (this.absForm.type === 'sick' && today) {
+                    this.absStartPicker.setOptions({maxDate: today});
+                } else {
+                    this.absStartPicker.setOptions({maxDate: undefined});
+                }
+            },
+            remountAbsDates: function () {
+                this.destroyAbsDates();
+                this.mountAbsDates();
+            },
             mountAbsDates: function () {
                 if (typeof Datepicker !== 'function' || !this.$refs.absStart || !this.$refs.absEnd) {
                     return;
@@ -1890,7 +1922,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     weekStart: 1,
                     todayHighlight: true,
                 };
-                if (today) {
+                if (today && this.absForm.type === 'sick') {
                     startOpts.maxDate = today;
                 }
                 var endOpts = {
@@ -1969,38 +2001,32 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.absEndPicker.setOptions({minDate: min});
                 }
             },
-            onAbsOpen: function () {
-                if (this.absForm.open) {
-                    this.absForm.end = '';
-                }
-                this.absError = '';
-            },
             openAbsence: function () {
                 this.absForm = blankAbsence(this.absToday);
                 this.absError = '';
-                this.absPeopleOpen = false;
                 this.absOpen = true;
             },
             cancelAbsence: function () {
                 this.absOpen = false;
-                this.absPeopleOpen = false;
                 this.absError = '';
             },
             daysMatch: function (days) {
                 var form = this.absForm;
-                if (form.open || !form.start || !form.end) {
+                if (!form.start || !form.end) {
                     return false;
                 }
 
                 return calendarDays(form.start, form.end) === days;
             },
             setDays: function (days) {
-                var start = this.absForm.start || this.absToday;
+                var start = this.absForm.start || (this.absForm.type === 'sick' ? this.absToday : '');
+                if (!start && this.absForm.type !== 'sick') {
+                    start = this.absToday || '';
+                }
                 if (!start) {
                     return;
                 }
                 this.absForm.start = start;
-                this.absForm.open = false;
                 this.absForm.end = addDays(start, days - 1);
                 this.absError = '';
             },
@@ -2035,48 +2061,21 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     return null;
                 });
             },
-            searchStaff: function (query) {
-                return BX.ajax.runComponentAction(this.payload.card.COMPONENT, 'people', {
-                    mode: 'class',
-                    signedParameters: this.payload.signedParameters || '',
-                    data: {query: query},
-                }).then(function (response) {
-                    return (response.data && response.data.people) || [];
-                }, function () {
-                    return [];
-                });
-            },
-            pickSubstitute: function (person) {
-                if (!person || !person.id) {
-                    return;
-                }
-                if (Number(person.id) === Number(this.payload.card.USER_ID || 0)) {
-                    this.absError = msg('BELVEB_PROFILE_ABS_ERR_SELF');
-                    return;
-                }
-                this.absForm.substitute = {id: person.id, name: person.name};
-                this.absPeopleOpen = false;
-                this.absError = '';
-            },
-            clearSubstitute: function () {
-                this.absForm.substitute = null;
-                this.absPeopleOpen = false;
-            },
             absenceProblem: function () {
                 var form = this.absForm;
                 if (!form.start) {
                     return msg('BELVEB_PROFILE_ABS_ERR_START');
                 }
-                if (this.absToday && form.start > this.absToday) {
-                    return msg('BELVEB_PROFILE_ABS_ERR_FUTURE');
+                if (form.type === 'sick' && this.absToday && form.start > this.absToday) {
+                    return msg('BELVEB_PROFILE_ABS_ERR_FUTURE_SICK');
                 }
-                if (!form.open && !form.end) {
+                if (!form.end && !form.legacyOpen) {
                     return msg('BELVEB_PROFILE_ABS_ERR_END');
                 }
-                if (!form.open && form.end < form.start) {
+                if (form.end && form.end < form.start) {
                     return msg('BELVEB_PROFILE_ABS_ERR_ORDER');
                 }
-                var end = form.open ? '' : form.end;
+                var end = form.end || '';
                 var hit = null;
                 this.absences.some(function (item) {
                     if (form.id && item.id === form.id) {
@@ -2114,12 +2113,11 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.absError = '';
                 this.absenceAction(creating ? 'create' : 'update', {
                     id: form.id || 0,
+                    type: form.type || 'sick',
                     start: form.start,
-                    end: form.open ? '' : form.end,
-                    open: form.open ? 'Y' : 'N',
-                    num: form.num.trim(),
-                    substitute: form.substitute ? form.substitute.id : 0,
-                    notify: form.notify ? 'Y' : 'N',
+                    end: form.end || '',
+                    open: form.legacyOpen && !form.end ? 'Y' : 'N',
+                    num: form.type === 'sick' ? form.num.trim() : '',
                 }).then(function (response) {
                     self.absBusy = false;
                     if (!response || !response.data) {
@@ -2127,7 +2125,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     }
                     self.applyAbsences(response.data);
                     self.absOpen = false;
-                    self.absPeopleOpen = false;
                     self.toast('success', creating ? 'BELVEB_PROFILE_ABS_SAVED' : 'BELVEB_PROFILE_ABS_UPDATED');
                 });
             },
@@ -2135,17 +2132,16 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (!item.canEdit) {
                     return;
                 }
+                var legacyOpen = !!item.open && !item.end;
                 this.absForm = {
                     id: item.id,
+                    type: item.type || 'sick',
                     start: item.start,
-                    end: item.end,
-                    open: !!item.open,
+                    end: item.end || '',
                     num: item.num || '',
-                    substitute: item.substitute ? {id: item.substitute.id, name: item.substitute.name} : null,
-                    notify: !!item.notify,
+                    legacyOpen: legacyOpen,
                 };
                 this.absError = '';
-                this.absPeopleOpen = false;
                 this.absOpen = true;
             },
             dropAbsence: function (item) {

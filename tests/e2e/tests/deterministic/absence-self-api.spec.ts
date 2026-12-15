@@ -135,8 +135,6 @@ test.describe('Profile absence self API', () => {
         end: range.end,
         open: 'N',
         num: '',
-        substitute: 0,
-        notify: 'N',
       });
       if (createTrip.ok === false) {
         throw new Error(createTrip.error);
@@ -153,8 +151,6 @@ test.describe('Profile absence self API', () => {
         end: range.end,
         open: 'N',
         num: '',
-        substitute: 0,
-        notify: 'N',
       });
       expect(badVacation.ok).toBe(false);
 
@@ -164,8 +160,6 @@ test.describe('Profile absence self API', () => {
         end: '',
         open: 'Y',
         num: 'E2E-TEST-OPEN',
-        substitute: 0,
-        notify: 'N',
       });
       expect(badOpen.ok).toBe(false);
     } finally {
