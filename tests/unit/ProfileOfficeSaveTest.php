@@ -90,7 +90,9 @@ final class ProfileOfficeSaveTest
         $this->assert(str_contains($card, "append('office'"), 'form posts office');
         $this->assert(str_contains($card, 'profile-office'), 'edit form has office input');
         $this->assert(str_contains($card, 'function officeOk'), 'client office validation');
-        $this->assert(!preg_match('/v-if="!editing && saved\.address".*\n.*profile-office/s', $card), 'office input only in edit mode');
+        $this->assert(!preg_match('/v-if="!editing && saved\.address".*\n.*id="profile-office"/s', $card), 'office input only in edit mode');
+        $this->assert(str_contains($card, 'data-testid="profile-office-value"'), 'view mode office test id');
+        $this->assert(str_contains($card, 'officeCodePoints'), 'client uses code point length');
     }
 }
 
