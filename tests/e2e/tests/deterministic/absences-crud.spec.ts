@@ -148,10 +148,11 @@ test.describe('Profile absences CRUD', () => {
 
       await page.reload();
       await openProfileEdit(page);
-      await expect(page.getByText(`Лист № ${marker}`)).toBeVisible({ timeout: 30_000 });
+      const absences = page.locator('#profile-absences');
+      await expect(absences.getByText(`Лист № ${marker}`)).toBeVisible({ timeout: 30_000 });
 
-      const row = page.locator('li').filter({ hasText: marker });
-      await row.getByRole('button', { name: /Удалить/i }).click();
+      const row = absences.locator('li').filter({ hasText: marker });
+      await row.getByRole('button', { name: /^Удалить$/i }).click();
       await expect(page.getByText(/Отсутствие удалено/i)).toBeVisible({ timeout: 30_000 });
       createdId = 0;
     } finally {

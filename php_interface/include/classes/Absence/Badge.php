@@ -17,10 +17,16 @@ final class Badge
 
     public const TYPE_VACATION = 'vacation';
 
+    public const TYPE_TRIP = 'trip';
+
+    public const TYPE_TRAINING = 'training';
+
     /** @var array<string, string> */
     private const ICON = [
         self::TYPE_SICK => self::TYPE_SICK,
         self::TYPE_VACATION => self::TYPE_VACATION,
+        self::TYPE_TRIP => self::TYPE_TRIP,
+        self::TYPE_TRAINING => self::TYPE_TRAINING,
     ];
 
     public static function forUser(int $userId): ?array

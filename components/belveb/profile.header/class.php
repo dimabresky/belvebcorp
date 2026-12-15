@@ -22,7 +22,6 @@ use Belveb\User\ProfilePage;
 use Belveb\User\VisibilityAgreements;
 use Belveb\Absence\AbsenceService;
 use Belveb\Absence\Badge;
-use Belveb\People\Search;
 use Belveb\Profile\CoverException;
 use Belveb\Profile\CoverService;
 use Belveb\Profile\ImageException;
@@ -550,22 +549,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     public function markReturnedAction(int $id = 0): ?array
     {
         return $this->absence(static fn (int $userId): array => AbsenceService::markReturned($userId, $id));
-    }
-
-    /**
-     * Employees and bosses for the substitute field. An empty query returns the first 100 by surname.
-     *
-     * @return array{people: list<array{id: int, name: string}>}|null
-     */
-    public function peopleAction(string $query = ''): ?array
-    {
-        if ($this->isColleagueView() || $this->userId() < 1) {
-            $this->fail('forbidden');
-
-            return null;
-        }
-
-        return ['people' => Search::find($query)];
     }
 
     /**

@@ -172,8 +172,8 @@ namespace {
         {
             $this->assertEquals('sick', Badge::iconKey(Badge::TYPE_SICK), 'Sick icon key');
             $this->assertEquals('vacation', Badge::iconKey(Badge::TYPE_VACATION), 'Vacation icon key');
-            $this->assertEquals(null, Badge::iconKey('trip'), 'Trip has no icon');
-            $this->assertEquals(null, Badge::iconKey('training'), 'Training has no icon');
+            $this->assertEquals('trip', Badge::iconKey('trip'), 'Trip icon key');
+            $this->assertEquals('training', Badge::iconKey('training'), 'Training icon key');
             $this->assertEquals(null, Badge::iconKey('other'), 'Other has no icon');
             $this->assertEquals(null, Badge::iconKey(''), 'Empty type has no icon');
             $this->assertEquals(null, Badge::iconKey('unknown'), 'Unknown type has no icon');
