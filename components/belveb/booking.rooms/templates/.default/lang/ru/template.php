@@ -78,7 +78,6 @@ $MESS['BELVEB_BOOKING_DURATION_90'] = '1,5 ч';
 $MESS['BELVEB_BOOKING_DURATION_120'] = '2 ч';
 $MESS['BELVEB_BOOKING_UNTIL_DAY_END'] = 'До конца дня';
 $MESS['BELVEB_BOOKING_UNTIL_DAY_BUSY'] = 'С #FROM# до #TO# переговорная занята';
-$MESS['BELVEB_BOOKING_UNTIL_DAY_PAST'] = 'Оставшееся время уже прошло';
 $MESS['BELVEB_BOOKING_UNTIL_DAY_SHORT'] = 'До конца дня меньше #MIN# минут';
 $MESS['BELVEB_BOOKING_NEAREST'] = 'Ближайшее свободное';
 $MESS['BELVEB_BOOKING_BOOK'] = 'Забронировать';

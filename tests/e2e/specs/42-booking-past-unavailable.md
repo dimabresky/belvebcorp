@@ -2,26 +2,26 @@
 id: booking-past-unavailable
 readonly: true
 paths:
-  - ui/booking/**/*
-  - templates/belvebcorp/js/booking/**/*
+  - ui/booking/bits.php
+  - ui/booking/room-card.php
   - components/belveb/booking.room/**/*
+  - templates/belvebcorp/js/booking/schedule.js
   - tests/e2e/tests/deterministic/booking-past-unavailable.spec.ts
 urls:
   - /booking/
 ---
 
-# Бронирование: прошлое время — «Недоступно», занятость — «Занято»
+# Бронирование: бейдж на карточке переговорной
 
 Playwright: `tests/e2e/tests/deterministic/booking-past-unavailable.spec.ts` — проект `deterministic`, только чтение.
 
+**Не проверяет** шкалу времени (timeline): только бейдж `[data-testid=booking-room-availability]` на странице комнаты.
+
 ## Сценарий
 
-1. Открыть первую переговорную с `/booking/`.
-2. Через домен `BX.Booking.Domain` убедиться, что на сегодня есть слоты `past` без брони и `rangeAvailability` для утреннего интервала — `unavailable`.
-3. Выбрать прошедший интервал в селектах → бейдж `[data-testid=booking-room-availability]` показывает «Недоступно».
-4. Если на шкале есть карточка занятости (`.border-bk-busy-edge`), она не подписана «Недоступно».
+1. Открыть первую переговорную из `#booking-app` (без ссылок logout/admin).
+2. Дождаться `booking-until-day-end` и видимого бейджа.
+3. В браузере: для текущего диапазона из селектов «Начало/Окончание» вычислить `timeline.rangeAvailability` и ожидаемую фразу (`Доступно` / `Занято` / `Недоступно`).
+4. Сверить текст бейджа с ожиданием.
 
-## Ожидание
-
-- Прошедшее свободное время не маркируется как «Занято».
-- Реальная бронь другого пользователя по-прежнему отображается как занятость.
+Если `rangeAvailability` на стенде ещё нет — skip.

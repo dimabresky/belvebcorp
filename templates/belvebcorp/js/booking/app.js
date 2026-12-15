@@ -210,9 +210,6 @@ BX.Booking.endOfDayTooltip = function (state) {
             .replace('#FROM#', state.busyFrom || '')
             .replace('#TO#', state.busyTo || '');
     }
-    if (state.reason === 'past') {
-        return BX.message('BELVEB_BOOKING_UNTIL_DAY_PAST');
-    }
     if (state.reason === 'short') {
         var min = (BX.Booking.Domain.rules && BX.Booking.Domain.rules.minDuration) || 30;
         return BX.message('BELVEB_BOOKING_UNTIL_DAY_SHORT').replace('#MIN#', String(min));

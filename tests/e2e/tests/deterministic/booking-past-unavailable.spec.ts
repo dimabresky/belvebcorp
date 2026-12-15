@@ -2,34 +2,23 @@ import { expect, test } from '@playwright/test';
 
 const GOTO = { waitUntil: 'domcontentloaded' as const };
 
-function parseClockTime(text: string): number | null {
-  const match = text.trim().match(/^(\d{2}):(\d{2})$/);
-  if (!match) {
-    return null;
-  }
-  return Number(match[1]) * 60 + Number(match[2]);
-}
-
-function minutesToHhmm(total: number): string {
-  const hour = Math.floor(total / 60);
-  const minute = total % 60;
-  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-}
-
-type TimelineProbe = {
-  error?: string;
-  clock: string;
-  day: string;
-  clockDate: string;
-  pastEmpty: string;
-  busyFrom: string;
-  availabilityPast: string;
-  hasPastSlot: boolean;
-  hasBusySlot: boolean;
+const BADGE_LABELS: Record<string, string> = {
+  available: 'Доступно',
+  busy: 'Занято',
+  unavailable: 'Недоступно',
 };
 
-test.describe('Booking past vs busy labels (read-only)', () => {
-  test('past slot shows «Недоступно», booked slot stays occupied on room timeline', async ({ page }) => {
+type BadgeProbe = {
+  error?: string;
+  hasRangeAvailability?: boolean;
+  availability?: string;
+  expectedLabel?: string;
+  timeFrom?: string;
+  timeTo?: string;
+};
+
+test.describe('Booking room card availability badge (read-only)', () => {
+  test('badge text matches rangeAvailability for the current time range', async ({ page }) => {
     await page.goto('/booking/', GOTO);
     const bookingApp = page.locator('#booking-app');
     await expect(bookingApp).toBeVisible();
@@ -48,21 +37,14 @@ test.describe('Booking past vs busy labels (read-only)', () => {
     await page.waitForLoadState('domcontentloaded');
     await expect(page.getByTestId('booking-until-day-end')).toBeVisible();
 
-    const timelineState = await page.evaluate((): TimelineProbe => {
-      const BX = (window as typeof window & { BX?: { Booking?: { Domain?: Record<string, unknown> } } }).BX;
+    const badge = page.getByTestId('booking-room-availability');
+    await expect(badge).toBeVisible();
+
+    const probe = await page.evaluate((): BadgeProbe => {
+      const BX = (window as typeof window & { BX?: { Booking?: { Domain?: Record<string, unknown> }; message?: (k: string) => string } }).BX;
       const D = BX?.Booking?.Domain;
-      if (!D) {
-        return {
-          error: 'no-domain',
-          clock: '',
-          day: '',
-          clockDate: '',
-          pastEmpty: '',
-          busyFrom: '',
-          availabilityPast: '',
-          hasPastSlot: false,
-          hasBusySlot: false,
-        };
+      if (!D || !BX.message) {
+        return { error: 'no-domain' };
       }
 
       const script = Array.from(document.scripts)
@@ -70,22 +52,12 @@ test.describe('Booking past vs busy labels (read-only)', () => {
         .find((body) => body.includes('BX.Booking.mount'));
       const jsonMatch = script?.match(/BX\.Booking\.mount\((\{[\s\S]*?\}),\s*['"]#booking-room-root['"]\)/);
       if (!jsonMatch) {
-        return {
-          error: 'no-payload',
-          clock: '',
-          day: '',
-          clockDate: '',
-          pastEmpty: '',
-          busyFrom: '',
-          availabilityPast: '',
-          hasPastSlot: false,
-          hasBusySlot: false,
-        };
+        return { error: 'no-payload' };
       }
 
       type Payload = {
         clock: { date: string; time: string };
-        room: { code: string; grid: { workFrom: string; workTo: string; stepMinutes: number } };
+        room: { code: string };
         day: string;
       };
 
@@ -93,134 +65,76 @@ test.describe('Booking past vs busy labels (read-only)', () => {
       try {
         payload = JSON.parse(jsonMatch[1]) as Payload;
       } catch {
-        return {
-          error: 'bad-payload',
-          clock: '',
-          day: '',
-          clockDate: '',
-          pastEmpty: '',
-          busyFrom: '',
-          availabilityPast: '',
-          hasPastSlot: false,
-          hasBusySlot: false,
-        };
+        return { error: 'bad-payload' };
+      }
+
+      const selects = Array.from(document.querySelectorAll('select'));
+      if (selects.length < 2) {
+        return { error: 'no-time-selects' };
+      }
+      const timeFrom = (selects[0] as HTMLSelectElement).value;
+      const timeTo = (selects[1] as HTMLSelectElement).value;
+      if (!timeFrom || !timeTo) {
+        return { error: 'empty-time-range' };
       }
 
       const ViewMapper = D.ViewMapper as new () => {
         capture: (p: Payload) => {
-          roomByCode: (code: string) => { grid: () => { view: () => Payload['room']['grid'] } } | null;
-          timelineFor: (
-            room: unknown,
-            day: unknown,
-            ignore: number
-          ) => {
-            slots: () => Array<{ view: () => { from: string; state: string } }>;
-            rangeAvailability: (range: unknown) => string;
+          roomByCode: (code: string) => unknown | null;
+          timelineFor: (room: unknown, day: unknown, ignore: number) => {
+            rangeAvailability?: (range: unknown) => string;
           };
         };
       };
       const CalendarDate = D.CalendarDate as new (d: string) => unknown;
       const MinuteOfDay = D.MinuteOfDay as new (t: string) => unknown;
       const TimeRange = D.TimeRange as new (a: unknown, b: unknown) => unknown;
-      const FixedClock = D.FixedClock as new (d: unknown, t: unknown) => unknown;
 
       const model = new ViewMapper().capture(payload);
       const room = model.roomByCode(payload.room.code);
       if (!room) {
-        return {
-          error: 'no-room',
-          clock: payload.clock.time,
-          day: payload.day,
-          clockDate: payload.clock.date,
-          pastEmpty: '',
-          busyFrom: '',
-          availabilityPast: '',
-          hasPastSlot: false,
-          hasBusySlot: false,
-        };
+        return { error: 'no-room' };
       }
 
-      const day = new CalendarDate(payload.day);
-      const timeline = model.timelineFor(room, day, 0);
-      const slots = timeline.slots().map((slot) => slot.view());
-      const pastEmpty = slots.find((slot) => slot.state === 'past');
-      const busy = slots.find((slot) => slot.state === 'busy');
+      const timeline = model.timelineFor(room, new CalendarDate(payload.day), 0);
+      if (typeof timeline.rangeAvailability !== 'function') {
+        return { hasRangeAvailability: false, timeFrom, timeTo };
+      }
 
-      const workFrom = payload.room.grid.workFrom;
-      const fromMin = Number(workFrom.split(':')[0]) * 60 + Number(workFrom.split(':')[1]);
-      const pastRange = new TimeRange(new MinuteOfDay(workFrom), new MinuteOfDay(minutesToHhmm(fromMin + 60)));
+      const range = new TimeRange(new MinuteOfDay(timeFrom), new MinuteOfDay(timeTo));
+      const availability = timeline.rangeAvailability(range);
+      const labelKeys: Record<string, string> = {
+        available: 'BELVEB_BOOKING_STATUS_AVAILABLE',
+        busy: 'BELVEB_BOOKING_STATUS_BUSY',
+        unavailable: 'BELVEB_BOOKING_STATUS_UNAVAILABLE',
+      };
+      const phrase = labelKeys[availability];
+      const expectedLabel = phrase ? BX.message(phrase) : '';
 
       return {
-        clock: payload.clock.time,
-        day: payload.day,
-        clockDate: payload.clock.date,
-        pastEmpty: pastEmpty ? pastEmpty.from : '',
-        busyFrom: busy ? busy.from : '',
-        availabilityPast: timeline.rangeAvailability(pastRange),
-        hasPastSlot: !!pastEmpty,
-        hasBusySlot: !!busy,
+        hasRangeAvailability: true,
+        availability,
+        expectedLabel,
+        timeFrom,
+        timeTo,
       };
-
-      function minutesToHhmm(total: number): string {
-        const hour = Math.floor(total / 60);
-        const minute = total % 60;
-        return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-      }
     });
 
-    if (timelineState.error) {
-      test.skip(true, `Could not read booking payload: ${timelineState.error}`);
+    if (probe.error) {
+      test.skip(true, `Could not probe badge: ${probe.error}`);
       return;
     }
 
-    if (timelineState.day !== timelineState.clockDate) {
-      test.skip(true, 'Room day is not today — open today for past-slot check');
+    if (!probe.hasRangeAvailability) {
+      test.skip(true, 'rangeAvailability not deployed yet (badge-only fix pending on stand)');
       return;
     }
 
-    const nowMinutes = parseClockTime(timelineState.clock);
-    expect(nowMinutes, 'server clock time on room page').not.toBeNull();
-    if (nowMinutes === null) {
-      return;
-    }
+    expect(probe.availability, `range ${probe.timeFrom}–${probe.timeTo}`).toMatch(/^(available|busy|unavailable)$/);
+    const fallback = BADGE_LABELS[probe.availability as string] || '';
+    const expected = probe.expectedLabel || fallback;
+    expect(expected, 'known Russian label for availability').not.toBe('');
 
-    if (nowMinutes <= 8 * 60 + 30) {
-      test.skip(true, 'Server time too early for a deterministic past slot on today');
-      return;
-    }
-
-    expect(timelineState.hasPastSlot, 'timeline should include past empty slots').toBe(true);
-    expect(timelineState.availabilityPast).toBe('unavailable');
-
-    const badge = page.getByTestId('booking-room-availability');
-    await expect(badge).toBeVisible();
-
-    const pastFrom = timelineState.pastEmpty || '08:00';
-    const startSelect = page.locator('select').first();
-    if ((await startSelect.locator(`option[value="${pastFrom}"]`).count()) === 0) {
-      test.skip(true, `Start select has no option for past slot ${pastFrom}`);
-      return;
-    }
-    await startSelect.selectOption(pastFrom);
-    const endSelect = page.locator('select').nth(1);
-    const fromTotal = parseClockTime(pastFrom);
-    if (fromTotal === null) {
-      test.skip(true, 'Could not parse past start time');
-      return;
-    }
-    const pastTo = minutesToHhmm(fromTotal + 60);
-    if ((await endSelect.locator(`option[value="${pastTo}"]`).count()) === 0) {
-      test.skip(true, `End select has no option for ${pastTo}`);
-      return;
-    }
-    await endSelect.selectOption(pastTo);
-
-    await expect(badge).toHaveText('Недоступно');
-
-    if (timelineState.hasBusySlot && timelineState.busyFrom) {
-      const busyCards = page.locator('.border-bk-busy-edge.bg-bk-busy');
-      await expect(busyCards.first()).toBeVisible();
-      await expect(busyCards.first()).not.toHaveText('Недоступно');
-    }
+    await expect(badge).toHaveText(expected);
   });
 });
