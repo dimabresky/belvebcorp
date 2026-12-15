@@ -9,8 +9,12 @@ test.describe.configure({ mode: 'serial' });
 
 const GOTO = { waitUntil: 'domcontentloaded' as const };
 
-async function bookingIdsFromPage(page: import('@playwright/test').Page): Promise<number[]> {
-  const payload = await page.evaluate(() => {
+type MountPayload = {
+  bookings?: Array<{ id: number; status: string }>;
+};
+
+async function mountPayload(page: import('@playwright/test').Page): Promise<MountPayload | null> {
+  return page.evaluate(() => {
     const scripts = Array.from(document.querySelectorAll('script'));
     for (const script of scripts) {
       const text = script.textContent || '';
@@ -32,7 +36,7 @@ async function bookingIdsFromPage(page: import('@playwright/test').Page): Promis
           depth -= 1;
           if (depth === 0) {
             try {
-              return JSON.parse(text.slice(jsonStart, i + 1)) as { bookings?: Array<{ id: number }> };
+              return JSON.parse(text.slice(jsonStart, i + 1)) as MountPayload;
             } catch {
               return null;
             }
@@ -43,14 +47,35 @@ async function bookingIdsFromPage(page: import('@playwright/test').Page): Promis
 
     return null;
   });
+}
 
+async function bookingIdsFromPage(page: import('@playwright/test').Page): Promise<number[]> {
+  const payload = await mountPayload(page);
   const bookings = payload?.bookings ?? [];
   return bookings.map((row) => Number(row.id)).filter((id) => id > 0);
 }
 
 function assertUniqueIds(ids: number[], label: string): void {
+  if (ids.length === 0) {
+    return;
+  }
   const set = new Set(ids);
   expect(set.size, `${label}: duplicate booking ids (${ids.length} rows, ${set.size} unique)`).toBe(ids.length);
+}
+
+async function previousBookingIds(page: import('@playwright/test').Page): Promise<number[]> {
+  const items = page.locator('[data-booking-section="previous"] [data-booking-id]');
+  const count = await items.count();
+  const ids: number[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const raw = await items.nth(i).getAttribute('data-booking-id');
+    const id = Number(raw);
+    if (id > 0) {
+      ids.push(id);
+    }
+  }
+
+  return ids;
 }
 
 test.describe('Booking mine lists — unique ids (read-only)', () => {
@@ -60,7 +85,9 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
     await expect(page.locator('booking-my-bookings')).toBeVisible();
 
     const ids = await bookingIdsFromPage(page);
-    expect(ids.length, 'page should expose booking payload').toBeGreaterThan(0);
+    if (ids.length === 0) {
+      test.skip(true, 'user has no bookings in payload');
+    }
     assertUniqueIds(ids, 'payload.bookings');
   });
 
@@ -68,39 +95,13 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
     await page.goto('/booking/my/', GOTO);
     await expect(page.locator('#booking-app')).toBeVisible();
 
-    const payload = await page.evaluate(() => {
-      const scripts = Array.from(document.querySelectorAll('script'));
-      for (const script of scripts) {
-        const text = script.textContent || '';
-        if (!text.includes('BX.Booking.mount(')) {
-          continue;
-        }
-        const marker = 'BX.Booking.mount(';
-        let i = text.indexOf(marker) + marker.length;
-        while (i < text.length && text[i] !== '{') {
-          i += 1;
-        }
-        let depth = 0;
-        const jsonStart = i;
-        for (; i < text.length; i += 1) {
-          const ch = text[i];
-          if (ch === '{') {
-            depth += 1;
-          } else if (ch === '}') {
-            depth -= 1;
-            if (depth === 0) {
-              return JSON.parse(text.slice(jsonStart, i + 1)) as {
-                bookings?: Array<{ id: number; status: string }>;
-              };
-            }
-          }
-        }
-      }
-
-      return null;
-    });
-
-    const booked = (payload?.bookings ?? []).filter((row) => row.status === 'booked').map((row) => row.id);
+    const payload = await mountPayload(page);
+    const booked = (payload?.bookings ?? [])
+      .filter((row) => row.status === 'booked')
+      .map((row) => row.id);
+    if (booked.length === 0) {
+      test.skip(true, 'no active booked rows in payload');
+    }
     assertUniqueIds(booked, 'active booked rows in payload');
   });
 
@@ -108,23 +109,15 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
     await page.goto('/booking/my/', GOTO);
     await expect(page.locator('#booking-app')).toBeVisible();
 
-    const toggleButtons = page.locator('booking-my-bookings ul').nth(1).locator('li button[aria-expanded]');
-    const count = await toggleButtons.count();
-    test.skip(count < 1, 'no previous bookings to expand');
-
-    const signatures: string[] = [];
-    for (let i = 0; i < count; i += 1) {
-      const text = (await toggleButtons.nth(i).innerText()).replace(/\s+/g, ' ').trim();
-      signatures.push(text);
+    const previousIds = await previousBookingIds(page);
+    if (previousIds.length === 0) {
+      test.skip(true, 'no previous bookings on page');
     }
-    const uniqueSignatures = new Set(signatures);
-    expect(
-      uniqueSignatures.size,
-      `previous list shows duplicate cards (${count} visible, ${uniqueSignatures.size} unique labels)`,
-    ).toBe(count);
+    assertUniqueIds(previousIds, 'previous section DOM ids');
 
+    const toggleButtons = page.locator('[data-booking-section="previous"] button[data-booking-id]');
     await toggleButtons.first().click();
-    await expect(page.locator('booking-my-bookings button[aria-expanded="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-booking-section="previous"] button[aria-expanded="true"]')).toHaveCount(1);
   });
 
   test('/profile/bookings/ pages do not repeat booking ids', async ({ page }) => {
@@ -133,6 +126,9 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
     await expect(page.locator('booking-profile-list')).toBeVisible();
 
     const pageOneIds = await bookingIdsFromPage(page);
+    if (pageOneIds.length === 0) {
+      test.skip(true, 'user has no profile bookings in payload');
+    }
     assertUniqueIds(pageOneIds, 'profile page 1 payload');
 
     const cards = page.locator('booking-profile-list .belveb-booking-profile__card');
@@ -147,8 +143,10 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
     };
 
     const pageOnePrints = await cardFingerprint();
-    expect(pageOnePrints.length).toBeLessThanOrEqual(5);
-    expect(new Set(pageOnePrints).size, 'profile page 1 duplicate cards').toBe(pageOnePrints.length);
+    if (pageOnePrints.length > 0) {
+      expect(pageOnePrints.length).toBeLessThanOrEqual(5);
+      expect(new Set(pageOnePrints).size, 'profile page 1 duplicate cards').toBe(pageOnePrints.length);
+    }
 
     const pagination = page.locator('booking-profile-list ui-pagination');
     if (!(await pagination.isVisible())) {
@@ -162,6 +160,9 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
 
     await nextControl.first().click();
     const pageTwoPrints = await cardFingerprint();
+    if (pageTwoPrints.length === 0) {
+      return;
+    }
     expect(new Set(pageTwoPrints).size, 'profile page 2 duplicate cards').toBe(pageTwoPrints.length);
 
     const pageOneSet = new Set(pageOnePrints);

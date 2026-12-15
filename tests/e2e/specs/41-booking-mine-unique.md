@@ -45,3 +45,5 @@ Playwright: `tests/e2e/tests/deterministic/booking-mine-unique.spec.ts` — пр
 
 - Тест **read-only**: не создаёт и не отменяет брони.
 - Регрессия: `BookingService::load(['mine' => true])` должен фильтровать статусы в каждом запросе и дедуплицировать после склейки.
+- Селекторы E2E: `data-booking-section="previous|current"`, `data-booking-id` в `my-bookings.php`.
+- При пустом payload тесты пропускаются (`test.skip`), а не падают.

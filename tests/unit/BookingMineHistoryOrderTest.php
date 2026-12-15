@@ -48,6 +48,8 @@ final class BookingMineHistoryOrderTest
         $this->testMineBookingFilterAppliesStatuses();
         $this->testMineBookingFilterHasParticipantOrOrganizerScope();
         $this->testDedupeBookingsById();
+        $this->testMineLoadHistoryOrderContract();
+        $this->testClientSortPreviousRowsHelper();
 
         echo 'BookingMineHistoryOrderTest: ' . $this->passed . " passed\n";
     }
@@ -114,6 +116,34 @@ final class BookingMineHistoryOrderTest
 
         $ids = array_map(static fn (array $row): int => (int) $row['id'], $unique);
         $this->assert($ids === [10, 20, 30], 'dedupe keeps first occurrence and order');
+    }
+
+    private function testMineLoadHistoryOrderContract(): void
+    {
+        $path = __DIR__ . '/../../php_interface/include/classes/Booking/BookingService.php';
+        $source = (string) file_get_contents($path);
+
+        $this->assert(
+            str_contains($source, "['statuses' => ['booked']]"),
+            'mine load keeps booked rows in a separate query'
+        );
+        $this->assert(
+            str_contains($source, "['statuses' => ['completed', 'cancelled'], 'order' => 'DESC']"),
+            'mine load fetches completed/cancelled with ID DESC'
+        );
+        $this->assert(
+            str_contains($source, "strtoupper((string) \$scope['order']) === 'DESC'"),
+            'bookings() honors scope order DESC'
+        );
+    }
+
+    private function testClientSortPreviousRowsHelper(): void
+    {
+        $appJs = (string) file_get_contents(__DIR__ . '/../../templates/belvebcorp/js/booking/app.js');
+        $this->assert(
+            str_contains($appJs, 'BX.Booking.sortPreviousRows'),
+            'client sort helper exists for previous list pagination'
+        );
     }
 }
 
