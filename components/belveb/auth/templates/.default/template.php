@@ -110,7 +110,7 @@ $config = [
                 </form>
                 <img
                     class="belveb-auth__hero"
-                    src="<?= htmlspecialcharsbx($folder) ?>/images/hero.jpg"
+                    src="<?= htmlspecialcharsbx($folder) ?>/images/login-brand-hero.jpg"
                     width="505"
                     height="565"
                     alt=""
