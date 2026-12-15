@@ -2046,14 +2046,17 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 var self = this;
                 this.absencesLoaded = false;
                 this.absenceAction('list', {}).then(function (response) {
-                    if (response && response.data) {
-                        self.absences = response.data.items || [];
-                        self.absToday = response.data.today || '';
-                        if (self.absOpen && !self.absForm.id && self.absToday) {
-                            self.absForm.start = self.absToday;
+                    try {
+                        if (response && response.data) {
+                            self.absences = response.data.items || [];
+                            self.absToday = response.data.today || '';
+                            if (self.absOpen && !self.absForm.id && self.absToday) {
+                                self.absForm.start = self.absToday;
+                            }
                         }
+                    } finally {
+                        self.absencesLoaded = true;
                     }
-                    self.absencesLoaded = true;
                 }, function () {
                     self.absencesLoaded = true;
                 });

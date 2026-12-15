@@ -177,8 +177,7 @@
                     }
                     var data = response.data || {};
                     renderItems(data.items || []);
-                })
-                .catch(function () {
+                }, function () {
                     if (current !== requestId) {
                         return;
                     }
