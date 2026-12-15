@@ -162,13 +162,13 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.briefcase" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_POSITION') }}</p>
                         <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.position }}</p>
                     </div>
-                    <div v-if="!editing && saved.address">
+                    <div v-if="!editing && saved.address" data-testid="profile-office-view">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.office" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_OFFICE') }}</p>
-                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.address }}</p>
+                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground" data-testid="profile-office-value">{{ saved.address }}</p>
                     </div>
                     <div v-if="editing && draft">
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-office"><img :src="assets.office" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_OFFICE') }}</label>
-                        <input id="profile-office" class="<?= $field ?>" :class="officeError ? '!border-[var(--color-toast-error)]' : ''" type="text" autocomplete="organization" maxlength="255" :value="draft.address" :aria-invalid="officeError ? 'true' : 'false'" @input="onOffice">
+                        <input id="profile-office" class="<?= $field ?>" :class="officeError ? '!border-[var(--color-toast-error)]' : ''" type="text" autocomplete="organization" :value="draft.address" :aria-invalid="officeError ? 'true' : 'false'" @input="onOffice">
                         <p v-if="officeError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_OFFICE_INVALID') }}</p>
                     </div>
                 </div>
@@ -573,6 +573,18 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
     var innerPhoneMaxLength = 40;
     var officeMaxLength = 255;
 
+    function officeCodePoints(str) {
+        return Array.from(String(str || ''));
+    }
+
+    function officeCodePointLength(str) {
+        return officeCodePoints(str).length;
+    }
+
+    function officeTrimToMax(str) {
+        return officeCodePoints(str).slice(0, officeMaxLength).join('');
+    }
+
     function officeOk(value, stored) {
         var text = String(value || '').trim();
         if (!text) {
@@ -582,7 +594,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             return true;
         }
 
-        return text.length <= officeMaxLength;
+        return officeCodePointLength(text) <= officeMaxLength;
     }
 
     function innerPhoneOk(value, stored) {
@@ -1454,7 +1466,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (!this.draft) {
                     return;
                 }
-                this.draft.address = String(event.target.value || '').slice(0, officeMaxLength);
+                this.draft.address = officeTrimToMax(event.target.value);
                 event.target.value = this.draft.address;
                 if (this.officeError) {
                     this.officeError = false;
@@ -2211,6 +2223,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             save: function () {
                 if (!this.draft || !this.isDirty || this.saving) {
                     return;
+                }
+                var officeInput = document.getElementById('profile-office');
+                if (officeInput) {
+                    this.draft.address = String(officeInput.value || '');
                 }
                 this.phoneError = !phoneOk(this.draft.phone, this.saved.phone);
                 this.mobileError = !phoneOk(this.draft.mobile, this.saved.mobile);

@@ -67,6 +67,7 @@ final class ProfileOfficeSaveTest
         $this->assert(ProfileOffice::fromRequest('Кабинет 101', $stored) === 'Кабинет 101', 'unchanged ignores re-validation');
         $this->assert(ProfileOffice::fromRequest('  Новый офис ', '') === 'Новый офис', 'new value normalized');
         $this->assert(ProfileOffice::fromRequest(str_repeat('x', 256), '') === null, 'new invalid rejected');
+        $this->assert(ProfileOffice::fromRequest(str_repeat('а', 256), '') === null, '256 multibyte chars rejected');
     }
 
     private function testChanged(): void

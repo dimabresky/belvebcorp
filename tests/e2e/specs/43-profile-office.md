@@ -30,9 +30,10 @@ Playwright: `tests/e2e/tests/deterministic/profile-office.spec.ts` (входит
 ## Шаги (один тест)
 
 1. Захват baseline `#profile-office` в edit без save.
-2. Save маркированного тестового офиса, reload, проверка view + edit.
-3. Справочник: шторка текущего пользователя, вкладка «Контакты» — офис; затем `/profile/<userId>/`.
-4. `finally`: restore baseline с повторами.
+2. В edit подставить в DOM >255 code points (256×«а») без `input`-события, «Сохранить изменения» → клиентская ошибка (`BELVEB_PROFILE_OFFICE_INVALID`), режим edit остаётся, запрос на сервер не уходит.
+3. Save маркированного тестового офиса, reload, проверка view (`[data-testid="profile-office-value"]`) + edit.
+4. Справочник: шторка текущего пользователя, вкладка «Контакты» — адрес; затем `/profile/<userId>/`.
+5. `finally`: restore baseline с повторами.
 
 ## Ожидаемый результат
 

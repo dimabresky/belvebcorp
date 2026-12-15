@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
+const OVERLONG_OFFICE = 'а'.repeat(256);
+
 function testOfficeForRun(): string {
   return `E2E-TEST-PROFILE-OFFICE-${Date.now()}`;
 }
@@ -16,22 +18,22 @@ async function readEditOffice(page: Page): Promise<string> {
 }
 
 async function readViewOffice(page: Page): Promise<string> {
-  const workplace = page.locator('.profile-facts > div').nth(1);
-  const label = workplace.getByText('Офис', { exact: true });
-  if ((await label.count()) === 0) {
+  const value = page.locator('[data-testid="profile-office-value"]');
+  if ((await value.count()) === 0) {
     return '';
   }
-  const row = workplace.locator('div').filter({ has: label });
-  const value = row.locator('p.text-foreground').first();
 
   return ((await value.textContent()) || '').trim();
 }
 
+async function setOfficeInputRaw(page: Page, office: string): Promise<void> {
+  await page.locator('#profile-office').evaluate((el: HTMLInputElement, v: string) => {
+    el.value = v;
+  }, office);
+}
+
 async function saveProfile(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Сохранить изменения/i }).click();
-  await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toBeVisible({
-    timeout: 60_000,
-  });
 }
 
 async function captureBaselineOffice(page: Page): Promise<string> {
@@ -45,7 +47,10 @@ async function captureBaselineOffice(page: Page): Promise<string> {
 async function applyOffice(page: Page, office: string): Promise<void> {
   await openProfileEdit(page);
   await page.locator('#profile-office').fill(office);
-  await saveProfile(page);
+  await page.getByRole('button', { name: /Сохранить изменения/i }).click();
+  await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toBeVisible({
+    timeout: 60_000,
+  });
 }
 
 async function restoreWithRetries(page: Page, baseline: string, attempts = 3): Promise<void> {
@@ -118,7 +123,7 @@ async function readDrawerOffice(page: Page): Promise<string> {
 test.describe.configure({ mode: 'serial' });
 
 test.describe('Profile editable office', () => {
-  test('save, view, directory drawer, colleague profile, and restore', async ({ page }) => {
+  test('save, validation, view, directory drawer, colleague profile, and restore', async ({ page }) => {
     test.setTimeout(300_000);
     test.skip(!process.env.DEV_SITE_LOGIN || !process.env.DEV_SITE_PASSWORD, 'DEV_SITE credentials required');
 
@@ -133,7 +138,17 @@ test.describe('Profile editable office', () => {
     const markedOffice = testOfficeForRun();
     let mutated = false;
     try {
-      await applyOffice(page, markedOffice);
+      await openProfileEdit(page);
+      await setOfficeInputRaw(page, OVERLONG_OFFICE);
+      await saveProfile(page);
+      await expect(page.getByText(/не должен быть длиннее 255/i)).toBeVisible();
+      await expect(page.locator('#profile-office')).toBeVisible();
+
+      await page.locator('#profile-office').fill(markedOffice);
+      await saveProfile(page);
+      await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toBeVisible({
+        timeout: 60_000,
+      });
       mutated = true;
 
       await page.reload();
