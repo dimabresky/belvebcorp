@@ -1255,19 +1255,41 @@ final class BookingService
             $bookings = [];
         } elseif (!empty($scope['mine'])) {
             $rooms = $roomsById === [] ? $catalog['roomsById'] : $roomsById;
-            $bookings = array_merge(
+            $bookings = self::dedupeBookingsById(array_merge(
                 self::bookings($rooms, $scope + ['statuses' => ['booked']], $catalog['roomIds']),
                 self::bookings(
                     $rooms,
                     $scope + ['statuses' => ['completed', 'cancelled'], 'order' => 'DESC'],
                     $catalog['roomIds'],
                 ),
-            );
+            ));
         } else {
             $bookings = self::bookings($roomsById === [] ? $catalog['roomsById'] : $roomsById, $scope, $catalog['roomIds']);
         }
 
         return $catalog + ['bookings' => $bookings];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $bookings
+     * @return list<array<string, mixed>>
+     */
+    private static function dedupeBookingsById(array $bookings): array
+    {
+        $seen = [];
+        $unique = [];
+        foreach ($bookings as $booking) {
+            $id = (int) ($booking['id'] ?? 0);
+            if ($id > 0 && isset($seen[$id])) {
+                continue;
+            }
+            if ($id > 0) {
+                $seen[$id] = true;
+            }
+            $unique[] = $booking;
+        }
+
+        return $unique;
     }
 
     /**
@@ -1297,8 +1319,6 @@ final class BookingService
                 ['=ORGANIZER.VALUE' => $userId],
                 ['=PARTICIPANTS.VALUE' => $userId],
             ];
-
-            return $filter;
         }
         if (!empty($scope['series'])) {
             $root = (int) $scope['series'];
