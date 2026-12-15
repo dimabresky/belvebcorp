@@ -82,6 +82,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div v-if="!plain" class="mt-3 flex flex-wrap items-center gap-x-[18px] gap-y-2 text-bk-muted">
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] border border-bk-line bg-white"></i><?= GetMessage('BELVEB_BOOKING_FREE') ?></span>
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] border-l-[3px] border-bk-busy-edge bg-bk-busy"></i><?= GetMessage('BELVEB_BOOKING_BUSY') ?></span>
+        <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] border border-bk-line bg-bk-panel" style="background:repeating-linear-gradient(135deg,transparent 0 4px,#e2e5f0 4px 5px)"></i><?= GetMessage('BELVEB_BOOKING_STATUS_UNAVAILABLE') ?></span>
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] border-l-[3px] border-bk-mine-edge bg-bk-mine"></i><?= GetMessage('BELVEB_BOOKING_MINE') ?></span>
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-4 flex-none rounded-[5px] bg-bk-accent"></i><?= GetMessage('BELVEB_BOOKING_SELECTED') ?></span>
         <span v-if="modal" class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="bk-overlap-sw h-4 w-4 flex-none rounded-[5px]"></i><?= GetMessage('BELVEB_BOOKING_INTERSECTION') ?></span>
@@ -196,7 +197,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
                 class: 'bk-hatch-bad border-2 border-dashed border-bk-danger text-bk-danger-ink',
                 style: style,
                 chip: true,
-                label: BX.message(kind === 'past' ? 'BELVEB_BOOKING_PAST' : 'BELVEB_BOOKING_BUSY'),
+                label: BX.message(kind === 'past' ? 'BELVEB_BOOKING_STATUS_UNAVAILABLE' : 'BELVEB_BOOKING_BUSY'),
                 sub: range,
             };
         },
@@ -315,7 +316,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             var current = null;
             var drawn = !!this.selectionBlock;
             this.slots.forEach(function (slot) {
-                var marked = slot.state === 'busy' || slot.state === 'mine' || (slot.state === 'selected' && !drawn);
+                var marked = slot.state === 'busy' || slot.state === 'mine' || slot.state === 'past' || (slot.state === 'selected' && !drawn);
                 var join = current
                     && marked
                     && slot.state === current.state
@@ -432,6 +433,9 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             if (card.state === 'mine') {
                 return 'border-bk-mine-edge bg-bk-mine text-bk-mine-ink';
             }
+            if (card.state === 'past') {
+                return 'border-bk-line bg-bk-panel text-bk-muted';
+            }
             return 'border-bk-busy-edge bg-bk-busy text-bk-busy-ink';
         },
         cardStyle: function (card) {
@@ -446,12 +450,18 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
             if (card.state === 'selected') {
                 return card.from + '–' + card.to;
             }
+            if (card.state === 'past') {
+                return BX.message('BELVEB_BOOKING_STATUS_UNAVAILABLE');
+            }
             return card.title;
         },
         cardNote: function (card) {
             if (card.state === 'selected') {
                 var count = this.minutes(card.to) - this.minutes(card.from);
                 return BX.message('BELVEB_BOOKING_MINUTES').replace('#COUNT#', count);
+            }
+            if (card.state === 'past') {
+                return '';
             }
             if (card.own || card.state === 'mine') {
                 return BX.message('BELVEB_BOOKING_YOU');

@@ -60,6 +60,20 @@ const now = new D.FixedClock(monday, time('14:37'));
 assert.strictEqual(timeline([], now).analyze(range('14:00', '15:00')).kind(), 'past');
 assert.strictEqual(text(timeline([], now).nearestFree(60)), '15:00 – 16:00');
 
+// Past empty range -> unavailable; same range with a booking -> busy (actual occupancy).
+assert.strictEqual(timeline([], now).rangeAvailability(range('10:00', '11:00')), 'unavailable');
+assert.strictEqual(
+    timeline([booking(other, '10:00', '11:00')], now).rangeAvailability(range('10:00', '11:00')),
+    'busy'
+);
+const pastSlot = timeline([], now).slots().map((slot) => slot.view()).find((slot) => slot.from === '10:00');
+assert.strictEqual(pastSlot.state, 'past');
+const busySlot = timeline([booking(other, '10:00', '11:00')], now).slots().map((slot) => slot.view()).find((slot) => slot.from === '10:00');
+assert.strictEqual(busySlot.state, 'busy');
+// Cell that contains "now" stays `now`, not grey unavailable past.
+const nowCell = timeline([], now).slots().map((slot) => slot.view()).find((slot) => slot.from === '14:30');
+assert.strictEqual(nowCell.state, 'now');
+
 // Nearest slot is measured from the anchor, not from the day start.
 const busyAround = [booking(other, '08:00', '09:00'), booking(other, '12:00', '19:00')];
 assert.strictEqual(text(timeline(busyAround).nearestFree(60)), '09:00 – 10:00');
