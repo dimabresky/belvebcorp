@@ -127,6 +127,67 @@ function linesInclude(lines: string[], needle: string): boolean {
   return lines.some((line) => line.replace(/\D/g, '').endsWith(digits));
 }
 
+function directorySearchQuery(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  const tail = digits.slice(-7);
+
+  return tail.length >= 7 ? tail : digits.slice(-Math.max(4, digits.length));
+}
+
+async function currentUserId(page: Page): Promise<number> {
+  const raw = await page.evaluate(() => {
+    const bx = (window as { BX?: { message?: (k: string) => string } }).BX;
+
+    return bx?.message?.('USER_ID') ?? '';
+  });
+
+  return Number.parseInt(raw, 10) || 0;
+}
+
+async function waitEmployersDirectoryReady(page: Page): Promise<void> {
+  await expect(page.locator('#employers-data')).toBeAttached();
+  await expect(page.locator('#employers-results')).toBeVisible();
+  const list = page.locator('#employers-list');
+  if ((await list.count()) > 0) {
+    await expect(list).toBeVisible();
+  }
+}
+
+async function openEmployersDrawerForUser(page: Page, userId: number, searchPhone: string): Promise<void> {
+  const openButton = page.locator(`button[data-person="${userId}"]`);
+
+  if (!(await openButton.isVisible())) {
+    const query = directorySearchQuery(searchPhone);
+    expect(query.length, 'directory search query length').toBeGreaterThanOrEqual(3);
+    await page.goto(`/employers/?q=${encodeURIComponent(query)}`);
+    await waitEmployersDirectoryReady(page);
+    await expect(openButton).toBeVisible({ timeout: 30_000 });
+  }
+
+  await openButton.click();
+  const drawer = page.locator('#employers-drawer');
+  await expect(drawer.locator('#employers-drawer-close')).toBeVisible({ timeout: 15_000 });
+}
+
+async function readDrawerContactLines(page: Page): Promise<string[]> {
+  const drawer = page.locator('#employers-drawer');
+  await drawer.getByRole('tab', { name: /Контакты/i }).click();
+  const panel = drawer.locator('.employers-drawer-panel[role="tabpanel"]');
+  await expect(panel).toBeVisible();
+
+  return panel.evaluate((el) => {
+    const lines: string[] = [];
+    el.querySelectorAll('a[href^="tel:"], p').forEach((node) => {
+      const text = (node.textContent || '').trim();
+      if (text && /\d/.test(text)) {
+        lines.push(text);
+      }
+    });
+
+    return lines;
+  });
+}
+
 function buildTestExtras(baseline: MobSnapshot): { apply: string[]; verify: string[] } {
   const room = MAX_MOB_EXTRAS - baseline.extras.length;
   if (room >= 2) {
@@ -193,17 +254,14 @@ test.describe('Profile additional mobile phones (UF_MOB_PHONE)', () => {
       await page.goto('/profile/');
 
       await page.goto('/employers/');
-      const userId = await page.evaluate(() => {
-        const bx = (window as { BX?: { message?: (k: string) => string } }).BX;
-        return Number.parseInt(bx?.message?.('USER_ID') ?? '0', 10) || 0;
-      });
+      const userId = await currentUserId(page);
       expect(userId, 'authenticated user id').toBeGreaterThan(0);
-      await expect(page.locator('#employers-data')).toBeVisible();
-      await page.locator(`button[data-person="${userId}"]`).click();
-      await page.getByRole('tab', { name: /Контакты/i }).click();
-      const drawerText = await page.locator('#employers-drawer').innerText();
+      await waitEmployersDirectoryReady(page);
+      await openEmployersDrawerForUser(page, userId, verify[0] ?? EXTRA_A);
+      const drawerLines = await readDrawerContactLines(page);
+      expect(linesInclude(drawerLines, testSnapshot.primary), 'drawer primary mobile').toBeTruthy();
       for (const extra of verify) {
-        expect(linesInclude(drawerText.split('\n'), extra)).toBeTruthy();
+        expect(linesInclude(drawerLines, extra)).toBeTruthy();
       }
 
       await page.goto(`/profile/${userId}/`);

@@ -30,7 +30,7 @@ Playwright: `tests/e2e/tests/deterministic/profile-mob-phones.spec.ts` (вход
 
 1. Захват baseline в edit без save.
 2. Save тестовых extras (с учётом лимита 5), reload, проверка view + edit.
-3. Справочник: шторка «Контакты», затем `/profile/<userId>/`.
+3. Справочник: дождаться `#employers-data` (attached) и списка; если строки текущего пользователя нет в первой странице (50), найти через поиск по фрагменту тестового доп. номера и открыть шторку кнопкой `button[data-person="<userId>"]`; вкладка «Контакты» — основной и доп. мобильные; затем `/profile/<userId>/`.
 4. `finally`: restore baseline с повторами.
 
 ## Ожидаемый результат
