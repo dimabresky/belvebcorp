@@ -483,11 +483,11 @@ BX.namespace('Booking.Domain');
             var fresh = viewerOwn && !this.isPast(booking.range());
             return new Domain.Slot(cell, fresh ? 'mine' : 'busy', booking.title(), booking.organizer().name(), viewerOwn);
         }
-        if (this.isPast(cell)) {
-            return new Domain.Slot(cell, 'past');
-        }
         if (this.lineClock.date().compare(this.lineDay) === 0 && cell.covers(this.lineClock.time())) {
             return new Domain.Slot(cell, 'now');
+        }
+        if (this.isPast(cell)) {
+            return new Domain.Slot(cell, 'past');
         }
         return new Domain.Slot(cell, 'free');
     };

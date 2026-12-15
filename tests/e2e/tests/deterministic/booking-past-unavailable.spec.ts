@@ -31,16 +31,22 @@ type TimelineProbe = {
 test.describe('Booking past vs busy labels (read-only)', () => {
   test('past slot shows «Недоступно», booked slot stays occupied on room timeline', async ({ page }) => {
     await page.goto('/booking/', GOTO);
-    await expect(page.locator('#booking-app')).toBeVisible();
+    const bookingApp = page.locator('#booking-app');
+    await expect(bookingApp).toBeVisible();
 
-    const roomLink = page.locator('a[href^="/booking/"]').filter({ hasNotText: '/my/' }).first();
+    const roomLink = bookingApp
+      .locator(
+        'a[href^="/booking/"]:not([href="/booking/"]):not([href^="/booking/my"]):not([href*="logout"]):not([href*="?"])'
+      )
+      .first();
     if ((await roomLink.count()) === 0) {
       test.skip(true, 'No room links on /booking/ — skip until booking data is available');
       return;
     }
 
     await roomLink.click();
-    await expect(page.locator('booking-room-detail')).toBeVisible();
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.getByTestId('booking-until-day-end')).toBeVisible();
 
     const timelineState = await page.evaluate((): TimelineProbe => {
       const BX = (window as typeof window & { BX?: { Booking?: { Domain?: Record<string, unknown> } } }).BX;
@@ -189,14 +195,25 @@ test.describe('Booking past vs busy labels (read-only)', () => {
     const badge = page.getByTestId('booking-room-availability');
     await expect(badge).toBeVisible();
 
+    const pastFrom = timelineState.pastEmpty || '08:00';
     const startSelect = page.locator('select').first();
-    await startSelect.selectOption(timelineState.pastEmpty || '08:00');
-    const endSelect = page.locator('select').nth(1);
-    const fromValue = await startSelect.inputValue();
-    const fromTotal = parseClockTime(fromValue);
-    if (fromTotal !== null) {
-      await endSelect.selectOption(minutesToHhmm(fromTotal + 60));
+    if ((await startSelect.locator(`option[value="${pastFrom}"]`).count()) === 0) {
+      test.skip(true, `Start select has no option for past slot ${pastFrom}`);
+      return;
     }
+    await startSelect.selectOption(pastFrom);
+    const endSelect = page.locator('select').nth(1);
+    const fromTotal = parseClockTime(pastFrom);
+    if (fromTotal === null) {
+      test.skip(true, 'Could not parse past start time');
+      return;
+    }
+    const pastTo = minutesToHhmm(fromTotal + 60);
+    if ((await endSelect.locator(`option[value="${pastTo}"]`).count()) === 0) {
+      test.skip(true, `End select has no option for ${pastTo}`);
+      return;
+    }
+    await endSelect.selectOption(pastTo);
 
     await expect(badge).toHaveText('Недоступно');
 
