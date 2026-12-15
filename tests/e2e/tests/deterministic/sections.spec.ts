@@ -9,6 +9,7 @@ import {
   requireContentLink,
 } from '../lib/content-link';
 import { loginAs } from '../lib/login';
+import { ensureRoleUserSession } from '../lib/ensure-role-session';
 
 const NEWS_EMPTY_STATE_SELECTOR =
   '[data-empty], .empty-state, :has-text("Нет новостей"), :has-text("Новости отсутствуют")';
@@ -238,7 +239,11 @@ test.describe('Booking section (read-only)', () => {
     const bookingApp = page.locator('#booking-app');
     await expect(bookingApp).toBeVisible();
 
-    const roomLink = page.locator('a[href^="/booking/"]').filter({ hasNotText: '/my/' }).first();
+    const roomLink = bookingApp
+      .locator(
+        'a[href^="/booking/"]:not([href="/booking/"]):not([href^="/booking/my"]):not([href*="logout"]):not([href*="?"])'
+      )
+      .first();
     if ((await roomLink.count()) === 0) {
       test.skip(true, 'No room links on /booking/ — skip until booking data is available');
       return;
@@ -275,6 +280,7 @@ test.describe('Profile section (read-only)', () => {
 
   test.beforeEach(async ({ page }) => {
     if (useUserRole) {
+      await ensureRoleUserSession(page);
       return;
     }
 

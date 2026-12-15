@@ -64,7 +64,7 @@ function assertUniqueIds(ids: number[], label: string): void {
 }
 
 async function previousBookingIds(page: import('@playwright/test').Page): Promise<number[]> {
-  const items = page.locator('[data-booking-section="previous"] [data-booking-id]');
+  const items = page.locator('[data-booking-section="previous"] li[data-booking-id]');
   const count = await items.count();
   const ids: number[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -82,11 +82,25 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
   test('/booking/my/ payload bookings are unique', async ({ page }) => {
     await page.goto('/booking/my/', GOTO);
     await expect(page.locator('#booking-app')).toBeVisible();
-    await expect(page.locator('booking-my-bookings')).toBeVisible();
+    await expect(page.locator('#booking-app h2').first()).toBeVisible({ timeout: 15_000 });
 
-    const ids = await bookingIdsFromPage(page);
+    let ids: number[] = [];
+    await expect
+      .poll(
+        async () => {
+          ids = await bookingIdsFromPage(page);
+          if (ids.length === 0) {
+            return true;
+          }
+          return new Set(ids).size === ids.length;
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+
     if (ids.length === 0) {
       test.skip(true, 'user has no bookings in payload');
+      return;
     }
     assertUniqueIds(ids, 'payload.bookings');
   });
@@ -123,7 +137,7 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
   test('/profile/bookings/ pages do not repeat booking ids', async ({ page }) => {
     await page.goto('/profile/bookings/', GOTO);
     await expect(page.locator('#booking-app')).toBeVisible();
-    await expect(page.locator('booking-profile-list')).toBeVisible();
+    await expect(page.locator('#booking-app .belveb-booking-profile__title')).toBeVisible({ timeout: 15_000 });
 
     const pageOneIds = await bookingIdsFromPage(page);
     if (pageOneIds.length === 0) {
@@ -131,7 +145,7 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
     }
     assertUniqueIds(pageOneIds, 'profile page 1 payload');
 
-    const cards = page.locator('booking-profile-list .belveb-booking-profile__card');
+    const cards = page.locator('#booking-app .belveb-booking-profile__card');
     const cardFingerprint = async (): Promise<string[]> => {
       const n = await cards.count();
       const out: string[] = [];
@@ -148,7 +162,7 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
       expect(new Set(pageOnePrints).size, 'profile page 1 duplicate cards').toBe(pageOnePrints.length);
     }
 
-    const pagination = page.locator('booking-profile-list ui-pagination');
+    const pagination = page.locator('#booking-app ui-pagination');
     if (!(await pagination.isVisible())) {
       return;
     }

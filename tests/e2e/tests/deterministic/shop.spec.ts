@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loginAs } from '../lib/login';
+import { ensureRoleUserSession } from '../lib/ensure-role-session';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const adminAuthFile = path.resolve(__dirname, '../../playwright/.auth/user.json');
@@ -149,6 +150,7 @@ test.describe('Shop page (read-only) — USER role', () => {
 
   test.beforeEach(async ({ page }) => {
     if (useUserRole) {
+      await ensureRoleUserSession(page);
       return;
     }
 
