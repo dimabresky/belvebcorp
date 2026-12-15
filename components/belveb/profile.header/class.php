@@ -16,6 +16,7 @@ use Belveb\User\ConsentWithdrawalService;
 use Belveb\User\ProfileConsent;
 use Belveb\User\ProfileEmail;
 use Belveb\User\ProfileInnerPhone;
+use Belveb\User\ProfileOffice;
 use Belveb\User\ProfileMobPhones;
 use Belveb\User\ProfilePage;
 use Belveb\User\VisibilityAgreements;
@@ -251,6 +252,24 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                     return null;
                 }
                 $fields['EMAIL'] = $email;
+            }
+        }
+        if (array_key_exists('office', $post)) {
+            $rawOffice = $post['office'];
+            if (!is_string($rawOffice)) {
+                $this->fail('office');
+
+                return null;
+            }
+            $storedOffice = $this->text($row['UF_ADDRESS'] ?? '');
+            $office = ProfileOffice::fromRequest($rawOffice, $storedOffice);
+            if ($office === null) {
+                $this->fail('office');
+
+                return null;
+            }
+            if (ProfileOffice::changed($office, $storedOffice)) {
+                $fields['UF_ADDRESS'] = ProfileOffice::bitrixFieldValue($office);
             }
         }
         $mobPhonesPosted = false;
@@ -997,6 +1016,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $key = match ($code) {
             'phone' => 'BELVEB_PROFILE_ERROR_PHONE',
             'inner_phone' => 'BELVEB_PROFILE_ERROR_INNER_PHONE',
+            'office' => 'BELVEB_PROFILE_ERROR_OFFICE',
             'email' => 'BELVEB_PROFILE_ERROR_EMAIL',
             'email_duplicate' => 'BELVEB_PROFILE_ERROR_EMAIL_DUPLICATE',
             'mob_limit' => 'BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT',
@@ -1173,6 +1193,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
             'INNER_PHONE' => $person['INNER_PHONE'],
             'EMAIL' => $person['EMAIL'],
+            'ADDRESS' => $person['ADDRESS'],
             'PHOTO' => $person['PHOTO'],
             'BIRTHDAY' => $person['BIRTHDAY'],
             'CONSENTS' => $this->consentsPayload($userId),
