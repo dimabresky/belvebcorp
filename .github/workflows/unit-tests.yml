@@ -110,6 +110,9 @@ jobs:
       - name: Run profile inner phone save unit tests
         run: php tests/unit/ProfileInnerPhoneSaveTest.php
 
+      - name: Run profile email save unit tests
+        run: php tests/unit/ProfileEmailSaveTest.php
+
       - name: Run mob phones display unit tests
         run: php tests/unit/MobPhonesDisplayTest.php
 

@@ -14,6 +14,7 @@ use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
 use Belveb\User\ConsentWithdrawalService;
 use Belveb\User\ProfileConsent;
+use Belveb\User\ProfileEmail;
 use Belveb\User\ProfileInnerPhone;
 use Belveb\User\ProfileMobPhones;
 use Belveb\User\ProfilePage;
@@ -228,6 +229,29 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 return null;
             }
             $fields['UF_INNER_PHONE'] = ProfileInnerPhone::bitrixFieldValue($inner);
+        }
+        if (array_key_exists('email', $post)) {
+            $rawEmail = $post['email'];
+            if (!is_string($rawEmail)) {
+                $this->fail('email');
+
+                return null;
+            }
+            $storedEmail = $this->text($row['EMAIL'] ?? '');
+            $email = ProfileEmail::fromRequest($rawEmail, $storedEmail);
+            if ($email === null) {
+                $this->fail('email');
+
+                return null;
+            }
+            if (ProfileEmail::changed($email, $storedEmail)) {
+                if (ProfileEmail::isTakenByOther($email, $userId)) {
+                    $this->fail('email_duplicate');
+
+                    return null;
+                }
+                $fields['EMAIL'] = $email;
+            }
         }
         $mobPhonesPosted = false;
         $storedMobPhones = [];
@@ -973,6 +997,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $key = match ($code) {
             'phone' => 'BELVEB_PROFILE_ERROR_PHONE',
             'inner_phone' => 'BELVEB_PROFILE_ERROR_INNER_PHONE',
+            'email' => 'BELVEB_PROFILE_ERROR_EMAIL',
+            'email_duplicate' => 'BELVEB_PROFILE_ERROR_EMAIL_DUPLICATE',
             'mob_limit' => 'BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT',
             'photo' => 'BELVEB_PROFILE_ERROR_PHOTO',
             'consent' => 'BELVEB_PROFILE_ERROR_CONSENT',
@@ -1146,6 +1172,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'MOB_PHONES_STORED' => MobPhones::list($fresh[MobPhones::FIELD] ?? null),
             'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
             'INNER_PHONE' => $person['INNER_PHONE'],
+            'EMAIL' => $person['EMAIL'],
             'PHOTO' => $person['PHOTO'],
             'BIRTHDAY' => $person['BIRTHDAY'],
             'CONSENTS' => $this->consentsPayload($userId),
