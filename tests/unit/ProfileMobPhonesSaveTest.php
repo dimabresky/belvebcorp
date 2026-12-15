@@ -322,7 +322,7 @@ final class ProfileMobPhonesSaveTest
         $mob = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/MobPhones.php');
 
         $this->assert(str_contains($mob, 'function storageReady'), 'MobPhones storageReady exists');
-        $this->assert(str_contains($mob, 'valuesForUser'), 'MobPhones reads multiple UF via USER_FIELD_MANAGER');
+        $this->assert(str_contains($mob, 'valuesForUsers'), 'MobPhones batch-reads multiple UF from b_utm_user');
         $this->assert(str_contains($header, 'mobPhonesStorageReady'), 'profile header checks mob phone storage');
         $this->assert(str_contains($header, 'hydrateMobPhones'), 'profile user row hydrates UF_MOB_PHONE');
         $this->assert(str_contains($header, 'postedExtrasFromPost'), 'save reads mob phones from POST list');

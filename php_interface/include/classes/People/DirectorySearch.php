@@ -14,6 +14,9 @@ final class DirectorySearch
     /** Minimum length for directory search query (employers directory component). */
     public const MIN_QUERY_LENGTH = 3;
 
+    /** @var array<int, list<string>>|null Batch UF_MOB_PHONE values keyed by user ID. */
+    private static ?array $mobPhonesBatch = null;
+
     private const PHONE_DIGITS_SUFFIX = '_DIGITS';
 
     /** Characters removed from stored phones before digit-only LIKE (outermost first in SQL). */
@@ -227,6 +230,14 @@ final class DirectorySearch
     }
 
     /**
+     * @param array<int, list<string>>|null $byUserId
+     */
+    public static function setMobPhonesBatch(?array $byUserId): void
+    {
+        self::$mobPhonesBatch = $byUserId;
+    }
+
+    /**
      * @param array<string, mixed> $user
      * @param list<string> $fields
      */
@@ -285,11 +296,8 @@ final class DirectorySearch
     {
         if ($field === MobPhones::FIELD) {
             $userId = (int) ($user['ID'] ?? 0);
-            if ($userId > 0) {
-                $fromUf = MobPhones::valuesForUser($userId);
-                if ($fromUf !== []) {
-                    return $fromUf;
-                }
+            if ($userId > 0 && self::$mobPhonesBatch !== null) {
+                return self::$mobPhonesBatch[$userId] ?? [];
             }
 
             return MobPhones::list($user[$field] ?? null);

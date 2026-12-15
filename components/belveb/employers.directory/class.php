@@ -152,6 +152,15 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
         $absences = Badge::forUsers($absenceIds);
 
+        $mobVisibleIds = [];
+        foreach ($users as $user) {
+            $id = (int) ($user['ID'] ?? 0);
+            if ($id > 0 && $visibility->canSeeMobile($id)) {
+                $mobVisibleIds[] = $id;
+            }
+        }
+        $mobPhonesByUser = MobPhones::valuesForUsers($mobVisibleIds);
+
         $rows = [];
         foreach ($users as $user) {
             $id = (int) ($user['ID'] ?? 0);
@@ -162,6 +171,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
                 $instructions,
                 $absences[$id] ?? null,
                 $viewerId,
+                $mobPhonesByUser,
             );
         }
 
@@ -198,6 +208,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
         array $instructions,
         ?array $absence = null,
         int $viewerId = 0,
+        array $mobPhonesByUser = [],
     ): array {
         $id = (int) ($user['ID'] ?? 0);
         $phoneFields = $visibility->phones(
@@ -221,7 +232,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'phones' => MobPhonesDisplay::directoryContactLinks(
                 $phoneFields['work'],
                 $phoneFields['mobile'],
-                MobPhones::valuesForUser($id) ?: ($user[MobPhones::FIELD] ?? null),
+                $visibility->canSeeMobile($id)
+                    ? ($mobPhonesByUser[$id] ?? MobPhones::list($user[MobPhones::FIELD] ?? null))
+                    : null,
                 $visibility->canSeeMobile($id),
             ),
             'inner' => $this->text($user['UF_INNER_PHONE'] ?? ''),
