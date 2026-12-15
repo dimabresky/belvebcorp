@@ -258,7 +258,7 @@ BX.namespace('Booking.Domain');
     };
 
     Domain.Slot.prototype.paint = function (selection) {
-        if (this.slotState === 'busy' || this.slotState === 'mine' || this.slotState === 'past') {
+        if (this.slotState === 'busy' || this.slotState === 'mine') {
             return this;
         }
         if (!this.slotRange.overlaps(selection)) {
@@ -356,7 +356,7 @@ BX.namespace('Booking.Domain');
         return this.conflict(range) instanceof Domain.ClearRange;
     };
 
-    // available | busy | unavailable (past, no booking)
+    // Room card badge only: available | busy | unavailable (past, no booking)
     Domain.Timeline.prototype.rangeAvailability = function (range) {
         if (this.accepts(range)) {
             return 'available';
@@ -486,9 +486,6 @@ BX.namespace('Booking.Domain');
         if (this.lineClock.date().compare(this.lineDay) === 0 && cell.covers(this.lineClock.time())) {
             return new Domain.Slot(cell, 'now');
         }
-        if (this.isPast(cell)) {
-            return new Domain.Slot(cell, 'past');
-        }
         return new Domain.Slot(cell, 'free');
     };
 
@@ -590,32 +587,14 @@ BX.namespace('Booking.Domain');
         }).sort(function (left, right) {
             return left.range().start().total() - right.range().start().total();
         })[0];
-        if (blocking) {
-            return {
-                enabled: false,
-                reason: 'busy',
-                from: start.text(),
-                to: dayEnd.text(),
-                busyFrom: blocking.range().start().text(),
-                busyTo: blocking.range().end().text(),
-            };
-        }
-        if (this.isPast(range)) {
-            return {
-                enabled: false,
-                reason: 'past',
-                from: start.text(),
-                to: dayEnd.text(),
-            };
-        }
 
         return {
             enabled: false,
             reason: 'busy',
             from: start.text(),
             to: dayEnd.text(),
-            busyFrom: '',
-            busyTo: '',
+            busyFrom: blocking ? blocking.range().start().text() : '',
+            busyTo: blocking ? blocking.range().end().text() : '',
         };
     };
 
