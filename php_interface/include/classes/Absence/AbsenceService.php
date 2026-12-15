@@ -439,7 +439,7 @@ final class AbsenceService
                 default => 'BELVEB_ABSENCE_STATUS_NOW',
             }),
             'days' => ($from === null || $to === null) ? null : self::calendarDays($from, $to),
-            'canEdit' => $ownManual,
+            'canEdit' => $ownManual && $status !== 'done',
             'canDelete' => $ownManual,
             'canReturn' => SelfPolicy::canReturnEarly($type, $source) && $status === 'now',
         ];

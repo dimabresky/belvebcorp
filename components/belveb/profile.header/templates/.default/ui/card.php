@@ -252,7 +252,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             </div>
             <button type="button" class="btn btn-primary-sm" @click="openAbsence">{{ msg('BELVEB_PROFILE_ABS_ADD') }}</button>
         </div>
-        <form v-if="absOpen" class="mt-4 grid gap-3 rounded-[12px] border border-border bg-canvas p-4" @submit.prevent="storeAbsence">
+        <form v-if="absOpen" data-testid="profile-absence-form" class="mt-4 grid gap-3 rounded-[12px] border border-border bg-canvas p-4" @submit.prevent="storeAbsence">
             <h3 class="text-[18px] font-medium leading-[22px] text-heading">{{ absForm.id ? msg('BELVEB_PROFILE_ABS_EDIT_TITLE') : msg('BELVEB_PROFILE_ABS_NEW') }}</h3>
             <div>
                 <p class="text-[15px] font-medium leading-[18px] text-primary">{{ msg('BELVEB_PROFILE_ABS_TYPE') }}</p>
@@ -315,9 +315,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     </div>
                 </div>
                 <div class="flex shrink-0 flex-wrap gap-2">
-                    <template v-if="item.canEdit">
+                    <template v-if="item.canDelete">
                         <button v-if="item.canReturn" type="button" class="btn btn-ghost" :disabled="absBusy" @click="markReturned(item)">{{ msg('BELVEB_PROFILE_ABS_RETURN') }}</button>
-                        <button type="button" class="btn btn-ghost" :disabled="absBusy" @click="editAbsence(item)">{{ msg('BELVEB_PROFILE_ABS_EDIT') }}</button>
+                        <button v-if="item.canEdit" type="button" class="btn btn-ghost" :disabled="absBusy" @click="editAbsence(item)">{{ msg('BELVEB_PROFILE_ABS_EDIT') }}</button>
                         <button type="button" class="btn btn-ghost" :disabled="absBusy" @click="dropAbsence(item)">{{ msg('BELVEB_PROFILE_ABS_DELETE') }}</button>
                     </template>
                     <button v-else type="button" class="btn btn-ghost gap-2" @click="openLock($event, 'BELVEB_PROFILE_ABS_LOCK_HINT', '')"><span class="inline-flex" v-html="lockSvg"></span>{{ msg('BELVEB_PROFILE_ABS_LOCKED') }}</button>
@@ -1338,17 +1338,18 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             absenceBadgeIcon: function (absence) {
                 var icons = this.payload.absenceIcons || {};
                 var key = absence && absence.icon;
-                if (key !== 'sick' && key !== 'vacation') {
+                if (!key || !icons[key]) {
                     return null;
                 }
-                var src = icons[key];
-                if (!src) {
-                    return null;
-                }
+                var sizes = {
+                    vacation: {width: 17, height: 17},
+                    sick: {width: 16, height: 15},
+                    trip: {width: 16, height: 16},
+                    training: {width: 16, height: 16},
+                };
+                var size = sizes[key] || {width: 16, height: 16};
 
-                return key === 'vacation'
-                    ? { src: src, width: 17, height: 17 }
-                    : { src: src, width: 16, height: 15 };
+                return {src: icons[key], width: size.width, height: size.height};
             },
             enter: function () {
                 if (!this.canEdit || this.editing) {
@@ -2129,7 +2130,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 });
             },
             editAbsence: function (item) {
-                if (!item.canEdit) {
+                if (!item.canEdit || !item.canDelete) {
                     return;
                 }
                 var legacyOpen = !!item.open && !item.end;

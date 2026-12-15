@@ -59,6 +59,8 @@ $payload = [
     'absenceIcons' => [
         'sick' => belvebTemplateImage('icon-absence-sick.svg'),
         'vacation' => belvebTemplateImage('icon-absence-vacation.svg'),
+        'trip' => belvebTemplateImage('icon-absence-trip.svg'),
+        'training' => belvebTemplateImage('icon-absence-training.svg'),
     ],
 ];
 

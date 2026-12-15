@@ -8,6 +8,10 @@ async function openProfileEdit(page: Page): Promise<void> {
   await expect(page.locator('#profile-absences')).toBeVisible();
 }
 
+function absenceForm(page: Page) {
+  return page.getByTestId('profile-absence-form');
+}
+
 test.describe('Profile absences form UI', () => {
   test('new absence form matches spec (read-only)', async ({ page }) => {
     await openProfileEdit(page);
@@ -15,29 +19,40 @@ test.describe('Profile absences form UI', () => {
     await expect(page.getByRole('button', { name: /Добавить отсутствие/i })).toBeVisible();
     await page.getByRole('button', { name: /Добавить отсутствие/i }).click();
 
-    await expect(page.getByRole('heading', { name: /Новое отсутствие/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Больничный/i }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /Командировка/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Обучение/i })).toBeVisible();
-    await expect(page.locator('#profile-abs-start')).toBeVisible();
-    await expect(page.locator('#profile-abs-end')).toBeVisible();
-    await expect(page.locator('#profile-abs-num')).toBeVisible();
+    const form = absenceForm(page);
+    await expect(form).toBeVisible();
+    await expect(form.getByRole('heading', { name: /Новое отсутствие/i })).toBeVisible();
+    await expect(form.getByRole('button', { name: /^Больничный$/i })).toBeVisible();
+    await expect(form.getByRole('button', { name: /^Командировка$/i })).toBeVisible();
+    await expect(form.getByRole('button', { name: /^Обучение$/i })).toBeVisible();
+    await expect(form.locator('#profile-abs-start')).toBeVisible();
+    await expect(form.locator('#profile-abs-end')).toBeVisible();
+    await expect(form.locator('#profile-abs-num')).toBeVisible();
 
-    await expect(page.getByText(/Дата выхода пока неизвестна/i)).toHaveCount(0);
-    await expect(page.getByText(/Кто заменяет/i)).toHaveCount(0);
-    await expect(page.getByText(/Сообщить руководителю/i)).toHaveCount(0);
+    await expect(form.getByText(/Дата выхода пока неизвестна/i)).toHaveCount(0);
+    await expect(form.getByText(/Кто заменяет/i)).toHaveCount(0);
+    await expect(form.getByText(/Сообщить руководителю/i)).toHaveCount(0);
 
-    await page.getByRole('button', { name: /Командировка/i }).click();
-    await expect(page.locator('#profile-abs-num')).toHaveCount(0);
+    await expect(form.getByRole('button', { name: /3 дня/i })).toBeVisible();
+    await expect(form.getByRole('button', { name: /14 дней/i })).toBeVisible();
 
-    await page.getByRole('button', { name: /Обучение/i }).click();
-    await page.getByRole('button', { name: /Больничный/i }).first().click();
-    await expect(page.locator('#profile-abs-num')).toBeVisible();
+    await form.getByRole('button', { name: /^Командировка$/i }).click();
+    await expect(form.locator('#profile-abs-num')).toHaveCount(0);
 
-    await page.getByRole('button', { name: /^Отпуск/i }).click();
+    await form.getByRole('button', { name: /^Обучение$/i }).click();
+    await form.getByRole('button', { name: /^Больничный$/i }).click();
+    await expect(form.locator('#profile-abs-num')).toBeVisible();
+
+    await form.getByRole('button', { name: /^Отпуск/i }).click();
     await expect(page.getByText(/учёта рабочего времени/i)).toBeVisible();
 
-    await page.getByRole('button', { name: /^Отмена$/i }).click();
-    await expect(page.getByRole('heading', { name: /Новое отсутствие/i })).toHaveCount(0);
+    await form.getByRole('button', { name: /^Добавить$/i }).click();
+    await expect(form.locator('[role="alert"]')).toContainText(/дату окончания/i);
+
+    await form.getByRole('button', { name: /3 дня/i }).click();
+    await expect(form.locator('#profile-abs-end')).not.toHaveValue('');
+
+    await form.getByRole('button', { name: /^Отмена$/i }).click();
+    await expect(absenceForm(page)).toHaveCount(0);
   });
 });
