@@ -470,7 +470,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
     }
 
     /**
-     * A sick leave for the current user. Type and source from the client are ignored.
+     * Manual absence for the current user. Source is always self; only sick, trip and training are allowed.
      *
      * @return array<string, mixed>|null
      */
@@ -481,9 +481,11 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         string $num = '',
         int $substitute = 0,
         string $notify = 'Y',
+        string $type = 'sick',
     ): ?array {
         return $this->absence(fn (int $userId): array => AbsenceService::create(
             $userId,
+            $type,
             $start,
             $end,
             $this->flag($open),
@@ -504,10 +506,12 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         string $num = '',
         int $substitute = 0,
         string $notify = 'Y',
+        string $type = 'sick',
     ): ?array {
         return $this->absence(fn (int $userId): array => AbsenceService::update(
             $userId,
             $id,
+            $type,
             $start,
             $end,
             $this->flag($open),

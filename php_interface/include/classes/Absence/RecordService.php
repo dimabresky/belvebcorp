@@ -117,7 +117,8 @@ final class RecordService
     }
 
     /**
-     * One row or a list. Unknown keys are ignored. self and hr rows are never touched.
+     * One row or a list. Unknown keys are ignored. Overlapping profile (self) rows are removed when UP wins.
+     * HR rows are never touched by import.
      *
      * @param array<mixed> $rows
      * @return array{created: list<int>, updated: list<int>, skipped: list<array{key: string, reason: string}>}
@@ -309,7 +310,8 @@ final class RecordService
             if (isset($fields['error'])) {
                 return self::skip((string) $fields['error']);
             }
-            $id = self::guard(static function () use ($fields): int {
+            $id = self::guard(static function () use ($fields, $userId): int {
+                self::dropSelfOverlaps($userId, $fields);
                 $fields['UF_SOURCE'] = Enums::id('UF_SOURCE', 'up');
                 $fields['UF_CREATED_BY'] = 0;
                 $fields['UF_DATE_CREATE'] = new DateTime();
@@ -340,7 +342,8 @@ final class RecordService
         foreach (array_slice($found, 1) as $existing) {
             $extra[] = (int) $existing['ID'];
         }
-        self::guard(static function () use ($id, $fields, $extra): void {
+        self::guard(static function () use ($id, $fields, $extra, $userId): void {
+            self::dropSelfOverlaps($userId, $fields);
             $fields['UF_UPDATED_BY'] = 0;
             $fields['UF_DATE_UPDATE'] = new DateTime();
             self::write($id, $fields);
@@ -690,6 +693,44 @@ final class RecordService
         }
 
         return null;
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function dropSelfOverlaps(int $userId, array $fields): void
+    {
+        $from = Period::fromMixed($fields['UF_DATE_FROM'] ?? null);
+        if ($from === null) {
+            return;
+        }
+        $to = Period::fromMixed($fields['UF_DATE_TO'] ?? null);
+        $selfSource = Enums::id('UF_SOURCE', 'self');
+        try {
+            $rows = AbsenceTable::getList([
+                'filter' => [
+                    '=UF_USER_ID' => $userId,
+                    '=UF_SOURCE' => $selfSource,
+                ],
+                'select' => ['ID', 'UF_DATE_FROM', 'UF_DATE_TO'],
+            ])->fetchAll();
+        } catch (SqlQueryException) {
+            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'), true);
+        }
+        foreach ($rows as $row) {
+            $otherFrom = Period::fromMixed($row['UF_DATE_FROM'] ?? null);
+            if ($otherFrom === null) {
+                continue;
+            }
+            $otherTo = Period::fromMixed($row['UF_DATE_TO'] ?? null);
+            if (!Period::intersects($from, $to, $otherFrom, $otherTo)) {
+                continue;
+            }
+            $result = AbsenceTable::delete((int) $row['ID']);
+            if (!$result->isSuccess()) {
+                throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SAVE'));
+            }
+        }
     }
 
     private static function assertClear(int $userId, int $ignoreId, Date $from, ?Date $to): void

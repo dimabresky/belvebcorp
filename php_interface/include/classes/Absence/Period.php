@@ -37,6 +37,15 @@ final class Period
             && ($to === null || $to->getTimestamp() >= $windowFrom->getTimestamp());
     }
 
+    /** Whether two absence intervals share at least one day (open end = no upper bound). */
+    public static function intersects(Date $from, ?Date $to, Date $otherFrom, ?Date $otherTo): bool
+    {
+        $beforeOtherEnd = $otherTo === null || $from->getTimestamp() <= $otherTo->getTimestamp();
+        $otherBeforeEnd = $to === null || $otherFrom->getTimestamp() <= $to->getTimestamp();
+
+        return $beforeOtherEnd && $otherBeforeEnd;
+    }
+
     /**
      * @return array{kind: 'until'|'starts'|'open', days: int, text: string}
      */

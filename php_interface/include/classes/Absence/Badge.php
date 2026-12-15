@@ -115,11 +115,7 @@ final class Badge
 
     public static function visibleSource(string $source, string $type): bool
     {
-        if ($source === 'hr' || $source === 'up') {
-            return true;
-        }
-
-        return $source === 'self' && $type === 'sick';
+        return SelfPolicy::showsInBadge($type, $source);
     }
 
     public static function covers(Date $from, ?Date $to, Date $today): bool

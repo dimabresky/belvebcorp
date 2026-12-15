@@ -155,6 +155,8 @@ namespace {
             $this->assert(Badge::visibleSource('hr', 'vacation'), 'Hr vacation');
             $this->assert(Badge::visibleSource('up', 'trip'), 'Up trip');
             $this->assert(Badge::visibleSource('self', 'sick'), 'Self sick');
+            $this->assert(Badge::visibleSource('self', 'trip'), 'Self trip');
+            $this->assert(Badge::visibleSource('self', 'training'), 'Self training');
             $this->assert(!Badge::visibleSource('self', 'vacation'), 'Self vacation hidden');
         }
 
