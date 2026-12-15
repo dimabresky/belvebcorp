@@ -24,6 +24,8 @@ $modalJs = SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js';
 $absenceIcons = [
     'sick' => belvebTemplateImage('icon-absence-sick.svg'),
     'vacation' => belvebTemplateImage('icon-absence-vacation.svg'),
+    'trip' => belvebTemplateImage('icon-absence-trip.svg'),
+    'training' => belvebTemplateImage('icon-absence-training.svg'),
 ];
 
 $openLabel = static function (string $name): string {
@@ -404,17 +406,18 @@ BX.ready(function () {
                 },
                 absenceBadgeIcon: function (absence) {
                     var key = absence && absence.icon;
-                    if (key !== 'sick' && key !== 'vacation') {
+                    if (!key || !absenceIcons[key]) {
                         return null;
                     }
-                    var src = absenceIcons[key];
-                    if (!src) {
-                        return null;
-                    }
+                    var sizes = {
+                        vacation: {width: 17, height: 17},
+                        sick: {width: 16, height: 15},
+                        trip: {width: 16, height: 16},
+                        training: {width: 16, height: 16},
+                    };
+                    var size = sizes[key] || {width: 16, height: 16};
 
-                    return key === 'vacation'
-                        ? { src: src, width: 17, height: 17 }
-                        : { src: src, width: 16, height: 15 };
+                    return {src: absenceIcons[key], width: size.width, height: size.height};
                 },
                 zIndex: function () {
                     return 40;

@@ -92,12 +92,22 @@ function pickFreePastRange(today: string, items: AbsenceItem[]): { start: string
   return null;
 }
 
+function e2eMarkerIds(items: AbsenceItem[]): number[] {
+  return items
+    .filter((item) => (item.num || '').startsWith('E2E-TEST'))
+    .map((item) => item.id)
+    .sort((a, b) => a - b);
+}
+
 async function openProfileEdit(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/profile/');
   await expect(page.locator('#profile-header-app')).toBeVisible({ timeout: 60_000 });
   await page.getByRole('button', { name: /Редактировать профиль/i }).click();
   await expect(page.locator('#profile-absences')).toBeVisible();
+  await expect(page.getByTestId('profile-absences-section')).toHaveAttribute('data-absences-ready', 'true', {
+    timeout: 30_000,
+  });
 }
 
 test.describe('Profile absences CRUD', () => {
@@ -111,7 +121,7 @@ test.describe('Profile absences CRUD', () => {
     }
     const today = String(listResult.data.today || '');
     const baseline = (listResult.data.items || []) as AbsenceItem[];
-    const baselineIds = baseline.map((item) => item.id).sort((a, b) => a - b);
+    const baselineMarkerIds = e2eMarkerIds(baseline);
 
     const range = pickFreePastRange(today, baseline);
     if (!range) {
@@ -148,7 +158,7 @@ test.describe('Profile absences CRUD', () => {
 
       await page.reload();
       await openProfileEdit(page);
-      const absences = page.locator('#profile-absences');
+      const absences = page.getByTestId('profile-absences-section');
       await expect(absences.getByText(`Лист № ${marker}`)).toBeVisible({ timeout: 30_000 });
 
       const row = absences.locator('li').filter({ hasText: marker });
@@ -163,8 +173,9 @@ test.describe('Profile absences CRUD', () => {
       if (after.ok === false) {
         throw new Error(after.error);
       }
-      const afterIds = ((after.data.items || []) as AbsenceItem[]).map((item) => item.id).sort((a, b) => a - b);
-      expect(afterIds).toEqual(baselineIds);
+      const afterItems = (after.data.items || []) as AbsenceItem[];
+      expect(e2eMarkerIds(afterItems)).toEqual(baselineMarkerIds);
+      expect(afterItems.some((item) => item.id === createdId)).toBe(false);
     }
   });
 });

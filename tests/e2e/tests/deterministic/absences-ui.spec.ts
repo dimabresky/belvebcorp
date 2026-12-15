@@ -6,6 +6,9 @@ async function openProfileEdit(page: Page): Promise<void> {
   await expect(page.locator('#profile-header-app')).toBeVisible({ timeout: 60_000 });
   await page.getByRole('button', { name: /Редактировать профиль/i }).click();
   await expect(page.locator('#profile-absences')).toBeVisible();
+  await expect(page.getByTestId('profile-absences-section')).toHaveAttribute('data-absences-ready', 'true', {
+    timeout: 30_000,
+  });
 }
 
 function absenceForm(page: Page) {
@@ -16,8 +19,9 @@ test.describe('Profile absences form UI', () => {
   test('new absence form matches spec (read-only)', async ({ page }) => {
     await openProfileEdit(page);
 
-    await expect(page.getByRole('button', { name: /Добавить отсутствие/i })).toBeVisible();
-    await page.getByRole('button', { name: /Добавить отсутствие/i }).click();
+    const section = page.getByTestId('profile-absences-section');
+    await expect(section.getByRole('button', { name: /Добавить отсутствие/i })).toBeVisible();
+    await section.getByRole('button', { name: /Добавить отсутствие/i }).click();
 
     const form = absenceForm(page);
     await expect(form).toBeVisible();
