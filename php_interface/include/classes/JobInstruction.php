@@ -32,7 +32,7 @@ final class JobInstruction
                 'ID' => $id,
                 'IBLOCK_ID' => $iblockId,
                 'ACTIVE' => 'Y',
-                'CHECK_PERMISSIONS' => 'Y',
+                'CHECK_PERMISSIONS' => self::iblockPermissionsFlag(),
             ],
             false,
             ['nTopCount' => 1],
@@ -88,7 +88,7 @@ final class JobInstruction
                 'ID' => array_values($unique),
                 'IBLOCK_ID' => $iblockId,
                 'ACTIVE' => 'Y',
-                'CHECK_PERMISSIONS' => 'Y',
+                'CHECK_PERMISSIONS' => self::iblockPermissionsFlag(),
             ],
             false,
             false,
@@ -270,7 +270,7 @@ final class JobInstruction
                 'ID' => $id,
                 'IBLOCK_ID' => $iblockId,
                 'ACTIVE' => 'Y',
-                'CHECK_PERMISSIONS' => 'Y',
+                'CHECK_PERMISSIONS' => self::iblockPermissionsFlag(),
             ],
             false,
             ['nTopCount' => 1],
@@ -374,6 +374,22 @@ final class JobInstruction
         }
 
         return implode(' · ', $parts);
+    }
+
+    /**
+     * Profile and directory show instructions to any signed-in colleague even when
+     * the job_instructions iblock has no R for the employer group. Guests keep Y.
+     */
+    public static function authorizedViewerMayRead(): bool
+    {
+        global $USER;
+
+        return is_object($USER) && $USER->IsAuthorized() === true;
+    }
+
+    private static function iblockPermissionsFlag(): string
+    {
+        return self::authorizedViewerMayRead() ? 'N' : 'Y';
     }
 
     private static function iblockId(): int

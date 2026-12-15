@@ -59,6 +59,7 @@ namespace {
             $this->testSummaryAndDirectoryFields();
             $this->testProfileItemKeepsProfileShape();
             $this->testResolveAndSummariesSkipBitrixWithoutIds();
+            $this->testAuthorizedViewerReadPolicy();
             $this->testProfileDelegates();
 
             echo "\n" . str_repeat('=', 50) . "\n";
@@ -224,6 +225,44 @@ namespace {
             $this->assert(JobInstruction::summaries([0, -1, '0']) === [], 'non-positive batch does not query');
             $this->assert(JobInstruction::filePayload(null) === null, 'no file for unset link');
             $this->assert(JobInstruction::filePayload(0) === null, 'no file for zero link');
+        }
+
+        private function testAuthorizedViewerReadPolicy(): void
+        {
+            $GLOBALS['USER'] = new class {
+                public function IsAuthorized(): bool
+                {
+                    return true;
+                }
+            };
+            $this->assert(JobInstruction::authorizedViewerMayRead(), 'signed-in viewer may bypass iblock R');
+
+            $GLOBALS['USER'] = new class {
+                public function IsAuthorized(): bool
+                {
+                    return false;
+                }
+            };
+            $this->assert(!JobInstruction::authorizedViewerMayRead(), 'guest keeps iblock permission checks');
+
+            unset($GLOBALS['USER']);
+
+            $source = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/JobInstruction.php');
+            $this->assert(
+                str_contains($source, 'iblockPermissionsFlag'),
+                'element queries use shared permissions flag'
+            );
+            $this->assert(
+                substr_count($source, "self::iblockPermissionsFlag()") >= 3,
+                'resolve, summaries and filePayload honor the flag'
+            );
+            $this->assert(
+                str_contains(
+                    (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/class.php'),
+                    'instructionDownloadAction'
+                ),
+                'profile still serves PDF through secured download action'
+            );
         }
 
         private function testProfileDelegates(): void
