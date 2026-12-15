@@ -17,6 +17,9 @@ function absenceForm(page: Page) {
 
 test.describe('Profile absences form UI', () => {
   test('new absence form matches spec (read-only)', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+
     await openProfileEdit(page);
 
     const section = page.getByTestId('profile-absences-section');
@@ -58,5 +61,7 @@ test.describe('Profile absences form UI', () => {
 
     await form.getByRole('button', { name: /^Отмена$/i }).click();
     await expect(absenceForm(page)).toHaveCount(0);
+
+    expect(pageErrors, 'no JS errors on /profile/').toEqual([]);
   });
 });

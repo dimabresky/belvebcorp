@@ -35,7 +35,7 @@ Read-only UI — `11-absences.md`.
 1. Ajax `create` sick с маркером и закрытым периодом в прошлом
 2. Повторный `create` на те же даты → overlap error
 3. Reload, edit mode: строка с «Лист № MARKER» в `[data-testid="profile-absences-section"]`
-4. UI «Удалить» в строке (scoped к `#profile-absences`) → тост «Отсутствие удалено.»
+4. UI «Удалить» в строке (scoped к `[data-testid="profile-absences-section"]`) → тост «Отсутствие удалено.»
 5. `finally`: ajax `delete` при сбое UI; `list`: id записей с `num` `E2E-TEST-*` = снимок маркеров (не полный список — параллельный `absence-self-api` допустим)
 
 ## Ожидаемый результат

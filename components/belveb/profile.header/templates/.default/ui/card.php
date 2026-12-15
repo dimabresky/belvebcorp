@@ -1604,6 +1604,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 var self = this;
                 this.consentWithdrawBusy = true;
                 this.consentAction('revokeConsent', {role: role}, true).then(function (response) {
+                    self.consentWithdrawBusy = false;
                     if (!response || !response.data) {
                         self.toastText('error', msg('BELVEB_PROFILE_CONSENT_WITHDRAW_FAIL'));
                         return;
@@ -1615,7 +1616,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         ? 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK_PHOTO_PENDING'
                         : 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK';
                     self.toastText('success', msg(toastKey));
-                }).finally(function () {
+                }, function () {
                     self.consentWithdrawBusy = false;
                 });
             },
@@ -2045,15 +2046,15 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 var self = this;
                 this.absencesLoaded = false;
                 this.absenceAction('list', {}).then(function (response) {
-                    if (!response || !response.data) {
-                        return;
+                    if (response && response.data) {
+                        self.absences = response.data.items || [];
+                        self.absToday = response.data.today || '';
+                        if (self.absOpen && !self.absForm.id && self.absToday) {
+                            self.absForm.start = self.absToday;
+                        }
                     }
-                    self.absences = response.data.items || [];
-                    self.absToday = response.data.today || '';
-                    if (self.absOpen && !self.absForm.id && self.absToday) {
-                        self.absForm.start = self.absToday;
-                    }
-                }).finally(function () {
+                    self.absencesLoaded = true;
+                }, function () {
                     self.absencesLoaded = true;
                 });
             },
