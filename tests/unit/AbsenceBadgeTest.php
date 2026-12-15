@@ -79,6 +79,7 @@ namespace Bitrix\Main\Type {
 
 namespace {
     require_once __DIR__ . '/../../php_interface/include/classes/Absence/AbsenceException.php';
+    require_once __DIR__ . '/../../php_interface/include/classes/Absence/SelfPolicy.php';
     require_once __DIR__ . '/../../php_interface/include/classes/Absence/Period.php';
     require_once __DIR__ . '/../../php_interface/include/classes/Absence/Badge.php';
 
