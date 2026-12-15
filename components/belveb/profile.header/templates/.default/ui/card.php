@@ -556,7 +556,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         if (!text) {
             return true;
         }
-        if (Array.isArray(savedList) && savedList.indexOf(text) >= 0) {
+        if (mobPhoneMatchesSaved(text, savedList)) {
             return true;
         }
 
@@ -600,6 +600,45 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         return a.every(function (item, index) {
             return item === b[index];
         });
+    }
+
+    function mobPhoneDigitsKey(value) {
+        var digits = phoneDigits(String(value || ''));
+        if (digits.length === 9) {
+            return digits;
+        }
+
+        return '';
+    }
+
+    function mobPhoneMatchesSaved(text, savedList) {
+        var trimmed = String(text || '').trim();
+        if (!trimmed || !Array.isArray(savedList)) {
+            return false;
+        }
+        if (savedList.indexOf(trimmed) >= 0) {
+            return true;
+        }
+        var key = mobPhoneDigitsKey(trimmed);
+        if (!key) {
+            return false;
+        }
+
+        return savedList.some(function (item) {
+            return mobPhoneDigitsKey(item) === key;
+        });
+    }
+
+    function mobPhonesBaseline(saved) {
+        if (!saved || typeof saved !== 'object') {
+            return [];
+        }
+        var stored = mobPhonesComparable(saved.mobPhonesStored);
+        if (stored.length) {
+            return stored;
+        }
+
+        return mobPhonesComparable(saved.mobPhones);
     }
 
     function imageProblem(file, maxBytes) {
@@ -1281,9 +1320,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     phone: this.saved.phone,
                     mobile: pv.phone ? (this.saved.mobile || this.saved.mobileStored || '') : '',
                     inner: this.saved.inner,
-                    mobPhones: pv.phone
-                        ? (this.saved.mobPhones.length ? this.saved.mobPhones : this.saved.mobPhonesStored).slice()
-                        : [],
+                    mobPhones: pv.phone ? mobPhonesBaseline(this.saved).slice() : [],
                     pv: pv,
                 };
                 this.photoFile = null;
@@ -1397,7 +1434,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     return false;
                 }
 
-                return !mobPhonesEqual(this.draft.mobPhones, this.saved.mobPhones);
+                return !mobPhonesEqual(this.draft.mobPhones, mobPhonesBaseline(this.saved));
             },
             maskPhone: function (key, event) {
                 var digits = phoneDigits(event.target.value);
@@ -2113,7 +2150,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.mobileError = !phoneOk(this.draft.mobile, this.saved.mobile);
                 this.innerPhoneError = !innerPhoneOk(this.draft.inner, this.saved.inner);
                 var mobErrors = {};
-                var savedMob = this.saved.mobPhones || [];
+                var savedMob = mobPhonesBaseline(this.saved);
                 if (Array.isArray(this.draft.mobPhones)) {
                     this.draft.mobPhones.forEach(function (item, index) {
                         if (!mobPhoneOk(item, savedMob)) {

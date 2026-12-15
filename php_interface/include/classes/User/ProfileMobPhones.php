@@ -132,4 +132,50 @@ final class ProfileMobPhones
     {
         return MobPhones::sanitize($phones);
     }
+
+    /**
+     * Raw mobPhones[] / mobPhonesPosted flag from form POST (not merged query string).
+     *
+     * @param array<string, mixed> $post getPostList()->toArray()
+     * @return array{posted: bool, raw: list<mixed>|null, invalid: bool}
+     */
+    public static function postedExtrasFromPost(array $post): array
+    {
+        $posted = (string) ($post['mobPhonesPosted'] ?? '') === 'Y';
+        if (!$posted) {
+            return ['posted' => false, 'raw' => null, 'invalid' => false];
+        }
+        $raw = $post['mobPhones'] ?? [];
+        if (!is_array($raw)) {
+            return ['posted' => true, 'raw' => null, 'invalid' => true];
+        }
+
+        return ['posted' => true, 'raw' => array_values($raw), 'invalid' => false];
+    }
+
+    /**
+     * Stored baseline for the edit form (DB list preferred over displayed extras).
+     *
+     * @param list<string> $displayExtras MOB_PHONES card field
+     * @param list<string> $storedExtras MOB_PHONES_STORED
+     * @return list<string>
+     */
+    public static function editBaseline(array $displayExtras, array $storedExtras): array
+    {
+        $stored = MobPhones::sanitize($storedExtras);
+        if ($stored !== []) {
+            return $stored;
+        }
+
+        return MobPhones::sanitize($displayExtras);
+    }
+
+    /**
+     * @param list<string> $left
+     * @param list<string> $right
+     */
+    public static function extrasEqual(array $left, array $right): bool
+    {
+        return MobPhones::sanitize($left) === MobPhones::sanitize($right);
+    }
 }

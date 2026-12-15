@@ -101,6 +101,9 @@ jobs:
       - name: Run mob phones unit tests
         run: php tests/unit/MobPhonesTest.php
 
+      - name: Run mob phones batch unit tests
+        run: php tests/unit/MobPhonesBatchTest.php
+
       - name: Run profile mob phones save unit tests
         run: php tests/unit/ProfileMobPhonesSaveTest.php
 

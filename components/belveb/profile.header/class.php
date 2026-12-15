@@ -234,16 +234,17 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $mobPhones = [];
         $parsedMobPhones = null;
         if ($this->mobPhonesStorageReady()) {
-            $mobPhonesPosted = (string) ($this->request['mobPhonesPosted'] ?? '') === 'Y';
+            $postedExtras = ProfileMobPhones::postedExtrasFromPost($post);
+            $mobPhonesPosted = $postedExtras['posted'];
             $storedMobPhones = MobPhones::list($row[MobPhones::FIELD] ?? null);
             $mobPhones = $storedMobPhones;
             if ($mobPhonesPosted) {
-                $rawMobPhones = $this->request['mobPhones'] ?? [];
-                if (!is_array($rawMobPhones)) {
+                if ($postedExtras['invalid']) {
                     $this->fail('phone');
 
                     return null;
                 }
+                $rawMobPhones = $postedExtras['raw'] ?? [];
                 $parsed = ProfileMobPhones::fromRequest(
                     $rawMobPhones,
                     $storedMobPhones,
@@ -265,7 +266,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             } elseif ($mobile !== $storedMobile) {
                 $mobPhones = ProfileMobPhones::withoutPrimary($storedMobPhones, $mobile);
             }
-            if ($mobPhonesPosted || $mobile !== $storedMobile) {
+            if (ProfileConsent::mobileChanged(
+                $mobile,
+                $storedMobile,
+                $mobPhonesPosted,
+                $storedMobPhones,
+                $parsedMobPhones,
+            )) {
                 $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue($mobPhones);
             }
         }
@@ -809,7 +816,31 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'limit' => 1,
         ])->fetch();
 
-        return is_array($row) ? $row : null;
+        if (!is_array($row)) {
+            return null;
+        }
+
+        return $this->hydrateMobPhones($row);
+    }
+
+    /**
+     * UserTable may return an incomplete multiple UF_MOB_PHONE value; UF manager is authoritative.
+     *
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private function hydrateMobPhones(array $row): array
+    {
+        if (!$this->mobPhonesStorageReady()) {
+            return $row;
+        }
+        $userId = (int) ($row['ID'] ?? 0);
+        if ($userId < 1) {
+            return $row;
+        }
+        $row[MobPhones::FIELD] = MobPhones::valuesForUser($userId);
+
+        return $row;
     }
 
     private function userId(): int

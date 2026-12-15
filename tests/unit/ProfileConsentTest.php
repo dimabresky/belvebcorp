@@ -147,6 +147,7 @@ final class ProfileConsentTest
         $visibility = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/ColleagueVisibility.php');
 
         $this->assert(str_contains($header, 'ProfileConsent::allowsRoleEdit'), 'save checks consent roles with same-save grant');
+        $this->assert(str_contains($header, 'ProfileConsent::mobileChanged'), 'save writes UF when mobile extras change');
         $this->assert(
             str_contains($header, 'ProfileConsent::rolesRevokedByChoice'),
             'save purges on consent revoke'

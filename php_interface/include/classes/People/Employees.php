@@ -3,6 +3,7 @@
 namespace Belveb\People;
 
 use Belveb\User\ColleagueVisibility;
+use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
 use Bitrix\Main\ORM\Fields\DatetimeField;
 use Bitrix\Main\Type\Date;
@@ -165,14 +166,26 @@ final class Employees
             static fn (array $user): int => (int) ($user['ID'] ?? 0),
             $users
         ));
-        $kept = [];
+        $mobIds = [];
         foreach ($users as $user) {
-            if (self::keepDirectoryUser($user, $query, $visibility)) {
-                $kept[] = $user;
+            $id = (int) ($user['ID'] ?? 0);
+            if ($id > 0) {
+                $mobIds[] = $id;
             }
         }
+        DirectorySearch::setMobPhonesBatch(MobPhones::valuesForUsers($mobIds));
+        try {
+            $kept = [];
+            foreach ($users as $user) {
+                if (self::keepDirectoryUser($user, $query, $visibility)) {
+                    $kept[] = $user;
+                }
+            }
 
-        return $kept;
+            return $kept;
+        } finally {
+            DirectorySearch::setMobPhonesBatch(null);
+        }
     }
 
     /**
