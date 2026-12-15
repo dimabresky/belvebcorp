@@ -88,6 +88,7 @@ $icon = static function (string $file): string {
         :clock="payload.clock"
         :assets="payload.assets"
         :durations="payload.filterOptions.durations"
+        :end-of-day-timeline="modalView.endOfDayTimeline"
         :horizon-days="payload.rules.horizonDays"
         @close="modal = null"
         @back="openView(modalView.draft.originId)"
@@ -97,6 +98,8 @@ $icon = static function (string $file): string {
         @from="onFrom"
         @to="onTo"
         @span="onSpan"
+        @duration="onDuration"
+        @end-of-day="onEndOfDay"
         @toggle="onToggle"
         @submit="submit"
     ></booking-edit-modal>
@@ -161,6 +164,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-profile-list', {
             return {
                 draft: draft.view(),
                 slots: draft.room ? draft.range ? this.painted(draft) : [] : [],
+                endOfDayTimeline: draft.timeline(),
             };
         },
     },
@@ -317,6 +321,21 @@ BX.Vue3.BitrixVue.mutableComponent('booking-profile-list', {
                     ? new Domain.TimeRange(minute, range.end())
                     : new Domain.TimeRange(range.start(), minute);
                 this.applyRange(this.modal.draft.withRange(next));
+            } catch (error) {
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
+            }
+        },
+        onDuration: function (minutes) {
+            try {
+                this.applyRange(this.modal.draft.withRange(this.modal.draft.range().withDuration(minutes)));
+            } catch (error) {
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
+            }
+        },
+        onEndOfDay: function (from, to) {
+            var Domain = BX.Booking.Domain;
+            try {
+                this.applyRange(this.modal.draft.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(from), new Domain.MinuteOfDay(to))));
             } catch (error) {
                 BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
             }

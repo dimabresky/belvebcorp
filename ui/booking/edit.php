@@ -76,7 +76,11 @@ $icon = static function (string $file): string {
                 :time-from="draft.timeFrom"
                 :time-to="draft.timeTo"
                 :durations="durations"
+                :end-of-day-timeline="endOfDayTimeline"
+                :show-duration-bar="true"
                 @select="(from, to) => $emit('span', from, to)"
+                @duration="(minutes) => $emit('duration', minutes)"
+                @end-of-day="(from, to) => $emit('end-of-day', from, to)"
             ></booking-time-picker>
             <div ref="peopleBox" class="relative mt-6">
                 <p class="text-[12px] leading-4 text-muted"><?= GetMessage('BELVEB_BOOKING_PARTICIPANTS') ?></p>
@@ -118,6 +122,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-edit-modal', {
         clock: {type: Object, required: true},
         assets: {type: Object, required: true},
         durations: {type: Array, default: function () { return []; }},
+        endOfDayTimeline: {type: Object, default: null},
         horizonDays: {type: Number, default: 90},
     },
     data: function () {

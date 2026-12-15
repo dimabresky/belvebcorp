@@ -503,6 +503,87 @@ BX.namespace('Booking.Domain');
         return now.total() < from.total() ? from : now;
     };
 
+    // First grid slot start at or after the allowed "now" that is not occupied.
+    Domain.Timeline.prototype.firstFreeSlotStart = function () {
+        var step = this.lineGrid.stepMinutes();
+        var cursor = this.searchStart();
+        var limit = this.lineGrid.to().total();
+        while (cursor.total() + step <= limit) {
+            var cell = new Domain.TimeRange(cursor, cursor.plus(step));
+            if (this.accepts(cell)) {
+                return cursor;
+            }
+            cursor = cursor.plus(step);
+        }
+
+        return null;
+    };
+
+    Domain.Timeline.prototype.resolveEndOfDayStart = function (preferredStart) {
+        var step = this.lineGrid.stepMinutes();
+        var probe = new Domain.TimeRange(preferredStart, preferredStart.plus(step));
+        if (this.isPast(probe)) {
+            return this.firstFreeSlotStart();
+        }
+
+        return preferredStart;
+    };
+
+    Domain.Timeline.prototype.endOfDayState = function (preferredStart) {
+        var minDuration = (Domain.rules && Domain.rules.minDuration) || 30;
+        var dayEnd = this.lineGrid.to();
+        var start = this.resolveEndOfDayStart(preferredStart);
+        if (!start) {
+            return {
+                enabled: false,
+                reason: 'short',
+                from: '',
+                to: dayEnd.text(),
+            };
+        }
+        var range;
+        try {
+            range = new Domain.TimeRange(start, dayEnd);
+        } catch (error) {
+            return {
+                enabled: false,
+                reason: 'short',
+                from: start.text(),
+                to: dayEnd.text(),
+            };
+        }
+        if (range.durationMinutes() < minDuration) {
+            return {
+                enabled: false,
+                reason: 'short',
+                from: start.text(),
+                to: dayEnd.text(),
+            };
+        }
+        if (this.accepts(range)) {
+            return {
+                enabled: true,
+                reason: 'ok',
+                from: start.text(),
+                to: dayEnd.text(),
+            };
+        }
+        var blocking = this.active().filter(function (booking) {
+            return booking.range().overlaps(range);
+        }).sort(function (left, right) {
+            return left.range().start().total() - right.range().start().total();
+        })[0];
+
+        return {
+            enabled: false,
+            reason: 'busy',
+            from: start.text(),
+            to: dayEnd.text(),
+            busyFrom: blocking ? blocking.range().start().text() : '',
+            busyTo: blocking ? blocking.range().end().text() : '',
+        };
+    };
+
     Domain.NoBooking = function () {};
     Domain.NoBooking.prototype.known = function () {
         return false;
@@ -537,6 +618,10 @@ BX.namespace('Booking.Domain');
 
     Domain.BookingDraft.prototype.room = function () {
         return this.draftRoom;
+    };
+
+    Domain.BookingDraft.prototype.timeline = function () {
+        return this.draftTimeline;
     };
 
     Domain.BookingDraft.prototype.range = function () {

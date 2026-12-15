@@ -88,7 +88,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <span class="inline-flex items-center gap-[7px]" style="font-size:16px;line-height:16px"><i class="h-4 w-[3px] flex-none rounded-[2px] bg-bk-danger"></i><?= GetMessage('BELVEB_BOOKING_NOW') ?></span>
         <span class="ml-auto" style="font-size:15px;line-height:16px"><?= GetMessage('BELVEB_BOOKING_DRAG_HINT') ?></span>
     </div>
-    <div v-if="!plain" class="mt-4 flex w-full flex-wrap items-end gap-4 rounded-xl bg-bk-panel p-[14px]">
+    <div v-if="durationBar" class="mt-4 flex w-full flex-wrap items-end gap-4 rounded-xl bg-bk-panel p-[14px]">
         <label class="flex flex-col gap-1 text-bk-muted" :style="{width: modal ? '110px' : '85px', fontSize: '15px', lineHeight: '16px'}">
             <?= GetMessage('BELVEB_BOOKING_START') ?>
             <select v-if="modal" class="bk-ctl h-10 w-full cursor-pointer rounded-[8px] border px-2 text-[18px] tabular-nums" :class="fieldClass" :aria-invalid="fieldInvalid" :value="timeFrom" @change="$emit('from', $event.target.value)">
@@ -115,6 +115,20 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                     :class="duration === activeDuration ? 'border-bk-accent bg-bk-accent text-white' : 'border-bk-line bg-white text-bk-fg hover:border-bk-accent'"
                     @click="$emit('duration', duration)"
                 >{{ durationLabel(duration) }}</button>
+                <span v-if="endOfDayVisible" class="relative inline-flex">
+                    <button
+                        type="button"
+                        data-testid="booking-until-day-end"
+                        class="h-10 border px-3 font-medium"
+                        style="font-size:18px;line-height:20px;border-radius:8px"
+                        :class="endOfDayState.enabled ? 'border-bk-line bg-white text-bk-fg hover:border-bk-accent' : 'border-bk-line bg-bk-panel text-bk-muted opacity-60'"
+                        :disabled="!endOfDayState.enabled"
+                        :title="endOfDayState.enabled ? '' : endOfDayTooltip"
+                        :aria-label="endOfDayLabel"
+                        @click="pickEndOfDay"
+                    >{{ endOfDayLabel }}</button>
+                    <span v-if="!endOfDayState.enabled && endOfDayTooltip" class="bk-tip pointer-events-none absolute bottom-[calc(100%+8px)] left-0 z-[5] max-w-[280px] rounded-[8px] bg-bk-fg px-[10px] py-[6px] text-[13px] leading-4 whitespace-normal text-white" role="tooltip">{{ endOfDayTooltip }}</span>
+                </span>
             </div>
         </div>
         <button v-if="showSubmit" type="button" class="btn btn-primary ml-auto shrink-0 px-6 py-2.5 font-medium disabled:opacity-40" style="height:40px;font-size:15px;line-height:20px;border-radius:8px" :disabled="disabled" @click="$emit('submit')">{{ bookLabel() }}</button>
@@ -135,9 +149,11 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         timeFrom: {type: String, required: true},
         timeTo: {type: String, required: true},
         durations: {type: Array, required: true},
+        endOfDayTimeline: {type: Object, default: null},
         disabled: {type: Boolean, default: false},
         showSubmit: {type: Boolean, default: true},
         plain: {type: Boolean, default: false},
+        showDurationBar: {type: Boolean, default: false},
         variant: {type: String, default: 'default'}, // default | modal
         // modal only: {from, to, kind: free|busy|mine|past|full, overlaps: [{from, to}]}
         selection: {type: Object, default: null},
@@ -207,6 +223,28 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         },
         activeDuration: function () {
             return this.minutes(this.timeTo) - this.minutes(this.timeFrom);
+        },
+        durationBar: function () {
+            return !this.plain || this.showDurationBar;
+        },
+        endOfDayVisible: function () {
+            return !!this.endOfDayTimeline;
+        },
+        endOfDayState: function () {
+            return BX.Booking.endOfDayState(this.endOfDayTimeline, this.timeFrom);
+        },
+        endOfDayLabel: function () {
+            return BX.message('BELVEB_BOOKING_UNTIL_DAY_END');
+        },
+        endOfDayTooltip: function () {
+            return BX.Booking.endOfDayTooltip(this.endOfDayState);
+        },
+        endOfDayActive: function () {
+            var state = this.endOfDayState;
+            if (!state.enabled) {
+                return false;
+            }
+            return this.timeFrom === state.from && this.timeTo === state.to;
         },
         mark: function () {
             if (this.now) {
@@ -434,6 +472,13 @@ BX.Vue3.BitrixVue.mutableComponent('booking-time-picker', {
         },
         bookLabel: function () {
             return BX.message('BELVEB_BOOKING_BOOK_AT').replace('#TIME#', this.timeFrom + ' – ' + this.timeTo);
+        },
+        pickEndOfDay: function () {
+            var state = this.endOfDayState;
+            if (!state.enabled) {
+                return;
+            }
+            this.$emit('end-of-day', state.from, state.to);
         },
         startDrag: function (slot) {
             this.dragFrom = slot.from;

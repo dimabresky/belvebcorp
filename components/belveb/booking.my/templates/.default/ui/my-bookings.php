@@ -152,6 +152,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         :clock="clockView"
         :assets="payload.assets"
         :durations="payload.filterOptions.durations"
+        :end-of-day-timeline="modalView.endOfDayTimeline"
         :horizon-days="payload.rules.horizonDays"
         :next-day="nextDay"
         :full-days="fullDays"
@@ -162,6 +163,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         @description="onDescription"
         @span="onSpan"
         @duration="onDuration"
+        @end-of-day="onEndOfDay"
         @date="onDraftDate"
         @from="onFrom"
         @to="onTo"
@@ -291,6 +293,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
                 draft: this.modal.draft.view(),
                 slots: this.modal.draft.range ? this.painted() : [],
                 notice: this.modal.notice,
+                endOfDayTimeline: this.modal.draft.timeline(),
             };
         },
     },
@@ -665,6 +668,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-my-bookings', {
         onDuration: function (minutes) {
             try {
                 this.patchDraft(this.modal.draft.withRange(this.modal.draft.range().withDuration(minutes)));
+            } catch (error) {
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
+            }
+        },
+        onEndOfDay: function (from, to) {
+            var Domain = BX.Booking.Domain;
+            try {
+                this.patchDraft(this.modal.draft.withRange(new Domain.TimeRange(new Domain.MinuteOfDay(from), new Domain.MinuteOfDay(to))));
             } catch (error) {
                 BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
             }
