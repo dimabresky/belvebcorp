@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileConsent.php';
 
 use Belveb\User\MobPhones;
 use Belveb\User\ProfileConsent;
