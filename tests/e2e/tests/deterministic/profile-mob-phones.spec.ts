@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openEmployersDrawerForUser } from '../lib/employers-drawer';
 
 const EXTRA_A = '+375 (29) 811-11-01';
 const EXTRA_B = '+375 (33) 822-22-02';
@@ -144,31 +145,6 @@ async function currentUserId(page: Page): Promise<number> {
   return Number.parseInt(raw, 10) || 0;
 }
 
-async function waitEmployersDirectoryReady(page: Page): Promise<void> {
-  await expect(page.locator('#employers-data')).toBeAttached();
-  await expect(page.locator('#employers-results')).toBeVisible();
-  const list = page.locator('#employers-list');
-  if ((await list.count()) > 0) {
-    await expect(list).toBeVisible();
-  }
-}
-
-async function openEmployersDrawerForUser(page: Page, userId: number, searchPhone: string): Promise<void> {
-  const openButton = page.locator(`button[data-person="${userId}"]`);
-
-  if (!(await openButton.isVisible())) {
-    const query = directorySearchQuery(searchPhone);
-    expect(query.length, 'directory search query length').toBeGreaterThanOrEqual(3);
-    await page.goto(`/employers/?q=${encodeURIComponent(query)}`);
-    await waitEmployersDirectoryReady(page);
-    await expect(openButton).toBeVisible({ timeout: 30_000 });
-  }
-
-  await openButton.click();
-  const drawer = page.locator('#employers-drawer');
-  await expect(drawer.locator('#employers-drawer-close')).toBeVisible({ timeout: 15_000 });
-}
-
 async function readDrawerContactLines(page: Page): Promise<string[]> {
   const drawer = page.locator('#employers-drawer');
   await drawer.getByRole('tab', { name: /Контакты/i }).click();
@@ -253,11 +229,10 @@ test.describe('Profile additional mobile phones (UF_MOB_PHONE)', () => {
       }
       await page.goto('/profile/');
 
-      await page.goto('/employers/');
       const userId = await currentUserId(page);
       expect(userId, 'authenticated user id').toBeGreaterThan(0);
-      await waitEmployersDirectoryReady(page);
-      await openEmployersDrawerForUser(page, userId, verify[0] ?? EXTRA_A);
+      const phoneQuery = directorySearchQuery(verify[0] ?? EXTRA_A);
+      await openEmployersDrawerForUser(page, userId, phoneQuery);
       const drawerLines = await readDrawerContactLines(page);
       expect(linesInclude(drawerLines, testSnapshot.primary), 'drawer primary mobile').toBeTruthy();
       for (const extra of verify) {

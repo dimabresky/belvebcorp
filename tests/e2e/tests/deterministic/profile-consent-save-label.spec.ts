@@ -21,13 +21,13 @@ test.describe('Profile consent save label (read-only)', () => {
     await expect(page.locator('#profile-header-app')).toBeVisible();
 
     const notes = page.locator('.profile-edit-notes');
-    const offConsent = notes.locator('input[data-consent]:not(:checked)').first();
-    await expect(offConsent).toBeAttached();
     const offCount = await notes.locator('input[data-consent]:not(:checked)').count();
     test.skip(
       offCount === 0,
       'all visibility consents are on; cannot mark dirty without the withdraw modal',
     );
+    const offConsent = notes.locator('input[data-consent]:not(:checked)').first();
+    await expect(offConsent).toBeAttached();
 
     const role = await offConsent.getAttribute('data-consent');
     expect(role, 'consent role attribute').toBeTruthy();

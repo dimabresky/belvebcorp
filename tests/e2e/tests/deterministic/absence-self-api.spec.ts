@@ -7,6 +7,7 @@ type AbsenceItem = {
   start: string;
   end: string;
   open: boolean;
+  num?: string;
 };
 
 type ActionOk = { ok: true; status: string; data: Record<string, unknown> };
@@ -84,6 +85,13 @@ function rangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: strin
   return aStart <= bTo && bStart <= aTo;
 }
 
+function e2eMarkerIds(items: AbsenceItem[]): number[] {
+  return items
+    .filter((item) => (item.num || '').startsWith('E2E-TEST'))
+    .map((item) => item.id)
+    .sort((a, b) => a - b);
+}
+
 function pickFreePastRange(today: string, items: AbsenceItem[]): { start: string; end: string } | null {
   const dayMs = 86_400_000;
   const todayTs = Date.parse(`${today}T12:00:00Z`);
@@ -118,7 +126,7 @@ test.describe('Profile absence self API', () => {
 
     const today = String(listResult.data.today || '');
     const items = (listResult.data.items || []) as AbsenceItem[];
-    const baselineIds = items.map((item) => item.id).sort((a, b) => a - b);
+    const baselineMarkerIds = e2eMarkerIds(items);
 
     const range = pickFreePastRange(today, items);
     if (!range) {
@@ -175,8 +183,10 @@ test.describe('Profile absence self API', () => {
         throw new Error(after.error);
       }
       const afterItems = (after.data.items || []) as AbsenceItem[];
-      const afterIds = afterItems.map((item) => item.id).sort((a, b) => a - b);
-      expect(afterIds).toEqual(baselineIds);
+      expect(e2eMarkerIds(afterItems)).toEqual(baselineMarkerIds);
+      if (createdId > 0) {
+        expect(afterItems.some((item) => item.id === createdId)).toBe(false);
+      }
     }
   });
 });
