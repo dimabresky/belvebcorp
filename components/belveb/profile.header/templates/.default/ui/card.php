@@ -244,7 +244,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         </section>
     </div>
 
-    <section v-if="editing" class="rounded-[16px] border border-[#e7e7f0] bg-white px-4 py-6 xl:px-8" aria-labelledby="profile-absences">
+    <section v-if="editing" data-testid="profile-absences-section" :data-absences-ready="absencesLoaded ? 'true' : 'false'" class="rounded-[16px] border border-[#e7e7f0] bg-white px-4 py-6 xl:px-8" aria-labelledby="profile-absences">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
                 <h2 id="profile-absences" class="text-[20px] font-bold leading-7 text-heading">{{ msg('BELVEB_PROFILE_ABS_TITLE') }}</h2>
@@ -884,6 +884,11 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         };
     }
 
+    function todayIsoLocal() {
+        var now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
+
     function blankAbsence(today) {
         return {id: 0, type: 'sick', start: today || '', end: '', num: '', legacyOpen: false};
     }
@@ -1028,6 +1033,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 coverModal: {theme: '', file: null, previewUrl: '', fileName: '', dim: 40, reset: false, error: '', busy: false},
                 absences: [],
                 absToday: '',
+                absencesLoaded: false,
                 absOpen: false,
                 absForm: blankAbsence(''),
                 absError: '',
@@ -2003,9 +2009,13 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
             },
             openAbsence: function () {
-                this.absForm = blankAbsence(this.absToday);
+                var today = this.absToday || todayIsoLocal();
+                this.absForm = blankAbsence(today);
                 this.absError = '';
                 this.absOpen = true;
+                if (this.absencesLoaded && this.absToday && !this.absForm.id) {
+                    this.absForm.start = this.absToday;
+                }
             },
             cancelAbsence: function () {
                 this.absOpen = false;
@@ -2033,15 +2043,18 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             },
             loadAbsences: function () {
                 var self = this;
+                this.absencesLoaded = false;
                 this.absenceAction('list', {}).then(function (response) {
                     if (!response || !response.data) {
                         return;
                     }
                     self.absences = response.data.items || [];
                     self.absToday = response.data.today || '';
-                    if (self.absOpen && !self.absForm.id && !self.absForm.start) {
+                    if (self.absOpen && !self.absForm.id && self.absToday) {
                         self.absForm.start = self.absToday;
                     }
+                }).finally(function () {
+                    self.absencesLoaded = true;
                 });
             },
             absenceAction: function (name, data) {

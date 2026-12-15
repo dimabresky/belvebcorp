@@ -19,7 +19,7 @@ readonly: true
 ## Описание
 Проверка формы ручного отсутствия в режиме редактирования профиля. Запись в базу не создаётся. CRUD с restore — `13-absences-crud.md`.
 
-**Deterministic:** `tests/e2e/tests/deterministic/absences-ui.spec.ts` — локаторы внутри `[data-testid="profile-absence-form"]`, чтобы не пересекаться с «Отмена» редактирования профиля.
+**Deterministic:** `tests/e2e/tests/deterministic/absences-ui.spec.ts` — секция `[data-testid="profile-absences-section"]` (`data-absences-ready="true"` после `list`); форма `[data-testid="profile-absence-form"]`.
 
 ## Предусловия
 - Auth `admin`, ширина ≥ 1560px
