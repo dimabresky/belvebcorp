@@ -16,6 +16,7 @@ const dir = path.join(__dirname, '../templates/belvebcorp/js/booking');
 });
 
 const D = BX.Booking.Domain;
+D.rules = {minDuration: 30};
 const time = (value) => new D.MinuteOfDay(value);
 const range = (from, to) => new D.TimeRange(time(from), time(to));
 const grid = new D.Grid(time('08:00'), time('19:00'), 30);
@@ -140,5 +141,40 @@ const sorted = BX.Booking.sortPreviousRows([
 ]);
 const sortLabels = sorted.map((row) => row.id + ':' + row.status).join(',');
 assert.strictEqual(sortLabels, '9:completed,7:cancelled,3:completed,10:booked,5:booked');
+
+// Until end of day: free interval to workTo.
+let eod = timeline([], past).endOfDayState(time('10:00'));
+assert.strictEqual(eod.enabled, true);
+assert.strictEqual(eod.from, '10:00');
+assert.strictEqual(eod.to, '19:00');
+
+// Past selected start on today shifts to the nearest free grid slot after now.
+const todayNow = new D.FixedClock(monday, time('14:37'));
+eod = timeline([], todayNow).endOfDayState(time('10:00'));
+assert.strictEqual(eod.enabled, true);
+assert.strictEqual(eod.from, '15:00');
+assert.strictEqual(eod.to, '19:00');
+
+// Conflicting booking inside the end-of-day window.
+eod = timeline([booking(other, '15:00', '16:00')], past).endOfDayState(time('14:00'));
+assert.strictEqual(eod.enabled, false);
+assert.strictEqual(eod.reason, 'busy');
+assert.strictEqual(eod.busyFrom, '15:00');
+assert.strictEqual(eod.busyTo, '16:00');
+
+// Less than min duration left today.
+const late = new D.FixedClock(monday, time('18:45'));
+eod = timeline([], late).endOfDayState(time('18:45'));
+assert.strictEqual(eod.enabled, false);
+assert.strictEqual(eod.reason, 'short');
+
+// Editing: the booking being changed must not block itself.
+const mineId = 700;
+const mineBooking = new D.Booking(
+    mineId, null, me, monday, range('14:00', '15:00'), 'Mine', '', null, 'booked', null, 0
+);
+eod = timeline([mineBooking], past, monday).ignore(mineId).endOfDayState(time('14:00'));
+assert.strictEqual(eod.enabled, true);
+assert.strictEqual(eod.from, '14:00');
 
 console.log('booking domain: ok');

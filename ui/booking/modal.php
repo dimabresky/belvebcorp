@@ -261,6 +261,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
                 :time-from="draft.timeFrom"
                 :time-to="draft.timeTo"
                 :durations="durations"
+                :end-of-day-timeline="endOfDayTimeline"
                 :show-submit="false"
                 :variant="mode === 'rebook' ? 'modal' : 'default'"
                 :selection="selection"
@@ -269,6 +270,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-free-rooms', {
                 @day="(date) => $emit('date', date)"
                 @select="(from, to) => $emit('span', from, to)"
                 @duration="(minutes) => $emit('duration', minutes)"
+                @end-of-day="(from, to) => $emit('end-of-day', from, to)"
                 @from="(time) => $emit('from', time)"
                 @to="(time) => $emit('to', time)"
             ></booking-time-picker>
@@ -311,6 +313,7 @@ BX.Vue3.BitrixVue.mutableComponent('booking-modal', {
         clock: {type: Object, default: function () { return {date: '', time: ''}; }},
         assets: {type: Object, default: function () { return {}; }},
         durations: {type: Array, default: function () { return []; }},
+        endOfDayTimeline: {type: Object, default: null},
         horizonDays: {type: Number, default: 90},
         nextDay: {type: Object, default: null},
         fullDays: {type: Object, default: function () { return {}; }},

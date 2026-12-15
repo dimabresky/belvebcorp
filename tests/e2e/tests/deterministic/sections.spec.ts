@@ -230,6 +230,40 @@ test.describe('Booking section (read-only)', () => {
 
     expect(criticalErrors, 'Booking page should have no critical console errors').toHaveLength(0);
   });
+
+  test('room detail «До конца дня» fills end time when enabled (read-only)', async ({ page }) => {
+    await page.goto('/booking/');
+    await page.waitForLoadState('domcontentloaded');
+
+    const bookingApp = page.locator('#booking-app');
+    await expect(bookingApp).toBeVisible();
+
+    const roomLink = page.locator('a[href^="/booking/"]').filter({ hasNotText: '/my/' }).first();
+    if ((await roomLink.count()) === 0) {
+      test.skip(true, 'No room links on /booking/ — skip until booking data is available');
+      return;
+    }
+
+    await roomLink.click();
+    await page.waitForLoadState('domcontentloaded');
+
+    const untilDayEnd = page.getByTestId('booking-until-day-end');
+    await expect(untilDayEnd).toBeVisible();
+    await expect(untilDayEnd).toHaveText(/До конца дня/);
+
+    if (await untilDayEnd.isDisabled()) {
+      return;
+    }
+
+    const endSelect = page.locator('select').nth(1);
+    const workToBefore = await endSelect.inputValue();
+
+    await untilDayEnd.click();
+
+    const workToAfter = await endSelect.inputValue();
+    expect(workToAfter).not.toBe(workToBefore);
+    expect(workToAfter).toMatch(/^\d{2}:\d{2}$/);
+  });
 });
 
 test.describe('Profile section (read-only)', () => {

@@ -43,6 +43,7 @@ BX.Booking.mount = function (payload, root) {
         BX.Booking.Domain.rules = {
             horizonDays: rules.horizonDays || 90,
             cancelBefore: rules.cancelBefore || 0,
+            minDuration: rules.minDuration || 30,
         };
         var bitrixVue = BX.Vue3.BitrixVue;
         var app = bitrixVue.createApp({
@@ -177,6 +178,44 @@ BX.Booking.savedId = function (response) {
     var booking = response && response.data && response.data.booking;
 
     return booking && booking.id ? booking.id : 0;
+};
+
+BX.Booking.endOfDayState = function (timeline, timeFrom) {
+    if (!timeline || !timeFrom) {
+        return {
+            enabled: false,
+            reason: 'short',
+            from: '',
+            to: '',
+        };
+    }
+    try {
+        return timeline.endOfDayState(new BX.Booking.Domain.MinuteOfDay(timeFrom));
+    } catch (error) {
+        return {
+            enabled: false,
+            reason: 'short',
+            from: timeFrom,
+            to: '',
+        };
+    }
+};
+
+BX.Booking.endOfDayTooltip = function (state) {
+    if (!state) {
+        return '';
+    }
+    if (state.reason === 'busy') {
+        return BX.message('BELVEB_BOOKING_UNTIL_DAY_BUSY')
+            .replace('#FROM#', state.busyFrom || '')
+            .replace('#TO#', state.busyTo || '');
+    }
+    if (state.reason === 'short') {
+        var min = (BX.Booking.Domain.rules && BX.Booking.Domain.rules.minDuration) || 30;
+        return BX.message('BELVEB_BOOKING_UNTIL_DAY_SHORT').replace('#MIN#', String(min));
+    }
+
+    return '';
 };
 
 BX.Booking.fitRange = function (from, to, workTo) {

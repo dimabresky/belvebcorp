@@ -20,10 +20,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             :time-from="range.start().text()"
             :time-to="range.end().text()"
             :durations="payload.filterOptions.durations"
+            :end-of-day-timeline="timeline"
             :disabled="!available"
             @day="onDay"
             @select="onSelect"
             @duration="onDuration"
+            @end-of-day="onEndOfDay"
             @submit="openConfirm"
         ></booking-time-picker>
     </section>
@@ -158,6 +160,14 @@ BX.Vue3.BitrixVue.mutableComponent('booking-room-detail', {
         onDuration: function (minutes) {
             try {
                 this.range = this.range.withDuration(minutes);
+            } catch (error) {
+                BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
+            }
+        },
+        onEndOfDay: function (from, to) {
+            var Domain = BX.Booking.Domain;
+            try {
+                this.range = new Domain.TimeRange(new Domain.MinuteOfDay(from), new Domain.MinuteOfDay(to));
             } catch (error) {
                 BX.BelvebToast.show('error', BX.message('BELVEB_BOOKING_TIME_BUSY'));
             }
