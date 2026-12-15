@@ -112,6 +112,9 @@ async function openProfileEdit(page: Page): Promise<void> {
 
 test.describe('Profile absences CRUD', () => {
   test('sick marker record list, validation, UI delete with restore', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+
     await openProfileEdit(page);
     const { signedParameters, component } = await readProfilePayload(page);
 
@@ -176,6 +179,7 @@ test.describe('Profile absences CRUD', () => {
       const afterItems = (after.data.items || []) as AbsenceItem[];
       expect(e2eMarkerIds(afterItems)).toEqual(baselineMarkerIds);
       expect(afterItems.some((item) => item.id === createdId)).toBe(false);
+      expect(pageErrors, 'no JS errors on /profile/').toEqual([]);
     }
   });
 });
