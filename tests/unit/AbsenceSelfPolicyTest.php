@@ -4,6 +4,22 @@
  * Run: php tests/unit/AbsenceSelfPolicyTest.php
  */
 
+namespace Bitrix\Main\Localization {
+    if (!class_exists(Loc::class, false)) {
+        class Loc
+        {
+            public static function loadMessages(mixed $file): void
+            {
+            }
+
+            public static function getMessage(string $code, ?array $replace = null): string
+            {
+                return $code;
+            }
+        }
+    }
+}
+
 namespace Bitrix\Main\Type {
     if (!class_exists(Date::class, false)) {
         class Date
