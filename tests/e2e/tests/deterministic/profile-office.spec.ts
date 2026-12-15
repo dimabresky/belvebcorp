@@ -46,8 +46,17 @@ async function captureBaselineOffice(page: Page): Promise<string> {
 
 async function applyOffice(page: Page, office: string, saveVisibleMs = 60_000): Promise<void> {
   await openProfileEdit(page);
-  await page.locator('#profile-office').fill(office);
-  await page.getByRole('button', { name: /Сохранить изменения/i }).click();
+  const officeInput = page.locator('#profile-office');
+  const current = (await officeInput.inputValue()).trim();
+  if (current === office) {
+    await page.goto('/profile/');
+    return;
+  }
+
+  await officeInput.fill(office);
+  const saveButton = page.getByRole('button', { name: /Сохранить изменения/i });
+  await expect(saveButton).toBeEnabled({ timeout: 10_000 });
+  await saveButton.click();
   await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toBeVisible({
     timeout: saveVisibleMs,
   });

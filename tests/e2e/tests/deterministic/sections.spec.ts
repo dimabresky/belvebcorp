@@ -239,9 +239,9 @@ test.describe('Booking section (read-only)', () => {
     const bookingApp = page.locator('#booking-app');
     await expect(bookingApp).toBeVisible();
 
-    const roomLink = page
+    const roomLink = bookingApp
       .locator(
-        'a[href^="/booking/"]:not([href="/booking/"]):not([href*="logout"]):not([href^="/booking/my"])'
+        'a[href^="/booking/"]:not([href="/booking/"]):not([href^="/booking/my"]):not([href*="logout"]):not([href*="?"])'
       )
       .first();
     if ((await roomLink.count()) === 0) {
