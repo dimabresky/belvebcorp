@@ -2,6 +2,7 @@
 
 $MESS['BELVEB_PROFILE_ERROR_PHONE'] = 'Введите номер полностью: +375 (29) 123-45-67.';
 $MESS['BELVEB_PROFILE_ERROR_INNER_PHONE'] = 'Укажите только цифры.';
+$MESS['BELVEB_PROFILE_ERROR_OFFICE'] = 'Офис не должен быть длиннее 255 символов.';
 $MESS['BELVEB_PROFILE_ERROR_EMAIL'] = 'Укажите корректный адрес электронной почты.';
 $MESS['BELVEB_PROFILE_ERROR_EMAIL_DUPLICATE'] = 'Этот адрес уже используется другим пользователем.';
 $MESS['BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT'] = 'Можно добавить не больше 5 дополнительных мобильных номеров. Удалите лишние или обратитесь к администратору.';

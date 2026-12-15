@@ -251,6 +251,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\ProfileMobPhones' => '/local/php_interface/include/classes/User/ProfileMobPhones.php',
     'Belveb\User\ProfileInnerPhone' => '/local/php_interface/include/classes/User/ProfileInnerPhone.php',
     'Belveb\User\ProfileEmail' => '/local/php_interface/include/classes/User/ProfileEmail.php',
+    'Belveb\User\ProfileOffice' => '/local/php_interface/include/classes/User/ProfileOffice.php',
     'Belveb\User\ConsentDeletionAgent' => '/local/php_interface/include/classes/User/ConsentDeletionAgent.php',
     'Belveb\User\ConsentWithdrawalLog' => '/local/php_interface/include/classes/User/ConsentWithdrawalLog.php',
     'Belveb\User\ConsentWithdrawalOutcome' => '/local/php_interface/include/classes/User/ConsentWithdrawalOutcome.php',
