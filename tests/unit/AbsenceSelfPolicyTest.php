@@ -47,9 +47,11 @@ namespace Bitrix\Main\Type {
 
 namespace {
     require_once __DIR__ . '/../../php_interface/include/classes/Absence/SelfPolicy.php';
+    require_once __DIR__ . '/../../php_interface/include/classes/Absence/SelfOverlap.php';
     require_once __DIR__ . '/../../php_interface/include/classes/Absence/Period.php';
 
     use Belveb\Absence\Period;
+    use Belveb\Absence\SelfOverlap;
     use Belveb\Absence\SelfPolicy;
     use Bitrix\Main\Type\Date;
 
@@ -72,6 +74,8 @@ namespace {
             $this->testBadgeVisibility();
             $this->testSheetNumber();
             $this->testReturnEarly();
+            $this->testStartNotAfterToday();
+            $this->testSelfOverlapIds();
             $this->testPeriodIntersects();
 
             echo "\n" . str_repeat('=', 50) . "\n";
@@ -118,7 +122,35 @@ namespace {
         private function testReturnEarly(): void
         {
             $this->assert(SelfPolicy::canReturnEarly('sick', 'self'), 'Return sick');
-            $this->assert(!SelfPolicy::canReturnEarly('trip', 'self'), 'No return trip');
+            $this->assert(SelfPolicy::canReturnEarly('trip', 'self'), 'Return trip');
+            $this->assert(SelfPolicy::canReturnEarly('training', 'self'), 'Return training');
+            $this->assert(!SelfPolicy::canReturnEarly('trip', 'up'), 'No return up trip');
+            $this->assert(!SelfPolicy::canReturnEarly('vacation', 'self'), 'No return self vacation');
+        }
+
+        private function testStartNotAfterToday(): void
+        {
+            $this->assert(SelfPolicy::startNotAfterToday('sick'), 'Sick capped at today');
+            $this->assert(!SelfPolicy::startNotAfterToday('trip'), 'Trip may be future');
+            $this->assert(!SelfPolicy::startNotAfterToday('training'), 'Training may be future');
+        }
+
+        private function testSelfOverlapIds(): void
+        {
+            $from = new Date('2026-06-01', 'Y-m-d');
+            $to = new Date('2026-06-05', 'Y-m-d');
+            $selfRows = [
+                ['ID' => 10, 'UF_DATE_FROM' => '2026-06-03', 'UF_DATE_TO' => '2026-06-04'],
+                ['ID' => 20, 'UF_DATE_FROM' => '2026-06-10', 'UF_DATE_TO' => '2026-06-12'],
+            ];
+            $ids = SelfOverlap::overlappingIds($from, $to, $selfRows);
+            $this->assert($ids === [10], 'Only intersecting self id');
+
+            $hrOnly = [
+                ['ID' => 99, 'UF_DATE_FROM' => '2026-06-02', 'UF_DATE_TO' => '2026-06-03'],
+            ];
+            $this->assert(SelfOverlap::overlappingIds($from, $to, $hrOnly) === [99], 'Caller omits hr rows');
+            $this->assert(SelfOverlap::overlappingIds($from, $to, []) === [], 'Empty self list');
         }
 
         private function testPeriodIntersects(): void

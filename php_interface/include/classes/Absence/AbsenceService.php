@@ -87,7 +87,8 @@ final class AbsenceService
         bool $notify,
     ): array {
         $existing = self::ownManual($userId, $id);
-        $typeXml = self::manualType($type);
+        $existingType = Enums::xml((int) ($existing['UF_TYPE'] ?? 0));
+        $typeXml = self::manualType($type, $existingType);
         $wasOpen = self::asDate($existing['UF_DATE_TO'] ?? null) === null;
         $fields = self::fields($userId, $id, $typeXml, $start, $end, $open, $num, $wasOpen);
         $fields['UF_TYPE'] = Enums::id('UF_TYPE', $typeXml);
@@ -110,7 +111,7 @@ final class AbsenceService
     }
 
     /**
-     * Close a sick leave that has started. One that starts later is dropped.
+     * Close a manual absence that has started. One that starts later is dropped.
      * A leave that started today ends today: yesterday would be before the start.
      *
      * @return array{items: list<array<string, mixed>>, today: string, deleted?: true, id?: int, item?: array<string, mixed>}
@@ -118,9 +119,6 @@ final class AbsenceService
     public static function markReturned(int $userId, int $id): array
     {
         $row = self::ownManual($userId, $id);
-        if (Enums::xml((int) ($row['UF_TYPE'] ?? 0)) !== 'sick') {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
-        }
         $start = self::asDate($row['UF_DATE_FROM'] ?? null);
         if ($start === null) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SAVE'));
@@ -164,7 +162,7 @@ final class AbsenceService
         if ($from === null) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_START'));
         }
-        if ($from->getTimestamp() > self::today()->getTimestamp()) {
+        if (SelfPolicy::startNotAfterToday($type) && $from->getTimestamp() > self::today()->getTimestamp()) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_FUTURE'));
         }
 
@@ -209,11 +207,11 @@ final class AbsenceService
         return $result;
     }
 
-    private static function manualType(string $type): string
+    private static function manualType(string $type, ?string $fallback = null): string
     {
         $type = trim($type);
         if ($type === '') {
-            $type = 'sick';
+            $type = $fallback ?? 'sick';
         }
         if (!SelfPolicy::isManualType($type)) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_TYPE_PROFILE'));

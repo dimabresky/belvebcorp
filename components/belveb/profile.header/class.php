@@ -506,7 +506,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         string $num = '',
         int $substitute = 0,
         string $notify = 'Y',
-        string $type = 'sick',
+        string $type = '',
     ): ?array {
         return $this->absence(fn (int $userId): array => AbsenceService::update(
             $userId,

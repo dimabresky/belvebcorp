@@ -717,16 +717,8 @@ final class RecordService
         } catch (SqlQueryException) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_STORAGE'), true);
         }
-        foreach ($rows as $row) {
-            $otherFrom = Period::fromMixed($row['UF_DATE_FROM'] ?? null);
-            if ($otherFrom === null) {
-                continue;
-            }
-            $otherTo = Period::fromMixed($row['UF_DATE_TO'] ?? null);
-            if (!Period::intersects($from, $to, $otherFrom, $otherTo)) {
-                continue;
-            }
-            $result = AbsenceTable::delete((int) $row['ID']);
+        foreach (SelfOverlap::overlappingIds($from, $to, $rows) as $overlapId) {
+            $result = AbsenceTable::delete($overlapId);
             if (!$result->isSuccess()) {
                 throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SAVE'));
             }

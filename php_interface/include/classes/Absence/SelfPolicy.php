@@ -34,8 +34,14 @@ final class SelfPolicy
         return $type === 'sick';
     }
 
+    /** Profile sick leave cannot start in the future; trip and training may. */
+    public static function startNotAfterToday(string $type): bool
+    {
+        return $type === 'sick';
+    }
+
     public static function canReturnEarly(string $type, string $source): bool
     {
-        return $source === 'self' && $type === 'sick';
+        return self::isOwnEditable($type, $source);
     }
 }
