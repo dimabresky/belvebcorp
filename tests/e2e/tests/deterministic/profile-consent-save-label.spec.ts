@@ -3,7 +3,8 @@ import { test, expect } from '@playwright/test';
 /**
  * Profile visibility consents are persisted on save; cover panel must show
  * «Сохранить изменения» / «Будет записано:» (not «Оставить на странице» / SAVE_PAGE).
- * Read-only: toggles consent in UI then discards — never clicks save.
+ * Read-only: changes consent in draft only (switch ON for an off agreement), then discards — never clicks save.
+ * Turning OFF an accepted consent opens the withdraw modal (immediate revoke path); this test does not use that.
  */
 
 test.describe('Profile consent save label (read-only)', () => {
@@ -19,11 +20,25 @@ test.describe('Profile consent save label (read-only)', () => {
     await page.getByRole('button', { name: /Редактировать профиль/i }).click();
     await expect(page.locator('#profile-header-app')).toBeVisible();
 
-    const consent = page.locator('input[data-consent]').first();
-    await expect(consent).toBeAttached();
+    const notes = page.locator('.profile-edit-notes');
+    const offConsent = notes.locator('input[data-consent]:not(:checked)').first();
+    await expect(offConsent).toBeAttached();
+    const offCount = await notes.locator('input[data-consent]:not(:checked)').count();
+    test.skip(
+      offCount === 0,
+      'all visibility consents are on; cannot mark dirty without the withdraw modal',
+    );
 
-    const wasChecked = await consent.isChecked();
-    await consent.setChecked(!wasChecked, { force: true });
+    const role = await offConsent.getAttribute('data-consent');
+    expect(role, 'consent role attribute').toBeTruthy();
+
+    const consentSwitch = notes.locator(
+      `button[role="switch"][aria-labelledby="profile-vis-${role}"]`,
+    );
+    await expect(consentSwitch).toHaveAttribute('aria-checked', 'false');
+    await consentSwitch.click();
+    await expect(consentSwitch).toHaveAttribute('aria-checked', 'true');
+    await expect(offConsent).toBeChecked();
 
     const savePanel = page.locator('.profile-cover-save');
     await expect(savePanel).toBeVisible();
