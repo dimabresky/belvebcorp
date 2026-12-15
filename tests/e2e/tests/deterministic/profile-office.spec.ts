@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openEmployersDrawerForUser } from '../lib/employers-drawer';
 
 const OVERLONG_OFFICE = 'а'.repeat(256);
 
@@ -26,14 +27,13 @@ async function readViewOffice(page: Page): Promise<string> {
   return ((await value.textContent()) || '').trim();
 }
 
-async function setOfficeInputRaw(page: Page, office: string): Promise<void> {
-  await page.locator('#profile-office').evaluate((el: HTMLInputElement, v: string) => {
-    el.value = v;
-  }, office);
-}
-
 async function saveProfile(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /Сохранить изменения/i }).click();
+  const saveButton = page.getByRole('button', { name: /Сохранить изменения/i });
+  await expect(saveButton).toBeEnabled({ timeout: 10_000 });
+  await saveButton.click();
+  await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toBeVisible({
+    timeout: 60_000,
+  });
 }
 
 async function captureBaselineOffice(page: Page): Promise<string> {
@@ -44,12 +44,21 @@ async function captureBaselineOffice(page: Page): Promise<string> {
   return baseline;
 }
 
-async function applyOffice(page: Page, office: string): Promise<void> {
+async function applyOffice(page: Page, office: string, saveVisibleMs = 60_000): Promise<void> {
   await openProfileEdit(page);
-  await page.locator('#profile-office').fill(office);
-  await page.getByRole('button', { name: /Сохранить изменения/i }).click();
+  const officeInput = page.locator('#profile-office');
+  const current = (await officeInput.inputValue()).trim();
+  if (current === office) {
+    await page.goto('/profile/');
+    return;
+  }
+
+  await officeInput.fill(office);
+  const saveButton = page.getByRole('button', { name: /Сохранить изменения/i });
+  await expect(saveButton).toBeEnabled({ timeout: 10_000 });
+  await saveButton.click();
   await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toBeVisible({
-    timeout: 60_000,
+    timeout: saveVisibleMs,
   });
 }
 
@@ -57,7 +66,7 @@ async function restoreWithRetries(page: Page, baseline: string, attempts = 3): P
   let lastError: unknown;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      await applyOffice(page, baseline);
+      await applyOffice(page, baseline, 30_000);
       await page.reload();
       await openProfileEdit(page);
       const current = await readEditOffice(page);
@@ -88,23 +97,6 @@ async function currentUserId(page: Page): Promise<number> {
   return Number.parseInt(raw, 10) || 0;
 }
 
-async function waitEmployersDirectoryReady(page: Page): Promise<void> {
-  await expect(page.locator('#employers-data')).toBeAttached();
-  await expect(page.locator('#employers-results')).toBeVisible();
-  const list = page.locator('#employers-list');
-  if ((await list.count()) > 0) {
-    await expect(list).toBeVisible();
-  }
-}
-
-async function openEmployersDrawerForUser(page: Page, userId: number): Promise<void> {
-  const openButton = page.locator(`button[data-person="${userId}"]`);
-  await expect(openButton).toBeVisible({ timeout: 30_000 });
-  await openButton.click();
-  const drawer = page.locator('#employers-drawer');
-  await expect(drawer.locator('#employers-drawer-close')).toBeVisible({ timeout: 15_000 });
-}
-
 async function readDrawerOffice(page: Page): Promise<string> {
   const drawer = page.locator('#employers-drawer');
   await drawer.getByRole('tab', { name: /Контакты/i }).click();
@@ -114,10 +106,10 @@ async function readDrawerOffice(page: Page): Promise<string> {
   if ((await label.count()) === 0) {
     return '';
   }
-  const row = panel.locator('div').filter({ has: label });
-  const value = row.locator('p.text-foreground').first();
+  const value = label.locator('xpath=following-sibling::p[1]');
+  await expect(value).toBeVisible({ timeout: 10_000 });
 
-  return ((await value.textContent()) || '').trim();
+  return ((await value.textContent({ timeout: 5_000 })) || '').trim();
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -138,10 +130,14 @@ test.describe('Profile editable office', () => {
     const markedOffice = testOfficeForRun();
     let mutated = false;
     try {
+      mutated = true;
       await openProfileEdit(page);
-      await setOfficeInputRaw(page, OVERLONG_OFFICE);
-      await saveProfile(page);
-      await expect(page.getByText(/не должен быть длиннее 255/i)).toBeVisible();
+      await page.locator('#profile-office').fill(markedOffice);
+      await page.locator('#profile-office').evaluate((el: HTMLInputElement, v: string) => {
+        el.value = v;
+      }, OVERLONG_OFFICE);
+      await page.getByRole('button', { name: /Сохранить изменения/i }).click();
+      await expect(page.getByText(/не должен быть длиннее 255/i)).toBeVisible({ timeout: 10_000 });
       await expect(page.locator('#profile-office')).toBeVisible();
 
       await page.locator('#profile-office').fill(markedOffice);
@@ -149,8 +145,6 @@ test.describe('Profile editable office', () => {
       await expect(page.getByRole('button', { name: /Редактировать профиль/i })).toBeVisible({
         timeout: 60_000,
       });
-      mutated = true;
-
       await page.reload();
       expect(await readViewOffice(page)).toBe(markedOffice);
 
@@ -158,11 +152,10 @@ test.describe('Profile editable office', () => {
       expect(await readEditOffice(page)).toBe(markedOffice);
       await page.goto('/profile/');
 
-      await page.goto('/employers/');
       const userId = await currentUserId(page);
       expect(userId, 'authenticated user id').toBeGreaterThan(0);
-      await waitEmployersDirectoryReady(page);
-      await openEmployersDrawerForUser(page, userId);
+      const displayName = ((await page.locator('#profile-name').textContent()) || '').trim();
+      await openEmployersDrawerForUser(page, userId, displayName);
       expect(await readDrawerOffice(page)).toBe(markedOffice);
 
       await page.goto(`/profile/${userId}/`);

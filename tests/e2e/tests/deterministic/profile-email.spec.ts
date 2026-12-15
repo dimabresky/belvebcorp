@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openEmployersDrawerForUser } from '../lib/employers-drawer';
 
 const INVALID_EMAIL = '@@not-email@@';
 const testEmailSuffix = () => `e2e.test.profile.${Date.now()}@example.com`;
@@ -83,23 +84,6 @@ async function currentUserId(page: Page): Promise<number> {
   return Number.parseInt(raw, 10) || 0;
 }
 
-async function waitEmployersDirectoryReady(page: Page): Promise<void> {
-  await expect(page.locator('#employers-data')).toBeAttached();
-  await expect(page.locator('#employers-results')).toBeVisible();
-  const list = page.locator('#employers-list');
-  if ((await list.count()) > 0) {
-    await expect(list).toBeVisible();
-  }
-}
-
-async function openEmployersDrawerForUser(page: Page, userId: number): Promise<void> {
-  const openButton = page.locator(`button[data-person="${userId}"]`);
-  await expect(openButton).toBeVisible({ timeout: 30_000 });
-  await openButton.click();
-  const drawer = page.locator('#employers-drawer');
-  await expect(drawer.locator('#employers-drawer-close')).toBeVisible({ timeout: 15_000 });
-}
-
 async function readDrawerEmail(page: Page): Promise<string> {
   const drawer = page.locator('#employers-drawer');
   await drawer.getByRole('tab', { name: /Контакты/i }).click();
@@ -148,11 +132,10 @@ test.describe('Profile editable email', () => {
       expect(await readEditEmail(page)).toBe(markedEmail);
       await page.goto('/profile/');
 
-      await page.goto('/employers/');
       const userId = await currentUserId(page);
       expect(userId, 'authenticated user id').toBeGreaterThan(0);
-      await waitEmployersDirectoryReady(page);
-      await openEmployersDrawerForUser(page, userId);
+      const displayName = ((await page.locator('#profile-name').textContent()) || '').trim();
+      await openEmployersDrawerForUser(page, userId, displayName);
       expect(await readDrawerEmail(page)).toBe(markedEmail);
 
       await page.goto(`/profile/${userId}/`);

@@ -3,6 +3,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loginAs } from '../lib/login';
+import { ensureRoleUserSession } from '../lib/ensure-role-session';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const userRoleAuthFile = path.resolve(__dirname, '../../playwright/.auth/role-user.json');
@@ -217,6 +218,7 @@ test.describe('Top header menu (read-only) — USER role', () => {
 
   test.beforeEach(async ({ page }) => {
     if (useUserRole) {
+      await ensureRoleUserSession(page);
       return;
     }
 
