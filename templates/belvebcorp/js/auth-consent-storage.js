@@ -124,19 +124,17 @@
         return checked;
     }
 
-    function masterFromSaved(saved, checked, activeIds) {
-        if (saved.master === true || saved.gate === true) {
-            return true;
-        }
-        if (saved.master === false || saved.gate === false) {
-            return false;
-        }
+    function masterFromChecked(checked, activeIds) {
         if (activeIds.length === 0) {
             return false;
         }
-        return activeIds.every(function (id) {
+        return activeIds.some(function (id) {
             return checked[id] === true;
         });
+    }
+
+    function masterFromSaved(saved, checked, activeIds) {
+        return masterFromChecked(checked, activeIds);
     }
 
     function migrateLegacyStorage() {
@@ -305,10 +303,8 @@
                 }
             });
         }
-        var allOn = activeIds.length > 0 && activeIds.every(function (id) {
-            return checkedById[id] === true;
-        });
-        write(JSON.stringify(buildPayload(allOn, checkedById, activeIds)));
+        var masterOn = masterFromChecked(checkedById, activeIds);
+        write(JSON.stringify(buildPayload(masterOn, checkedById, activeIds)));
     }
 
     var api = {
@@ -322,6 +318,7 @@
         isChecked: isChecked,
         buildPayload: buildPayload,
         checkedMapFromSaved: checkedMapFromSaved,
+        masterFromChecked: masterFromChecked,
         masterFromSaved: masterFromSaved,
         initialUiState: initialUiState,
         storeUiState: storeUiState,

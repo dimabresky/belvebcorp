@@ -122,7 +122,7 @@
                         this.master = false;
                         return;
                     }
-                    this.master = this.agreements.every(function (item) {
+                    this.master = this.agreements.some(function (item) {
                         return this.checked[item.id] === true;
                     }, this);
                 },
@@ -226,7 +226,7 @@
                 },
             },
             mounted: function () {
-                return;
+                this.syncMasterFromChildren();
             },
         }).mount('#belveb-auth');
     }
