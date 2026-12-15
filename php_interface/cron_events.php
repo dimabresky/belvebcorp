@@ -1,11 +1,12 @@
 <?php
 
 /**
- * Cron entry for Bitrix agents and background tasks (local/php_interface on the stand).
+ * Cron entry for Bitrix background tasks (local/php_interface on the stand).
  *
- * Not bitrix/modules/main/tools/cron_events.php: with BX_CRONTAB_SUPPORT in dbconn.php
- * and check_agents=N, the stock script can run agent checks before BX_CRONTAB is set,
- * so CAgent::CheckAgents() selects the wrong agent subset and due agents are skipped.
+ * Mirrors bitrix/modules/main/tools/cron_events.php and adds an explicit
+ * CAgent::CheckAgents(): the stock script never calls it; agents run only
+ * via Application::initializeBackgroundJobs when main/check_agents = Y.
+ * With check_agents = N (agents on cron), the stock cron does not run agents.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -15,50 +16,31 @@ if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 
-$documentRoot = realpath(__DIR__ . '/../..');
-if ($documentRoot === false) {
-    fwrite(STDERR, "Cannot resolve DOCUMENT_ROOT from " . __DIR__ . PHP_EOL);
+$_SERVER['DOCUMENT_ROOT'] = realpath(__DIR__ . '/../..');
+if ($_SERVER['DOCUMENT_ROOT'] === false) {
+    fwrite(STDERR, 'Cannot resolve DOCUMENT_ROOT from ' . __DIR__ . PHP_EOL);
     exit(1);
 }
+$DOCUMENT_ROOT = $_SERVER['DOCUMENT_ROOT'];
 
-$_SERVER['DOCUMENT_ROOT'] = $documentRoot;
-$DOCUMENT_ROOT = $documentRoot;
+define('NO_KEEP_STATISTIC', true);
+define('NOT_CHECK_PERMISSIONS', true);
+define('BX_CRONTAB', true);
+define('BX_WITH_ON_AFTER_EPILOG', true);
+define('BX_NO_ACCELERATOR_RESET', true);
 
-if (!defined('NO_KEEP_STATISTIC')) {
-    define('NO_KEEP_STATISTIC', true);
-}
-if (!defined('NOT_CHECK_PERMISSIONS')) {
-    define('NOT_CHECK_PERMISSIONS', true);
-}
-if (!defined('BX_NO_ACCELERATOR_RESET')) {
-    define('BX_NO_ACCELERATOR_RESET', true);
-}
-if (!defined('BX_CRONTAB')) {
-    define('BX_CRONTAB', true);
-}
-if (!defined('BX_CRONTAB_SUPPORT')) {
-    define('BX_CRONTAB_SUPPORT', true);
-}
-if (!defined('BX_WITH_ON_AFTER_EPILOG')) {
-    define('BX_WITH_ON_AFTER_EPILOG', true);
-}
-
-require $documentRoot . '/bitrix/modules/main/include/prolog_before.php';
+require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php';
 
 @set_time_limit(0);
 @ignore_user_abort(true);
-
-CAgent::CheckAgents();
-CEvent::CheckEvents();
 
 if (CModule::IncludeModule('sender')) {
     \Bitrix\Sender\MailingManager::checkPeriod(false);
     \Bitrix\Sender\MailingManager::checkSend();
 }
 
-$backupScript = $documentRoot . '/bitrix/modules/main/tools/backup.php';
-if (is_file($backupScript)) {
-    require $backupScript;
-}
+require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/tools/backup.php';
+
+CAgent::CheckAgents();
 
 CMain::FinalActions();

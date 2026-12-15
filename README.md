@@ -83,11 +83,11 @@ npm run test:access    # матрица прав (read-only GET)
 
 ### Агенты и cron
 
-На стенде в `dbconn.php` (вне git) обычно задано `define('BX_CRONTAB_SUPPORT', true);`, в опциях модуля `main` — `check_agents=N`, `agents_use_crontab=N`. В этом режиме агенты на хитах не проверяются; их должен запускать cron.
+На стенде в опциях модуля `main` часто стоят `check_agents=N` и `agents_use_crontab=N`: агенты с хитов отключены, их должен запускать cron.
 
-**Не использовать** штатный `bitrix/modules/main/tools/cron_events.php`: при `BX_CRONTAB_SUPPORT` проверка агентов в нём может выполняться до установки `BX_CRONTAB`, и из‑за фильтра по `IS_PERIOD` просроченные агенты не выполняются.
+Штатный `bitrix/modules/main/tools/cron_events.php` **сам агентов не вызывает**. В конце цепочки `CMain::FinalActions()` → `Application::end()` выполняются фоновые задачи (`Application::initializeBackgroundJobs`), в том числе почтовые события (`\Bitrix\Main\Mail\EventManager::checkEvents`, пока `check_events != N`). Задача `CAgent::CheckAgents()` в эту очередь попадает **только** при `main/check_agents = Y`. При `check_agents=N` коробочный cron агентов не выполняет.
 
-В репозитории (корень = каталог `local/` на сервере) лежит `php_interface/cron_events.php` — тот же сценарий, что у штатного cron после почтовых событий (рассылки `sender`, расписание резервного копирования, `CMain::FinalActions()`), но с `BX_CRONTAB` / `BX_CRONTAB_SUPPORT` до `prolog_before.php` и явным `CAgent::CheckAgents()`.
+В репозитории (корень = каталог `local/` на сервере) — `php_interface/cron_events.php`: повторяет коробочный сценарий (рассылки `sender`, `backup.php`, `CMain::FinalActions()` для почты и прочих фоновых задач) и **явно** вызывает `CAgent::CheckAgents()` после `backup.php`. Отдельный `CEvent::CheckEvents()` не нужен — почта обрабатывается через `FinalActions()`.
 
 Строка crontab для пользователя `bitrix` (каждую минуту):
 
@@ -95,15 +95,24 @@ npm run test:access    # матрица прав (read-only GET)
 */1 * * * * php -f /home/bitrix/www/local/php_interface/cron_events.php > /dev/null 2>&1
 ```
 
-Проверка, что агенты снова планируются (в MySQL):
+Проверка, что агенты снова планируются:
 
 ```sql
 SELECT MIN(NEXT_EXEC) FROM b_agent WHERE ACTIVE='Y';
 ```
 
-`MIN(NEXT_EXEC)` не должен отставать от текущего времени дольше интервала cron (при минутном cron — более чем на несколько минут). После смены crontab дождитесь 1–2 проходов и повторите запрос.
+`MIN(NEXT_EXEC)` не должен отставать от текущего времени дольше интервала cron (при минутном cron — более чем на несколько минут).
+
+**`BX_CRONTAB_SUPPORT` в `dbconn.php` (вне git).** При `define('BX_CRONTAB_SUPPORT', true)` логика `CAgent` делит агенты: с cron (`BX_CRONTAB`) выполняются только `IS_PERIOD='N'`, на хитах — только `IS_PERIOD='Y'`. При `check_agents=N` хиты агентов не трогают, поэтому **периодические** агенты (`IS_PERIOD='Y'`) не выполнятся никогда. Проверка:
+
+```sql
+SELECT COUNT(*) FROM b_agent WHERE ACTIVE='Y' AND IS_PERIOD='Y';
+```
+
+Если счётчик больше нуля — рекомендуется **убрать** `BX_CRONTAB_SUPPORT` из `dbconn.php`: тогда cron выполняет все due-агенты, а при `check_agents=N` хиты по-прежнему их не запускают.
 
 Файл попадает на стенд через **Deploy Dev** (`rsync` всего дерева `local/`, каталог `php_interface/` не в `.deployignore`).
+
 - **Импорт УП:** `php tools/up_import.php` (inbox — `BELVEB_UP_INBOX` в `.env`); журнал — `upload/up/logs/`. Сценарии и фикстуры — `tests/fixtures/up_import/README.md`.
 - **Медиатека:** пересчёт счётчиков — `php tools/media_recalc_counters.php`; миграция фото — `php tools/migrate_media_photo.php`; тип свойств — `php tools/media_counter_type.php` (см. `--help` у скриптов).
 - **Права доступа:** `php tools/setup_access.php --dry-run` / `--apply` — [docs/access/ACCESS_GUIDE.md](docs/access/ACCESS_GUIDE.md).
