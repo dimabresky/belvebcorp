@@ -81,7 +81,50 @@ npm run test:access    # матрица прав (read-only GET)
 
 ## Операции на стенде (кратко)
 
-- **Cron агентов Bitrix:** в `dbconn.php` вне git — `define('BX_CRONTAB_SUPPORT', true);` и минутный вызов `bitrix/modules/main/tools/cron_events.php` (агенты уведомлений, очереди и т.д.).
+### Агенты и почтовые события на cron
+
+Используем **только** штатный файл ядра `bitrix/modules/main/tools/cron_events.php`. Отдельный cron-скрипт в репозитории не нужен.
+
+**Настройки на стенде** (вне git, пути относительно корня сайта `/home/bitrix/www/`):
+
+| Что | Значение |
+|-----|----------|
+| `bitrix/php_interface/dbconn.php` | `define('BX_CRONTAB_SUPPORT', true);` |
+| опция `main` / `check_agents` | `Y` («Выполнять агенты на хитах» в админке **включено**) |
+| опция `main` / `agents_use_crontab` | `N` |
+
+Изменить опции: «Настройки → Настройки продукта → Настройки модулей → Главный модуль» или командная PHP-строка:
+
+```php
+COption::SetOptionString('main', 'check_agents', 'Y');
+COption::SetOptionString('main', 'agents_use_crontab', 'N');
+```
+
+**Как это устроено в ядре.** Коробочный `cron_events.php` сам `CAgent::CheckAgents()` не вызывает: задаёт `BX_CRONTAB` и завершает работу через `CMain::FinalActions()` → `Application::end()`. В `Application::initializeBackgroundJobs()` задача `CAgent::CheckAgents()` добавляется **только** при `check_agents == 'Y'`; почтовые события (`\Bitrix\Main\Mail\EventManager::checkEvents`) — при `check_events != 'N'`. При `BX_CRONTAB_SUPPORT` логика `CAgent::OnCron()` делит агенты: с cron (`BX_CRONTAB`) выполняются записи с `IS_PERIOD='N'` (почти все проектные агенты), на хитах — только `IS_PERIOD='Y'`. **Важно:** при `check_agents=N` штатный cron агентов **не выполняет вовсе** — на dev в таком режиме агенты фактически не работали с 2026-12-07, пока не включили `check_agents=Y`.
+
+**Crontab** (пользователь веб-сервера `bitrix`, каждую минуту):
+
+```cron
+*/1 * * * * php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php > /dev/null 2>&1
+```
+
+Добавление: `crontab -u bitrix -e` (или `crontab -e`, если уже под пользователем `bitrix`). Если `php` не в PATH cron, укажите полный путь (`which php`).
+
+**Проверка:**
+
+1. Вручную под `bitrix`: `php -f /home/bitrix/www/bitrix/modules/main/tools/cron_events.php`
+2. В MySQL:
+
+```sql
+SELECT ID, NAME, LAST_EXEC, NEXT_EXEC
+FROM b_agent
+WHERE ACTIVE = 'Y' AND NEXT_EXEC < NOW();
+```
+
+Список просроченных агентов должен пустеть; у отработавших обновляется `LAST_EXEC`. Сообщение CLI `Failed loading Zend extension opcache.so` безвредно.
+
+На **prod** в `.settings.php` в блоке `exception_handling` держите `'debug' => false`.
+
 - **Импорт УП:** `php tools/up_import.php` (inbox — `BELVEB_UP_INBOX` в `.env`); журнал — `upload/up/logs/`. Сценарии и фикстуры — `tests/fixtures/up_import/README.md`.
 - **Медиатека:** пересчёт счётчиков — `php tools/media_recalc_counters.php`; миграция фото — `php tools/migrate_media_photo.php`; тип свойств — `php tools/media_counter_type.php` (см. `--help` у скриптов).
 - **Права доступа:** `php tools/setup_access.php --dry-run` / `--apply` — [docs/access/ACCESS_GUIDE.md](docs/access/ACCESS_GUIDE.md).
