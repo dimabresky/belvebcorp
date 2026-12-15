@@ -8,14 +8,40 @@ const BADGE_LABELS: Record<string, string> = {
   unavailable: 'Недоступно',
 };
 
+const HHMM = /^\d{2}:\d{2}$/;
+
 type BadgeProbe = {
   error?: string;
   hasRangeAvailability?: boolean;
   availability?: string;
   expectedLabel?: string;
-  timeFrom?: string;
-  timeTo?: string;
 };
+
+async function readRoomTimeRange(page: import('@playwright/test').Page): Promise<{ from: string; to: string } | null> {
+  const root = page.locator('#booking-app');
+  const readFromLabel = async (labelText: string): Promise<string> => {
+    const label = root.locator('label').filter({ hasText: labelText }).first();
+    if ((await label.count()) === 0) {
+      return '';
+    }
+    const select = label.locator('select');
+    if ((await select.count()) > 0) {
+      return (await select.inputValue()).trim();
+    }
+    const span = label.locator('span.tabular-nums').first();
+    if ((await span.count()) > 0) {
+      return (await span.innerText()).trim();
+    }
+    return '';
+  };
+
+  const from = await readFromLabel('Начало');
+  const to = await readFromLabel('Окончание');
+  if (!HHMM.test(from) || !HHMM.test(to)) {
+    return null;
+  }
+  return { from, to };
+}
 
 test.describe('Booking room card availability badge (read-only)', () => {
   test('badge text matches rangeAvailability for the current time range', async ({ page }) => {
@@ -40,97 +66,96 @@ test.describe('Booking room card availability badge (read-only)', () => {
     const badge = page.getByTestId('booking-room-availability');
     await expect(badge).toBeVisible();
 
-    const probe = await page.evaluate((): BadgeProbe => {
-      const BX = (window as typeof window & { BX?: { Booking?: { Domain?: Record<string, unknown> }; message?: (k: string) => string } }).BX;
-      const D = BX?.Booking?.Domain;
-      if (!D || !BX.message) {
-        return { error: 'no-domain' };
-      }
+    const range = await readRoomTimeRange(page);
+    if (!range) {
+      test.fail(true, 'Could not read Начало/Окончание from room time picker');
+      return;
+    }
 
-      const script = Array.from(document.scripts)
-        .map((tag) => tag.textContent || '')
-        .find((body) => body.includes('BX.Booking.mount'));
-      const jsonMatch = script?.match(/BX\.Booking\.mount\((\{[\s\S]*?\}),\s*['"]#booking-room-root['"]\)/);
-      if (!jsonMatch) {
-        return { error: 'no-payload' };
-      }
+    const probe = await page.evaluate(
+      ([timeFrom, timeTo]): BadgeProbe => {
+        const BX = (window as typeof window & {
+          BX?: { Booking?: { Domain?: Record<string, unknown> }; message?: (k: string) => string };
+        }).BX;
+        const D = BX?.Booking?.Domain;
+        if (!D || !BX.message) {
+          return { error: 'no-domain' };
+        }
 
-      type Payload = {
-        clock: { date: string; time: string };
-        room: { code: string };
-        day: string;
-      };
+        const script = Array.from(document.scripts)
+          .map((tag) => tag.textContent || '')
+          .find((body) => body.includes('BX.Booking.mount'));
+        const jsonMatch = script?.match(/BX\.Booking\.mount\((\{[\s\S]*?\}),\s*['"]#booking-room-root['"]\)/);
+        if (!jsonMatch) {
+          return { error: 'no-payload' };
+        }
 
-      let payload: Payload;
-      try {
-        payload = JSON.parse(jsonMatch[1]) as Payload;
-      } catch {
-        return { error: 'bad-payload' };
-      }
+        type Payload = {
+          room: { code: string };
+          day: string;
+        };
 
-      const selects = Array.from(document.querySelectorAll('select'));
-      if (selects.length < 2) {
-        return { error: 'no-time-selects' };
-      }
-      const timeFrom = (selects[0] as HTMLSelectElement).value;
-      const timeTo = (selects[1] as HTMLSelectElement).value;
-      if (!timeFrom || !timeTo) {
-        return { error: 'empty-time-range' };
-      }
+        let payload: Payload;
+        try {
+          payload = JSON.parse(jsonMatch[1]) as Payload;
+        } catch {
+          return { error: 'bad-payload' };
+        }
 
-      const ViewMapper = D.ViewMapper as new () => {
-        capture: (p: Payload) => {
-          roomByCode: (code: string) => unknown | null;
-          timelineFor: (room: unknown, day: unknown, ignore: number) => {
-            rangeAvailability?: (range: unknown) => string;
+        const ViewMapper = D.ViewMapper as new () => {
+          capture: (p: Payload) => {
+            roomByCode: (code: string) => unknown | null;
+            timelineFor: (room: unknown, day: unknown, ignore: number) => {
+              rangeAvailability?: (range: unknown) => string;
+            };
           };
         };
-      };
-      const CalendarDate = D.CalendarDate as new (d: string) => unknown;
-      const MinuteOfDay = D.MinuteOfDay as new (t: string) => unknown;
-      const TimeRange = D.TimeRange as new (a: unknown, b: unknown) => unknown;
+        const CalendarDate = D.CalendarDate as new (d: string) => unknown;
+        const MinuteOfDay = D.MinuteOfDay as new (t: string) => unknown;
+        const TimeRange = D.TimeRange as new (a: unknown, b: unknown) => unknown;
 
-      const model = new ViewMapper().capture(payload);
-      const room = model.roomByCode(payload.room.code);
-      if (!room) {
-        return { error: 'no-room' };
-      }
+        const model = new ViewMapper().capture(payload);
+        const room = model.roomByCode(payload.room.code);
+        if (!room) {
+          return { error: 'no-room' };
+        }
 
-      const timeline = model.timelineFor(room, new CalendarDate(payload.day), 0);
-      if (typeof timeline.rangeAvailability !== 'function') {
-        return { hasRangeAvailability: false, timeFrom, timeTo };
-      }
+        const timeline = model.timelineFor(room, new CalendarDate(payload.day), 0);
+        if (typeof timeline.rangeAvailability !== 'function') {
+          return { hasRangeAvailability: false };
+        }
 
-      const range = new TimeRange(new MinuteOfDay(timeFrom), new MinuteOfDay(timeTo));
-      const availability = timeline.rangeAvailability(range);
-      const labelKeys: Record<string, string> = {
-        available: 'BELVEB_BOOKING_STATUS_AVAILABLE',
-        busy: 'BELVEB_BOOKING_STATUS_BUSY',
-        unavailable: 'BELVEB_BOOKING_STATUS_UNAVAILABLE',
-      };
-      const phrase = labelKeys[availability];
-      const expectedLabel = phrase ? BX.message(phrase) : '';
+        const availability = timeline.rangeAvailability(
+          new TimeRange(new MinuteOfDay(timeFrom), new MinuteOfDay(timeTo))
+        );
+        const labelKeys: Record<string, string> = {
+          available: 'BELVEB_BOOKING_STATUS_AVAILABLE',
+          busy: 'BELVEB_BOOKING_STATUS_BUSY',
+          unavailable: 'BELVEB_BOOKING_STATUS_UNAVAILABLE',
+        };
+        const phrase = labelKeys[availability];
+        const expectedLabel = phrase ? BX.message(phrase) : '';
 
-      return {
-        hasRangeAvailability: true,
-        availability,
-        expectedLabel,
-        timeFrom,
-        timeTo,
-      };
-    });
+        return {
+          hasRangeAvailability: true,
+          availability,
+          expectedLabel,
+        };
+      },
+      [range.from, range.to] as const
+    );
 
     if (probe.error) {
-      test.skip(true, `Could not probe badge: ${probe.error}`);
+      test.fail(true, `Could not probe badge: ${probe.error}`);
       return;
     }
 
     if (!probe.hasRangeAvailability) {
-      test.skip(true, 'rangeAvailability not deployed yet (badge-only fix pending on stand)');
+      test.fail(true, 'rangeAvailability missing in BX.Booking.Domain on this stand');
       return;
     }
 
-    expect(probe.availability, `range ${probe.timeFrom}–${probe.timeTo}`).toMatch(/^(available|busy|unavailable)$/);
+    expect(probe.availability, `range ${range.from}–${range.to}`).toMatch(/^(available|busy|unavailable)$/);
     const fallback = BADGE_LABELS[probe.availability as string] || '';
     const expected = probe.expectedLabel || fallback;
     expect(expected, 'known Russian label for availability').not.toBe('');

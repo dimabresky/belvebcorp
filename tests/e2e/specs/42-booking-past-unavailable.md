@@ -21,7 +21,7 @@ Playwright: `tests/e2e/tests/deterministic/booking-past-unavailable.spec.ts` —
 
 1. Открыть первую переговорную из `#booking-app` (без ссылок logout/admin).
 2. Дождаться `booking-until-day-end` и видимого бейджа.
-3. В браузере: для текущего диапазона из селектов «Начало/Окончание» вычислить `timeline.rangeAvailability` и ожидаемую фразу (`Доступно` / `Занято` / `Недоступно`).
+3. Считать «Начало»/«Окончание» из подписей `label` (на странице комнаты — `span.tabular-nums`, в модалке — `select`), вычислить `rangeAvailability`, сверить бейдж.
 4. Сверить текст бейджа с ожиданием.
 
 Если `rangeAvailability` на стенде ещё нет — skip.
