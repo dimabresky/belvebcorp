@@ -240,7 +240,9 @@ test.describe('Booking section (read-only)', () => {
     await expect(bookingApp).toBeVisible();
 
     const roomLink = page
-      .locator('a[href^="/booking/"]:not([href*="logout"]):not([href*="/booking/my"])')
+      .locator(
+        'a[href^="/booking/"]:not([href="/booking/"]):not([href*="logout"]):not([href^="/booking/my"])'
+      )
       .first();
     if ((await roomLink.count()) === 0) {
       test.skip(true, 'No room links on /booking/ — skip until booking data is available');

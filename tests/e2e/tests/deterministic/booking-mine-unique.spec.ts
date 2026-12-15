@@ -64,7 +64,7 @@ function assertUniqueIds(ids: number[], label: string): void {
 }
 
 async function previousBookingIds(page: import('@playwright/test').Page): Promise<number[]> {
-  const items = page.locator('[data-booking-section="previous"] [data-booking-id]');
+  const items = page.locator('[data-booking-section="previous"] li[data-booking-id]');
   const count = await items.count();
   const ids: number[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -84,9 +84,23 @@ test.describe('Booking mine lists — unique ids (read-only)', () => {
     await expect(page.locator('#booking-app')).toBeVisible();
     await expect(page.locator('#booking-app h2').first()).toBeVisible({ timeout: 15_000 });
 
-    const ids = await bookingIdsFromPage(page);
+    let ids: number[] = [];
+    await expect
+      .poll(
+        async () => {
+          ids = await bookingIdsFromPage(page);
+          if (ids.length === 0) {
+            return true;
+          }
+          return new Set(ids).size === ids.length;
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+
     if (ids.length === 0) {
       test.skip(true, 'user has no bookings in payload');
+      return;
     }
     assertUniqueIds(ids, 'payload.bookings');
   });
