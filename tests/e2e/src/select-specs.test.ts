@@ -56,7 +56,7 @@ const tests: TestCase[] = [
   {
     name: 'AbsenceService triggers absences read-only and CRUD specs',
     files: ['php_interface/include/classes/Absence/AbsenceService.php'],
-    expectedIds: ['absences', 'absences-crud']
+    expectedIds: ['absences', 'absences-crud', 'absence-self-api']
   },
   {
     name: 'absence HL installer triggers absences specs',

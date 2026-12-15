@@ -2,7 +2,6 @@
 
 namespace Belveb\Absence;
 
-use Belveb\People\Search;
 use Bitrix\Main\DB\SqlQueryException;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Type\Date;
@@ -12,7 +11,7 @@ use Bitrix\Main\UserTable;
 Loc::loadMessages(__FILE__);
 
 /**
- * Own sick leave in belveb_absence. Vacation and trip rows are read-only here.
+ * Own manual absences (sick, trip, training) in belveb_absence. Vacation and HR/UP rows are read-only here.
  */
 final class AbsenceService
 {
@@ -48,6 +47,7 @@ final class AbsenceService
      */
     public static function create(
         int $userId,
+        string $type,
         string $start,
         string $end,
         bool $open,
@@ -56,9 +56,10 @@ final class AbsenceService
         bool $notify,
     ): array {
         self::guardUser($userId);
-        $fields = self::fields($userId, 0, $start, $end, $open, $num, $substitute, $notify);
+        $typeXml = self::manualType($type);
+        $fields = self::fields($userId, 0, $typeXml, $start, $end, $open, $num, false);
         $fields['UF_USER_ID'] = $userId;
-        $fields['UF_TYPE'] = Enums::id('UF_TYPE', 'sick');
+        $fields['UF_TYPE'] = Enums::id('UF_TYPE', $typeXml);
         $fields['UF_SOURCE'] = Enums::id('UF_SOURCE', 'self');
         $fields['UF_CREATED_BY'] = $userId;
         $fields['UF_DATE_CREATE'] = new DateTime();
@@ -77,6 +78,7 @@ final class AbsenceService
     public static function update(
         int $userId,
         int $id,
+        string $type,
         string $start,
         string $end,
         bool $open,
@@ -84,8 +86,12 @@ final class AbsenceService
         int $substitute,
         bool $notify,
     ): array {
-        self::ownSick($userId, $id);
-        $fields = self::fields($userId, $id, $start, $end, $open, $num, $substitute, $notify);
+        $existing = self::ownManual($userId, $id);
+        $existingType = Enums::xml((int) ($existing['UF_TYPE'] ?? 0));
+        $typeXml = self::manualType($type, $existingType);
+        $wasOpen = self::asDate($existing['UF_DATE_TO'] ?? null) === null;
+        $fields = self::fields($userId, $id, $typeXml, $start, $end, $open, $num, $wasOpen);
+        $fields['UF_TYPE'] = Enums::id('UF_TYPE', $typeXml);
         $fields['UF_UPDATED_BY'] = $userId;
         $fields['UF_DATE_UPDATE'] = new DateTime();
         self::write($id, $fields);
@@ -98,21 +104,21 @@ final class AbsenceService
      */
     public static function delete(int $userId, int $id): array
     {
-        self::ownSick($userId, $id);
+        self::ownManual($userId, $id);
         self::remove($id);
 
         return self::payload($userId) + ['deleted' => true, 'id' => $id];
     }
 
     /**
-     * Close a sick leave that has started. One that starts later is dropped.
+     * Close a manual absence that has started. One that starts later is dropped.
      * A leave that started today ends today: yesterday would be before the start.
      *
      * @return array{items: list<array<string, mixed>>, today: string, deleted?: true, id?: int, item?: array<string, mixed>}
      */
     public static function markReturned(int $userId, int $id): array
     {
-        $row = self::ownSick($userId, $id);
+        $row = self::ownManual($userId, $id);
         $start = self::asDate($row['UF_DATE_FROM'] ?? null);
         if ($start === null) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SAVE'));
@@ -145,19 +151,25 @@ final class AbsenceService
     private static function fields(
         int $userId,
         int $ignoreId,
+        string $type,
         string $start,
         string $end,
         bool $open,
         string $num,
-        int $substitute,
-        bool $notify,
+        bool $allowOpenEnd,
     ): array {
         $from = self::parseDate($start);
         if ($from === null) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_START'));
         }
-        if ($from->getTimestamp() > self::today()->getTimestamp()) {
+        if (SelfPolicy::startNotAfterToday($type) && $from->getTimestamp() > self::today()->getTimestamp()) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_FUTURE'));
+        }
+
+        if ($ignoreId === 0) {
+            if ($open || trim($end) === '') {
+                throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_END_REQUIRED'));
+            }
         }
 
         $to = null;
@@ -169,22 +181,43 @@ final class AbsenceService
             if ($to->getTimestamp() < $from->getTimestamp()) {
                 throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_ORDER'));
             }
+        } elseif (!$allowOpenEnd) {
+            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_END_REQUIRED'));
         }
 
-        $sheet = trim($num);
-        if (mb_strlen($sheet) > self::NUM_MAX) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_NUM'));
+        $result = [
+            'UF_DATE_FROM' => $from,
+            'UF_DATE_TO' => $to,
+            'UF_SUBSTITUTE' => null,
+            'UF_NOTIFY' => 0,
+        ];
+
+        if (SelfPolicy::storesSheetNumber($type)) {
+            $sheet = trim($num);
+            if (mb_strlen($sheet) > self::NUM_MAX) {
+                throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_NUM'));
+            }
+            $result['UF_NUM'] = $sheet;
+        } else {
+            $result['UF_NUM'] = '';
         }
 
         self::assertClear($userId, $ignoreId, $from, $to);
 
-        return [
-            'UF_DATE_FROM' => $from,
-            'UF_DATE_TO' => $to,
-            'UF_NUM' => $sheet,
-            'UF_SUBSTITUTE' => self::substitute($userId, $substitute),
-            'UF_NOTIFY' => $notify ? 1 : 0,
-        ];
+        return $result;
+    }
+
+    private static function manualType(string $type, ?string $fallback = null): string
+    {
+        $type = trim($type);
+        if ($type === '') {
+            $type = $fallback ?? 'sick';
+        }
+        if (!SelfPolicy::isManualType($type)) {
+            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_TYPE_PROFILE'));
+        }
+
+        return $type;
     }
 
     private static function guardUser(int $userId): void
@@ -198,7 +231,7 @@ final class AbsenceService
     /**
      * @return array<string, mixed>
      */
-    private static function ownSick(int $userId, int $id): array
+    private static function ownManual(int $userId, int $id): array
     {
         self::guardUser($userId);
         $row = self::row($id);
@@ -208,7 +241,7 @@ final class AbsenceService
 
         $type = Enums::xml((int) ($row['UF_TYPE'] ?? 0));
         $source = Enums::xml((int) ($row['UF_SOURCE'] ?? 0));
-        if ($type !== 'sick' || $source !== 'self') {
+        if (!SelfPolicy::isOwnEditable($type, $source)) {
             throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_LOCKED'));
         }
 
@@ -252,18 +285,6 @@ final class AbsenceService
         }
     }
 
-    private static function substitute(int $ownerId, int $substituteId): ?int
-    {
-        if ($substituteId < 1) {
-            return null;
-        }
-        if ($substituteId === $ownerId || !Search::isStaff($substituteId)) {
-            throw new AbsenceException(self::phrase('BELVEB_ABSENCE_ERR_SUBSTITUTE'));
-        }
-
-        return $substituteId;
-    }
-
     private static function assertClear(int $userId, int $ignoreId, Date $from, ?Date $to): void
     {
         foreach (self::rows($userId) as $row) {
@@ -275,7 +296,7 @@ final class AbsenceService
                 continue;
             }
             $otherTo = self::asDate($row['UF_DATE_TO'] ?? null);
-            if (!self::overlaps($from, $to, $otherFrom, $otherTo)) {
+            if (!Period::intersects($from, $to, $otherFrom, $otherTo)) {
                 continue;
             }
 
@@ -286,14 +307,6 @@ final class AbsenceService
                 '#HR#' => $source === 'hr' ? self::phrase('BELVEB_ABSENCE_ERR_HR') : '',
             ]));
         }
-    }
-
-    private static function overlaps(Date $from, ?Date $to, Date $otherFrom, ?Date $otherTo): bool
-    {
-        $beforeOtherEnd = $otherTo === null || $from->getTimestamp() <= $otherTo->getTimestamp();
-        $otherBeforeEnd = $to === null || $otherFrom->getTimestamp() <= $to->getTimestamp();
-
-        return $beforeOtherEnd && $otherBeforeEnd;
     }
 
     /**
@@ -387,7 +400,7 @@ final class AbsenceService
         $type = Enums::xml($typeId);
         $source = Enums::xml($sourceId);
         $status = $from === null ? 'now' : self::status($from, $to, $today);
-        $ownSick = $type === 'sick' && $source === 'self';
+        $ownManual = SelfPolicy::isOwnEditable($type, $source);
         $substituteId = (int) ($row['UF_SUBSTITUTE'] ?? 0);
         $substitute = null;
         if ($substituteId > 0) {
@@ -415,9 +428,9 @@ final class AbsenceService
                 default => 'BELVEB_ABSENCE_STATUS_NOW',
             }),
             'days' => ($from === null || $to === null) ? null : self::calendarDays($from, $to),
-            'canEdit' => $ownSick,
-            'canDelete' => $ownSick,
-            'canReturn' => $ownSick && $status === 'now',
+            'canEdit' => $ownManual,
+            'canDelete' => $ownManual,
+            'canReturn' => SelfPolicy::canReturnEarly($type, $source) && $status === 'now',
         ];
     }
 
