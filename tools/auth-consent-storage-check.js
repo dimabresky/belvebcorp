@@ -88,6 +88,8 @@ const partial = S.buildPayload(false, {3: true, 7: false, 9: false}, [3, 7, 9]);
 assert.strictEqual(partial.master, false);
 assert.strictEqual(partial['3'], true);
 assert.strictEqual(partial['7'], undefined);
+const partialChecked = S.checkedMapFromSaved(partial, [3, 7, 9]);
+assert.strictEqual(S.masterFromSaved(partial, partialChecked, [3, 7, 9]), true);
 
 const stale = Object.assign({}, partial, {active: [3, 7]});
 storage[S.STORAGE_KEY] = JSON.stringify(stale);
@@ -113,7 +115,7 @@ const uiCookieWins = S.initialUiState(agreements);
 assert.strictEqual(uiCookieWins.checked[3], true);
 assert.strictEqual(uiCookieWins.checked[7], false);
 assert.strictEqual(uiCookieWins.checked[9], false);
-assert.strictEqual(uiCookieWins.master, false);
+assert.strictEqual(uiCookieWins.master, true);
 assert.strictEqual(storage[S.LEGACY_STORAGE_KEY] == null, true);
 const backfill = S.parseSaved(storage[S.STORAGE_KEY]);
 assert.strictEqual(backfill['3'], true);
