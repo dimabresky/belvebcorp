@@ -105,9 +105,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     </div>
                 </div>
                 <div v-else class="flex flex-col gap-[15px]">
-                    <div v-if="saved.email">
-                        <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.mail" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MAIL') }}</p>
-                        <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.email }}</p>
+                    <div v-if="draft">
+                        <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-email"><img :src="assets.mail" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MAIL') }}</label>
+                        <input id="profile-email" class="<?= $field ?>" :class="emailError ? '!border-[var(--color-toast-error)]' : ''" type="email" inputmode="email" autocomplete="email" maxlength="255" :value="draft.email" :aria-invalid="emailError ? 'true' : 'false'" @input="onEmail">
+                        <p v-if="emailError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_EMAIL_INVALID') }}</p>
                     </div>
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-phone"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_PHONE') }}</label>
@@ -580,6 +581,21 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
         return /^\d+$/.test(text);
     }
 
+    function emailOk(value, stored) {
+        var text = String(value || '').trim();
+        if (!text) {
+            return true;
+        }
+        if (text.toLowerCase() === String(stored || '').trim().toLowerCase()) {
+            return true;
+        }
+        if (text.length > 255) {
+            return false;
+        }
+
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+    }
+
     function mobPhonesComparable(list) {
         if (!Array.isArray(list)) {
             return [];
@@ -975,6 +991,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 phoneError: false,
                 mobileError: false,
                 innerPhoneError: false,
+                emailError: false,
                 mobPhonesErrors: {},
                 modal: '',
                 pop: null,
@@ -1134,6 +1151,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
                 if (this.draft.inner !== this.saved.inner) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_INNER'));
+                }
+                if (this.draft.email !== this.saved.email) {
+                    list.push(msg('BELVEB_PROFILE_DIRTY_EMAIL'));
                 }
                 if (this.photoFile || (this.photoRemoved && this.saved.photo)) {
                     list.push(msg('BELVEB_PROFILE_DIRTY_PHOTO'));
@@ -1320,6 +1340,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     phone: this.saved.phone,
                     mobile: pv.phone ? (this.saved.mobile || this.saved.mobileStored || '') : '',
                     inner: this.saved.inner,
+                    email: this.saved.email || '',
                     mobPhones: pv.phone ? mobPhonesBaseline(this.saved).slice() : [],
                     pv: pv,
                 };
@@ -1329,6 +1350,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.phoneError = false;
                 this.mobileError = false;
                 this.innerPhoneError = false;
+                this.emailError = false;
                 this.mobPhonesErrors = {};
                 this.editing = true;
                 markLower(true);
@@ -1392,6 +1414,15 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 event.target.value = this.draft.inner;
                 if (this.innerPhoneError) {
                     this.innerPhoneError = false;
+                }
+            },
+            onEmail: function (event) {
+                if (!this.draft) {
+                    return;
+                }
+                this.draft.email = String(event.target.value || '');
+                if (this.emailError) {
+                    this.emailError = false;
                 }
             },
             onMobPhone: function (event, index) {
@@ -2149,6 +2180,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.phoneError = !phoneOk(this.draft.phone, this.saved.phone);
                 this.mobileError = !phoneOk(this.draft.mobile, this.saved.mobile);
                 this.innerPhoneError = !innerPhoneOk(this.draft.inner, this.saved.inner);
+                this.emailError = !emailOk(this.draft.email, this.saved.email);
                 var mobErrors = {};
                 var savedMob = mobPhonesBaseline(this.saved);
                 if (Array.isArray(this.draft.mobPhones)) {
@@ -2159,16 +2191,17 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     });
                 }
                 this.mobPhonesErrors = mobErrors;
-                if (this.phoneError || this.mobileError || this.innerPhoneError || Object.keys(mobErrors).length > 0) {
+                if (this.phoneError || this.mobileError || this.innerPhoneError || this.emailError || Object.keys(mobErrors).length > 0) {
                     return;
                 }
                 var phoneChanged = this.draft.phone !== this.saved.phone;
                 var mobileChanged = this.canEditMobile && this.draft.mobile !== this.saved.mobile;
                 var innerChanged = this.draft.inner !== this.saved.inner;
+                var emailChanged = this.draft.email !== this.saved.email;
                 var mobPhonesChanged = this.canEditMobile && this.mobPhonesReady && this.mobPhonesDirty();
                 var photoChanged = this.canEditPhoto && (!!this.photoFile || (this.photoRemoved && !!this.saved.photo));
                 var consentsChanged = this.pvDirty();
-                if (!phoneChanged && !mobileChanged && !innerChanged && !mobPhonesChanged && !photoChanged && !consentsChanged) {
+                if (!phoneChanged && !mobileChanged && !innerChanged && !emailChanged && !mobPhonesChanged && !photoChanged && !consentsChanged) {
                     this.leave();
                     return;
                 }
@@ -2179,6 +2212,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 data.append('phone', this.draft.phone);
                 data.append('mobile', this.canEditMobile ? this.draft.mobile : (this.saved.mobileStored || ''));
                 data.append('innerPhone', this.draft.inner || '');
+                data.append('email', this.draft.email || '');
                 if (self.mobPhonesReady && self.canEditMobile) {
                     data.append('mobPhonesPosted', 'Y');
                     (self.draft.mobPhones || []).forEach(function (item) {
@@ -2251,6 +2285,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                             self.saved.mobPhonesStored = body.data.MOB_PHONES_STORED.slice();
                         }
                         self.saved.inner = body.data.INNER_PHONE || '';
+                        if (Object.prototype.hasOwnProperty.call(body.data, 'EMAIL')) {
+                            self.saved.email = body.data.EMAIL || '';
+                        }
                         self.saved.photo = body.data.PHOTO || '';
                         if (Object.prototype.hasOwnProperty.call(body.data, 'BIRTHDAY')) {
                             self.saved.birthday = body.data.BIRTHDAY || '';
