@@ -221,7 +221,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'phones' => MobPhonesDisplay::directoryContactLinks(
                 $phoneFields['work'],
                 $phoneFields['mobile'],
-                $user[MobPhones::FIELD] ?? null,
+                MobPhones::valuesForUser($id) ?: ($user[MobPhones::FIELD] ?? null),
                 $visibility->canSeeMobile($id),
             ),
             'inner' => $this->text($user['UF_INNER_PHONE'] ?? ''),

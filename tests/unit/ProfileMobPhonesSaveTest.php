@@ -9,6 +9,7 @@ require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php'
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
 
 use Belveb\User\MobPhones;
+use Belveb\User\ProfileConsent;
 use Belveb\User\ProfileMobPhones;
 
 final class ProfileMobPhonesSaveTest
@@ -28,6 +29,8 @@ final class ProfileMobPhonesSaveTest
         $this->testBitrixFieldValue();
         $this->testFromRequest();
         $this->testLimitRules();
+        $this->testPostedExtrasFromPost();
+        $this->testEditBaselineRegression();
         $this->testProfileHeaderGuards();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -246,18 +249,90 @@ final class ProfileMobPhonesSaveTest
         );
     }
 
+    private function testPostedExtrasFromPost(): void
+    {
+        $off = ProfileMobPhones::postedExtrasFromPost([]);
+        $this->assert(!$off['posted'] && $off['raw'] === null && !$off['invalid'], 'no flag means not posted');
+
+        $with = ProfileMobPhones::postedExtrasFromPost([
+            'mobPhonesPosted' => 'Y',
+            'mobPhones' => ['+375 (29) 400-00-01', ''],
+        ]);
+        $this->assert(
+            $with['posted'] && !$with['invalid'] && is_array($with['raw']) && count($with['raw']) === 2,
+            'post list provides mobPhones array'
+        );
+
+        $bad = ProfileMobPhones::postedExtrasFromPost([
+            'mobPhonesPosted' => 'Y',
+            'mobPhones' => '+375 (29) 400-00-01',
+        ]);
+        $this->assert($bad['posted'] && $bad['invalid'], 'scalar mobPhones in post is invalid');
+
+        $saveRepro = ProfileMobPhones::postedExtrasFromPost([
+            'phone' => '+375 (17) 200-00-00',
+            'mobile' => '+375 (29) 111-11-11',
+            'mobPhonesPosted' => 'Y',
+            'mobPhones' => ['+375 (29) 400-00-02', '+375 (33) 500-00-03'],
+        ]);
+        $this->assert(
+            $saveRepro['posted'] && !$saveRepro['invalid'] && $saveRepro['raw'] !== null,
+            'multipart save payload exposes mob phones from POST body'
+        );
+        $primary = '+375 (29) 111-11-11';
+        $stored = ['+375 (29) 200-00-00'];
+        $parsed = ProfileMobPhones::fromRequest(
+            $saveRepro['raw'] ?? [],
+            $stored,
+            $primary,
+            $this->phoneField(...)
+        );
+        $this->assert(
+            $parsed->error === null
+            && $parsed->phones === ['+375 (29) 400-00-02', '+375 (33) 500-00-03'],
+            'posted extras merge replaces stored list when posted'
+        );
+        $this->assert(
+            ProfileConsent::mobileChanged($primary, $primary, true, $stored, $parsed->phones),
+            'mobileChanged true when only UF extras change'
+        );
+    }
+
+    private function testEditBaselineRegression(): void
+    {
+        $stored = ['+375 (29) 300-00-03'];
+        $display = [];
+        $baseline = ProfileMobPhones::editBaseline($display, $stored);
+        $draft = array_merge($stored, ['+375 (33) 400-00-04']);
+        $this->assert(
+            $baseline === $stored
+            && !ProfileMobPhones::extrasEqual($draft, $baseline),
+            'edit baseline uses stored extras when display list is empty'
+        );
+        $this->assert(
+            ProfileMobPhones::extrasEqual($stored, $baseline),
+            'unchanged extras not dirty against baseline'
+        );
+    }
+
     private function testProfileHeaderGuards(): void
     {
         $header = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/class.php');
         $mob = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/MobPhones.php');
 
         $this->assert(str_contains($mob, 'function storageReady'), 'MobPhones storageReady exists');
+        $this->assert(str_contains($mob, 'valuesForUser'), 'MobPhones reads multiple UF via USER_FIELD_MANAGER');
         $this->assert(str_contains($header, 'mobPhonesStorageReady'), 'profile header checks mob phone storage');
+        $this->assert(str_contains($header, 'hydrateMobPhones'), 'profile user row hydrates UF_MOB_PHONE');
+        $this->assert(str_contains($header, 'postedExtrasFromPost'), 'save reads mob phones from POST list');
+        $this->assert(str_contains($header, 'ProfileConsent::mobileChanged'), 'save writes UF when extras change');
         $this->assert(str_contains($header, 'MOB_PHONES_READY'), 'card exposes mob phone readiness');
         $this->assert(
             !preg_match('/' . preg_quote('MobPhones::FIELD', '/') . '\s*,\s*\n\s*\]/', $header),
             'UF_MOB_PHONE not unconditionally in FIELDS'
         );
+        $card = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/templates/.default/ui/card.php');
+        $this->assert(str_contains($card, 'mobPhonesBaseline'), 'edit form uses stored mob baseline');
     }
 }
 

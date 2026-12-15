@@ -284,6 +284,14 @@ final class DirectorySearch
     private static function phoneFieldValues(array $user, string $field): array
     {
         if ($field === MobPhones::FIELD) {
+            $userId = (int) ($user['ID'] ?? 0);
+            if ($userId > 0) {
+                $fromUf = MobPhones::valuesForUser($userId);
+                if ($fromUf !== []) {
+                    return $fromUf;
+                }
+            }
+
             return MobPhones::list($user[$field] ?? null);
         }
         $value = $user[$field] ?? '';

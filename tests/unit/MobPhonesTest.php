@@ -87,6 +87,9 @@ final class MobPhonesTest
             'array value'
         );
         $this->assert(MobPhones::FIELD === 'UF_MOB_PHONE', 'field code');
+        $source = (string) file_get_contents(__DIR__ . '/../../php_interface/include/classes/User/MobPhones.php');
+        $this->assert(str_contains($source, 'valuesForUser'), 'valuesForUser helper exists');
+        $this->assert(str_contains($source, 'USER_FIELD_MANAGER'), 'multiple UF read uses field manager');
     }
 
     private function testCap(): void

@@ -113,6 +113,29 @@ final class MobPhones
     }
 
     /**
+     * Loads multiple UF_MOB_PHONE values via USER_FIELD_MANAGER (reliable for b_utm_user rows).
+     *
+     * @return list<string>
+     */
+    public static function valuesForUser(int $userId): array
+    {
+        if ($userId < 1 || !self::storageReady()) {
+            return [];
+        }
+        global $USER_FIELD_MANAGER;
+        if (!is_object($USER_FIELD_MANAGER)) {
+            return [];
+        }
+        $lang = defined('LANGUAGE_ID') ? (string) LANGUAGE_ID : 'ru';
+        $fields = $USER_FIELD_MANAGER->GetUserFields('USER', $userId, $lang);
+        if (!is_array($fields) || !isset($fields[self::FIELD])) {
+            return [];
+        }
+
+        return self::list($fields[self::FIELD]['VALUE'] ?? null);
+    }
+
+    /**
      * @param list<string> $phones
      * @return list<string>
      */
