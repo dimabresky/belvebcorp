@@ -118,7 +118,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     <div>
                         <label class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary" for="profile-mobile"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_MOBILE') }}</label>
                         <input id="profile-mobile" class="<?= $field ?>" :class="mobileError ? '!border-[var(--color-toast-error)]' : ''" type="tel" inputmode="tel" autocomplete="tel" :value="draft.mobile" :disabled="!canEditMobile" :aria-invalid="mobileError ? 'true' : 'false'" @input="onMobile">
-                        <p v-if="draft" class="mt-1 text-caption">{{ draft.pv.phone ? msg('BELVEB_PROFILE_PHONE_HINT_ON') : msg('BELVEB_PROFILE_PHONE_HINT_OFF') }}</p>
                         <p v-if="!draft && saved.hints.phone" class="mt-1 text-caption">{{ msg('BELVEB_PROFILE_HINT_PHONE') }}</p>
                         <p v-if="mobileError" class="mt-1 text-[12px] leading-4 text-[var(--color-toast-error)]" role="alert">{{ msg('BELVEB_PROFILE_PHONE_INVALID') }}</p>
                     </div>
@@ -233,13 +232,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 <li>{{ msg('BELVEB_PROFILE_WHAT_PHONE') }}</li>
                 <li>{{ msg('BELVEB_PROFILE_WHAT_OFFICE') }}</li>
                 <li>{{ msg('BELVEB_PROFILE_WHAT_SICK') }}</li>
-            </ul>
-            <p class="text-[15px] font-medium text-heading">{{ msg('BELVEB_PROFILE_WHAT_HR') }}</p>
-            <ul class="flex flex-col gap-2 text-body text-foreground">
-                <li>{{ msg('BELVEB_PROFILE_WHAT_NAME') }}</li>
-                <li>{{ msg('BELVEB_PROFILE_WHAT_DEPT') }}</li>
-                <li>{{ msg('BELVEB_PROFILE_WHAT_BOSS') }}</li>
-                <li>{{ msg('BELVEB_PROFILE_WHAT_DUTIES') }}</li>
             </ul>
         </section>
     </div>
