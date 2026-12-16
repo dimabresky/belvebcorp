@@ -7,6 +7,15 @@
             : null;
     }
 
+    function masterFromChecked(agreements, checked) {
+        if (!Array.isArray(agreements) || agreements.length === 0) {
+            return false;
+        }
+        return agreements.some(function (item) {
+            return checked[item.id] === true;
+        });
+    }
+
     function boot() {
         var node = document.getElementById('belveb-auth-data');
         var root = document.getElementById('belveb-auth');
@@ -33,33 +42,19 @@
                     agreements: agreements,
                     supportEmail: payload.supportEmail || '',
                     backurl: payload.backurl || '/',
-                    countPattern: payload.count || '',
                     checked: initial.checked,
-                    master: initial.master,
                     hasStoredState: initial.hasStoredState === true,
                     userTouched: false,
                     login: '',
                     password: '',
-                    open: true,
                     pending: false,
                     failed: false,
                     stateLogin: '',
                     stateRequestSeq: 0,
                     stateTimer: null,
-                    syncingMaster: false,
                     syncingFromServer: false,
                     checksEpoch: 0,
                 };
-            },
-            computed: {
-                countLabel: function () {
-                    var chosen = this.agreements.filter(function (item) {
-                        return this.checked[item.id] === true;
-                    }, this).length;
-                    return this.countPattern
-                        .replace('#N#', String(chosen))
-                        .replace('#M#', String(this.agreements.length));
-                },
             },
             watch: {
                 checked: {
@@ -68,20 +63,10 @@
                         if (this.syncingFromServer) {
                             return;
                         }
-                        if (!this.syncingMaster) {
-                            this.checksEpoch += 1;
-                            this.syncMasterFromChildren();
-                            this.userTouched = true;
-                            this.persist();
-                        }
+                        this.checksEpoch += 1;
+                        this.userTouched = true;
+                        this.persist();
                     },
-                },
-                master: function () {
-                    if (this.syncingFromServer || this.syncingMaster) {
-                        return;
-                    }
-                    this.userTouched = true;
-                    this.persist();
                 },
                 login: function () {
                     if (String(this.login || '').trim() === '') {
@@ -92,6 +77,12 @@
                 },
             },
             methods: {
+                onTermsClick: function () {
+                    /* placeholder link — modal/terms TBD */
+                },
+                toggleConsent: function (id) {
+                    this.checked[id] = !this.checked[id];
+                },
                 persist: function () {
                     if (!this.userTouched) {
                         return;
@@ -100,31 +91,11 @@
                     if (!api) {
                         return;
                     }
-                    api.storeUiState(this.master, this.checked, this.agreements);
-                },
-                applyMaster: function () {
-                    this.userTouched = true;
-                    this.checksEpoch += 1;
-                    var on = this.master === true;
-                    var self = this;
-                    if (on && this.agreements.length > 0) {
-                        this.open = true;
-                    }
-                    self.syncingMaster = true;
-                    this.agreements.forEach(function (item) {
-                        self.checked[item.id] = on;
-                    });
-                    self.syncingMaster = false;
-                    this.persist();
-                },
-                syncMasterFromChildren: function () {
-                    if (this.agreements.length === 0) {
-                        this.master = false;
-                        return;
-                    }
-                    this.master = this.agreements.some(function (item) {
-                        return this.checked[item.id] === true;
-                    }, this);
+                    api.storeUiState(
+                        masterFromChecked(this.agreements, this.checked),
+                        this.checked,
+                        this.agreements,
+                    );
                 },
                 queueState: function () {
                     var self = this;
@@ -176,10 +147,7 @@
                                 store.serverConsentIds(data),
                             );
                             self.syncingFromServer = true;
-                            self.syncingMaster = true;
                             self.checked = checked;
-                            self.syncMasterFromChildren();
-                            self.syncingMaster = false;
                             self.syncingFromServer = false;
                         }).catch(function () {
                             return;
@@ -224,9 +192,6 @@
                         self.failed = true;
                     });
                 },
-            },
-            mounted: function () {
-                this.syncMasterFromChildren();
             },
         }).mount('#belveb-auth');
     }

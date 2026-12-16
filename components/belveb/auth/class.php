@@ -82,7 +82,7 @@ class AuthComponent extends CBitrixComponent implements Controllerable, Errorabl
         $APPLICATION->SetTitle((string) Loc::getMessage('BELVEB_AUTH_TITLE'));
         $this->arResult = [
             'COMPONENT' => 'belveb:auth',
-            'AGREEMENTS' => Consents::rows(),
+            'AGREEMENTS' => Consents::authRows(),
             'SUPPORT_EMAIL' => Settings::supportEmail(),
             'BACK_URL' => $back,
         ];

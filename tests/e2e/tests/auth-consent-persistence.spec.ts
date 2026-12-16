@@ -4,51 +4,47 @@ const baseURL = process.env.SITE_URL || 'http://177.177.212.67';
 const login = process.env.ROLE_USER_LOGIN;
 const password = process.env.ROLE_USER_PASSWORD;
 
-async function openAuthChildren(page: import('@playwright/test').Page) {
+async function firstAuthConsent(page: import('@playwright/test').Page) {
   await page.goto(`${baseURL}/auth/`);
   await page.waitForSelector('#belveb-auth');
-  const expand = page.locator('button.belveb-auth__count');
-  if (await expand.count()) {
-    const section = page.locator('.belveb-auth__children');
-    if (!(await section.isVisible())) {
-      await expand.click();
-    }
-  }
-  return page.locator('.belveb-auth__children input[type="checkbox"]').first();
+  return page.locator('.belveb-auth__consent-list input[type="checkbox"][data-consent]').first();
 }
 
 test('auth cookie keeps checked state after reload', async ({ page }) => {
-  const firstChild = await openAuthChildren(page);
+  const firstChild = await firstAuthConsent(page);
   await expect(firstChild).toBeVisible({ timeout: 15_000 });
-  await firstChild.check();
+  await page.locator('.belveb-auth__consent-list button[role="switch"]').first().click();
   await page.reload();
   await page.waitForSelector('#belveb-auth');
-  const afterReload = (await openAuthChildren(page));
+  const afterReload = await firstAuthConsent(page);
   await expect(afterReload).toBeChecked();
 });
 
-test('auth cookie keeps master checkbox after reload', async ({ page }) => {
-  await page.goto(`${baseURL}/auth/`);
-  await page.waitForSelector('#belveb-auth');
-  const master = page.locator('input[data-consent="master"]');
-  await master.check();
+test('auth cookie stores master flag when a consent toggle is on', async ({ page }) => {
+  const consent = await firstAuthConsent(page);
+  await expect(consent).toBeVisible({ timeout: 15_000 });
+  await page.locator('.belveb-auth__consent-list button[role="switch"]').first().click();
   await expect.poll(async () => {
     const cookies = await page.context().cookies();
     const row = cookies.find((cookie) => cookie.name === 'belveb_auth_consents');
-  return !!row && row.value.includes('master');
+    return !!row && row.value.includes('master');
   }).toBe(true);
   await page.reload();
   await page.waitForSelector('#belveb-auth');
-  await expect(master).toBeChecked();
+  await expect(consent).toBeChecked();
 });
 
 test('auth cookie keeps unchecked state after reload', async ({ page }) => {
-  const firstChild = await openAuthChildren(page);
+  const firstChild = await firstAuthConsent(page);
   await expect(firstChild).toBeVisible({ timeout: 15_000 });
-  await firstChild.uncheck();
+  const toggle = page.locator('.belveb-auth__consent-list button[role="switch"]').first();
+  if (await firstChild.isChecked()) {
+    await toggle.click();
+  }
+  await expect(firstChild).not.toBeChecked();
   await page.reload();
   await page.waitForSelector('#belveb-auth');
-  const afterReload = (await openAuthChildren(page));
+  const afterReload = await firstAuthConsent(page);
   await expect(afterReload).not.toBeChecked();
 });
 
@@ -85,13 +81,14 @@ test.describe('auth consent saved on login', () => {
   test('profile reflects agreements chosen at login', async ({ page }) => {
     test.skip(!login || !password, 'ROLE_USER_LOGIN / ROLE_USER_PASSWORD required');
     await page.context().clearCookies();
-    const firstChild = await openAuthChildren(page);
+    const firstChild = await firstAuthConsent(page);
     await expect(firstChild).toBeVisible({ timeout: 15_000 });
-    await firstChild.check();
-    const master = page.locator('input[data-consent="master"]');
-    if (await master.isVisible()) {
-      await expect(master).toBeChecked();
+    const toggle = page.locator('.belveb-auth__consent-list button[role="switch"]').first();
+    if (!(await firstChild.isChecked())) {
+      await toggle.click();
     }
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(firstChild).toBeChecked();
     await page.locator('input[name="login"]').fill(login!);
     await page.locator('input[name="password"]').fill(password!);
     await page.locator('button.belveb-auth__submit').click();

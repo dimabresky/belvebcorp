@@ -22,7 +22,6 @@ $config = [
     'agreements' => $arResult['AGREEMENTS'] ?? [],
     'supportEmail' => (string) ($arResult['SUPPORT_EMAIL'] ?? ''),
     'backurl' => (string) ($arResult['BACK_URL'] ?? '/'),
-    'count' => (string) GetMessage('BELVEB_AUTH_COUNT'),
 ];
 ?>
 <!DOCTYPE html>
@@ -67,35 +66,41 @@ $config = [
                             :aria-invalid="failed ? 'true' : 'false'"
                         >
                     </label>
-                    <div class="belveb-auth__agreements">
-                        <div class="belveb-auth__parent">
-                            <label class="belveb-auth__check">
-                                <input v-model="master" type="checkbox" data-consent="master" @change="applyMaster">
-                                <span class="belveb-auth__box"></span>
-                                <span class="belveb-auth__text"><?= GetMessage('BELVEB_AUTH_GATE') ?><b><?= GetMessage('BELVEB_AUTH_GATE_MARK') ?></b></span>
-                            </label>
-                            <button
-                                v-if="agreements.length"
-                                type="button"
-                                class="belveb-auth__count"
-                                :aria-expanded="open ? 'true' : 'false'"
-                                @click="open = !open"
+                    <div v-if="agreements.length" class="belveb-auth__agreements">
+                        <p class="belveb-auth__intro">
+                            <?= GetMessage('BELVEB_AUTH_GATE_BEFORE') ?>
+                            <a class="belveb-auth__link" href="#" @click.prevent="onTermsClick"><?= GetMessage('BELVEB_AUTH_GATE_LINK') ?></a><?= GetMessage('BELVEB_AUTH_GATE_AFTER') ?>
+                        </p>
+                        <div class="belveb-auth__consent-list">
+                            <div
+                                v-for="item in agreements"
+                                :key="item.id"
+                                class="belveb-auth__consent-row"
                             >
-                                <span>{{ countLabel }}</span>
-                                <svg class="belveb-auth__chevron" :class="{ 'is-up': open }" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true">
-                                    <path d="M2 4l3.5 3.5L9 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                                </svg>
-                            </button>
-                        </div>
-                        <div v-if="agreements.length && open" class="belveb-auth__children">
-                            <label v-for="item in agreements" :key="item.id" class="belveb-auth__check belveb-auth__check_child">
-                                <input v-model="checked[item.id]" type="checkbox" :data-consent="item.code || ('id-' + item.id)">
-                                <span class="belveb-auth__box"></span>
-                                <span class="belveb-auth__text">
-                                    <template v-if="item.url && item.link">{{ item.before }}<a class="belveb-auth__link" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.link }}</a>{{ item.after }}</template>
-                                    <template v-else>{{ item.before }}{{ item.link }}{{ item.after }}</template>
-                                </span>
-                            </label>
+                                <p class="belveb-auth__consent-label" :id="'belveb-auth-consent-' + (item.code || item.role)">
+                                    {{ item.authLabel || item.label }}
+                                </p>
+                                <div class="belveb-auth__consent-switch">
+                                    <input
+                                        v-model="checked[item.id]"
+                                        type="checkbox"
+                                        class="belveb-auth__consent-input"
+                                        tabindex="-1"
+                                        :data-consent="item.code || ('id-' + item.id)"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="belveb-auth__switch"
+                                        :class="{ 'is-on': checked[item.id] }"
+                                        role="switch"
+                                        :aria-checked="checked[item.id] ? 'true' : 'false'"
+                                        :aria-labelledby="'belveb-auth-consent-' + (item.code || item.role)"
+                                        @click="toggleConsent(item.id)"
+                                    >
+                                        <span class="belveb-auth__switch-knob"></span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <button class="belveb-auth__submit" type="submit" :disabled="pending"><?= GetMessage('BELVEB_AUTH_SUBMIT') ?></button>

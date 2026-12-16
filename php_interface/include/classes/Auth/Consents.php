@@ -7,6 +7,19 @@ use Bitrix\Main\UserConsent\Agreement;
 
 final class Consents
 {
+    /** @var list<string> */
+    private const AUTH_ROLE_ORDER = [
+        VisibilityAgreements::ROLE_BIRTHDAY,
+        VisibilityAgreements::ROLE_PHONE,
+        VisibilityAgreements::ROLE_PHOTO,
+    ];
+
+    /** @var array<string, string> */
+    private const AUTH_SHORT_LABELS = [
+        VisibilityAgreements::ROLE_BIRTHDAY => 'Дата моего рождения',
+        VisibilityAgreements::ROLE_PHONE => 'Личный абонентский номер электросвязи',
+        VisibilityAgreements::ROLE_PHOTO => 'Фотоизображение',
+    ];
     /**
      * @return list<array{id: int, role: string, code: string, before: string, link: string, after: string, url: string, label: string}>
      */
@@ -59,6 +72,41 @@ final class Consents
         }
 
         return $rows;
+    }
+
+    /**
+     * Auth form: same agreements as {@see rows()} with short labels and visibility-role order.
+     *
+     * @return list<array{id: int, role: string, code: string, before: string, link: string, after: string, url: string, label: string, authLabel: string}>
+     */
+    public static function authRows(): array
+    {
+        $known = [];
+        $other = [];
+        foreach (self::rows() as $row) {
+            $role = (string) ($row['role'] ?? '');
+            $short = self::authShortLabel($role);
+            if ($short !== '') {
+                $row['authLabel'] = $short;
+                $known[$role] = $row;
+                continue;
+            }
+            $row['authLabel'] = (string) ($row['label'] ?? '');
+            $other[] = $row;
+        }
+        $sorted = [];
+        foreach (self::AUTH_ROLE_ORDER as $role) {
+            if (isset($known[$role])) {
+                $sorted[] = $known[$role];
+            }
+        }
+
+        return array_merge($sorted, $other);
+    }
+
+    public static function authShortLabel(string $role): string
+    {
+        return self::AUTH_SHORT_LABELS[$role] ?? '';
     }
 
     /**
