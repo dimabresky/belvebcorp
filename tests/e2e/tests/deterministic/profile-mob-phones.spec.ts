@@ -32,7 +32,7 @@ async function ensurePhoneConsent(page: Page): Promise<void> {
 async function readViewMobileLines(page: Page): Promise<string[]> {
   return page.locator('.profile-facts').evaluate(() => {
     const headings = Array.from(document.querySelectorAll('.profile-facts p'));
-    const mobileHeading = headings.find((el) => el.textContent?.trim() === 'Мобильный телефон');
+    const mobileHeading = headings.find((el) => el.textContent?.trim() === 'Личный телефон');
     if (!mobileHeading?.parentElement) {
       return [];
     }
@@ -189,7 +189,7 @@ function buildTestExtras(baseline: MobSnapshot): { apply: string[]; verify: stri
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('Profile additional mobile phones (UF_MOB_PHONE)', () => {
+test.describe('Profile additional personal phones (UF_MOB_PHONE)', () => {
   test('save, reload, directory drawer, colleague profile, and restore', async ({ page }) => {
     test.setTimeout(300_000);
     test.skip(!process.env.DEV_SITE_LOGIN || !process.env.DEV_SITE_PASSWORD, 'DEV_SITE credentials required');

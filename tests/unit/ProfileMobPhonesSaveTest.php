@@ -27,6 +27,7 @@ final class ProfileMobPhonesSaveTest
         echo str_repeat('=', 50) . "\n\n";
 
         $this->testWithoutPrimary();
+        $this->testNormalizeBelarusPhones();
         $this->testBitrixFieldValue();
         $this->testFromRequest();
         $this->testLimitRules();
@@ -97,6 +98,47 @@ final class ProfileMobPhonesSaveTest
             substr($digits, 5, 2),
             substr($digits, 7, 2)
         );
+    }
+
+    private function testNormalizeBelarusPhones(): void
+    {
+        $cases = [
+            ['+375 (29) 123-45-67', '+375 (29) 123-45-67', 'mobile operator 29'],
+            ['+375 (44) 711-02-93', '+375 (44) 711-02-93', 'mobile operator 44'],
+            ['+375 (17) 123-45-67', '+375 (17) 123-45-67', 'Minsk landline 17'],
+            ['+375 (15) 234-56-78', '+375 (15) 234-56-78', 'regional landline 15'],
+            ['+375171234567', '+375 (17) 123-45-67', 'compact landline digits'],
+        ];
+        foreach ($cases as [$raw, $expected, $label]) {
+            $this->assert($this->phoneField($raw, '') === $expected, 'normalize personal/work phone: ' . $label);
+        }
+
+        $primary = '+375 (29) 111-11-11';
+        $landlineExtra = ProfileMobPhones::fromRequest(
+            ['+375 (17) 292-93-92'],
+            [],
+            $primary,
+            $this->phoneField(...)
+        );
+        $this->assert(
+            $landlineExtra->error === null && $landlineExtra->phones === ['+375 (17) 292-93-92'],
+            'UF extra accepts Belarus landline as personal phone'
+        );
+
+        $mixedExtras = ProfileMobPhones::fromRequest(
+            ['+375 (29) 200-00-00', '+375 (17) 200-00-01'],
+            [],
+            $primary,
+            $this->phoneField(...)
+        );
+        $this->assert(
+            $mixedExtras->error === null
+            && $mixedExtras->phones === ['+375 (29) 200-00-00', '+375 (17) 200-00-01'],
+            'UF extras accept mobile and landline in one save'
+        );
+
+        $this->assert($this->phoneField('+375 (17) 12', '') === null, 'incomplete landline rejected');
+        $this->assert($this->phoneField('', '') === '', 'empty clears phone');
     }
 
     private function testWithoutPrimary(): void

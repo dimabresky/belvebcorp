@@ -1,4 +1,4 @@
 <?php
 
-$MESS['BELVEB_USER_UF_MOB_PHONE'] = 'Additional mobile phones';
-$MESS['BELVEB_USER_UF_MOB_PHONE_HELP'] = 'Extra mobile numbers besides the primary mobile phone.';
+$MESS['BELVEB_USER_UF_MOB_PHONE'] = 'Additional personal phones';
+$MESS['BELVEB_USER_UF_MOB_PHONE_HELP'] = 'Extra personal numbers besides the primary personal phone.';
