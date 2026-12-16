@@ -10,6 +10,7 @@ import {
 } from '../lib/content-link';
 import { loginAs } from '../lib/login';
 import { ensureRoleUserSession } from '../lib/ensure-role-session';
+import { readBookingRoomTimeRange } from '../lib/booking-room-time-range';
 
 const NEWS_EMPTY_STATE_SELECTOR =
   '[data-empty], .empty-state, :has-text("Нет новостей"), :has-text("Новости отсутствуют")';
@@ -260,14 +261,22 @@ test.describe('Booking section (read-only)', () => {
       return;
     }
 
-    const endSelect = page.locator('select').nth(1);
-    const workToBefore = await endSelect.inputValue();
+    const rangeBefore = await readBookingRoomTimeRange(page);
+    if (!rangeBefore) {
+      test.fail(true, 'Could not read Начало/Окончание from room time picker');
+      return;
+    }
 
     await untilDayEnd.click();
 
-    const workToAfter = await endSelect.inputValue();
-    expect(workToAfter).not.toBe(workToBefore);
-    expect(workToAfter).toMatch(/^\d{2}:\d{2}$/);
+    const rangeAfter = await readBookingRoomTimeRange(page);
+    if (!rangeAfter) {
+      test.fail(true, 'Could not read Начало/Окончание after «До конца дня» click');
+      return;
+    }
+
+    expect(rangeAfter.to).not.toBe(rangeBefore.to);
+    expect(rangeAfter.to).toMatch(/^\d{2}:\d{2}$/);
   });
 });
 

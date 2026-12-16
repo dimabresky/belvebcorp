@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readBookingRoomTimeRange } from '../lib/booking-room-time-range';
 
 const GOTO = { waitUntil: 'domcontentloaded' as const };
 
@@ -8,40 +9,12 @@ const BADGE_LABELS: Record<string, string> = {
   unavailable: 'Недоступно',
 };
 
-const HHMM = /^\d{2}:\d{2}$/;
-
 type BadgeProbe = {
   error?: string;
   hasRangeAvailability?: boolean;
   availability?: string;
   expectedLabel?: string;
 };
-
-async function readRoomTimeRange(page: import('@playwright/test').Page): Promise<{ from: string; to: string } | null> {
-  const root = page.locator('#booking-app');
-  const readFromLabel = async (labelText: string): Promise<string> => {
-    const label = root.locator('label').filter({ hasText: labelText }).first();
-    if ((await label.count()) === 0) {
-      return '';
-    }
-    const select = label.locator('select');
-    if ((await select.count()) > 0) {
-      return (await select.inputValue()).trim();
-    }
-    const span = label.locator('span.tabular-nums').first();
-    if ((await span.count()) > 0) {
-      return (await span.innerText()).trim();
-    }
-    return '';
-  };
-
-  const from = await readFromLabel('Начало');
-  const to = await readFromLabel('Окончание');
-  if (!HHMM.test(from) || !HHMM.test(to)) {
-    return null;
-  }
-  return { from, to };
-}
 
 test.describe('Booking room card availability badge (read-only)', () => {
   test('badge text matches rangeAvailability for the current time range', async ({ page }) => {
@@ -66,7 +39,7 @@ test.describe('Booking room card availability badge (read-only)', () => {
     const badge = page.getByTestId('booking-room-availability');
     await expect(badge).toBeVisible();
 
-    const range = await readRoomTimeRange(page);
+    const range = await readBookingRoomTimeRange(page);
     if (!range) {
       test.fail(true, 'Could not read Начало/Окончание from room time picker');
       return;
