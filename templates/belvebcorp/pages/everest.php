@@ -111,11 +111,12 @@ if ($everestSectionName !== '') {
         '',
         [
             'THEME' => 'qr',
-            'TITLE' => 'Спешите зарегистрироваться: количество лицензий ограничено!',
-            'TEXT' => 'Скачайте приложение, чтобы погрузиться в мир well-being',
-            'VALUE' => 'Код проекта 0474',
-            'QR' => SITE_TEMPLATE_PATH . '/images/everest/qr.png',
-            'IMAGE' => SITE_TEMPLATE_PATH . '/images/everest/qr-bg.png',
+            'TITLE' => 'Скачайте приложение, чтобы погрузиться в мир well-being',
+            'TEXT' => 'Код проекта 0474',
+            'BACKGROUND' => 'linear-gradient(180deg, #8694b3 0%, #efb1b1 100%)',
+            'BUTTON_TEXT' => 'Скачать',
+            'BUTTON_LINK' => 'https://link.stayfitt.ru/download',
+            'IMAGE' => SITE_TEMPLATE_PATH . '/images/everest/stayfitt.webp',
         ],
         false
     );

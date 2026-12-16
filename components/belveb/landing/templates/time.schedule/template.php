@@ -55,12 +55,12 @@ if ($title === '' && $tabs === []) {
 }
 $showTabs = count($tabs) > 1;
 ?>
-<section class="mt-10" data-time-schedule>
+<section data-time-schedule>
     <?php if ($title !== '' || $showTabs) { ?>
         <div class="belveb-time__head">
     <?php } ?>
     <?php if ($title !== '') { ?>
-        <h2 class="break-words text-[28px] font-bold leading-[1.1] tracking-[-0.8px] text-[#333740] sm:text-[35px]"><?= htmlspecialcharsbx($title) ?></h2>
+        <h2 class="belveb-time__title"><?= htmlspecialcharsbx($title) ?></h2>
     <?php } ?>
     <?php if ($showTabs) { ?>
         <div class="belveb-time__tabs" role="tablist">
@@ -75,26 +75,17 @@ $showTabs = count($tabs) > 1;
     <?php foreach ($tabs as $index => $tab) { ?>
         <div data-time-panel="<?= (int) $index ?>"<?= $index === 0 ? '' : ' class="hidden"' ?>>
             <?php if ($tab['ROWS'] !== []) { ?>
-                <div class="<?= $title !== '' || $showTabs ? 'mt-14' : '' ?> hidden items-end gap-x-[clamp(32px,12vw,146px)] md:grid md:grid-cols-[285px_minmax(0,1fr)]">
-                    <p class="text-right text-[30px] font-bold leading-none text-[#0d0c54]"><?= htmlspecialcharsbx($headTime) ?></p>
-                    <p class="text-[30px] font-bold leading-none text-[#0d0c54]"><?= htmlspecialcharsbx($headTheme) ?></p>
-                </div>
-                <div class="mt-6 flex flex-col gap-[15px]">
+                <div class="belveb-time__table<?= ($title !== '' || $showTabs) ? '' : ' belveb-time__table--flush' ?>">
+                    <div class="belveb-time__columns">
+                        <span aria-hidden="true"></span>
+                        <p><?= htmlspecialcharsbx($headTime) ?></p>
+                        <p><?= htmlspecialcharsbx($headTheme) ?></p>
+                    </div>
                     <?php foreach ($tab['ROWS'] as $row) { ?>
                         <div class="belveb-time__row">
-                        <div class="belveb-time__line flex flex-col gap-2 md:flex-row md:items-center md:gap-[clamp(32px,12vw,146px)]">
-                            <div class="flex items-center justify-between gap-4 md:w-[285px] md:shrink-0">
-                                <?php if ($row['NUMBER'] !== '') { ?>
-                                    <span class="text-[24px] font-bold leading-[1.1] tracking-[-0.8px] text-[#0d0c54] md:text-[30px]"><?= htmlspecialcharsbx($row['NUMBER']) ?></span>
-                                <?php } ?>
-                                <?php if ($row['DATES'] !== '') { ?>
-                                    <span class="text-[18px] leading-[18px] whitespace-nowrap text-[#333740] md:text-[25px]"><?= htmlspecialcharsbx($row['DATES']) ?></span>
-                                <?php } ?>
-                            </div>
-                            <?php if ($row['THEME'] !== '') { ?>
-                                <p class="min-w-0 flex-1 text-[18px] leading-7 whitespace-pre-line text-[#333740] md:text-[25px] md:leading-7"><?= htmlspecialcharsbx($row['THEME']) ?></p>
-                            <?php } ?>
-                        </div>
+                            <span class="belveb-time__number"><?= htmlspecialcharsbx($row['NUMBER']) ?></span>
+                            <span class="belveb-time__dates"><?= htmlspecialcharsbx($row['DATES']) ?></span>
+                            <p class="belveb-time__theme"><?= htmlspecialcharsbx($row['THEME']) ?></p>
                         </div>
                     <?php } ?>
                 </div>
