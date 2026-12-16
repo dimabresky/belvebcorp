@@ -167,6 +167,9 @@ jobs:
       - name: Run auth consent rows unit tests
         run: php tests/unit/ConsentsAuthRowsTest.php
 
+      - name: Run profile consent rows unit tests
+        run: php tests/unit/ConsentsProfileRowsTest.php
+
       - name: Run consent withdrawal fields unit tests
         run: php tests/unit/ConsentWithdrawalFieldsTest.php
 
