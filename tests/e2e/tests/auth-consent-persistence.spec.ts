@@ -83,8 +83,12 @@ test.describe('auth consent saved on login', () => {
     await page.context().clearCookies();
     const firstChild = await firstAuthConsent(page);
     await expect(firstChild).toBeVisible({ timeout: 15_000 });
-    await firstChild.check();
-    await page.locator('.belveb-auth__consent-list button[role="switch"]').first().click();
+    const toggle = page.locator('.belveb-auth__consent-list button[role="switch"]').first();
+    if (!(await firstChild.isChecked())) {
+      await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(firstChild).toBeChecked();
     await page.locator('input[name="login"]').fill(login!);
     await page.locator('input[name="password"]').fill(password!);
     await page.locator('button.belveb-auth__submit').click();
