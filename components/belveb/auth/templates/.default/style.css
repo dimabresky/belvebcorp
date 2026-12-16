@@ -98,135 +98,103 @@
     margin-top: 16px;
 }
 
-.belveb-auth__parent {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-.belveb-auth__check {
-    position: relative;
-    display: flex;
-    gap: 16px;
-    align-items: flex-start;
+.belveb-auth__intro {
+    margin: 0;
     color: #9799b1;
     font-size: 15px;
-    line-height: 16px;
-    cursor: pointer;
-}
-
-.belveb-auth__check input {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    opacity: 0;
-}
-
-.belveb-auth__box {
-    box-sizing: border-box;
-    flex: none;
-    width: 20px;
-    height: 20px;
-    border: 1.8px solid #c3c2d3;
-    border-radius: 5px;
-}
-
-.belveb-auth__check input:checked + .belveb-auth__box {
-    background: #6177f3;
-    border-color: #6177f3;
-}
-
-.belveb-auth__check input:checked + .belveb-auth__box::after {
-    display: block;
-    width: 5px;
-    height: 9px;
-    margin: 2px 0 0 6px;
-    content: "";
-    border: solid #fff;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-
-.belveb-auth__check input:focus-visible + .belveb-auth__box {
-    outline: 2px solid #6177f3;
-    outline-offset: 2px;
-}
-
-.belveb-auth__check_child {
-    gap: 15px;
-    min-height: 26px;
-    align-items: center;
-}
-
-.belveb-auth__check_child .belveb-auth__box {
-    width: 15px;
-    height: 15px;
-}
-
-.belveb-auth__check_child input:checked + .belveb-auth__box::after {
-    width: 4px;
-    height: 7px;
-    margin: 1px 0 0 4px;
-}
-
-.belveb-auth__text {
-    max-width: 435px;
+    line-height: 20px;
+    letter-spacing: -0.24px;
 }
 
 .belveb-auth__link,
 .belveb-auth__mail {
     color: inherit;
     font-weight: 700;
+    text-decoration: none;
 }
 
 .belveb-auth__mail {
     text-decoration: underline;
 }
 
-.belveb-auth__count {
-    display: inline-flex;
-    flex: none;
-    gap: 5px;
+.belveb-auth__consent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.belveb-auth__consent-row {
+    display: flex;
+    gap: 16px;
     align-items: center;
-    height: 25px;
-    padding: 0 9px;
-    color: #6177f3;
-    font: 500 13px/16px "Cera Pro", sans-serif;
+    justify-content: space-between;
+}
+
+.belveb-auth__consent-label {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: #9799b1;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: -0.24px;
+}
+
+.belveb-auth__consent-switch {
+    position: relative;
+    flex: none;
+}
+
+.belveb-auth__consent-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
     white-space: nowrap;
-    background: #ebe7ff;
     border: 0;
-    border-radius: 5px;
+}
+
+.belveb-auth__switch {
+    position: relative;
+    box-sizing: border-box;
+    display: block;
+    width: 44px;
+    height: 24px;
+    padding: 0;
+    background: #d7d6e6;
+    border: 0;
+    border-radius: 999px;
     cursor: pointer;
 }
 
-.belveb-auth__chevron {
-    display: block;
+.belveb-auth__switch.is-on {
+    background: #6177f3;
 }
 
-.belveb-auth__chevron.is-up {
-    transform: rotate(180deg);
+.belveb-auth__switch:focus-visible {
+    outline: 2px solid #6177f3;
+    outline-offset: 2px;
 }
 
-.belveb-auth__children {
-    display: flex;
-    flex-direction: column;
-    margin: 8px 0 0 9px;
-    padding-left: 27px;
-    border-left: 1px solid #d7d6e6;
-}
-
-.belveb-auth__children .belveb-auth__check {
-    position: relative;
-}
-
-.belveb-auth__children .belveb-auth__check::before {
+.belveb-auth__switch-knob {
     position: absolute;
-    top: 50%;
-    left: -27px;
+    top: 2px;
+    left: 2px;
+    display: block;
     width: 20px;
-    content: "";
-    border-top: 1px solid #d7d6e6;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.15s ease;
+}
+
+.belveb-auth__switch.is-on .belveb-auth__switch-knob {
+    transform: translateX(20px);
 }
 
 .belveb-auth__submit {
