@@ -355,7 +355,7 @@
     }
 }
 
-@container (max-width: 640px) {
+@media (max-width: 640px) {
     .belveb-promo-qr.belveb-promo-qr--fill {
         flex-direction: column;
         height: auto;
