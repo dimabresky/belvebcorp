@@ -20,10 +20,20 @@ $dishName = static function (array $item) use ($icons): void {
     $name = (string) ($item['name'] ?? '');
     $composition = (string) ($item['composition'] ?? '');
     $break = $composition !== '' ? mb_strrpos($name, ' ') : false;
-    $head = $break === false ? '' : mb_substr($name, 0, $break + 1);
-    $tail = $break === false ? $name : mb_substr($name, $break + 1);
+    $head = $break === false ? $name : mb_substr($name, 0, $break + 1);
+    $tail = $break === false ? '' : mb_substr($name, $break + 1);
     ?>
-    <p class="belveb-canteen__dish-name"><?= htmlspecialcharsbx($head) ?><span class="belveb-canteen__dish-end"><?= htmlspecialcharsbx($tail) ?><?php if ($composition !== '') { ?> <span class="dish-info"><button type="button" class="belveb-canteen__info" aria-label="<?= htmlspecialcharsbx($composition) ?>"><img src="<?= htmlspecialcharsbx($icons) ?>/info.svg" width="15" height="15" alt=""></button><span class="dish-info-tip"><?= htmlspecialcharsbx($composition) ?></span></span><?php } ?></span></p>
+    <p class="belveb-canteen__dish-name"><?php
+        $info = '';
+        if ($composition !== '') {
+            $info = ' <span class="dish-info"><button type="button" class="belveb-canteen__info" aria-label="' . htmlspecialcharsbx($composition) . '"><img src="' . htmlspecialcharsbx($icons) . '/info.svg" width="15" height="15" alt=""></button><span class="dish-info-tip">' . htmlspecialcharsbx($composition) . '</span></span>';
+        }
+        if ($tail !== '') {
+            echo htmlspecialcharsbx($head) . '<span class="belveb-canteen__dish-end">' . htmlspecialcharsbx($tail) . $info . '</span>';
+        } else {
+            echo htmlspecialcharsbx($head) . $info;
+        }
+    ?></p>
     <?php
 };
 ?>

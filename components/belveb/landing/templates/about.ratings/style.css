@@ -1,0 +1,113 @@
+.about-ratings {
+    margin-top: 32px;
+    container-type: inline-size;
+}
+
+.about-ratings__title {
+    margin: 0 0 16px;
+    color: #333740;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.about-ratings__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.about-ratings__item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px 22px 20px;
+    border: 1px solid #e7e7f0;
+    border-radius: 18px;
+    background: var(--item-bg, #fff);
+    transition: border-color .3s, box-shadow .3s, transform .3s;
+}
+
+.about-ratings__item:hover {
+    border-color: #6177f3;
+    box-shadow: 0 0 22.5px rgba(233, 236, 255, 0.7);
+    transform: translateY(-2px);
+}
+
+.about-ratings__item h3 {
+    margin: 0;
+    color: var(--name-color, #0d0c54);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+}
+
+.about-ratings__note {
+    margin: 8px 0 0;
+    color: var(--note-color, #6177f3);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.about-ratings__item p:not(.about-ratings__note) {
+    margin: 10px 0 0;
+    color: var(--text-color, #333740);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.about-ratings__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 14px;
+    color: var(--link-color, #6177f3);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: filter .3s;
+}
+
+.about-ratings__link svg {
+    flex: 0 0 auto;
+}
+
+.about-ratings__link:hover,
+.about-ratings__link:focus-visible {
+    filter: brightness(0.85);
+}
+
+.about-ratings__link:focus-visible {
+    outline: 2px solid #6177f3;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-ratings__item,
+    .about-ratings__link {
+        transition: none;
+    }
+
+    .about-ratings__item:hover {
+        transform: none;
+    }
+}
+
+@container (min-width: 640px) {
+    .about-ratings__title {
+        font-size: 35px;
+    }
+}
+
+@container (min-width: 720px) {
+    .about-ratings__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
