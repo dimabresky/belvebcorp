@@ -5,7 +5,7 @@ namespace Belveb\User;
 use Bitrix\Main\Application;
 
 /**
- * Additional mobile numbers stored in UF_MOB_PHONE.
+ * Additional personal numbers stored in UF_MOB_PHONE.
  */
 final class MobPhones
 {
@@ -71,7 +71,7 @@ final class MobPhones
     }
 
     /**
-     * Nine national digits for a Belarus mobile (+375…), or empty when not recognized.
+     * Nine national digits for a Belarus number (+375…), or empty when not recognized.
      */
     public static function digitKey(string $phone): string
     {

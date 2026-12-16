@@ -101,7 +101,8 @@ final class MobPhonesTest
 
     private function testDigitKey(): void
     {
-        $this->assert(MobPhones::digitKey('+375 (29) 111-22-33') === '291112233', 'formatted key');
+        $this->assert(MobPhones::digitKey('+375 (29) 111-22-33') === '291112233', 'formatted mobile key');
+        $this->assert(MobPhones::digitKey('+375 (17) 123-45-67') === '171234567', 'formatted landline key');
         $this->assert(MobPhones::digitKey('+375291112233') === '291112233', 'compact key');
         $this->assert(MobPhones::sameNumber('+375291112233', '+375 (29) 111-22-33'), 'sameNumber across formats');
         $this->assert(!MobPhones::sameNumber('+375 (29) 111-22-33', '+375 (29) 222-22-22'), 'sameNumber distinguishes');
