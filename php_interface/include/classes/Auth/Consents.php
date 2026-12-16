@@ -8,7 +8,7 @@ use Bitrix\Main\UserConsent\Agreement;
 final class Consents
 {
     /** @var list<string> */
-    private const AUTH_ROLE_ORDER = [
+    private const VISIBILITY_ROLE_ORDER = [
         VisibilityAgreements::ROLE_BIRTHDAY,
         VisibilityAgreements::ROLE_PHONE,
         VisibilityAgreements::ROLE_PHOTO,
@@ -19,6 +19,13 @@ final class Consents
         VisibilityAgreements::ROLE_BIRTHDAY => 'Дата моего рождения',
         VisibilityAgreements::ROLE_PHONE => 'Личный абонентский номер электросвязи',
         VisibilityAgreements::ROLE_PHOTO => 'Фотоизображение',
+    ];
+
+    /** @var array<string, string> */
+    private const PROFILE_LK_LABELS = [
+        VisibilityAgreements::ROLE_BIRTHDAY => 'Согласие на размещение даты моего рождения',
+        VisibilityAgreements::ROLE_PHONE => 'Согласие на размещение в личном кабинете моего личного абонентского номера электросвязи',
+        VisibilityAgreements::ROLE_PHOTO => 'Согласие на размещение в личном кабинете моего фотоизображения',
     ];
     /**
      * @return list<array{id: int, role: string, code: string, before: string, link: string, after: string, url: string, label: string}>
@@ -95,7 +102,40 @@ final class Consents
             $other[] = $row;
         }
         $sorted = [];
-        foreach (self::AUTH_ROLE_ORDER as $role) {
+        foreach (self::VISIBILITY_ROLE_ORDER as $role) {
+            if (isset($known[$role])) {
+                $sorted[] = $known[$role];
+            }
+        }
+
+        return array_merge($sorted, $other);
+    }
+
+    /**
+     * Profile LK «Управление согласиями»: full labels and visibility-role order; admin labels unchanged in {@see rows()}.
+     *
+     * @return list<array{id: int, role: string, code: string, before: string, link: string, after: string, url: string, label: string}>
+     */
+    public static function profileRows(): array
+    {
+        $known = [];
+        $other = [];
+        foreach (self::rows() as $row) {
+            $role = (string) ($row['role'] ?? '');
+            $lk = self::profileLkLabel($role);
+            if ($lk !== '') {
+                $row['label'] = $lk;
+                $row['before'] = $lk;
+                $row['link'] = '';
+                $row['after'] = '';
+                $row['url'] = '';
+                $known[$role] = $row;
+                continue;
+            }
+            $other[] = $row;
+        }
+        $sorted = [];
+        foreach (self::VISIBILITY_ROLE_ORDER as $role) {
             if (isset($known[$role])) {
                 $sorted[] = $known[$role];
             }
@@ -107,6 +147,11 @@ final class Consents
     public static function authShortLabel(string $role): string
     {
         return self::AUTH_SHORT_LABELS[$role] ?? '';
+    }
+
+    public static function profileLkLabel(string $role): string
+    {
+        return self::PROFILE_LK_LABELS[$role] ?? '';
     }
 
     /**

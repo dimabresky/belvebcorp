@@ -207,7 +207,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
     <div v-if="editing" class="profile-edit-notes">
         <section class="profile-edit-notes__card">
             <h2 class="text-heading">{{ msg('BELVEB_PROFILE_VIS_TITLE') }}</h2>
-            <p class="profile-edit-notes__lead text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_LEAD') }}</p>
+            <p class="profile-edit-notes__lead text-body text-muted">
+                {{ msg('BELVEB_PROFILE_VIS_LEAD_BEFORE') }}<a class="text-primary font-bold no-underline" href="#" @click.prevent>{{ msg('BELVEB_PROFILE_VIS_LEAD_LINK') }}</a>{{ msg('BELVEB_PROFILE_VIS_LEAD_AFTER') }}
+            </p>
             <div v-for="item in consentItems" :key="item.id" class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <p class="text-[15px] font-medium leading-5 text-heading" :id="'profile-vis-' + item.role">
@@ -223,6 +225,8 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     </button>
                 </div>
             </div>
+            <p class="profile-edit-notes__lead text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_SWITCH_ON') }}</p>
+            <p class="profile-edit-notes__lead text-body text-muted">{{ msg('BELVEB_PROFILE_VIS_SWITCH_OFF') }}</p>
         </section>
         <section class="profile-edit-notes__card profile-edit-notes__info">
             <h2 class="text-heading">{{ msg('BELVEB_PROFILE_WHAT_TITLE') }}</h2>
@@ -459,23 +463,27 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
     </ui-modal>
 
     <ui-modal v-if="payload.modal && modal === 'consentWithdraw'" panel-class="w-full max-w-[520px]" labelled-by="profile-consent-withdraw-title" initial-focus="#profile-consent-withdraw-cancel" @close="cancelConsentWithdraw">
-        <div class="w-full rounded-[16px] bg-white p-6">
-            <h2 id="profile-consent-withdraw-title" class="text-[20px] font-medium leading-7 text-heading">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TITLE') }}</h2>
-            <p class="profile-edit-notes__lead mt-2 text-body text-muted">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TEXT') }}</p>
-            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-stretch">
-                <button
-                    id="profile-consent-withdraw-cancel"
-                    type="button"
-                    class="btn btn-ghost h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center text-button-lg max-[420px]:text-button"
-                    :disabled="consentWithdrawBusy"
-                    @click="cancelConsentWithdraw"
-                >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CANCEL') }}</button>
+        <div class="profile-consent-withdraw w-full rounded-[16px] bg-white p-6">
+            <h2 id="profile-consent-withdraw-title" class="text-[20px] font-bold leading-7 text-heading">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TITLE') }}</h2>
+            <p class="profile-consent-withdraw__subtitle mt-3 text-body text-foreground">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TEXT') }}</p>
+            <a class="profile-consent-withdraw__terms mt-2 inline-flex items-center gap-1 text-body text-primary" href="#" @click.prevent>
+                <span class="inline-flex shrink-0" aria-hidden="true" v-html="consentWithdrawTermsIcon"></span>
+                {{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TERMS') }}
+            </a>
+            <div class="profile-consent-withdraw__actions mt-6 flex flex-wrap items-center gap-6">
                 <button
                     type="button"
-                    class="btn btn-primary h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center max-[420px]:text-button"
+                    class="profile-consent-withdraw__action text-[20px] font-bold leading-7 text-heading"
                     :disabled="consentWithdrawBusy"
                     @click="confirmConsentWithdraw"
                 >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CONFIRM') }}</button>
+                <button
+                    id="profile-consent-withdraw-cancel"
+                    type="button"
+                    class="profile-consent-withdraw__action text-[20px] font-bold leading-7 text-heading"
+                    :disabled="consentWithdrawBusy"
+                    @click="cancelConsentWithdraw"
+                >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CANCEL') }}</button>
             </div>
         </div>
     </ui-modal>
@@ -495,6 +503,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
 <script>
 (function () {
     var LOCK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>';
+    var CONSENT_WITHDRAW_TERMS_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="9" rx="1" fill="currentColor" opacity="0.35"></rect><rect x="4" y="2" width="7" height="9" rx="1" fill="currentColor"></rect></svg>';
     var ABS_ICONS = {
         thermo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 14.76V4.5a2.5 2.5 0 00-5 0v10.26a4.5 4.5 0 105 0z"></path></svg>',
         sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path></svg>',
@@ -1021,6 +1030,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 modal: '',
                 pop: null,
                 lockSvg: LOCK_SVG,
+                consentWithdrawTermsIcon: CONSENT_WITHDRAW_TERMS_ICON,
                 photoModal: {file: null, removed: false, preview: '', error: ''},
                 coverModal: {theme: '', file: null, previewUrl: '', fileName: '', dim: 40, reset: false, error: '', busy: false},
                 absences: [],

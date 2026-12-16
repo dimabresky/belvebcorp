@@ -1126,7 +1126,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
      */
     private function consentsPayload(int $userId): array
     {
-        $items = Consents::rows();
+        $items = Consents::profileRows();
         $codes = [];
         foreach ($items as $row) {
             $role = (string) ($row['role'] ?? '');
