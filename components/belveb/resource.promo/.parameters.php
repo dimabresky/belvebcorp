@@ -32,6 +32,12 @@ $arComponentParameters = [
             'TYPE' => 'STRING',
             'DEFAULT' => '',
         ],
+        'BACKGROUND' => [
+            'PARENT' => 'BASE',
+            'NAME' => 'Фон QR-баннера',
+            'TYPE' => 'STRING',
+            'DEFAULT' => '',
+        ],
         'BUTTON_VARIANT' => [
             'PARENT' => 'BASE',
             'NAME' => 'Кнопка',

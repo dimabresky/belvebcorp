@@ -31,6 +31,7 @@ class BelvebResourcePromo extends CBitrixComponent
             'BUTTON_VARIANT' => $button,
             'TEXT_COLOR' => \Belveb\Landing\Values::color($this->arParams['TEXT_COLOR'] ?? ''),
             'TITLE_COLOR' => \Belveb\Landing\Values::color($this->arParams['TITLE_COLOR'] ?? ''),
+            'BACKGROUND' => \Belveb\Landing\Values::paint($this->arParams['BACKGROUND'] ?? ''),
             'BADGE' => $badge,
             'REGISTRATION_OPEN' => $registrationOpen,
             'STATUS' => $registrationOpen ? $badge : $closed,

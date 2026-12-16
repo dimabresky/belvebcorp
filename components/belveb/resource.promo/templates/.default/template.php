@@ -103,13 +103,20 @@ $theme = $arResult['THEME'];
 </section>
 <?php } else {
     $qrText = \Belveb\RichText::clean((string) $arResult['TEXT']);
+    $background = (string) ($arResult['BACKGROUND'] ?? '');
+    $filled = $background !== '';
+    $buttonText = (string) ($arResult['BUTTON_TEXT'] ?? '');
+    $buttonLink = (string) ($arResult['BUTTON_LINK'] ?? '');
+    $buttonExternal = preg_match('~^https?://~i', $buttonLink) === 1;
     ?>
-<section class="belveb-promo-qr">
-    <?php if ($arResult['IMAGE'] !== '') { ?>
+<section class="belveb-promo-qr<?= $filled ? ' belveb-promo-qr--fill' : '' ?>"<?= $filled ? ' style="--promo-bg:' . htmlspecialcharsbx($background) . '"' : '' ?>>
+    <?php if (!$filled && $arResult['IMAGE'] !== '') { ?>
         <img class="belveb-promo-qr__photo" src="<?= htmlspecialcharsbx($arResult['IMAGE']) ?>" alt="">
     <?php } ?>
+    <?php if (!$filled) { ?>
     <div class="belveb-promo-qr__shade"></div>
     <div class="belveb-promo-qr__fade"></div>
+    <?php } ?>
     <div class="belveb-promo-qr__copy">
         <?php if ($arResult['TITLE'] !== '') { ?>
             <h2><?= htmlspecialcharsbx($arResult['TITLE']) ?></h2>
@@ -120,7 +127,13 @@ $theme = $arResult['THEME'];
         <?php if ($arResult['VALUE'] !== '') { ?>
             <p class="belveb-promo-qr__value"><?= htmlspecialcharsbx($arResult['VALUE']) ?></p>
         <?php } ?>
+        <?php if ($filled && $buttonText !== '' && $buttonLink !== '') { ?>
+            <a class="belveb-promo-qr__button" href="<?= htmlspecialcharsbx($buttonLink) ?>"<?= $buttonExternal ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= htmlspecialcharsbx($buttonText) ?></a>
+        <?php } ?>
     </div>
+    <?php if ($filled && $arResult['IMAGE'] !== '') { ?>
+        <img class="belveb-promo-qr__art" src="<?= htmlspecialcharsbx($arResult['IMAGE']) ?>" alt="">
+    <?php } ?>
     <?php if ($arResult['LOGO'] !== '') { ?>
         <img class="belveb-promo-qr__mark" src="<?= htmlspecialcharsbx($arResult['LOGO']) ?>" width="241" height="227" alt="">
     <?php } ?>
