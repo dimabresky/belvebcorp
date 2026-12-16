@@ -1,0 +1,133 @@
+.about-values {
+    margin-top: 32px;
+    container-type: inline-size;
+}
+
+.about-values__top {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+.about-values__title {
+    margin: 0;
+    color: #333740;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.about-values__lead p {
+    margin: 14px 0 0;
+    color: #6e717d;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.about-values__photo {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.about-values__photo img {
+    display: block;
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    transition: transform .3s;
+}
+
+.about-values__photo:hover img {
+    transform: scale(1.04);
+}
+
+.about-values__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-values__item {
+    min-width: 0;
+    margin: 0;
+    padding: 20px 18px 18px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: var(--item-bg, #f3f4f8);
+    transition: border-color .3s, box-shadow .3s, transform .3s, filter .3s;
+}
+
+.about-values__item:hover {
+    border-color: #6177f3;
+    box-shadow: 0 0 22.5px rgba(233, 236, 255, 0.7);
+    filter: brightness(1.03);
+    transform: translateY(-2px);
+}
+
+.about-values__icon {
+    display: block;
+    width: 33px;
+    height: 33px;
+}
+
+.about-values__item h3 {
+    margin: 14px 0 0;
+    color: var(--text-color, #333740);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.about-values__item p {
+    margin: 8px 0 0;
+    color: var(--text-color, #6e717d);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .about-values__item,
+    .about-values__photo img {
+        transition: none;
+    }
+
+    .about-values__item:hover,
+    .about-values__photo:hover img {
+        transform: none;
+    }
+}
+
+@container (min-width: 560px) {
+    .about-values__list {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@container (min-width: 720px) {
+    .about-values__top {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .about-values__title {
+        font-size: 35px;
+    }
+
+    .about-values__photo img {
+        height: 100%;
+        max-height: 380px;
+    }
+}
+
+@container (min-width: 960px) {
+    .about-values__list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

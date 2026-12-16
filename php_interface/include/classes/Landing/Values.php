@@ -98,6 +98,67 @@ final class Values
         return preg_match('/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/', $value) === 1 ? $value : '';
     }
 
+    public static function paint(mixed $value): string
+    {
+        if (!is_string($value)) {
+            return '';
+        }
+        $value = trim((string) preg_replace('/\s+/', ' ', str_replace(',', ', ', $value)));
+        $value = (string) preg_replace('/,\s+/', ', ', $value);
+        $value = (string) preg_replace('/\(\s+/', '(', $value);
+        $value = (string) preg_replace('/\s+\)/', ')', $value);
+        if ($value === '' || strlen($value) > 180) {
+            return '';
+        }
+        $color = self::color($value);
+        if ($color !== '') {
+            return $color;
+        }
+        $stop = '#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?(?: \d{1,3}(?:\.\d{1,2})?%)?';
+        $angle = '-?\d{1,3}(?:\.\d{1,2})?deg|to (?:top|bottom|left|right)(?: (?:top|bottom|left|right))?';
+        if (preg_match('/^linear-gradient\((' . $angle . '), (' . $stop . ')(?:, (' . $stop . ')){1,5}\)$/', $value) !== 1) {
+            return '';
+        }
+        if (preg_match('/\((-?\d{1,3}(?:\.\d{1,2})?)deg/', $value, $deg) === 1) {
+            $degrees = (float) $deg[1];
+            if ($degrees < -360 || $degrees > 360) {
+                return '';
+            }
+        }
+        if (preg_match_all('/ (\d{1,3}(?:\.\d{1,2})?)%/', $value, $stops) > 0) {
+            foreach ($stops[1] as $percent) {
+                if ((float) $percent > 100) {
+                    return '';
+                }
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param array<string, mixed> $pairs
+     */
+    public static function vars(array $pairs): string
+    {
+        $parts = [];
+        foreach ($pairs as $name => $value) {
+            if (!is_string($name) || preg_match('/^--[a-z][a-z0-9-]{0,20}$/', $name) !== 1) {
+                continue;
+            }
+            $paint = self::paint($value);
+            if ($paint === '') {
+                continue;
+            }
+            $parts[] = $name . ':' . $paint;
+        }
+        if ($parts === []) {
+            return '';
+        }
+
+        return ' style="' . htmlspecialcharsbx(implode(';', $parts)) . '"';
+    }
+
     public static function anchor(mixed $value): string
     {
         if (!is_string($value)) {
