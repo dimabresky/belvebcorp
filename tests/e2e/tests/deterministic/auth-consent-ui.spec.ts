@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 
 const INTRO_SNIPPET =
   'Я даю согласие на размещение выбранных ниже сведений на внутреннем сайте ОАО «Банк БелВЭБ»';
+const LEAD_SNIPPET = 'Рады видеть вас на внутреннем сайте Банка БелВЭБ';
 const TERMS_LINK_TEXT = 'условиями обработки персональных данных';
 
 const EXPECTED_CONSENTS: { role: string; label: string }[] = [
@@ -31,8 +32,12 @@ test.describe('Auth consent UI (read-only)', () => {
     const baseURL = process.env.SITE_URL || 'http://177.177.212.67';
     await openAuthForm(page, baseURL);
 
+    await expect(page.locator('.belveb-auth__lead')).toContainText(LEAD_SNIPPET);
+    await expect(page.locator('.belveb-auth__lead')).not.toContainText('портал');
+
     const intro = page.locator('.belveb-auth__intro');
     await expect(intro).toContainText(INTRO_SNIPPET);
+    await expect(intro).not.toContainText('портал');
     const termsLink = intro.locator('a.belveb-auth__link', { hasText: TERMS_LINK_TEXT });
     await expect(termsLink).toHaveAttribute('href', '#');
 
