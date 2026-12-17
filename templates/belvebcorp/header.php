@@ -191,6 +191,7 @@ $topMenu = [
             </div>
         </section>
         <?php $APPLICATION->IncludeComponent('belveb:canteen', '', [], false); ?>
+        <a class="btn btn-primary sidebar-surveys" href="/surveys/"><?= GetMessage('BELVEB_HEADER_SURVEYS') ?></a>
         <script>
             (function () {
                 const desktopQuery = window.matchMedia('(width >= 64rem)');

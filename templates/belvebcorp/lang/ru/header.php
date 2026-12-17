@@ -31,6 +31,7 @@ $MESS['BELVEB_HEADER_POPULAR_RESOURCES'] = 'Популярные ресурсы'
 $MESS['BELVEB_HEADER_ADD_RESOURCE'] = '+ Добавить ресурс';
 $MESS['BELVEB_HEADER_ALL_RESOURCES'] = 'Все ресурсы';
 $MESS['BELVEB_HEADER_QUICK_ACTIONS'] = 'Быстрые действия';
+$MESS['BELVEB_HEADER_SURVEYS'] = 'Опросы';
 $MESS['BELVEB_HEADER_CANTEEN'] = 'Меню столовой';
 $MESS['BELVEB_HEADER_CANTEEN_TODAY'] = 'Сегодня';
 $MESS['BELVEB_HEADER_CANTEEN_TODAY_DATE'] = '22 июля';

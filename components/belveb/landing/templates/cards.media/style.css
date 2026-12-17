@@ -21,6 +21,10 @@
     margin-top: 20px;
 }
 
+[data-belveb-cards]:not(:has(> h2)) {
+    margin-top: 20px;
+}
+
 [data-belveb-cards] > .belveb-cards:first-child {
     margin-top: 0;
 }
