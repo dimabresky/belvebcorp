@@ -1,7 +1,7 @@
 <?php
 
 $MESS['BELVEB_AUTH_TITLE'] = 'Добро пожаловать!';
-$MESS['BELVEB_AUTH_LEAD'] = 'Рады видеть вас на внутреннем портале Банка БелВЭБ. Войдите в свой аккаунт, чтобы продолжить работу.';
+$MESS['BELVEB_AUTH_LEAD'] = 'Рады видеть вас на внутреннем сайте Банка БелВЭБ. Войдите в свой аккаунт, чтобы продолжить работу.';
 $MESS['BELVEB_AUTH_LOGIN'] = 'Логин';
 $MESS['BELVEB_AUTH_LOGIN_PLACEHOLDER'] = 'example@youremail.com';
 $MESS['BELVEB_AUTH_PASSWORD'] = 'Пароль';
