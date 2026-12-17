@@ -20,8 +20,9 @@ $APPLICATION->AddChainItem((string) GetMessage('BELVEB_VOLNA_PARENT'), '/resourc
 if ($volnaSectionName !== '') {
     $APPLICATION->AddChainItem($volnaSectionName);
 }
+\Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/pages/belvebvolna.css');
 ?>
-<div class="flex w-full flex-col gap-6">
+<div class="volna-page flex w-full flex-col gap-6">
     <div>
         <h1 class="break-words text-[28px] font-bold leading-8 text-foreground xl:text-[35px] xl:leading-[22.5px]">
             <?php $APPLICATION->ShowTitle(false); ?></h1>

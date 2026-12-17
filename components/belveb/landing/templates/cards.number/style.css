@@ -50,7 +50,7 @@
 
 .belveb-values__number {
     color: rgba(235, 231, 255, 0.45);
-    font-size: 40px;
+    font-size: 28px;
     font-weight: 900;
     line-height: 40px;
     letter-spacing: -2px;
@@ -60,7 +60,7 @@
 .belveb-values__card h3 {
     margin: 18px 0 0;
     color: #333740;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 22px;
     letter-spacing: -0.2px;

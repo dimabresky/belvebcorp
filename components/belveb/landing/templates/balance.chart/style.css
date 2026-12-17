@@ -7,14 +7,14 @@
 
 .belveb-balance h2 {
     margin: 0;
-    font-size: 35px;
+    font-size: 28px;
     font-weight: 700;
     line-height: 38px;
 }
 
 .belveb-balance__subtitle {
     margin: 0;
-    font-size: 20px;
+    font-size: 16px;
     line-height: 23px;
 }
 
@@ -44,7 +44,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    font-size: 20px;
+    font-size: 16px;
     line-height: 23px;
 }
 
@@ -122,6 +122,12 @@
 
 .belveb-balance__note strong {
     font-weight: 700;
+}
+
+@media (min-width: 640px) {
+    .belveb-balance h2 {
+        font-size: 35px;
+    }
 }
 
 @media (min-width: 900px) {

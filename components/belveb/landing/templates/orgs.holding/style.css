@@ -91,7 +91,7 @@
     background: #e9ecff;
     border-bottom: 1px solid #e5e9f0;
     color: #0d0c54;
-    font-size: 22px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 28px;
     letter-spacing: -0.3px;
@@ -204,7 +204,7 @@
 @media (min-width: 48rem) {
     .belveb-holding__title {
         padding: 28px 32px;
-        font-size: 25px;
+        font-size: 18px;
     }
 
     .belveb-holding__body {
@@ -216,7 +216,7 @@
     }
 
     .belveb-holding__goals {
-        font-size: 20px;
+        font-size: 16px;
     }
 
     .belveb-holding__contact-label {

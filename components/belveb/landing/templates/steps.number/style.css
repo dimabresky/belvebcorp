@@ -18,7 +18,7 @@
 .belveb-steps-title {
     margin: 0 0 15px;
     color: #141516;
-    font-size: 42px;
+    font-size: 28px;
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.8px;
@@ -27,7 +27,7 @@
 .belveb-steps-subtitle {
     margin-top: 25px;
     color: rgba(11, 11, 11, 0.7);
-    font-size: 22px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.2px;
@@ -136,7 +136,7 @@
 .belveb-steps-number span {
     position: relative;
     z-index: 1;
-    font-size: 32px;
+    font-size: 28px;
     font-weight: 500;
     letter-spacing: -0.256px;
     background: var(--belveb-steps-gradient-text);
@@ -170,7 +170,7 @@
 
 .belveb-steps-name {
     color: #000;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 1.054;
     letter-spacing: -0.504px;
@@ -198,7 +198,7 @@
     max-width: 667px;
     margin-top: 36px;
     color: #77797f;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1.286;
     letter-spacing: -0.112px;
@@ -246,14 +246,14 @@
     }
 
     .belveb-steps-title {
-        font-size: 25px;
+        font-size: 28px;
         line-height: 1.054;
         letter-spacing: -0.42px;
     }
 
     .belveb-steps-subtitle {
         margin-top: 13px;
-        font-size: 15px;
+        font-size: 16px;
         letter-spacing: -0.252px;
     }
 
@@ -276,13 +276,13 @@
     }
 
     .belveb-steps-note {
-        font-size: 15px;
+        font-size: 16px;
     }
 
     .belveb-steps-desc {
         max-width: 100%;
         margin-top: 20px;
-        font-size: 11px;
+        font-size: 16px;
         line-height: 1.27;
         letter-spacing: -0.088px;
     }
@@ -290,5 +290,11 @@
     .belveb-steps-actions {
         gap: 10px;
         margin-top: 20px;
+    }
+}
+
+@media (min-width: 640px) {
+    .belveb-steps-title {
+        font-size: 35px;
     }
 }

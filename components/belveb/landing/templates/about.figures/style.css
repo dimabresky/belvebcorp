@@ -6,8 +6,8 @@
 .about-figures__title {
     margin: 0 0 16px;
     color: #0b0d13;
-    font-size: 26px;
-    font-weight: 600;
+    font-size: 28px;
+    font-weight: 700;
     line-height: 1.1;
     letter-spacing: -1.04px;
 }
@@ -98,8 +98,8 @@
 .about-figures__value {
     margin: 0;
     color: var(--value-color, #0d0c54);
-    font-size: 26px;
-    font-weight: 700;
+    font-size: 22px;
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.6px;
     overflow-wrap: anywhere;
@@ -162,10 +162,10 @@
     }
 }
 
-@container (min-width: 1000px) {
+@container (min-width: 640px) {
     .about-figures__title {
-        font-size: 42px;
-        letter-spacing: -1.68px;
+        font-size: 35px;
+        letter-spacing: -0.8px;
     }
 }
 

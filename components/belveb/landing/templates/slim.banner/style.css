@@ -1,0 +1,10 @@
+[data-belveb-slim] p {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+[data-belveb-slim] p.mt-4 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+}

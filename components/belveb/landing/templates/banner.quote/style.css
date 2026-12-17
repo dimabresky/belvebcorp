@@ -65,7 +65,7 @@
     z-index: 1;
     margin: 0;
     color: #333740;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 24px;
     letter-spacing: -0.2px;
 }
@@ -84,7 +84,7 @@
     }
 
     .belveb-quote__card p {
-        font-size: 20px;
+        font-size: 16px;
         line-height: 25px;
     }
 }

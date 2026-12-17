@@ -82,7 +82,7 @@ a.belveb-cards__item {
 .belveb-cards__item h3 {
     margin-top: 16px;
     color: #000;
-    font-size: 28px;
+    font-size: 18px;
     font-weight: 500;
     line-height: 1.2;
 }
@@ -90,7 +90,7 @@ a.belveb-cards__item {
 .belveb-cards__item p {
     margin-top: 8px;
     color: rgba(26, 27, 31, 0.8);
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1.4;
 }

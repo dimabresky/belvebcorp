@@ -44,8 +44,8 @@
 .belveb-pitch__text {
     margin: -10px 0 0;
     color: #333740;
-    font-size: 18px;
-    line-height: 23px;
+    font-size: 16px;
+    line-height: 1.4;
     white-space: pre-line;
 }
 
@@ -58,7 +58,7 @@
     border-radius: 12px;
     background: var(--belveb-pitch-bg, #0d0c54);
     color: var(--belveb-pitch-color, #fff);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
     line-height: 18px;
     text-align: center;
@@ -109,7 +109,7 @@ a.belveb-pitch__button:focus-visible {
 
 .belveb-pitch__media--text :is(h1, h2, h3, h4, h5, h6) {
     color: #0d0c54;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 23px;
 }
@@ -117,8 +117,8 @@ a.belveb-pitch__button:focus-visible {
 .belveb-pitch__media--text ol {
     margin: 15px 0 0;
     padding: 0 0 0 27px;
-    font-size: 18px;
-    line-height: 30px;
+    font-size: 16px;
+    line-height: 1.4;
     list-style: decimal;
 }
 
@@ -143,14 +143,18 @@ a.belveb-pitch__button:focus-visible {
         padding: 30px 40px;
     }
 
-    .belveb-pitch__heading h2,
-    .belveb-pitch__subtitle {
+    .belveb-pitch__heading h2 {
         font-size: 35px;
-        line-height: 43px;
+        line-height: 1.1;
+    }
+
+    .belveb-pitch__subtitle {
+        font-size: 18px;
+        line-height: 1.25;
     }
 
     .belveb-pitch__text {
         margin-top: -10px;
-        font-size: 20px;
+        font-size: 16px;
     }
 }

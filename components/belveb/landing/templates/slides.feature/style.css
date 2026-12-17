@@ -46,7 +46,7 @@
     border-radius: 10px;
     background: var(--belveb-slides-bg, #5b78fb);
     color: var(--belveb-slides-color, #fff);
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 500;
     line-height: 20px;
     letter-spacing: -0.8px;
@@ -60,6 +60,27 @@
     border-color: #6177f3;
     background: #fff;
     color: #6177f3;
+}
+
+[data-resource-slides] > h2 {
+    font-size: 28px;
+    line-height: 1.1;
+}
+
+[data-resource-slides] h3 {
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+[data-resource-slides] [data-resource-slide] > div {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+    [data-resource-slides] > h2 {
+        font-size: 35px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

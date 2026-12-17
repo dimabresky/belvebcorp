@@ -4,15 +4,15 @@
 
 .belveb-focus h2 {
     margin: 0;
-    font-size: 35px;
+    font-size: 28px;
     font-weight: 700;
-    line-height: 38px;
+    line-height: 1.1;
 }
 
 .belveb-focus__lead {
     margin: 15px 0 0;
-    font-size: 20px;
-    line-height: 23px;
+    font-size: 16px;
+    line-height: 1.4;
 }
 
 .belveb-focus__years {
@@ -42,7 +42,7 @@
 .belveb-focus__year strong {
     display: block;
     color: #333740;
-    font-size: 25px;
+    font-size: 22px;
     font-weight: 700;
     line-height: 28px;
 }
@@ -91,7 +91,7 @@
 
 .belveb-focus__head h3 {
     margin: 0;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 23px;
 }
@@ -136,14 +136,14 @@
 .belveb-focus__topic {
     margin: 4px 0 0;
     color: #0d0c54;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 23px;
 }
 
 .belveb-focus__text {
     margin-top: 4px;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 18px;
 }
 
@@ -172,18 +172,22 @@
 
 .belveb-focus__name {
     margin: 4px 0 0;
-    font-size: 14px;
+    font-size: 18px;
     font-weight: 600;
     line-height: 20px;
 }
 
 .belveb-focus__note {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 16px;
     line-height: 16px;
 }
 
 @media (min-width: 640px) {
+    .belveb-focus h2 {
+        font-size: 35px;
+    }
+
     .belveb-focus__years {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
