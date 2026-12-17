@@ -25,7 +25,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <p class="employees-home__error-text">{{ text('BELVEB_EMPLOYEES_HOME_ERROR_TEXT') }}</p>
     <button type="button" class="employees-home__retry" @click="reload">{{ text('BELVEB_EMPLOYEES_HOME_RETRY') }}</button>
 </div>
-<p v-else-if="mode === 'empty'" class="mt-8 text-[17px] text-heading">{{ text('BELVEB_EMPLOYEES_HOME_EMPTY') }}</p>
+<p v-else-if="mode === 'empty'" class="employees-home__empty">{{ text('BELVEB_EMPLOYEES_HOME_EMPTY') }}</p>
 <div v-else class="mt-6 grid grid-cols-1 gap-x-[30px] gap-y-[26px] lg:grid-cols-2">
     <belveb-birthday-home-card v-for="person in people" :key="person.id + person.celebration" :person="person" :mode="mode" :busy="active && active.id === person.id" @congratulate="active = person"></belveb-birthday-home-card>
 </div>

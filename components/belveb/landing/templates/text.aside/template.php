@@ -14,7 +14,7 @@ if ($title === '' && $image === '' && $text === '' && $aside === '') {
     return;
 }
 ?>
-<section class="text-[20px] leading-[23px] text-[#333740]">
+<section class="text-[20px] leading-[23px] text-[#333740]" data-belveb-aside>
     <?php if ($title !== '') { ?>
         <h2 class="break-words text-[28px] font-bold leading-[1.1] tracking-[-0.8px] text-[#333740] sm:text-[35px]"><?= htmlspecialcharsbx($title) ?></h2>
     <?php } ?>

@@ -9,10 +9,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <belveb-avatar-frame :view="person.avatar || {}" :size="85" kind="birthday"></belveb-avatar-frame>
     <div class="flex min-w-0 flex-col gap-5">
         <div class="flex flex-col gap-[5px]">
-            <h3 class="employees-home-clamp text-[20px] font-medium leading-[23px] tracking-[-0.18px] text-heading" :title="person.name">{{ person.name }}</h3>
+            <h3 class="employees-home-clamp employees-home__name" :title="person.name">{{ person.name }}</h3>
             <div v-if="person.department || person.position" class="flex flex-col gap-[10px]">
-                <p v-if="person.department" class="employees-home-clamp text-[18px] leading-[18px] tracking-[-0.18px] text-muted-strong" :title="person.department">{{ person.department }}</p>
-                <p v-if="person.position" class="employees-home-clamp text-[15px] leading-[15px] tracking-[-0.18px] text-heading" :title="person.position">{{ person.position }}</p>
+                <p v-if="person.department" class="employees-home-clamp employees-home__department" :title="person.department">{{ person.department }}</p>
+                <p v-if="person.position" class="employees-home-clamp employees-home__position" :title="person.position">{{ person.position }}</p>
             </div>
         </div>
         <div>
@@ -20,7 +20,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
             <span v-else-if="mode === 'today' && person.state === 'done'" data-birthday-done>
                 <ui-status-chip kind="success" icon="party">{{ text('BELVEB_EMPLOYEES_HOME_DONE') }}</ui-status-chip>
             </span>
-            <p v-else-if="mode === 'upcoming'" class="text-[15px] leading-[18px] text-muted">{{ person.dateLabel }}</p>
+            <p v-else-if="mode === 'upcoming'" class="employees-home__date">{{ person.dateLabel }}</p>
         </div>
     </div>
 </article>

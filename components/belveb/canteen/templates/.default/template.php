@@ -93,17 +93,44 @@ $dishName = static function (array $item) use ($icons): void {
                 </div>
             </div>
             <div class="belveb-canteen__list">
-            <?php foreach (['breakfast', 'lunch'] as $code) { ?>
-                <div class="belveb-canteen__meal<?= $code === $active ? ' is-active' : '' ?>" data-canteen-meal="<?= $code ?>">
-                    <?php
-                    $items = [];
-                    foreach ($meals[$code]['groups'] ?? [] as $group) {
-                        foreach ($group['items'] as $item) {
-                            $items[] = $item;
-                        }
+            <?php
+            $alldayGroups = is_array($arResult['allday']['groups'] ?? null) ? $arResult['allday']['groups'] : [];
+            foreach (['breakfast', 'lunch'] as $code) {
+                $groups = [];
+                foreach ($meals[$code]['groups'] ?? [] as $group) {
+                    if (!is_array($group)) {
+                        continue;
                     }
-                    foreach ($items as $index => $item) { ?>
-                            <div class="belveb-canteen__dish<?= $index === count($items) - 1 ? '' : ' belveb-canteen__dish--line' ?>">
+                    $groups[(string) ($group['category'] ?? '')] = $group;
+                }
+                foreach ($alldayGroups as $group) {
+                    if (!is_array($group)) {
+                        continue;
+                    }
+                    $category = (string) ($group['category'] ?? '');
+                    if (isset($groups[$category])) {
+                        $groups[$category]['items'] = array_merge(
+                            $groups[$category]['items'] ?? [],
+                            is_array($group['items'] ?? null) ? $group['items'] : []
+                        );
+                        continue;
+                    }
+                    $groups[$category] = $group;
+                }
+                ?>
+                <div class="belveb-canteen__meal<?= $code === $active ? ' is-active' : '' ?>" data-canteen-meal="<?= $code ?>">
+                    <?php foreach ($groups as $group) {
+                        $items = is_array($group['items'] ?? null) ? $group['items'] : [];
+                        if ($items === []) {
+                            continue;
+                        }
+                        $category = (string) ($group['category'] ?? '');
+                        $last = count($items) - 1;
+                        if ($category !== '' && $category !== 'Блюда') { ?>
+                            <p class="belveb-canteen__available-title belveb-canteen__category"><?= htmlspecialcharsbx($category) ?></p>
+                        <?php } ?>
+                        <?php foreach ($items as $index => $item) { ?>
+                            <div class="belveb-canteen__dish<?= $index === $last ? '' : ' belveb-canteen__dish--line' ?>">
                                 <div>
                                     <?php $dishName($item); ?>
                                     <?php if ($item['weight'] !== '') { ?>
@@ -113,6 +140,7 @@ $dishName = static function (array $item) use ($icons): void {
                                 <p class="belveb-canteen__dish-price"><?= htmlspecialcharsbx($item['price']) ?></p>
                             </div>
                         <?php } ?>
+                    <?php } ?>
                 </div>
             <?php } ?>
             </div>

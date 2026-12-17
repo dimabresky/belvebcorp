@@ -1,0 +1,112 @@
+.everest-page {
+    container-type: inline-size;
+}
+
+.everest-page > div > h1 {
+    font-size: 40px;
+    line-height: 43px;
+}
+
+.everest-page [data-belveb-promo] h2,
+.everest-page [data-belveb-promo] h2 span {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.everest-page [data-belveb-promo] p.mt-2,
+.everest-page [data-belveb-promo] .belveb-promo__button {
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.everest-page .belveb-steps-title,
+.everest-page [data-belveb-text] h2,
+.everest-page [data-belveb-aside] h2,
+.everest-page [data-belveb-accordion-image] h2,
+.everest-page [data-resource-slides] > h2,
+.everest-page .belveb-time__title,
+.everest-page .everest-note h2 {
+    font-size: 28px;
+    line-height: 1.1;
+}
+
+.everest-page [data-belveb-text],
+.everest-page [data-belveb-aside],
+.everest-page [data-belveb-accordion-image] .pl-16,
+.everest-page [data-resource-slides] [data-resource-slide] > div,
+.everest-page [data-belveb-faq] p,
+.everest-page [data-belveb-slim] p,
+.everest-page .everest-note,
+.everest-page .belveb-promo-qr--fill .belveb-promo-qr__text,
+.everest-page .belveb-files__name,
+.everest-page .belveb-steps-note,
+.everest-page .belveb-time-compact .belveb-time__number,
+.everest-page .belveb-time-compact .belveb-time__dates,
+.everest-page .belveb-time-compact .belveb-time__theme,
+.everest-page .belveb-time-compact .belveb-time__columns p {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.everest-page [data-belveb-accordion-image] [data-resource-accordion] span.break-words,
+.everest-page [data-resource-slides] h3,
+.everest-page [data-belveb-faq] button > span.break-words,
+.everest-page .belveb-steps-name,
+.everest-page .belveb-slides__button {
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+.everest-page [data-belveb-slim] p.mt-4 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.everest-page .belveb-steps-number span {
+    font-size: 28px;
+}
+
+@container (max-width: 680px) {
+    .everest-page [data-belveb-promo] h2,
+    .everest-page [data-belveb-promo] h2 span {
+        font-size: 28px;
+    }
+}
+
+@container (min-width: 640px) {
+    .everest-page .belveb-steps-title,
+    .everest-page [data-belveb-text] h2,
+    .everest-page [data-belveb-aside] h2,
+    .everest-page [data-belveb-accordion-image] h2,
+    .everest-page [data-resource-slides] > h2,
+    .everest-page .belveb-time__title,
+    .everest-page .everest-note h2 {
+        font-size: 35px;
+    }
+}
+
+@container (min-width: 1000px) {
+    .everest-page [data-belveb-text],
+    .everest-page [data-belveb-aside],
+    .everest-page [data-belveb-accordion-image] .pl-16,
+    .everest-page [data-resource-slides] [data-resource-slide] > div,
+    .everest-page [data-belveb-faq] p,
+    .everest-page [data-belveb-slim] p,
+    .everest-page .everest-note,
+    .everest-page .belveb-promo-qr--fill .belveb-promo-qr__text,
+    .everest-page .belveb-files__name,
+    .everest-page .belveb-steps-note,
+    .everest-page .belveb-time-compact .belveb-time__number,
+    .everest-page .belveb-time-compact .belveb-time__dates,
+    .everest-page .belveb-time-compact .belveb-time__theme,
+    .everest-page .belveb-time-compact .belveb-time__columns p {
+        font-size: 20px;
+    }
+
+    .everest-page [data-belveb-slim] p.mt-4 {
+        font-size: 22px;
+    }
+}
