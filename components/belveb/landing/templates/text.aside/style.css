@@ -8,6 +8,31 @@
     line-height: 1.1;
 }
 
+[data-belveb-aside] ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+[data-belveb-aside] ul li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+[data-belveb-aside] ul li::before {
+    content: "";
+    display: block;
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: #6177F3;
+}
+
 @media (min-width: 640px) {
     [data-belveb-aside] h2 {
         font-size: 35px;

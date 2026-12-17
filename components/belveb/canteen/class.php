@@ -191,7 +191,7 @@ class BelvebCanteenComponent extends CBitrixComponent
         }
         $price = str_replace(',', '.', trim((string) ($value['price'] ?? '')));
         if ($price !== '' && preg_match('/^\d+(\.\d+)?$/', $price)) {
-            $price = number_format((float) $price, 2, '.', '') . ' BYN';
+            $price = number_format((float) $price, 2, '.', '') . ' ƃ';
         }
 
         return [
