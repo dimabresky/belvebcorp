@@ -45,7 +45,7 @@ if ($sectionName !== '') {
             'FILL' => 'cover',
             'TITLE' => 'Комплексная программа «БелВЭБ.Благополучие»',
             'TITLE_COLOR' => '#FFF',
-            'IMAGE' => SITE_TEMPLATE_PATH . '/images/blagopoluchie/banner.jpg',
+            'IMAGE' => SITE_TEMPLATE_PATH . '/images/blagopoluchie/sky.jpg',
             'LOGO' => SITE_TEMPLATE_PATH . '/images/blagopoluchie/mark.png',
         ],
         false
