@@ -40,9 +40,9 @@
     border: 1px solid rgba(91, 120, 251, 0.6);
     border-radius: 10px;
     color: #0d0c54;
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 500;
-    line-height: 20px;
+    line-height: 17px;
     letter-spacing: -0.8px;
     text-decoration: none;
     white-space: nowrap;
@@ -56,9 +56,54 @@
 .employees-home__note {
     margin: 6px 0 0;
     color: rgba(13, 12, 84, 0.7);
-    font-size: 20px;
-    line-height: 18px;
+    font-size: 16px;
+    line-height: 22px;
     letter-spacing: -0.8px;
+}
+
+.employees-home__name,
+.employees-home__department,
+.employees-home__position,
+.employees-home__date,
+.employees-home__empty {
+    margin: 0;
+    letter-spacing: -0.8px;
+}
+
+.employees-home__name {
+    color: #0d0c54;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.employees-home__department {
+    color: #767a89;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.employees-home__position {
+    color: #0d0c54;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.employees-home__date,
+.employees-home__empty {
+    color: #9799b1;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.employees-home__empty {
+    margin-top: 32px;
+    color: #0d0c54;
+    font-size: 16px;
+    line-height: 22px;
 }
 
 .employees-home-clamp {
@@ -85,7 +130,7 @@
 .employees-home__error-title {
     margin: 24px 0 0;
     color: #0d0c54;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 500;
     line-height: 22px;
 }
@@ -93,7 +138,7 @@
 .employees-home__error-text {
     margin: 10px 0 0;
     color: #9799b1;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 22px;
 }
 
@@ -121,9 +166,9 @@
     background: #5b78fb;
     color: #fff;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 500;
-    line-height: 20px;
+    line-height: 17px;
     letter-spacing: -0.8px;
     cursor: pointer;
     transition: .3s;

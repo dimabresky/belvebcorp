@@ -15,7 +15,7 @@ if ($title === '' && $value === '' && $aside === '') {
     return;
 }
 ?>
-<section class="flex flex-col gap-6 rounded-[20px] bg-[#e9ecff] px-4 py-6 sm:flex-row sm:items-center sm:gap-8 sm:px-12 sm:py-8">
+<section class="flex flex-col gap-6 rounded-[20px] bg-[#e9ecff] px-4 py-6 sm:flex-row sm:items-center sm:gap-8 sm:px-12 sm:py-8" data-belveb-slim>
     <div class="min-w-0 sm:w-[58%] sm:max-w-[526px]">
         <?php if ($title !== '') { ?>
             <p class="flex items-center gap-2.5 text-[20px] font-medium leading-[23px] text-[#0d0c54]">

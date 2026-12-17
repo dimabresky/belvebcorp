@@ -20,8 +20,9 @@ $APPLICATION->AddChainItem((string) GetMessage('BELVEB_EVEREST_PARENT'), '/resou
 if ($everestSectionName !== '') {
     $APPLICATION->AddChainItem($everestSectionName);
 }
+\Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/pages/everest.css');
 ?>
-<div class="flex w-full flex-col gap-6">
+<div class="everest-page flex w-full flex-col gap-6">
     <div>
         <h1 class="break-words text-[28px] font-bold leading-8 text-foreground xl:text-[35px] xl:leading-[22.5px]"><?php $APPLICATION->ShowTitle(false); ?></h1>
         <?php
@@ -121,7 +122,7 @@ if ($everestSectionName !== '') {
         false
     );
     ?>
-    <section class="text-[20px] leading-[23px] text-[#333740]">
+    <section class="everest-note text-[20px] leading-[23px] text-[#333740]">
         <h2 class="mb-4 break-words text-[28px] font-bold leading-[1.1] tracking-[-0.8px] text-[#333740] sm:text-[35px]">Обращаем внимание!</h2>
         <div class="min-w-0 space-y-4 [&_a]:text-[#6177F3] [&_a]:underline">
             <p>В целях обеспечения прозрачности обработки персональных данных участников марафона «Эверест» при выполнении входа в приложение Stayfitt необходимо ознакомиться с <a href="https://legal.stayfitt.ru/mob/user_agreement_2024_11.html" target="_blank" rel="noopener noreferrer">Пользовательским соглашением</a> и <a href="https://legal.stayfitt.ru/mob/privacy_policy_2024_11.html" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a>.</p>

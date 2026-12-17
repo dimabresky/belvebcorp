@@ -8,7 +8,7 @@
     transition: gap .3s;
 }
 
-@media (width >= 64rem) {
+@media (width >=64rem) {
     .belveb-canteen.card {
         padding: 20px;
     }
@@ -41,6 +41,16 @@
     line-height: 1;
 }
 
+.belveb-canteen__category {
+    margin: 0;
+    font-size: 20px;
+    line-height: 22px;
+}
+
+.belveb-canteen__dish+.belveb-canteen__category {
+    margin-top: 15px;
+}
+
 .belveb-canteen .canteen-panel {
     display: grid;
     grid-template-rows: 1fr;
@@ -66,7 +76,7 @@
     transition: transform .3s;
 }
 
-@media (width >= 64rem) {
+@media (width >=64rem) {
     .belveb-canteen:not([data-open]) {
         gap: 0;
     }
@@ -196,7 +206,10 @@
 
 .belveb-canteen__available-title {
     margin: 0;
+    font-size: 15px;
     line-height: 20px;
+    font-weight: 500;
+    color: rgba(13, 12, 84, 0.55);
 }
 
 .belveb-canteen__tabs {
