@@ -22,12 +22,6 @@
 - Для сериализации или передачи данных наружу используй `collectValues()`, а не случайный обход внутренних свойств object/collection.
 - При выборе между object save и array-based persistence помни, что Objectify хорошо подходит для сценариев, где важны state, relations и cascade lifecycle; для массовой однородной batch-записи чаще нужен persistence rule.
 
-## Related Rules
-
-- `rules/orm-query-filter.md` — для `query()`, object fetch, `fetchObject()` / `fetchCollection()` и выбора query-path.
-- `rules/orm-persistence-write.md` — для `save()`, `add()`, `update()`, batch persistence и delete semantics.
-- `rules/orm-datamanager-map.md` — для объявления entity map, relations и Objectify classes на уровне metadata.
-
 ## Example 1
 
 Показывает: default path, где объект и relation graph дают лучший контракт, чем массив.
@@ -180,15 +174,3 @@ return array_map(
 	$rows,
 );
 ```
-
-## Checklist
-
-- Там, где код реально работает с сущностью и relations, выбраны Objectify-объекты, а не массивы по инерции?
-- Там, где нужен только плоский lightweight payload, object model не введена без практической пользы?
-- Новый объект создается через `createObject()`, а существующая запись поднимается через `wakeUp*()` или object fetch?
-- `get()` и `require()` используются осознанно, а `get()` не притворяется lazy-loading API?
-- Недогруженные поля и relations читаются через `fill()`, а не через скрытые side effects?
-- Для relation graph используются `addTo()` / `removeFrom()` / `removeAll()`, если сценарий уже живет в Objectify?
-- В коде осознанно используются `walk()`, `filter()`, `find()` и `merge()` там, где они читаются лучше массива и цикла?
-- `Collection::filter()` не вызывается на измененной коллекции?
-- Экспорт данных наружу делается через `collectValues()` или явный mapping, а не через чтение внутренних полей объекта?

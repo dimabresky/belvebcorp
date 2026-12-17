@@ -5,10 +5,4 @@ alwaysApply: true
 
 Жёсткие правила — в `AGENTS.md`.
 
-Подробные how-to — в `.agents/skills/<skill-name>/SKILL.md` и `rules/`. Открывай только скилл и rule-файлы, релевантные задаче:
-
-- Портал (Vue, ajax/, структура, i18n, тесты) → `belveb-portal`
-- Bitrix D7 API (HttpClient, cache, events, …) → `belveb-bitrix-core`
-- SQL / ORM → `belveb-bitrix-sql`
-
-Каталог и источники: `.agents/skills/README.md`.
+Подробные Bitrix D7/ORM — в `.agents/skills/` (`belveb-bitrix-core`, `belveb-bitrix-sql`); открывай только нужный rule-файл. Каталог: `.agents/skills/README.md`.

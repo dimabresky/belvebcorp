@@ -27,7 +27,7 @@
 - Если нужно сохранить один объект с его state и relations, выбирай `object->save()`.
 - Если нужно просто добавить или обновить одну строку массива данных, выбирай `add()` или `update()`.
 - Если нужно вставить или обновить много однотипных строк, сначала оцени `addMulti()` или `updateMulti()`.
-- Если нужен массовый delete по ORM filter без подъемa каждой сущности, выбирай `deleteByFilter()` с узким фильтром.
+- Если нужен массовый delete по ORM filter без подъёма каждой сущности, выбирай `deleteByFilter()` с узким фильтром.
 - Если нужен upsert по unique/primary key, сначала реши семантику конфликта: ignore или merge, а затем подбирай `InsertIgnore`/`Merge` strategy или dedicated helper method.
 - Если задача уже не про запись, а про построение filters, object fetch или shape результата, возвращайся в `rules/orm-query-filter.md` и `rules/orm-objectify.md`.
 
@@ -36,12 +36,6 @@
 - В существующем коде допустимо оставлять array-based `add()` / `update()` path, если файл не живет в Objectify и полная миграция на объекты не входит в задачу.
 - `addMerge()` / `addInsertIgnore()` и их multi-варианты допустимы только как явно осознанный special-case path; отсутствие событий здесь не является мелкой внутренней деталью.
 - `deleteByFilter()` допустим для bulk cleanup, но не должен становиться скрытой заменой нормального entity delete там, где важен per-object lifecycle.
-
-## Related Rules
-
-- `rules/orm-objectify.md` — для `EntityObject::save()`, relation graph и выбора object lifecycle перед записью.
-- `rules/orm-query-filter.md` — для filter contract и `buildFilterSql()` как смежной read/filter абстракции.
-- `rules/orm-datamanager-map.md` — для map, relations и metadata, которые определяют persistence contract сущности.
 
 ## Example 1
 
@@ -169,15 +163,3 @@ SyncMarkerTable::addInsertIgnore([
 	'MARKER' => $marker,
 ]);
 ```
-
-## Checklist
-
-- Для обычной записи выбран штатный ORM path (`add()`, `update()`, `save()`), а не low-level helper без причины?
-- Object save используется там, где важны state и relations, а batch write не подменяет этот lifecycle?
-- `addMulti()` / `updateMulti()` выбраны для массовой однородной операции, а не как слепой default для любого write?
-- `deleteByFilter()` используется только с узким осмысленным фильтром и не маскирует собой обычный entity delete?
-- Merge/ignore semantics выбраны осознанно, а не сведены к одному «upsert как-нибудь»?
-- Traits `AddMergeTrait`, `AddInsertIgnoreTrait`, `MergeByDefaultTrait`, `InsertIgnoreByDefaultTrait` применяются только когда их behavioral contract действительно нужен?
-- В коде учтено, что merge/insert-ignore helper paths не являются обычной event-friendly записью?
-- Cache invalidation и lifecycle не обходятся вручную там, где ORM API уже делает это сам?
-- Граница между query/filter, Objectify и persistence не смешана в одном примере и одном правиле?

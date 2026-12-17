@@ -120,13 +120,3 @@ final class AuditFormatter
 	}
 }
 ```
-
-## Checklist
-
-- Для нового прикладного кода выбран `Bitrix\Main\Type\Date` или `Bitrix\Main\Type\DateTime`, а не новый `\DateTime` / `\DateTimeImmutable`?
-- `Date` используется только для date-only значений, а `DateTime` выбран там, где время и timezone действительно важны?
-- Пользовательский ввод даты/времени парсится через Bitrix API (`createFromUserTime()`, `tryParse()`, конструкторы `Date`), а не через ad hoc PHP parsing?
-- Пользовательский вывод строится через `toString()`, если нужен culture-aware формат, а `format()` оставлен только для явных технических контрактов?
-- Внешний `\DateTime` на границе сразу конвертируется в Bitrix date type, а не протаскивается глубже в продуктовый код?
-- Смещение пользовательского времени не моделируется вручную там, где Bitrix date type уже дает `createFromUserTime()` / `toUserTime()` semantics?
-- `disableUserTime()` не превращен в новый default и используется только в узком техническом сценарии?

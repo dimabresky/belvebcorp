@@ -29,10 +29,6 @@
 - Если задача сводится к маленькому legacy fix в старом procedural-файле и полноценная миграция logging-path не входит в scope, допустим узкий `AddMessage2Log()` как compatibility path.
 - Если кажется, что нужен `Logger::create()`, сначала проверь, не может ли тот же сценарий быть выражен через `LoggerFactory`; deprecated helper не должен становиться новым default.
 
-## Related Rules
-
-- `rules/option.md` — для общего выбора между `Option` и другими storage/config API; здесь `LoggerRegistry` рассматривается только как logging-specific toggle.
-
 ## Example 1
 
 Показывает: default path для service-level logging через `LoggerInterface`, который приходит из container wiring.
@@ -196,14 +192,3 @@ if ($migrationFailed)
 - `AddMessage2Log()` внутри ядра пишет только в default logger path через `createDefault()` и `LOG_FILENAME`; это legacy fallback, а не module-specific configurable strategy.
 - В маленьком патче внутри уже существующего legacy-файла допустимо не разворачивать полный DI-контур ради одной debug-записи, если задача не про миграцию logging architecture.
 - Прямой `new FileLogger(...)` допустим в узком low-level infrastructure code или внутри самой logging-конфигурации, но не как новый default в прикладных service/command классах.
-
-## Checklist
-
-- Для нового кода выбран `LoggerFactory` или DI через `LoggerInterface`, а не прямой `AddMessage2Log()`?
-- Logger не создается заново внутри каждого бизнес-метода, если у класса есть устойчивая logging-зависимость?
-- Для прикладного сценария используется именованный logger id, а не ad hoc `FileLogger` в business code?
-- `Logger::create()` не используется как новый default path, если тот же сценарий выражается через `LoggerFactory`?
-- Код корректно работает и при отключенном logger id или `NullLogger`, а лог не является скрытой обязательной частью flow?
-- В лог не попадают пароли, токены, session id и другой чувствительный payload целиком?
-- Logging не подменяет `addError()`, `Result`, validation contract или HTTP response?
-- Если в коде остался `AddMessage2Log()`, это действительно локальный legacy/compatibility boundary, а не новый паттерн для `lib/`-кода?

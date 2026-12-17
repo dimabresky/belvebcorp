@@ -4,7 +4,7 @@
 
 - Этот файл покрывает `Bitrix\Main\Web\Json`: сериализацию PHP-данных в JSON-строку, декодирование строки, проверку синтаксиса и выбор encoding options.
 - Чтение JSON body запроса описано в [request.md](request.md), а HTTP-ответы через `Engine\Response\Json` / `AjaxJson` — в [response.md](response.md).
-- JWT, JWK/JWKS и Base64 URL-safe helpers описаны в [jwt.md](jwt.md); не собирай сегменты токена через обычный JSON codec.
+- JWT, JWK/JWKS и Base64 URL-safe helpers описаны в [jwt.md](unused/jwt.md); не собирай сегменты токена через обычный JSON codec.
 
 ## Rules
 
@@ -100,13 +100,3 @@ $settings = ['title' => 'Отчёт', 'enabled' => true];
 ?>
 <div data-settings="<?= htmlspecialcharsbx(Json::encode($settings)) ?>"></div>
 ```
-
-## Checklist
-
-- Для JSON-строк выбран `Bitrix\Main\Web\Json`, если его контракт покрывает сценарий?
-- Дополнительные encoding flags объединены с `Json::DEFAULT_OPTIONS`, если defaults должны сохраниться?
-- Ошибки encode/decode учитываются как `ArgumentException` без маскировки частичным выводом?
-- После decode проверены ожидаемые тип и поля, а корректный `null` не принят за синтаксическую ошибку?
-- Validate используется только для проверки синтаксиса и не дублирует последующий decode?
-- JSON внутри HTML-атрибута дополнительно экранирован через `htmlspecialcharsbx()`?
-- JSON response получает исходные данные без предварительного encode, а JWT/JWK остаются в зоне `jwt.md`?

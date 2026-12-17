@@ -4,9 +4,9 @@
 
 **Корень репозитория = каталог `local/` на стенде** (`/home/bitrix/www/local/`). Пути ниже — от корня git; на сервере тот же путь под `local/`.
 
-## Скиллы для агентов
+**Стиль:** повторяй стиль окружающего кода (плотность комментариев, имена, идиомы, структура файлов).
 
-Канонический каталог: **`.agents/skills/`** (`SKILL.md` + `rules/`). Те же скиллы подключают Cursor (`.cursor/rules/agent-skills.mdc`), Claude Code (`CLAUDE.md` + симлинк `.claude/skills` → `.agents/skills`), Copilot (`.github/copilot-instructions.md`). Обзор и происхождение Bitrix-правил — [.agents/skills/README.md](.agents/skills/README.md).
+Подробные справочники Bitrix D7 и ORM — скиллы в [.agents/skills/](.agents/skills/) (`belveb-bitrix-core`, `belveb-bitrix-sql`); открывай только нужный rule-файл.
 
 ## Платформа
 
@@ -21,13 +21,13 @@
 |--------|---------------------|
 | Шаблон сайта | `templates/belvebcorp/` |
 | События, сервисы, агенты | `php_interface/` (`include/events.php`, `include/include.php`) |
-| Доменная логика (бронирование и др.) | `php_interface/include/classes/` |
-| Компоненты | `components/<namespace>/` |
+| Доменная логика (бронирование и др.) | `php_interface/include/classes/<Домен>/` |
+| Компоненты | `components/belveb/` |
 | Общий UI (PHP + Vue) | `ui/` |
 | AJAX вне компонента | `ajax/` |
 | CLI, миграции, агенты вручную | `tools/` |
-| Матрица прав | `config/access_matrix.json` |
-| Локальный модуль (при необходимости) | `modules/<vendor>.<name>/` |
+| Матрица прав, гайд | `config/access_matrix.json`, `docs/access/ACCESS_GUIDE.md` |
+| Локальный модуль (при необходимости) | `modules/<vendor>.<name>/` (сейчас в репозитории нет) |
 | Unit-тесты | `tests/unit/` |
 | E2E | `tests/e2e/` |
 
@@ -35,13 +35,7 @@
 
 Суффиксы в `php_interface`: `*Events` — обработчик события; `*Service` — операция; `*Agent` — агент; `*Table` — ORM.
 
-## Принципы
-
-- **KISS / DRY**: минимальный diff; одна операция — один сервис; повторяй соседний код.
-- Общие хелперы сайта — `php_interface/include/classes/Utils.php` (или `*Service` по области).
-- Компонент и шаблон **выводят** данные; расчёты и интеграции — в `php_interface` или модуле.
-- PSR-1/PSR-12; в модулях PSR-4 в `lib/`. Имена: классы `PascalCase`, методы `camelCase`, константы `UPPER_CASE`.
-- Компонент: класс `*Component` в `class.php`, вызов `belveb:имя` без дублирования namespace в имени класса.
+Компонент и шаблон **выводят** данные; расчёты и интеграции — в `php_interface` или модуле. PSR-1/PSR-12; в модулях PSR-4 в `lib/`. Имена: классы `PascalCase`, методы `camelCase`, константы `UPPER_CASE`. Компонент: класс `*Component` в `class.php`, вызов `belveb:имя` без дублирования namespace в имени класса.
 
 ## Константы и окружение
 
@@ -66,13 +60,13 @@
 ## Фронтенд: Vue и Bitrix
 
 - Vue **3 из ядра** — `Extension::load('ui.vue3')`, `BX.Vue3.BitrixVue`; **отдельной сборки Vue нет**.
-- Общий UI: `ui/<имя>.php` + `mutableComponent`; теги `belveb-*` (домен), `ui-*` (контролы). Сейчас: `belveb-avatar`, `belveb-avatar-frame`, `belveb-person-card`, `ui-segmented`, `ui-choice-chips`, `ui-status-chip`, `ui-textarea`, `ui-modal`.
+- Общий UI: `ui/<имя>.php` + `mutableComponent`; теги `belveb-*` (домен), `ui-*` (контролы). Список — файлы в `ui/`.
 - Модалки/тосты: бандлы в `templates/belvebcorp/js/modal|toast/`, сборка из `templates/belvebcorp/` (`npm run build:modal`, `build:toast`). Один тостер в футере — `BX.BelvebToast.show('success'|'error', текст)`.
 - Стили — **Tailwind CLI** в `templates/belvebcorp/` (`npm run build:css`). Кнопки: классы `btn-*` / `text-button*` в `templates/belvebcorp/src/app.css`.
 - Скрипты вне шаблона компонента подключай через `Bitrix\Main\Page\Asset::getInstance()` (`addCss`/`addJs`/`addString`), не сырыми `<script>` в `php_interface`.
 - `script.js`/`style.css` шаблона компонента ядро подключает само.
 
-Подробности Vue в Bitrix: [курс ядра](https://dev.1c-bitrix.ru/learning/course/index.php?COURSE_ID=176&INDEX=Y). E2E и выбор spec — [tests/e2e/README.md](tests/e2e/README.md), [tests/e2e/specs/INDEX.md](tests/e2e/specs/INDEX.md).
+E2E и выбор spec — [tests/e2e/README.md](tests/e2e/README.md), [tests/e2e/specs/INDEX.md](tests/e2e/specs/INDEX.md).
 
 ## Конструктор `belveb:landing`
 

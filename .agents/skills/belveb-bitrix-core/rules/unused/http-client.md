@@ -6,7 +6,7 @@
 - Этот файл помогает выбрать между `HttpClient`, `file_get_contents()` с HTTP wrapper, `stream_context_create()` для сети и прямыми `curl_*` вызовами.
 - Этот файл не описывает local file I/O без `http`/`https` scheme; чтение файлов по path, `file_get_contents(__DIR__ . '/file.json')`, `is_file()`-сценарии и другие filesystem reads сюда не входят.
 - Этот файл не описывает inbound request body и `php://input`; для них переходи в `rules/request.md`.
-- Этот файл не подменяет `rules/uri.md`: `Uri` отвечает за разбор и модификацию URL, а `HttpClient` — за выполнение сетевого запроса к этому URL.
+- Этот файл не подменяет `uri.md`: `Uri` отвечает за разбор и модификацию URL, а `HttpClient` — за выполнение сетевого запроса к этому URL.
 
 ## Rules
 
@@ -28,16 +28,11 @@
 ## Decision Guide
 
 - Если код делает outbound запрос к `http` или `https`, выбирай `HttpClient`.
-- Если код только разбирает или модифицирует URL без реального запроса, переходи в `rules/uri.md`.
+- Если код только разбирает или модифицирует URL без реального запроса, переходи в `uri.md`.
 - Если код читает local file path или `php://input`, это не задача для `HttpClient`.
 - Если нужен `GET`/`POST` с body string как основным результатом, используй `get()` или `post()`.
 - Если нужен `HEAD`, `PUT`, `PATCH`, `DELETE`, custom method или `bool`-результат выполнения запроса, используй `query()`.
 - Если нужен download в файл или streaming большого ответа, используй `download()` или `setOutputStream()`.
-
-## Related Rules
-
-- `rules/request.md` — для inbound request body, `php://input`, `JsonPayload` и чтения входящих данных текущего HTTP-запроса.
-- `rules/uri.md` — для разбора, изменения и сборки URL до того, как этот URL будет передан в `HttpClient`.
 
 ## Example 1
 
@@ -154,14 +149,3 @@ if ($configJson === false)
 - Не переписывай `vendor/` или встроенные third-party SDK только ради приведения их transport layer к `HttpClient`, если задача не про поддержку локального форка.
 - `disableSslVerification()` не становится нормой только потому, что legacy-код уже использует self-signed endpoint.
 - Если existing abstraction уже инкапсулирует `HttpClient`, переиспользуй ее вместо создания нового ad hoc клиента в каждом месте.
-
-## Checklist
-
-- Код действительно делает outbound `http`/`https` запрос, а не local file read или чтение `php://input`?
-- Для нового или изменяемого сетевого запроса выбран `Bitrix\Main\Web\HttpClient`, а не `file_get_contents($url)`, `stream_context_create()` или raw `curl_*`?
-- Между `get()` / `post()` и `query()` сделан осознанный выбор по сценарию запроса?
-- Transport failure проверяется через `=== false` и `getError()`, а HTTP outcome отдельно через `getStatus()`?
-- Для внешней интеграции заданы осознанные timeout'ы, если запрос может зависнуть или быть медленным?
-- Для user-controlled URL включен SSRF-safe path через `setPrivateIp(false)`?
-- `disableSslVerification()` не используется как удобный default для внешних запросов?
-- Local file I/O и inbound request body не затянуты в это правило по ошибке?

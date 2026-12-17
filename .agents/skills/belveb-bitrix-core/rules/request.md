@@ -4,8 +4,8 @@
 
 - Этот файл покрывает `Bitrix\Main\Request` / `Bitrix\Main\HttpRequest`, выбор между `get*()`-методами, чтение query/post/header/cookie и работу с JSON body.
 - Этот файл помогает развести точные источники входных данных с глобальными `$_REQUEST`, `$_GET`, `$_POST`, `$_COOKIE` и прямым чтением `php://input`.
-- Этот файл не описывает controller lifecycle, filters и action attributes целиком; для этого переходи в `rules/controller.md`.
-- Этот файл не подменяет request DTO и validation pipeline; если спор идет о `ValidationParameter`, input object или rules на свойствах, переходи в `rules/validation.md`.
+- Этот файл не описывает controller lifecycle, filters и action attributes целиком; для этого переходи в `rules/component-actions.md`.
+- Этот файл не подменяет request DTO и validation pipeline; если спор идет о `ValidationParameter`, input object или rules на свойствах, переходи в `rules/unused/validation.md`.
 - Этот файл не описывает cookie policy, криптографию cookie и детали consent-flow, кроме короткой границы на специальные API вроде `getCookiesMode()`.
 
 ## Rules
@@ -34,12 +34,7 @@
 - Если нужен cookie, используй `getCookie()`.
 - Если нужен JSON payload целиком в controller action, используй `JsonPayload` или `getJsonList()`.
 - Если endpoint обязан принимать только корректный JSON, выбирай strict path через `decodeJsonStrict()` или готовый controller/filter, который уже держит этот контракт.
-- Если спор идет не о чтении входа, а о валидации и структуре request object, переходи в `rules/validation.md`.
-
-## Related Rules
-
-- `rules/controller.md` — для filters, `JsonController`, action lifecycle и того, где заканчивается ответственность controller method.
-- `rules/validation.md` — для request DTO, `ValidationParameter` и automatic validation до входа в action.
+- Если спор идет не о чтении входа, а о валидации и структуре request object, переходи в `rules/unused/validation.md`.
 
 ## Example 1
 
@@ -161,13 +156,3 @@ final class SignedCallbackVerifier
 	}
 }
 ```
-
-## Checklist
-
-- Входные данные читаются через request API, а не через `$_REQUEST`, `$_GET`, `$_POST` или `$_COOKIE`?
-- Для query, form body, headers и cookies выбран точный `get*()`-источник, а не merged lookup по инерции?
-- `get()` используется только там, где merged source действительно является частью контракта, а не из лени?
-- Для JSON body используется `getJsonList()` / `JsonPayload` / `decodeJson*()`, а не ручной `json_decode(file_get_contents('php://input'))` в action?
-- Между tolerant и strict JSON path сделан осознанный выбор?
-- `getCookieRaw()` или `HttpRequest::getInput()` не стали новым default и остались только в narrow boundary-scenario?
-- Если вход образует связный contract с валидацией или нормализацией, чтение уже готово к передаче в request DTO или validation pipeline?

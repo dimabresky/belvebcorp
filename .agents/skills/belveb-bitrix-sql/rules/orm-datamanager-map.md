@@ -23,12 +23,6 @@
 - `getUfId()` объявляй только там, где сущность действительно интегрируется с UF, и не смешивай UF-поддержку с обычными scalar-полями в map как будто это один и тот же storage contract.
 - Если сущности нужны кастомные Objectify-классы, задавай их через `getObjectClass()`, `getCollectionClass()` или соответствующие parent/object hooks на уровне `DataManager`, а не подменяй object model в query- или service-коде.
 
-## Related Rules
-
-- `rules/orm-query-filter.md` — для `query()`, `ConditionTree`, runtime fields и object fetch.
-- `rules/orm-objectify.md` — для `EntityObject`, `Collection`, relation graph и выбора между объектами и массивами.
-- `rules/orm-persistence-write.md` — для `add()`, `update()`, batch persistence, merge и delete-by-filter.
-
 ## Example 1
 
 Показывает: рекомендуемый default для `DataManager` с typed field objects в `getMap()`.
@@ -138,14 +132,3 @@ final class LegacyItemTable extends \Bitrix\Main\ORM\Data\DataManager
 	}
 }
 ```
-
-## Checklist
-
-- Сущность объявлена отдельным `DataManager`, а не собирается runtime-магией без необходимости?
-- В `getMap()` для нового кода используются field objects, а не legacy arrays как default path?
-- Тип каждого поля отражает реальный storage contract, а не выбран «универсально строковый» по инерции?
-- PK, required, autocomplete, nullable, default values и validators выражены на уровне field object?
-- Relations объявлены в map через `Reference` / `OneToMany` / `ManyToMany`, а не имитируются ручными join-правилами в каждом query?
-- Cascade policy и join type настроены только там, где это действительно часть контракта сущности?
-- `setDefaultScope()` и `postInitialize()` не используются как свалка для локальной бизнес-логики?
-- Запись, query-path и Objectify lifecycle не смешаны с декларацией сущности в одном правиле или одном примере?

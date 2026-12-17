@@ -4,7 +4,7 @@
 
 - Этот файл покрывает `Bitrix\Main\Error` и `Bitrix\Main\ErrorCollection` как стандартный контракт ошибки в Bitrix-коде.
 - Этот файл помогает выбрать, как оформлять `message`, `code`, `customData`, как переносить уже собранные ошибки между слоями и когда использовать одну ошибку против нескольких.
-- Этот файл не описывает целиком controller lifecycle с `addError()`, filters и `return null`; для этого переходи в `rules/controller.md`.
+- Этот файл не описывает целиком controller lifecycle с `addError()`, filters и `return null`; для этого переходи в `rules/component-actions.md`.
 
 ## Rules
 
@@ -25,12 +25,7 @@
 - Если ошибка локальная и возникает на transport boundary, допустимо создать один `new Error(...)` прямо в контроллере.
 - Если ошибка повторяется в нескольких местах или выражает доменное условие, выделяй отдельный тип ошибки вместо copy-paste inline-string path.
 - Если клиенту нужен только первый failure reason, допустим `getError()`; если UI/API должен показать несколько причин, передавай всю коллекцию.
-- Если задача не про сам контракт `Error`, а про то, как action завершает lifecycle и превращает ошибки в response, переходи в `rules/controller.md` и `rules/response.md`.
-
-## Related Rules
-
-- `rules/controller.md` — для `addError()`, `addErrors()`, filters, `return null` и общего controller lifecycle.
-- `rules/response.md` — для выбора между auto-wrap path, `AjaxJson`, `Json` и другими response-типами.
+- Если задача не про сам контракт `Error`, а про то, как action завершает lifecycle и превращает ошибки в response, переходи в `rules/component-actions.md` и `rules/response.md`.
 
 ## Example 1
 
@@ -115,12 +110,3 @@ final class ImportController extends Controller
 	}
 }
 ```
-
-## Checklist
-
-- Для ошибок, уходящих в публичный контракт, задан стабильный прикладной `code`, а не оставлен `0` по инерции?
-- Уже созданные `Error`-объекты пробрасываются как есть, без лишнего пересоздания и потери `customData`?
-- Сырые тексты внутренних исключений не уходят наружу как пользовательское сообщение по умолчанию?
-- `customData` ограничен безопасным и согласованным payload, а не превращен в dump внутреннего состояния?
-- Для повторяющейся доменной ошибки выбран отдельный тип ошибки или единая фабрика, а не copy-paste inline-конструкторы?
-- Между `getError()` и `getErrors()` / `getErrorCollection()` сделан осознанный выбор по контракту сценария?
