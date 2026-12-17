@@ -125,10 +125,12 @@
 }
 
 .belveb-auth__consent-row {
+    box-sizing: border-box;
     display: flex;
     gap: 16px;
     align-items: center;
     justify-content: space-between;
+    height: 30px;
 }
 
 .belveb-auth__consent-label {
@@ -230,7 +232,7 @@
 .belveb-auth-page .belveb-auth__hero {
     flex: none;
     width: 505px;
-    height: 565px;
+    height: 630px;
     object-fit: cover;
     border-radius: 32px;
 }
@@ -250,5 +252,10 @@
 
     .belveb-auth-page .belveb-auth__hero {
         display: none;
+    }
+
+    .belveb-auth__consent-row {
+        height: auto;
+        min-height: 30px;
     }
 }
