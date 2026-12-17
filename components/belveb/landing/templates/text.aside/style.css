@@ -1,0 +1,15 @@
+[data-belveb-aside] {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+[data-belveb-aside] h2 {
+    font-size: 28px;
+    line-height: 1.1;
+}
+
+@media (min-width: 640px) {
+    [data-belveb-aside] h2 {
+        font-size: 35px;
+    }
+}

@@ -17,6 +17,16 @@
     inset: 0;
 }
 
+[data-belveb-faq] button > span.break-words {
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+[data-belveb-faq] p {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-belveb-faq-item] {
         transition: none;

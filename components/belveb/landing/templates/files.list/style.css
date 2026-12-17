@@ -7,10 +7,15 @@
     letter-spacing: -0.8px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
     .belveb-files__title {
         font-size: 35px;
     }
+}
+
+.belveb-files__name {
+    font-size: 16px;
+    line-height: 1.4;
 }
 
 a.belveb-files__item {

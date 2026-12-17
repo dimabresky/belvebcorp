@@ -63,7 +63,7 @@
     cursor: pointer;
     font-weight: 500;
     padding: 16px 38px;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 500;
     line-height: 32px;
     transition: background-color .3s, color .3s;
@@ -108,8 +108,8 @@
 
 .belveb-time__columns p {
     color: #0d0c54;
-    font-size: 30px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 600;
     line-height: 1;
     text-align: left;
 }
@@ -129,8 +129,8 @@
 
 .belveb-time__number {
     color: #0d0c54;
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.8px;
     white-space: nowrap;
@@ -139,7 +139,7 @@
 .belveb-time__dates,
 .belveb-time__theme {
     color: #333740;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 28px;
 }
@@ -154,13 +154,10 @@
 }
 
 @media (min-width: 768px) {
-    .belveb-time__number {
-        font-size: 30px;
-    }
-
+    .belveb-time__number,
     .belveb-time__dates,
     .belveb-time__theme {
-        font-size: 25px;
+        font-size: 16px;
     }
 }
 
@@ -191,7 +188,7 @@
 .belveb-time-compact .belveb-time__number,
 .belveb-time-compact .belveb-time__dates,
 .belveb-time-compact .belveb-time__theme {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1.4;
     letter-spacing: normal;

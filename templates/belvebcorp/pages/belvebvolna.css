@@ -1,0 +1,134 @@
+.volna-page {
+    container-type: inline-size;
+}
+
+.volna-page > div > h1 {
+    font-size: 40px;
+    line-height: 43px;
+}
+
+.volna-page [data-belveb-promo] h2,
+.volna-page [data-belveb-promo] h2 span {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.volna-page [data-belveb-promo] p.mt-2,
+.volna-page [data-belveb-promo] .belveb-promo__button,
+.volna-page .belveb-pitch__button {
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.volna-page .belveb-steps-title,
+.volna-page [data-belveb-text] h2,
+.volna-page [data-belveb-cards] h2,
+.volna-page [data-belveb-stage] h2,
+.volna-page [data-belveb-accordion-image] h2,
+.volna-page [data-resource-slides] > h2,
+.volna-page .belveb-time__title,
+.volna-page [data-belveb-team] h2,
+.volna-page [data-menu] h2,
+.volna-page [data-belveb-event] h2,
+.volna-page .belveb-pitch__heading h2,
+.volna-page .belveb-files__title {
+    font-size: 28px;
+    line-height: 1.1;
+}
+
+.volna-page [data-belveb-text],
+.volna-page [data-belveb-text] h4,
+.volna-page [data-belveb-text] h5,
+.volna-page [data-belveb-text] h6,
+.volna-page [data-belveb-slim] p,
+.volna-page [data-resource-slides] [data-resource-slide] > div,
+.volna-page [data-belveb-accordion-image] .pl-16,
+.volna-page [data-belveb-faq] p,
+.volna-page .belveb-cards__item p,
+.volna-page .belveb-stage__text,
+.volna-page .belveb-team__caption,
+.volna-page .belveb-team__text,
+.volna-page .belveb-event__text,
+.volna-page .belveb-pitch__text,
+.volna-page .belveb-pitch__media--text ol,
+.volna-page .belveb-menu__dish-text,
+.volna-page .belveb-files__name,
+.volna-page .belveb-steps-note,
+.volna-page .belveb-steps-desc,
+.volna-page .belveb-contacts__lead,
+.volna-page .belveb-contacts__value,
+.volna-page .belveb-contacts__row a,
+.volna-page .belveb-contacts__row span,
+.volna-page .belveb-time__columns p,
+.volna-page .belveb-time__number,
+.volna-page .belveb-time__dates,
+.volna-page .belveb-time__theme {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.volna-page .belveb-time__columns p {
+    font-weight: 600;
+}
+
+.volna-page .belveb-time__number {
+    font-weight: 600;
+}
+
+.volna-page [data-belveb-text] h3,
+.volna-page [data-belveb-accordion-image] [data-resource-accordion] span.break-words,
+.volna-page [data-resource-slides] h3,
+.volna-page [data-belveb-faq] button > span.break-words,
+.volna-page .belveb-steps-name,
+.volna-page .belveb-cards__item h3,
+.volna-page .belveb-stage__body h3,
+.volna-page .belveb-team__body h3,
+.volna-page .belveb-team__name,
+.volna-page [data-menu] h3,
+.volna-page .belveb-menu__meal-name,
+.volna-page .belveb-menu__dish-name,
+.volna-page .belveb-event__body h3,
+.volna-page .belveb-pitch__subtitle,
+.volna-page .belveb-pitch__media--text :is(h1, h2, h3, h4, h5, h6),
+.volna-page .belveb-contacts__title,
+.volna-page .belveb-time__tabs button,
+.volna-page .belveb-menu__days button {
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+.volna-page [data-belveb-slim] p.mt-4 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.volna-page .belveb-steps-number span {
+    font-size: 28px;
+}
+
+@container (max-width: 680px) {
+    .volna-page [data-belveb-promo] h2,
+    .volna-page [data-belveb-promo] h2 span {
+        font-size: 28px;
+    }
+}
+
+@container (min-width: 640px) {
+    .volna-page .belveb-steps-title,
+    .volna-page [data-belveb-text] h2,
+    .volna-page [data-belveb-cards] h2,
+    .volna-page [data-belveb-stage] h2,
+    .volna-page [data-belveb-accordion-image] h2,
+    .volna-page [data-resource-slides] > h2,
+    .volna-page .belveb-time__title,
+    .volna-page [data-belveb-team] h2,
+    .volna-page [data-menu] h2,
+    .volna-page [data-belveb-event] h2,
+    .volna-page .belveb-pitch__heading h2,
+    .volna-page .belveb-files__title {
+        font-size: 35px;
+    }
+}

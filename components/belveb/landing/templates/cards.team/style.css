@@ -36,7 +36,7 @@
 .belveb-team__body h3 {
     margin: 0;
     color: #0d0c54;
-    font-size: 28px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -1.2px;
@@ -58,7 +58,7 @@
 .belveb-team__caption {
     margin: 0;
     color: #0d0c54;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 23px;
 }
@@ -93,7 +93,7 @@
 .belveb-team__name {
     margin: 0;
     color: #333740;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 22px;
 }
@@ -115,8 +115,8 @@
 .belveb-team__text {
     margin: 0;
     color: #333740;
-    font-size: 20px;
-    line-height: 23px;
+    font-size: 16px;
+    line-height: 1.4;
     white-space: pre-line;
 }
 
@@ -130,10 +130,9 @@
 
 @media (min-width: 768px) {
 
-    [data-belveb-team] h2,
-    .belveb-team__body h3 {
+    [data-belveb-team] h2 {
         font-size: 35px;
-        line-height: 43px;
+        line-height: 1.1;
     }
 }
 
@@ -160,7 +159,7 @@
     }
 
     .belveb-team__body h3 {
-        font-size: 22px;
+        font-size: 18px;
         line-height: 26px;
         letter-spacing: -0.6px;
     }
@@ -192,7 +191,7 @@
     }
 
     .belveb-team__name {
-        font-size: 16px;
+        font-size: 18px;
         line-height: 20px;
     }
 

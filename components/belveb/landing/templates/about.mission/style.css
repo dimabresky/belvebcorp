@@ -54,7 +54,7 @@
 .about-mission__card h3 {
     margin: 0;
     color: var(--name-color, #0d0c54);
-    font-size: 26px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.4px;
@@ -93,13 +93,6 @@
 .about-mission__button:focus-visible {
     outline: 2px solid #6177f3;
     outline-offset: 2px;
-}
-
-@container (min-width: 1000px) {
-    .about-mission__lead {
-        font-size: 20px;
-        line-height: 1.4;
-    }
 }
 
 @container (min-width: 640px) {

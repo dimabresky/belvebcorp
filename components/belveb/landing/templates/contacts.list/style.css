@@ -20,15 +20,21 @@
 .belveb-contacts__title,
 .belveb-contacts__value {
     margin: 0;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
-    line-height: 23px;
+    line-height: 1.25;
+}
+
+.belveb-contacts__value {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .belveb-contacts__lead {
     margin: 0;
     color: #333740;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 23px;
 }
@@ -135,7 +141,7 @@
 .belveb-contacts__row a,
 .belveb-contacts__row span {
     color: #333740;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 20px;
     text-decoration: none;
