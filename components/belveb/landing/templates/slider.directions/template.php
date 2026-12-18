@@ -10,6 +10,7 @@ $data = is_array($arResult['DATA'] ?? null) ? $arResult['DATA'] : [];
 $label = \Belveb\Landing\Values::text($data['label'] ?? '', 80);
 $title = \Belveb\Landing\Values::text($data['title'] ?? '', 200);
 $subtitle = \Belveb\Landing\Values::text($data['subtitle'] ?? '', 240);
+$plain = in_array($data['plain'] ?? false, [true, 1, '1', 'Y'], true);
 $items = [];
 foreach (\Belveb\Landing\Values::rows($data['items'] ?? [], 8) as $row) {
     $name = \Belveb\Landing\Values::text($row['name'] ?? '', 80);
@@ -52,8 +53,20 @@ if ($label === '' && $title === '' && $subtitle === '' && $items === []) {
     return;
 }
 $count = count($items);
+$button = static function (array $item): void {
+    if ($item['BUTTON'] === '' || $item['LINK'] === '') {
+        return;
+    }
+    $buttonClass = 'belveb-directions__button';
+    if ($item['VARIANT'] !== 'default') {
+        $buttonClass .= ' belveb-directions__button--' . $item['VARIANT'];
+    }
+    ?>
+    <a class="<?= $buttonClass ?>" href="<?= htmlspecialcharsbx($item['LINK']) ?>"<?= $item['NEW_TAB'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= htmlspecialcharsbx($item['BUTTON']) ?></a>
+    <?php
+};
 ?>
-<section class="belveb-directions" data-belveb-directions>
+<section class="belveb-directions<?= $plain ? ' belveb-directions--plain' : '' ?>" data-belveb-directions<?= $plain ? ' data-belveb-directions-plain' : '' ?>>
     <div class="belveb-directions__copy">
         <?php if ($label !== '') { ?>
             <p class="belveb-directions__label"><?= htmlspecialcharsbx($label) ?></p>
@@ -65,41 +78,58 @@ $count = count($items);
             <p class="belveb-directions__subtitle"><?= htmlspecialcharsbx($subtitle) ?></p>
         <?php } ?>
         <?php if ($items !== []) { ?>
-            <div class="belveb-directions__items" role="tablist">
+            <div class="belveb-directions__items"<?= $plain ? '' : ' role="tablist"' ?>>
                 <?php foreach ($items as $index => $item) { ?>
-                    <button class="belveb-directions__item<?= $index === 0 ? ' is-active' : '' ?>" type="button" role="tab" data-belveb-directions-item aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>">
-                        <?php if ($item['ICON'] !== '') { ?>
-                            <span class="belveb-directions__icon"><img src="<?= htmlspecialcharsbx($item['ICON']) ?>" width="30" height="30" alt=""></span>
-                        <?php } ?>
-                        <?php if ($item['NAME'] !== '') { ?>
-                            <span class="belveb-directions__name"><?= htmlspecialcharsbx($item['NAME']) ?></span>
-                        <?php } ?>
-                        <?php if ($item['TEXT'] !== '') { ?>
-                            <span class="belveb-directions__text"><?= htmlspecialcharsbx($item['TEXT']) ?></span>
-                        <?php } ?>
-                    </button>
+                    <?php if ($plain) { ?>
+                        <div class="belveb-directions__item">
+                            <?php if ($item['ICON'] !== '') { ?>
+                                <span class="belveb-directions__icon"><img src="<?= htmlspecialcharsbx($item['ICON']) ?>" width="30" height="30" alt=""></span>
+                            <?php } ?>
+                            <?php if ($item['NAME'] !== '') { ?>
+                                <span class="belveb-directions__name"><?= htmlspecialcharsbx($item['NAME']) ?></span>
+                            <?php } ?>
+                            <?php if ($item['TEXT'] !== '') { ?>
+                                <span class="belveb-directions__text"><?= htmlspecialcharsbx($item['TEXT']) ?></span>
+                            <?php } ?>
+                            <?php if (($item['BUTTON'] !== '' && $item['LINK'] !== '') || $item['NOTE'] !== '') { ?>
+                                <div class="belveb-directions__action">
+                                    <?php $button($item); ?>
+                                    <?php if ($item['NOTE'] !== '') { ?>
+                                        <span class="belveb-directions__note"><?= htmlspecialcharsbx($item['NOTE']) ?></span>
+                                    <?php } ?>
+                                </div>
+                            <?php } ?>
+                        </div>
+                    <?php } else { ?>
+                        <button class="belveb-directions__item<?= $index === 0 ? ' is-active' : '' ?>" type="button" role="tab" data-belveb-directions-item aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>">
+                            <?php if ($item['ICON'] !== '') { ?>
+                                <span class="belveb-directions__icon"><img src="<?= htmlspecialcharsbx($item['ICON']) ?>" width="30" height="30" alt=""></span>
+                            <?php } ?>
+                            <?php if ($item['NAME'] !== '') { ?>
+                                <span class="belveb-directions__name"><?= htmlspecialcharsbx($item['NAME']) ?></span>
+                            <?php } ?>
+                            <?php if ($item['TEXT'] !== '') { ?>
+                                <span class="belveb-directions__text"><?= htmlspecialcharsbx($item['TEXT']) ?></span>
+                            <?php } ?>
+                        </button>
+                    <?php } ?>
                 <?php } ?>
             </div>
+            <?php if (!$plain) { ?>
             <div class="belveb-directions__actions">
                 <?php foreach ($items as $index => $item) { ?>
                     <div class="belveb-directions__action<?= $index === 0 ? '' : ' is-hidden' ?>" data-belveb-directions-action>
-                        <?php if ($item['BUTTON'] !== '' && $item['LINK'] !== '') {
-                            $buttonClass = 'belveb-directions__button';
-                            if ($item['VARIANT'] !== 'default') {
-                                $buttonClass .= ' belveb-directions__button--' . $item['VARIANT'];
-                            }
-                            ?>
-                            <a class="<?= $buttonClass ?>" href="<?= htmlspecialcharsbx($item['LINK']) ?>"<?= $item['NEW_TAB'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= htmlspecialcharsbx($item['BUTTON']) ?></a>
-                        <?php } ?>
+                        <?php $button($item); ?>
                         <?php if ($item['NOTE'] !== '') { ?>
                             <span class="belveb-directions__note"><?= htmlspecialcharsbx($item['NOTE']) ?></span>
                         <?php } ?>
                     </div>
                 <?php } ?>
             </div>
+            <?php } ?>
         <?php } ?>
     </div>
-    <?php if ($items !== []) { ?>
+    <?php if (!$plain && $items !== []) { ?>
         <div class="belveb-directions__stage">
             <?php foreach ($items as $index => $item) { ?>
                 <div class="belveb-directions__slide<?= $index === 0 ? '' : ' is-hidden' ?>" data-belveb-directions-slide>
