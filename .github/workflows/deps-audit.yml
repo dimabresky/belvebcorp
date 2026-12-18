@@ -1,0 +1,86 @@
+name: Dependency audit
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+  # Понедельник, 06:00 UTC
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Composer and npm audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - name: Composer audit
+        id: composer_audit
+        continue-on-error: true
+        run: composer audit
+
+      - name: Setup Node.js (templates/belvebcorp)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: templates/belvebcorp/package-lock.json
+
+      - name: npm audit (templates/belvebcorp)
+        id: npm_template
+        continue-on-error: true
+        working-directory: templates/belvebcorp
+        run: npm audit
+
+      - name: Setup Node.js (tests/e2e)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: npm audit (tests/e2e)
+        id: npm_e2e
+        continue-on-error: true
+        working-directory: tests/e2e
+        run: npm audit
+
+      - name: Write audit summary
+        if: always()
+        run: |
+          {
+            echo "## Проверка зависимостей (независимая, неблокирующая)"
+            echo ""
+            echo "Шаги аудита используют \`continue-on-error: true\`; этот workflow **не** входит в required checks."
+            echo ""
+            echo "| Область | Шаг | Исход |"
+            echo "|---------|-----|-------|"
+            echo "| Корень репозитория (\`composer.json\`) | \`composer audit\` | ${{ steps.composer_audit.outcome }} |"
+            echo "| \`templates/belvebcorp\` | \`npm audit\` | ${{ steps.npm_template.outcome }} |"
+            echo "| \`tests/e2e\` | \`npm audit\` | ${{ steps.npm_e2e.outcome }} |"
+            echo ""
+            if [ "${{ steps.composer_audit.outcome }}" != "success" ] || \
+               [ "${{ steps.npm_template.outcome }}" != "success" ] || \
+               [ "${{ steps.npm_e2e.outcome }}" != "success" ]; then
+              echo "**Есть замечания по аудиту** — см. логи соответствующих шагов."
+            else
+              echo "Все проверки завершились без находок."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
