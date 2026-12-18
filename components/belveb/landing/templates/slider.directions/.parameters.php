@@ -32,6 +32,13 @@ $arTemplateParameters = \Belveb\Landing\Parameters::template(
         )
         ->addChild(
             (new \Belveb\Landing\FieldBuilder())
+                ->setType(\Belveb\Landing\FieldBuilder::SIMPLE)
+                ->setTypeValue(\Belveb\Landing\FieldBuilder::BOOLEAN)
+                ->setCode('plain')
+                ->setName(GetMessage('BELVEB_LANDING_DIRECTIONS_PLAIN'))
+        )
+        ->addChild(
+            (new \Belveb\Landing\FieldBuilder())
                 ->setType(\Belveb\Landing\FieldBuilder::OBJECT)
                 ->setCode('items')
                 ->setName(GetMessage('BELVEB_LANDING_DIRECTIONS_ITEMS'))

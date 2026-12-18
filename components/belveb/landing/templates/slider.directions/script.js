@@ -9,6 +9,9 @@
 
     ready(function () {
         document.querySelectorAll('[data-belveb-directions]').forEach(function (root) {
+            if (root.hasAttribute('data-belveb-directions-plain')) {
+                return;
+            }
             const items = Array.from(root.querySelectorAll('[data-belveb-directions-item]'));
             const slides = Array.from(root.querySelectorAll('[data-belveb-directions-slide]'));
             const actions = Array.from(root.querySelectorAll('[data-belveb-directions-action]'));
