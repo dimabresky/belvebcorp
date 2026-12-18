@@ -23,7 +23,7 @@ AjaxAccessEvents::denyUnlessAuthorized();
 header('Content-Type: application/json; charset=UTF-8');
 
 $request = Context::getCurrent()->getRequest();
-if (!$request->isPost()) {
+if (!$request->isPost() || !check_bitrix_sessid()) {
     http_response_code(403);
     echo Json::encode(['error' => 'forbidden']);
     die();
