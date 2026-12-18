@@ -25,7 +25,7 @@
 | Компоненты | `components/<namespace>/` |
 | Общий UI (PHP + Vue) | `ui/` |
 | AJAX вне компонента | `ajax/` |
-| CLI, миграции, агенты вручную | `tools/` |
+| CLI, миграции, агенты вручную | `tools/` (веб-доступ закрыт через `tools/.htaccess`, только CLI) |
 | Матрица прав | `config/access_matrix.json` |
 | Локальный модуль (при необходимости) | `modules/<vendor>.<name>/` |
 | Unit-тесты | `tests/unit/` |
