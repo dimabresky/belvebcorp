@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Booking\BookingService;
+use Bitrix\Main\Engine\ActionFilter;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Error;
 use Bitrix\Main\Errorable;
@@ -25,7 +26,22 @@ class BookingRoomComponent extends CBitrixComponent implements Controllerable, E
 
     public function configureActions(): array
     {
-        return [];
+        $default = [
+            'prefilters' => [
+                new ActionFilter\Authentication(),
+                new ActionFilter\HttpMethod([
+                    ActionFilter\HttpMethod::METHOD_GET,
+                    ActionFilter\HttpMethod::METHOD_POST,
+                ]),
+                new ActionFilter\Csrf(),
+            ],
+        ];
+        $actions = [];
+        foreach (['timeline', 'add', 'people', 'cancel'] as $name) {
+            $actions[$name] = $default;
+        }
+
+        return $actions;
     }
 
     /**

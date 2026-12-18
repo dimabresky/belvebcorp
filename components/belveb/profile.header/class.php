@@ -27,6 +27,7 @@ use Belveb\Profile\CoverService;
 use Belveb\Profile\ImageException;
 use Belveb\Profile\ImageUpload;
 use Belveb\JobInstruction;
+use Bitrix\Main\Engine\ActionFilter;
 use Bitrix\Main\Engine\ActionFilter\Authentication;
 use Bitrix\Main\Engine\ActionFilter\Csrf;
 use Bitrix\Main\Engine\Contract\Controllerable;
@@ -87,6 +88,16 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
     public function configureActions(): array
     {
+        $default = [
+            'prefilters' => [
+                new ActionFilter\Authentication(),
+                new ActionFilter\HttpMethod([
+                    ActionFilter\HttpMethod::METHOD_GET,
+                    ActionFilter\HttpMethod::METHOD_POST,
+                ]),
+                new ActionFilter\Csrf(),
+            ],
+        ];
         $securePost = [
             'prefilters' => [
                 new Authentication(),
@@ -94,7 +105,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             ],
         ];
 
-        return [
+        $actions = [
             'instructionDownload' => [
                 'prefilters' => [
                     new Csrf(),
@@ -103,6 +114,11 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             ],
             'revokeConsent' => $securePost,
         ];
+        foreach (['save', 'saveCover', 'list', 'create', 'update', 'delete', 'markReturned'] as $name) {
+            $actions[$name] = $default;
+        }
+
+        return $actions;
     }
 
     /**
