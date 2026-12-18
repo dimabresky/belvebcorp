@@ -6,13 +6,22 @@ var onReady = function (fn) {
     fn();
 };
 
+var withSessid = function (data) {
+    var payload = Object.assign({}, data);
+    if (typeof BX !== 'undefined' && typeof BX.bitrix_sessid === 'function') {
+        payload.sessid = BX.bitrix_sessid();
+    }
+    return payload;
+};
+
 var postJson = function (url, data, onsuccess, onfailure) {
+    var body = withSessid(data);
     if (typeof BX !== 'undefined' && BX.ajax) {
         BX.ajax({
             url: url,
             method: 'POST',
             dataType: 'json',
-            data: data,
+            data: body,
             onsuccess: onsuccess,
             onfailure: function (reason, status, config) {
                 var payload = null;
@@ -30,9 +39,9 @@ var postJson = function (url, data, onsuccess, onfailure) {
         return;
     }
 
-    var body = new URLSearchParams();
-    Object.keys(data).forEach(function (key) {
-        body.append(key, data[key]);
+    var params = new URLSearchParams();
+    Object.keys(body).forEach(function (key) {
+        params.append(key, body[key]);
     });
     fetch(url, {
         method: 'POST',
@@ -40,7 +49,7 @@ var postJson = function (url, data, onsuccess, onfailure) {
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
         },
-        body: body.toString()
+        body: params.toString()
     }).then(function (response) {
         return response.json().then(function (payload) {
             if (!response.ok) {
