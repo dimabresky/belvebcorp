@@ -38,6 +38,7 @@ require 'templates/belvebcorp/styles.css'
 require 'templates/belvebcorp/js/docs/library.js'
 require 'templates/belvebcorp/js/media-uploader/uploader.js'
 require 'templates/belvebcorp/js/modal/vue-final-modal.js'
+require 'tools/.htaccess'
 require 'tools/setup_access.php'
 require 'tools/up_import.php'
 
