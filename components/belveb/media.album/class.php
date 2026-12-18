@@ -14,6 +14,7 @@ use Belveb\Media\Selection;
 use Belveb\Media\ZipArchiveService;
 use Belveb\Media\ZipException;
 use Belveb\Media\ZipResponse;
+use Bitrix\Main\Engine\ActionFilter;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Engine\Response\File;
@@ -35,12 +36,24 @@ class MediaAlbumComponent extends CBitrixComponent implements Controllerable, Er
         $this->errors = new ErrorCollection();
     }
 
-    /**
-     * Core filters stay: sign-in, GET and POST, sessid. A guest gets 401.
-     */
     public function configureActions(): array
     {
-        return [];
+        $default = [
+            'prefilters' => [
+                new ActionFilter\Authentication(),
+                new ActionFilter\HttpMethod([
+                    ActionFilter\HttpMethod::METHOD_GET,
+                    ActionFilter\HttpMethod::METHOD_POST,
+                ]),
+                new ActionFilter\Csrf(),
+            ],
+        ];
+        $actions = [];
+        foreach (['page', 'file', 'archiveInfo', 'archive'] as $name) {
+            $actions[$name] = $default;
+        }
+
+        return $actions;
     }
 
     /**

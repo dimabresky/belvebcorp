@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\Doc\LibraryService;
+use Bitrix\Main\Engine\ActionFilter;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Engine\Response\File;
 use Bitrix\Main\Engine\UrlManager;
@@ -27,7 +28,24 @@ class DocFavoritesComponent extends CBitrixComponent implements Controllerable, 
 
     public function configureActions(): array
     {
-        return [];
+        $default = [
+            'prefilters' => [
+                new ActionFilter\Authentication(),
+                new ActionFilter\HttpMethod([
+                    ActionFilter\HttpMethod::METHOD_GET,
+                    ActionFilter\HttpMethod::METHOD_POST,
+                ]),
+                new ActionFilter\Csrf(),
+            ],
+        ];
+        $actions = [];
+        foreach ([
+            'addFolder', 'renameFolder', 'renameFile', 'upload', 'delete', 'deleteFolder', 'download',
+        ] as $name) {
+            $actions[$name] = $default;
+        }
+
+        return $actions;
     }
 
     /**
