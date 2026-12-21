@@ -465,25 +465,25 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
     <ui-modal v-if="payload.modal && modal === 'consentWithdraw'" panel-class="w-full max-w-[520px]" labelled-by="profile-consent-withdraw-title" initial-focus="#profile-consent-withdraw-cancel" @close="cancelConsentWithdraw">
         <div class="profile-consent-withdraw w-full rounded-[16px] bg-white p-6">
             <h2 id="profile-consent-withdraw-title" class="text-[20px] font-bold leading-7 text-heading">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TITLE') }}</h2>
-            <p class="profile-consent-withdraw__subtitle mt-3 text-body text-foreground">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TEXT') }}</p>
-            <a class="profile-consent-withdraw__terms mt-2 inline-flex items-center gap-1 text-body text-primary" href="#" @click.prevent>
+            <p class="profile-edit-notes__lead mt-2 text-body text-muted">{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TEXT') }}</p>
+            <a class="profile-consent-withdraw__terms mt-3 inline-flex items-center gap-1.5 text-body font-medium text-primary" href="#" @click.prevent>
                 <span class="inline-flex shrink-0" aria-hidden="true" v-html="consentWithdrawTermsIcon"></span>
                 {{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_TERMS') }}
             </a>
-            <div class="profile-consent-withdraw__actions mt-6 flex flex-wrap items-center gap-6">
-                <button
-                    type="button"
-                    class="profile-consent-withdraw__action text-[20px] font-bold leading-7 text-heading"
-                    :disabled="consentWithdrawBusy"
-                    @click="confirmConsentWithdraw"
-                >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CONFIRM') }}</button>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-stretch">
                 <button
                     id="profile-consent-withdraw-cancel"
                     type="button"
-                    class="profile-consent-withdraw__action text-[20px] font-bold leading-7 text-heading"
+                    class="btn btn-ghost h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center text-button-lg max-[420px]:text-button"
                     :disabled="consentWithdrawBusy"
                     @click="cancelConsentWithdraw"
                 >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CANCEL') }}</button>
+                <button
+                    type="button"
+                    class="btn btn-primary h-auto min-h-[45px] min-w-0 flex-1 basis-0 break-words whitespace-normal px-2 py-2 text-center max-[420px]:text-button"
+                    :disabled="consentWithdrawBusy"
+                    @click="confirmConsentWithdraw"
+                >{{ msg('BELVEB_PROFILE_CONSENT_WITHDRAW_CONFIRM') }}</button>
             </div>
         </div>
     </ui-modal>
