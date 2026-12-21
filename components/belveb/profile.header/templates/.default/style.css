@@ -116,27 +116,13 @@ body.profile-edit .page-sidebar-view {
     hyphens: auto;
 }
 
-.profile-consent-withdraw__subtitle {
-    margin: 0;
-    font-style: italic;
-}
-
 .profile-consent-withdraw__terms {
+    text-decoration: none;
+}
+
+.profile-consent-withdraw__terms:hover,
+.profile-consent-withdraw__terms:focus-visible {
     text-decoration: underline;
-    font-weight: 700;
-}
-
-.profile-consent-withdraw__action {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-
-.profile-consent-withdraw__action:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 .profile-edit-notes__info {
