@@ -112,6 +112,11 @@ final class WorkPhonesBatchTest
         $this->assert(str_contains($include, 'WorkPhones'), 'autoload registers WorkPhones');
         $this->assert(str_contains($include, 'WorkPhoneInstaller'), 'autoload registers WorkPhoneInstaller');
         $this->assert(str_contains($cli, 'WorkPhoneInstaller'), 'CLI uses installer');
+
+        $directory = (string) file_get_contents(
+            __DIR__ . '/../../components/belveb/employers.directory/class.php'
+        );
+        $this->assert(str_contains($directory, 'WorkPhones::valuesForUsers'), 'directory batch-loads work phones');
     }
 }
 

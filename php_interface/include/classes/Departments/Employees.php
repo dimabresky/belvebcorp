@@ -7,6 +7,8 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\WorkPhones;
+use Belveb\User\WorkPhonesDisplay;
 use Belveb\User\ProfilePage;
 use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
@@ -175,13 +177,13 @@ final class Employees
         $users = [];
         $list = UserTable::getList([
             'filter' => People::baseFilter(),
-            'select' => MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge(Avatar::select(), [
+            'select' => WorkPhonesDisplay::appendSelect(MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge(Avatar::select(), [
                 'WORK_PHONE',
                 'PERSONAL_PHONE',
                 'PERSONAL_MOBILE',
                 'WORK_POSITION',
                 'UF_DEPARTMENT',
-            ])))),
+            ]))))),
             'order' => [
                 'LAST_NAME' => 'ASC',
                 'NAME' => 'ASC',
@@ -306,12 +308,25 @@ final class Employees
             $users[] = $item['user'];
         }
         $visibility->preload(array_map(static fn (array $user): int => (int) ($user['ID'] ?? 0), $users));
+        $workPhoneIds = [];
+        foreach ($users as $user) {
+            $id = (int) ($user['ID'] ?? 0);
+            if ($id > 0 && $visibility->canSeeWorkPhone($id)) {
+                $workPhoneIds[] = $id;
+            }
+        }
+        $workPhonesByUser = WorkPhones::valuesForUsers($workPhoneIds);
         $cards = [];
         foreach ($items as $item) {
             if (!is_array($item['user'] ?? null)) {
                 continue;
             }
-            $cards[] = self::card($item['user'], (string) ($item['department'] ?? ''), $visibility);
+            $cards[] = self::card(
+                $item['user'],
+                (string) ($item['department'] ?? ''),
+                $visibility,
+                $workPhonesByUser,
+            );
         }
 
         return $cards;
@@ -321,8 +336,12 @@ final class Employees
      * @param array<string, mixed> $user
      * @return array<string, mixed>
      */
-    private static function card(array $user, string $department, ColleagueVisibility $visibility): array
-    {
+    private static function card(
+        array $user,
+        string $department,
+        ColleagueVisibility $visibility,
+        array $workPhonesByUser = [],
+    ): array {
         $id = (int) ($user['ID'] ?? 0);
         $name = self::fullName($user);
         $phones = $visibility->phones(
@@ -332,15 +351,21 @@ final class Employees
             self::scalar($user['PERSONAL_PHONE'] ?? '')
         );
         $work = $phones['work'];
+        $workExtras = $visibility->canSeeWorkPhone($id)
+            ? ($workPhonesByUser[$id] ?? WorkPhones::list($user[WorkPhones::FIELD] ?? null))
+            : [];
+        $workLines = $visibility->canSeeWorkPhone($id)
+            ? WorkPhonesDisplay::visibleLinks($work, $workExtras)
+            : [];
         $mobileAllowed = $visibility->canSeeMobile($id);
-        $mobileLines = $work === ''
+        $mobileLines = $workLines === []
             ? MobPhonesDisplay::visibleLinks(
                 $phones['mobile'],
                 $user[MobPhones::FIELD] ?? null,
                 $mobileAllowed,
             )
             : [];
-        $phone = $work !== '' ? $work : ($mobileLines[0]['text'] ?? '');
+        $phone = $workLines[0]['text'] ?? ($mobileLines[0]['text'] ?? '');
         $email = trim((string) ($user['EMAIL'] ?? ''));
 
         return [
@@ -350,6 +375,7 @@ final class Employees
             'department' => $department,
             'phone' => $phone,
             'tel' => self::tel($phone),
+            'workLines' => $workLines,
             'mobileLines' => $mobileLines,
             'email' => $email,
             'mailto' => self::mailto($email),

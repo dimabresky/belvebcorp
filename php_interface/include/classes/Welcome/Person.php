@@ -6,6 +6,8 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\WorkPhones;
+use Belveb\User\WorkPhonesDisplay;
 use Bitrix\Main\Type\Date;
 
 /**
@@ -19,12 +21,16 @@ final class Person
      * @param array{id: int, name: string, href: string}|null $manager
      * @return array<string, mixed>
      */
+    /**
+     * @param list<string>|null $workExtrasPreload Batch-loaded UF_WORK_PHONE values for this user
+     */
     public static function card(
         array $user,
         ?array $department,
         ?array $manager,
         Date $today,
         ?int $viewerId = null,
+        ?array $workExtrasPreload = null,
     ): array {
         $last = trim((string) ($user['LAST_NAME'] ?? ''));
         $first = trim((string) ($user['NAME'] ?? ''));
@@ -41,15 +47,21 @@ final class Person
             self::text($user['PERSONAL_PHONE'] ?? '')
         );
         $work = $phones['work'];
+        $workExtrasRaw = $visibility->canSeeWorkPhone($id)
+            ? ($workExtrasPreload ?? WorkPhones::list($user[WorkPhones::FIELD] ?? null))
+            : [];
+        $workLines = $visibility->canSeeWorkPhone($id)
+            ? WorkPhonesDisplay::visibleLinks($work, $workExtrasRaw)
+            : [];
         $mobileAllowed = $visibility->canSeeMobile($id);
-        $mobileLines = $work === ''
+        $mobileLines = $workLines === []
             ? MobPhonesDisplay::visibleLinks(
                 $phones['mobile'],
                 $user[MobPhones::FIELD] ?? null,
                 $mobileAllowed,
             )
             : [];
-        $phone = $work !== '' ? $work : ($mobileLines[0]['text'] ?? '');
+        $phone = $workLines[0]['text'] ?? ($mobileLines[0]['text'] ?? '');
         if ($phone === '') {
             $phone = self::text($user['UF_INNER_PHONE'] ?? '');
         }
@@ -67,6 +79,7 @@ final class Person
             'isFirstDay' => $start->format('Y-m-d') === $today->format('Y-m-d'),
             'duties' => self::nullable(self::cut(self::text($user['UF_DUTIES'] ?? ''), 500)),
             'phone' => self::nullable($phone),
+            'workLines' => $workLines,
             'mobileLines' => $mobileLines,
             'email' => self::nullable(self::text($user['EMAIL'] ?? '')),
             'office' => self::nullable(self::text($user['UF_ADDRESS'] ?? '')),

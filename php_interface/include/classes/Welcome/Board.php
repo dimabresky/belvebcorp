@@ -7,7 +7,10 @@ use Belveb\Awards\Employee;
 use Belveb\Departments\Catalog;
 use Belveb\People\Employees;
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\WorkPhones;
+use Belveb\User\WorkPhonesDisplay;
 use Bitrix\Main\Data\Cache;
 use Bitrix\Main\ORM\Fields\DatetimeField;
 use Bitrix\Main\Type\Date;
@@ -136,17 +139,37 @@ final class Board
             return [];
         }
         $today = Period::today();
+        $users = [];
+        foreach ($bundles as $bundle) {
+            if (!is_array($bundle['user'] ?? null)) {
+                continue;
+            }
+            $users[] = $bundle['user'];
+        }
+        $visibility = ColleagueVisibility::viewer((int) $query['viewerId']);
+        $visibility->preload(array_map(static fn (array $user): int => (int) ($user['ID'] ?? 0), $users));
+        $workPhoneIds = [];
+        foreach ($users as $user) {
+            $id = (int) ($user['ID'] ?? 0);
+            if ($id > 0 && $visibility->canSeeWorkPhone($id)) {
+                $workPhoneIds[] = $id;
+            }
+        }
+        $workPhonesByUser = WorkPhones::valuesForUsers($workPhoneIds);
         $people = [];
         foreach ($bundles as $bundle) {
             if (!is_array($bundle['user'] ?? null)) {
                 continue;
             }
+            $user = $bundle['user'];
+            $userId = (int) ($user['ID'] ?? 0);
             $people[] = Person::card(
-                $bundle['user'],
+                $user,
                 is_array($bundle['department'] ?? null) ? $bundle['department'] : null,
                 is_array($bundle['manager'] ?? null) ? $bundle['manager'] : null,
                 $today,
                 (int) $query['viewerId'],
+                $workPhonesByUser[$userId] ?? null,
             );
         }
 
@@ -419,7 +442,7 @@ final class Board
             $select[] = $dismiss;
         }
 
-        return MobPhonesDisplay::appendSelect(array_values(array_unique($select)));
+        return WorkPhonesDisplay::appendSelect(MobPhonesDisplay::appendSelect(array_values(array_unique($select))));
     }
 
     private static function bound(Date $day, bool $end): Date|DateTime
