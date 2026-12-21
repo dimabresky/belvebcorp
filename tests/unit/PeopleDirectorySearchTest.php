@@ -7,12 +7,15 @@
 
 require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/People/MobPhoneUtmSearch.php';
+require_once __DIR__ . '/../../php_interface/include/classes/People/WorkPhoneUtmSearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/WorkPhones.php';
 
 use Belveb\People\DirectorySearch;
 use Belveb\People\Employees;
 use Belveb\User\MobPhones;
+use Belveb\User\WorkPhones;
 
 final class PeopleDirectorySearchTest
 {
@@ -36,6 +39,7 @@ final class PeopleDirectorySearchTest
         $this->testEmployeesHelpers();
         $this->testResolveQueryWildcards();
         $this->testExtraMobilePhoneMatching();
+        $this->testExtraWorkPhoneMatching();
         $this->testPhoneFieldsStorageGuard();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -242,6 +246,32 @@ final class PeopleDirectorySearchTest
         );
     }
 
+    private function testExtraWorkPhoneMatching(): void
+    {
+        $user = [
+            'WORK_PHONE' => '+375 17 100-00-01',
+            'UF_INNER_PHONE' => '',
+            WorkPhones::FIELD => ['+375 (17) 811-11-01', '+375 (17) 822-22-02'],
+        ];
+        $fieldsWithUf = array_merge(DirectorySearch::WORK_PHONE_FIELDS, [WorkPhones::FIELD]);
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '+375 (17) 811-11-01', $fieldsWithUf),
+            'extra work raw format'
+        );
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '178111101', $fieldsWithUf),
+            'extra work digit fragment'
+        );
+        $this->assert(
+            DirectorySearch::matchesWorkPhoneFields($user, '17 100'),
+            'primary work still matches workPhoneFields'
+        );
+        $this->assert(
+            !DirectorySearch::matchesWorkPhoneFields($user, '291234567'),
+            'non-matching digits on work fields'
+        );
+    }
+
     private function testPhoneFieldsStorageGuard(): void
     {
         $source = (string) file_get_contents(
@@ -252,8 +282,16 @@ final class PeopleDirectorySearchTest
             'phone search gates UF_MOB_PHONE on storageReady'
         );
         $this->assert(
+            str_contains($source, 'WorkPhones::storageReady()'),
+            'phone search gates UF_WORK_PHONE on storageReady'
+        );
+        $this->assert(
             str_contains($source, 'scalarPhoneFields') && str_contains($source, 'MobPhoneUtmSearch::filterBranch'),
             'extra mobile digit search uses b_utm_user branch instead of scalar runtime'
+        );
+        $this->assert(
+            str_contains($source, 'WorkPhoneUtmSearch::filterBranch'),
+            'extra work digit search uses b_utm_user branch'
         );
         $employeesSource = (string) file_get_contents(
             __DIR__ . '/../../php_interface/include/classes/People/Employees.php'
@@ -263,8 +301,23 @@ final class PeopleDirectorySearchTest
             'directory suggest selects UF_MOB_PHONE when ready'
         );
         $this->assert(
+            str_contains($employeesSource, 'WorkPhonesDisplay::appendSelect'),
+            'directory suggest selects UF_WORK_PHONE when ready'
+        );
+        $this->assert(
             str_contains($employeesSource, 'matchesMobilePhoneFields'),
             'privacy filter includes extra mobile numbers'
+        );
+        $this->assert(
+            str_contains($employeesSource, 'matchesWorkPhoneFields'),
+            'privacy filter includes extra work numbers'
+        );
+        $searchSource = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/Search.php'
+        );
+        $this->assert(
+            str_contains($searchSource, 'WorkPhonesDisplay::appendSelect'),
+            'staff search selects UF_WORK_PHONE when ready'
         );
     }
 

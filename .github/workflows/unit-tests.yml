@@ -89,6 +89,9 @@ jobs:
       - name: Run mob phone UTM search unit tests
         run: php tests/unit/MobPhoneUtmSearchTest.php
 
+      - name: Run work phone UTM search unit tests
+        run: php tests/unit/WorkPhoneUtmSearchTest.php
+
       - name: Run People staff search unit tests
         run: php tests/unit/PeopleSearchTest.php
 

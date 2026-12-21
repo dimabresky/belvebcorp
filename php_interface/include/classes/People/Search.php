@@ -3,6 +3,7 @@
 namespace Belveb\People;
 
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\WorkPhonesDisplay;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\UserTable;
 
@@ -80,7 +81,7 @@ final class Search
 
         $select = ['ID', 'NAME', 'LAST_NAME', 'LOGIN'];
         if ($phoneLike) {
-            $select = MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge(
+            $select = WorkPhonesDisplay::appendSelect(MobPhonesDisplay::appendSelect(array_values(array_unique(array_merge(
                 $select,
                 [
                     'SECOND_NAME',
@@ -92,7 +93,7 @@ final class Search
                     'PERSONAL_PHONE',
                     'UF_INNER_PHONE',
                 ]
-            ))));
+            )))));
         }
 
         $query = [
