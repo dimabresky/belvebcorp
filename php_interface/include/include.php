@@ -249,6 +249,8 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\CardFieldsInstaller' => '/local/php_interface/include/classes/User/CardFieldsInstaller.php',
     'Belveb\User\MobPhoneInstaller' => '/local/php_interface/include/classes/User/MobPhoneInstaller.php',
     'Belveb\User\MobPhones' => '/local/php_interface/include/classes/User/MobPhones.php',
+    'Belveb\User\WorkPhoneInstaller' => '/local/php_interface/include/classes/User/WorkPhoneInstaller.php',
+    'Belveb\User\WorkPhones' => '/local/php_interface/include/classes/User/WorkPhones.php',
     'Belveb\User\MobPhonesDisplay' => '/local/php_interface/include/classes/User/MobPhonesDisplay.php',
     'Belveb\User\ProfileMobPhones' => '/local/php_interface/include/classes/User/ProfileMobPhones.php',
     'Belveb\User\ProfileInnerPhone' => '/local/php_interface/include/classes/User/ProfileInnerPhone.php',
