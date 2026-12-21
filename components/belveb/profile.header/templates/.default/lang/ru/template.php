@@ -183,6 +183,6 @@ $MESS['BELVEB_PROFILE_WHAT_PHOTO'] = 'Фото и фон профиля';
 $MESS['BELVEB_PROFILE_WHAT_PHONE'] = 'Рабочие телефоны';
 $MESS['BELVEB_PROFILE_WHAT_PERSONAL_PHONE'] = 'Личные телефоны';
 $MESS['BELVEB_PROFILE_WHAT_INTERNAL_PHONE'] = 'Внутренний телефон';
-$MESS['BELVEB_PROFILE_WHAT_MAIL'] = 'Почта (Mail)';
+$MESS['BELVEB_PROFILE_WHAT_MAIL'] = 'Почта';
 $MESS['BELVEB_PROFILE_WHAT_OFFICE'] = 'Офис';
 $MESS['BELVEB_PROFILE_WHAT_SICK'] = 'Отсутствия (больничный, командировка, обучение)';
