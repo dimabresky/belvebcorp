@@ -6,6 +6,7 @@ $MESS['BELVEB_PROFILE_ERROR_OFFICE'] = 'Офис не должен быть дл
 $MESS['BELVEB_PROFILE_ERROR_EMAIL'] = 'Укажите корректный адрес электронной почты.';
 $MESS['BELVEB_PROFILE_ERROR_EMAIL_DUPLICATE'] = 'Этот адрес уже используется другим пользователем.';
 $MESS['BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT'] = 'Можно добавить не больше 5 дополнительных личных номеров. Удалите лишние или обратитесь к администратору.';
+$MESS['BELVEB_PROFILE_ERROR_WORK_PHONES_LIMIT'] = 'Можно добавить не больше 5 дополнительных рабочих номеров. Удалите лишние или обратитесь к администратору.';
 $MESS['BELVEB_PROFILE_ERROR_PHOTO'] = 'Фото должно быть JPG, PNG или WebP до 5 МБ.';
 $MESS['BELVEB_PROFILE_ERROR_SAVE'] = 'Не удалось сохранить профиль.';
 $MESS['BELVEB_PROFILE_ERROR_CONSENT'] = 'Не удалось сохранить согласия.';

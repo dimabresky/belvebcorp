@@ -18,6 +18,8 @@ use Belveb\User\ProfileEmail;
 use Belveb\User\ProfileInnerPhone;
 use Belveb\User\ProfileOffice;
 use Belveb\User\ProfileMobPhones;
+use Belveb\User\ProfileWorkPhones;
+use Belveb\User\WorkPhones;
 use Belveb\User\ProfilePage;
 use Belveb\User\VisibilityAgreements;
 use Belveb\Absence\AbsenceService;
@@ -211,6 +213,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         }
 
         $storedMobile = $this->text($row['PERSONAL_MOBILE'] ?? '');
+        $storedWorkPhone = $this->text($row['WORK_PHONE'] ?? '');
         $postedAgreementIds = $this->postedConsentAgreementIds();
         $mobileAllowed = ProfileConsent::allowsRoleEdit(
             $userId,
@@ -334,6 +337,53 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 $parsedMobPhones,
             )) {
                 $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue($mobPhones);
+            }
+        }
+        $workPhonesPosted = false;
+        $storedWorkPhones = [];
+        $workPhones = [];
+        $parsedWorkPhones = null;
+        if ($this->workPhonesStorageReady()) {
+            $postedWorkExtras = ProfileWorkPhones::postedExtrasFromPost($post);
+            $workPhonesPosted = $postedWorkExtras['posted'];
+            $storedWorkPhones = WorkPhones::list($row[WorkPhones::FIELD] ?? null);
+            $workPhones = $storedWorkPhones;
+            if ($workPhonesPosted) {
+                if ($postedWorkExtras['invalid']) {
+                    $this->fail('phone');
+
+                    return null;
+                }
+                $rawWorkPhones = $postedWorkExtras['raw'] ?? [];
+                $parsed = ProfileWorkPhones::fromRequest(
+                    $rawWorkPhones,
+                    $storedWorkPhones,
+                    $phone,
+                    $this->phoneField(...)
+                );
+                if ($parsed->error === ProfileWorkPhones::ERROR_LIMIT) {
+                    $this->fail('work_limit');
+
+                    return null;
+                }
+                if ($parsed->error === ProfileWorkPhones::ERROR_INVALID || $parsed->phones === null) {
+                    $this->fail('phone');
+
+                    return null;
+                }
+                $workPhones = $parsed->phones;
+                $parsedWorkPhones = $parsed->phones;
+            } elseif ($phone !== $storedWorkPhone) {
+                $workPhones = ProfileWorkPhones::withoutPrimary($storedWorkPhones, $phone);
+            }
+            if (ProfileConsent::workExtrasChanged(
+                $phone,
+                $storedWorkPhone,
+                $workPhonesPosted,
+                $storedWorkPhones,
+                $parsedWorkPhones,
+            )) {
+                $fields[WorkPhones::FIELD] = ProfileWorkPhones::bitrixFieldValue($workPhones);
             }
         }
         if (!$mobileAllowed) {
@@ -616,6 +666,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $card['COVER_URL'] = (string) UrlManager::getInstance()->createByBitrixComponent($this, 'saveCover');
         $card['COVER_THEMES'] = CoverService::themesForClient();
         $card['MOB_PHONES_READY'] = $this->mobPhonesStorageReady();
+        $card['WORK_PHONES_READY'] = $this->workPhonesStorageReady();
         $card = ProfilePage::prepareColleagueInstructionCard($card);
         if (
             !empty($card['IS_COLLEAGUE_VIEW'])
@@ -710,6 +761,8 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'MOBILE_HREF' => '',
             'MOB_PHONES' => [],
             'MOB_PHONES_HREFS' => [],
+            'WORK_PHONES' => [],
+            'WORK_PHONES_HREFS' => [],
             'INNER_PHONE' => '',
             'DEPARTMENT' => '',
             'ADDRESS' => '',
@@ -760,6 +813,9 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $mobileVisible = $visibility->canSeeMobile($userId);
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
         $item = $instruction['item'];
+        $workExtras = $colleagueView
+            ? ['WORK_PHONES' => [], 'WORK_PHONES_HREFS' => []]
+            : $this->workPhonesCardExtras($phone, $row[WorkPhones::FIELD] ?? null);
 
         return [
             'NAME' => $this->fullName($row),
@@ -769,7 +825,12 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'AVATAR' => Avatar::view($row, 130, $visibility),
             'EMAIL' => $this->text($row['EMAIL'] ?? ''),
             'PHONE' => $phone,
+            'PHONE_STORED' => $colleagueView ? '' : $this->text($row['WORK_PHONE'] ?? ''),
             'PHONE_HREF' => $this->phoneHref($phone),
+            'WORK_PHONES_STORED' => $colleagueView
+                ? []
+                : WorkPhones::list($row[WorkPhones::FIELD] ?? null),
+            ...$workExtras,
             'MOBILE' => $mobile,
             'MOBILE_STORED' => $colleagueView ? '' : $this->text($row['PERSONAL_MOBILE'] ?? ''),
             'MOB_PHONES_STORED' => $colleagueView
@@ -847,8 +908,13 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             $select = array_values(array_diff($select, [MobPhones::FIELD]));
         } else {
             $select[] = MobPhones::FIELD;
-            $select = array_values(array_unique($select));
         }
+        if (!$this->workPhonesStorageReady()) {
+            $select = array_values(array_diff($select, [WorkPhones::FIELD]));
+        } else {
+            $select[] = WorkPhones::FIELD;
+        }
+        $select = array_values(array_unique($select));
 
         $row = UserTable::getList([
             'filter' => $filter,
@@ -860,25 +926,27 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             return null;
         }
 
-        return $this->hydrateMobPhones($row);
+        return $this->hydrateExtraPhones($row);
     }
 
     /**
-     * UserTable may return an incomplete multiple UF_MOB_PHONE value; UF manager is authoritative.
+     * UserTable may return an incomplete multiple UF value; UF manager is authoritative.
      *
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    private function hydrateMobPhones(array $row): array
+    private function hydrateExtraPhones(array $row): array
     {
-        if (!$this->mobPhonesStorageReady()) {
-            return $row;
-        }
         $userId = (int) ($row['ID'] ?? 0);
         if ($userId < 1) {
             return $row;
         }
-        $row[MobPhones::FIELD] = MobPhones::valuesForUser($userId);
+        if ($this->mobPhonesStorageReady()) {
+            $row[MobPhones::FIELD] = MobPhones::valuesForUser($userId);
+        }
+        if ($this->workPhonesStorageReady()) {
+            $row[WorkPhones::FIELD] = WorkPhones::valuesForUser($userId);
+        }
 
         return $row;
     }
@@ -1008,6 +1076,28 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         return MobPhones::storageReady();
     }
 
+    private function workPhonesStorageReady(): bool
+    {
+        return WorkPhones::storageReady();
+    }
+
+    /**
+     * @return array{WORK_PHONES: list<string>, WORK_PHONES_HREFS: list<string>}
+     */
+    private function workPhonesCardExtras(string $primaryWork, mixed $extrasRaw): array
+    {
+        if (!$this->workPhonesStorageReady() && !is_array($extrasRaw)) {
+            return ['WORK_PHONES' => [], 'WORK_PHONES_HREFS' => []];
+        }
+        $phones = ProfileWorkPhones::withoutPrimary(WorkPhones::list($extrasRaw), $primaryWork);
+        $hrefs = [];
+        foreach ($phones as $one) {
+            $hrefs[] = MobPhonesDisplay::telHref($one);
+        }
+
+        return ['WORK_PHONES' => $phones, 'WORK_PHONES_HREFS' => $hrefs];
+    }
+
     private function fail(string $code): void
     {
         $key = match ($code) {
@@ -1017,6 +1107,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             'email' => 'BELVEB_PROFILE_ERROR_EMAIL',
             'email_duplicate' => 'BELVEB_PROFILE_ERROR_EMAIL_DUPLICATE',
             'mob_limit' => 'BELVEB_PROFILE_ERROR_MOB_PHONES_LIMIT',
+            'work_limit' => 'BELVEB_PROFILE_ERROR_WORK_PHONES_LIMIT',
             'photo' => 'BELVEB_PROFILE_ERROR_PHOTO',
             'consent' => 'BELVEB_PROFILE_ERROR_CONSENT',
             'consent_data' => 'BELVEB_PROFILE_ERROR_CONSENT_DATA',
@@ -1178,10 +1269,14 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             $visibility->canSeeMobile($userId),
             $person['PHONE'],
         );
+        $workCard = $this->workPhonesCardExtras($person['PHONE'], $fresh[WorkPhones::FIELD] ?? null);
 
         return [
             'PHONE' => $person['PHONE'],
+            'PHONE_STORED' => $this->text($fresh['WORK_PHONE'] ?? ''),
             'PHONE_HREF' => $person['PHONE_HREF'],
+            ...$workCard,
+            'WORK_PHONES_STORED' => WorkPhones::list($fresh[WorkPhones::FIELD] ?? null),
             'MOBILE' => $person['MOBILE'],
             'MOBILE_STORED' => $this->text($fresh['PERSONAL_MOBILE'] ?? ''),
             'MOBILE_HREF' => $person['MOBILE_HREF'],
