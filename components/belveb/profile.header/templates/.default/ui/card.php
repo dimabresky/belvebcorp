@@ -234,6 +234,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
             <ul class="flex flex-col gap-2 text-body text-foreground">
                 <li>{{ msg('BELVEB_PROFILE_WHAT_PHOTO') }}</li>
                 <li>{{ msg('BELVEB_PROFILE_WHAT_PHONE') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_PERSONAL_PHONE') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_INTERNAL_PHONE') }}</li>
+                <li>{{ msg('BELVEB_PROFILE_WHAT_MAIL') }}</li>
                 <li>{{ msg('BELVEB_PROFILE_WHAT_OFFICE') }}</li>
                 <li>{{ msg('BELVEB_PROFILE_WHAT_SICK') }}</li>
             </ul>
