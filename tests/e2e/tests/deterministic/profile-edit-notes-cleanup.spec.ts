@@ -19,6 +19,20 @@ test.describe('Profile edit notes cleanup (ID 57, ID 58)', () => {
     const infoCard = page.locator('.profile-edit-notes__info');
     await expect(infoCard.getByRole('heading', { name: 'Что можно изменить' })).toBeVisible();
     await expect(infoCard.getByText('Вы редактируете сами')).toBeVisible();
+
+    const selfEditItems = [
+      'Фото и фон профиля',
+      'Рабочие телефоны',
+      'Личные телефоны',
+      'Внутренний телефон',
+      'Почта (Mail)',
+      'Офис',
+      'Отсутствия (больничный, командировка, обучение)',
+    ];
+    for (const label of selfEditItems) {
+      await expect(infoCard.getByText(label, { exact: true })).toBeVisible();
+    }
+
     await expect(infoCard.getByText('Только через отдел кадров')).toHaveCount(0);
     await expect(infoCard.getByText('ФИО и табельный номер')).toHaveCount(0);
     await expect(infoCard.getByText('Должностные обязанности')).toHaveCount(0);
