@@ -8,6 +8,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 /** @var array $arResult */
 
 use Belveb\User\MobPhones;
+use Belveb\User\WorkPhones;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Page\Asset;
 use Bitrix\Main\UI\Extension;
@@ -37,6 +38,8 @@ $payload = [
     'maxBytes' => 5242880,
     'maxMobPhones' => MobPhones::MAX_COUNT,
     'mobPhonesReady' => MobPhones::storageReady(),
+    'maxWorkPhones' => WorkPhones::MAX_COUNT,
+    'workPhonesReady' => WorkPhones::storageReady(),
     'modalJs' => SITE_TEMPLATE_PATH . '/js/modal/vue-final-modal.js',
     'assets' => [
         'cover' => belvebTemplateImage('profile/cover.png'),

@@ -220,4 +220,27 @@ final class ProfileConsent
 
         return $before !== $after;
     }
+
+    public static function workExtrasChanged(
+        string $newWork,
+        string $storedWork,
+        bool $workPhonesPosted,
+        array $storedWorkPhones,
+        ?array $parsedWorkPhones,
+    ): bool {
+        if (trim($newWork) !== trim($storedWork)) {
+            return true;
+        }
+        if (!$workPhonesPosted) {
+            return false;
+        }
+        if ($parsedWorkPhones === null) {
+            return false;
+        }
+
+        $before = ProfileWorkPhones::bitrixFieldValue(WorkPhones::sanitize($storedWorkPhones));
+        $after = ProfileWorkPhones::bitrixFieldValue(WorkPhones::sanitize($parsedWorkPhones));
+
+        return $before !== $after;
+    }
 }

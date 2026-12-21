@@ -366,7 +366,7 @@ final class ProfileMobPhonesSaveTest
         $this->assert(str_contains($mob, 'function storageReady'), 'MobPhones storageReady exists');
         $this->assert(str_contains($mob, 'valuesForUsers'), 'MobPhones batch-reads multiple UF from b_utm_user');
         $this->assert(str_contains($header, 'mobPhonesStorageReady'), 'profile header checks mob phone storage');
-        $this->assert(str_contains($header, 'hydrateMobPhones'), 'profile user row hydrates UF_MOB_PHONE');
+        $this->assert(str_contains($header, 'hydrateExtraPhones'), 'profile user row hydrates extra phone UF fields');
         $this->assert(str_contains($header, 'postedExtrasFromPost'), 'save reads mob phones from POST list');
         $this->assert(str_contains($header, 'ProfileConsent::mobileChanged'), 'save writes UF when extras change');
         $this->assert(str_contains($header, 'MOB_PHONES_READY'), 'card exposes mob phone readiness');

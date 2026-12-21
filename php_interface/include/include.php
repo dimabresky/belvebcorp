@@ -253,6 +253,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\User\WorkPhones' => '/local/php_interface/include/classes/User/WorkPhones.php',
     'Belveb\User\MobPhonesDisplay' => '/local/php_interface/include/classes/User/MobPhonesDisplay.php',
     'Belveb\User\ProfileMobPhones' => '/local/php_interface/include/classes/User/ProfileMobPhones.php',
+    'Belveb\User\ProfileWorkPhones' => '/local/php_interface/include/classes/User/ProfileWorkPhones.php',
     'Belveb\User\ProfileInnerPhone' => '/local/php_interface/include/classes/User/ProfileInnerPhone.php',
     'Belveb\User\ProfileEmail' => '/local/php_interface/include/classes/User/ProfileEmail.php',
     'Belveb\User\ProfileOffice' => '/local/php_interface/include/classes/User/ProfileOffice.php',
