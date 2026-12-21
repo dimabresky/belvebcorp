@@ -12,6 +12,7 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\WorkPhonesDisplay;
 use Belveb\User\ConsentWithdrawalService;
 use Belveb\User\ProfileConsent;
 use Belveb\User\ProfileEmail;
@@ -813,9 +814,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         $mobileVisible = $visibility->canSeeMobile($userId);
         $instruction = $this->instruction($row['UF_JOB_INSTRUCTION'] ?? null);
         $item = $instruction['item'];
-        $workExtras = $colleagueView
-            ? ['WORK_PHONES' => [], 'WORK_PHONES_HREFS' => []]
-            : $this->workPhonesCardExtras($phone, $row[WorkPhones::FIELD] ?? null);
+        $workExtras = WorkPhonesDisplay::profileCardExtras($phone, $row[WorkPhones::FIELD] ?? null);
 
         return [
             'NAME' => $this->fullName($row),
@@ -1081,23 +1080,6 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
         return WorkPhones::storageReady();
     }
 
-    /**
-     * @return array{WORK_PHONES: list<string>, WORK_PHONES_HREFS: list<string>}
-     */
-    private function workPhonesCardExtras(string $primaryWork, mixed $extrasRaw): array
-    {
-        if (!$this->workPhonesStorageReady() && !is_array($extrasRaw)) {
-            return ['WORK_PHONES' => [], 'WORK_PHONES_HREFS' => []];
-        }
-        $phones = ProfileWorkPhones::withoutPrimary(WorkPhones::list($extrasRaw), $primaryWork);
-        $hrefs = [];
-        foreach ($phones as $one) {
-            $hrefs[] = MobPhonesDisplay::telHref($one);
-        }
-
-        return ['WORK_PHONES' => $phones, 'WORK_PHONES_HREFS' => $hrefs];
-    }
-
     private function fail(string $code): void
     {
         $key = match ($code) {
@@ -1269,7 +1251,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             $visibility->canSeeMobile($userId),
             $person['PHONE'],
         );
-        $workCard = $this->workPhonesCardExtras($person['PHONE'], $fresh[WorkPhones::FIELD] ?? null);
+        $workCard = WorkPhonesDisplay::profileCardExtras($person['PHONE'], $fresh[WorkPhones::FIELD] ?? null);
 
         return [
             'PHONE' => $person['PHONE'],

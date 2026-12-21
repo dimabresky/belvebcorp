@@ -8,6 +8,7 @@
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhonesDisplay.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/WorkPhonesDisplay.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php';
 
 use Belveb\User\ProfilePage;
@@ -86,6 +87,8 @@ final class ProfileColleagueViewTest
             'COLLEAGUE_HINTS' => ['avatar' => true, 'phone' => true],
             'MOB_PHONES' => ['+375 (33) 222-22-22'],
             'MOB_PHONES_HREFS' => ['tel:+375332222222'],
+            'WORK_PHONES' => ['+375 (17) 201-01-01'],
+            'WORK_PHONES_HREFS' => ['tel:+375172010101'],
         ];
 
         $hidden = ProfilePage::sanitizeColleagueCard($card, [
@@ -97,6 +100,16 @@ final class ProfileColleagueViewTest
         ]);
         $this->assert($hidden['PHONE'] !== '' && $hidden['MOBILE'] === '', 'only mobile cleared without consent');
         $this->assert(($hidden['MOB_PHONES'] ?? ['x']) === [], 'extras cleared without mobile consent');
+        $this->assert(($hidden['WORK_PHONES'] ?? ['x']) === ['+375 (17) 201-01-01'], 'work extras kept when work visible');
+
+        $noWork = ProfilePage::sanitizeColleagueCard($card, [
+            'avatar' => true,
+            'phone' => false,
+            'workPhone' => false,
+            'mobile' => true,
+            'birthday' => false,
+        ]);
+        $this->assert($noWork['PHONE'] === '' && ($noWork['WORK_PHONES'] ?? ['x']) === [], 'work and extras cleared together');
         $this->assert($hidden['PHOTO'] === '' && ($hidden['AVATAR']['photo'] ?? 'x') === '', 'photo cleared');
         $this->assert($hidden['BIRTHDAY'] === '', 'birthday cleared');
         $this->assert(($hidden['CONSENTS']['items'] ?? null) === [], 'consents stripped');
@@ -208,6 +221,10 @@ final class ProfileColleagueViewTest
         $this->assert(
             str_contains($source, "'BIRTHDAY' => \$colleagueView"),
             'colleague person() omits birthday before sanitize'
+        );
+        $this->assert(
+            str_contains($source, 'WorkPhonesDisplay::profileCardExtras'),
+            'colleague person() fills work phone extras for display'
         );
 
         $pageSource = (string) file_get_contents(

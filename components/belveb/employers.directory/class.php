@@ -12,6 +12,8 @@ use Belveb\User\Avatar;
 use Belveb\User\ColleagueVisibility;
 use Belveb\User\MobPhones;
 use Belveb\User\MobPhonesDisplay;
+use Belveb\User\WorkPhones;
+use Belveb\User\WorkPhonesDisplay;
 use Belveb\User\ProfilePage;
 use Bitrix\Main\UserTable;
 
@@ -54,9 +56,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
         $filter = $this->filter($query);
         $listQuery = [
             'filter' => $filter ?? [],
-            'select' => MobPhonesDisplay::appendSelect(
+            'select' => WorkPhonesDisplay::appendSelect(MobPhonesDisplay::appendSelect(
                 array_values(array_unique(array_merge(self::FIELDS, Avatar::select())))
-            ),
+            )),
             'order' => [
                 'LAST_NAME' => $direction,
                 'NAME' => $direction,
@@ -161,6 +163,15 @@ class EmployersDirectoryComponent extends CBitrixComponent
         }
         $mobPhonesByUser = MobPhones::valuesForUsers($mobVisibleIds);
 
+        $workPhoneIds = [];
+        foreach ($users as $user) {
+            $id = (int) ($user['ID'] ?? 0);
+            if ($id > 0 && $visibility->canSeeWorkPhone($id)) {
+                $workPhoneIds[] = $id;
+            }
+        }
+        $workPhonesByUser = WorkPhones::valuesForUsers($workPhoneIds);
+
         $rows = [];
         foreach ($users as $user) {
             $id = (int) ($user['ID'] ?? 0);
@@ -172,6 +183,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
                 $absences[$id] ?? null,
                 $viewerId,
                 $mobPhonesByUser,
+                $workPhonesByUser,
             );
         }
 
@@ -209,6 +221,7 @@ class EmployersDirectoryComponent extends CBitrixComponent
         ?array $absence = null,
         int $viewerId = 0,
         array $mobPhonesByUser = [],
+        array $workPhonesByUser = [],
     ): array {
         $id = (int) ($user['ID'] ?? 0);
         $phoneFields = $visibility->phones(
@@ -217,6 +230,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
             $this->text($user['PERSONAL_MOBILE'] ?? ''),
             $this->text($user['PERSONAL_PHONE'] ?? '')
         );
+        $workExtras = $visibility->canSeeWorkPhone($id)
+            ? ($workPhonesByUser[$id] ?? WorkPhones::list($user[WorkPhones::FIELD] ?? null))
+            : [];
         $linkId = JobInstruction::linkId($user['UF_JOB_INSTRUCTION'] ?? null);
         $duties = JobInstruction::directoryFields($instructions[$linkId] ?? null);
 
@@ -229,8 +245,9 @@ class EmployersDirectoryComponent extends CBitrixComponent
             'avatar' => $avatar,
             'email' => $this->text($user['EMAIL'] ?? ''),
             'emailHref' => $this->mailHref($this->text($user['EMAIL'] ?? '')),
-            'phones' => MobPhonesDisplay::directoryContactLinks(
+            'phones' => WorkPhonesDisplay::directoryContactLinks(
                 $phoneFields['work'],
+                $workExtras,
                 $phoneFields['mobile'],
                 $visibility->canSeeMobile($id)
                     ? ($mobPhonesByUser[$id] ?? MobPhones::list($user[MobPhones::FIELD] ?? null))

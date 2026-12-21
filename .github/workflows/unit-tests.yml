@@ -131,6 +131,9 @@ jobs:
       - name: Run mob phones display unit tests
         run: php tests/unit/MobPhonesDisplayTest.php
 
+      - name: Run work phones display unit tests
+        run: php tests/unit/WorkPhonesDisplayTest.php
+
       - name: Run vacancy contact cache unit tests
         run: php tests/unit/VacancyContactCacheTest.php
 

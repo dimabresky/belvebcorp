@@ -112,6 +112,7 @@ final class ProfilePage
         if (!($see['workPhone'] ?? true)) {
             $card['PHONE'] = '';
             $card['PHONE_HREF'] = '';
+            $card = WorkPhonesDisplay::clearProfileCardExtras($card);
         }
         if (!$mobileAllowed) {
             $card['MOBILE'] = '';
