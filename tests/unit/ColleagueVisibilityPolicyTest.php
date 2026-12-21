@@ -9,12 +9,14 @@ require_once __DIR__ . '/../../php_interface/include/classes/People/Employees.ph
 require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ColleagueVisibility.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/WorkPhones.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfileMobPhones.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhonesDisplay.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/ProfilePage.php';
 
 use Belveb\People\DirectorySearch;
 use Belveb\User\MobPhones;
+use Belveb\User\WorkPhones;
 use Belveb\User\ProfilePage;
 
 final class ColleagueVisibilityPolicyTest
@@ -36,6 +38,7 @@ final class ColleagueVisibilityPolicyTest
         $this->testVisibleDirectoryMatchHelpers();
         $this->testFindByDirectoryQueryFetchesBeforeLimit();
         $this->testExtraMobileDirectoryPrivacy();
+        $this->testExtraWorkDirectoryPrivacy();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -200,7 +203,7 @@ final class ColleagueVisibilityPolicyTest
             'spaced query still matches hidden mobile digits for privacy filter'
         );
         $this->assert(
-            DirectorySearch::matchesPhoneFields($hiddenMobileUser, '17 200', DirectorySearch::WORK_PHONE_FIELDS),
+            DirectorySearch::matchesWorkPhoneFields($hiddenMobileUser, '17 200'),
             'spaced query can match visible work phone field'
         );
     }
@@ -284,12 +287,65 @@ final class ColleagueVisibilityPolicyTest
         );
     }
 
+    private function testExtraWorkDirectoryPrivacy(): void
+    {
+        $user = [
+            'ID' => 71,
+            'NAME' => 'Ирина',
+            'LAST_NAME' => 'Волкова',
+            'SECOND_NAME' => '',
+            'EMAIL' => 'volkova@bank.by',
+            'WORK_DEPARTMENT' => 'Операционный офис',
+            'WORK_POSITION' => 'Специалист',
+            'LOGIN' => 'volkova',
+            'WORK_PHONE' => '+375 17 300-00-01',
+            'PERSONAL_MOBILE' => '+375 29 777-88-99',
+            'PERSONAL_PHONE' => '',
+            'UF_INNER_PHONE' => '',
+            WorkPhones::FIELD => ['+375 (17) 811-11-01'],
+        ];
+        $workFields = array_merge(DirectorySearch::WORK_PHONE_FIELDS, [WorkPhones::FIELD]);
+        $this->assert(
+            DirectorySearch::matchesPhoneFields($user, '178111101', $workFields),
+            'extra work matches for privacy filter input'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, '178111101', false, true) === true,
+            'colleague keeps hit on extra work without mobile consent'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, '297778899', false, true) === false,
+            'colleague cannot keep hit that matches only hidden mobile'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, '178111101', false, false) === false,
+            'colleague cannot keep UF work hit when work phone hidden'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($user, '178111101', true, false) === true,
+            'viewer with mobile visibility keeps work-only UF hit'
+        );
+
+        $workUfOnly = $user;
+        $workUfOnly['WORK_PHONE'] = '';
+        $workUfOnly['PERSONAL_MOBILE'] = '';
+        $workUfOnly[WorkPhones::FIELD] = ['+375 (17) 822-22-02'];
+        $this->assert(
+            $this->keepDirectoryUser($workUfOnly, '178222202', false, true) === true,
+            'colleague keeps UF-only work hit without mobile consent'
+        );
+        $this->assert(
+            $this->keepDirectoryUser($workUfOnly, '178222202', false, false) === false,
+            'colleague drops UF-only work hit when work visibility off'
+        );
+    }
+
     /**
      * Mirrors {@see \Belveb\People\Employees} directory privacy for unit tests without Bitrix.
      *
      * @param array<string, mixed> $user
      */
-    private function keepDirectoryUser(array $user, string $query, bool $canSeeMobile): bool
+    private function keepDirectoryUser(array $user, string $query, bool $canSeeMobile, bool $canSeeWorkPhone = true): bool
     {
         $id = (int) ($user['ID'] ?? 0);
         if ($id < 1) {
@@ -301,14 +357,37 @@ final class ColleagueVisibilityPolicyTest
         if (DirectorySearch::matchesVisibleDirectory($user, $query)) {
             return true;
         }
-        if (DirectorySearch::matchesPhoneFields($user, $query, DirectorySearch::WORK_PHONE_FIELDS)) {
-            return true;
+        if ($canSeeWorkPhone) {
+            if ($this->matchesWorkPhonesIncludingExtras($user, $query)) {
+                return true;
+            }
+        } elseif ($this->matchesWorkPhonesIncludingExtras($user, $query)) {
+            return false;
         }
         if ($this->matchesMobilePhonesIncludingExtras($user, $query)) {
             return false;
         }
 
         return true;
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     */
+    private function matchesWorkPhonesIncludingExtras(array $user, string $query): bool
+    {
+        if (DirectorySearch::matchesWorkPhoneFields($user, $query)) {
+            return true;
+        }
+        if (!array_key_exists(WorkPhones::FIELD, $user)) {
+            return false;
+        }
+
+        return DirectorySearch::matchesPhoneFields(
+            $user,
+            $query,
+            array_merge(DirectorySearch::WORK_PHONE_FIELDS, [WorkPhones::FIELD])
+        );
     }
 
     /**

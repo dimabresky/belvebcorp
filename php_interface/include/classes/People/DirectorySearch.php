@@ -3,6 +3,7 @@
 namespace Belveb\People;
 
 use Belveb\User\MobPhones;
+use Belveb\User\WorkPhones;
 use Bitrix\Main\ORM\Fields\ExpressionField;
 use Bitrix\Main\UserUtils;
 
@@ -16,6 +17,9 @@ final class DirectorySearch
 
     /** @var array<int, list<string>>|null Batch UF_MOB_PHONE values keyed by user ID. */
     private static ?array $mobPhonesBatch = null;
+
+    /** @var array<int, list<string>>|null Batch UF_WORK_PHONE values keyed by user ID. */
+    private static ?array $workPhonesBatch = null;
 
     private const PHONE_DIGITS_SUFFIX = '_DIGITS';
 
@@ -42,6 +46,9 @@ final class DirectorySearch
         if (MobPhones::storageReady()) {
             $fields[] = MobPhones::FIELD;
         }
+        if (WorkPhones::storageReady()) {
+            $fields[] = WorkPhones::FIELD;
+        }
 
         return $fields;
     }
@@ -56,6 +63,21 @@ final class DirectorySearch
         $fields = self::MOBILE_PHONE_FIELDS;
         if (MobPhones::storageReady()) {
             $fields[] = MobPhones::FIELD;
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Scalar and multi-value work columns for post-filter matching.
+     *
+     * @return list<string>
+     */
+    public static function workPhoneFields(): array
+    {
+        $fields = self::WORK_PHONE_FIELDS;
+        if (WorkPhones::storageReady()) {
+            $fields[] = WorkPhones::FIELD;
         }
 
         return $fields;
@@ -238,6 +260,14 @@ final class DirectorySearch
     }
 
     /**
+     * @param array<int, list<string>>|null $byUserId
+     */
+    public static function setWorkPhonesBatch(?array $byUserId): void
+    {
+        self::$workPhonesBatch = $byUserId;
+    }
+
+    /**
      * @param array<string, mixed> $user
      * @param list<string> $fields
      */
@@ -290,6 +320,14 @@ final class DirectorySearch
 
     /**
      * @param array<string, mixed> $user
+     */
+    public static function matchesWorkPhoneFields(array $user, string $query): bool
+    {
+        return self::matchesPhoneFields($user, $query, self::workPhoneFields());
+    }
+
+    /**
+     * @param array<string, mixed> $user
      * @return list<string>
      */
     private static function phoneFieldValues(array $user, string $field): array
@@ -301,6 +339,14 @@ final class DirectorySearch
             }
 
             return MobPhones::list($user[$field] ?? null);
+        }
+        if ($field === WorkPhones::FIELD) {
+            $userId = (int) ($user['ID'] ?? 0);
+            if ($userId > 0 && self::$workPhonesBatch !== null) {
+                return self::$workPhonesBatch[$userId] ?? [];
+            }
+
+            return WorkPhones::list($user[$field] ?? null);
         }
         $value = $user[$field] ?? '';
         if (is_array($value)) {
@@ -463,9 +509,14 @@ final class DirectorySearch
                 $or[] = ['%=' . self::phoneDigitsFieldName($field) => '%' . $digits . '%'];
             }
         }
-        $utmBranch = MobPhoneUtmSearch::filterBranch(MobPhoneUtmSearch::utmSearchNeedles($digitNeedles));
-        if ($utmBranch !== []) {
-            $or[] = $utmBranch;
+        $utmNeedles = MobPhoneUtmSearch::utmSearchNeedles($digitNeedles);
+        $utmMobBranch = MobPhoneUtmSearch::filterBranch($utmNeedles);
+        if ($utmMobBranch !== []) {
+            $or[] = $utmMobBranch;
+        }
+        $utmWorkBranch = WorkPhoneUtmSearch::filterBranch($utmNeedles);
+        if ($utmWorkBranch !== []) {
+            $or[] = $utmWorkBranch;
         }
 
         return count($or) > 1 ? $or : [];

@@ -117,6 +117,17 @@ final class WorkPhonesBatchTest
             __DIR__ . '/../../components/belveb/employers.directory/class.php'
         );
         $this->assert(str_contains($directory, 'WorkPhones::valuesForUsers'), 'directory batch-loads work phones');
+        $employees = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/Employees.php'
+        );
+        $search = (string) file_get_contents(
+            __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php'
+        );
+        $this->assert(str_contains($employees, 'setWorkPhonesBatch'), 'search post-filter uses work batch map');
+        $this->assert(
+            str_contains($search, '$workPhonesBatch'),
+            'DirectorySearch reads work batch without per-user UF calls'
+        );
     }
 }
 

@@ -221,6 +221,7 @@ Loader::registerAutoLoadClasses(null, [
     'Belveb\NotifyInstaller' => '/local/php_interface/include/classes/NotifyInstaller.php',
     'Belveb\People\DirectorySearch' => '/local/php_interface/include/classes/People/DirectorySearch.php',
     'Belveb\People\MobPhoneUtmSearch' => '/local/php_interface/include/classes/People/MobPhoneUtmSearch.php',
+    'Belveb\People\WorkPhoneUtmSearch' => '/local/php_interface/include/classes/People/WorkPhoneUtmSearch.php',
     'Belveb\People\Employees' => '/local/php_interface/include/classes/People/Employees.php',
     'Belveb\People\Search' => '/local/php_interface/include/classes/People/Search.php',
     'Belveb\Profile\CoverException' => '/local/php_interface/include/classes/Profile/CoverException.php',
