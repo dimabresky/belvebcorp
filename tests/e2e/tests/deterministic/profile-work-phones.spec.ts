@@ -14,8 +14,22 @@ function snapshotsEqual(left: WorkSnapshot, right: WorkSnapshot): boolean {
   return left.primary === right.primary && left.extras.join('|') === right.extras.join('|');
 }
 
+/** Sibling block of `#profile-phone` (extra work numbers); absent when `workPhonesReady` is false. */
+function workPhonesEditSection(page: Page) {
+  return page.locator('#profile-phone').locator('xpath=parent::div/following-sibling::div[1]');
+}
+
+async function isWorkPhonesReady(page: Page): Promise<boolean> {
+  const section = workPhonesEditSection(page);
+  return (await section.locator('#profile-mobile').count()) === 0;
+}
+
 async function captureBaseline(page: Page): Promise<WorkSnapshot | null> {
   await openProfileEdit(page);
+  if (!(await isWorkPhonesReady(page))) {
+    await page.goto('/profile/');
+    return null;
+  }
   const snapshot = await readEditSnapshot(page);
   await page.goto('/profile/');
 
@@ -76,15 +90,17 @@ async function saveProfile(page: Page): Promise<void> {
 
 async function applyWorkSnapshot(page: Page, snapshot: WorkSnapshot): Promise<void> {
   await openProfileEdit(page);
+  if (!(await isWorkPhonesReady(page))) {
+    throw new Error('UF_WORK_PHONE editor is not available (workPhonesReady === false)');
+  }
+  const workSection = workPhonesEditSection(page);
   await page.locator('#profile-phone').fill(snapshot.primary);
-  const existing = page.locator('input[id^="profile-work-extra-"]');
-  while ((await existing.count()) > 0) {
-    await page.getByRole('button', { name: /^Удалить$/ }).first().click();
+  while ((await workSection.locator('input[id^="profile-work-extra-"]').count()) > 0) {
+    await workSection.getByRole('button', { name: /^Удалить$/ }).first().click();
   }
   for (const extra of snapshot.extras) {
-    await page.getByRole('button', { name: /Добавить номер/i }).click();
-    const inputs = page.locator('input[id^="profile-work-extra-"]');
-    await inputs.last().fill(extra);
+    await workSection.getByRole('button', { name: /Добавить номер/i }).click();
+    await workSection.locator('input[id^="profile-work-extra-"]').last().fill(extra);
   }
   await saveProfile(page);
 }
@@ -192,7 +208,7 @@ test.describe('Profile additional work phones (UF_WORK_PHONE)', () => {
       test.skip(true, 'Could not capture baseline work phones; skipping mutating scenario');
     }
     if (!baseline) {
-      test.skip(true, 'Baseline work phones not captured');
+      test.skip(true, 'Baseline work phones not captured (UF_WORK_PHONE field may be missing on stand)');
     }
 
     let mutated = false;

@@ -7,7 +7,9 @@
 
 require_once __DIR__ . '/../../php_interface/include/classes/People/DirectorySearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/People/MobPhoneUtmSearch.php';
+require_once __DIR__ . '/../../php_interface/include/classes/People/WorkPhoneUtmSearch.php';
 require_once __DIR__ . '/../../php_interface/include/classes/User/MobPhones.php';
+require_once __DIR__ . '/../../php_interface/include/classes/User/WorkPhones.php';
 
 use Belveb\People\DirectorySearch;
 use Belveb\People\MobPhoneUtmSearch;
