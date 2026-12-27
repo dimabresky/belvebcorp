@@ -30,7 +30,7 @@ final class ProfileConsentTest
         $this->testPurgePhoto();
         $this->testPurgeMobile();
         $this->testPurgeBirthday();
-        $this->testImmediateWithdrawalRoles();
+        $this->testPurgeMobileSkipsWhenAlreadyEmpty();
         $this->testMobileChanged();
         $this->testProfileHeaderWiring();
 
@@ -97,24 +97,20 @@ final class ProfileConsentTest
         $this->assert(($fields['PERSONAL_BIRTHDAY'] ?? null) === '', 'birthday cleared');
     }
 
-    private function testImmediateWithdrawalRoles(): void
+    private function testPurgeMobileSkipsWhenAlreadyEmpty(): void
     {
-        $row = [
-            'PERSONAL_PHOTO' => 7,
-            'PERSONAL_MOBILE' => '+375',
-            'PERSONAL_BIRTHDAY' => '1990-01-01',
-        ];
-        $fields = ProfileConsent::immediateWithdrawalFieldsForRoles(
-            [
-                VisibilityAgreements::ROLE_PHOTO,
-                VisibilityAgreements::ROLE_PHONE,
-                VisibilityAgreements::ROLE_BIRTHDAY,
-            ],
-            $row
+        $this->assert(
+            ProfileConsent::purgeFieldsForRoles(
+                [VisibilityAgreements::ROLE_PHONE],
+                ['PERSONAL_MOBILE' => '', 'PERSONAL_PHONE' => '']
+            ) === [],
+            'no update fields when mobile columns already empty'
         );
-        $this->assert(is_array($fields['PERSONAL_PHOTO'] ?? null), 'immediate photo purge');
-        $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'immediate mobile purge');
-        $this->assert(($fields['PERSONAL_BIRTHDAY'] ?? null) === '', 'immediate birthday purge');
+        $fields = ProfileConsent::purgeFieldsForRoles(
+            [VisibilityAgreements::ROLE_PHONE],
+            ['PERSONAL_MOBILE' => '+375 (29) 111-11-11']
+        );
+        $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'still clears when value present');
     }
 
     private function testMobileChanged(): void
@@ -180,6 +176,7 @@ final class ProfileConsentTest
         $this->assert(str_contains($header, 'applyEffectsForRoles'), 'save uses shared withdrawal effects');
         $this->assert(str_contains($header, 'revokeConsentAction'), 'immediate consent revoke action');
         $this->assert(str_contains($header, 'ConsentWithdrawalService::revoke'), 'modal uses ConsentWithdrawalService');
+        $this->assert(str_contains($header, 'DATA_DELETION_QUEUED'), 'revoke exposes data deletion queue flag');
         $this->assert(str_contains($header, 'consent_data'), 'consent_data error code');
         $this->assert(
             !preg_match('/isOwner\(\$subjectId\)\s*\|\|\s*\$this->viewerAdmin/s', $visibility),
@@ -194,6 +191,11 @@ final class ProfileConsentTest
         $this->assert(str_contains($card, 'syncConsentGatedDisplay'), 'profile UI syncs view state to consent flags');
         $this->assert(str_contains($card, 'showSavedBirthday'), 'birthday block gated by consent');
         $this->assert(str_contains($card, '!this.saved.pv.photo'), 'avatar preview gated by photo consent');
+        $this->assert(str_contains($card, 'mobileStored'), 'sync clears mobileStored without phone consent');
+        $this->assert(
+            str_contains($header, 'MOBILE_STORED\' => $colleagueView || !$mobileVisible'),
+            'person omits stored mobiles without consent'
+        );
     }
 }
 

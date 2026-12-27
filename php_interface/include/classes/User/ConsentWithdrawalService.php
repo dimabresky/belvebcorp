@@ -93,6 +93,7 @@ final class ConsentWithdrawalService
         $row = $userRow ?? self::loadUserRow($userId) ?? [];
         $photoFileRemoved = false;
         $photoDeletionQueued = false;
+        $dataDeletionQueued = false;
 
         if (in_array($role, [
             VisibilityAgreements::ROLE_PHOTO,
@@ -109,6 +110,11 @@ final class ConsentWithdrawalService
                 } else {
                     if ($role === VisibilityAgreements::ROLE_PHOTO) {
                         $photoDeletionQueued = true;
+                    } elseif (
+                        $role === VisibilityAgreements::ROLE_PHONE
+                        || $role === VisibilityAgreements::ROLE_BIRTHDAY
+                    ) {
+                        $dataDeletionQueued = true;
                     }
                     self::enqueueDeletion($userId, $role);
                     self::logConsent(
@@ -136,6 +142,7 @@ final class ConsentWithdrawalService
             true,
             $photoFileRemoved,
             $photoDeletionQueued,
+            $dataDeletionQueued,
         );
     }
 

@@ -8,6 +8,7 @@ final class ConsentWithdrawalOutcome
         public readonly bool $consentRevoked,
         public readonly bool $photoFileRemoved = false,
         public readonly bool $photoDeletionQueued = false,
+        public readonly bool $dataDeletionQueued = false,
     ) {
     }
 

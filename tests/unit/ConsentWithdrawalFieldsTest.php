@@ -26,7 +26,7 @@ final class ConsentWithdrawalFieldsTest
         echo "ConsentWithdrawalFields Unit Tests\n";
         echo str_repeat('=', 50) . "\n\n";
 
-        $this->testImmediateWithdrawalPhotoOnly();
+        $this->testImmediateWithdrawalAllRoles();
         $this->testLegacyPurgeClearsMobile();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -54,7 +54,7 @@ final class ConsentWithdrawalFieldsTest
         }
     }
 
-    private function testImmediateWithdrawalPhotoOnly(): void
+    private function testImmediateWithdrawalAllRoles(): void
     {
         $row = [
             'PERSONAL_PHOTO' => 99,

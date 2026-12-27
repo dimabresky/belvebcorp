@@ -175,10 +175,6 @@ final class ProfileConsent
      * @param array<string, mixed> $userRow
      * @return array<string, mixed>
      */
-    /**
-     * @param array<string, mixed> $userRow
-     * @return array<string, mixed>
-     */
     private static function purgeBirthday(array $userRow): array
     {
         if (trim((string) ($userRow['PERSONAL_BIRTHDAY'] ?? '')) === '') {
@@ -190,11 +186,14 @@ final class ProfileConsent
 
     private static function purgeMobile(array $userRow): array
     {
-        $fields = [
-            'PERSONAL_MOBILE' => '',
-            'PERSONAL_PHONE' => '',
-        ];
-        if (MobPhones::storageReady()) {
+        $fields = [];
+        if (trim((string) ($userRow['PERSONAL_MOBILE'] ?? '')) !== '') {
+            $fields['PERSONAL_MOBILE'] = '';
+        }
+        if (trim((string) ($userRow['PERSONAL_PHONE'] ?? '')) !== '') {
+            $fields['PERSONAL_PHONE'] = '';
+        }
+        if (MobPhones::storageReady() && MobPhones::list($userRow[MobPhones::FIELD] ?? null) !== []) {
             $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue([]);
         }
 

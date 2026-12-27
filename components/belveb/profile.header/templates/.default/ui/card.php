@@ -1761,8 +1761,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
                 if (!pv.phone) {
                     this.saved.mobile = '';
+                    this.saved.mobileStored = '';
                     this.saved.mobileHref = '';
                     this.saved.mobPhones = [];
+                    this.saved.mobPhonesStored = [];
                     this.saved.mobPhonesHrefs = [];
                     if (this.draft) {
                         this.draft.mobile = '';
@@ -1860,9 +1862,12 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     self.applyConsentRefresh(response.data);
                     self.consentWithdrawRole = '';
                     self.modal = '';
-                    var toastKey = response.data.PHOTO_DELETION_QUEUED
-                        ? 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK_PHOTO_PENDING'
-                        : 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK';
+                    var toastKey = 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK';
+                    if (response.data.PHOTO_DELETION_QUEUED) {
+                        toastKey = 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK_PHOTO_PENDING';
+                    } else if (response.data.DATA_DELETION_QUEUED) {
+                        toastKey = 'BELVEB_PROFILE_CONSENT_WITHDRAW_OK_DATA_PENDING';
+                    }
                     self.toastText('success', msg(toastKey));
                 }, function () {
                     self.consentWithdrawBusy = false;
