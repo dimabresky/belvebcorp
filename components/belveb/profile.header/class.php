@@ -494,6 +494,7 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
 
         return array_merge($this->cardAfterConsentChange($userId, $fresh), [
             'PHOTO_DELETION_QUEUED' => $outcome->photoDeletionQueued,
+            'DATA_DELETION_QUEUED' => $outcome->dataDeletionQueued,
         ]);
     }
 
@@ -831,8 +832,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
                 : WorkPhones::list($row[WorkPhones::FIELD] ?? null),
             ...$workExtras,
             'MOBILE' => $mobile,
-            'MOBILE_STORED' => $colleagueView ? '' : $this->text($row['PERSONAL_MOBILE'] ?? ''),
-            'MOB_PHONES_STORED' => $colleagueView
+            'MOBILE_STORED' => $colleagueView || !$mobileVisible
+                ? ''
+                : $this->text($row['PERSONAL_MOBILE'] ?? ''),
+            'MOB_PHONES_STORED' => $colleagueView || !$mobileVisible
                 ? []
                 : MobPhones::list($row[MobPhones::FIELD] ?? null),
             'MOBILE_HREF' => MobPhonesDisplay::telHref($mobile),
@@ -1260,10 +1263,10 @@ class ProfileHeaderComponent extends CBitrixComponent implements Controllerable,
             ...$workCard,
             'WORK_PHONES_STORED' => WorkPhones::list($fresh[WorkPhones::FIELD] ?? null),
             'MOBILE' => $person['MOBILE'],
-            'MOBILE_STORED' => $this->text($fresh['PERSONAL_MOBILE'] ?? ''),
+            'MOBILE_STORED' => $person['MOBILE_STORED'] ?? '',
             'MOBILE_HREF' => $person['MOBILE_HREF'],
             'MOB_PHONES' => $mobCard['MOB_PHONES'],
-            'MOB_PHONES_STORED' => MobPhones::list($fresh[MobPhones::FIELD] ?? null),
+            'MOB_PHONES_STORED' => $person['MOB_PHONES_STORED'] ?? [],
             'MOB_PHONES_HREFS' => $mobCard['MOB_PHONES_HREFS'],
             'INNER_PHONE' => $person['INNER_PHONE'],
             'EMAIL' => $person['EMAIL'],

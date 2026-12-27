@@ -55,7 +55,7 @@ final class ConsentWithdrawalService
     }
 
     /**
-     * Side effects after consent was already removed (e.g. profile save via syncConsents).
+     * Side effects after consent was already removed (e.g. profile save or revokeConsent).
      *
      * @param list<string> $roles
      */
@@ -93,18 +93,35 @@ final class ConsentWithdrawalService
         $row = $userRow ?? self::loadUserRow($userId) ?? [];
         $photoFileRemoved = false;
         $photoDeletionQueued = false;
+        $dataDeletionQueued = false;
 
-        if ($role === VisibilityAgreements::ROLE_PHOTO) {
+        if (in_array($role, [
+            VisibilityAgreements::ROLE_PHOTO,
+            VisibilityAgreements::ROLE_PHONE,
+            VisibilityAgreements::ROLE_BIRTHDAY,
+        ], true)) {
             $fields = ProfileConsent::immediateWithdrawalFieldsForRoles([$role], $row);
             if ($fields !== []) {
                 if (self::updateUser($userId, $fields)) {
-                    $photoFileRemoved = true;
+                    if ($role === VisibilityAgreements::ROLE_PHOTO) {
+                        $photoFileRemoved = true;
+                    }
                     self::clearPendingDeletion($userId, $role);
                 } else {
-                    $photoDeletionQueued = true;
+                    if ($role === VisibilityAgreements::ROLE_PHOTO) {
+                        $photoDeletionQueued = true;
+                    } elseif (
+                        $role === VisibilityAgreements::ROLE_PHONE
+                        || $role === VisibilityAgreements::ROLE_BIRTHDAY
+                    ) {
+                        $dataDeletionQueued = true;
+                    }
                     self::enqueueDeletion($userId, $role);
                     self::logConsent(
-                        'consent withdrawal photo purge failed, queued for retry user=' . $userId
+                        'consent withdrawal '
+                        . $role
+                        . ' purge failed, queued for retry user='
+                        . $userId
                     );
                 }
             }
@@ -125,6 +142,7 @@ final class ConsentWithdrawalService
             true,
             $photoFileRemoved,
             $photoDeletionQueued,
+            $dataDeletionQueued,
         );
     }
 
