@@ -84,7 +84,12 @@ final class ProfileConsentTest
             ['PERSONAL_MOBILE' => '+375 (29) 111-11-11']
         );
         $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'mobile primary cleared');
-        $this->assert(($fields['PERSONAL_PHONE'] ?? null) === '', 'legacy personal phone cleared');
+        $this->assert(!isset($fields['PERSONAL_PHONE']), 'legacy personal phone omitted when already empty');
+        $legacy = ProfileConsent::purgeFieldsForRoles(
+            [VisibilityAgreements::ROLE_PHONE],
+            ['PERSONAL_PHONE' => '+375 17 111-11-11']
+        );
+        $this->assert(($legacy['PERSONAL_PHONE'] ?? null) === '', 'legacy personal phone cleared when set');
     }
 
     private function testPurgeBirthday(): void
