@@ -98,7 +98,7 @@ final class ProfileConsent
     }
 
     /**
-     * Fields updated synchronously on withdraw (portal photo only; not UP-sourced phone/birthday).
+     * Fields cleared synchronously on consent withdraw (profile photo and personal mobiles).
      *
      * @param list<string> $roles
      * @param array<string, mixed> $userRow
@@ -108,10 +108,11 @@ final class ProfileConsent
     {
         $fields = [];
         foreach ($roles as $role) {
-            if ($role !== VisibilityAgreements::ROLE_PHOTO) {
-                continue;
+            if ($role === VisibilityAgreements::ROLE_PHOTO) {
+                $fields = array_merge($fields, self::purgePhoto($userRow));
+            } elseif ($role === VisibilityAgreements::ROLE_PHONE) {
+                $fields = array_merge($fields, self::purgeMobile($userRow));
             }
-            $fields = array_merge($fields, self::purgePhoto($userRow));
         }
 
         return $fields;

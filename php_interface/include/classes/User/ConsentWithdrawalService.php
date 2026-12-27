@@ -94,17 +94,24 @@ final class ConsentWithdrawalService
         $photoFileRemoved = false;
         $photoDeletionQueued = false;
 
-        if ($role === VisibilityAgreements::ROLE_PHOTO) {
+        if ($role === VisibilityAgreements::ROLE_PHOTO || $role === VisibilityAgreements::ROLE_PHONE) {
             $fields = ProfileConsent::immediateWithdrawalFieldsForRoles([$role], $row);
             if ($fields !== []) {
                 if (self::updateUser($userId, $fields)) {
-                    $photoFileRemoved = true;
+                    if ($role === VisibilityAgreements::ROLE_PHOTO) {
+                        $photoFileRemoved = true;
+                    }
                     self::clearPendingDeletion($userId, $role);
                 } else {
-                    $photoDeletionQueued = true;
+                    if ($role === VisibilityAgreements::ROLE_PHOTO) {
+                        $photoDeletionQueued = true;
+                    }
                     self::enqueueDeletion($userId, $role);
                     self::logConsent(
-                        'consent withdrawal photo purge failed, queued for retry user=' . $userId
+                        'consent withdrawal '
+                        . $role
+                        . ' purge failed, queued for retry user='
+                        . $userId
                     );
                 }
             }

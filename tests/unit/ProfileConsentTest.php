@@ -164,6 +164,10 @@ final class ProfileConsentTest
             !preg_match('/isOwner\(\$subjectId\)\s*\|\|\s*\$this->viewerAdmin/s', $visibility),
             'owner no longer bypasses visibility flags'
         );
+        $this->assert(
+            str_contains($visibility, 'viewerAdmin && !$this->isOwner($subjectId)'),
+            'admin respects own visibility consents on self profile'
+        );
     }
 }
 

@@ -1208,6 +1208,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 return lines;
             },
             savedMobileLines: function () {
+                if (this.saved.pv && !this.saved.pv.phone) {
+                    return [];
+                }
                 var lines = [];
                 var mobile = this.saved.mobile || '';
                 if (mobile) {
@@ -1735,13 +1738,15 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.modal = '';
             },
             applyConsentRefresh: function (data) {
-                if (!data || !this.draft) {
+                if (!data) {
                     return;
                 }
                 if (data.CONSENTS) {
                     this.saved.consents = cloneConsents(data.CONSENTS);
                     this.saved.pv = pvFromConsents(this.saved.consents);
-                    this.draft.pv = copyPv(this.saved.pv);
+                    if (this.draft) {
+                        this.draft.pv = copyPv(this.saved.pv);
+                    }
                     if (window.BX && BX.Belveb && BX.Belveb.AuthConsentStorage) {
                         BX.Belveb.AuthConsentStorage.syncFromConsents(this.saved.consents);
                     }
@@ -1762,6 +1767,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.saved.mobile = data.MOBILE || '';
                     this.saved.mobileHref = data.MOBILE_HREF || '';
                     this.saved.mobileStored = data.MOBILE_STORED || '';
+                    if (this.draft && this.draft.pv && !this.draft.pv.phone) {
+                        this.draft.mobile = '';
+                        this.draft.mobPhones = [];
+                    }
                 }
                 if (Object.prototype.hasOwnProperty.call(data, 'PHONE')) {
                     this.saved.phone = data.PHONE || '';
@@ -1782,8 +1791,13 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.saved.mobPhonesHrefs = Array.isArray(data.MOB_PHONES_HREFS) ? data.MOB_PHONES_HREFS.slice() : [];
                     this.saved.mobPhonesStored = Array.isArray(data.MOB_PHONES_STORED) ? data.MOB_PHONES_STORED.slice() : [];
                     if (this.draft) {
-                        this.draft.mobile = this.saved.mobileStored || this.saved.mobile || '';
-                        this.draft.mobPhones = this.saved.mobPhonesStored.slice();
+                        if (this.draft.pv && this.draft.pv.phone) {
+                            this.draft.mobile = this.saved.mobileStored || this.saved.mobile || '';
+                            this.draft.mobPhones = this.saved.mobPhonesStored.slice();
+                        } else {
+                            this.draft.mobile = '';
+                            this.draft.mobPhones = [];
+                        }
                     }
                 }
                 if (Object.prototype.hasOwnProperty.call(data, 'BIRTHDAY')) {

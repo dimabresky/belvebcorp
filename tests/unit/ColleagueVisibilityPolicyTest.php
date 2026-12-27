@@ -79,6 +79,10 @@ final class ColleagueVisibilityPolicyTest
             'phones() does not clear work when mobile consent is off'
         );
         $this->assert(str_contains($source, "'workPhone' => true,"), 'colleagues see work phone by default');
+        $this->assert(
+            str_contains($source, 'viewerAdmin && !$this->isOwner($subjectId)'),
+            'admin bypass does not apply on own profile'
+        );
     }
 
     private function testSanitizeWorkPhoneKept(): void

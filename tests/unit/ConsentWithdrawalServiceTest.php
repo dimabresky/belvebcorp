@@ -42,7 +42,7 @@ final class ConsentWithdrawalServiceTest
         $this->testOrderConsentBeforeRecordAndUpdate();
         $this->testPhotoUpdateFailureStillRevokes();
         $this->testPhotoSuccessRecorded();
-        $this->testPhoneRevokeEnqueuesDeletionWithoutPurge();
+        $this->testPhoneRevokePurgesMobileFields();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -175,7 +175,7 @@ final class ConsentWithdrawalServiceTest
         $this->assert(($last['photoFileRemoved'] ?? null) === true, 'journal photoFileRemoved true');
     }
 
-    private function testPhoneRevokeEnqueuesDeletionWithoutPurge(): void
+    private function testPhoneRevokePurgesMobileFields(): void
     {
         $this->resetMocks();
         $updated = false;
@@ -211,7 +211,7 @@ final class ConsentWithdrawalServiceTest
             [VisibilityAgreements::ROLE_PHONE],
             ['PERSONAL_MOBILE' => '+375'],
         );
-        $this->assert(!$updated, 'phone path does not call user update');
+        $this->assert($updated, 'phone revoke clears stored mobile fields');
         $this->assert($this->records !== [], 'phone revoke journaled');
         $this->assert(array_key_exists('photoFileRemoved', $this->records[0]) && $this->records[0]['photoFileRemoved'] === null, 'phone journal has null photo flag');
     }

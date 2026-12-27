@@ -70,7 +70,7 @@ final class ConsentWithdrawalFieldsTest
             $row
         );
         $this->assert(isset($fields['PERSONAL_PHOTO']['del']), 'photo marked for delete');
-        $this->assert(!isset($fields['PERSONAL_MOBILE']), 'mobile kept on immediate withdraw');
+        $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'mobile cleared on immediate withdraw');
         $this->assert(!isset($fields['PERSONAL_BIRTHDAY']), 'birthday kept on immediate withdraw');
     }
 
