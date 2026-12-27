@@ -14,6 +14,11 @@ function snapshotsEqual(left: MobSnapshot, right: MobSnapshot): boolean {
   return left.primary === right.primary && left.extras.join('|') === right.extras.join('|');
 }
 
+/** Sibling block of `#profile-mobile` (extra personal mobile numbers); absent when `mobPhonesReady` is false. */
+function mobPhonesEditSection(page: Page) {
+  return page.locator('#profile-mobile').locator('xpath=parent::div/following-sibling::div[1]');
+}
+
 async function captureBaseline(page: Page): Promise<MobSnapshot | null> {
   await openProfileEdit(page);
   const snapshot = await readEditSnapshot(page);
@@ -84,15 +89,14 @@ async function saveProfile(page: Page): Promise<void> {
 
 async function applyMobSnapshot(page: Page, snapshot: MobSnapshot): Promise<void> {
   await openProfileEdit(page);
+  const mobSection = mobPhonesEditSection(page);
   await page.locator('#profile-mobile').fill(snapshot.primary);
-  const existing = page.locator('input[id^="profile-mob-extra-"]');
-  while ((await existing.count()) > 0) {
-    await page.getByRole('button', { name: /^Удалить$/ }).first().click();
+  while ((await mobSection.locator('input[id^="profile-mob-extra-"]').count()) > 0) {
+    await mobSection.getByRole('button', { name: /^Удалить$/ }).first().click();
   }
   for (const extra of snapshot.extras) {
-    await page.getByRole('button', { name: /Добавить номер/i }).click();
-    const inputs = page.locator('input[id^="profile-mob-extra-"]');
-    await inputs.last().fill(extra);
+    await mobSection.getByRole('button', { name: /Добавить номер/i }).click();
+    await mobSection.locator('input[id^="profile-mob-extra-"]').last().fill(extra);
   }
   await saveProfile(page);
 }
