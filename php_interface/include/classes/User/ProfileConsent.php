@@ -98,7 +98,7 @@ final class ProfileConsent
     }
 
     /**
-     * Fields updated synchronously on withdraw (portal photo only; not UP-sourced phone/birthday).
+     * Fields cleared synchronously on consent withdraw (profile photo and personal mobiles).
      *
      * @param list<string> $roles
      * @param array<string, mixed> $userRow
@@ -108,10 +108,13 @@ final class ProfileConsent
     {
         $fields = [];
         foreach ($roles as $role) {
-            if ($role !== VisibilityAgreements::ROLE_PHOTO) {
-                continue;
+            if ($role === VisibilityAgreements::ROLE_PHOTO) {
+                $fields = array_merge($fields, self::purgePhoto($userRow));
+            } elseif ($role === VisibilityAgreements::ROLE_PHONE) {
+                $fields = array_merge($fields, self::purgeMobile($userRow));
+            } elseif ($role === VisibilityAgreements::ROLE_BIRTHDAY) {
+                $fields = array_merge($fields, self::purgeBirthday($userRow));
             }
-            $fields = array_merge($fields, self::purgePhoto($userRow));
         }
 
         return $fields;
@@ -172,10 +175,6 @@ final class ProfileConsent
      * @param array<string, mixed> $userRow
      * @return array<string, mixed>
      */
-    /**
-     * @param array<string, mixed> $userRow
-     * @return array<string, mixed>
-     */
     private static function purgeBirthday(array $userRow): array
     {
         if (trim((string) ($userRow['PERSONAL_BIRTHDAY'] ?? '')) === '') {
@@ -187,11 +186,14 @@ final class ProfileConsent
 
     private static function purgeMobile(array $userRow): array
     {
-        $fields = [
-            'PERSONAL_MOBILE' => '',
-            'PERSONAL_PHONE' => '',
-        ];
-        if (MobPhones::storageReady()) {
+        $fields = [];
+        if (trim((string) ($userRow['PERSONAL_MOBILE'] ?? '')) !== '') {
+            $fields['PERSONAL_MOBILE'] = '';
+        }
+        if (trim((string) ($userRow['PERSONAL_PHONE'] ?? '')) !== '') {
+            $fields['PERSONAL_PHONE'] = '';
+        }
+        if (MobPhones::storageReady() && MobPhones::list($userRow[MobPhones::FIELD] ?? null) !== []) {
             $fields[MobPhones::FIELD] = ProfileMobPhones::bitrixFieldValue([]);
         }
 

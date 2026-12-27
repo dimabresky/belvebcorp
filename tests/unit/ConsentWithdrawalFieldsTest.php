@@ -26,7 +26,7 @@ final class ConsentWithdrawalFieldsTest
         echo "ConsentWithdrawalFields Unit Tests\n";
         echo str_repeat('=', 50) . "\n\n";
 
-        $this->testImmediateWithdrawalPhotoOnly();
+        $this->testImmediateWithdrawalAllRoles();
         $this->testLegacyPurgeClearsMobile();
 
         echo "\n" . str_repeat('=', 50) . "\n";
@@ -54,7 +54,7 @@ final class ConsentWithdrawalFieldsTest
         }
     }
 
-    private function testImmediateWithdrawalPhotoOnly(): void
+    private function testImmediateWithdrawalAllRoles(): void
     {
         $row = [
             'PERSONAL_PHOTO' => 99,
@@ -70,8 +70,8 @@ final class ConsentWithdrawalFieldsTest
             $row
         );
         $this->assert(isset($fields['PERSONAL_PHOTO']['del']), 'photo marked for delete');
-        $this->assert(!isset($fields['PERSONAL_MOBILE']), 'mobile kept on immediate withdraw');
-        $this->assert(!isset($fields['PERSONAL_BIRTHDAY']), 'birthday kept on immediate withdraw');
+        $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'mobile cleared on immediate withdraw');
+        $this->assert(($fields['PERSONAL_BIRTHDAY'] ?? null) === '', 'birthday cleared on immediate withdraw');
     }
 
     private function testLegacyPurgeClearsMobile(): void
