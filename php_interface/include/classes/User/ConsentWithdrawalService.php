@@ -55,7 +55,7 @@ final class ConsentWithdrawalService
     }
 
     /**
-     * Side effects after consent was already removed (e.g. profile save via syncConsents).
+     * Side effects after consent was already removed (e.g. profile save or revokeConsent).
      *
      * @param list<string> $roles
      */
@@ -94,7 +94,11 @@ final class ConsentWithdrawalService
         $photoFileRemoved = false;
         $photoDeletionQueued = false;
 
-        if ($role === VisibilityAgreements::ROLE_PHOTO || $role === VisibilityAgreements::ROLE_PHONE) {
+        if (in_array($role, [
+            VisibilityAgreements::ROLE_PHOTO,
+            VisibilityAgreements::ROLE_PHONE,
+            VisibilityAgreements::ROLE_BIRTHDAY,
+        ], true)) {
             $fields = ProfileConsent::immediateWithdrawalFieldsForRoles([$role], $row);
             if ($fields !== []) {
                 if (self::updateUser($userId, $fields)) {

@@ -103,7 +103,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.phone" width="17" height="17" alt="">{{ msg('BELVEB_PROFILE_EXTENSION') }}</p>
                         <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.inner }}</p>
                     </div>
-                    <div v-if="saved.birthday" class="flex flex-col">
+                    <div v-if="showSavedBirthday" class="flex flex-col">
                         <p class="flex items-center gap-[6px] text-[15px] font-medium leading-[18px] text-primary"><img :src="assets.birthday" width="18" height="18" alt="">{{ msg('BELVEB_PROFILE_BIRTHDAY') }}</p>
                         <p class="pt-1 text-[15px] font-medium leading-[15px] text-foreground">{{ saved.birthday }}</p>
                     </div>
@@ -1207,6 +1207,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
 
                 return lines;
             },
+            showSavedBirthday: function () {
+                return !!(this.saved.birthday && this.saved.pv && this.saved.pv.birthday);
+            },
             savedMobileLines: function () {
                 if (this.saved.pv && !this.saved.pv.phone) {
                     return [];
@@ -1300,6 +1303,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 return view;
             },
             avatarSrc: function () {
+                if (this.saved.pv && !this.saved.pv.photo) {
+                    return '';
+                }
                 if (!this.editing) {
                     return this.saved.photo;
                 }
@@ -1737,6 +1743,36 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 this.consentWithdrawRole = '';
                 this.modal = '';
             },
+            syncConsentGatedDisplay: function () {
+                var pv = this.saved.pv || {};
+                if (!pv.photo) {
+                    this.saved.photo = '';
+                    if (this.saved.avatar && typeof this.saved.avatar === 'object') {
+                        this.saved.avatar = Object.assign({}, this.saved.avatar, {photo: ''});
+                    }
+                    this.photoFile = null;
+                    this.photoRemoved = false;
+                    this.photoPreview = '';
+                    if (this.draft) {
+                        this.photoFile = null;
+                        this.photoRemoved = false;
+                        this.photoPreview = '';
+                    }
+                }
+                if (!pv.phone) {
+                    this.saved.mobile = '';
+                    this.saved.mobileHref = '';
+                    this.saved.mobPhones = [];
+                    this.saved.mobPhonesHrefs = [];
+                    if (this.draft) {
+                        this.draft.mobile = '';
+                        this.draft.mobPhones = [];
+                    }
+                }
+                if (!pv.birthday) {
+                    this.saved.birthday = '';
+                }
+            },
             applyConsentRefresh: function (data) {
                 if (!data) {
                     return;
@@ -1759,6 +1795,9 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 }
                 if (Object.prototype.hasOwnProperty.call(data, 'PHOTO')) {
                     this.saved.photo = data.PHOTO || '';
+                    if (this.saved.avatar && typeof this.saved.avatar === 'object') {
+                        this.saved.avatar = Object.assign({}, this.saved.avatar, {photo: this.saved.photo});
+                    }
                     this.photoFile = null;
                     this.photoRemoved = false;
                     this.photoPreview = '';
@@ -1803,6 +1842,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                 if (Object.prototype.hasOwnProperty.call(data, 'BIRTHDAY')) {
                     this.saved.birthday = data.BIRTHDAY || '';
                 }
+                this.syncConsentGatedDisplay();
             },
             confirmConsentWithdraw: function () {
                 var role = this.consentWithdrawRole;
@@ -2558,6 +2598,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                             ) {
                                 BX.Belveb.AuthConsentStorage.syncFromConsents(self.saved.consents);
                             }
+                            self.syncConsentGatedDisplay();
                         }
                         if (body.data.COLLEAGUE_HINTS) {
                             self.saved.hints = {
@@ -2595,9 +2636,13 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                             self.saved.address = body.data.ADDRESS || '';
                         }
                         self.saved.photo = body.data.PHOTO || '';
+                        if (self.saved.avatar && typeof self.saved.avatar === 'object') {
+                            self.saved.avatar = Object.assign({}, self.saved.avatar, {photo: self.saved.photo});
+                        }
                         if (Object.prototype.hasOwnProperty.call(body.data, 'BIRTHDAY')) {
                             self.saved.birthday = body.data.BIRTHDAY || '';
                         }
+                        self.syncConsentGatedDisplay();
                         if (self.editing) {
                             self.leave();
                         }

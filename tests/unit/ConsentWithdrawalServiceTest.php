@@ -43,6 +43,7 @@ final class ConsentWithdrawalServiceTest
         $this->testPhotoUpdateFailureStillRevokes();
         $this->testPhotoSuccessRecorded();
         $this->testPhoneRevokePurgesMobileFields();
+        $this->testBirthdayRevokePurgesBirthdayField();
 
         echo "\n" . str_repeat('=', 50) . "\n";
         echo "Results: {$this->passed} passed, {$this->failed} failed\n";
@@ -214,6 +215,40 @@ final class ConsentWithdrawalServiceTest
         $this->assert($updated, 'phone revoke clears stored mobile fields');
         $this->assert($this->records !== [], 'phone revoke journaled');
         $this->assert(array_key_exists('photoFileRemoved', $this->records[0]) && $this->records[0]['photoFileRemoved'] === null, 'phone journal has null photo flag');
+    }
+
+    private function testBirthdayRevokePurgesBirthdayField(): void
+    {
+        $this->resetMocks();
+        $updated = false;
+        ConsentWithdrawalService::setGatewaysForTests(
+            function (
+                int $userId,
+                string $role,
+                int $agreementId,
+                bool $consentRevoked,
+                ?bool $photoFileRemoved,
+                bool $photoDeletionQueued,
+            ): void {
+                $this->records[] = ['role' => $role];
+            },
+            static fn (): bool => true,
+            static fn (): array => ['PERSONAL_BIRTHDAY' => '1990-01-01'],
+            function () use (&$updated): bool {
+                $updated = true;
+
+                return true;
+            },
+            static fn (): bool => true,
+            static fn (): array => [103],
+            $this->agreementResolver(),
+        );
+        ConsentWithdrawalService::applyEffectsForRoles(
+            1,
+            [VisibilityAgreements::ROLE_BIRTHDAY],
+            ['PERSONAL_BIRTHDAY' => '1990-01-01'],
+        );
+        $this->assert($updated, 'birthday revoke clears PERSONAL_BIRTHDAY');
     }
 }
 

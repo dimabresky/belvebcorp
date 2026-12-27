@@ -71,7 +71,7 @@ final class ConsentWithdrawalFieldsTest
         );
         $this->assert(isset($fields['PERSONAL_PHOTO']['del']), 'photo marked for delete');
         $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'mobile cleared on immediate withdraw');
-        $this->assert(!isset($fields['PERSONAL_BIRTHDAY']), 'birthday kept on immediate withdraw');
+        $this->assert(($fields['PERSONAL_BIRTHDAY'] ?? null) === '', 'birthday cleared on immediate withdraw');
     }
 
     private function testLegacyPurgeClearsMobile(): void

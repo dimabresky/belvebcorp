@@ -30,6 +30,7 @@ final class ProfileConsentTest
         $this->testPurgePhoto();
         $this->testPurgeMobile();
         $this->testPurgeBirthday();
+        $this->testImmediateWithdrawalRoles();
         $this->testMobileChanged();
         $this->testProfileHeaderWiring();
 
@@ -94,6 +95,26 @@ final class ProfileConsentTest
         );
         $this->assert(array_key_exists('PERSONAL_BIRTHDAY', $fields), 'birthday field in purge');
         $this->assert(($fields['PERSONAL_BIRTHDAY'] ?? null) === '', 'birthday cleared');
+    }
+
+    private function testImmediateWithdrawalRoles(): void
+    {
+        $row = [
+            'PERSONAL_PHOTO' => 7,
+            'PERSONAL_MOBILE' => '+375',
+            'PERSONAL_BIRTHDAY' => '1990-01-01',
+        ];
+        $fields = ProfileConsent::immediateWithdrawalFieldsForRoles(
+            [
+                VisibilityAgreements::ROLE_PHOTO,
+                VisibilityAgreements::ROLE_PHONE,
+                VisibilityAgreements::ROLE_BIRTHDAY,
+            ],
+            $row
+        );
+        $this->assert(is_array($fields['PERSONAL_PHOTO'] ?? null), 'immediate photo purge');
+        $this->assert(($fields['PERSONAL_MOBILE'] ?? null) === '', 'immediate mobile purge');
+        $this->assert(($fields['PERSONAL_BIRTHDAY'] ?? null) === '', 'immediate birthday purge');
     }
 
     private function testMobileChanged(): void
@@ -168,6 +189,11 @@ final class ProfileConsentTest
             str_contains($visibility, 'viewerAdmin && !$this->isOwner($subjectId)'),
             'admin respects own visibility consents on self profile'
         );
+
+        $card = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/templates/.default/ui/card.php');
+        $this->assert(str_contains($card, 'syncConsentGatedDisplay'), 'profile UI syncs view state to consent flags');
+        $this->assert(str_contains($card, 'showSavedBirthday'), 'birthday block gated by consent');
+        $this->assert(str_contains($card, '!this.saved.pv.photo'), 'avatar preview gated by photo consent');
     }
 }
 

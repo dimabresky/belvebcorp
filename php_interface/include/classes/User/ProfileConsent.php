@@ -112,6 +112,8 @@ final class ProfileConsent
                 $fields = array_merge($fields, self::purgePhoto($userRow));
             } elseif ($role === VisibilityAgreements::ROLE_PHONE) {
                 $fields = array_merge($fields, self::purgeMobile($userRow));
+            } elseif ($role === VisibilityAgreements::ROLE_BIRTHDAY) {
+                $fields = array_merge($fields, self::purgeBirthday($userRow));
             }
         }
 
