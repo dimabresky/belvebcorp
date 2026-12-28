@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Belveb\User\ProfilePage;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Page\Asset;
@@ -56,7 +57,8 @@ if ($headerAuthorized) {
         'limit' => 1,
     ])->fetch();
     if (is_array($headerRow)) {
-        $headerAvatar = Avatar::view($headerRow, 40);
+        $headerVisibility = ColleagueVisibility::viewer();
+        $headerAvatar = Avatar::view($headerRow, 40, $headerVisibility);
     }
 }
 
@@ -82,6 +84,7 @@ $topMenu = [
     <title><?php $APPLICATION->ShowTitle(); ?></title>
     <?php
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/css/interaction.css');
+    Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/site-header-avatar.js');
     $APPLICATION->ShowHead();
     ?>
 </head>
@@ -103,7 +106,7 @@ $topMenu = [
         <?php } ?>
         <?php $APPLICATION->IncludeComponent('belveb:notify.bell', '', [], false); ?>
         <?php if ($headerAuthorized) { ?>
-        <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
+        <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>" data-avatar-default-icon="<?= htmlspecialcharsbx(belvebTemplateImage('icon-user.svg')) ?>">
             <?php if (is_array($headerAvatar)) { ?>
                 <?php belvebAvatar($headerAvatar, 40); ?>
             <?php } else { ?>

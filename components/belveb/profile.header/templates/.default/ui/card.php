@@ -1775,6 +1775,32 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.saved.birthday = '';
                 }
             },
+            headerAvatarViewForSync: function () {
+                var view = Object.assign({}, this.saved.avatar || {});
+                var photo = '';
+                if (this.saved.pv && this.saved.pv.photo) {
+                    photo = this.saved.photo || '';
+                }
+                view.photo = photo;
+
+                return view;
+            },
+            syncSiteHeaderAvatar: function () {
+                if (!this.payload.canEdit) {
+                    return;
+                }
+                var card = this.payload.card || {};
+                var viewerId = parseInt(card.USER_ID, 10) || 0;
+                var subjectId = parseInt(card.SUBJECT_USER_ID, 10) || 0;
+                if (viewerId < 1 || subjectId < 1 || viewerId !== subjectId) {
+                    return;
+                }
+                var api = (window.BX && window.BX.Belveb && window.BX.Belveb.SiteHeaderAvatar)
+                    || window.BelvebSiteHeaderAvatar;
+                if (api && typeof api.apply === 'function') {
+                    api.apply(this.headerAvatarViewForSync());
+                }
+            },
             applyConsentRefresh: function (data) {
                 if (!data) {
                     return;
@@ -1845,6 +1871,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.saved.birthday = data.BIRTHDAY || '';
                 }
                 this.syncConsentGatedDisplay();
+                this.syncSiteHeaderAvatar();
             },
             confirmConsentWithdraw: function () {
                 var role = this.consentWithdrawRole;
@@ -2651,6 +2678,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                         if (self.editing) {
                             self.leave();
                         }
+                        self.syncSiteHeaderAvatar();
                         self.toast('success', 'BELVEB_PROFILE_SAVED');
                         return;
                     }

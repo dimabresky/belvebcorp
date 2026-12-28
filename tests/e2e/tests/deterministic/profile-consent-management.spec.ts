@@ -91,6 +91,19 @@ test.describe('Profile consent management LK (read-only)', () => {
     await expect(dialog).toHaveCount(0);
     await expect(consentSwitch).toHaveAttribute('aria-checked', 'true');
 
+    const photoConsent = consentCard.locator('input[data-consent="photo"]');
+    if ((await photoConsent.count()) > 0 && !(await photoConsent.isChecked())) {
+      const headerAvatar = page.locator('.header-profile [data-avatar]');
+      const profileAvatar = page.locator('#profile-header-app [data-avatar]').first();
+      await expect(headerAvatar).toHaveAttribute('data-avatar-photo', '0');
+      await expect(profileAvatar).toHaveAttribute('data-avatar-photo', '0');
+      const headerInitials = await headerAvatar.getAttribute('data-avatar-initials');
+      const profileInitials = await profileAvatar.getAttribute('data-avatar-initials');
+      expect(headerInitials, 'header initials when photo consent off').toBeTruthy();
+      expect(profileInitials, 'profile initials when photo consent off').toBeTruthy();
+      expect(headerInitials).toBe(profileInitials);
+    }
+
     expect(errors, 'no page errors on profile consent LK check').toEqual([]);
   });
 });

@@ -6,6 +6,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\News\Access;
 use Belveb\News\Views;
+use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Belveb\NewsIblockInstaller;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Iblock\SectionTable;
@@ -305,22 +307,30 @@ class BelvebNewsHome extends CBitrixComponent
     private function fillAuthors(array &$authors, array &$groups, array &$popular): void
     {
         if ($authors !== []) {
-            $rows = UserTable::getList([
+            $userRows = [];
+            $list = UserTable::getList([
                 'filter' => ['=ID' => array_keys($authors), '=ACTIVE' => 'Y'],
-                'select' => ['ID', 'NAME', 'LAST_NAME', 'PERSONAL_PHOTO'],
+                'select' => Avatar::select(),
             ]);
-            while ($row = $rows->fetch()) {
-                $name = trim((string) $row['NAME'] . ' ' . (string) $row['LAST_NAME']);
-                $photo = '';
-                $fileId = (int) ($row['PERSONAL_PHOTO'] ?? 0);
-                if ($fileId > 0) {
-                    $file = \CFile::GetFileArray($fileId);
-                    $src = is_array($file) ? (string) ($file['SRC'] ?? '') : '';
-                    if ($src !== '' && !str_contains($src, '..') && str_starts_with($src, '/upload/')) {
-                        $photo = $src;
-                    }
+            while ($row = $list->fetch()) {
+                if (is_array($row)) {
+                    $userRows[] = $row;
                 }
-                $authors[(int) $row['ID']] = ['NAME' => $name, 'PHOTO' => $photo];
+            }
+            $visibility = ColleagueVisibility::viewer();
+            $viewsById = [];
+            foreach (Avatar::viewMany($userRows, 48, $visibility) as $view) {
+                $viewsById[(int) ($view['id'] ?? 0)] = $view;
+            }
+            foreach ($userRows as $row) {
+                $id = (int) ($row['ID'] ?? 0);
+                if ($id < 1) {
+                    continue;
+                }
+                $name = trim((string) $row['NAME'] . ' ' . (string) $row['LAST_NAME']);
+                $view = $viewsById[$id] ?? null;
+                $photo = is_array($view) ? (string) ($view['photo'] ?? '') : '';
+                $authors[$id] = ['NAME' => $name, 'PHOTO' => $photo];
             }
         }
 

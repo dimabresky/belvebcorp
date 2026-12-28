@@ -8,6 +8,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Belveb\News\Reactions;
 use Belveb\News\Views;
+use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Iblock\SectionTable;
 use Bitrix\Main\UserTable;
 
@@ -34,21 +36,15 @@ $authorId = (int) ($arResult['PROPERTIES']['AUTHOR']['VALUE'] ?? 0);
 if ($authorId > 0) {
     $user = UserTable::getRow([
         'filter' => ['=ID' => $authorId, '=ACTIVE' => 'Y'],
-        'select' => ['NAME', 'LAST_NAME', 'LOGIN', 'PERSONAL_PHOTO'],
+        'select' => Avatar::select(),
     ]);
     if (is_array($user)) {
         $authorName = trim((string) $user['NAME'] . ' ' . (string) $user['LAST_NAME']);
         if ($authorName === '') {
             $authorName = (string) $user['LOGIN'];
         }
-        $fileId = (int) ($user['PERSONAL_PHOTO'] ?? 0);
-        if ($fileId > 0) {
-            $file = CFile::GetFileArray($fileId);
-            $src = is_array($file) ? (string) ($file['SRC'] ?? '') : '';
-            if ($src !== '' && !str_contains($src, '..') && str_starts_with($src, '/upload/')) {
-                $authorPhoto = $src;
-            }
-        }
+        $visibility = ColleagueVisibility::viewer();
+        $authorPhoto = (string) (Avatar::view($user, 40, $visibility)['photo'] ?? '');
     }
 }
 

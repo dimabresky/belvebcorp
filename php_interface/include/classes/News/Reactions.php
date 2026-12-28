@@ -2,6 +2,8 @@
 
 namespace Belveb\News;
 
+use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Belveb\NewsIblockInstaller;
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Application;
@@ -376,25 +378,36 @@ final class Reactions
             return [];
         }
         $found = [];
+        $userRows = [];
         $rows = UserTable::getList([
             'filter' => ['@ID' => $ids],
-            'select' => ['ID', 'NAME', 'LAST_NAME', 'LOGIN', 'PERSONAL_PHOTO'],
+            'select' => Avatar::select(),
         ]);
         while ($row = $rows->fetch()) {
+            if (is_array($row)) {
+                $userRows[] = $row;
+            }
+        }
+        if ($userRows === []) {
+            return [];
+        }
+        $visibility = ColleagueVisibility::viewer();
+        $viewsById = [];
+        foreach (Avatar::viewMany($userRows, 40, $visibility) as $view) {
+            $viewsById[(int) ($view['id'] ?? 0)] = $view;
+        }
+        foreach ($userRows as $row) {
+            $id = (int) ($row['ID'] ?? 0);
+            if ($id < 1) {
+                continue;
+            }
             $name = trim((string) $row['NAME'] . ' ' . (string) $row['LAST_NAME']);
             if ($name === '') {
                 $name = (string) $row['LOGIN'];
             }
-            $photo = '';
-            $fileId = (int) ($row['PERSONAL_PHOTO'] ?? 0);
-            if ($fileId > 0) {
-                $file = \CFile::GetFileArray($fileId);
-                $src = is_array($file) ? (string) ($file['SRC'] ?? '') : '';
-                if ($src !== '' && !str_contains($src, '..') && str_starts_with($src, '/upload/')) {
-                    $photo = $src;
-                }
-            }
-            $found[(int) $row['ID']] = ['name' => $name, 'photo' => $photo];
+            $view = $viewsById[$id] ?? null;
+            $photo = is_array($view) ? (string) ($view['photo'] ?? '') : '';
+            $found[$id] = ['name' => $name, 'photo' => $photo];
         }
 
         return $found;
