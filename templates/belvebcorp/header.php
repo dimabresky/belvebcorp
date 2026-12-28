@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Belveb\User\ProfilePage;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\Page\Asset;
@@ -56,7 +57,8 @@ if ($headerAuthorized) {
         'limit' => 1,
     ])->fetch();
     if (is_array($headerRow)) {
-        $headerAvatar = Avatar::view($headerRow, 40);
+        $headerVisibility = ColleagueVisibility::viewer();
+        $headerAvatar = Avatar::view($headerRow, 40, $headerVisibility);
     }
 }
 
@@ -82,6 +84,7 @@ $topMenu = [
     <title><?php $APPLICATION->ShowTitle(); ?></title>
     <?php
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/css/interaction.css');
+    Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/site-header-avatar.js');
     $APPLICATION->ShowHead();
     ?>
 </head>

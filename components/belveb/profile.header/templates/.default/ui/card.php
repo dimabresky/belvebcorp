@@ -1775,6 +1775,11 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.saved.birthday = '';
                 }
             },
+            syncSiteHeaderAvatar: function () {
+                if (window.BX && BX.Belveb && BX.Belveb.SiteHeaderAvatar) {
+                    BX.Belveb.SiteHeaderAvatar.apply(this.profileAvatar);
+                }
+            },
             applyConsentRefresh: function (data) {
                 if (!data) {
                     return;
@@ -1845,6 +1850,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.saved.birthday = data.BIRTHDAY || '';
                 }
                 this.syncConsentGatedDisplay();
+                this.syncSiteHeaderAvatar();
             },
             confirmConsentWithdraw: function () {
                 var role = this.consentWithdrawRole;
@@ -2604,6 +2610,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                                 BX.Belveb.AuthConsentStorage.syncFromConsents(self.saved.consents);
                             }
                             self.syncConsentGatedDisplay();
+                            self.syncSiteHeaderAvatar();
                         }
                         if (body.data.COLLEAGUE_HINTS) {
                             self.saved.hints = {
@@ -2648,6 +2655,7 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                             self.saved.birthday = body.data.BIRTHDAY || '';
                         }
                         self.syncConsentGatedDisplay();
+                        self.syncSiteHeaderAvatar();
                         if (self.editing) {
                             self.leave();
                         }

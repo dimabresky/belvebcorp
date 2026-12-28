@@ -104,6 +104,9 @@ jobs:
       - name: Run profile consent unit tests
         run: php tests/unit/ProfileConsentTest.php
 
+      - name: Run site header avatar unit tests
+        run: php tests/unit/SiteHeaderAvatarTest.php
+
       - name: Run mob phones unit tests
         run: php tests/unit/MobPhonesTest.php
 
@@ -172,6 +175,9 @@ jobs:
 
       - name: Run auth consent storage self-check
         run: node tools/auth-consent-storage-check.js
+
+      - name: Run site header avatar self-check
+        run: node tools/site-header-avatar-check.js
 
       - name: Run AuthConsentCookie unit tests
         run: php tests/unit/AuthConsentCookieTest.php

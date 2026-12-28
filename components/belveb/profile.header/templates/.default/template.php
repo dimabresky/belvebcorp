@@ -20,6 +20,7 @@ Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker.min
 Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-full.min.js');
 Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/datepicker/datepicker-ru.js');
 Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/auth-consent-storage.js');
+Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/js/site-header-avatar.js');
 
 $phrases = Loc::loadLanguageFile(__FILE__);
 if (is_array($phrases) && $phrases !== []) {

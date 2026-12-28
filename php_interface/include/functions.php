@@ -105,7 +105,8 @@ if (!function_exists('belvebAvatar')) {
             define('BELVEB_AVATAR_FALLBACK', true);
             echo '<script>function belvebAvatarFallback(img){var root=img.parentNode;if(!root){return;}img.remove();root.setAttribute("role","img");root.setAttribute("aria-label",root.getAttribute("data-avatar-alt")||"");}</script>';
         }
-        echo '<span class="' . htmlspecialcharsbx($classes) . '" style="' . htmlspecialcharsbx($style) . '" data-avatar data-avatar-color="' . htmlspecialcharsbx($color) . '" data-avatar-initials="' . htmlspecialcharsbx($initials) . '" data-avatar-alt="' . $altAttr . '"' . $role . '>';
+        $photoFlag = $photo !== '' && !str_contains($photo, '..') ? '1' : '0';
+        echo '<span class="' . htmlspecialcharsbx($classes) . '" style="' . htmlspecialcharsbx($style) . '" data-avatar data-avatar-photo="' . $photoFlag . '" data-avatar-color="' . htmlspecialcharsbx($color) . '" data-avatar-initials="' . htmlspecialcharsbx($initials) . '" data-avatar-alt="' . $altAttr . '"' . $role . '>';
         if ($photo !== '' && !str_contains($photo, '..')) {
             echo '<img src="' . htmlspecialcharsbx($photo) . '" alt="' . $altAttr . '" loading="lazy" onerror="belvebAvatarFallback(this)">';
         }

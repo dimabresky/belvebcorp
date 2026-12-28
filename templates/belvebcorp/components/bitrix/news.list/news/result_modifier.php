@@ -10,6 +10,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 use Belveb\News\Period;
 use Belveb\News\Reactions;
 use Belveb\News\Views;
+use Belveb\User\Avatar;
+use Belveb\User\ColleagueVisibility;
 use Bitrix\Iblock\SectionTable;
 use Bitrix\Main\Context;
 use Bitrix\Main\UserTable;
@@ -75,25 +77,35 @@ if ($popularIds !== [] && $iblockId > 0) {
 
 $authors = [];
 if ($authorIds !== []) {
-    $rows = UserTable::getList([
+    $userRows = [];
+    $list = UserTable::getList([
         'filter' => ['=ID' => array_values($authorIds), '=ACTIVE' => 'Y'],
-        'select' => ['ID', 'NAME', 'LAST_NAME', 'LOGIN', 'PERSONAL_PHOTO'],
+        'select' => Avatar::select(),
     ]);
-    while ($row = $rows->fetch()) {
-        $name = trim((string) $row['NAME'] . ' ' . (string) $row['LAST_NAME']);
-        if ($name === '') {
-            $name = (string) $row['LOGIN'];
+    while ($row = $list->fetch()) {
+        if (is_array($row)) {
+            $userRows[] = $row;
         }
-        $photo = '';
-        $fileId = (int) ($row['PERSONAL_PHOTO'] ?? 0);
-        if ($fileId > 0) {
-            $file = CFile::GetFileArray($fileId);
-            $src = is_array($file) ? (string) ($file['SRC'] ?? '') : '';
-            if ($src !== '' && !str_contains($src, '..') && str_starts_with($src, '/upload/')) {
-                $photo = $src;
+    }
+    if ($userRows !== []) {
+        $visibility = ColleagueVisibility::viewer();
+        $viewsById = [];
+        foreach (Avatar::viewMany($userRows, 40, $visibility) as $view) {
+            $viewsById[(int) ($view['id'] ?? 0)] = $view;
+        }
+        foreach ($userRows as $row) {
+            $id = (int) ($row['ID'] ?? 0);
+            if ($id < 1) {
+                continue;
             }
+            $name = trim((string) $row['NAME'] . ' ' . (string) $row['LAST_NAME']);
+            if ($name === '') {
+                $name = (string) $row['LOGIN'];
+            }
+            $view = $viewsById[$id] ?? null;
+            $photo = is_array($view) ? (string) ($view['photo'] ?? '') : '';
+            $authors[$id] = ['NAME' => $name, 'PHOTO' => $photo];
         }
-        $authors[(int) $row['ID']] = ['NAME' => $name, 'PHOTO' => $photo];
     }
 }
 
