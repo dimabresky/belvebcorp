@@ -106,7 +106,7 @@ $topMenu = [
         <?php } ?>
         <?php $APPLICATION->IncludeComponent('belveb:notify.bell', '', [], false); ?>
         <?php if ($headerAuthorized) { ?>
-        <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>">
+        <a class="header-profile relative inline-block shrink-0" href="/profile/" aria-label="<?= GetMessage('BELVEB_HEADER_PROFILE') ?>" data-avatar-default-icon="<?= htmlspecialcharsbx(belvebTemplateImage('icon-user.svg')) ?>">
             <?php if (is_array($headerAvatar)) { ?>
                 <?php belvebAvatar($headerAvatar, 40); ?>
             <?php } else { ?>

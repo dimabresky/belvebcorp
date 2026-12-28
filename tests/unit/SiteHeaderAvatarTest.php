@@ -77,11 +77,31 @@ final class SiteHeaderAvatarTest
     private function testProfileHeaderSync(): void
     {
         $card = (string) file_get_contents(__DIR__ . '/../../components/belveb/profile.header/templates/.default/ui/card.php');
+        $script = (string) file_get_contents(__DIR__ . '/../../templates/belvebcorp/js/site-header-avatar.js');
         $this->assert(str_contains($card, 'syncSiteHeaderAvatar'), 'profile syncs site header after consent changes');
         $this->assert(
-            str_contains($card, 'SiteHeaderAvatar.apply(this.profileAvatar)'),
-            'profile passes consent-gated profile avatar to header sync'
+            str_contains($card, 'headerAvatarViewForSync'),
+            'profile builds server URL view for header sync'
         );
+        $this->assert(
+            str_contains($card, 'window.BelvebSiteHeaderAvatar'),
+            'profile falls back when BX namespace is missing'
+        );
+        $this->assert(
+            str_contains($card, 'if (!this.payload.canEdit)'),
+            'profile sync skips colleague profile'
+        );
+        $this->assert(
+            str_contains($card, 'viewerId !== subjectId'),
+            'profile sync checks USER_ID against SUBJECT_USER_ID'
+        );
+        $this->assert(
+            preg_match('/self\.leave\(\);[\s\S]*?self\.syncSiteHeaderAvatar\(\);/m', $card) === 1,
+            'profile save syncs header after leave() revokes blob preview'
+        );
+        $this->assert(str_contains($script, 'avatarHex'), 'site header avatar validates palette hex');
+        $this->assert(str_contains($script, 'belveb-avatar__mark'), 'site header avatar restores default user icon');
+        $this->assert(str_ends_with($script, "\n"), 'site-header-avatar.js ends with newline');
     }
 
     private function testNewsAuthorPhotos(): void

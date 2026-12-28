@@ -1775,9 +1775,30 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                     this.saved.birthday = '';
                 }
             },
+            headerAvatarViewForSync: function () {
+                var view = Object.assign({}, this.saved.avatar || {});
+                var photo = '';
+                if (this.saved.pv && this.saved.pv.photo) {
+                    photo = this.saved.photo || '';
+                }
+                view.photo = photo;
+
+                return view;
+            },
             syncSiteHeaderAvatar: function () {
-                if (window.BX && BX.Belveb && BX.Belveb.SiteHeaderAvatar) {
-                    BX.Belveb.SiteHeaderAvatar.apply(this.profileAvatar);
+                if (!this.payload.canEdit) {
+                    return;
+                }
+                var card = this.payload.card || {};
+                var viewerId = parseInt(card.USER_ID, 10) || 0;
+                var subjectId = parseInt(card.SUBJECT_USER_ID, 10) || 0;
+                if (viewerId < 1 || subjectId < 1 || viewerId !== subjectId) {
+                    return;
+                }
+                var api = (window.BX && window.BX.Belveb && window.BX.Belveb.SiteHeaderAvatar)
+                    || window.BelvebSiteHeaderAvatar;
+                if (api && typeof api.apply === 'function') {
+                    api.apply(this.headerAvatarViewForSync());
                 }
             },
             applyConsentRefresh: function (data) {
@@ -2610,7 +2631,6 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                                 BX.Belveb.AuthConsentStorage.syncFromConsents(self.saved.consents);
                             }
                             self.syncConsentGatedDisplay();
-                            self.syncSiteHeaderAvatar();
                         }
                         if (body.data.COLLEAGUE_HINTS) {
                             self.saved.hints = {
@@ -2655,10 +2675,10 @@ $field = 'mt-1 h-[42px] w-full rounded-[12px] border border-border bg-white px-3
                             self.saved.birthday = body.data.BIRTHDAY || '';
                         }
                         self.syncConsentGatedDisplay();
-                        self.syncSiteHeaderAvatar();
                         if (self.editing) {
                             self.leave();
                         }
+                        self.syncSiteHeaderAvatar();
                         self.toast('success', 'BELVEB_PROFILE_SAVED');
                         return;
                     }
